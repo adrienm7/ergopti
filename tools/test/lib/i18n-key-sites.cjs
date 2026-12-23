@@ -29,7 +29,7 @@ const path = require('node:path');
 const { escapeRegExp } = require('../../lib/text-escape.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
-const DRIVERS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia');
+const DRIVERS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
 
 // Directories that never carry shipped, user-facing source.
 const SKIPPED = new Set(['node_modules', '.git', '_generated', 'tests', 'vendor']);

@@ -54,6 +54,7 @@ const COMBO_EMITTER = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'linux',
 	'gestures',
 	'engine',

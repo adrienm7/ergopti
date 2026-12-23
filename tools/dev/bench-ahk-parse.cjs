@@ -43,10 +43,13 @@ const {
 const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const WINDOWS = path.join(ROOT, 'apps/ergoptia/windows');
+const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 // The entry script's name has one declaration, shared with every driver.
 const ENTRY = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
+	fs.readFileSync(
+		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		'utf8'
+	)
 ).app.ahk;
 
 // The top-level folders whose share is worth knowing on its own.

@@ -28,7 +28,7 @@
       "historical_sha256": null,
       "input_kind": "selected-test-runtime-fixture",
       "mode": "100644",
-      "path": "apps/ergoptia/_shared/tests/corpus/layouts/number_row_levels.json",
+      "path": "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json",
       "sha256": "cec09a9901f2b3b647af1bb46d51c3bccfed5e11c315b14115058db8b09e81b2"
     },
     {
@@ -38,7 +38,7 @@
       "historical_sha256": "65cfee19ae3ac697d044a37c333e2ea57b1ed45abb3492fcaa357e655b58ecad",
       "input_kind": "dependency-lock",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Package.resolved",
+      "path": "apps/ergoptia/src/macos/launcher/Package.resolved",
       "sha256": "65cfee19ae3ac697d044a37c333e2ea57b1ed45abb3492fcaa357e655b58ecad"
     },
     {
@@ -48,7 +48,7 @@
       "historical_sha256": "8d9afd570f345e43fe1b8a1507bfb13d53ac743970f4f0a9d1e5bfadb934a552",
       "input_kind": "package-manifest",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Package.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Package.swift",
       "sha256": "34861f7e4a3520342f911ded13896941fa5e227c0a171b9258f38eebc8ac5b3f"
     },
     {
@@ -58,7 +58,7 @@
       "historical_sha256": "884d6ff39c5ff6ed70e4c0a724755aed88b6a46d3681b4f71f19c359b6fce381",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/CPOSIXCompatibility.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/CPOSIXCompatibility.c",
       "sha256": "884d6ff39c5ff6ed70e4c0a724755aed88b6a46d3681b4f71f19c359b6fce381"
     },
     {
@@ -68,7 +68,7 @@
       "historical_sha256": "b940435a5c4c109db8a8c42ccd4b1fe2f5e199e5597ae15dc075e54bef0ae1c7",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/LoopbackListenerCompatibility.c",
       "sha256": "b940435a5c4c109db8a8c42ccd4b1fe2f5e199e5597ae15dc075e54bef0ae1c7"
     },
     {
@@ -78,7 +78,7 @@
       "historical_sha256": "e5fdeba73d81c673b074dba640bcde9eabe295af279156af386abaf6e743350b",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
       "sha256": "e5fdeba73d81c673b074dba640bcde9eabe295af279156af386abaf6e743350b"
     },
     {
@@ -88,8 +88,8 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp",
-      "sha256": "9e0ddda2a9b59c90da249f2d6cf644d2d623140e8cc154746db065eb3b7807c9"
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp",
+      "sha256": "1704e06ef5337d6cd0e4c80b28b9bf147a01764e7308995c88de8c54fa6d8e8f"
     },
     {
       "git_blob": "66f7612169e2110508a7e21aa758565783424d72",
@@ -98,7 +98,7 @@
       "historical_sha256": "6942f63bf87e2349c368ef597e43bb62f000ce865cfde711155053ac794484ca",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
       "sha256": "6942f63bf87e2349c368ef597e43bb62f000ce865cfde711155053ac794484ca"
     },
     {
@@ -108,7 +108,7 @@
       "historical_sha256": "9acca14cc46eb881ba3902ad6a20062360d4c38de2a06fbe36461ffe0d58aaa0",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedProgramCompatibility.c",
       "sha256": "57f2f62933ee45b237009e0fc33379b16aca4a5ee5d3f79cd6e8d068ba5ff3e5"
     },
     {
@@ -118,7 +118,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedRuntimeLifecycleContract.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedRuntimeLifecycleContract.c",
       "sha256": "36e55af172965f9d4831401ec3e0127fbf944332d05f66805bf99cbf6bda60d6"
     },
     {
@@ -128,7 +128,7 @@
       "historical_sha256": "ea306b43571a0a99fc47bad695978f79020826004855999f1306df63292151bc",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedSuspendedImageCompatibility.c",
       "sha256": "ea306b43571a0a99fc47bad695978f79020826004855999f1306df63292151bc"
     },
     {
@@ -138,7 +138,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedVHDReportSocketIdentity.c",
       "sha256": "7ffaf33a12188f049087a1c12efbb68f7953859863835cb10322ca9a8f0007d2"
     },
     {
@@ -148,7 +148,7 @@
       "historical_sha256": "2b9ae8061bece5329e9b472e7657d1d80a123fb73cdf7235358027b4ba8b2117",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h",
       "sha256": "a99adf39f75bf83b9f934d9a19559e5f20c9d18652bc61a14bf7c4a1cb1fdb56"
     },
     {
@@ -158,7 +158,7 @@
       "historical_sha256": "5c211da1fc11c962801a7e6be2f9c145987c0ff2765b008646a15289f9d404d9",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h",
       "sha256": "5c211da1fc11c962801a7e6be2f9c145987c0ff2765b008646a15289f9d404d9"
     },
     {
@@ -168,7 +168,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h",
       "sha256": "1274cded080f0e272f83697b0f12d267f760aedd304ac4db692be2545a4dd0e4"
     },
     {
@@ -178,7 +178,7 @@
       "historical_sha256": "c3f915f7dbc5296c5c8ac82d6b352aba2af7247a2420ef6dbbe65ec6e9e9e884",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h",
       "sha256": "c3f915f7dbc5296c5c8ac82d6b352aba2af7247a2420ef6dbbe65ec6e9e9e884"
     },
     {
@@ -188,7 +188,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h",
       "sha256": "05a7f4c44cbfc2d1d7cce0257e51bf0dfbb6662d13ef037387176f7e9557c0dc"
     },
     {
@@ -198,7 +198,7 @@
       "historical_sha256": "fde96306726901610bfd692f032026bab1488097c9bba745a19f285b72bd67bf",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h",
       "sha256": "fde96306726901610bfd692f032026bab1488097c9bba745a19f285b72bd67bf"
     },
     {
@@ -208,7 +208,7 @@
       "historical_sha256": "99b96624a62246ab3b6f4a7a6c95f387e48101208ea4f31e95db9cab93eed9e5",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h",
       "sha256": "19829cc5230092a5ec2d7f2a137c16a845aa51b6c9c12a40f25bc82c58703720"
     },
     {
@@ -218,7 +218,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeLifecycleContract.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeLifecycleContract.h",
       "sha256": "318d8bbc2deab904914888d560a6ffc5537a8e9d48ccc42d50b9ae6077997474"
     },
     {
@@ -228,7 +228,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h",
       "sha256": "a7009d19a369e35ff5fd175f822b8a63e6ef5764875e4784035e2abae3f97bb1"
     },
     {
@@ -238,7 +238,7 @@
       "historical_sha256": "198e8b8e218b7b0b4609e01ef77e4246ffac4a09facf409644e4053b88dcf0ae",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h",
       "sha256": "198e8b8e218b7b0b4609e01ef77e4246ffac4a09facf409644e4053b88dcf0ae"
     },
     {
@@ -248,7 +248,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h",
       "sha256": "91360676a4144f09132dd809737bd4cc98a8169bb66bd8968b36ff4a20bde509"
     },
     {
@@ -258,7 +258,7 @@
       "historical_sha256": "3f7386a84fb211d9408386d59883a86cebbab2956e8eef6c521002be16f9b4b7",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift",
       "sha256": "3f7386a84fb211d9408386d59883a86cebbab2956e8eef6c521002be16f9b4b7"
     },
     {
@@ -268,7 +268,7 @@
       "historical_sha256": "aae21c1cbdc600e51b2148a4f08ce9fa6a029787f2022d00741459d0964cb0ac",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift",
       "sha256": "aae21c1cbdc600e51b2148a4f08ce9fa6a029787f2022d00741459d0964cb0ac"
     },
     {
@@ -278,7 +278,7 @@
       "historical_sha256": "632daf75c473f4f6afc0d5f6ada29cd5751b8fc8079a8dda583e8b294856ba18",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/EmbeddedChildActivity.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/EmbeddedChildActivity.swift",
       "sha256": "632daf75c473f4f6afc0d5f6ada29cd5751b8fc8079a8dda583e8b294856ba18"
     },
     {
@@ -288,7 +288,7 @@
       "historical_sha256": "00e83a8272a32847bd3e0dfdc344d8d27785b9f256e671c96c48c09badb23955",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/EmbeddedFatalReport.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/EmbeddedFatalReport.swift",
       "sha256": "00e83a8272a32847bd3e0dfdc344d8d27785b9f256e671c96c48c09badb23955"
     },
     {
@@ -298,7 +298,7 @@
       "historical_sha256": "4f54a6bc5d1d3e3ebb5db922b0fa75b49dedd7a2b96cff418f5e3840bda78584",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift",
       "sha256": "4f54a6bc5d1d3e3ebb5db922b0fa75b49dedd7a2b96cff418f5e3840bda78584"
     },
     {
@@ -308,7 +308,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/InstalledPhysicalSourceBridge.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/InstalledPhysicalSourceBridge.swift",
       "sha256": "561e0014c28e2e4bdf8227b8feb7ad78aa658e5acf9d1a1d6975384f64919551"
     },
     {
@@ -318,7 +318,7 @@
       "historical_sha256": "df68a4f0675a5ab358a7e5e1d5e3bd380629ab2e049dc913ae87274d4bd4f3a0",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/KeyboardGeometry.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/KeyboardGeometry.swift",
       "sha256": "df68a4f0675a5ab358a7e5e1d5e3bd380629ab2e049dc913ae87274d4bd4f3a0"
     },
     {
@@ -328,7 +328,7 @@
       "historical_sha256": "c8c05f6dfb62086055cad8f4d0095940d48bf5c95a4dda864472ae8ecf356273",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift",
       "sha256": "c8c05f6dfb62086055cad8f4d0095940d48bf5c95a4dda864472ae8ecf356273"
     },
     {
@@ -338,7 +338,7 @@
       "historical_sha256": "99caecf494cba9387a83ff14c69a1b0a8c5e91e2d0f87a9a3f204f7ad4523ffc",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/KeychainTokenWorker.swift",
       "sha256": "99caecf494cba9387a83ff14c69a1b0a8c5e91e2d0f87a9a3f204f7ad4523ffc"
     },
     {
@@ -348,7 +348,7 @@
       "historical_sha256": "b7e8331bba602456ce21fd3324cae990a8c60bba4b94dcffa141635c94d67b96",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LauncherConstants.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LauncherConstants.swift",
       "sha256": "b7e8331bba602456ce21fd3324cae990a8c60bba4b94dcffa141635c94d67b96"
     },
     {
@@ -358,7 +358,7 @@
       "historical_sha256": "9841f9d335d8c20b1192538e403897c20d1b9c2a0b377e235459427c0fc666e4",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift",
       "sha256": "9841f9d335d8c20b1192538e403897c20d1b9c2a0b377e235459427c0fc666e4"
     },
     {
@@ -368,7 +368,7 @@
       "historical_sha256": "4b5e78661c68ccee442bb61f9aea7ac8ddb541cb231cc4ffe0954dcc9a6edc06",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift",
       "sha256": "4b5e78661c68ccee442bb61f9aea7ac8ddb541cb231cc4ffe0954dcc9a6edc06"
     },
     {
@@ -378,7 +378,7 @@
       "historical_sha256": "c2202a13a61a6c6bf704b5379d38dc0796229f5f694c5d9a9a97340ac9fabdb2",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LoggerTopics.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerTopics.generated.swift",
       "sha256": "c2202a13a61a6c6bf704b5379d38dc0796229f5f694c5d9a9a97340ac9fabdb2"
     },
     {
@@ -388,7 +388,7 @@
       "historical_sha256": "5a50ea3ae94f0453802c42c145392c2bbf00af571fa5e743891be4a1872a8d9f",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift",
       "sha256": "5a50ea3ae94f0453802c42c145392c2bbf00af571fa5e743891be4a1872a8d9f"
     },
     {
@@ -398,7 +398,7 @@
       "historical_sha256": "b0c188bfd62d65336c041183c312c94a7d042d8c38d65f2d9a61469a7aa5b0ad",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
       "sha256": "de611cc1f0ae94beb20930ccb7e76e8a21ea1bc488c6dae94802298b47a90b94"
     },
     {
@@ -408,7 +408,7 @@
       "historical_sha256": "05b93d2a87b39d46f50125aa6ea8d1db775506ffb307d0e8f14d90a8b2827eba",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
       "sha256": "05b93d2a87b39d46f50125aa6ea8d1db775506ffb307d0e8f14d90a8b2827eba"
     },
     {
@@ -418,7 +418,7 @@
       "historical_sha256": "30c6b8ee1bd17a1b70fa56c7a74655d2bc7a18f5e657df59acbf26ff24dd8df6",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
       "sha256": "30c6b8ee1bd17a1b70fa56c7a74655d2bc7a18f5e657df59acbf26ff24dd8df6"
     },
     {
@@ -428,7 +428,7 @@
       "historical_sha256": "0650c5f3c6ab64b79f324dcf07331286a2c7710fec2734fec93c8d800cddd624",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
       "sha256": "ab575a32abf59d0258c393509ca8f1067885338e655f5e53f523efc0e4f55a77"
     },
     {
@@ -438,7 +438,7 @@
       "historical_sha256": "eb25d5488da1a3e615f2eaf57128460a956f72c7fc7efc2f1b8b399d621d1177",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift",
       "sha256": "eb25d5488da1a3e615f2eaf57128460a956f72c7fc7efc2f1b8b399d621d1177"
     },
     {
@@ -448,7 +448,7 @@
       "historical_sha256": "7d98c59a2be142132ca10cec37c3b75283fb274d94a9812033df97acd5362728",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift",
       "sha256": "7d98c59a2be142132ca10cec37c3b75283fb274d94a9812033df97acd5362728"
     },
     {
@@ -458,7 +458,7 @@
       "historical_sha256": "e4754f37deffbb10e421b227594ed94b7ef1258c385bebaadd52722319da4349",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedOllamaListenerFixture.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedOllamaListenerFixture.swift",
       "sha256": "e4754f37deffbb10e421b227594ed94b7ef1258c385bebaadd52722319da4349"
     },
     {
@@ -468,7 +468,7 @@
       "historical_sha256": "b147c365d5c6c43174a2fa8f91c186cb099168d7d8440a6dfd49d785a45cdbba",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
       "sha256": "b147c365d5c6c43174a2fa8f91c186cb099168d7d8440a6dfd49d785a45cdbba"
     },
     {
@@ -478,7 +478,7 @@
       "historical_sha256": "0c5ad06ce34de66cafad14a8e58288ca1519abe404e23b833cf0b225c129d168",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift",
       "sha256": "0c5ad06ce34de66cafad14a8e58288ca1519abe404e23b833cf0b225c129d168"
     },
     {
@@ -488,7 +488,7 @@
       "historical_sha256": "6b09c1ba4203f7b20bdabeac2800c2547898a75b9fdd6135dfa5bb18b680cd02",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift",
       "sha256": "6b09c1ba4203f7b20bdabeac2800c2547898a75b9fdd6135dfa5bb18b680cd02"
     },
     {
@@ -498,7 +498,7 @@
       "historical_sha256": "e499c5a78bbb851bd4e2421855b5589b8114e1544f3bf4e10fd04a34c70664a8",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift",
       "sha256": "e499c5a78bbb851bd4e2421855b5589b8114e1544f3bf4e10fd04a34c70664a8"
     },
     {
@@ -508,7 +508,7 @@
       "historical_sha256": "5621ac21890e509c14f016e38cc3dd241601d51155fd60937a18c293fd639124",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedListenerEventFixture.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedListenerEventFixture.swift",
       "sha256": "5621ac21890e509c14f016e38cc3dd241601d51155fd60937a18c293fd639124"
     },
     {
@@ -518,7 +518,7 @@
       "historical_sha256": "b620bd72dacf4a19e8c968a7607d37369214de1bdfc3efa9b25a336dc0515b91",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift",
       "sha256": "b620bd72dacf4a19e8c968a7607d37369214de1bdfc3efa9b25a336dc0515b91"
     },
     {
@@ -528,7 +528,7 @@
       "historical_sha256": "edbd66ec384658e87be25efe781d55507a47276fd57b6c71febe7bb7a1a4b58b",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedProgramNativeFixture.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedProgramNativeFixture.swift",
       "sha256": "edbd66ec384658e87be25efe781d55507a47276fd57b6c71febe7bb7a1a4b58b"
     },
     {
@@ -538,7 +538,7 @@
       "historical_sha256": "d30f6b30f844210786d545a77534ca41d6b9d5cd6b89e56e9f154d578755a3b8",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift",
       "sha256": "d30f6b30f844210786d545a77534ca41d6b9d5cd6b89e56e9f154d578755a3b8"
     },
     {
@@ -548,7 +548,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift",
       "sha256": "220262e07957c348210789a59ff9ce9083890ac76ed72d959a28b9152b2f814c"
     },
     {
@@ -558,7 +558,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBuildValidationEntry.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBuildValidationEntry.swift",
       "sha256": "d7b9d65973485c0e83f059ce6d5cfc230e30ff800a4beaed0f5b53d5d8a1da4f"
     },
     {
@@ -568,7 +568,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreExitObservation.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreExitObservation.swift",
       "sha256": "fbc9202b67bf72ce0b3df89f8874dcc75e805b9bcbf166da605bf2de752bc703"
     },
     {
@@ -578,7 +578,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreLaunchctl.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreLaunchctl.swift",
       "sha256": "74bda94c0767fe03d749d948d3d35d0c88038e25dfd2449de91b00c203d7819e"
     },
     {
@@ -588,7 +588,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift",
       "sha256": "eea7d6efb9b6f59ceafdc49d7a285e2bca0b5006999935739d2dd22d0b5d2ba4"
     },
     {
@@ -598,7 +598,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift",
       "sha256": "16bc067edc68e2b3281f32f78ca70af70dd89d70cc07979eafe5a66e011bf242"
     },
     {
@@ -608,7 +608,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift",
       "sha256": "a6861fa2d90b31c9a4258d35d49bea7f5a2fbaf17cb82ef72831834308f1d802"
     },
     {
@@ -618,7 +618,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeFirstInstallOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeFirstInstallOwner.swift",
       "sha256": "296a1e2e105f6bd492836e0d49a5f379666398df23ad641559042578c3b99730"
     },
     {
@@ -628,7 +628,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeIdleServiceEntry.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeIdleServiceEntry.swift",
       "sha256": "9c5826bdf19760ac2ac15d104221621a404944062f674422cfedf8200b2aac85"
     },
     {
@@ -638,7 +638,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift",
       "sha256": "d7042f26f6c138eeb3d67f3bf4c30f3885a04eb9e0c428c5911fd1da3f5c5422"
     },
     {
@@ -648,7 +648,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift",
       "sha256": "06e14b89b499d0243f8001d210806149b197b6a62dbedd8cbf765827f2a489ef"
     },
     {
@@ -658,7 +658,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallWorker.swift",
       "sha256": "b1c627ec48a50307c3bfc1ec012e14bfdad67e144c822de05d36fcc35d5a21df"
     },
     {
@@ -668,7 +668,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstalledPeerOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstalledPeerOwner.swift",
       "sha256": "853ec757931931e6c27fdeded82460de169c07fa2c451404880a887a97f72329"
     },
     {
@@ -678,7 +678,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift",
       "sha256": "4c01e7bd383da06fd96502725cc4a59ad25cbbcdb1c07c220f6713c55dfa9f05"
     },
     {
@@ -688,7 +688,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeServiceLifecycleLock.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeServiceLifecycleLock.swift",
       "sha256": "0298108fecb7fb0c86c8fafeb90c9f8690ac117e9df635402834c71facbe6e94"
     },
     {
@@ -698,7 +698,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeUserConsoleOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeUserConsoleOwner.swift",
       "sha256": "834d8c8d0fb3851caf193eacc764f17498952c0a56be852d5b14624946e033fe"
     },
     {
@@ -708,7 +708,7 @@
       "historical_sha256": "bdb1798bbae29c43b627f257a6f6bdbdf47f89123b243976637fc5f661cc2af2",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift",
       "sha256": "bdb1798bbae29c43b627f257a6f6bdbdf47f89123b243976637fc5f661cc2af2"
     },
     {
@@ -718,7 +718,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportClock.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportClock.swift",
       "sha256": "05ccd19a9ec3f7ef5a717e5a07a02c8f47253e1b4dff3029cc652a69cf640e08"
     },
     {
@@ -728,7 +728,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift",
       "sha256": "f07d3a0abb487d90e1e2948355126ccd0799163181dc2ae9b9eab4b0ee08b791"
     },
     {
@@ -738,7 +738,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportObserver.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportObserver.swift",
       "sha256": "ff10328f7f1ecedc4d8f733f5cd23d5de9f0e26cd8b8082a87f854d6bd783b03"
     },
     {
@@ -748,7 +748,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportProtocol.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportProtocol.swift",
       "sha256": "7537c3802872dd1aa08cf3ca899ab9bd43b0381c4028c30fc0024146d4ef75af"
     },
     {
@@ -758,7 +758,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift",
       "sha256": "408cd3fab2d98f7096ca93e15af27ed634d1893c83305d1e665f86d0a1e2e83c"
     },
     {
@@ -768,7 +768,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportRequestChannel.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportRequestChannel.swift",
       "sha256": "4eb1b70c037195cfe1d733a385593279b5a8fedd17f2b8ef27323601be6ce7e6"
     },
     {
@@ -778,7 +778,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift",
       "sha256": "7fd7faa1c7d6f0367dc8a0b374d81b76702caf860addeffd7e1834fa8f7801cf"
     },
     {
@@ -788,7 +788,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportWorker.swift",
       "sha256": "5d74b6da01b5132bae0b6a04cc972eb2c6fc8a4146a45f879b5cd2c012a9fa74"
     },
     {
@@ -798,7 +798,7 @@
       "historical_sha256": "5ee5bc5af37117db462063f68a0bf3010e4fe3b52f75e8446bb336bf64683d4b",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/POSIXCompatibility.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/POSIXCompatibility.swift",
       "sha256": "5ee5bc5af37117db462063f68a0bf3010e4fe3b52f75e8446bb336bf64683d4b"
     },
     {
@@ -808,7 +808,7 @@
       "historical_sha256": "26b613cf32cb95e890f97f0c43dd502a53af2a07f2bfef3f0b6d1a11230a0905",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift",
       "sha256": "26b613cf32cb95e890f97f0c43dd502a53af2a07f2bfef3f0b6d1a11230a0905"
     },
     {
@@ -818,7 +818,7 @@
       "historical_sha256": "50a155a06dfa6afcca03eb3c0e40e06e4aca1c01e1c5743d08410eab33ce1445",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
       "sha256": "2f325b42eb3382ab0b7364c7770338aa2afc290dcfc310714cfe320b94f3639e"
     },
     {
@@ -828,18 +828,18 @@
       "historical_sha256": "a6793af8ceb844789b478ca8574dcb4d3793d7e81135c977b2f203d92c1dbf97",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UninstallWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UninstallWorker.swift",
       "sha256": "a6793af8ceb844789b478ca8574dcb4d3793d7e81135c977b2f203d92c1dbf97"
     },
     {
       "git_blob": "759a7b022edf687c74116f396cc5a620a8efb3d4",
       "historical_git_blob": "759a7b022edf687c74116f396cc5a620a8efb3d4",
       "historical_roster_member": true,
-      "historical_sha256": "892862796bb8f4f8b6b7697041fe2376ea601a461529406e51f1ecfb04de53f1",
+      "historical_sha256": "4bc0b843dae637c99855b7b11153f6ed1e31bb9f8e0526fc49d44f44b2d1970e",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift",
-      "sha256": "892862796bb8f4f8b6b7697041fe2376ea601a461529406e51f1ecfb04de53f1"
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift",
+      "sha256": "4bc0b843dae637c99855b7b11153f6ed1e31bb9f8e0526fc49d44f44b2d1970e"
     },
     {
       "git_blob": "bf5514f742eb132daafc3aefe0eae1037b72ba60",
@@ -848,18 +848,18 @@
       "historical_sha256": "9a5c4d5158ee82ef6d778c7db544862dc9cd24be69550cfcd2a82643037dc5ec",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UpdateChannels.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateChannels.generated.swift",
       "sha256": "9a5c4d5158ee82ef6d778c7db544862dc9cd24be69550cfcd2a82643037dc5ec"
     },
     {
       "git_blob": "57fb3e644a5e275bbc53a2066765dc286a2fa082",
       "historical_git_blob": "57fb3e644a5e275bbc53a2066765dc286a2fa082",
       "historical_roster_member": true,
-      "historical_sha256": "3bdff1efa1065af0137d78f315e3b1d8d57794f82727e7ab0d084e3b24daebb3",
+      "historical_sha256": "63b97a28b39597eba745bd754f84ea4f7ee41f9a89c19777c03dbe69d8f8759b",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift",
-      "sha256": "3bdff1efa1065af0137d78f315e3b1d8d57794f82727e7ab0d084e3b24daebb3"
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift",
+      "sha256": "63b97a28b39597eba745bd754f84ea4f7ee41f9a89c19777c03dbe69d8f8759b"
     },
     {
       "git_blob": "54f2d8f1165bf707904158b9c6e6532e7ddd3909",
@@ -868,7 +868,7 @@
       "historical_sha256": "cb5e190fc77932b0a99e6f6141fe50c7c3d17078b1e7875dbbb237612c9b1c57",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UpdatePromptPanel.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdatePromptPanel.swift",
       "sha256": "cb5e190fc77932b0a99e6f6141fe50c7c3d17078b1e7875dbbb237612c9b1c57"
     },
     {
@@ -878,7 +878,7 @@
       "historical_sha256": "fa26c25a680336e85f0b069064a9e7563c0db3e3f7a259d61b0d7157a568fdc9",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift",
       "sha256": "fa26c25a680336e85f0b069064a9e7563c0db3e3f7a259d61b0d7157a568fdc9"
     },
     {
@@ -888,7 +888,7 @@
       "historical_sha256": "0dc961f1548c7ee21c3b3bdd82b0c536c24bf9dde521f09a190e346e1446ac84",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift",
       "sha256": "0dc961f1548c7ee21c3b3bdd82b0c536c24bf9dde521f09a190e346e1446ac84"
     },
     {
@@ -898,7 +898,7 @@
       "historical_sha256": "a2024365c1d65b727da2fc12ce1ddc7122ab7b86c21e447ef469b7f8c418d8a7",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift",
       "sha256": "a2024365c1d65b727da2fc12ce1ddc7122ab7b86c21e447ef469b7f8c418d8a7"
     },
     {
@@ -908,18 +908,18 @@
       "historical_sha256": "93853d5fa2542f188b626d5996c211953e30452c6d827a4c7170dc12fdb490fd",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift",
       "sha256": "78656e761e80914aa6235ef375e7af8b68e0b04dd5d33aa3cbd7720b0bb31351"
     },
     {
       "git_blob": "a7e03c67327dc3fc9997d13dfb86f0c7292ccdeb",
       "historical_git_blob": "a7e03c67327dc3fc9997d13dfb86f0c7292ccdeb",
       "historical_roster_member": true,
-      "historical_sha256": "41dfc9ffa34d7b3c0bee4e1391086a4843ffe2572eefb0926af0d064d7fa6b9a",
+      "historical_sha256": "3b9d95509c6f0c217561a3af290d7b2b07e3191524e578f6cf4f33b0e1d0184a",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift",
-      "sha256": "41dfc9ffa34d7b3c0bee4e1391086a4843ffe2572eefb0926af0d064d7fa6b9a"
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift",
+      "sha256": "3b9d95509c6f0c217561a3af290d7b2b07e3191524e578f6cf4f33b0e1d0184a"
     },
     {
       "git_blob": "be052cb57c6bd23c7f1be7a7716724ff48c7c938",
@@ -928,18 +928,18 @@
       "historical_sha256": "ed67d204ba66ddb9c53a52f207482aa8fff5bcfb8c9fc91db9697c6f159371de",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ArchiveAcceptanceEvidence.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ArchiveAcceptanceEvidence.swift",
       "sha256": "ed67d204ba66ddb9c53a52f207482aa8fff5bcfb8c9fc91db9697c6f159371de"
     },
     {
       "git_blob": "af305b05eab172998ff247cb29a261b8549c72b6",
       "historical_git_blob": "af305b05eab172998ff247cb29a261b8549c72b6",
       "historical_roster_member": true,
-      "historical_sha256": "97e485a558fe86d6ba40e94fb9e85898ed00cb56f3e10697c612bf9758decb65",
+      "historical_sha256": "d9d1b5a5bac8dd6fdd14fd5b6ec39dac271e5e30bae48f85bf11de4aec6b6213",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/BundleValidationTests.swift",
-      "sha256": "97e485a558fe86d6ba40e94fb9e85898ed00cb56f3e10697c612bf9758decb65"
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/BundleValidationTests.swift",
+      "sha256": "d9d1b5a5bac8dd6fdd14fd5b6ec39dac271e5e30bae48f85bf11de4aec6b6213"
     },
     {
       "git_blob": "a27f56938d4a9a9d035e74a87cdbcdef48551b36",
@@ -948,7 +948,7 @@
       "historical_sha256": "68f1011a27ea1e0f53e445ab93c7fbcc540c06c50e71ff6b642373636b5dc66e",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift",
       "sha256": "68f1011a27ea1e0f53e445ab93c7fbcc540c06c50e71ff6b642373636b5dc66e"
     },
     {
@@ -958,7 +958,7 @@
       "historical_sha256": "0d0e8b8d1d6a555bcd8aecfdb8853ae7df31b28b539adce5c820600697e3c1fb",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/EmbeddedFatalReportTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/EmbeddedFatalReportTests.swift",
       "sha256": "0d0e8b8d1d6a555bcd8aecfdb8853ae7df31b28b539adce5c820600697e3c1fb"
     },
     {
@@ -968,7 +968,7 @@
       "historical_sha256": "e08a37391e69a591ef1adf0697b8333852a7c88336a9b745e189c90d219c499f",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/GuardianRegistrationTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/GuardianRegistrationTests.swift",
       "sha256": "e08a37391e69a591ef1adf0697b8333852a7c88336a9b745e189c90d219c499f"
     },
     {
@@ -978,7 +978,7 @@
       "historical_sha256": "f173cd9dc3fbdcb1ff193c243e9d54ccf52052d90c89d396a10f34275fdde414",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/GuardianUnregistrationTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/GuardianUnregistrationTests.swift",
       "sha256": "f173cd9dc3fbdcb1ff193c243e9d54ccf52052d90c89d396a10f34275fdde414"
     },
     {
@@ -988,7 +988,7 @@
       "historical_sha256": "e1cc44b9fd653a5c7b85483de1a0335a3c97f2872952b9bcff8bad3db8d0654d",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/HomebrewArchiveAcceptanceTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/HomebrewArchiveAcceptanceTests.swift",
       "sha256": "e1cc44b9fd653a5c7b85483de1a0335a3c97f2872952b9bcff8bad3db8d0654d"
     },
     {
@@ -998,7 +998,7 @@
       "historical_sha256": "9f60f2ffadeaea85962e7df30cde6330bfd031e97567232156528e3cd7e1580b",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/HomebrewAutomationConsentTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/HomebrewAutomationConsentTests.swift",
       "sha256": "9f60f2ffadeaea85962e7df30cde6330bfd031e97567232156528e3cd7e1580b"
     },
     {
@@ -1008,7 +1008,7 @@
       "historical_sha256": "058cd9625029e0a15f416a89a5eacdace414eacccd49c87687396d24ebff422e",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/KeyboardCharacterMappingTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardCharacterMappingTests.swift",
       "sha256": "058cd9625029e0a15f416a89a5eacdace414eacccd49c87687396d24ebff422e"
     },
     {
@@ -1018,7 +1018,7 @@
       "historical_sha256": "ef7565644fce667aa7a30e1ca508361b013501a6149d4f8ade515f7571f705c4",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/KeyboardGeometryTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardGeometryTests.swift",
       "sha256": "ef7565644fce667aa7a30e1ca508361b013501a6149d4f8ade515f7571f705c4"
     },
     {
@@ -1028,7 +1028,7 @@
       "historical_sha256": "7a8416dcb470965a87cce4f308615939200b7de8aafdb6c072328f6b90347b7b",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceProbeTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceProbeTests.swift",
       "sha256": "7a8416dcb470965a87cce4f308615939200b7de8aafdb6c072328f6b90347b7b"
     },
     {
@@ -1038,7 +1038,7 @@
       "historical_sha256": "dd63291c327060482c5a57bc48da53a6521c391afafb2aa0b20e7629cef7a0ad",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestDiagnostics.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestDiagnostics.swift",
       "sha256": "dd63291c327060482c5a57bc48da53a6521c391afafb2aa0b20e7629cef7a0ad"
     },
     {
@@ -1048,7 +1048,7 @@
       "historical_sha256": "5b3e8603ddfdd1c9cff0683e6ffcb3fd66de81e5365e3e764465f17b98e449b3",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestTransport.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestTransport.swift",
       "sha256": "5b3e8603ddfdd1c9cff0683e6ffcb3fd66de81e5365e3e764465f17b98e449b3"
     },
     {
@@ -1058,7 +1058,7 @@
       "historical_sha256": "65f5d2b2f6e7b822c459288e2bb16254dc5ab3f3b178031b11296489889e54f6",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/KeychainTokenWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeychainTokenWorkerTests.swift",
       "sha256": "65f5d2b2f6e7b822c459288e2bb16254dc5ab3f3b178031b11296489889e54f6"
     },
     {
@@ -1068,7 +1068,7 @@
       "historical_sha256": "4f480fa6bd22aad0aabdaabb742d0b96998a6342c1747d0efb0d9182386aa655",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift",
       "sha256": "9fd40a92f7e2e514a29b7747ad0ab22fe089bac5e1012e864cf3e1629962a0e8"
     },
     {
@@ -1078,7 +1078,7 @@
       "historical_sha256": "7c1c82dda758663b0e93740c55ab0139eb3dc626c6cf274a7957fb7fb8474d94",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LauncherLogTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherLogTests.swift",
       "sha256": "7c1c82dda758663b0e93740c55ab0139eb3dc626c6cf274a7957fb7fb8474d94"
     },
     {
@@ -1088,7 +1088,7 @@
       "historical_sha256": "ded61f9a65667acd2a8e445a4da758a06d6281f2a5573426dcee5f4622f7b35c",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift",
       "sha256": "ded61f9a65667acd2a8e445a4da758a06d6281f2a5573426dcee5f4622f7b35c"
     },
     {
@@ -1098,7 +1098,7 @@
       "historical_sha256": "ca29b59d78c4f4e02acef564c774311cbea84d57c8b34f99fa5d4d36a9df4293",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LoginStartupWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoginStartupWorkerTests.swift",
       "sha256": "ca29b59d78c4f4e02acef564c774311cbea84d57c8b34f99fa5d4d36a9df4293"
     },
     {
@@ -1108,7 +1108,7 @@
       "historical_sha256": "50c0ccd4135112ac43c65efe3db33664b624326966e3488f793ed4468075cebb",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift",
       "sha256": "64966864219c3ac4d360f4e6e9641e15b5ab88515874dcab1806ccc83bff230f"
     },
     {
@@ -1118,7 +1118,7 @@
       "historical_sha256": "1b4279cb8b02de2c17a60aee3610c1a3b1cc5155bc58d6ac37119190a4722a3b",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWPADWireTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWPADWireTests.swift",
       "sha256": "1b4279cb8b02de2c17a60aee3610c1a3b1cc5155bc58d6ac37119190a4722a3b"
     },
     {
@@ -1128,7 +1128,7 @@
       "historical_sha256": "37e3001e74f5fedb419fcc3e3c08632664c9a97c08e411363208d325837b9d80",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift",
       "sha256": "37e3001e74f5fedb419fcc3e3c08632664c9a97c08e411363208d325837b9d80"
     },
     {
@@ -1138,7 +1138,7 @@
       "historical_sha256": "ef4882cc6ac6a7c578e756405cb4ae77f0f80243e96e6417f4fff69be2b54243",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
       "sha256": "774549205624192feaebad02234887e1b0a418504dca95e9253cf222d79af03c"
     },
     {
@@ -1148,7 +1148,7 @@
       "historical_sha256": "07258f4035d7c76681ba5f6804378ae35de866044ad1c584c1fd69266ebef575",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift",
       "sha256": "07258f4035d7c76681ba5f6804378ae35de866044ad1c584c1fd69266ebef575"
     },
     {
@@ -1158,7 +1158,7 @@
       "historical_sha256": "5c9678273e2883d737cdc9ea8b6a7ec31dc646540cb4fa5133ff4cb29757b450",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedOllamaAPIWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedOllamaAPIWorkerTests.swift",
       "sha256": "5c9678273e2883d737cdc9ea8b6a7ec31dc646540cb4fa5133ff4cb29757b450"
     },
     {
@@ -1168,7 +1168,7 @@
       "historical_sha256": "cbdc0421d0479512e0e8bd50c51eff541c5782effdbb15c35432eabfd196401e",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift",
       "sha256": "cbdc0421d0479512e0e8bd50c51eff541c5782effdbb15c35432eabfd196401e"
     },
     {
@@ -1178,18 +1178,18 @@
       "historical_sha256": "0da5f9a83258311cc5fc210ba7b44aa0801f6347887a8f5f698064f6abd00534",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedPTYWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPTYWorkerTests.swift",
       "sha256": "0da5f9a83258311cc5fc210ba7b44aa0801f6347887a8f5f698064f6abd00534"
     },
     {
       "git_blob": "05cc42ed1839c6635f72615599aa338febdd5818",
       "historical_git_blob": "05cc42ed1839c6635f72615599aa338febdd5818",
       "historical_roster_member": true,
-      "historical_sha256": "a5c65cc90c315d6183dedf5376a9e2b1bc7ba105a0d3f021fb1bd2a399d090fb",
+      "historical_sha256": "bb28a764d360eebbcc3e315a72c8a3bfd2e9b9e162a85d7427dabecf3ffea37e",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NativeFixtureChildEnvironmentTests.swift",
-      "sha256": "a5c65cc90c315d6183dedf5376a9e2b1bc7ba105a0d3f021fb1bd2a399d090fb"
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeFixtureChildEnvironmentTests.swift",
+      "sha256": "bb28a764d360eebbcc3e315a72c8a3bfd2e9b9e162a85d7427dabecf3ffea37e"
     },
     {
       "git_blob": "7b09f33223047361ed1d6bbfd2c6465574e8aa2b",
@@ -1198,7 +1198,7 @@
       "historical_sha256": "c5fc9a251c9de50196e0ef97ee7741ecdc3e01078cbeb7f77fabd6927a2a20c3",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift",
       "sha256": "769b8165854f4dd4d7b854385adca1f273c5d3149f5fbdece4b524fd7d9d64ca"
     },
     {
@@ -1208,7 +1208,7 @@
       "historical_sha256": "dbc8a50dcddbfb532967a46f1c1cd103bc059dbc7b52e25024206d07c5c499e9",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedAutomationQueryWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedAutomationQueryWorkerTests.swift",
       "sha256": "dbc8a50dcddbfb532967a46f1c1cd103bc059dbc7b52e25024206d07c5c499e9"
     },
     {
@@ -1218,7 +1218,7 @@
       "historical_sha256": "71423ce63bd394f8f630e0870f03635ce0ba0f485f4ccff09324b41a30a0c636",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift",
       "sha256": "71423ce63bd394f8f630e0870f03635ce0ba0f485f4ccff09324b41a30a0c636"
     },
     {
@@ -1228,7 +1228,7 @@
       "historical_sha256": "b896fdbabfe931a4ffe42aa05dfe05096c06ee5750936b0491252717471a0185",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedProgramWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedProgramWorkerTests.swift",
       "sha256": "b896fdbabfe931a4ffe42aa05dfe05096c06ee5750936b0491252717471a0185"
     },
     {
@@ -1238,7 +1238,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCLIGuestOwnerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCLIGuestOwnerTests.swift",
       "sha256": "cd277db140380ccc4f6610d24f626c3536cbf2c7dfc05a13baf955d31ff6cbd0"
     },
     {
@@ -1248,7 +1248,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeConsoleConfigurationTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeConsoleConfigurationTests.swift",
       "sha256": "d304fbcc05a9b3324d3147c1b830494460a26d69edff8994126129ecdb55a190"
     },
     {
@@ -1258,7 +1258,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreExitObservationTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreExitObservationTests.swift",
       "sha256": "27671c94e9e190f4f55566f966ef26b7d139020ce19022bcf8e0531425235193"
     },
     {
@@ -1268,7 +1268,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift",
       "sha256": "9a22b6136786f3098615fb28749644c6bbc9690fac848956a6d40a51c1dc9a77"
     },
     {
@@ -1278,7 +1278,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstalledPeerOwnerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstalledPeerOwnerTests.swift",
       "sha256": "c86edf208ada491ae6fb320c49de32ba22229ae76d7b4c9f5de3ba9a9dca7c08"
     },
     {
@@ -1288,7 +1288,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeLifecycleInitializerCustodyTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeLifecycleInitializerCustodyTests.swift",
       "sha256": "e363c3ccb82d3777d6c0f37c7fe3810dbe0942f9fb5340f418901a4c3f6356fd"
     },
     {
@@ -1298,7 +1298,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeMaintenanceJournalAdmissionTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeMaintenanceJournalAdmissionTests.swift",
       "sha256": "ebece62a96f88e5e2d31b9a9cccfc3b2399473305cafe12dc7046e60f2777a9c"
     },
     {
@@ -1308,7 +1308,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeNamespaceCloseOrderTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeNamespaceCloseOrderTests.swift",
       "sha256": "d080963da1910b9eb20487200d5993d72bfcfa6a09580adfc65420020973fcea"
     },
     {
@@ -1318,7 +1318,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeUserConsoleOwnerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeUserConsoleOwnerTests.swift",
       "sha256": "85ca84d604d8d40ca109956d499360313ba344ad862b9b346e5ef9e781bab9a0"
     },
     {
@@ -1328,7 +1328,7 @@
       "historical_sha256": "e3cc74c624e45af69ff318befb2a634792dd2002124bb369028a6e3119967374",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift",
       "sha256": "e3cc74c624e45af69ff318befb2a634792dd2002124bb369028a6e3119967374"
     },
     {
@@ -1338,7 +1338,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportMainOperationTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportMainOperationTests.swift",
       "sha256": "c7b52afe1adcf27e87b944dba4dcd61a81565d61eaa0c4c7f0d6289787875b63"
     },
     {
@@ -1348,7 +1348,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportTests.swift",
       "sha256": "85af76070cfc4ef012d9a7112e88db77a0bb8a2cf75b2c031c45680faaa8004c"
     },
     {
@@ -1358,7 +1358,7 @@
       "historical_sha256": null,
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportWorkerTests.swift",
       "sha256": "a327cc77f259e37e6b50ed77ed6911363c9b7abd18b8db56115801c84f7bae5a"
     },
     {
@@ -1368,7 +1368,7 @@
       "historical_sha256": "2d8659dfaaf3f261706181ae932ce7c186168670e9388c3ab5f1fbdb3c1a416e",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/POSIXCompatibilityTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/POSIXCompatibilityTests.swift",
       "sha256": "2d8659dfaaf3f261706181ae932ce7c186168670e9388c3ab5f1fbdb3c1a416e"
     },
     {
@@ -1378,7 +1378,7 @@
       "historical_sha256": "434f0214434a3c154b20d1aaafeb9b005e88f5735b625e1db76f98aae36bcafb",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift",
       "sha256": "434f0214434a3c154b20d1aaafeb9b005e88f5735b625e1db76f98aae36bcafb"
     },
     {
@@ -1388,7 +1388,7 @@
       "historical_sha256": "d3637e9c4d0e8c846e99af05ba379a6cdd7fe20856e11159ab43dc22eb94058f",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
       "sha256": "cb7bc059549bb18e2e651e2f92e1576ec0ce1bd033ce4b5a43119d20fcefe4b1"
     },
     {
@@ -1398,7 +1398,7 @@
       "historical_sha256": "407809d2bcb141bfe77cf210df562b2d25ac917a8ab4096454dd713fb6c4efe6",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift",
       "sha256": "407809d2bcb141bfe77cf210df562b2d25ac917a8ab4096454dd713fb6c4efe6"
     },
     {
@@ -1408,28 +1408,28 @@
       "historical_sha256": "92a28189ad211dfa9be2b1e12ce259f89d9b0a6f457aca6a0871ca2299f80382",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/UninstallWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UninstallWorkerTests.swift",
       "sha256": "92a28189ad211dfa9be2b1e12ce259f89d9b0a6f457aca6a0871ca2299f80382"
     },
     {
       "git_blob": "78f3caad23158bbf3abf598775053075c6de4744",
       "historical_git_blob": "78f3caad23158bbf3abf598775053075c6de4744",
       "historical_roster_member": true,
-      "historical_sha256": "84734dd47fee490d5b490160f69b3f4d23e10dfa9d87147e43184f85051ab7de",
+      "historical_sha256": "a7b7444de84b8f19834dcc578709f54a6558afa9dfc81239f8a68afe1f800c5e",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/UpdateChannelFeedTests.swift",
-      "sha256": "84734dd47fee490d5b490160f69b3f4d23e10dfa9d87147e43184f85051ab7de"
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdateChannelFeedTests.swift",
+      "sha256": "a7b7444de84b8f19834dcc578709f54a6558afa9dfc81239f8a68afe1f800c5e"
     },
     {
       "git_blob": "a1f4e5e573d5034fe02d2db200a1f652f1e6c445",
       "historical_git_blob": "a1f4e5e573d5034fe02d2db200a1f652f1e6c445",
       "historical_roster_member": true,
-      "historical_sha256": "9cd11a76d9984ab504e370e1459f01124adc61a273bb9e4ac572f7ead31e192f",
+      "historical_sha256": "80a4fb0e0874e17ceba4019447d8872db9c4b0e7b35098fc6c7c314648efba51",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/UpdateConsentPolicyTests.swift",
-      "sha256": "9cd11a76d9984ab504e370e1459f01124adc61a273bb9e4ac572f7ead31e192f"
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdateConsentPolicyTests.swift",
+      "sha256": "80a4fb0e0874e17ceba4019447d8872db9c4b0e7b35098fc6c7c314648efba51"
     },
     {
       "git_blob": "b138196fb6ec459d71ef1461c155675d7a356e62",
@@ -1438,7 +1438,7 @@
       "historical_sha256": "c52a49d58a89688ffe3b334ae18e8ae4baa16405cf9bb538a1f9871ee9f7c476",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/UpdaterCommandRouterTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdaterCommandRouterTests.swift",
       "sha256": "c52a49d58a89688ffe3b334ae18e8ae4baa16405cf9bb538a1f9871ee9f7c476"
     },
     {
@@ -1448,7 +1448,7 @@
       "historical_sha256": "1baf071c760158f7c34b6e7b8df63eaf083bd27d49fcc1d4c0637ac3f26f16fb",
       "input_kind": "target-input",
       "mode": "100644",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift",
       "sha256": "1baf071c760158f7c34b6e7b8df63eaf083bd27d49fcc1d4c0637ac3f26f16fb"
     }
   ],

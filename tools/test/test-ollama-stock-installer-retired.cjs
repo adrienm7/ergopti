@@ -28,7 +28,7 @@ const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LLM_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos', 'ai', 'engine');
+const LLM_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'ai', 'engine');
 const VERIFIER = path.join(LLM_ROOT, 'ensure-ollama-deps.sh');
 
 const results = [];

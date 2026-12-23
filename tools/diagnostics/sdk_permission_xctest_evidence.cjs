@@ -204,14 +204,14 @@ function sourceReceipt(repository, candidate) {
 		const bytes = readBoundedRegular(path.join(repository, relative), 1048576);
 		sources[relative] = crypto.createHash('sha256').update(bytes).digest('hex');
 	}
-	const relative = `apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${SUITE}.swift`;
+	const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${SUITE}.swift`;
 	if (
 		!Object.hasOwn(sources, relative) ||
 		!Object.hasOwn(sources, 'tools/diagnostics/sdk_permission_xctest_evidence.cjs')
 	)
 		throw new Error('SDK observation source unavailable.');
 	const worker =
-		'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift';
+		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift';
 	if (!Object.hasOwn(sources, worker)) throw new Error('SDK worker source unavailable.');
 	validateNativeSources(
 		readBoundedRegular(path.join(repository, relative), 1048576),

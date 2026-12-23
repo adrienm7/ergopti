@@ -35,7 +35,7 @@ const path = require('node:path');
 const { parse } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const CATALOGUE = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const ALLOWLIST = path.join(CATALOGUE, 'collision_allowlist.json');
 const CORPUS = path.join(SHARED, 'tests', 'corpus', 'hotstrings', 'collision_report_vectors.json');

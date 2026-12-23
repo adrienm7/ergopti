@@ -42,7 +42,7 @@ const recipe = pipeline
 	assert.ok(tokens.length >= 5, `the stamp steps must replace their placeholders: ${tokens}`);
 	const bundleSource = fs
 		.readFileSync(
-			path.join(__dirname, '../../apps/ergoptia/windows/core/lifecycle/engine/bundle.ahk'),
+			path.join(__dirname, '../../apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk'),
 			'utf8'
 		)
 		.split('\n');
@@ -72,7 +72,7 @@ if (process.platform !== 'win32') {
 } else {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-bundle-stamp-'));
 	try {
-		const file = path.join(root, 'apps/ergoptia/windows/core/lifecycle/engine/bundle.ahk');
+		const file = path.join(root, 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk');
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		const source =
 			'\uFEFF; Unicode: café / 𐐀 / 中文\n' +

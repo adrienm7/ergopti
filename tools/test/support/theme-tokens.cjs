@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui');
+const UI = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui');
 
 /** Reads the light custom properties of theme.css and of the generated scale its looks read. */
 function themeProperties() {

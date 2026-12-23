@@ -43,15 +43,18 @@ function verdict(overrides, usePolicy = policy) {
 
 // 2. A new download nobody reviewed fails, in each driver's language.
 for (const [file, text] of [
-	['apps/ergoptia/linux/modules/new_feature.lua', 'HttpClient.download(url, {}, path, {}, done)'],
 	[
-		'apps/ergoptia/windows/modules/new_feature.ahk',
+		'apps/ergoptia/src/linux/modules/new_feature.lua',
+		'HttpClient.download(url, {}, path, {}, done)'
+	],
+	[
+		'apps/ergoptia/src/windows/modules/new_feature.ahk',
 		'Download("https://example.invalid/m.bin", Path)'
 	],
-	['apps/ergoptia/windows/vendor/new_feature.ps1', 'Invoke-WebRequest -Uri $u -OutFile $p'],
-	['apps/ergoptia/macos/modules/new_feature.sh', 'curl --fail \\\n\t--output "$p" "$u"'],
-	['apps/ergoptia/macos/ai/new_model.py', 'snapshot_download("org/model")'],
-	['apps/ergoptia/macos/ai/new_pull.lua', 'run("ollama pull " .. tag)']
+	['apps/ergoptia/src/windows/vendor/new_feature.ps1', 'Invoke-WebRequest -Uri $u -OutFile $p'],
+	['apps/ergoptia/src/macos/modules/new_feature.sh', 'curl --fail \\\n\t--output "$p" "$u"'],
+	['apps/ergoptia/src/macos/ai/new_model.py', 'snapshot_download("org/model")'],
+	['apps/ergoptia/src/macos/ai/new_pull.lua', 'run("ollama pull " .. tag)']
 ]) {
 	const errors = verdict({ [file]: text });
 	assert.ok(
@@ -61,7 +64,7 @@ for (const [file, text] of [
 }
 
 // 3. A registered site whose count grows fails until it is reviewed.
-const mb = 'apps/ergoptia/windows/ai/engine/ollama/managed_bootstrap.ahk';
+const mb = 'apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk';
 const mbText = Gate.readRepo(mb);
 assert.ok(
 	verdict({ [mb]: `${mbText}\n; ollama pull again\n` }).some((e) =>
@@ -86,7 +89,7 @@ assert.ok(
 );
 
 // 6. The macOS and Linux boot gates are each load-bearing.
-const macInit = 'apps/ergoptia/macos/init.lua';
+const macInit = 'apps/ergoptia/src/macos/init.lua';
 const macErrors = verdict({
 	[macInit]: Gate.readRepo(macInit).replace('if boot_llm_enabled then', 'if true then')
 });
@@ -106,7 +109,7 @@ const on = JSON.stringify({ ...JSON.parse(Gate.readRepo(defaults)), llm_enabled:
 assert.ok(verdict({ [defaults]: on }).some((e) => e.includes('llm_enabled must default to false')));
 
 // 8. A removed site is reported so its entry cannot outlive it.
-const ps1 = 'apps/ergoptia/windows/vendor/ergopti_updater_staging.ps1';
+const ps1 = 'apps/ergoptia/src/windows/vendor/ergopti_updater_staging.ps1';
 assert.ok(verdict({ [ps1]: null }).some((e) => e.includes('no longer exists')));
 
 // 9. The policy needs an AI-off gate per OS and a guard per site.

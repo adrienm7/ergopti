@@ -5,7 +5,7 @@
 # MODULE: macOS developer app runner
 # DESCRIPTION:
 # Builds Ergoptia.app in developer source mode and opens it: its launcher
-# runs the Lua of this clone (apps/ergoptia/macos), so a saved .lua edit
+# runs the Lua of this clone (apps/ergoptia/src/macos), so a saved .lua edit
 # reloads the driver and the menu's Reload picks it up. A stock Hammerspoon can
 # no longer run the driver (core/lifecycle/engine/reload/instance_admission.lua), so this replaces
 # the former ~/.hammerspoon bootstrap installer.
@@ -24,8 +24,8 @@ set -euo pipefail
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 APP_PATH="$REPO_ROOT/build/macos/$ERGOPTI_APP_BUNDLE"
 
 fail() { printf '[macos-dev-app] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -39,8 +39,8 @@ case "$#:${1:-}" in
 esac
 
 [ "$(uname -s)" = Darwin ] || fail "The developer app is built and run on macOS only."
-[ -f "$REPO_ROOT/apps/ergoptia/macos/init.lua" ] \
-	|| fail "No driver at $REPO_ROOT/apps/ergoptia/macos/init.lua."
+[ -f "$REPO_ROOT/apps/ergoptia/src/macos/init.lua" ] \
+	|| fail "No driver at $REPO_ROOT/apps/ergoptia/src/macos/init.lua."
 
 # Every process running a binary of an ErgoptiPlus bundle, installed or built
 # here: the launcher, its embedded Hammerspoon and the remap guardian, which
@@ -115,10 +115,10 @@ python3 "$REPO_ROOT/tools/dev/stage-macos-dev-ollama-catalogue.py" || catalogue_
 	|| log "WARNING: the managed Ollama was not built from this clone's pinned sources (exit $catalogue_status, reason above); the owned Ollama install stays unavailable until this runs again."
 
 open "$APP_PATH"
-log "Opened $APP_PATH; its Lua runs from $REPO_ROOT/apps/ergoptia/macos."
+log "Opened $APP_PATH; its Lua runs from $REPO_ROOT/apps/ergoptia/src/macos."
 log "A saved .lua edit reloads the driver; the menu's Reload does it on demand."
 # The launcher log's folder and name come from their shared declaration.
-field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/_shared")" \
+field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/src/_shared")" \
 	|| fail "Cannot resolve the driver folders from app_dirs.toml."
 eval "$field_paths"
 log "Launcher trail: $LOG_DEFAULT_DIR/$LOG_LAUNCHER (look for 'developer source mode')."

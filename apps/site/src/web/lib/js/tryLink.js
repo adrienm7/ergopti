@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Try Link
  * DESCRIPTION:
- * The site frames the Lab's « Essayer » page (apps/ergoptia/_shared/
+ * The site frames the Lab's « Essayer » page (apps/ergoptia/src/_shared/
  * ui/layout_try). Its address names the layout typed (?layout=ergopti); this
  * module hands that parameter, and an anchor of the former « Essayer » page,
  * on to the frame. The page is prerendered: the address is read in the

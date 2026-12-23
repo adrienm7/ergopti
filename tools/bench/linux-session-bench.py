@@ -3,7 +3,7 @@
 """Latency of the Linux daemon in a real desktop session, as medians and p95.
 
 The real daemon runs unchanged over the container kernel model
-(apps/ergoptia/linux/tests/hardware/core/virtual_kernel_preload.c) in an X
+(apps/ergoptia/src/linux/tests/hardware/core/virtual_kernel_preload.c) in an X
 session (Xvfb, openbox, the accessibility bus, a focused GTK field) with a
 StatusNotifier host standing in for the panel. Every path is timed from
 outside the daemon, at the boundary a user feels:
@@ -46,7 +46,7 @@ import threading
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-HARDWARE = ROOT / "apps/ergoptia/linux/tests/hardware"
+HARDWARE = ROOT / "apps/ergoptia/src/linux/tests/hardware"
 sys.path.insert(0, str(HARDWARE))
 
 import container_session as cs  # noqa: E402
@@ -403,7 +403,7 @@ def registry_ms(section, key):
     and of the hot-path slow threshold."""
     import tomllib
 
-    path = ROOT / "apps/ergoptia/_shared/core/timing/data/constants.toml"
+    path = ROOT / "apps/ergoptia/src/_shared/core/timing/data/constants.toml"
     return tomllib.loads(path.read_text())[section][key]
 
 

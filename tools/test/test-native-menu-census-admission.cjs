@@ -84,7 +84,7 @@ for (const name of ['test-native-menu-rows.cjs', 'test-native-menu-census-admiss
 }
 
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-native-census-admission-'));
-const sourceRoot = path.join(fixture, 'apps', 'ergoptia');
+const sourceRoot = path.join(fixture, 'apps', 'ergoptia', 'src');
 const childPath = path.join(fixture, TOOL);
 const baselinePath = path.join(fixture, BASELINE);
 let checks = 0;
@@ -110,7 +110,7 @@ function reset() {
 	write(BASELINE, JSON.stringify(legacy.baseline, null, '\t') + '\n');
 	// Current retirement needs real declaration and lexer inputs on every reset.
 	// The menu declarations live in the tray-menu source, read through its owner.
-	write('apps/ergoptia/_shared/menu/data/menu.toml', '[menu]\nowner = "retained"\n');
+	write('apps/ergoptia/src/_shared/menu/data/menu.toml', '[menu]\nowner = "retained"\n');
 	for (const owner of [
 		'tools/lib/menu-source.cjs',
 		'tools/lib/paths.cjs',
@@ -121,7 +121,7 @@ function reset() {
 	])
 		write(owner, fs.readFileSync(path.join(ROOT, owner)));
 	write(
-		'apps/ergoptia/_shared/menu/data/menu_manifest.json',
+		'apps/ergoptia/src/_shared/menu/data/menu_manifest.json',
 		JSON.stringify({
 			top_level: [{ id: 'llm' }],
 			llm_menu: [{ id: 'llm_toggle' }]
@@ -326,8 +326,8 @@ try {
 	// may be absent, with independently authored current declaration controls.
 	const retired = 'macos/ui/menu/menu_llm/live_mode_panel.lua';
 	// The menu declarations live in the tray-menu source.
-	const menuSource = 'apps/ergoptia/_shared/menu/data/menu.toml';
-	const generated = 'apps/ergoptia/_shared/menu/data/menu_manifest.json';
+	const menuSource = 'apps/ergoptia/src/_shared/menu/data/menu.toml';
+	const generated = 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json';
 	const lexer = 'tools/lib/script-source.cjs';
 	const retiredFixture = () => {
 		reset();

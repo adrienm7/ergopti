@@ -15,7 +15,7 @@ This file lists features and fixes. The checks only real hardware can answer are
 
 - [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
       (`src/` and `static/` are gone, 17 packages hold their code by OS), but most files still live in
-      `apps/ergoptia/{windows,macos,linux,_shared}`: the macOS and Linux halves of hotstrings, shortcuts, gestures,
+      `apps/ergoptia/src/{windows,macos,linux,_shared}`: the macOS and Linux halves of hotstrings, shortcuts, gestures,
       tap-hold, clipboard, dictionary, keyboard and the metrics windows. Target and order: the structure plan and its
       `steps.md`. One module per batch, first those no branch in flight touches, then each other one as soon as its
       branches have landed. Details and the finished moves: « Restructure batches after v1.2.0 » below.

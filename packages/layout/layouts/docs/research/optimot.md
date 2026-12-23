@@ -133,7 +133,7 @@ Notes: the Ergo-L corpora are downloadable from the Ergo-L repository [13].
 No exact Optimot SFB percentage was found in a primary source. Ergopti's own
 analyser records Optimot (ISO KLA file) at SFB 1.088% on the
 `fr_don_quichotte` corpus and 1.262% on `corpus_nemolivier`
-(`apps/ergoptia/_shared/tests/corpus/layout_analysis/library_golden.json`);
+(`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`);
 these are in-repository values, not the author's claims.
 
 ## Known weaknesses and criticisms

@@ -308,7 +308,7 @@ function runContractCases(verifyStartup) {
 function runFixtureSchemaCases(verifyStartup) {
 	const registry = path.resolve(
 		__dirname,
-		'../../apps/ergoptia/_shared/settings/data/config_schema/migrations.toml'
+		'../../apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml'
 	);
 	const current = currentSchemaVersion();
 	const future = current + 1;

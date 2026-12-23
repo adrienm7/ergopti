@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const json = (...parts) => JSON.parse(fs.readFileSync(path.join(...parts), 'utf8'));
 
 const roles = json(SHARED, 'shortcuts', 'data', 'actions', 'slot_roles.json');

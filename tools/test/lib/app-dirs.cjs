@@ -27,6 +27,7 @@ const APP_DIRS = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'core',
 	'fs',

@@ -12,7 +12,7 @@ const path = require('node:path');
 const { fillCatalogue } = require('../lib/products.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const BRAND = /^\s*Ergopti(?:Plus|a)?\b/;
-const MANIFEST = 'apps/ergoptia/_shared/ui/apps.manifest.json';
+const MANIFEST = 'apps/ergoptia/src/_shared/ui/apps.manifest.json';
 
 /**
  * The product names of the shared title policy (apps.manifest.json
@@ -440,7 +440,7 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 }
 
 function main(root = ROOT) {
-	const localeDir = path.join(root, 'apps/ergoptia/_shared/core/i18n/data/locales');
+	const localeDir = path.join(root, 'apps/ergoptia/src/_shared/core/i18n/data/locales');
 	const locales = Object.fromEntries(
 		fs
 			.readdirSync(localeDir)
@@ -461,9 +461,11 @@ function main(root = ROOT) {
 		['macos', '.lua'],
 		['linux', '.lua']
 	]) {
-		const files = walk(path.join(root, 'apps/ergoptia', platform), extension);
+		const files = walk(path.join(root, 'apps/ergoptia/src', platform), extension);
 		for (const file of files) {
-			const relative = path.relative(path.join(root, 'apps/ergoptia'), file).replaceAll('\\', '/');
+			const relative = path
+				.relative(path.join(root, 'apps/ergoptia/src'), file)
+				.replaceAll('\\', '/');
 			const result = auditSource(
 				fs.readFileSync(file, 'utf8'),
 				extension === '.lua',

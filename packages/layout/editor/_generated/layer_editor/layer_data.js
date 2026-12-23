@@ -2,11 +2,11 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/physical_keys.json
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/keyboard_forms.json
-// Source: apps/ergoptia/_shared/layouts/data/layer_actions.toml
-// Source: apps/ergoptia/_shared/layouts/data/layers.recommended.toml
-// Source: apps/ergoptia/_shared/tap_hold/data/defaults.toml
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/keyboard_forms.json
+// Source: apps/ergoptia/src/_shared/layouts/data/layer_actions.toml
+// Source: apps/ergoptia/src/_shared/layouts/data/layers.recommended.toml
+// Source: apps/ergoptia/src/_shared/tap_hold/data/defaults.toml
 // Run: npm run codegen:layer-editor-data:js
 // ==========================================
 

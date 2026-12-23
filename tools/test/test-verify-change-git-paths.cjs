@@ -24,7 +24,7 @@ const { changedFiles, parseChangedPaths, selectGates } = require('./verify-chang
 const scratch = path.resolve(__dirname, '../../.rtk');
 fs.mkdirSync(scratch, { recursive: true });
 const root = fs.mkdtempSync(path.join(scratch, 'verify-git-paths-'));
-const macos = 'apps/ergoptia/macos/';
+const macos = 'apps/ergoptia/src/macos/';
 const names = ['plain.lua', 'with space.lua', 'été.lua'];
 if (process.platform !== 'win32')
 	names.push(
@@ -116,7 +116,7 @@ try {
 	check('staged modification and deletion', null, [files[1], files[2]]);
 	const edited = commit(initial);
 	check('committed modification and deletion', `${initial}..${edited}`, [files[1], files[2]]);
-	const destination = 'apps/ergoptia/linux/moved with space.lua';
+	const destination = 'apps/ergoptia/src/linux/moved with space.lua';
 	fs.mkdirSync(path.dirname(path.join(root, destination)), { recursive: true });
 	git(['mv', '--', files[1], destination]);
 	check('cross-driver staged rename retains both endpoints', null, [files[1], destination]);

@@ -46,13 +46,13 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 			);
 			break;
 		case 'autohotkey':
-			files = import.meta.glob('/apps/ergoptia/windows/*.ahk', {
+			files = import.meta.glob('/apps/ergoptia/src/windows/*.ahk', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'autohotkey_exe':
-			files = import.meta.glob('/apps/ergoptia/windows/compiled/*.exe', {
+			files = import.meta.glob('/apps/ergoptia/src/windows/compiled/*.exe', {
 				query: '?url',
 				import: 'default'
 			});

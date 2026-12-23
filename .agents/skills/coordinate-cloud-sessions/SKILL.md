@@ -68,14 +68,14 @@ restart that discards a child's context.
    rerun with that SHA as the resume point.
 4. Resolve conflicts by owner, never by hand-merging an output:
 
-   | Conflict in                                                                                                     | Resolution                                                                                                                          |
-   | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-   | `tools/test/features/*/suite.json` ordinals                                                                     | keep both checks, then `node tools/dev/coordinator/renumber-suite-ordinals.cjs` and `node tools/test/test-js-feature-inventory.cjs` |
-   | `packages/services/i18n/locales/*.json`                                                                         | merge the keys in the package (both sides' keys, `en.json` first), then `npm run gen`                                               |
-   | a `_generated/` file                                                                                            | take either side, then `npm run gen` and `npm run gen:check`                                                                        |
-   | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/_shared/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
-   | a sealed Windows updater source or the seal input                                                               | resolve the source, then reseal once at the end of the batch (skill `ahk-driver`, "Sealed updater sources")                         |
-   | `.claude/skills/**`                                                                                             | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
+   | Conflict in                                                                                                         | Resolution                                                                                                                          |
+   | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+   | `tools/test/features/*/suite.json` ordinals                                                                         | keep both checks, then `node tools/dev/coordinator/renumber-suite-ordinals.cjs` and `node tools/test/test-js-feature-inventory.cjs` |
+   | `packages/services/i18n/locales/*.json`                                                                             | merge the keys in the package (both sides' keys, `en.json` first), then `npm run gen`                                               |
+   | a `_generated/` file                                                                                                | take either side, then `npm run gen` and `npm run gen:check`                                                                        |
+   | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/src/_shared/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
+   | a sealed Windows updater source or the seal input                                                                   | resolve the source, then reseal once at the end of the batch (skill `ahk-driver`, "Sealed updater sources")                         |
+   | `.claude/skills/**`                                                                                                 | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
 
    Order matters for the locales: the package first, then `npm run gen`, so
    the mount and every generator that reads it see the merged catalogue;

@@ -22,8 +22,8 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const VENDOR = path.join(ROOT, 'apps/ergoptia/windows/vendor');
-const MODULE = path.join(ROOT, 'apps/ergoptia/_shared/core/network/native/go/native_http');
+const VENDOR = path.join(ROOT, 'apps/ergoptia/src/windows/vendor');
+const MODULE = path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/native/go/native_http');
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(VENDOR, 'ergopti-proxy-relay.json'), 'utf8'));
@@ -70,7 +70,7 @@ for (const name of ['ergopti-proxy-relay.exe', 'ergopti-proxy-relay.json'])
 	assert.ok(shipped.includes(`vendor/${name}`), `the bundle ships ${name}`);
 
 const bootstrap = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/windows/ai/engine/ollama/managed_bootstrap.ahk'),
+	path.join(ROOT, 'apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk'),
 	'utf8'
 );
 assert.match(bootstrap, /LLM_OLLAMA_PROXY_RELAY_MANIFEST := "ergopti-proxy-relay\.json"/);

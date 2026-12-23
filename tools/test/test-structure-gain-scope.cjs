@@ -24,7 +24,7 @@ const Apply = require('../audit/structure/apply-step.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
-const FILE = 'apps/ergoptia/macos/infra/zz_probe_sections.lua';
+const FILE = 'apps/ergoptia/src/macos/infra/zz_probe_sections.lua';
 
 function run() {
 	const { map } = Plan.moveMap();

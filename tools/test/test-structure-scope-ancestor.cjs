@@ -23,8 +23,8 @@ const Plan = require('../audit/structure/plan.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const GROUPS = [
-	'apps/ergoptia/linux/tests/support/module_groups.lua',
-	'apps/ergoptia/macos/tests/support/module_groups.lua'
+	'apps/ergoptia/src/linux/tests/support/module_groups.lua',
+	'apps/ergoptia/src/macos/tests/support/module_groups.lua'
 ];
 
 /** The repository map with only `id`'s moves applied, as the runner builds it. */

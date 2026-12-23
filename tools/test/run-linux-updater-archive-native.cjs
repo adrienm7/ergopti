@@ -489,7 +489,7 @@ async function run({
 		ordinary(key);
 		fs.chmodSync(key, 0o600);
 		phase = 'archive';
-		const hardware = path.join(clone, 'apps/ergoptia/linux/tests/hardware');
+		const hardware = path.join(clone, 'apps/ergoptia/src/linux/tests/hardware');
 		const fixture = path.join(hardware, 'updater/run_updater_archive_pipeline.py');
 		ordinary(fixture);
 		const lua = path.join(hardware, 'updater/run_archive_pipeline.lua');

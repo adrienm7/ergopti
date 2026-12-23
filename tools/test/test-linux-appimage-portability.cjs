@@ -234,7 +234,7 @@ passed++;
 	}
 	// The plain statement a user reads: the minimum glibc and the musl refusal, in the
 	// docs and in the locale text AppRun prints.
-	const readme = read('apps/ergoptia/linux/README.md');
+	const readme = read('apps/ergoptia/src/linux/README.md');
 	assert.ok(
 		readme.includes(`**glibc ${Ceiling.GLIBC_CEILING} or newer**`),
 		'the README states the minimum glibc'
@@ -317,7 +317,7 @@ assert.doesNotMatch(
 	'the launch environment reaches host programs and names no library directory'
 );
 assert.doesNotMatch(
-	read('apps/ergoptia/linux/install.sh'),
+	read('apps/ergoptia/src/linux/install.sh'),
 	/LD_LIBRARY_PATH/,
 	'the installer has no library path of its own to keep from apt, dnf or pkexec'
 );
@@ -663,7 +663,7 @@ passed++;
 		'no library the recipient list documents is staged'
 	);
 	const runtime = JSON.parse(
-		read('apps/ergoptia/_shared/core/network/data/linux_native_runtime.json')
+		read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json')
 	);
 	assert.ok(!Object.hasOwn(runtime.network_runtime.portable, 'gio_modules'));
 	// The release workflow runs the closure check, which now refuses them too.
@@ -682,7 +682,7 @@ assert.ok(!/export PATH=/.test(environment), 'owned programs run by absolute pat
 // daemon reads them from there; the template spells them as shell variable
 // names, so they are pinned here (a rename on one side alone loses the record).
 const HostRecord = JSON.parse(
-	read('apps/ergoptia/_shared/core/text/data/identifiers.json')
+	read('apps/ergoptia/src/_shared/core/text/data/identifiers.json')
 ).linux_host_environment;
 assert.ok(
 	environment.includes(`${HostRecord.names_env}="LUA_PATH `) &&
@@ -809,7 +809,7 @@ passed++;
 {
 	const flatpakBuilder = read('tools/build/build-linux-flatpak.sh');
 	const flatpakModules = require('../codegen/codegen-linux-native-runtime.cjs').flatpakModules(
-		JSON.parse(read('apps/ergoptia/_shared/core/network/data/linux_native_runtime.json'))
+		JSON.parse(read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json'))
 	);
 	assert.ok(
 		!/\blgi\b|girepository/.test(flatpakBuilder + flatpakModules),
@@ -1218,7 +1218,10 @@ for (const [relative, minimum] of [
 	['tools/test/test-site-github-release.cjs', 1],
 	['tools/build/build-linux-appimage.sh', 0],
 	['tools/build/appimage-oldest-lts.sh', 0],
-	['apps/ergoptia/linux/tests/unit/updater/engine/check/test_manager_module_loads_without.lua', 1]
+	[
+		'apps/ergoptia/src/linux/tests/unit/updater/engine/check/test_manager_module_loads_without.lua',
+		1
+	]
 ]) {
 	const text = read(relative);
 	for (const name of text.match(/[A-Za-z0-9_.${}-]+\.AppImage\b/gi) ?? []) {

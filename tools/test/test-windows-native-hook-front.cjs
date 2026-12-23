@@ -34,7 +34,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const PROBE = path.join(WINDOWS, 'tests', 'hardware', 'hook_front_reassert.ahk');
 const DLL = path.join(WINDOWS, 'vendor', 'ergopti_nav_owner.dll');
 const AHK = process.env.ERGOPTI_AHK_EXE || 'C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey64.exe';

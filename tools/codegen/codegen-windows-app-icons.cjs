@@ -35,7 +35,7 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUNDLES_DIR = path.join(ROOT, 'apps', 'ergoptia', 'macos', 'apps');
+const BUNDLES_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'apps');
 const OUTPUT_DIR = repoPaths.abs('site_img', 'apps');
 
 /** Small-icon sizes of the display scales from 100 % to 300 %. */

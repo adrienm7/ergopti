@@ -18,7 +18,7 @@
     "tis_closures": 7
   },
   "git_blob": "7b09f33223047361ed1d6bbfd2c6465574e8aa2b",
-  "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift",
+  "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift",
   "predecessor_causal_assertion_line": 435,
   "predecessor_git_blob": "e1879c6e7985d044c41dd0dc5af6329cb0b37be6",
   "predecessor_sha256": "105820510cbe3c5c13dee94d30d7ef1ea738fa9131907ae3cc12278dc10a96f7",

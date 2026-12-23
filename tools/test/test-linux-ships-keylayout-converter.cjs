@@ -53,12 +53,12 @@ const PACKAGED_DIR = 'linux/xkb_generation';
 const INSTALLER_DIR = repoPaths.rel('ergopti.linux.xkb_installation');
 const INSTALLER = `${INSTALLER_DIR}/user_layout_installer.py`;
 const PACKAGED_INSTALLER_DIR = 'linux/xkb_installation';
-const LAYOUT_DEFAULTS = JSON.parse(read('apps/ergoptia/_shared/layouts/data/defaults.json'));
-const DRIVERS = path.join(ROOT, 'apps/ergoptia');
+const LAYOUT_DEFAULTS = JSON.parse(read('apps/ergoptia/src/_shared/layouts/data/defaults.json'));
+const DRIVERS = path.join(ROOT, 'apps/ergoptia/src');
 const DRIVER = appPath('linux');
 const HELPERS = path.join(DRIVER, 'install/xkb_helpers.sh');
 const OWNERSHIP = path.join(DRIVER, 'install/ownership.sh');
-const INSTALL_SH = 'apps/ergoptia/linux/install.sh';
+const INSTALL_SH = 'apps/ergoptia/src/linux/install.sh';
 const SYSTEM_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/system_install.lua');
 const SYSTEM_DIR = 'xkb_system';
 

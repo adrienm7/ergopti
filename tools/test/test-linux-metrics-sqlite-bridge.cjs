@@ -11,8 +11,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const root = path.join(__dirname, '../..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
-const reader = read('apps/ergoptia/linux/metrics/engine/reader/sqlite_reader.lua');
-const bridge = read('apps/ergoptia/linux/metrics/ui/metrics_typing/bridge.lua');
+const reader = read('apps/ergoptia/src/linux/metrics/engine/reader/sqlite_reader.lua');
+const bridge = read('apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua');
 const data = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
 const html = read(repoPaths.rel('lab.ui', 'metrics_typing/index.html'));
 
@@ -27,7 +27,7 @@ assert.match(reader, /flags = \{ "-readonly", "-json" \}/);
 // dialect; the aggregate table is asserted on the catalogue the reader renders.
 assert.match(reader, /Queries\.render\(name, "cli_json"/);
 assert.match(
-	read('apps/ergoptia/_shared/metrics/data/db/queries.sql'),
+	read('apps/ergoptia/src/_shared/metrics/data/db/queries.sql'),
 	/FROM agg_app_day\{\{where\}\}/
 );
 // The reader reaches its nine n-gram tables through a code-to-table map now,

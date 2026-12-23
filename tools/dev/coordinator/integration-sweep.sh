@@ -50,12 +50,12 @@ while IFS= read -r check; do
 	fi
 done < "$OUT/node-reds.txt"
 
-(cd apps/ergoptia/linux && HOME="$HOME_DIR" timeout 2400 luajit tests/run.lua > "$OUT/linux.log" 2>&1)
+(cd apps/ergoptia/src/linux && HOME="$HOME_DIR" timeout 2400 luajit tests/run.lua > "$OUT/linux.log" 2>&1)
 echo "linux:"
 grep -E '^  - ' "$OUT/linux.log" | cut -c1-140
 
 # One process per group: a single macOS suite process slows down progressively.
-cd apps/ergoptia/macos || exit 1
+cd apps/ergoptia/src/macos || exit 1
 for group in meta core modules menu_llm menu_input ui other integration; do
 	HOME="$(mktemp -d "$OUT/home.XXXX")" timeout 1500 lua tests/run.lua --module="$group" > "$OUT/mac-$group.log" 2>&1
 	echo "mac $group rc=$? $(grep -E '^Passed|^Failed' "$OUT/mac-$group.log" | tr '\n' ' ')"

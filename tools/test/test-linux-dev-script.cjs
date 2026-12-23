@@ -25,8 +25,8 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-linux-dev.sh';
-const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.sh';
-const DRIVER = 'apps/ergoptia/linux';
+const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
+const DRIVER = 'apps/ergoptia/src/linux';
 const LIBRARY = `${DRIVER}/bin/libergopti_archive_publication.so`;
 
 if (process.platform === 'win32') {

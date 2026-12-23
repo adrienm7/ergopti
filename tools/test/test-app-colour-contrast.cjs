@@ -282,7 +282,7 @@ for (const [what, colour] of [
 		'step dot ' + what + ' must stand out of the page'
 	);
 // The windows that were always dark or always light follow the system
-// (maintainer, 2026-12-22). Their small texts and buttons keep the enhanced
+// (maintainer, 2026-12-22; test-shared-ui-theme.cjs keeps a page from pinning one). Their small texts and buttons keep the enhanced
 // contrast (WCAG 1.4.6) in both appearances: the statistics were #888 (4.4:1), Cancel 4.1:1
 // on its wash, the empty release list #555 (2.3:1) and the release footer #666.
 const FOLLOWING_WINDOWS = {
@@ -298,15 +298,17 @@ const FOLLOWING_WINDOWS = {
 	model_browser: ['.chip', '.chip.default', '.btn-use'],
 	paths_editor: ['.subtitle', '.tag-default', '.tag-modified', '.btn-browse'],
 	personal_info_editor: ['.cancel', '.save'],
-	release_notes: ['.empty-notes']
+	release_notes: ['.empty-notes'],
+	onboarding: [
+		'.hint',
+		'.primary',
+		'.secondary',
+		'.register-status.register-ok',
+		'.register-status.register-err'
+	]
 };
 const APPEARANCES = [THEME, DARK_THEME];
 for (const [id, selectors] of Object.entries(FOLLOWING_WINDOWS)) {
-	assert.doesNotMatch(
-		fs.readFileSync(shared('ui', id, 'index.html'), 'utf8'),
-		/<html [^>]*data-theme=/,
-		id + ' must follow the system, not pin an appearance'
-	);
 	const css = fs.readFileSync(shared('ui', id, 'style.css'), 'utf8');
 	const own = [...css.matchAll(/(?:^|\n):root \{([^}]*)\}/g)].map((m) => m[1]).join('\n');
 	for (const source of APPEARANCES) {
@@ -325,6 +327,18 @@ for (const [id, selectors] of Object.entries(FOLLOWING_WINDOWS)) {
 			assert.ok(ratio >= ENHANCED_CONTRAST, `${mode} ${id} ${selector}: ${ratio.toFixed(2)}:1`);
 		}
 	}
+}
+
+// A field's example text: the browsers' own grey was 2.4:1 to 4.6:1, and axe does
+// not measure it. It is readable on every surface a field can have.
+{
+	const example = prop(block(THEME, ':where(input, textarea)::placeholder'), 'color');
+	for (const source of APPEARANCES)
+		for (const surface of ['canvas', 'panel', 'card', 'inset', 'raised']) {
+			const back = channels(token(source, 'scale-' + surface));
+			const ratio = contrast(paint(example, undefined, source), back);
+			assert.ok(ratio >= ENHANCED_CONTRAST, `example text on ${surface}: ${ratio.toFixed(2)}:1`);
+		}
 }
 
 // The colour-blind setting under high contrast: that look's green and red won

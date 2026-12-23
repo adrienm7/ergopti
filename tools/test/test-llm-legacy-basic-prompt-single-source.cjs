@@ -29,9 +29,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 const LEGACY_IDS_JSON = repoPaths.abs('ai', 'data/legacy_ids.json');
 const PROFILES_JSON = repoPaths.abs('ai', 'data/profiles.json');
-const GENERATED_AHK = path.join(ROOT, 'apps/ergoptia/windows/_generated/llm_profiles_data.ahk');
-const PROFILES_AHK = path.join(ROOT, 'apps/ergoptia/windows/ai/engine/settings/profiles.ahk');
-const PROFILES_LUA = path.join(ROOT, 'apps/ergoptia/macos/ai/engine/settings/profiles.lua');
+const GENERATED_AHK = path.join(ROOT, 'apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk');
+const PROFILES_AHK = path.join(ROOT, 'apps/ergoptia/src/windows/ai/engine/settings/profiles.ahk');
+const PROFILES_LUA = path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/settings/profiles.lua');
 
 let _pass = 0;
 let _fail = 0;

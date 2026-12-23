@@ -3,11 +3,11 @@
 local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/managed_native_python_test%.lua$"))
 local repository = arg[1] or root
-package.path = repository .. "/apps/ergoptia/_shared/?.lua;" .. package.path
+package.path = repository .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
-local Interpreter = assert(loadfile(repository .. "/apps/ergoptia/macos/ai/adapters/python_interpreter.lua"))()
+local Interpreter = assert(loadfile(repository .. "/apps/ergoptia/src/macos/ai/adapters/python_interpreter.lua"))()
 local system = nil
 Interpreter.resolve = function() return system end
 package.loaded["ai.adapters.python_interpreter"] = Interpreter
@@ -62,7 +62,7 @@ package.loaded["core.process.adapters.task_lifecycle"] = {
 }
 local native_probe = {}
 package.loaded["ai.adapters.native_python_probe"] = native_probe
-local Provider = assert(loadfile(root .. "/apps/ergoptia/macos/ai/engine/bootstrap/managed_native_python.lua"))()
+local Provider = assert(loadfile(root .. "/apps/ergoptia/src/macos/ai/engine/bootstrap/managed_native_python.lua"))()
 local resolve = Provider.resolve
 function Provider.resolve()
 	-- Each original vector receives an isolated real owner. A duplicate or
@@ -70,7 +70,7 @@ function Provider.resolve()
 	Locator.duplicate = catalogue.downloads.duplicate and "unqualified" or nil
 	Locator.arm64 = type(catalogue.downloads.arm.minor) == "number"
 		and "cpython-3.11.16-macos-aarch64-none/bin/python3.11" or false
-	local actual = assert(loadfile(root .. "/apps/ergoptia/macos/ai/adapters/native_python_probe.lua"))()
+	local actual = assert(loadfile(root .. "/apps/ergoptia/src/macos/ai/adapters/native_python_probe.lua"))()
 	native_probe.get, native_probe.cancel = actual.get, actual.cancel
 	return resolve()
 end

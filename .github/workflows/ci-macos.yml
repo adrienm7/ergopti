@@ -83,7 +83,7 @@ env:
   ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
 
 jobs:
-  # One row per domain group of apps/ergoptia/macos/tests/support/
+  # One row per domain group of apps/ergoptia/src/macos/tests/support/
   # module_groups.lua (run.lua --module=<group>); the groups partition the
   # suite, so the rows together run every test module exactly once. The list
   # below must equal those groups, in order, except the integration group,
@@ -144,12 +144,12 @@ jobs:
         # Surface warnings without failing — pre-existing style issues
         # must not block the test step.
         run: |
-          luacheck apps/ergoptia/macos/tests apps/ergoptia/macos/updater/engine \
-            apps/ergoptia/macos/updater/engine || true
+          luacheck apps/ergoptia/src/macos/tests apps/ergoptia/src/macos/updater/engine \
+            apps/ergoptia/src/macos/updater/engine || true
 
       - name: Run unit + meta tests
         if: steps.unit-scope.outputs.run == 'true'
-        working-directory: apps/ergoptia/macos
+        working-directory: apps/ergoptia/src/macos
         # The focused-runner regression tests spawn child interpreters; pin
         # the same binary as this job so runner-image defaults (which may
         # resolve bare `lua` to an interpreter without package.searchpath)
@@ -163,12 +163,12 @@ jobs:
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-stubbed-unit.json"
           mkdir -p "$(dirname "$receipt")"
-          node ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --receipt "$receipt"
-          mode="$(node ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --validate-scope-receipt "$receipt")"
+          node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --receipt "$receipt"
+          mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --validate-scope-receipt "$receipt")"
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] macos-stubbed-unit: qualified=false; original command not executed."
           elif [ "$mode" = full ]; then
-              node ../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"
+              node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"
           else
               echo "Invalid command qualification disposition" >&2
               exit 1
@@ -247,10 +247,10 @@ jobs:
         run: sudo luarocks --lua-version 5.4 install luafilesystem
 
       - name: Run integration tests
-        working-directory: apps/ergoptia/macos
+        working-directory: apps/ergoptia/src/macos
         env:
           LUA: lua5.4
-        run: node ../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=integration
+        run: node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=integration
 
       # Timing JSON is best-effort diagnostics; interrupted runs may have no file.
       - name: Retain integration Lua timing diagnostics
@@ -464,13 +464,13 @@ jobs:
         # Exercises Registry + Expander via the stub layer against
         # hardcoded scenarios and all corpus vectors.
         # Exit 0 = all pass, 1 = at least one failure.
-        working-directory: apps/ergoptia/macos
+        working-directory: apps/ergoptia/src/macos
         run: |
           set -euo pipefail
           receipt="$RUNNER_TEMP/stable-macos-stubbed-e2e.json"
           mkdir -p "$(dirname "$receipt")"
-          node ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --receipt "$receipt"
-          mode="$(node ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --validate-scope-receipt "$receipt")"
+          node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --receipt "$receipt"
+          mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --validate-scope-receipt "$receipt")"
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] macos-stubbed-e2e: qualified=false; original command not executed."
           elif [ "$mode" = full ]; then
@@ -660,8 +660,8 @@ jobs:
           import re
           import tempfile
           from pathlib import Path
-          contract = json.loads(Path('apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').read_text())
-          official = json.loads(Path('apps/ergoptia/_shared/ai/data/ollama_release.json').read_text())
+          contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
+          official = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())
           architecture = {'arm64': 'arm64', 'x86_64': 'amd64'}[platform.machine()]
           assert platform.system() == 'Darwin'
           assert architecture == os.environ['ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE']
@@ -709,10 +709,10 @@ jobs:
         run: |
           set -euo pipefail
           # The Sparkle clone failed once on a hosted runner; only the resolve is retried (bounded).
-          bash tools/ci/swiftpm-resolve.sh apps/ergoptia/macos/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"
-          swift build -c release --product ErgoptiPlus --package-path apps/ergoptia/macos/launcher \
+          bash tools/ci/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"
+          swift build -c release --product ErgoptiPlus --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" 2>&1 | tee "$RUNNER_TEMP/managed-ollama-launcher-build.log"
-          launcher_bin="$(swift build -c release --show-bin-path --package-path apps/ergoptia/macos/launcher --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift")"
+          launcher_bin="$(swift build -c release --show-bin-path --package-path apps/ergoptia/src/macos/launcher --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift")"
           test -x "$launcher_bin/ErgoptiPlus"
           echo "ERGOPTI_OLLAMA_LAUNCHER=$launcher_bin/ErgoptiPlus" >> "$GITHUB_ENV"
           test -d "$launcher_bin/Sparkle.framework"
@@ -747,7 +747,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients"
-          python3 tools/test/export-macos-managed-http-test-deps.py apps/ergoptia/macos/uv.lock > "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients.requirements"
+          python3 tools/test/export-macos-managed-http-test-deps.py apps/ergoptia/src/macos/uv.lock > "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients.requirements"
           "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients/bin/python" -m pip install --require-hashes --only-binary=:all: -r "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients.requirements"
           echo "ERGOPTI_NATIVE_HTTP_PYTHON=$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients/bin/python" >> "$GITHUB_ENV"
       - name: Receive actual private-session and numeric TLS peer controls
@@ -835,7 +835,7 @@ jobs:
           set -euo pipefail
           test -n "$ImageOS" && test -n "$ImageVersion"
           inputs="$(
-            git ls-files -s apps/ergoptia/macos/launcher .github/ci
+            git ls-files -s apps/ergoptia/src/macos/launcher .github/ci
             printf 'image %s %s %s\n' "$ImageOS" "$ImageVersion" "$(uname -m)"
             swift --version 2>&1
             printf 'release %s %s %s %s %s\n' "$ERGOPTI_DEV_RELEASE_RELEASE" "$ERGOPTI_DEV_RELEASE_PRERELEASE" \
@@ -891,7 +891,7 @@ jobs:
           set -euo pipefail
           transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/listener-xctest.log"
           set +e
-          swift test --package-path apps/ergoptia/macos/launcher \
+          swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter 'ManagedOllamaAPIWorkerTests|ManagedPTYWorkerTests|ManagedImageAliasTests|OwnedSuspendedImageTests|ManagedListenerPathIdentityTests|ManagedNetworkBootstrapTests' 2>&1 | tee "$transcript"
           statuses=("${PIPESTATUS[@]}")
@@ -920,7 +920,7 @@ jobs:
           log_source="$ERGOPTI_OLLAMA_BUILD_ROOT/daily-log-native-source.json"
           node tools/diagnostics/native_daemon_log_xctest_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$log_source"
           set +e
-          swift test --package-path apps/ergoptia/macos/launcher \
+          swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])SuspendedImageLogCaptureTests([/.]|$)' 2>&1 | tee "$log_transcript"
           log_statuses=("${PIPESTATUS[@]}")
@@ -932,7 +932,7 @@ jobs:
           logger_source="$ERGOPTI_OLLAMA_BUILD_ROOT/logger-original-42-source.json"
           node tools/diagnostics/native_logger_regression_xctest_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$logger_source"
           set +e
-          swift test --package-path apps/ergoptia/macos/launcher \
+          swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])(LoggerDatagramWorkerTests|OwnedLogDirectoryTests)([/.]|$)' 2>&1 | tee "$logger_transcript"
           logger_statuses=("${PIPESTATUS[@]}")
@@ -1007,8 +1007,8 @@ jobs:
           evidence="$RUNNER_TEMP/number-row-source-evidence"
           mkdir "$evidence"
           transcript="$evidence/number-row-xctest.log"
-          source="apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
-          producer="apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"
+          source="apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
+          producer="apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git show "$GITHUB_SHA:$source" | cmp - "$source"
           git show "$GITHUB_SHA:$producer" | cmp - "$producer"
@@ -1021,7 +1021,7 @@ jobs:
           # selection receipt names whether com.apple.tsm.uiserver's owner ran.
           bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/macos/launcher \
+          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])NumberRowSourceProbeTests([/.]|$)' 2>&1 | tee "$transcript"
           number_row_statuses=("${PIPESTATUS[@]}")
@@ -1129,7 +1129,7 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/native-input-source-launcher-evidence"
           mkdir "$evidence"
-          driver="apps/ergoptia/macos"
+          driver="apps/ergoptia/src/macos"
           sources=(
             "$driver/launcher/Tests/ErgoptiPlusTests/NativeInputSourceSelectionTests.swift"
             "$driver/launcher/Tests/ErgoptiPlusTests/InputSourceSelectionWorkerTests.swift"
@@ -1234,7 +1234,7 @@ jobs:
           source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"
           node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"
           set +e
-          swift test --package-path apps/ergoptia/macos/launcher \
+          swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])ManagedPACSourceTests([/.]|$)' 2>&1 | tee "$transcript"
           source_statuses=("${PIPESTATUS[@]}")
@@ -1283,7 +1283,7 @@ jobs:
           test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"
           transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-xctest.log"
           set +e
-          swift test --package-path apps/ergoptia/macos/launcher \
+          swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter 'ManagedHTTPWorkerTests|ManagedHTTPWireTests|ManagedHTTPWPADWireTests' ${native_pac_skip_args[@]+"${native_pac_skip_args[@]}"} 2>&1 | tee "$transcript"
           pac_statuses=("${PIPESTATUS[@]}")
@@ -1338,7 +1338,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               test "$profile" = stable-v1-0-2-20261017-six-macos-native-scopes || test "$profile" = stable-v1-0-3-20261018-macos-native-scopes
               "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1
-              "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1
+              "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1
               echo "[DEFERRED] macos-native-http: only wire receiver omitted; owned-process and client-only remain mandatory; qualified=false."
           elif [ "$mode" = full ]; then
               set -euo pipefail
@@ -1350,12 +1350,12 @@ jobs:
               set +e
               "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"
               owned_status=("${PIPESTATUS[@]}")
-              "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"
+              "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"
               public_status=("${PIPESTATUS[@]}")
               set -e
               node tools/ci/native_http_clock_evidence.cjs begin "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/source-before.json" || clock_status=1
               set +e
-              ERGOPTI_NATIVE_CLOCK_EVIDENCE="$clock_root/payload" "$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"
+              ERGOPTI_NATIVE_CLOCK_EVIDENCE="$clock_root/payload" "$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"
               client_status=("${PIPESTATUS[@]}")
               set -e
               for code in "${owned_status[@]}" "${public_status[@]}" "${client_status[@]}"; do
@@ -1701,7 +1701,7 @@ jobs:
             ${{ runner.temp }}/swift-launcher-ci/artifacts
             ${{ runner.temp }}/swift-launcher-ci/checkouts
             ${{ runner.temp }}/swift-launcher-ci/repositories
-          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/macos/launcher/Package.swift') }}
+          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/src/macos/launcher/Package.swift') }}
           restore-keys: |
             swiftpm-${{ runner.os }}-${{ runner.arch }}-
       - name: Install scoped Sparkle signing tool
@@ -1730,7 +1730,7 @@ jobs:
           source_receipt="$evidence/item36-source.json"
           node tools/diagnostics/item36_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/macos/launcher \
+          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$RUNNER_TEMP/swift-launcher-ci" \
             --filter 'ReleaseArchiveStagingTests|SparkleArchiveUpdateAcceptanceTests|HomebrewArchiveAcceptanceTests' 2>&1 | tee "$transcript"
           item36_statuses=("${PIPESTATUS[@]}")
@@ -1750,7 +1750,7 @@ jobs:
           source_receipt="$evidence/sdk-permission-source.json"
           node tools/diagnostics/sdk_permission_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/macos/launcher \
+          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \
             --scratch-path "$RUNNER_TEMP/swift-launcher-ci" \
             --filter 'OwnedAutomationQueryWorkerTests.testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata' 2>&1 | tee "$transcript"
           sdk_statuses=("${PIPESTATUS[@]}")
@@ -1847,7 +1847,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/managed-http-native-clients"
-          python3 tools/test/export-macos-managed-http-test-deps.py apps/ergoptia/macos/uv.lock > "$RUNNER_TEMP/managed-http-native-clients.requirements"
+          python3 tools/test/export-macos-managed-http-test-deps.py apps/ergoptia/src/macos/uv.lock > "$RUNNER_TEMP/managed-http-native-clients.requirements"
           "$RUNNER_TEMP/managed-http-native-clients/bin/python" -m pip install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/managed-http-native-clients.requirements"
           echo "ERGOPTI_NATIVE_HTTP_PYTHON=$RUNNER_TEMP/managed-http-native-clients/bin/python" >> "$GITHUB_ENV"
 
@@ -1859,7 +1859,7 @@ jobs:
             ${{ runner.temp }}/swift-launcher-ci/artifacts
             ${{ runner.temp }}/swift-launcher-ci/checkouts
             ${{ runner.temp }}/swift-launcher-ci/repositories
-          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/macos/launcher/Package.swift') }}
+          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/src/macos/launcher/Package.swift') }}
           restore-keys: |
             swiftpm-${{ runner.os }}-${{ runner.arch }}-
 
@@ -1873,11 +1873,11 @@ jobs:
       - name: Resolve SwiftPM dependencies
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         shell: bash
-        run: bash tools/ci/swiftpm-resolve.sh apps/ergoptia/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
+        run: bash tools/ci/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
 
       - name: Lint remap guardian LaunchAgent
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: plutil -lint apps/ergoptia/macos/launcher/fr.ergopti.ergoptia.remap-guardian.plist
+        run: plutil -lint apps/ergoptia/src/macos/launcher/fr.ergopti.ergoptia.remap-guardian.plist
 
       # The helper refuses foreign contexts; inactive policy retains full tests.
       - name: Prepare scoped native qualification profile
@@ -1903,7 +1903,7 @@ jobs:
           set -euo pipefail
           # The exclusion check loads the workflow model, which parses YAML.
           npm ci --ignore-scripts --no-audit --no-fund
-          swift package dump-package --package-path apps/ergoptia/macos/launcher \
+          swift package dump-package --package-path apps/ergoptia/src/macos/launcher \
             > "$RUNNER_TEMP/dev-release-qualification/swift-package.json"
           node tools/test/test-macos-dev-qualification-deferral.cjs \
             --package-dump "$RUNNER_TEMP/dev-release-qualification/swift-package.json"
@@ -1932,7 +1932,7 @@ jobs:
           set -euo pipefail
           status=0
           "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1
-          "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1
+          "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1
           receipt="$RUNNER_TEMP/stable-macos-native-http-package.json"
           mkdir -p "$(dirname "$receipt")"
           node tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"
@@ -1940,7 +1940,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."
           elif [ "$mode" = full ]; then
-              "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py || status=1
+              "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1
           else
               echo "Invalid command qualification disposition" >&2
               exit 1
@@ -2037,7 +2037,7 @@ jobs:
           # refusal here carries the text-input agents' state and a named receipt.
           bash tools/diagnostics/macos_text_input_agents.sh "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" before
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" ${pac_skip_args[@]+"${pac_skip_args[@]}"} 2>&1 | tee "$xctest_log"
+          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" ${pac_skip_args[@]+"${pac_skip_args[@]}"} 2>&1 | tee "$xctest_log"
           swift_pipeline_status=("${PIPESTATUS[@]}")
           node tools/diagnostics/swift_xctest_evidence.cjs "$xctest_log" "${swift_pipeline_status[0]}" "${swift_pipeline_status[1]}" "$RUNNER_TEMP/swift-launcher-evidence/verdict.json" --pac-qualification-receipt "$pac_receipt" ${brew_evidence_args[@]+"${brew_evidence_args[@]}"}
           xctest_evidence_status=$?
@@ -2774,7 +2774,7 @@ jobs:
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}
         with:
-          go-version-file: apps/ergoptia/_shared/core/network/native/go/native_http/go.mod
+          go-version-file: apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
           check-latest: false
           cache: false
 
@@ -2864,7 +2864,7 @@ jobs:
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}
         with:
-          go-version-file: apps/ergoptia/_shared/core/network/native/go/native_http/go.mod
+          go-version-file: apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
           check-latest: false
           cache: false
 

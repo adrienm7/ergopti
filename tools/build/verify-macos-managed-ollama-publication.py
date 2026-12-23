@@ -19,12 +19,12 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 IDENTIFIERS = json.loads(
     (
         Path(__file__).resolve().parents[2]
-        / "apps/ergoptia/_shared/core/text/data/identifiers.json"
+        / "apps/ergoptia/src/_shared/core/text/data/identifiers.json"
     ).read_text(encoding="utf-8")
 )
 APP_BUNDLE = IDENTIFIERS["app"]["bundle"]
 CATALOGUE = "managed_ollama_release.json"
-BUNDLE_CATALOGUE = APP_BUNDLE + "/Contents/Resources/apps/ergoptia/_shared/ai/data/" + CATALOGUE
+BUNDLE_CATALOGUE = APP_BUNDLE + "/Contents/Resources/apps/ergoptia/src/_shared/ai/data/" + CATALOGUE
 
 
 def module(name, path):

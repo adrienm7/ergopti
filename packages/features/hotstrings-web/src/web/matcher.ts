@@ -4,7 +4,7 @@
  * The hotstring matcher: given the text before the caret and the key just
  * typed, it says which hotstring fires and the edit that applies it.
  *
- * It follows Ergopti's shared matcher (apps/ergoptia/_shared/hotstrings/
+ * It follows Ergopti's shared matcher (apps/ergoptia/src/_shared/hotstrings/
  * engine/matcher/init.lua and core/text/engine/utils_core.lua):
  * 1. Two paths. An `immediate` trigger fires on its own last character; any
  *    other waits for its key, and the body it matches excludes that key. When

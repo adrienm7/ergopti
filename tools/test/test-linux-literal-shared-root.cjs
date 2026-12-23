@@ -15,7 +15,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/linux');
+const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
 const MODULE = 'core/logger/engine/shim.lua';
 
 /**
@@ -44,7 +44,7 @@ function literalRoot(file, block, variables) {
 // A real copy under a `;` path would cost a whole tree; the resolved value is
 // mapped back onto the checkout to prove it names the module root.
 const literal = '/tmp/ergopti;literal';
-const shared = path.join(ROOT, 'apps/ergoptia/_shared');
+const shared = path.join(ROOT, 'apps/ergoptia/src/_shared');
 
 const fromInstall = literalRoot(
 	path.join(DRIVER, 'install.sh'),

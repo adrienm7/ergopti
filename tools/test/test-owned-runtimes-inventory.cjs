@@ -183,7 +183,7 @@ check('a vendor executable named only in the shared identifiers is a Windows pro
 	// so no driver source types its name; the extractor reads the shared group.
 	const derived = Spawned.spawnedTools('windows');
 	assert.deepEqual(derived.get('ergopti_lua_export'), [
-		'apps/ergoptia/_shared/core/text/data/identifiers.json'
+		'apps/ergoptia/src/_shared/core/text/data/identifiers.json'
 	]);
 });
 

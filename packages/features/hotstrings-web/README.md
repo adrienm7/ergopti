@@ -5,7 +5,7 @@
 A small, dependency-free TypeScript hotstring engine for the browser, faithful
 to Ergopti's own hotstring semantics. Ergopti's website uses it to emulate
 hotstrings, and other editors (BookTool) import it. Its tests replay Ergopti's
-shared cross-driver corpus (`apps/ergoptia/_shared/tests/corpus/hotstrings/`)
+shared cross-driver corpus (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)
 live, so the engine stays held to the same contract as the macOS, Linux and
 Windows drivers.
 

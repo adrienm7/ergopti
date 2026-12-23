@@ -122,6 +122,7 @@ const PURITY_TEST_PATH = path.join(
 	REPO_ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'windows',
 	'tests',
 	'meta',

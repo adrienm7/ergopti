@@ -433,6 +433,9 @@ jobs:
       - name: Test the typing metrics card colours
         run: npm run test:browser:metrics-card-colours
 
+      - name: Test the metrics dashboards when the system turns dark
+        run: npm run test:browser:metrics-live-appearance
+
       - name: Plan both production site targets
         id: site-plan
         run: node tools/ci/site-matrix.cjs plan

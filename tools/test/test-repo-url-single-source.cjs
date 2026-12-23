@@ -44,7 +44,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = 'apps/ergoptia';
+const SP = 'apps/ergoptia/src';
 const DEFAULTS = `${SP}/_shared/updater/data/defaults.json`;
 const { owner, repo } = JSON.parse(fs.readFileSync(path.join(ROOT, DEFAULTS), 'utf8')).github;
 
@@ -63,7 +63,7 @@ const CODE_EXTENSIONS = new Set([
 
 // Paths allowed to spell the canonical URL: fixtures, tests and the example
 // extension users copy as a self-contained file
-const EXAMPLE_EXTENSION = /^apps\/ergoptia\/extensions\//;
+const EXAMPLE_EXTENSION = /^apps\/ergoptia\/src\/extensions\//;
 // The Linux layout installer users pipe from GitHub: it runs before anything
 // else is fetched, so it cannot read the defaults and holds the one typed copy,
 // which the check below pins to them.
@@ -80,7 +80,7 @@ assert.equal(
 // Only canonical test trees hold intentional foreign and copied URLs: a nested
 // directory named tests inside production code must not escape either policy.
 const FIXTURE_PATH =
-	/^apps\/ergoptia\/(?:(?:windows|macos|linux|_shared)\/tests|_shared\/lua\/test)\//;
+	/^apps\/ergoptia\/src\/(?:(?:windows|macos|linux|_shared)\/tests|_shared\/lua\/test)\//;
 
 /** Classifies the canonical test trees without admitting adjacent owners. */
 function isFixturePath(file) {
@@ -89,9 +89,9 @@ function isFixturePath(file) {
 
 // Self-test: canonical roots are fixtures; a production folder named tests is not.
 for (const [file, expected] of [
-	['apps/ergoptia/linux/tests/unit/x.lua', true],
-	['apps/ergoptia/_shared/tests/x_contract.lua', true],
-	['apps/ergoptia/macos/modules/tests/x.lua', false],
+	['apps/ergoptia/src/linux/tests/unit/x.lua', true],
+	['apps/ergoptia/src/_shared/tests/x_contract.lua', true],
+	['apps/ergoptia/src/macos/modules/tests/x.lua', false],
 	[repoPaths.rel('lab.ui', 'tests/x.js'), false]
 ])
 	assert.equal(isFixturePath(file), expected, `fixture classification of ${file}`);
@@ -99,7 +99,7 @@ for (const [file, expected] of [
 // A generator's committed output (windows/_generated/exe_version_info.ahk names
 // the issue tracker tools/lib/app-metadata.cjs derives from the defaults).
 const GENERATED_OUTPUT =
-	/^apps\/ergoptia\/(?:windows|macos|linux|_shared)\/(?:[^/]+\/)*_generated\//;
+	/^apps\/ergoptia\/src\/(?:windows|macos|linux|_shared)\/(?:[^/]+\/)*_generated\//;
 
 // Any GitHub repository whose name is an Ergopti one; "%." is the Lua pattern
 // spelling of the dot, which the changelog allow-pattern used
@@ -141,17 +141,17 @@ function violations(file, text) {
 const canonicalUrl = `https://github.com/${owner}/${repo}`;
 const foreignUrl = `https://github.com/${owner}-other/${repo}`;
 // Generated output may carry the derived URL; a hand-written sibling may not.
-assert.deepEqual(violations('apps/ergoptia/windows/_generated/x.ahk', canonicalUrl), []);
-assert.equal(violations('apps/ergoptia/windows/x_generated/x.ahk', canonicalUrl).length, 1);
-assert.equal(violations('apps/ergoptia/windows/x.ahk', canonicalUrl).length, 1);
+assert.deepEqual(violations('apps/ergoptia/src/windows/_generated/x.ahk', canonicalUrl), []);
+assert.equal(violations('apps/ergoptia/src/windows/x_generated/x.ahk', canonicalUrl).length, 1);
+assert.equal(violations('apps/ergoptia/src/windows/x.ahk', canonicalUrl).length, 1);
 
 // Classify complete fixture roots, never a filename that production can inherit.
 const TEST_ROOT_CASES = [
-	'apps/ergoptia/windows/tests/',
-	'apps/ergoptia/macos/tests/',
-	'apps/ergoptia/linux/tests/',
-	'apps/ergoptia/_shared/tests/',
-	'apps/ergoptia/_shared/tests/lua/'
+	'apps/ergoptia/src/windows/tests/',
+	'apps/ergoptia/src/macos/tests/',
+	'apps/ergoptia/src/linux/tests/',
+	'apps/ergoptia/src/_shared/tests/',
+	'apps/ergoptia/src/_shared/tests/lua/'
 ];
 const repeatedForeignUrl = `https://github.com/foreign-${owner}/${repo}-fork`;
 const probeText = `${canonicalUrl}\n${canonicalUrl}\n${repeatedForeignUrl} ${repeatedForeignUrl}`;
@@ -162,10 +162,10 @@ for (const root of TEST_ROOT_CASES) {
 	}
 }
 for (const file of [
-	'apps/ergoptia/_shared/repository_url_contract.lua',
-	'apps/ergoptia/_shared/test_support/url_probe.lua',
-	'apps/ergoptia/windows/modules/tests/url_probe.lua',
-	'apps/ergoptia/linux/platform/test/url_probe.lua',
+	'apps/ergoptia/src/_shared/repository_url_contract.lua',
+	'apps/ergoptia/src/_shared/test_support/url_probe.lua',
+	'apps/ergoptia/src/windows/modules/tests/url_probe.lua',
+	'apps/ergoptia/src/linux/platform/test/url_probe.lua',
 	'.github/scripts/tests/url_probe.js'
 ]) {
 	assert.deepEqual(
@@ -179,7 +179,7 @@ for (const file of [
 		`${file} must retain both production rules and every occurrence`
 	);
 }
-const extension = 'apps/ergoptia/extensions/example.lua';
+const extension = 'apps/ergoptia/src/extensions/example.lua';
 assert.deepEqual(violations(extension, canonicalUrl), []);
 assert.equal(
 	violations(extension, repeatedForeignUrl).length,
@@ -226,14 +226,14 @@ for (const [name, file, text, count] of [
 const controlSource = `local canonical = "https://github.com/${owner}/${repo}"
 local foreign = "https://github.com/foreign-owner/${repo}"`;
 for (const fixture of [
-	'apps/ergoptia/linux/tests/unit/repository_contract.lua',
-	'apps/ergoptia/_shared/tests/repository_contract.lua'
+	'apps/ergoptia/src/linux/tests/unit/repository_contract.lua',
+	'apps/ergoptia/src/_shared/tests/repository_contract.lua'
 ]) {
 	assert.deepEqual(violations(fixture, controlSource), [], fixture);
 }
 for (const product of [
 	repoPaths.rel('updater', 'engine/repository_url.lua'),
-	'apps/ergoptia/_shared/test_support/repository_url.lua'
+	'apps/ergoptia/src/_shared/test_support/repository_url.lua'
 ]) {
 	const found = violations(product, controlSource);
 	assert.equal(found.length, 2, product);
@@ -276,7 +276,7 @@ function scanTrackedFiles(list, read) {
 // Self-test: a refused read propagates instead of shrinking the coverage.
 assert.throws(
 	() =>
-		scanTrackedFiles(['apps/ergoptia/linux/modules/x.lua'], () => {
+		scanTrackedFiles(['apps/ergoptia/src/linux/modules/x.lua'], () => {
 			throw Object.assign(new Error('controlled read refusal'), { code: 'EACCES' });
 		}),
 	/controlled read refusal/
@@ -293,14 +293,14 @@ const { failures, scanned } = scanTrackedFiles(files, readTrackedSource);
 // ======= 1/ Hosts, Bundle Ids and App Names =======
 // ==================================================
 
-const IDENTIFIERS_REL = 'apps/ergoptia/_shared/core/text/data/identifiers.json';
+const IDENTIFIERS_REL = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
 const BASELINE_REL = 'tools/lint/identifier-literal-baseline.json';
 const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL), 'utf8'));
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
 // spell identifiers; so may the example extension users copy as one file.
 const IDENTIFIER_EXEMPT =
-	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/(extensions|_shared\/core\/text\/engine\/identifiers\.lua|_shared\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
+	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/src\/(extensions|_shared\/core\/text\/engine\/identifiers\.lua|_shared\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
 const COMMENT_LINE = /^\s*(--|;|\/\/|#|\*|\/\*)/;
 
 const KIND_PATTERNS = {
@@ -371,7 +371,7 @@ for (const [line, admitted] of [
 /** Counts the typed identifier copies on code lines, per file and kind. */
 function countIdentifierLiterals() {
 	const counts = {};
-	const listed = execFileSync('git', ['ls-files', '-z', '--', 'apps/ergoptia', 'tools'], {
+	const listed = execFileSync('git', ['ls-files', '-z', '--', 'apps/ergoptia/src', 'tools'], {
 		cwd: ROOT,
 		encoding: 'utf8',
 		maxBuffer: 64 * 1024 * 1024

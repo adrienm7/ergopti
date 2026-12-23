@@ -29,7 +29,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const repository = path.resolve(__dirname, '../..');
 const file = path.join(
 	repository,
-	'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift'
+	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift'
 );
 const owner = path.join(repository, 'tools/diagnostics/swift_xctest_evidence.cjs');
 const passed = [
@@ -131,7 +131,7 @@ assert.ok(
 	errors.failures.some(
 		(failure) =>
 			failure.file ===
-				'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift' &&
+				'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift' &&
 			failure.line === 99 &&
 			failure.message.includes('Échec % native')
 	)
@@ -140,7 +140,7 @@ assert.ok(
 // Plain helper prints are deliberately absent from its failure annotations.
 const censusFile = path.join(
 	repository,
-	'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 );
 const censusFacts =
 	'Native Sparkle census refusal: code=path-unavailable helper_pid=9123 path_errno=3 bsd_bytes=136 bsd_errno=0 bsd_state=zombie';
@@ -162,7 +162,7 @@ const censusFailure = annotatedCensus.failures.find((failure) =>
 assert.notEqual(censusFailure, undefined, 'the native snapshot is visible without raw CI logs');
 assert.equal(
 	annotation(censusFailure),
-	'::error title=Swift XCTest failure,file=apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=274::SparkleArchiveUpdateAcceptanceTests : failed - ' +
+	'::error title=Swift XCTest failure,file=apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=274::SparkleArchiveUpdateAcceptanceTests : failed - ' +
 		censusFacts
 );
 assert.equal(
@@ -397,7 +397,7 @@ try {
 	assert.equal(result.status, 1);
 	assert.match(
 		result.stdout,
-		/file=apps\/ergoptia\/macos\/launcher\/Tests\/ErgoptiPlusTests\/WindowTitlePolicyTests\.swift,line=99/
+		/file=apps\/ergoptia\/src\/macos\/launcher\/Tests\/ErgoptiPlusTests\/WindowTitlePolicyTests\.swift,line=99/
 	);
 	assert.match(result.stdout, /Échec %25 native/);
 	assert.equal(JSON.parse(fs.readFileSync(json, 'utf8')).complete, false);
@@ -1101,7 +1101,7 @@ console.log(
 		path.join(
 			__dirname,
 			'../..',
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift'
 		),
 		'utf8'
 	);
@@ -1318,7 +1318,7 @@ function stableV101PackageCollectorControls(repository) {
 		const text = fs.readFileSync(
 			path.join(
 				repository,
-				'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests',
+				'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests',
 				suite + '.swift'
 			),
 			'utf8'
@@ -1547,7 +1547,7 @@ function stableV103PackageCollectorControls(repository) {
 			.readFileSync(
 				path.join(
 					repository,
-					'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift'
+					'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift'
 				),
 				'utf8'
 			)

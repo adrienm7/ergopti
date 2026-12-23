@@ -30,7 +30,17 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { parse } = require('smol-toml');
 
-const MENU_DATA = path.join(__dirname, '..', '..', 'apps', 'ergoptia', '_shared', 'menu', 'data');
+const MENU_DATA = path.join(
+	__dirname,
+	'..',
+	'..',
+	'apps',
+	'ergoptia',
+	'src',
+	'_shared',
+	'menu',
+	'data'
+);
 const REVIEW_PATH = path.join(
 	__dirname,
 	'..',

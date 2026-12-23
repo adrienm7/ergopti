@@ -14,7 +14,7 @@ import time
 import unittest
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-NATIVE = REPOSITORY / "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility"
+NATIVE = REPOSITORY / "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility"
 FIXTURE = REPOSITORY / "tools/test/fixtures/owned_suspended_image_portable.c"
 EXPECTED = (
     "PASS 20 actual-C receiving-boundary controls; native SDK functions are explicit test doubles\n"

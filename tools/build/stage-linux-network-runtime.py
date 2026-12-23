@@ -986,7 +986,7 @@ def stage_lgi(luajit, prefix, owners):
 
 
 RECIPIENT_LIBRARIES = (
-    ROOT / "apps/ergoptia/_shared/updater/data/linux_appimage_recipient_libraries.json"
+    ROOT / "apps/ergoptia/src/_shared/updater/data/linux_appimage_recipient_libraries.json"
 )
 
 

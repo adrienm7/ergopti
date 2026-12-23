@@ -26,10 +26,10 @@
   },
   "historical_owner_images_unchanged_sha256": {
     "tools/diagnostics/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    "tools/diagnostics/number_row_current_network_causal.py": "47f3f65f00d31683f64c33d23d72b5d4b7629af61b3b2104d69452639dc78962",
-    "tools/diagnostics/number_row_native_causal.py": "fcbfae7563513d280c0ccfacd43b0fd2c2efd9996d487d4d86cdf72d38f5f476",
-    "tools/diagnostics/test_number_row_native_causal.py": "b955117a10d4d530aca2b6fe2a921d8a595eb09601bcf0484ecb5331b3e91c79",
-    "tools/diagnostics/test_number_row_source_composition.py": "c304ac95926c6ee26cea0e7412ca7c912c4a1aec1c6bcf7bbb399cc0a0d097db",
+    "tools/diagnostics/number_row_current_network_causal.py": "0cb0997594af56b52cc6b764c62a980a02c1de426f6c141c3a35362776d41f62",
+    "tools/diagnostics/number_row_native_causal.py": "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab",
+    "tools/diagnostics/test_number_row_native_causal.py": "8c8b17daf3f996b3a2e193bf168953fd1f28225532f003a59b24e6d67f55d71a",
+    "tools/diagnostics/test_number_row_source_composition.py": "c4db17ad866e9a6206ea5476185c05940aca5dac041395a3ba3b9d0ef8f08818",
     "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269"
   },
   "independent_source_review": {
@@ -44,8 +44,8 @@
     "total": 145
   },
   "reviewed_images_sha256": {
-    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift": "6b09c1ba4203f7b20bdabeac2800c2547898a75b9fdd6135dfa5bb18b680cd02",
-    "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift": "105820510cbe3c5c13dee94d30d7ef1ea738fa9131907ae3cc12278dc10a96f7",
+    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift": "6b09c1ba4203f7b20bdabeac2800c2547898a75b9fdd6135dfa5bb18b680cd02",
+    "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift": "105820510cbe3c5c13dee94d30d7ef1ea738fa9131907ae3cc12278dc10a96f7",
     "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw": "3c6216840a55ad0c7add3f7e86a0ac0d940f14a7fa89d1535d4dc5547d9d8a96",
     "tools/diagnostics/number_row_current_test_causal.py": "506b94773068753be949fa55f0f34a74c477f9bd5758adbdb118400e35f74a56",
     "tools/diagnostics/test_number_row_current_test_causal.py": "60ea40d7777e0f3f5e7f1bd77b80fc85f61da10a78bd3e4334228a8e3270e933",

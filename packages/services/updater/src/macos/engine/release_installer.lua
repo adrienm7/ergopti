@@ -182,7 +182,7 @@ M.SWAP_SCRIPT = table.concat({
 	'if "$launcher" "$rename_flag" move "$staged" "$app"; then',
 	'	echo "Installed."',
 	'	# A build carrying its boot reporter (updater/engine/boot_ready.lua) is checked; an older one is only opened',
-	'	if [ ! -f "$app/Contents/Resources/apps/ergoptia/macos/updater/engine/boot_ready.lua" ]; then',
+	'	if [ ! -f "$app/Contents/Resources/apps/ergoptia/src/macos/updater/engine/boot_ready.lua" ]; then',
 	'		/usr/bin/open -- "$app" || { echo "The installed app could not be opened."; exit 7; }',
 	'		exit 0',
 	'	fi',

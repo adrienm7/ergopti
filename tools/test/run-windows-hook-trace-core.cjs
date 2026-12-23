@@ -19,7 +19,7 @@ const { spawnSync } = require('node:child_process');
 const { compilePortable } = require('./lib/portable-c-compiler.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = path.join(ROOT, 'apps/ergoptia/windows/platform/native');
+const SOURCE = path.join(ROOT, 'apps/ergoptia/src/windows/platform/native');
 
 /**
  * Runs a raw child and preserves its exit status and diagnostics.

@@ -100,7 +100,10 @@ assert.equal(Scan.formatterFields('function M.other() end', 'M.fmt'), null);
 
 // Every formatter the vocabulary declares must still resolve to fields.
 const vocabulary = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/logger/data/vocabulary.json'), 'utf8')
+	fs.readFileSync(
+		path.join(ROOT, 'apps/ergoptia/src/_shared/core/logger/data/vocabulary.json'),
+		'utf8'
+	)
 );
 assert.ok(vocabulary.evidence_record_formatters.length > 0);
 for (const f of vocabulary.evidence_record_formatters) {

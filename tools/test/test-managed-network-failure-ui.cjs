@@ -17,7 +17,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { createClassList } = require('./support/class-list.cjs');
 
-const pageRoot = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const pageRoot = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const source = fs.readFileSync(path.join(pageRoot, 'download_window/network_failure.js'), 'utf8');
 const pageScript = fs.readFileSync(path.join(pageRoot, 'download_window/script.js'), 'utf8');
 const hostBridge = fs.readFileSync(path.join(pageRoot, 'host_bridge.js'), 'utf8');

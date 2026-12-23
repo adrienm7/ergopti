@@ -25,7 +25,7 @@ function shellFunction(text, name) {
 	return observed[0];
 }
 const rendered = generator.render(data, read);
-const installer = rendered['apps/ergoptia/linux/install.sh'];
+const installer = rendered['apps/ergoptia/src/linux/install.sh'];
 check('canonical OpenSSL3 identity and ordered one-of transition are literal', () => {
 	assert.equal(data.archive_digest_runtime.soname, 'libcrypto.so.3');
 	assert.deepEqual(data.archive_digest_runtime.deb_dependency_alternatives, [
@@ -140,7 +140,7 @@ check('known absent APT repair policy generates refusal while preserving native 
 	const absent = structuredClone(data);
 	absent.archive_digest_runtime.package_alternatives.apt = null;
 	assert.match(
-		generator.render(absent, read)['apps/ergoptia/linux/install.sh'],
+		generator.render(absent, read)['apps/ergoptia/src/linux/install.sh'],
 		/apt:libcrypto\.so\.3\) return 1 ;;/
 	);
 });

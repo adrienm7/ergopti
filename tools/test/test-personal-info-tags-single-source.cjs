@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
-const plus = path.join(root, 'apps', 'ergoptia');
+const plus = path.join(root, 'apps', 'ergoptia', 'src');
 const read = (...parts) => fs.readFileSync(path.join(plus, ...parts), 'utf8');
 
 /** The Lua FIELDS table, as tag → field. */

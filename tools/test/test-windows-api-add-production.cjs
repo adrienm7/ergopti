@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '../..');
-const windows = path.join(root, 'apps/ergoptia/windows');
+const windows = path.join(root, 'apps/ergoptia/src/windows');
 const menu = fs.readFileSync(path.join(windows, 'ai/ui/menu/api_entries.ahk'), 'utf8');
 const remote = fs.readFileSync(path.join(windows, 'ai/engine/api/remote.ahk'), 'utf8');
 const suite = fs.readFileSync(

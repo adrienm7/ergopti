@@ -93,7 +93,7 @@ $fixture = Join-Path $Scratch ('clone space ' + [char]0xe9)
 $developer = Join-Path $fixture 'tools\dev'
 # The clone holds the shared identifiers where the checkout does; their folder
 # comes from their own path, so it follows wherever the shared tree keeps them.
-$identifiersRelative = 'apps\ergoptia\_shared\core\text\data\identifiers.json'
+$identifiersRelative = 'apps\ergoptia\src\_shared\core\text\data\identifiers.json'
 $cloneIdentifiers = Join-Path $fixture $identifiersRelative
 [void][IO.Directory]::CreateDirectory($developer)
 [void][IO.Directory]::CreateDirectory((Split-Path $cloneIdentifiers))
@@ -101,7 +101,7 @@ $identifiersPath = Join-Path (Split-Path (Split-Path $Launcher)) ('..\' + $ident
 $identifiersPath = [IO.Path]::GetFullPath($identifiersPath)
 [IO.File]::Copy($identifiersPath, $cloneIdentifiers, $false)
 $identifiers = [IO.File]::ReadAllText($cloneIdentifiers) | ConvertFrom-Json
-$driver = Join-Path $fixture 'apps\ergoptia\windows'
+$driver = Join-Path $fixture 'apps\ergoptia\src\windows'
 [void][IO.Directory]::CreateDirectory($driver)
 $entry = Join-Path $driver $identifiers.app.ahk
 [IO.File]::WriteAllText($entry, 'inert private driver fixture')

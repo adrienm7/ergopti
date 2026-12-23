@@ -23,6 +23,7 @@ const CLONE_SCRIPT = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'apps',
 	'App Cloner.app',

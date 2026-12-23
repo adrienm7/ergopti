@@ -427,11 +427,11 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 	if (files.some((file) => file.startsWith('docs/audits/')))
 		fail('audit fix commits must not mutate immutable audit artifacts');
 	const driver = SCOPES[report.scope].driver;
-	const driverPrefix = `apps/ergoptia/${driver}/`;
+	const driverPrefix = `apps/ergoptia/src/${driver}/`;
 	const production = files.filter(
 		(file) =>
 			(file.startsWith(driverPrefix) && !/\/tests\//i.test(file)) ||
-			(file.startsWith('apps/ergoptia/_shared/') && !/\/tests\//i.test(file))
+			(file.startsWith('apps/ergoptia/src/_shared/') && !/\/tests\//i.test(file))
 	);
 	// A finding can target the canonical test runner itself. In that narrow case,
 	// demanding an unrelated driver edit would reward a fake production change.

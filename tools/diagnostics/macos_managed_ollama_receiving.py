@@ -588,7 +588,7 @@ class Receiver:
     def __init__(self, options):
         self.options = options
         self.root = options.repository.resolve(strict=True)
-        self.mac = self.root / "apps/ergoptia/macos"
+        self.mac = self.root / "apps/ergoptia/src/macos"
         self.output = options.output.resolve()
         self.output.mkdir(parents=True, exist_ok=False)
         # Private keys, daemon leases/model state and unfiltered logs never live
@@ -745,7 +745,7 @@ class Receiver:
 
     def payload(self, app):
         resources = app / "Contents/Resources"
-        payload = app / "Contents/Resources/apps/ergoptia"
+        payload = app / "Contents/Resources/apps/ergoptia/src"
         relatives = [
             "_shared/core/network/data/http/redirect_policy.json",
             "_shared/core/network/data/proxy_policy.json",
@@ -816,7 +816,7 @@ class Receiver:
         bootstrap_policy = self.work / "ManagedBootstrapPolicy.generated.swift"
         main = self.work / "native_http_fixture_main.swift"
         self.copy_source(
-            "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift", worker
+            "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift", worker
         )
         for name, destination in (
             ("ManagedPACSource.swift", pac_source),
@@ -824,10 +824,10 @@ class Receiver:
             ("ManagedBootstrapPolicy.generated.swift", bootstrap_policy),
         ):
             self.copy_source(
-                "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/" + name, destination
+                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/" + name, destination
             )
         self.copy_source(
-            "apps/ergoptia/macos/tests/support/core/native_http_fixture_main.swift", main
+            "apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift", main
         )
         # SwiftPM provides this production Clang module to the release
         # launcher. The standalone TLS worker must import the same headers.
@@ -845,7 +845,9 @@ class Receiver:
             "OwnedChildReapingCompatibility.h",
             "OwnedVHDReportSocketIdentity.h",
         ):
-            relative = "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/" + name
+            relative = (
+                "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/" + name
+            )
             destination = compatibility_module / name
             self.copy_source(relative, destination)
             require(
@@ -863,27 +865,27 @@ class Receiver:
             (self.root / relative, compatibility_module / Path(relative).name, frozen)
             for relative, frozen in self.source_hashes.items()
             if relative.startswith(
-                "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/"
+                "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/"
             )
         ]
         for relative, destination in [
             (
-                "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
                 worker,
             ),
             (
-                "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
+                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
                 pac_source,
             ),
             (
-                "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
+                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
                 certificates,
             ),
             (
-                "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
                 bootstrap_policy,
             ),
-            ("apps/ergoptia/macos/tests/support/core/native_http_fixture_main.swift", main),
+            ("apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift", main),
         ]:
             inputs.append((self.root / relative, destination, self.source_hashes[relative]))
         module_map = compatibility_module / "module.modulemap"

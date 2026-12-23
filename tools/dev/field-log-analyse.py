@@ -90,7 +90,7 @@ SLOWEST_SHOWN = 10
 # The idle CPU budget the macOS idle field check declares; the collectors'
 # quiet-window measure on every OS is read against it.
 IDLE_BUDGET = (
-    "apps/ergoptia/macos/diagnostics/engine/field_check/session.lua",
+    "apps/ergoptia/src/macos/diagnostics/engine/field_check/session.lua",
     r"(?m)^M\.IDLE_CPU_PERCENT_MAX = (\d+(?:\.\d+)?)",
 )
 
@@ -374,7 +374,7 @@ def toml_key(section, key):
     )
 
 
-TIMINGS = "apps/ergoptia/_shared/core/timing/data/constants.toml"
+TIMINGS = "apps/ergoptia/src/_shared/core/timing/data/constants.toml"
 # A prefix ending with ":" covers every metric of that family.
 BUDGETS = (
     ("boot.total", TIMINGS, toml_key("budgets", "boot_total_ms"), False),
@@ -386,32 +386,32 @@ BUDGETS = (
     ("llm.ttft", TIMINGS, toml_key("budgets", "prediction_display_ms"), False),
     (
         "hotpath:",
-        "apps/ergoptia/_shared/core/timing/data/constants.toml",
+        "apps/ergoptia/src/_shared/core/timing/data/constants.toml",
         r"(?ms)^\[logger\]\s*$(?:(?!^\[).)*?^hotpath_slow_ms\s*=\s*(\d+(?:\.\d+)?)",
         False,
     ),
     (
         "main_thread.hold",
-        "apps/ergoptia/macos/core/lifecycle/engine/main_thread_hold.lua",
+        "apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua",
         r"(?m)^\s*COUNT_MS = (\d+)",
         True,
     ),
     (
         "preferences.save",
-        "apps/ergoptia/macos/settings/engine/preferences/preferences.lua",
+        "apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua",
         r"(?m)^local SLOW_SAVE_REPORT_MS = (\d+)",
         True,
     ),
     (
         "keystats.ingest",
-        "apps/ergoptia/macos/metrics/engine/journal/ingest_trace.lua",
+        "apps/ergoptia/src/macos/metrics/engine/journal/ingest_trace.lua",
         r"(?m)^M\.REPORT_THRESHOLD_MS = (\d+)",
         True,
     ),
 )
 # Windows declares a slower threshold for a few hot-path labels.
 WINDOWS_SEGMENT_BUDGETS = (
-    "apps/ergoptia/windows/metrics/engine/perf/hotpath_profiler.ahk",
+    "apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk",
     r"_HOTPATH_SLOW_MS_BY_SEGMENT := Map\((?P<body>.*?)\n\)",
 )
 

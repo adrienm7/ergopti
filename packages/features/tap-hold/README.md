@@ -7,7 +7,7 @@ The tap-hold decision engine for the browser: the same tap-versus-hold rules and
 ## Purpose
 
 The site lets a visitor try Ergoptia's tap-hold keys live. This package is the
-browser port of the Linux engine (`apps/ergoptia/linux/tap_hold/engine/engine.lua`),
+browser port of the Linux engine (`apps/ergoptia/src/linux/tap_hold/engine/engine.lua`),
 which follows the Windows hotkeys. It is pure: it takes physical key events and
 their time, and returns the key events, actions and layer changes applications
 would receive. It draws nothing, reads no DOM and never reads the clock. What a

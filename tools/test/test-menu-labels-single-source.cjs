@@ -35,8 +35,8 @@ const fs = require('fs');
 const p = require('path');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const SP = p.join(ROOT, 'apps/ergoptia');
-const CANONICAL = 'apps/ergoptia/_shared/menu/engine/labels.lua';
+const SP = p.join(ROOT, 'apps/ergoptia/src');
+const CANONICAL = 'apps/ergoptia/src/_shared/menu/engine/labels.lua';
 
 const FORMATTERS = ['fmt_count', 'decorate_section'];
 const RETIRED = ['log_level_emoji'];
@@ -60,7 +60,7 @@ const AHK_DEF = (name) => {
 // parity gate and the AHK suite instead. They go away when the menu renderer is
 // shared.
 const DUPLICATES = {
-	'apps/ergoptia/windows/menu/engine/helpers.ahk': ['fmt_count']
+	'apps/ergoptia/src/windows/menu/engine/helpers.ahk': ['fmt_count']
 };
 
 const errors = [];

@@ -13,7 +13,7 @@ const root = path.resolve(__dirname, '../../..');
 const source = fs.readFileSync(
 	path.join(
 		root,
-		'apps/ergoptia/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
+		'apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 	),
 	'utf8'
 );
@@ -118,8 +118,8 @@ for (const block of blocks) {
 	);
 }
 const warningSources = [
-	['apps/ergoptia/windows/core/text/engine/toml/document.ahk', '_TOML_ConfigInlineAssignment'],
-	['apps/ergoptia/windows/core/network/adapters/http_client.ahk', 'SystemProxy_ResolveAsync']
+	['apps/ergoptia/src/windows/core/text/engine/toml/document.ahk', '_TOML_ConfigInlineAssignment'],
+	['apps/ergoptia/src/windows/core/network/adapters/http_client.ahk', 'SystemProxy_ResolveAsync']
 ].map(([file, functionName]) => {
 	const text = fs.readFileSync(path.join(root, file), 'utf8');
 	const match = new RegExp('^' + functionName + '\\([^\\n]+\\) \\{\\n.*?^\\}\\n', 'ms').exec(text);

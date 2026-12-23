@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCES = 'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus';
+const SOURCES = 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus';
 const OWNER = 'OwnedRuntimePublisherIdentity.swift';
 let checks = 0;
 

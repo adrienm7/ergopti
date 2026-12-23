@@ -29,7 +29,7 @@ module.exports = function checkNativeTimings(runtimePath) {
 	);
 	const fixture = path.resolve(
 		__dirname,
-		'../../../apps/ergoptia/windows/tests/fixtures/framework_timings_fixture.ahk'
+		'../../../apps/ergoptia/src/windows/tests/fixtures/framework_timings_fixture.ahk'
 	);
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ahk-timings-'));
 	try {

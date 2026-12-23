@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const NBSP = /[\u00A0\u202F]/g;
 
 /** Loads one page file in a fresh sandbox seeded with `locale`. */

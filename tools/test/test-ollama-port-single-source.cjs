@@ -44,16 +44,16 @@ const SSOT_FILE = repoPaths.abs('ai', 'data/defaults.json');
 // the init sub-file which is the authoritative gate for this invariant.
 const OWNED_KEY = 'llm_ollama_owned_port';
 const FILES = [
-	['apps/ergoptia/windows/ai/engine/api_ollama/init.ahk', OWNED_KEY],
-	['apps/ergoptia/windows/ai/ui/menu/_index.ahk', OWNED_KEY],
+	['apps/ergoptia/src/windows/ai/engine/api_ollama/init.ahk', OWNED_KEY],
+	['apps/ergoptia/src/windows/ai/ui/menu/_index.ahk', OWNED_KEY],
 	// The Ollama port tool moved from the tray's model list to the selector page.
-	['apps/ergoptia/windows/ai/ui/model_browser/init.ahk', OWNED_KEY],
-	['apps/ergoptia/windows/ai/ui/menu/settings.ahk', OWNED_KEY]
+	['apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk', OWNED_KEY],
+	['apps/ergoptia/src/windows/ai/ui/menu/settings.ahk', OWNED_KEY]
 ];
 
 const RETIRED_SYSTEM_INSTALLERS = [
-	'apps/ergoptia/_shared/modules/llm/install/ollama_install.ps1',
-	'apps/ergoptia/_shared/modules/llm/install/ollama_install.sh'
+	'apps/ergoptia/src/_shared/modules/llm/install/ollama_install.ps1',
+	'apps/ergoptia/src/_shared/modules/llm/install/ollama_install.sh'
 ];
 
 // Line-comment marker per language: AHK uses ";", shell and PowerShell "#".

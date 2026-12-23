@@ -28,12 +28,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const WINDOW = 4;
 const SCANNED = [
-	path.join(ROOT, 'apps', 'ergoptia', 'macos'),
-	path.join(ROOT, 'apps', 'ergoptia', 'linux'),
-	path.join(ROOT, 'apps', 'ergoptia', 'windows'),
+	path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos'),
+	path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux'),
+	path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows'),
 	path.join(SHARED, '.'),
 	path.join(SHARED, '.')
 ];
@@ -41,6 +41,7 @@ const WINDOWS_TABLE = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'windows',
 	'_generated',
 	'menu_row_order.ahk'
@@ -49,6 +50,7 @@ const WINDOWS_READER = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'windows',
 	'menu',
 	'engine',

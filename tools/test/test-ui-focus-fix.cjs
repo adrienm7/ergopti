@@ -45,7 +45,7 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
+const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
 
 // Directories that never ship as driver windows: test doubles and targets,
 // generated output of other tools.
@@ -934,7 +934,7 @@ function read(rel) {
 	return fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 }
 
-const builder = stripLuaComments(read('apps/ergoptia/macos/core/ui/ui/builder.lua'));
+const builder = stripLuaComments(read('apps/ergoptia/src/macos/core/ui/ui/builder.lua'));
 record(
 	'UI Builder: focus retry mechanism (try_focus)',
 	/local function try_focus\(\)/.test(builder)
@@ -953,10 +953,10 @@ record(
 );
 record(
 	'Dialog Util: use hs.focus(true) with force flag',
-	/hs\.focus\(true\)/.test(read('apps/ergoptia/macos/core/ui/engine/dialog_util.lua'))
+	/hs\.focus\(true\)/.test(read('apps/ergoptia/src/macos/core/ui/engine/dialog_util.lua'))
 );
 
-const metricsTyping = read('apps/ergoptia/macos/metrics/ui/metrics_typing/init.lua');
+const metricsTyping = read('apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua');
 record(
 	'Metrics Typing: redundant raise_now removed',
 	!/local function raise_now/.test(metricsTyping)
@@ -967,10 +967,10 @@ record(
 );
 
 for (const rel of [
-	'apps/ergoptia/macos/onboarding/ui/init.lua',
-	'apps/ergoptia/macos/diagnostics/ui/healthcheck/core.lua',
-	'apps/ergoptia/macos/diagnostics/engine/reports/crash_reporter.lua',
-	'apps/ergoptia/macos/keyboard/engine/runtime/onboarding.lua'
+	'apps/ergoptia/src/macos/onboarding/ui/init.lua',
+	'apps/ergoptia/src/macos/diagnostics/ui/healthcheck/core.lua',
+	'apps/ergoptia/src/macos/diagnostics/engine/reports/crash_reporter.lua',
+	'apps/ergoptia/src/macos/keyboard/engine/runtime/onboarding.lua'
 ]) {
 	record(
 		`Global Audit: No raw hs.dialog.blockAlert in ${rel}`,

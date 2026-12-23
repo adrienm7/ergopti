@@ -194,7 +194,7 @@ check('the frozen native method and role hashes match the checked-in Swift', () 
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const judge = require('../diagnostics/lease_silence_xctest_evidence.cjs');
-	const launcher = path.join(__dirname, '../../apps/ergoptia/macos/launcher');
+	const launcher = path.join(__dirname, '../../apps/ergoptia/src/macos/launcher');
 	const test = fs.readFileSync(
 		path.join(launcher, 'Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift'),
 		'utf8'

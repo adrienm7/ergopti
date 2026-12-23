@@ -9,7 +9,7 @@ const { runPage } = require('./support/changelog-page-dom.cjs');
 const strings = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(
-			path.join(__dirname, '../../apps/ergoptia/_shared/core/i18n/data/locales/en.json'),
+			path.join(__dirname, '../../apps/ergoptia/src/_shared/core/i18n/data/locales/en.json'),
 			'utf8'
 		)
 	)

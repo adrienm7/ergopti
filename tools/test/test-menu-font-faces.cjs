@@ -24,7 +24,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(REPO_ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const FONTS = path.join(SHARED, 'ui', 'fonts');
 const FLAVOURS = Object.freeze({ '.ttf': 0x00010000, '.otf': 0x4f54544f });
 

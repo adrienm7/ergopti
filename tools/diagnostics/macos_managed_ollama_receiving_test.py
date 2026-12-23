@@ -39,7 +39,7 @@ RECEIVING = load(
 )
 WIRE = load(
     "registry_wire",
-    ROOT / "apps/ergoptia/macos/tests/support/core/native_http_wire_fixture.py",
+    ROOT / "apps/ergoptia/src/macos/tests/support/core/native_http_wire_fixture.py",
 )
 MODEL = load("registry_model", ROOT / "tools/diagnostics/ollama_native_tiny_gguf.py")
 
@@ -50,7 +50,7 @@ class StandaloneCompilerControls(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.subject = RECEIVING.Receiver.__new__(RECEIVING.Receiver)
         self.subject.root = ROOT
-        self.subject.mac = ROOT / "apps/ergoptia/macos"
+        self.subject.mac = ROOT / "apps/ergoptia/src/macos"
         self.subject.work = Path(temporary.name)
         self.subject.source_hashes = {}
         self.subject.payload = Mock(return_value=self.subject.work / "payload")
@@ -87,7 +87,7 @@ class StandaloneCompilerControls(unittest.TestCase):
                 "OwnedVHDReportSocketIdentity.h",
             ]:
                 relative = (
-                    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/" + name
+                    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/" + name
                 )
                 self.assertTrue((module / name).is_file(), name)
                 original = (ROOT / relative).read_bytes()
@@ -137,7 +137,9 @@ class StandaloneCompilerControls(unittest.TestCase):
                 "OwnedVHDReportSocketIdentity.h",
             ):
                 original = (
-                    ROOT / "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include" / name
+                    ROOT
+                    / "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include"
+                    / name
                 )
                 for path in (original, module / name):
                     self.assertIn(str(path), retained)
@@ -172,7 +174,7 @@ class StandaloneCompilerControls(unittest.TestCase):
                 "ManagedCertificateAuthorities.swift",
                 "ManagedBootstrapPolicy.generated.swift",
             ):
-                relative = "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/" + name
+                relative = "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/" + name
                 original = ROOT / relative
                 copied = self.subject.work / name
                 expected = hashlib.sha256(original.read_bytes()).hexdigest()
@@ -765,7 +767,7 @@ class PayloadDependencyControls(unittest.TestCase):
                 payload / "macos/ai/engine/ollama/managed_ollama_runtime.py",
             )
             registry = tomllib.loads(
-                (ROOT / "apps/ergoptia/_shared/core/timing/data/constants.toml").read_text(
+                (ROOT / "apps/ergoptia/src/_shared/core/timing/data/constants.toml").read_text(
                     encoding="utf-8"
                 )
             )
@@ -788,7 +790,7 @@ class PayloadDependencyControls(unittest.TestCase):
                 side_effect=lambda destination, _: destination.write_bytes(catalogue.read_bytes())
             )
             payload = subject.payload(root / "OwnedPayload.app")
-            relative = "apps/ergoptia/_shared/core/network/data/http/redirect_policy.json"
+            relative = "apps/ergoptia/src/_shared/core/network/data/http/redirect_policy.json"
             original = ROOT / relative
             copied = payload / "_shared/core/network/data/http/redirect_policy.json"
             self.assertEqual(copied.read_bytes(), original.read_bytes())
@@ -1132,7 +1134,7 @@ class ReceivingCatalogueControls(unittest.TestCase):
                 self.assertFalse(
                     (
                         root
-                        / "OwnedPayload.app/Contents/Resources/apps/ergoptia/_shared/ai/data/managed_ollama_release.json"
+                        / "OwnedPayload.app/Contents/Resources/apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json"
                     ).exists()
                 )
 
@@ -1304,7 +1306,8 @@ class NativeInferenceAccountingControls(unittest.TestCase):
         # refused the pull; the literal must be an upstream public vector.
         address = ipaddress.ip_address(RECEIVING.REGISTRY_ADDRESS)
         vectors = (
-            ROOT / "apps/ergoptia/_shared/core/network/native/go/native_http/address_policy_test.go"
+            ROOT
+            / "apps/ergoptia/src/_shared/core/network/native/go/native_http/address_policy_test.go"
         ).read_text(encoding="utf-8")
         self.assertIn(f'"{address}":', vectors)
         self.assertRegex(vectors, rf'"{re.escape(str(address))}":\s+true,')

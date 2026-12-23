@@ -41,7 +41,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const LEDGER = appPath('_shared', 'tests', 'conformance', 'manifest.json');
 
 const SUITES = [

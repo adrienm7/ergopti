@@ -2,7 +2,7 @@
 
 /**
  * Replays Ergopti's own cross-driver hotstring corpus against this engine.
- * The vectors are read live from apps/ergoptia/_shared/tests/corpus/
+ * The vectors are read live from apps/ergoptia/src/_shared/tests/corpus/
  * hotstrings/, the files the Lua (macOS, Linux) and AutoHotkey (Windows) test
  * suites replay, so a change of contract there reaches this package's tests.
  */
@@ -68,7 +68,7 @@ function typeKeys(matcher: HotstringMatcher, keys: string[], line = '') {
 	return { line, last };
 }
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/vectors.json, "vectors":
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json, "vectors":
 // single-trigger matching. A unit replay matches as the trigger's last
 // character is typed; the terminator only matters when it is consumed.
 describe('vectors.json single-trigger contract', () => {
@@ -114,7 +114,7 @@ describe('vectors.json single-trigger contract', () => {
 	}
 });
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/vectors.json,
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json,
 // "collision_vectors": length > priority > first registered.
 describe('vectors.json collision contract', () => {
 	interface Collision {
@@ -134,7 +134,7 @@ describe('vectors.json collision contract', () => {
 	}
 });
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/end_character_vectors.json:
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/end_character_vectors.json:
 // a bare or typographic (NBSP / NNBSP) colon or semicolon ends a trigger.
 describe('end_character_vectors.json', () => {
 	interface EndVector {
@@ -160,7 +160,7 @@ describe('end_character_vectors.json', () => {
 	}
 });
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/backspace_restore_vectors.json:
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/backspace_restore_vectors.json:
 // what a Backspace after an expansion leaves on screen, then the keys after it.
 describe('backspace_restore_vectors.json', () => {
 	interface RestoreVector {

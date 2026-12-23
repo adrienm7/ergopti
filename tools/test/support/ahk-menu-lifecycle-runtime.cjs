@@ -18,7 +18,7 @@ module.exports = function checkNativeMenuLifecycle(ahk) {
 	);
 	let accepted = false;
 	try {
-		const runner = path.resolve(__dirname, '../../../apps/ergoptia/windows/tests/run_all.ahk');
+		const runner = path.resolve(__dirname, '../../../apps/ergoptia/src/windows/tests/run_all.ahk');
 		const resultsFile = path.join(temporary, 'results.txt');
 		const { result, captures } = runFileBackedNative(
 			ahk,

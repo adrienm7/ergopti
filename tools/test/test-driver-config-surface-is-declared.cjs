@@ -55,7 +55,7 @@ const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia');
+const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
 
 // Known debt — config surfaces a driver touches that the manifest does not

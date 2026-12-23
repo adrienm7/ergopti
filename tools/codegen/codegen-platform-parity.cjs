@@ -26,7 +26,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { escapeTableCell } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = 'apps/ergoptia/_shared';
+const SHARED = 'apps/ergoptia/src/_shared';
 const OUT_MD = repoPaths.rel('ergoptia.docs', 'platform-parity-table.md');
 const PARITY_FILE = `${SHARED}/settings/data/features/platform_parity.toml`;
 const LOCALES_DIR = `${SHARED}/core/i18n/data/locales`;

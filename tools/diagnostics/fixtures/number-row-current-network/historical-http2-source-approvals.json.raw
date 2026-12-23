@@ -5,7 +5,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
       "original_git_blob": "e17ff5af9c971d32d2a3536693f93a4e02e634cd",
       "original_sha256": "0650c5f3c6ab64b79f324dcf07331286a2c7710fec2734fec93c8d800cddd624",
       "published_source_commit": "526f87895005adfe27bad1ddbfdc41c8ab811190",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
       "original_git_blob": "1b2f96dc1e9c29b5a79d8eba05d03fa0eca0b9e6",
       "original_sha256": "ef4882cc6ac6a7c578e756405cb4ae77f0f80243e96e6417f4fff69be2b54243",
       "published_source_commit": "526f87895005adfe27bad1ddbfdc41c8ab811190",

@@ -35,7 +35,7 @@ function Expect-Refusal([scriptblock] $Call) {
 try {
     $null = New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($shared)), ([IO.Path]::GetDirectoryName($vendor))
     Copy-Item -LiteralPath (Join-Path $Checkout $userCode) -Destination $shared
-    Copy-Item -LiteralPath (Join-Path $Checkout 'apps/ergoptia/windows/vendor/ergopti_user_hotstrings.ahk') -Destination $vendor
+    Copy-Item -LiteralPath (Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_user_hotstrings.ahk') -Destination $vendor
     [IO.File]::WriteAllText($marker, $identity, $utf8Bom)
     $digests = Get-AdmittedWorkerDependencies $Checkout $root $identity $sha
     if ($digests.Count -ne 2 -or !$digests.ContainsKey('vendor/ergopti_user_hotstrings.ahk') -or
@@ -71,7 +71,7 @@ try {
     Remove-Item -LiteralPath $vendor
     Expect-Refusal { Get-AdmittedWorkerDependencies $Checkout $root $identity $sha }
     $passed++
-    Copy-Item -LiteralPath (Join-Path $Checkout 'apps/ergoptia/windows/vendor/ergopti_user_hotstrings.ahk') -Destination $vendor
+    Copy-Item -LiteralPath (Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_user_hotstrings.ahk') -Destination $vendor
     [IO.File]::AppendAllText($shared, "`n; independently changed policy fixture`n")
     Expect-Refusal { Get-AdmittedWorkerDependencies $Checkout $root $identity $sha }
     $passed++

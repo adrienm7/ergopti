@@ -74,7 +74,7 @@ runs:
 
     # upload-artifact stores each file below the deepest directory common to
     # the paths its step lists, so Ergoptia.exe arrives as
-    # apps/ergoptia/windows/Ergoptia.exe and Ergopti_xkb.zip as
+    # apps/ergoptia/src/windows/Ergoptia.exe and Ergopti_xkb.zip as
     # xkb/Ergopti_xkb.zip. A release names each asset by its file name alone,
     # so every file is brought to the top here, and two files with one name
     # stop the release: GitHub would keep only one of them.
@@ -508,7 +508,7 @@ runs:
             *) echo "::error::preflight's skip_feed output is '$SKIP_FEED', expected true or false."; exit 1 ;;
         esac
         if [ -z "$TAP_TOKEN" ]; then
-            echo "::warning title=Homebrew tap::No HOMEBREW_TAP_TOKEN secret: $TAP_REPOSITORY keeps its previous cask for this channel. Create a token with Contents read and write on that repository (apps/ergoptia/macos/README.md, Homebrew)."
+            echo "::warning title=Homebrew tap::No HOMEBREW_TAP_TOKEN secret: $TAP_REPOSITORY keeps its previous cask for this channel. Create a token with Contents read and write on that repository (apps/ergoptia/src/macos/README.md, Homebrew)."
             exit 0
         fi
         download="$RUNNER_TEMP/homebrew-asset"

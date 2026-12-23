@@ -60,7 +60,7 @@ const catalogue = require('../lib/hotstring-catalogue.cjs');
 const { SOURCES, fold, readWordList, withoutMasked } = require('../lib/hotstring-word-lists.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const CATALOGUE = catalogue.COMMON_DIR;
 const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');

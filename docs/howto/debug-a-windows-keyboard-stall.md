@@ -5,11 +5,11 @@
 Windows silently removes a low-level keyboard hook whose callback runs longer
 than its `LowLevelHooksTimeout`: keys then stop answering or lag until the hook
 is back. The driver's guard,
-`apps/ergoptia/windows/platform/input/keyboard_hook_guard.ahk`, reinstalls it
+`apps/ergoptia/src/windows/platform/input/keyboard_hook_guard.ahk`, reinstalls it
 while the keyboard is idle and runs a stall watchdog.
 
 1. Open the logs, under `%LOCALAPPDATA%` in the folder that
-   `apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml` names
+   `apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml` names
    (`[logs.windows]`).
 2. Search for `[HotPath] Keyboard hook stall`: the line names the culprit.
    `Main thread busy` only means late timers behind a thread that still
@@ -22,7 +22,7 @@ while the keyboard is idle and runs a stall watchdog.
    gives the verdict per field point.
 4. Reproduce: suspend the driver process in Process Explorer while typing;
    the watchdog must log the stall and the hook must come back.
-5. Tune only through `apps/ergoptia/_shared/core/timing/data/constants.toml`
+5. Tune only through `apps/ergoptia/src/_shared/core/timing/data/constants.toml`
    (`[adapters]`, the `keyboard_hook_*` intervals), never with a literal.
 6. A fix that adds a long synchronous path must serve the hook as the menu
    renderer does (`KeyboardHookGuard_ServeHook`). The background is in

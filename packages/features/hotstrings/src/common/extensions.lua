@@ -14,7 +14,7 @@
 --- The mechanism was implemented once, in AHK, and the menu manifest recorded
 --- that as `platforms = ["ahk"]` with the reason "scans a Windows extensions
 --- directory". That reason described the implementation, not the feature: the
---- directory it scans is `apps/ergoptia/extensions`, which is part of this
+--- directory it scans is `apps/ergoptia/src/extensions`, which is part of this
 --- repository and ships to all three drivers, and the demo extension in it has
 --- carried a `shortcuts/menu.lua` next to its `menu.ahk` since it was written.
 --- The format was cross-platform from the start; only the reader was not.

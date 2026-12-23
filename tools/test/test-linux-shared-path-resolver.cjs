@@ -35,7 +35,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'linux');
+const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 const RESOLVER = path.join(DRIVER, 'core', 'fs', 'engine', 'paths.lua');
 
 /** Every production Lua file in the Linux driver. */
