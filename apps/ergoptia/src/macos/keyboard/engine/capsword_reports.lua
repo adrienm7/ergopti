@@ -19,8 +19,9 @@ local M = {}
 
 local Policy = require("keyboard.engine.caps_word_auto_off")
 
--- The policy's name of each hs.eventtap modifier.
-local NEUTRAL = { cmd = "meta", ctrl = "ctrl", alt = "alt", shift = "shift" }
+-- The policy's name of each hs.eventtap modifier. The quoted key keeps "meta"
+-- out of the programs the owned runtimes inventory reads after `cmd =`.
+local NEUTRAL = { ["cmd"] = "meta", ctrl = "ctrl", alt = "alt", shift = "shift" }
 
 --- Whether a CapsWord runs.
 --- @return boolean
