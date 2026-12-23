@@ -1157,7 +1157,7 @@
 		},
 		{
 			"id": "keyboard-sighting",
-			"ordinal": 943,
+			"ordinal": 944,
 			"name": "the rendered keyboard check sees a hand-drawn keyboard by its letters or its key names, and leaves alphabets, keypads and lists alone",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-sighting.cjs"],
