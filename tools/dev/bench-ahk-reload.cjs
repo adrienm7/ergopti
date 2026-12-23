@@ -61,6 +61,7 @@ const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
 const FLAGS = ['--prepared', '--compiled', '--wine'];
 const COMPILE_TIMEOUT_MS = 300_000;
+const BUNDLE_MODULE = 'core/lifecycle/engine/bundle.ahk';
 // The statement that reveals the driver's tray icon.
 const TRAY_ICON = '\n\t\tA_IconHidden := false';
 // Wine lacks what these call. Each would end in an error report, and a report
@@ -199,6 +200,14 @@ function compileDriver(script, ahk, wine) {
 	// What the driver checks the extracted archive against, written beside it.
 	const inventory = 'bundle_inventory.ahk';
 	fs.copyFileSync(path.join(path.dirname(bundle), inventory), path.join(build, inventory));
+	// A build without an identity installs its files again at each boot.
+	const identity = path.join(path.dirname(script), BUNDLE_MODULE);
+	const source = fs.readFileSync(identity, 'utf8');
+	const stamped = source
+		.replaceAll('__BUNDLE_VERSION__', '0.0.0-bench')
+		.replaceAll('__BUNDLE_COMMIT__', 'bench');
+	if (stamped === source) throw new Error(`${BUNDLE_MODULE} is stamped elsewhere now.`);
+	fs.writeFileSync(identity, stamped);
 	const executable = script.replace(/\.ahk$/, '.exe');
 	const [command, ...first] = wine ? ['wine', compiler] : [compiler];
 	const files = { '/in': script, '/out': executable, '/base': path.resolve(ahk) };

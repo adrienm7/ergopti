@@ -132,11 +132,12 @@ jobs:
           $symbols = 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols'
           $found = @(Get-ChildItem (Join-Path $env:RUNNER_TEMP 'dumps') -Filter *.dmp)
           "$($found.Count) crash dump(s)"
-          foreach ($dump in $found | Select-Object -First 4) {
-            "$($dump.Name) $($dump.LastWriteTime.ToUniversalTime().ToString('HH:mm:ss'))"
+          $found | ForEach-Object { "$($_.Name) $($_.LastWriteTime.ToUniversalTime().ToString('HH:mm:ss'))" }
+          foreach ($dump in $found | Select-Object -First 6) {
+            "Stack of $($dump.Name)"
             if (Test-Path $cdb) {
-              & $cdb -z $dump.FullName -y $symbols -c '.lastevent; .ecxr; kn 40; ~0kn 60; q' |
-                Select-Object -First 160
+              & $cdb -z $dump.FullName -y $symbols -c '.lastevent; .ecxr; kn 40; q' |
+                Select-String -Pattern '^Last event|^[0-9a-f]{2} |^AutoHotkey64\+'
             }
           }
 
