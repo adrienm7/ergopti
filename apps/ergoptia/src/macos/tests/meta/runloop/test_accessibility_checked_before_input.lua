@@ -38,7 +38,19 @@ helpers.describe("root boot: Accessibility before input owners (accessibility-be
 		helpers.assert_true(body:sub(wait_at):find("\n\treturn\nend", 1, true) ~= nil,
 			"an untrusted boot must stop instead of falling through to the eventtaps")
 		helpers.assert_true(body:find('"startup.accessibility_required")', 1, true) ~= nil,
-			"a failed query or an expired wait must name the permission to the user")
+			"a failed query must name the permission to the user")
+	end)
+
+	helpers.it("shows the wait's own menu and never ends it (accessibility-wait-no-deadline)", function()
+		local body = boot_body()
+		local wait_at = body:find("AccessibilityWait.start({", 1, true)
+		helpers.assert_true(body:find("WaitMenu.show(WaitMenu.production_deps({", wait_at, true) ~= nil,
+			"a waiting boot must show its menu-bar item")
+		helpers.assert_true(body:find("on_timeout", 1, true) == nil, "the wait must have no end of its own")
+		local trusted_at = body:find("on_trusted = function()", 1, true)
+		local starting_at = body:find('accessibility_menu").starting(', trusted_at, true)
+		helpers.assert_true(starting_at ~= nil and starting_at < body:find("xpcall(finish_boot_after_onboarding",
+			trusted_at, true), "the waiting rows must be gone before the rest of the boot runs")
 	end)
 
 	helpers.it("resumes the whole boot once trusted instead of exiting (accessibility-wait-resumes)", function()
