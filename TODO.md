@@ -476,13 +476,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       input thread (`send_text` and its `sleep_ms` pauses in `hotstrings/engine/injector.lua`). A key pressed meanwhile waits
       too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
       another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
-- [ ] **[CI] Confirm the luv 1.44.2 pin of the Linux private runtime** (root cause of the intermittent double free
-      at AppImage boot, CI run 47882699395, 2026-12-07). Every Linux package carried Ubuntu 22.04's lua-luv
-      1.36.0-0, which keys a directory handle by its address: a closed handle collected after the next `fs_opendir`
-      reused that address closes the live directory, whose own closedir frees it again. Fixed on 2026-12-16:
-      `appimage-oldest-lts.sh` builds luv from `native-source-pins.json` (luv 1.44.2) and the stager refuses a luv
-      that aborts on that reuse (`LUV_DIRECTORY_REUSE_PROBE`). Not run locally (WSL could not start). Close on the
-      first green `dev` run of the oldest-LTS AppImage build and « Install and launch (AppImage package) ».
 
 - [ ] **Linux keys never wait for the accessibility focus (maintainer decision, 2026-11-25; reverted 2026-11-26).**
       Reverted before the v1.0.10 release: a control that turns into a password field on the same object sends no
