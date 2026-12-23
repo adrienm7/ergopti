@@ -140,7 +140,10 @@ async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 			'Backslash',
 			'The caption leaves the key under the pointer'
 		);
-		await page.mouse.click(x, y);
+		// A font that finishes loading redraws the board: the press under way keeps its key.
+		await page.mouse.down();
+		await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+		await page.mouse.up();
 		await caption.waitFor({ state: 'hidden' });
 	} finally {
 		release();
