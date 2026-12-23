@@ -22,6 +22,19 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
       move to `apps/ergoptia/src/`.
 
+## After 1.3: what works without the Accessibility permission (2026-12-23)
+
+- [ ] **[macOS] Start everything that does not need Accessibility before it is granted.** Since 2026-12-23 the app keeps
+      a menu-bar icon that names the missing permission and never closes by itself, but the rest of the boot
+      (`init.lua`, `finish_boot_after_onboarding`) still waits for the grant. First try the icon on a real Mac. Then the
+      full menu, the remap engine, keep-awake, the AI models and the windows should start at once, and only the owners of
+      an event tap later. Two of them stop the whole boot when their taps do not enable: `shortcuts.start` with
+      `start_script_control` (one transaction), and `keymap.start` (four taps, all or none). To check too:
+      `gestures/engine` (engine and primer), `shortcuts/engine/actions` (system, system_mouse),
+      `platform/input` (modifier_injector, keyboard_hook, synthetic_input), `keyboard/engine/runtime/watchers.lua`,
+      `keyboard/adapters/system_switcher_input.lua`, `ai/engine/bridge.lua`, `metrics/ui/wpm/widget.lua` and the two
+      tooltips of `core/ui/ui/tooltip`.
+
 ## Priority: finish the source reorganisation (maintainer, 2026-12-22)
 
 - [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
