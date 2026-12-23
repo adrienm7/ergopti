@@ -31,6 +31,15 @@ this file is current and that every path below exists.
 
 ## Modules
 
+### actions-catalog
+
+The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
+
+- The module: [`packages/features/actions/catalog`](../packages/features/actions/catalog)
+- Add or change a bindable action: [`packages/features/actions/catalog/common/actions.toml`](../packages/features/actions/catalog/common/actions.toml)
+- Change what an editing action sends in a terminal: [`packages/features/actions/catalog/common/terminal_chords.toml`](../packages/features/actions/catalog/common/terminal_chords.toml)
+- Add a named key to « send a key »: [`packages/features/actions/catalog/common/send_keys.json`](../packages/features/actions/catalog/common/send_keys.json)
+
 ### ai
 
 Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)

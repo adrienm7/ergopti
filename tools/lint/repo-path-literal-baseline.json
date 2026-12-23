@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2208,
-		"total": 10396,
-		"slash": 8936,
+		"files": 2203,
+		"total": 10387,
+		"slash": 8927,
 		"hop": 954,
 		"piecewise": 467,
 		"backslash": 39
@@ -278,21 +278,6 @@
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/modifier_chords.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/script_chords.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/slot_roles.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/tap_keys.json": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tap_hold/data/defaults.toml": {
 			"slash": 2
@@ -3096,7 +3081,7 @@
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 5
 		},
 		"tools/codegen/codegen-adapter-errors.cjs": {
 			"slash": 1

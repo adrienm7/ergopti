@@ -526,11 +526,10 @@ const GENERATORS = [
 		outputs: ['{ergoptia.linux}/_generated/gesture_emit_actions.lua']
 	},
 	{
-		// Also splices the availability table between the README's GENERATED markers.
 		script: 'codegen/codegen-action-catalogue.cjs',
 		outputs: [
 			'{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua',
-			'{ergoptia.shared}/shortcuts/data/actions/README.md',
+			'{actions.catalog}/_generated/availability.md',
 			'{ergoptia.macos}/_generated/action_catalogue.lua',
 			'{ergoptia.linux}/_generated/action_catalogue.lua',
 			'{ergoptia.windows}/_generated/action_catalogue.ahk'

@@ -721,7 +721,7 @@ correspondant du plan. Si l'écart vous choque, c'est l'intérêt du plan.
 
 **Aujourd'hui — 8 fichiers minimum, et elle restera non liable sur macOS et Linux :**
 
-1. `_shared/shortcuts/data/actions/actions.toml` : ajouter `[sg_actions.copy_word]` avec
+1. `packages/features/actions/catalog/common/actions.toml` : ajouter `[sg_actions.copy_word]` avec
    `platform = "all"`, puis ajouter l'id à `[sg_order].items` dans le bon groupe.
 2. `packages/services/i18n/locales/en.json` : ajouter `"sg_actions.copy_word"`, puis
    `python tools/locale/check_locales.py --fix` pour la propager aux 20 autres locales.
@@ -738,7 +738,7 @@ correspondant du plan. Si l'écart vous choque, c'est l'intérêt du plan.
 **Cible (plan, lot 6) — 2 fichiers, aucun fichier de driver :**
 
 ```toml
-# _shared/shortcuts/data/actions/actions.toml
+# packages/features/actions/catalog/common/actions.toml
 [actions.copy_word]
 platforms     = ["windows", "macos", "linux"]
 label_key     = "actions.copy_word"

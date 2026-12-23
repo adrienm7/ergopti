@@ -2,7 +2,7 @@
 #
 # The single source of truth for every bindable action (gestures, keyboard
 # slots, tap-holds). No driver reads this file at runtime:
-# tools/codegen/codegen-action-catalogue.cjs turns it into one generated
+# codegen-action-catalogue.cjs turns it into one generated
 # catalogue per driver (macos/_generated/action_catalogue.lua and
 # linux/_generated/action_catalogue.lua, which filter the data they share in
 # _shared/shortcuts/engine/actions/catalogue_data.lua, and
@@ -1566,7 +1566,7 @@ parameter = "llm_prompt"
 
 [sg_actions.llm_predict_raw]
 # One ready-made action per built-in prompt profile of
-# _shared/ai/data/profiles.json (tools/test/test-llm-prompt-actions-single-source.cjs
+# _shared/ai/data/profiles.json (test-llm-prompt-actions-single-source.cjs
 # pins the set): llm_prompt_prediction with that profile and the AI menu's
 # prediction count, so an official prompt needs no parameter to bind.
 platform = "all"
