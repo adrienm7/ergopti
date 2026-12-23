@@ -3588,7 +3588,7 @@
 												"path": "hotstrings.english_autocorrection.misspellings.enabled",
 												"value": true,
 												"default": false,
-												"recommended": false,
+												"recommended": true,
 												"label": [
 													{
 														"text_ref": "hotstrings/english/autocorrection.toml#misspellings"
@@ -6247,7 +6247,7 @@
 												"path": "hotstrings.modules.english_autocorrection.misspellings",
 												"value": true,
 												"default": false,
-												"recommended": false,
+												"recommended": true,
 												"label": [
 													{
 														"text_ref": "hotstrings/english/autocorrection.toml#misspellings"
@@ -8315,7 +8315,7 @@
 												"path": "hotstrings.modules.english_autocorrection.misspellings",
 												"value": true,
 												"default": false,
-												"recommended": false,
+												"recommended": true,
 												"label": [
 													{
 														"text_ref": "hotstrings/english/autocorrection.toml#misspellings"
