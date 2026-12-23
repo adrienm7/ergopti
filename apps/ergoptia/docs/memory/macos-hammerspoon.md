@@ -2364,7 +2364,12 @@ stock Hammerspoon pointed at Ergopti is refused without `os.exit`, which would
 quit the user's application. The launcher holds a per-user flock
 (`LauncherInstanceOwnership.swift`): `LSMultipleInstancesProhibited` only
 covers other user sessions, not `open -n`, a direct exec or a racing update
-relaunch. A modal `hs.dialog.blockAlert` keeps the run loop turning, so any
+relaunch. The same key makes `NSWorkspace.openApplication` answer a request
+for another copy of the app with the process that asks, without an error and
+even with `createsNewApplicationInstance`: an app that must continue as another
+bundle ends first and lets `CopyHandover.swift` open it (measured on macOS 15;
+the 1.2.0 to 1.3 update left nothing running). A modal
+`hs.dialog.blockAlert` keeps the run loop turning, so any
 producer armed at require time (the KC ledger bridge) must be stopped before a
 fatal dialog.
 
