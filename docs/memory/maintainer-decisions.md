@@ -45,6 +45,20 @@ Decided by the maintainer on 2026-12-22.
 
 Action: never add a wait to Backspace, and never type the maximum again.
 
+## The repository writes American English (2026-12-23)
+
+Decided by the maintainer on 2026-12-23: one English everywhere, American
+(optimize, behavior, color, license, center, canceled, gray, check a box). British
+and American forms were mixed in the app, the site and the documents. Action: the
+words live in `tools/lint/american-english.toml` and nowhere else;
+`npm run lint:american-english` checks every text a user reads, and the commit hook
+also the lines added anywhere else. "Catalogue" is American too: it stays in code
+and comments, and a text for users says "catalog". Never respell an identifier, a
+key, a file name, a published address or anchor (`## Title {#anchor}` keeps one on
+the site), a wire value, a quotation, or a word a user types: “theatre” is what the
+French correction changes. The older comments, logs and documents are to be
+converted in one run, at a moment when no other branch is open.
+
 ## Every window follows the system's appearance (2026-12-22)
 
 Decided by the maintainer on 2026-12-22: the windows that were always dark

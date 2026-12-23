@@ -49,6 +49,15 @@ A missing key in one locale fails CI. Adding an English string "temporarily"
 with the intent to translate later does not survive the gate — do it in the same
 commit.
 
+## English texts are American
+
+`en.json` and every other English text a user reads is American: color, behavior,
+license, canceled, catalog, "check a box". `tools/lint/american-english.toml` holds
+the words and the exceptions; `npm run lint:american-english` checks the texts for
+users and the commit hook the lines you add elsewhere. `npm run fix:american-english`
+rewrites them. A British spelling that is right (a word the user types, a quotation)
+goes to the exceptions of that file, with its reason. Keys keep their spelling.
+
 ## Reviewing
 
 When reviewing a diff that adds UI, check for the string literal, not the key:
