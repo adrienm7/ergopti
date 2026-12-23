@@ -47,6 +47,7 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.ci', 'change-impact.cjs'),
 	repoPaths.rel('tools.ci', 'unit-scope.cjs'),
 	repoPaths.rel('tools.ci', 'impact-classes.cjs'),
+	repoPaths.rel('tools.lib', 'paths.cjs'),
 	repoPaths.rel('tools.ci', 'job-ledger.cjs'),
 	repoPaths.rel('tools.ci', 'part-plan.cjs'),
 	repoPaths.rel('tools.ci', 'common-scope.cjs'),

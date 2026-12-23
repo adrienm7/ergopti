@@ -84,8 +84,11 @@ _SAH_ChordsNeedAnAltGrLayout() {
     AssertTrue(InStr(_DriverFuncBody("ScriptAltGrPausedChordRunsSlot"), 'ScriptAltGrChordIsLive(A_IsSuspended and GetKeyState("SC138", "P"))') > 0,
         "the paused chords must go through the layout gate")
     Body := _DriverFuncBody("_RegisterScriptAltGrHotkeys")
-    StrReplace(Body, "HotIf(", , , &Criteria)
-    AssertEqual(2, Criteria, "the plan's criterion and the reset are the registrar's only HotIf calls")
+    StrReplace(Body, "ReloadTakeOver_BindExempt(", , , &Registrations)
+    AssertEqual(1, Registrations, "every chord goes through the one registration that takes a criterion")
+    StrReplace(Body, 'Row["criterion"]', , , &Criteria)
+    AssertEqual(1, Criteria, "the plan's criterion is the registrar's only one")
+    AssertFalse(RegExMatch(Body, "(^|[^\w])(HotIf|Hotkey)\(") > 0, "no chord may be registered beside the plan")
     StrReplace(_DriverFuncBody("ScriptAltGrChordPlan"), "RunsSlot.Bind(Slot)", , , &Bound)
     AssertEqual(3, Bound, "the running, Kana and paused chords are the only registrations")
 }

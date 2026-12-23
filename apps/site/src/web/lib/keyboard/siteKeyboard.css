@@ -58,6 +58,9 @@
 /* The frame hugs the keys: as wide as the keys, centred, scrolling when a
    narrow screen cannot hold 46 px keys. */
 .site-keyboard .keyviz-root .keyviz-board {
+	/* Its own ground: the page's gradient stays still while the board scrolls, and
+	   under its light end the white type of five faces read as low as 5.4:1. */
+	background-color: var(--keyviz-classic-backdrop);
 	border-radius: clamp(7px, calc(var(--site-key-unit) * 0.32), 50px);
 	box-sizing: border-box;
 	justify-self: center;

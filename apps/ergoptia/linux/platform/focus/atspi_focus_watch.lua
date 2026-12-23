@@ -115,13 +115,14 @@ local function native_transport()
 	return transport
 end
 
---- Creates one independently owned native focus watcher.
---- Test transports model native ownership without requiring LuaJIT or libatspi.
---- @param options table|nil { now_ms?, create_transport?, start_process?, restore_accessibility? }
+--- Creates one independently owned native focus watcher. Test transports model native ownership without requiring LuaJIT or libatspi.
+--- @param options table|nil { now_ms?, create_transport?, start_process?, restore_accessibility?,
+---   on_session_left? = fn(), called when the session locks or sleeps }
 --- @return table watcher
 function M.new(options)
 	options = options or {}
 	local now_ms = options.now_ms or Monotonic.now_ms
+	local on_session_left = options.on_session_left or function() end
 	local create_transport = options.create_transport or native_transport
 	local start_process = options.start_process or OwnedProcess.start
 	local restore_accessibility = options.restore_accessibility or require("platform.focus.atspi_switch").restore
@@ -262,7 +263,7 @@ function M.new(options)
 				if type(value) ~= "number" or value % 1 ~= 0 or math.abs(value) > 1000000 then return false end
 			end
 			if message.h <= 0 or message.w < 0 then return false end
-		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" then return false end
+		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" and kind ~= "session_left" then return false end
 		if kind == "ready" and message.accessibility ~= nil and message.accessibility ~= "enabled"
 			and message.accessibility ~= "enabled_now" and message.accessibility ~= "unavailable" then return false end
 		sequence, last_at = message.sequence, message.at_ms
@@ -272,6 +273,7 @@ function M.new(options)
 			if transport.cleanup() ~= true then return false end
 			ready = true
 			accessibility = message.accessibility
+			if message.session_signals == false then Logger.warn(LOG, "logind's lock and sleep signals are not available.") end
 			if accessibility == "enabled_now" then
 				switched_on = true
 				Logger.info(LOG, "Accessibility (AT-SPI) was off in this session: switched on, so applications report their focused field.")
@@ -279,6 +281,7 @@ function M.new(options)
 				Logger.warn(LOG, "The session's accessibility switch (org.a11y.Status) could not be read; applications that report fields only while it is on stay unchecked.")
 			end
 		end
+		if kind == "session_left" then on_session_left(); return true end -- However late it is read.
 		if now - message.at_ms > lease_ms then
 			-- A busy daemon can accumulate honest old frames while its resident
 			-- remains healthy. Retire their authority, retaining the exact owner

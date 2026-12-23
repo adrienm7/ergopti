@@ -6,9 +6,8 @@
 ; Gives the keys back to Windows as soon as an exit is accepted, before the
 ; teardown. OnExit runs on the thread that answers the #HotIf criteria: a key
 ; struck during the teardown waited there up to a second for each criterion, came
-; out nowhere, and held the native hook's own stop behind it. The exit then
-; outlasted what a reload's successor waits for, and no driver was left
-; (hosted Windows, 2026-12-23).
+; out nowhere, and held the native hook's own stop behind it: about one press
+; lost at each reload (hosted Windows, 2026-12-23).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Native Suspend: a suspended hotkey is skipped by the hook, so no later key

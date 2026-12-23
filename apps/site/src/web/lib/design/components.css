@@ -590,12 +590,12 @@
 		letter-spacing: -0.02em;
 	}
 
-	.ranking figcaption span {
+	.ranking figcaption small {
 		color: var(--muted);
 		font-size: var(--text-small);
 	}
 
-	.ranking li {
+	.ranking ol > li {
 		align-items: center;
 		display: grid;
 		gap: 0.875rem;

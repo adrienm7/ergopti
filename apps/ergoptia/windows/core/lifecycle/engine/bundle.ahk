@@ -554,7 +554,7 @@ Bundle_Init() {
 	; or externally damaged bundle repairs itself on the next compiled boot.
 	if _Bundle_LiveTreeCanSkip(BundleDir, Existing) {
 		OutputDebug("[bundle] Marker matches '" . BUNDLE_VERSION . "' — skipping extraction.")
-		_Bundle_SweepAtBoot(BundleDir)
+		ReloadTakeOver_Own(_Bundle_SweepAtBoot.Bind(BundleDir))
 		return
 	}
 	if (Existing != "" and Existing == _Bundle_BuildMarker())
@@ -585,5 +585,5 @@ Bundle_Init() {
 		ExitApp(1)
 	}
 	OutputDebug("[bundle] Extracted bundle version '" . BUNDLE_VERSION . "' to " . BundleDir)
-	_Bundle_SweepAtBoot(BundleDir)
+	ReloadTakeOver_Own(_Bundle_SweepAtBoot.Bind(BundleDir))
 }

@@ -98,8 +98,8 @@ Test("config full save meta: callers classify all outcomes (config-full-save-gen
 
 ; The optional old-boot canonicalizer must not report the terminal owner's refusal.
 _CFGFM_OptionalBootSaveBlock(Entry) {
-	StartText := "_TrayRootBootDetailsPending := true"
-	EndText := 'BootProfile_StageBegin("keyboard hook")'
+	StartText := "_DriverQueueBootFullSave() {"
+	EndText := "`n}"
 	Start := InStr(Entry, StartText, true)
 	if !Start || InStr(Entry, StartText, true, Start + StrLen(StartText))
 		return ""

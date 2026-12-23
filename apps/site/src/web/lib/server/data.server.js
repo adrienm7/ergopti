@@ -173,6 +173,29 @@ export function versus(corpusId, metric, other) {
 }
 
 /**
+ * What each finger types on several layouts, hand by hand.
+ * @param {string} corpusId The corpus.
+ * @param {string[]} ids The layouts, in the order shown.
+ * @returns {{most: number, hands: {hand: string, fingers: {finger: string, shares: number[]}[]}[]}}
+ *   Shares of the presses in percent, thumbs left out, from the pinky to the
+ *   index, and the largest of them.
+ */
+export function fingerShares(corpusId, ids) {
+	const { results } = byId(metrics.corpora, corpusId);
+	const loads = ids.map((id) => results.find((r) => r.layout === id).finger_shares);
+	return {
+		most: Math.max(...loads.flatMap((load) => Object.values(load))),
+		hands: ['left', 'right'].map((hand) => ({
+			hand,
+			fingers: ['pinky', 'ring', 'middle', 'index'].map((finger) => ({
+				finger,
+				shares: loads.map((load) => load[hand[0] + finger[0]])
+			}))
+		}))
+	};
+}
+
+/**
  * One measure of ours beside the best of the other layouts, which must beat it.
  * @param {string} corpusId The corpus.
  * @param {string} metric The metric's id.
@@ -268,6 +291,19 @@ export function board(layers, id = 'board') {
 	);
 }
 
+/**
+ * What each key types alone and with Shift.
+ * @returns {Object<string, {base?: string, shift?: string}>} The texts by key code; a dead key has none.
+ */
+export function keyTexts() {
+	return Object.fromEntries(
+		Object.entries(model.keys).map(([code, { base, shift }]) => [
+			code,
+			{ base: base?.text, shift: shift?.text }
+		])
+	);
+}
+
 // A shortcut layer types no character of the layout.
 const UNDRAWN_LAYERS = ['command'];
 // The state of a dead key in the file: « s1_circumflex » is the circumflex.
@@ -302,4 +338,15 @@ export function boardLayers() {
 export function layerBoard(id) {
 	const layer = boardLayers().find((candidate) => candidate.id === id);
 	return layer && board(layerStateOptions(layer.state), `board-${id}`);
+}
+
+/**
+ * The keys alone, with marks of the page on some of them.
+ * @param {string} id The drawing's own name.
+ * @param {Object<string, object>} keys Keyviz's customization by key code.
+ * @returns {string} SVG.
+ */
+export function markedBoard(id, keys) {
+	const { state } = boardLayers().find((layer) => layer.id === 'base');
+	return board({ ...layerStateOptions(state), keys }, `board-${id}`);
 }

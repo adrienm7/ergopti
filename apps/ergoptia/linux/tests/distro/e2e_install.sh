@@ -201,10 +201,13 @@ as_user() {
 
 section "Installer"
 INSTALL_LOG="$(mktemp)"
-if as_user "bash ~/ergopti/${LINUX_REL}/install.sh" >"${INSTALL_LOG}" 2>&1; then
+# An install takes about a minute. One that waits on a dead mirror is stopped
+# here: the workflow's own limit ends the container, and the log with it.
+INSTALL_LIMIT_SECONDS=900
+if as_user "timeout ${INSTALL_LIMIT_SECONDS} bash ~/ergopti/${LINUX_REL}/install.sh" >"${INSTALL_LOG}" 2>&1; then
 	ok "install.sh exited 0 with dependencies"
 else
-	fail "install.sh failed — last lines:"
+	fail "install.sh failed or passed ${INSTALL_LIMIT_SECONDS} s — last lines:"
 	tail -40 "${INSTALL_LOG}" | sed 's/^/       /'
 fi
 grep -E '✔|✗|⚠|→' "${INSTALL_LOG}" | sed 's/^/       /'

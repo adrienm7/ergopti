@@ -11,6 +11,7 @@
  */
 
 import { translator } from '#lib/i18n/index.js';
+import { useBoards, useGroups } from './board-use.server.js';
 import { boardLayers, layerBoard } from './data.server.js';
 
 /** The layer each width starts on. */
@@ -25,13 +26,27 @@ function described({ id, dead }, t) {
 }
 
 /**
+ * The ids of every drawing the list offers.
+ * @returns {string[]} The layers of the layout's file, then the layout at work.
+ */
+export const drawingIds = () => [...boardLayers().map(({ id }) => id), ...useBoards().keys()];
+
+/**
+ * One drawing of the list.
+ * @param {string} id An id of drawingIds.
+ * @returns {string|undefined} SVG, or nothing when there is no such drawing.
+ */
+export const drawing = (id) => layerBoard(id) ?? useBoards().get(id)?.();
+
+/**
  * The drawings and the list of the layout's layers.
  * @param {string} [language] The language of their words.
  * @returns {{shown: {width: string, id: string, svg: string, caption: string}[],
  *   groups: {id: string, layers: {id: string, name: string, caption: string}[]}[]}}
  */
 export function layeredBoard(language) {
-	const { t } = translator(language);
+	const words = translator(language);
+	const { t } = words;
 	const layers = boardLayers();
 	const all = layers.map((layer) => described(layer, t));
 	const [keys, dead, last] = [[], [], []];
@@ -46,7 +61,8 @@ export function layeredBoard(language) {
 		groups: [
 			{ id: 'keys', layers: keys },
 			{ id: 'dead', layers: dead },
-			{ id: 'whole', layers: last }
+			{ id: 'whole', layers: last },
+			...useGroups(words)
 		]
 	};
 }

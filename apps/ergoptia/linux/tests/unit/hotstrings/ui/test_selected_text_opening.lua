@@ -58,7 +58,9 @@ local function press(desktop)
 			owns_primary = function() return desktop.owns == true end,
 			after = function(seconds, fn) seen.timer = { seconds = seconds, fn = fn } end,
 		})
-		require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut(function() seen.toggled = seen.toggled + 1 end)
+		local opening = require("hotstrings.ui.hotstring_editor.opening")
+		opening.init({ attach_typed_word = function() end, typed_word = function() return desktop.typed end })
+		opening.open_from_shortcut(function() seen.toggled = seen.toggled + 1 end)
 		if desktop.field == "silent" then
 			helpers.assert_eq(seen.toggled, 0, "the field is waited for")
 			seen.timer.fn()
@@ -83,6 +85,12 @@ local function assert_toggled(seen, message)
 	helpers.assert_eq(#seen.intents, 0, message)
 end
 
+--- Asserts that the press opened an empty form: nothing to propose, editor closed.
+local function assert_empty_form(seen, message)
+	helpers.assert_eq(seen.toggled, 0, message)
+	helpers.assert_eq(seen.intents, { { kind = "create", trigger = "", output = "", source = "none" } }, message)
+end
+
 helpers.describe("the editor shortcut on a selected text (Linux)", function()
 	helpers.it("opens a new hotstring with the whole text, line breaks included", function()
 		local text = "Dear {name},\n\n\tsee you\n"
@@ -93,13 +101,13 @@ helpers.describe("the editor shortcut on a selected text (Linux)", function()
 	helpers.it("takes the published text where the field holds embedded objects", function()
 		local field = { true, "Hello " .. OBJECT .. "\nbye" }
 		assert_opened_with(press({ primary = "Hello world\nbye", field = field }), "Hello world\nbye", "agreeing texts")
-		assert_toggled(press({ primary = "an older text", field = field }), "the text of another window")
+		assert_empty_form(press({ primary = "an older text", field = field }), "the text of another window")
 	end)
 
 	helpers.it("never takes a text the focused field does not hold", function()
-		assert_toggled(press({ primary = "old", owns = true, field = { false, "", "no_selection" } }), "a stale PRIMARY")
-		assert_toggled(press({ primary = "old", field = { false, "", "selection_unavailable" } }), "another application's")
-		assert_toggled(press({ primary = "old", focus = false }), "no known field")
+		assert_empty_form(press({ primary = "old", owns = true, field = { false, "", "no_selection" } }), "a stale PRIMARY")
+		assert_empty_form(press({ primary = "old", field = { false, "", "selection_unavailable" } }), "another application's")
+		assert_empty_form(press({ primary = "old", focus = false }), "no known field")
 		assert_opened_with(press({ primary = "mine", owns = true, field = { false, "", "selection_unavailable" } }), "mine",
 			"the focused application published it")
 	end)
@@ -112,13 +120,13 @@ helpers.describe("the editor shortcut on a selected text (Linux)", function()
 			helpers.assert_eq(seen.intents[1], { kind = "create", trigger = "", output = "aujourd’hui", source = "word" })
 		end
 		around = { before = "the ", after = " fox", cut_before = false, cut_after = false }
-		assert_toggled(press({ field = { false, "", "no_selection" }, around = around }), "between two spaces")
-		assert_toggled(press({ field = { false, "", "no_selection" } }), "a field that gives no text")
+		assert_empty_form(press({ field = { false, "", "no_selection" }, around = around }), "between two spaces")
+		assert_empty_form(press({ field = { false, "", "no_selection" } }), "a field that gives no text")
 	end)
 
 	helpers.it("reads nothing in a password field or from the editor itself", function()
 		local blocked = press({ primary = "secret", blocked = true, field = { true, "secret" } })
-		assert_toggled(blocked, "a password field")
+		assert_empty_form(blocked, "a password field")
 		helpers.assert_eq(blocked.primary_reads + blocked.field_reads, 0)
 		local own = press({ primary = "text", frontmost = true, field = { true, "text" } })
 		assert_toggled(own, "the shortcut closes the focused editor")
@@ -127,7 +135,7 @@ helpers.describe("the editor shortcut on a selected text (Linux)", function()
 
 	helpers.it("opens without the text once the wait is over, exactly once", function()
 		local seen = press({ primary = "slow", field = "silent" })
-		assert_toggled(seen, "the late field")
+		assert_empty_form(seen, "the late field")
 		helpers.assert_eq(seen.cancelled, 1, "the abandoned read is stopped")
 		helpers.assert_eq(seen.timer.seconds,
 			Timings.ms("hotstrings", "editor_selection_accessibility_timeout_ms") / 1000)
@@ -154,3 +162,21 @@ helpers.describe("the editor shortcut on a selected text (Linux)", function()
 		helpers.assert_true(seen.shown)
 	end)
 end)
+
+helpers.describe("the editor shortcut and the last word typed", function()
+	helpers.it("falls back on the last word typed, after everything else", function()
+		local intent = { kind = "create", trigger = "", output = "quick", source = "typed" }
+		local around = { before = "the ", after = " fox", cut_before = false, cut_after = false }
+		local nothing = { false, "", "no_selection" }
+		for label, desktop in pairs({ ["on no word"] = { field = nothing, around = around }, ["no text"] = { field = nothing },
+			["no field"] = { focus = false }, ["a password field"] = { blocked = true }, ["no answer"] = { field = "silent" } }) do
+			desktop.typed = "quick"
+			local seen = press(desktop)
+			helpers.assert_eq(seen.toggled, 0, label)
+			helpers.assert_eq(seen.intents, { intent }, label)
+		end
+		assert_opened_with(press({ typed = "quick", primary = "text", field = { true, "text" } }), "text", "a selection first")
+		around = { before = "the f", after = "ox", cut_before = false, cut_after = false }
+		helpers.assert_eq(press({ typed = "quick", field = nothing, around = around }).intents[1].output, "fox")
+		helpers.assert_eq(press({ typed = "quick", frontmost = true }).toggled, 1, "from the editor it closes")
+	end)end)

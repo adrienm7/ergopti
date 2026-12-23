@@ -191,6 +191,9 @@ OnError(_FatalErrorHandler)
 #Include ../platform/system/second_launch.ahk
 #Include ../core/lifecycle/engine/reload/second_launch.ahk
 #Include ../core/lifecycle/engine/reload/single_instance_gate.ahk
+#Include ../core/lifecycle/engine/reload/take_over.ahk
+; The tests run in a process that owns its session: nothing waits here.
+ReloadTakeOver("tests")
 #Include ../core/lifecycle/engine/legacy_exe_rename.ahk
 #Include ../ai/ui/menu/build_coordinator.ahk
 #Include ../_generated/window_titles.ahk
@@ -312,10 +315,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/scope.ahk
 #Include ../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include ../hotstrings/engine/catalogue/scope.ahk
-#Include ../hotstrings/engine/expander/caret_word.ahk
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
+#Include ../platform/system/session_end_watch.ahk
 #Include ../hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include ../hotstrings/ui/hotstring_palette.ahk
 #Include ../hotstrings/ui/hotstring_choice.ahk
@@ -1031,6 +1034,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/ui/test_hotstring_palette.ahk
 #Include unit/hotstrings/ui/test_hotstring_editor_shortcut.ahk
 #Include unit/hotstrings/engine/catalogue/test_caret_word.ahk
+#Include unit/hotstrings/engine/catalogue/test_typed_word.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk
@@ -2474,6 +2478,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include ../core/lifecycle/engine/driver_control.ahk
 #Include unit/diagnostics/engine/control/test_driver_control.ahk
 #Include unit/core/lifecycle/engine/reload/test_second_launch.ahk
+#Include unit/core/lifecycle/engine/reload/test_take_over.ahk
 #Include unit/diagnostics/engine/control/test_driver_control_cli.ahk
 #Include ../diagnostics/ui/healthcheck/collection.ahk
 #Include unit/core/ui/webview/test_warm_hosts.ahk

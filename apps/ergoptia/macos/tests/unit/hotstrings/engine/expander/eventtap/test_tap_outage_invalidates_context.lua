@@ -126,13 +126,12 @@ helpers.describe("keymap tap recovery: a revived tap must not trust the old buff
 	helpers.it("the routine drops only context inferred from observed physical input", function()
 		local body = function_body(keymap_source(), "invalidate_observed_context")
 		helpers.assert_not_nil(body, "invalidate_observed_context must exist")
-		helpers.assert_true(body:find('CoreState%.buffer%s*=%s*""') ~= nil,
+		-- TypedWordOwner.empty() empties the buffer; its third argument is the word start.
+		helpers.assert_true(body:find('TypedWordOwner%.empty%(CoreState, "gone", false%)') ~= nil,
 			"the buffer describes a line that no longer exists — keeping it is what makes the "
-				.. "next expansion backspace over the user's own text")
-		helpers.assert_true(body:find("CoreState%.start_is_word_boundary%s*=%s*false") ~= nil,
-			"the cursor sits in territory we never observed, so word-anchored triggers must "
-				.. "stay silent until a real terminator is seen — assuming a boundary here "
-				.. "fires expansions flush against unknown text")
+				.. "next expansion backspace over the user's own text — and the cursor sits in "
+				.. "territory we never observed, so word-anchored triggers must stay silent until "
+				.. "a real terminator is seen")
 		helpers.assert_true(body:find("LLMBridge%.set_runtime_quarantined%(true%)") ~= nil,
 			"the HID path must close prediction interaction immediately without canvas/task work")
 		helpers.assert_true(body:find("arm_observed_context_reconcile%(false%)") ~= nil,

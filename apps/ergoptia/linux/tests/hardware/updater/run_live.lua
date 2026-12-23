@@ -44,6 +44,9 @@ SystemCommands.init(SystemCommands.production_deps())
 local Updater = require("updater.engine.manager")
 local Json = require("core.text.engine.json")
 local Redact = require("diagnostics.engine.reports.redact")
+-- Loaded before the update: the published release then replaces this tree, and
+-- one released before this module does not have it.
+local RepoRoot = require("core.text.engine.repo_root")
 local rules = assert(Json.decode(read(DRIVER .. "/../_shared/diagnostics/data/redaction.json")))
 local http_evidence = { schema_version = 1, responses = {} }
 local evidence_dir = os.getenv("ERGOPTI_UPDATER_LIVE_EVIDENCE_DIR")
@@ -300,7 +303,7 @@ end
 -- that refusal and the kept installation instead of an install (exit 3).
 local tag = tostring(first.tag)
 local pre_move = tag:match("^v[%w.%-]+$") ~= nil and read(DRIVER
-	.. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.test", "fixtures/linux-pre-move-ownership/") .. tag .. "/ownership_schema.sh.frozen") ~= nil
+	.. "/" .. RepoRoot.id_from_tree("tools.test", "fixtures/linux-pre-move-ownership/") .. tag .. "/ownership_schema.sh.frozen") ~= nil
 if pre_move then
 	expect(accepted == true and install_done and not installed
 		and install_detail == "could not record the new installation's file ownership",

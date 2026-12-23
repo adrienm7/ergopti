@@ -59,7 +59,7 @@ _PBAT_ContextResetSitesUseOneOwner() {
 		"synthetic", Synthetic, "rebuild", Rebuild)
 		Assert(Body != "", Name . " buffer-transition body must be source-visible")
 
-	Assert(InStr(Mouse, "_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent())") > 0
+	Assert(InStr(Mouse, '_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent(), , "elsewhere")') > 0
 		and InStr(Mouse, "HSE_FeedReset") == 0,
 		"mouse reset must not restore the split engine-then-preview publication")
 	Assert(InStr(Wrap, "_PrefixInvalidateInputContext(") > 0
@@ -69,10 +69,10 @@ _PBAT_ContextResetSitesUseOneOwner() {
 		"physical context resets must not bypass the paired helper at sibling keydown sites")
 
 	EnterCritical := InStr(Pair, 'Critical("On")')
-	CommitCall := InStr(Pair, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart)", true, EnterCritical)
+	CommitCall := InStr(Pair, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart, WordCaret)", true, EnterCritical)
 	LeaveCritical := InStr(Pair, "Critical(PreviousCritical)", true, CommitCall)
 	Effects := InStr(Pair, "_PrefixFinishInputContext(Commit)", true, LeaveCritical)
-	Engine := InStr(Commit, "HSE_FeedReset(KnownBoundary, true, AtLineStart)")
+	Engine := InStr(Commit, "HSE_FeedReset(KnownBoundary, true, AtLineStart, WordCaret)")
 	Preview := InStr(Commit, '_PrefixSetBuffer("")', true, Engine)
 	Assert(EnterCritical > 0 and CommitCall > EnterCritical and LeaveCritical > CommitCall
 		and Effects > LeaveCritical and Engine > 0 and Preview > Engine,
@@ -81,7 +81,7 @@ _PBAT_ContextResetSitesUseOneOwner() {
 		"the effects phase must retain the pre-clear buffer for dismissal/near-miss work")
 
 	Assert(InStr(Synthetic, "if IsSet(_PrefixCommitInputContext)") > 0
-		and InStr(Synthetic, "_PrefixCommitInputContext(0, KnownBoundary)") > 0,
+		and InStr(Synthetic, "_PrefixCommitInputContext(0, KnownBoundary, , WordCaret)") > 0,
 		"synthetic caret movement must use the same paired in-memory commit")
 	Assert(InStr(Rebuild, "_PrefixInvalidateInputContext(0, false)") > 0
 		and InStr(Rebuild, "HSE_HardReset") == 0

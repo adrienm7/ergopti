@@ -292,8 +292,8 @@ _SL2_ARunningOwnerIsClosedAndReplaced() {
 }
 
 _SL2_AReloadWaitsForASlowExit() {
-	; Three seconds were the whole wait: a previous driver a struck key held longer
-	; left the user without any.
+	; Three seconds were the whole wait: a previous driver Windows held longer, for the
+	; report of its crash, left the user without any.
 	Rig := _SL2_Rig((*) => Map("pid", 7, "handle", 1, "window", 1), "asked", 9000)
 	Rig.AskedAt := 0
 	Result := SecondLaunch_AwaitExit(Rig.Ports(), 14000)

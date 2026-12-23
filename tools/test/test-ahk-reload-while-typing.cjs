@@ -7,8 +7,8 @@
  * Reloads the real driver under Wine while another process presses a key every
  * few milliseconds. A key struck during the previous driver's exit used to wait
  * for the thread that ran it, and the exit for that key: presses were lost at each
- * reload, and on hosted Windows the next driver gave up and left none
- * (reload-leaves-no-driver, 2026-12-23).
+ * reload (2026-12-23). Wine has no WebView2, so the crash that once left no driver
+ * is not covered here.
  * ==============================================================================
  */
 

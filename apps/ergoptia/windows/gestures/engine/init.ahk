@@ -351,46 +351,50 @@ RawAutoConfig := IniCacheGet(_IniCache, "gestures", "auto_configure_on_next_star
 if _GestureAutoConfigureFlagEnabled(RawAutoConfig)
 		GestureConsumeAutoConfigureFlag(ConfigurationFile)
 
+_GestureWinOrder   := []
+_GestureWinHook    := 0
+_GestureCallbackPtr := 0
+_GestureRawTouchpad := false
+
 ; Arm the WinEvent hook that tracks manual window activations.
 ; Skipped in the headless test runner (_AHK_DRY_RUN is defined by run_all.ahk)
 ; because SetWinEventHook with OUTOFCONTEXT keeps a message-loop reference alive
 ; and prevents ExitApp from returning promptly in a console-less CI process.
-LoggerStart("gestures", "Initialising gestures module…")
+_GestureStartWatching() {
+	global _GestureWinHook, _GestureCallbackPtr, _GestureRawTouchpad
+	LoggerStart("gestures", "Initialising gestures module…")
+	if !IsSet(_AHK_DRY_RUN) {
+			; Store the callback pointer so _GestureUnhook can free it with CallbackFree,
+			; preventing the fixed-size thunk leak on every script reload
+			_GestureCallbackPtr := CallbackCreate(_GestureOnForeground, "F", 7)
+			_GestureWinHook := DllCall("SetWinEventHook",
+					"UInt", 0x0003,           ; EVENT_SYSTEM_FOREGROUND
+					"UInt", 0x0003,
+					"Ptr",  0,
+					"Ptr",  _GestureCallbackPtr,
+					"UInt", 0,
+					"UInt", 0,
+					"UInt", 0x0000)           ; WINEVENT_OUTOFCONTEXT
+			; SetWinEventHook returns 0 on failure. Unchecked, a failed hook left
+			; window-order tracking silently dead while the line below still announced
+			; the module ready — so window-cycle gestures did nothing, with no clue why.
+			if !_GestureWinHook
+					LoggerError("gestures", "SetWinEventHook failed — window-order tracking disabled; window-cycle gestures will not work.")
+	}
 
-_GestureWinOrder   := []
-_GestureWinHook    := 0
-_GestureCallbackPtr := 0
-if !IsSet(_AHK_DRY_RUN) {
-		; Store the callback pointer so _GestureUnhook can free it with CallbackFree,
-		; preventing the fixed-size thunk leak on every script reload
-		_GestureCallbackPtr := CallbackCreate(_GestureOnForeground, "F", 7)
-		_GestureWinHook := DllCall("SetWinEventHook",
-				"UInt", 0x0003,           ; EVENT_SYSTEM_FOREGROUND
-				"UInt", 0x0003,
-				"Ptr",  0,
-				"Ptr",  _GestureCallbackPtr,
-				"UInt", 0,
-				"UInt", 0,
-				"UInt", 0x0000)           ; WINEVENT_OUTOFCONTEXT
-		; SetWinEventHook returns 0 on failure. Unchecked, a failed hook left
-		; window-order tracking silently dead while the line below still announced
-		; the module ready — so window-cycle gestures did nothing, with no clue why.
-		if !_GestureWinHook
-				LoggerError("gestures", "SetWinEventHook failed — window-order tracking disabled; window-cycle gestures will not work.")
+	; The readiness claim reports what was actually achieved rather than asserting
+	; more than it knows. This is also the closing half of the pair opened above:
+	; before, the module logged SUCCESS with no START at all, so an abort anywhere
+	; in this file — including the unprotected CallbackCreate/DllCall — produced no
+	; log line whatsoever, and "gestures failed" was indistinguishable from
+	; "gestures was never reached".
+	; The raw touchpad reader makes incremental slots follow the fingers. Not in
+	; the headless test runner, which has no touchpad and must not own raw input,
+	; and not while gestures are off (switching them reloads the driver).
+	if !IsSet(_AHK_DRY_RUN) && Features["gestures"]["enabled"]
+			_GestureRawTouchpad := RawTouchpadStart()
+
+	LoggerSuccess("gestures", "Gestures module initialised — ready (window hook: {1}, raw touchpad: {2}).",
+			_GestureWinHook ? "active" : "unavailable", _GestureRawTouchpad ? "active" : "unavailable")
 }
-
-; The readiness claim reports what was actually achieved rather than asserting
-; more than it knows. This is also the closing half of the pair opened above:
-; before, the module logged SUCCESS with no START at all, so an abort anywhere
-; in this file — including the unprotected CallbackCreate/DllCall — produced no
-; log line whatsoever, and "gestures failed" was indistinguishable from
-; "gestures was never reached".
-; The raw touchpad reader makes incremental slots follow the fingers. Not in
-; the headless test runner, which has no touchpad and must not own raw input,
-; and not while gestures are off (switching them reloads the driver).
-_GestureRawTouchpad := false
-if !IsSet(_AHK_DRY_RUN) && Features["gestures"]["enabled"]
-		_GestureRawTouchpad := RawTouchpadStart()
-
-LoggerSuccess("gestures", "Gestures module initialised — ready (window hook: {1}, raw touchpad: {2}).",
-		_GestureWinHook ? "active" : "unavailable", _GestureRawTouchpad ? "active" : "unavailable")
+ReloadTakeOver_Own(_GestureStartWatching)

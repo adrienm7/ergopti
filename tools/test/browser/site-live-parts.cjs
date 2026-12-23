@@ -194,6 +194,71 @@ async function exerciseJustification(page, address) {
 	await page.setViewportSize(size);
 }
 
+/** The least contrast between a letter and its key on the drawing that is shown. */
+const leastContrast = () => {
+	const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+	const luminance = (colour) => {
+		canvas.clearRect(0, 0, 1, 1);
+		canvas.fillStyle = colour;
+		canvas.fillRect(0, 0, 1, 1);
+		const [red, green, blue] = [...canvas.getImageData(0, 0, 1, 1).data]
+			.map((value) => value / 255)
+			.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+		return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+	};
+	const fill = (key, part) => luminance(getComputedStyle(key.querySelector(part)).fill);
+	const ratios = [...document.querySelectorAll('.layered .chosen .keyviz-key')]
+		.filter((key) => key.querySelector('.keyviz-legend'))
+		.map((key) => [fill(key, '.keyviz-cap'), fill(key, '.keyviz-legend')].sort((a, b) => b - a))
+		.map(([light, dark]) => (light + 0.05) / (dark + 0.05));
+	return { keys: ratios.length, least: Math.min(...ratios) };
+};
+
+/** The layout coloured by use: its caption names the busiest keys, and every letter stays readable. */
+async function exerciseFrequency(page, address) {
+	for (const colorScheme of ['light', 'dark']) {
+		await page.emulateMedia({ colorScheme });
+		await page.goto(`${address}/ergopti`, { waitUntil: 'networkidle' });
+		await page.locator('.layer-choice select').selectOption('frequency');
+		await page.locator('.layered[data-drawn]').waitFor();
+		assert.match(await page.locator('.layered figcaption .chosen').textContent(), /E\u00a0\(\d+/);
+		const { keys, least } = await page.evaluate(leastContrast);
+		assert.ok(keys > 40, `The ${colorScheme} drawing shows the letters`);
+		assert.ok(least >= 7, `The letters keep 7:1 in the ${colorScheme} theme: ${least.toFixed(2)}`);
+	}
+	await page.emulateMedia({ colorScheme: null });
+}
+
+/** A roll numbers its keys in the order they are pressed, and they type its letters. */
+async function exerciseRolls(page, address) {
+	await page.goto(`${address}/ergopti`, { waitUntil: 'networkidle' });
+	const list = page.locator('.layer-choice select');
+	const rolls = await list
+		.locator('option[value^="roll-"]')
+		.evaluateAll((options) => options.map(({ value }) => value));
+	assert.ok(rolls.length > 0, 'The list offers rolls');
+	for (const roll of rolls) {
+		const { caption } = await list
+			.locator(`option[value="${roll}"]`)
+			.evaluate((option) => option.dataset);
+		await list.selectOption(roll);
+		await page.locator('.layered figcaption .chosen', { hasText: caption }).waitFor();
+		const typed = await page
+			.locator('.layered .chosen .keyviz-key:has(.keyviz-badge)')
+			.evaluateAll((keys) =>
+				keys
+					.map((key) => [
+						key.querySelector('.keyviz-badge').textContent,
+						key.querySelector('.keyviz-legend').textContent
+					])
+					.sort(([a], [b]) => a - b)
+					.map(([, letter]) => letter)
+					.join('')
+			);
+		assert.equal(`roll-${typed}`, roll, 'The numbered keys type the roll');
+	}
+}
+
 /** The footer lists the legal pages only once their publisher approved them. */
 async function exerciseLegalPages(page, address) {
 	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
@@ -220,6 +285,8 @@ async function exerciseLiveParts(page, origin, basePath) {
 	await exerciseQuestions(page, address);
 	await exerciseTemplateField(page, address);
 	await exerciseJustification(page, address);
+	await exerciseFrequency(page, address);
+	await exerciseRolls(page, address);
 	await exerciseLegalPages(page, address);
 }
 

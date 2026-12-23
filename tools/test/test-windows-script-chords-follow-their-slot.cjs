@@ -90,7 +90,9 @@ const SOURCE = driverSource().join('\n');
  * @returns {string} The function text, or "" when it is not defined.
  */
 function functionBody(name) {
-	const start = SOURCE.search(new RegExp(`^${name}\\([^\\n]*\\)\\s*\\{\\s*$`, 'm'));
+	const start = SOURCE.search(
+		new RegExp(`^${name}\\([^\\n]*(?:\\n\\t\\t[^\\n]*)?\\)\\s*\\{\\s*$`, 'm')
+	);
 	if (start < 0) return '';
 	const bodyStart = SOURCE.indexOf('\n', start) + 1;
 	const close = SOURCE.slice(bodyStart).search(/^\}/m);
@@ -123,7 +125,17 @@ const pairs = (strings) =>
 
 const registrar = functionBody('_RegisterScriptAltGrHotkeys');
 check(registrar !== '', '_RegisterScriptAltGrHotkeys must be defined');
-const criteria = [...registrar.matchAll(/HotIf\(([^\n]*)\)\s*$/gm)]
+// A chord that works while suspended is registered by the take-over, under the
+// criterion it is handed last.
+const exempt = functionBody('ReloadTakeOver_BindExempt');
+check(
+	/HotIfFn\.Call\(Criterion\)\s*\n\s*try HotkeyFn\.Call\(/.test(exempt),
+	'ReloadTakeOver_BindExempt must register its hotkey under the criterion it receives'
+);
+const criteria = [
+	...registrar.matchAll(/HotIf\(([^\n]*)\)\s*$/gm),
+	...registrar.matchAll(/ReloadTakeOver_BindExempt\([\s\S]*?,\s*([^,\n]+)\)\s*$/gm)
+]
 	.map((m) => m[1].trim())
 	.filter((arg) => arg !== '');
 check(criteria.length > 0, 'the script chord registrar must register under a #HotIf criterion');

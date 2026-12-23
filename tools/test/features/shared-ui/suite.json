@@ -1141,7 +1141,7 @@
 		},
 		{
 			"id": "shared-ui-classes-survive-scripts",
-			"ordinal": 939,
+			"ordinal": 940,
 			"name": "no app window script erases, by assigning className, the class its stylesheet selects an element by",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-ui-classes-survive-scripts.cjs"],
@@ -1149,7 +1149,7 @@
 		},
 		{
 			"id": "app-windows-engine-floor",
-			"ordinal": 940,
+			"ordinal": 941,
 			"name": "every app window script calls only functions and regular expressions the oldest supported WebView has",
 			"cmd": "node",
 			"args": ["tools/test/test-app-windows-engine-floor.cjs"],

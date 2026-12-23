@@ -22,6 +22,7 @@ end
 --- A caret move in the focused field ("object:text-caret-moved") sends its caret
 --- rectangle, geometry read from character extents: the tooltip follows the
 --- caret from these events instead of asking AT-SPI on each render.
+--- The session's lock and sleep signals (session_signals.lua) come by the same pipe.
 --- ==============================================================================
 
 local M = {}
@@ -170,11 +171,11 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local event_callback, timer_callback = nil, nil
 	local registered = {}
 
-	local accessibility = nil
+	local accessibility, session_signals = nil, false
 	local function emit(kind, snapshot, caret)
 		sequence = sequence + 1
 		local message = { kind = kind, sequence = sequence, request = request, at_ms = Monotonic.now_ms() }
-		if kind == "ready" then message.accessibility = accessibility end
+		if kind == "ready" then message.accessibility, message.session_signals = accessibility, session_signals end
 		if caret then
 			message.x, message.y, message.w, message.h = caret.x, caret.y, caret.w, caret.h
 		end
@@ -289,6 +290,9 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		-- never fatal: GTK windows are on the bus either way.
 		local switched, status = pcall(M.ensure_accessibility, ffi, glib, gobject, timeout_ms)
 		accessibility = switched and status or "unavailable"
+		local watched, subscribed = pcall(require("platform.system.session_signals").watch, ffi, glib,
+			function() emit("session_left") end)
+		session_signals = watched and subscribed == true
 		atspi.atspi_set_timeout(timeout_ms, timeout_ms)
 		assert(atspi.atspi_init() == 0, "AT-SPI listener initialization failed")
 		loop = assert(glib.g_main_loop_new(nil, 0))
