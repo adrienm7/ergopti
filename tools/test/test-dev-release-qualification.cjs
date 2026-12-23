@@ -482,7 +482,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			'core',
 			'publication'
 		],
-		'ci-release.yml': ['publication-plan', 'promo-film', 'release'],
+		'ci-release.yml': ['publication-plan', 'promo-film', 'macos-update', 'release'],
 		'ci-common.yml': [
 			'shared-validation',
 			'common-integration',
@@ -530,6 +530,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		publication: 'always() && !cancelled()',
 		release: "github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
 		'promo-film': "github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
+		'macos-update':
+			"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
 		'common-verdict': 'always()',
 		// The site chain runs unless the persisted change impact plan skipped it.
 		'common-e2e': 'inputs.site',
@@ -623,8 +625,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs - 1, 41);
-	assert.equal(jobs, 42);
+	assert.equal(jobs - 1, 42);
+	assert.equal(jobs, 43);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');
@@ -639,7 +641,11 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		pipeline.field(release.body, 'if'),
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	);
-	assert.deepEqual(pipeline.needsOf(release.body), ['publication-plan', 'promo-film']);
+	assert.deepEqual(pipeline.needsOf(release.body), [
+		'publication-plan',
+		'promo-film',
+		'macos-update'
+	]);
 	const publicationPlan = releaseJobs.find((job) => job.id === 'publication-plan');
 	assert(publicationPlan, 'the ordinary source-bound publication preflight is retained');
 	assert.deepEqual(pipeline.needsOf(publicationPlan.body), []);

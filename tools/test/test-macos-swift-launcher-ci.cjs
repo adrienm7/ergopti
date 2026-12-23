@@ -768,7 +768,8 @@ for (const mutated of [
 const release = pipeline.job('release');
 const releaseNeeds = pipeline.needsOf(release);
 check(
-	JSON.stringify(releaseNeeds) === JSON.stringify(['publication-plan', 'promo-film']),
+	JSON.stringify(releaseNeeds) ===
+		JSON.stringify(['publication-plan', 'promo-film', 'macos-update']),
 	'release waits only on its complete publication admission and the film it publishes'
 );
 check(
