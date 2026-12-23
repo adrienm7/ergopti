@@ -18,11 +18,6 @@
 
 #Requires AutoHotkey v2.0
 
-; The reason of a binding whose modifier this keyboard has not.
-class ShortcutSequenceListingConst {
-	static UNAVAILABLE := "unavailable"
-}
-
 ; One step as it is pressed: Map("step", "modifiers", "key", "physical"), and
 ; "available" false when this keyboard lacks a modifier of it.
 _ShortcutSequenceListedStep(Step, Kind, &Available) {
@@ -73,7 +68,7 @@ ShortcutSequenceListing(Options, Running) {
 				Step := Leader
 			Row["steps"].Push(_ShortcutSequenceListedStep(Step, Kind, &Available))
 			if !Available && Row["refused"] == false
-				Row["refused"] := ShortcutSequenceListingConst.UNAVAILABLE
+				Row["refused"] := ShortcutSequencesData().NoModifierReason
 		}
 		Row["enabled"] := Running && Row["refused"] == false
 		Rows.Push(Row)

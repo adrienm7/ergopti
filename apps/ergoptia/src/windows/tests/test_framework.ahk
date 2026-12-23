@@ -698,6 +698,10 @@ _DriverExtractDefinedBody(&Src, Definition) {
 	return _StripFullLineComments(Body)
 }
 
+; Whether a file is a test's private runner: a dot file, there for seconds while
+; it runs in another process. Read, it would double whatever a scan counts.
+_DriverIsPrivateRunner(FileName) => SubStr(FileName, 1, 1) == "."
+
 ; Reads every .ahk under a windows/-relative directory (recursive), concatenated
 ; into one string. Use for source-introspection tests that scan a specific
 ; module's files (e.g. "core/ui/ui/tooltip") regardless of how that module is internally
@@ -713,10 +717,8 @@ _DriverDirConcat(RelDir) {
 	SplitPath(A_ScriptDir, , &Root)   ; A_ScriptDir = windows/tests  ->  Root = windows
 	Dir := Root . "\" . StrReplace(RelDir, "/", "\")
 	Combined := ""
-	; A dot file is a test's private runner, there for seconds while it runs in
-	; another process: read here, it would double whatever a scan counts.
 	Loop Files, Dir . "\*.ahk", "FR" {
-		if SubStr(A_LoopFileName, 1, 1) != "."
+		if !_DriverIsPrivateRunner(A_LoopFileName)
 			Combined .= "`n" . _DriverResolveConstants(FileRead(A_LoopFileFullPath, "UTF-8"))
 	}
 	if (Combined == "")

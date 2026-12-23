@@ -16,6 +16,7 @@ ShortcutSequencesData() {
 		CancelKey: "escape",
 		MaxSteps: 4,
 		NoAction: "none",
+		NoModifierReason: "unavailable",
 		EditorTextMax: 200,
 		EditorAppsMax: 50,
 		UnknownContinuation: ["pass", "report"],

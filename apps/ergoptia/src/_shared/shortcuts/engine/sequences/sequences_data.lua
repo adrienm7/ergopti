@@ -14,6 +14,7 @@ return {
 	cancel_key = "escape",
 	max_steps = 4,
 	no_action = "none",
+	no_modifier_reason = "unavailable",
 	editor = { text_max = 200, apps_max = 50 },
 	unknown_continuation = { "pass", "report" },
 	scope_modes = { "all", "only", "except" },

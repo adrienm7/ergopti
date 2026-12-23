@@ -88,6 +88,8 @@ for (const name of ['text_max', 'apps_max'])
 	if (!Number.isInteger(grammar.editor?.[name]) || grammar.editor[name] < 1)
 		throw new Error(`editor.${name} must be a whole number of at least 1`);
 if (!/^[a-z_]+$/.test(grammar.no_action)) throw new Error('no_action must name an action');
+if (!/^[a-z_]+$/.test(grammar.no_modifier_reason))
+	throw new Error('no_modifier_reason must be a reason code');
 
 const model = {
 	separator,
@@ -104,6 +106,7 @@ const model = {
 	cancel_key: grammar.cancel_key,
 	max_steps: grammar.max_steps,
 	no_action: grammar.no_action,
+	no_modifier_reason: grammar.no_modifier_reason,
 	editor: grammar.editor,
 	unknown_continuation: grammar.unknown_continuation,
 	scope_modes: grammar.scope_modes,
@@ -155,6 +158,7 @@ const lua = [
 	`\tcancel_key = ${q(model.cancel_key)},`,
 	`\tmax_steps = ${model.max_steps},`,
 	`\tno_action = ${q(model.no_action)},`,
+	`\tno_modifier_reason = ${q(model.no_modifier_reason)},`,
 	`\teditor = { text_max = ${model.editor.text_max}, apps_max = ${model.editor.apps_max} },`,
 	`\tunknown_continuation = ${luaList(model.unknown_continuation)},`,
 	`\tscope_modes = ${luaList(model.scope_modes)},`,
@@ -190,6 +194,7 @@ const ahk = [
 	`\t\tCancelKey: ${ahkString(model.cancel_key)},`,
 	`\t\tMaxSteps: ${model.max_steps},`,
 	`\t\tNoAction: ${ahkString(model.no_action)},`,
+	`\t\tNoModifierReason: ${ahkString(model.no_modifier_reason)},`,
 	`\t\tEditorTextMax: ${model.editor.text_max},`,
 	`\t\tEditorAppsMax: ${model.editor.apps_max},`,
 	`\t\tUnknownContinuation: ${ahkArray(model.unknown_continuation)},`,
