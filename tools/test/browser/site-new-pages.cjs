@@ -67,6 +67,8 @@ const PAGE_SCRIPTS = Object.freeze({
 	[ROUTE.app]: ['taphold.js', 'downloads.js']
 });
 const STILL_MS = 1500;
+/** The pages with a wide table of named products. */
+const TABLE_PAGES = Object.freeze(['/compare/apps', '/compare/trainers']);
 
 /** The header menu a route must have: the new pages' or the former frame's. */
 function menuOf(route) {
@@ -211,11 +213,34 @@ async function exerciseHome(page, origin, basePath) {
 	);
 }
 
+/** A name in the first column of a table is broken between words or after a hyphen only. */
+async function expectWholeNames(page, origin, basePath) {
+	for (const route of TABLE_PAGES) {
+		await visit(page, origin, basePath, route);
+		const { names, cut } = await page.locator('.matrix tbody th a').evaluateAll((links) => {
+			const broken = links.flatMap(({ firstChild: text }) =>
+				[...text.data.matchAll(/[^\s-]+-?/g)]
+					.filter(({ 0: word, index }) => {
+						const range = document.createRange();
+						range.setStart(text, index);
+						range.setEnd(text, index + word.length);
+						return new Set([...range.getClientRects()].map(({ top }) => top)).size > 1;
+					})
+					.map(([word]) => word)
+			);
+			return { names: links.length, cut: broken };
+		});
+		assert.ok(names > 0, `${route} has a table of names`);
+		assert.deepEqual(cut, [], `${route} keeps every word of its names whole`);
+	}
+}
+
 /** The other new pages of the header, and the two product pages' own content. */
 async function exerciseNewPages(page, origin, basePath) {
 	const t = await siteWords();
 	for (const route of NEW_PAGES)
 		await expectNewPage(page, origin, basePath, t, route, PAGE_SCRIPTS[route]);
+	await expectWholeNames(page, origin, basePath);
 	await visit(page, origin, basePath, ROUTE.layout);
 	assert.equal(await page.locator('h1').textContent(), t('products.layout'));
 	await expectDrawnLayout(page);
@@ -318,6 +343,7 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await page.waitForLoadState('networkidle');
 	await expectWholeKeyboard(page, origin, basePath);
 	await expectSketches(page, origin, basePath);
+	await expectWholeNames(page, origin, basePath);
 }
 
 /** A drawn keyboard is whole on a phone; one to tap keeps finger-wide keys and scrolls. */

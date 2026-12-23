@@ -934,6 +934,11 @@
 		vertical-align: bottom;
 	}
 
+	/* The table scrolls when it lacks room: a name is never cut to fit its column. */
+	.matrix .title-link {
+		overflow-wrap: break-word;
+	}
+
 	.matrix .yes {
 		font-weight: 600;
 	}
