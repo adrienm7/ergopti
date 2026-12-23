@@ -67,6 +67,13 @@ local function engine(keys, key_text, plan_text)
 		key_text = key_text or us_text, plan_text = plan_text or us_plan, one_shot_result = one_shot_result })
 end
 
+--- Binds CapsLock to Backspace on an engine's layer, as a user's own layer may:
+--- the recommended one leaves CapsLock free.
+local function with_caps_backspace(e)
+	e.nav_layer[CAPS] = { chords = { { mods = {}, keys = { BACKSPACE } } }, counted = true }
+	return e
+end
+
 -- The random session also runs a Tab tap-hold and a Ctrl nobody configured.
 DEFAULTS.tab = { tap_action = "alt_tab_monitor", hold_modifier = "alt", time_activation_seconds = 0.2 }
 
@@ -103,5 +110,6 @@ return {
 	RESULTS = RESULTS,
 	one_shot_result = one_shot_result,
 	engine = engine,
+	with_caps_backspace = with_caps_backspace,
 	trail = trail,
 }

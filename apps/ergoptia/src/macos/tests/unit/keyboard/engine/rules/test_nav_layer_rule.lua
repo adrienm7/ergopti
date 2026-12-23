@@ -49,8 +49,7 @@ local CANONICAL_CHANGES = {
 	-- (issue #99): non_us_backslash reaches keycode 10 there, as
 	-- grave_accent_and_tilde did through the ISO product the frozen layer assumed.
 	["tab"] = "to=non_us_backslash[command]",
-	-- CapsLock is Backspace and the right Alt (Option) key Escape, as on Windows.
-	["caps_lock"] = "to=delete_or_backspace",
+	-- The right Alt (Option) key is Escape, as on Windows.
 	["right_option"] = "to=escape",
 	-- T and G send their function key in either top-row mode, like the number row.
 	["t"] = false,

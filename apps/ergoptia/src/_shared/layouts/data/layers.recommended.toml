@@ -56,8 +56,9 @@ schema_version = 1
 "KeyE" = "doc_end"
 "KeyR" = "sel_doc_end"
 "KeyT" = "keystroke:F2"
-# Left hand, home row: Backspace, lines and paragraphs, F12.
-"CapsLock" = "backspace"
+# Left hand, home row: lines and paragraphs, F12. CapsLock stays free: the
+# recommended pair « layer key then CapsLock » starts CapsWord and always wins,
+# and a tap of the layer key is already Backspace (maintainer, 2026-12-23).
 "KeyA" = "sel_para_prev"
 "KeyS" = "arrow_up"
 "KeyD" = "arrow_down"
