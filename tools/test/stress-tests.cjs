@@ -73,6 +73,9 @@ function readList(file) {
 		.filter(Boolean);
 }
 
+// The suite now running as a child, so that a stopped run ends it too.
+let running = null;
+
 /** Runs a node tool of this folder to its end; its output reaches the log. */
 function runTool(script, args, host) {
 	const [command, ...argv] = [...host.wrap, process.execPath, path.join(__dirname, script)];
@@ -82,8 +85,12 @@ function runTool(script, args, host) {
 			env: host.env,
 			stdio: ['ignore', 'inherit', 'inherit']
 		});
+		running = child;
 		child.on('error', reject);
-		child.on('close', resolve);
+		child.on('close', (status) => {
+			running = null;
+			resolve(status);
+		});
 	});
 }
 
@@ -198,8 +205,9 @@ async function main(argv) {
 		for (const plan of plans) {
 			const started = Date.now();
 			const host = openConditions(plan.conditions);
-			// A stopped run must not leave its load on the host.
+			// A stopped run must leave neither its load nor its suite on the host.
 			const interrupt = () => {
+				running?.kill('SIGINT');
 				host.close();
 				process.exit(130);
 			};
