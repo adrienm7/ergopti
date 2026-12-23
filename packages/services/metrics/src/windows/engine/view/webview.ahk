@@ -255,6 +255,7 @@ KLWV_Open(which, metrics_dir) {
 			title := (which = "typing") ? t("keystats_ui.typing_metrics") : t("metrics_apps.window_title")
 			g := Cached ? Cached["gui"] : Gui_Create("+Resize +MinSize800x600", title)
 			KLWV.opening[which] := g
+			WebView_DressWindow(g)
 			g.MarginX := 0
 			g.MarginY := 0
 

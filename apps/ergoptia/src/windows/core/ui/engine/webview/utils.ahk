@@ -270,7 +270,6 @@ class WebViewHost {
 		;   OnReady              — (Host) => void; called once when page is ready
 		;   MinSize              — override manifest min-size ("WxH"); auto-computed
 		;                          from manifest as "<min_w>x<min_h>" if absent
-		;   BackColor            — default WebView_PageBackground()
 		;   AllowMultiple        — default false; when true, every call creates a
 		;                          new window (no singleton enforcement)
 		;   ExtraVhosts          — Array of {host:"...", path:"..."} for additional
@@ -515,7 +514,6 @@ class WebViewHost {
 				Opts  := this.Opts
 				Geo   := this._Geometry()
 				Vhost := this._VhostName()
-				BackColor := Opts.Has("BackColor") ? Opts["BackColor"] : WebView_PageBackground()
 				MinSize   := Opts.Has("MinSize")   ? Opts["MinSize"]   : (Geo.min_w . "x" . Geo.min_h)
 
 				; Opts["Place"](W, H) -> { X, Y }: a window at its smallest size, where told.
@@ -529,7 +527,7 @@ class WebViewHost {
 				; ── Gui ──────────────────────────────────────────────────────────────
 				g := this._NewWindow(MinSize)
 				this.Gui := g
-				g.BackColor := BackColor
+				WebView_DressWindow(g)
 				g.MarginX   := 0
 				g.MarginY   := 0
 				Placeholder := g.Add("Text", "x0 y0 w" . Geo.w . " h" . Geo.h, "")

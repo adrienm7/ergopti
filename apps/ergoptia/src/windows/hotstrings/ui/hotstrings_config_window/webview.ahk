@@ -128,7 +128,7 @@ _HCWWeb_TryOpen() {
 	try {
 		if !_HCWWeb_OpeningCurrent(SessionEpoch)
 			return true
-		g.BackColor := WebView_PageBackground()
+		WebView_DressWindow(g)
 		g.MarginX := 0
 		g.MarginY := 0
 		Placeholder := g.Add("Text", "x0 y0 w" . HCWWEB_WIDTH . " h" . HCWWEB_HEIGHT, "")

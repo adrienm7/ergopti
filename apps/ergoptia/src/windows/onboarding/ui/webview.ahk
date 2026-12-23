@@ -144,7 +144,7 @@ _Onboarding_TryWeb() {
 	}
 	; The title follows the wizard's language, as the page's own title does.
 	g := Gui_Create("+Resize +MinSize" . Geo.min_w . "x" . Geo.min_h, _Onboarding_Translate(_ob_locale, "onboarding.window_title"))
-	g.BackColor := WebView_PageBackground()
+	WebView_DressWindow(g)
 	g.MarginX   := 0
 	g.MarginY   := 0
 	Placeholder := g.Add("Text", "x0 y0 w" . Geo.w . " h" . Geo.h, "")
