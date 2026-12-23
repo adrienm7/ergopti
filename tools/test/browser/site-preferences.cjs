@@ -99,6 +99,22 @@ async function exerciseFormerAnchor(page, address) {
 	await page.locator(`#${FORMER_ANCHOR}`).waitFor({ state: 'attached' });
 }
 
+/** An address no anchor is written like is no former one: the page works, and follows the others. */
+async function exerciseUnreadableAnchor(page, address) {
+	await page.goto('about:blank');
+	await page.goto(`${address('/')}#%`, { waitUntil: 'networkidle' });
+	const other = await page.context().newPage();
+	try {
+		await other.goto(address('/'), { waitUntil: 'networkidle' });
+		await other.locator('.themes [value=dark]').check();
+		await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+		await other.locator('.themes [value=system]').check();
+		await page.waitForFunction(() => document.documentElement.dataset.theme === undefined);
+	} finally {
+		await other.close();
+	}
+}
+
 /**
  * On the published site a page view is one request to the counter and to no
  * other host; a copy of the site, a driven browser and one that asks not to be
@@ -156,6 +172,7 @@ async function exercisePreferences(page, origin, basePath) {
 	await exerciseTheme(page, address);
 	await exerciseReadingSettings(page, address);
 	await exerciseFormerAnchor(page, address);
+	await exerciseUnreadableAnchor(page, address);
 	await exerciseCounter(page, origin, basePath);
 }
 

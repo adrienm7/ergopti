@@ -120,8 +120,18 @@ function restore() {
 	if (root.getAttributeNames().some((name) => name.startsWith(PREFIX))) return preferences();
 }
 
+/** The anchor of the address, or none when it is written in a way no anchor is (/#%). */
+function visitedAnchor() {
+	try {
+		return decodeURIComponent(location.hash.slice(1));
+	} catch (error) {
+		if (error instanceof URIError) return '';
+		throw error;
+	}
+}
+
 // The former home page held the whole site: its anchors now live on another page.
-const anchor = decodeURIComponent(location.hash.slice(1));
+const anchor = visitedAnchor();
 const leaving = Boolean(former && anchor && !document.getElementById(anchor));
 if (leaving) location.replace(former + location.hash);
 // A page on its way out asks for nothing more: its requests would be cut, and reported as errors.
