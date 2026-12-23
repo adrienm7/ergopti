@@ -225,7 +225,7 @@ enum UserOwnedLocationRelocation {
 	}
 
 	/// Moves the running bundle to ~/Applications when this account cannot update it where it is.
-	/// Returns true when this process must exit because the user-owned copy was asked to start.
+	/// Ends this process when the user-owned copy opens in its place (CopyHandover); returns false otherwise.
 	/// - Parameter bundle: The running bundle.
 	@MainActor
 	static func relocateIfNeeded(bundle: Bundle = .main) -> Bool {
@@ -242,7 +242,7 @@ enum UserOwnedLocationRelocation {
 			return false
 		case let .startExisting(target):
 			LauncherLog.write("user-owned relocation: \(path) needs an administrator to update; starting \(target)")
-			return startCopy(target)
+			CopyHandover.exitAndOpen(target)
 		case let .replaceOlder(from, to):
 			LauncherLog.write("user-owned relocation: an older copy holds \(to); moving it to the Trash")
 			do {
@@ -266,7 +266,7 @@ enum UserOwnedLocationRelocation {
 			return false
 		}
 		LauncherLog.write("user-owned relocation succeeded: starting \(to)")
-		return startCopy(to)
+		CopyHandover.exitAndOpen(to)
 	}
 
 	/// Copies the bundle into a staging name beside the target, clears its quarantine and renames it into place
@@ -312,16 +312,5 @@ enum UserOwnedLocationRelocation {
 		}
 		process.waitUntilExit()
 		return process.terminationStatus == 0 ? nil : "\(tool) exited with status \(process.terminationStatus)"
-	}
-
-	@MainActor
-	private static func startCopy(_ path: String) -> Bool {
-		let configuration = NSWorkspace.OpenConfiguration()
-		configuration.createsNewApplicationInstance = true
-		NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: configuration) { _, error in
-			if let error { LauncherLog.write("ERROR: the user-owned copy could not be started: \(error.localizedDescription)") }
-			Darwin.exit(error == nil ? 0 : 1)
-		}
-		return true
 	}
 }
