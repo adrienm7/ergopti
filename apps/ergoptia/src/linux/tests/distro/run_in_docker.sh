@@ -13,7 +13,11 @@ set -euo pipefail
 
 IMAGE="${1:?usage: run_in_docker.sh <image>}"
 command -v docker >/dev/null 2>&1 || { echo "ENVIRONMENT: docker is required" >&2; exit 2; }
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd -P)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+while [ ! -f "${REPO_ROOT}/manifest/paths.json" ]; do
+	[ -n "${REPO_ROOT}" ] || { echo "no manifest/paths.json above ${BASH_SOURCE[0]}" >&2; exit 2; }
+	REPO_ROOT="${REPO_ROOT%/*}"
+done
 
 # shellcheck disable=SC2086
 exec docker run --rm --network host \
