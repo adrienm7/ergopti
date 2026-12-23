@@ -423,6 +423,35 @@ class SessionLockTests(unittest.TestCase):
         self.assertIsNone(status, "a clone opened again restarts itself")
         self.assertEqual(marks, ["start", "exit", "start"])
 
+    def test_a_program_that_leaves_is_not_another_copy(self):
+        """A short program of the daemon holds the lock too. Read while it ends, it
+        shows no environment or part of it, and a clone took it for the original
+        in one launch of twenty; only a copy that stays is one (second-launch-clone)."""
+        driver = pathlib.Path(__file__).resolve().parents[3]
+        script = (driver / "install/launch.sh").read_text(encoding="utf-8")
+        name = "ergopti_holder_is_another_copy"
+        begin = script.index(name + "() {")
+        function = script[begin : script.index("\n}\n", begin) + 3]
+        for environment, seconds, another in (
+            ({}, "5", False),
+            ({"PATH": "/usr/bin:/bin"}, "0.05", False),
+            ({"PATH": "/usr/bin:/bin"}, "5", True),
+            ({"ERGOPTI_APP_CLONE": "home"}, "5", True),
+            ({"ERGOPTI_APP_CLONE": "work"}, "5", False),
+        ):
+            with self.subTest(environment=environment, seconds=seconds):
+                holder = subprocess.Popen([shutil.which("sleep"), seconds], env=environment)
+                try:
+                    judged = subprocess.run(
+                        ["bash", "-c", function + name + ' "$1"', "bash", str(holder.pid)],
+                        env=dict(os.environ, APP_CLONE="work"),
+                        check=False,
+                    )
+                finally:
+                    holder.kill()
+                    holder.wait(timeout=5)
+                self.assertEqual(judged.returncode, 0 if another else 1)
+
     def test_child_outlives_daemon_without_retaining_lock(self):
         driver = pathlib.Path(__file__).resolve().parents[3]
         runtime = shutil.which("luajit")

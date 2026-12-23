@@ -155,6 +155,29 @@ for arg in "$@"; do
 	fi
 done
 
+# Whether a holder of the instance lock belongs to another copy: the original
+# for a clone, or another clone.
+#
+# The short programs a daemon runs hold its lock too, and one that ends while it
+# is read shows no environment, or the first part of it: it then looked like the
+# original, and a clone refused to restart itself. Another copy is still there a
+# moment later, such a program is not.
+# @param $1 The holder's process id.
+ergopti_holder_is_another_copy() {
+	local clone entry read_any attempt
+	for attempt in 1 2 3; do
+		clone=""
+		read_any=false
+		while IFS= read -r -d '' entry; do
+			read_any=true
+			case "$entry" in ERGOPTI_APP_CLONE=*) clone="${entry#*=}" ;; esac
+		done 2>/dev/null <"/proc/$1/environ" || true
+		if ! "$read_any" || [ "$clone" = "$APP_CLONE" ]; then return 1; fi
+		if [ "$attempt" -lt 3 ]; then sleep 0.1; fi
+	done
+	return 0
+}
+
 # Asks the processes holding the instance lock (descriptor 9 here) for their
 # controlled exit and waits for the lock, within the daemon's own quit deadline
 # plus a margin (_generated/launch_timings.sh).
@@ -167,7 +190,7 @@ done
 # @return 0 once this launch holds the lock, 1 when it did not get it, 3 when a
 #   clone, or the original of this clone, holds it.
 ergopti_restart_lock_holders() {
-	local lock_path="$1" fd pid clone entry holders=()
+	local lock_path="$1" fd pid holders=()
 	for fd in /proc/[0-9]*/fd/*; do
 		# A test of the shell itself: a program started per open file took ten
 		# seconds on a session that holds ten thousand of them.
@@ -178,12 +201,7 @@ ergopti_restart_lock_holders() {
 	done
 	if [ "${#holders[@]}" -eq 0 ]; then return 1; fi
 	for pid in "${holders[@]}"; do
-		clone=""
-		# A holder that leaves meanwhile has no environment left to read.
-		while IFS= read -r -d '' entry; do
-			case "$entry" in ERGOPTI_APP_CLONE=*) clone="${entry#*=}" ;; esac
-		done 2>/dev/null <"/proc/$pid/environ" || true
-		if [ "$clone" != "$APP_CLONE" ]; then return 3; fi
+		if ergopti_holder_is_another_copy "$pid"; then return 3; fi
 	done
 	ergopti_msg launch.restarting >&2
 	kill -TERM "${holders[@]}" 2>/dev/null || true
