@@ -603,6 +603,7 @@
 		"test:python-tls-floor": "node ./tools/test/test-python-tls-floor.cjs",
 		"fix:pinned-reads": "node ./tools/lint/fix-pinned-source-reads.cjs --fix",
 		"lint:pinned-reads": "node ./tools/lint/fix-pinned-source-reads.cjs --all",
+		"test:platform-stages": "node ./tools/test/test-platform-stages.cjs",
 		"test:american-english": "node ./tools/test/test-american-english.cjs",
 		"test:lint-banner-marker-safety": "node ./tools/test/test-lint-banner-marker-safety.cjs",
 		"test:fast-timer-inventory": "node ./tools/test/test-fast-timer-inventory.cjs",
