@@ -916,6 +916,7 @@
 		"test:linux-legacy-update-probes": "node ./tools/test/test-linux-legacy-update-probes.cjs",
 		"test:macos-published-update-probes": "node ./tools/test/test-macos-published-update-probes.cjs",
 		"test:macos-update-identity": "node ./tools/test/test-macos-update-identity.cjs",
+		"test:macos-update-proof": "node ./tools/test/test-macos-update-proof.cjs",
 		"test:linux-layout-bom-gate": "node ./tools/test/test-linux-layout-bom-gate.cjs",
 		"test:linux-layout-python-floor": "node ./tools/test/test-linux-layout-python-floor.cjs",
 		"test:windows-config-timer-custody-bound": "node ./tools/test/test-windows-config-timer-custody-bound.cjs",

@@ -360,6 +360,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-identity.cjs"],
 			"repro": "npm run test:macos-update-identity"
+		},
+		{
+			"id": "macos-update-proof",
+			"ordinal": 948,
+			"name": "a macOS release waits until the published applications have updated to it",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-update-proof.cjs"],
+			"repro": "npm run test:macos-update-proof"
 		}
 	]
 }

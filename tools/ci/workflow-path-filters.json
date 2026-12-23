@@ -10,6 +10,18 @@
 			"{github.workflows}/linux-layout.yml"
 		]
 	},
+	"macos-update-proof.yml": {
+		"macos-update-proof": [
+			"{updater.package}/**",
+			"{ergoptia.macos}/launcher/**",
+			"{tools.build}/add-macos-published-update-probes.sh",
+			"{tools.build}/build_macos_app.sh",
+			"{tools.build}/macos-release-*.cjs",
+			"{tools.build}/macos-update-identity.*",
+			"{tools}/diagnostics/macos_update_proof*",
+			"{github.workflows}/macos-update-proof.yml"
+		]
+	},
 	"ollama-release-pin.yml": {
 		"ollama-pin": [
 			"{github.workflows}/ollama-release-pin.yml",

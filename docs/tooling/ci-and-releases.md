@@ -43,6 +43,15 @@ every pull request into them, and on manual dispatch:
    platform's files and an auto-generated changelog, then publishes the macOS
    Sparkle update feed.
 
+   Publish also waits for the macOS update proof
+   ([`macos-update-proof.yml`](../../.github/workflows/macos-update-proof.yml)):
+   on a Mac, v1.1.5, the last stable release and the last prerelease each update
+   to this source with their own launcher and Sparkle, and one intact
+   application must be left running. It also runs every night, and on dev pushes
+   that change the updater, the launcher or the bundle. The release build itself
+   refuses an update key or a signing certificate other than the published ones
+   (`tools/build/macos-update-identity.json`).
+
 ```text
 Validate and plan ─┬─ macOS ─────────────────────┬─ Release
                    ├─ Windows ───────────────────┤
