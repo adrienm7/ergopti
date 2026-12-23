@@ -311,6 +311,18 @@ for _SCAS_Boundary in ["sequence", "read", "post-sequence"]
 		Test("selection sequence: " . _SCAS_Action . " during " . _SCAS_Boundary . " admission (selection-admitted-sequence)",
 			_SCAS_WithFixture.Bind(_SCAS_ReentrantRead.Bind(_SCAS_Boundary, _SCAS_Action)))
 
+; Runs a step that leaves a restore debt, and keeps the debt for the case to read.
+; The driver retries it by itself CB_RESTORE_RETRY_MS later: on a busy machine that
+; retry ran first, and the case found its debt already settled.
+_SCAS_HeldDebt(Step) {
+	PreviousCritical := Critical("On")
+	try {
+		Result := Step.Call()
+		SetTimer(CB_RetryRestoreDebt, 0)
+		return Result
+	} finally Critical(PreviousCritical)
+}
+
 _SCAS_ReadFailure(Action, State, Ports) {
 	global _SelectionCaptureJob
 	Job := State["job"]
@@ -321,8 +333,9 @@ _SCAS_ReadFailure(Action, State, Ports) {
 		State["read_action"] := _SCAS_RecoverSequence.Bind(State, 0)
 	else if Action != "none"
 		State["read_action"] := _SCAS_Reenter.Bind(State, Ports, Action)
-	Completed := _SelectionCaptureReadReady(Job, _SCAS_Read.Bind(State), Ports["sequence"],
+	Ready := () => _SelectionCaptureReadReady(Job, _SCAS_Read.Bind(State), Ports["sequence"],
 		Ports["restore"], (J) => Map("foreground", 101, "control", J["control"], "physical_generation", J["physical_generation"]))
+	Completed := Action == "unavailable" ? _SCAS_HeldDebt(Ready) : Ready.Call()
 	AssertEqual(1, State["reads"], "the failing getter must actually run")
 	AssertEqual(0, State["delivered"].Length, "a failed getter never delivers partial or foreign text")
 	AssertEqual(43, Job["owned_sequence"], "error cleanup retains the sequence admitted before the getter")
@@ -421,7 +434,11 @@ _SCEO_Case(Mode, State, Ports) {
 	Reason := Mode == "cancelled" ? "cancelled" : "timeout"
 	Context := (J) => Map("foreground", 101, "control", Mode == "focus-changed" ? 202 : 201,
 		"physical_generation", J["physical_generation"])
-	_SelectionCaptureFinish(Job, "", false, Reason, Ports["restore"], Ports["sequence"], Context)
+	Finish := () => _SelectionCaptureFinish(Job, "", false, Reason, Ports["restore"], Ports["sequence"], Context)
+	if Mode == "restore-refusal"
+		_SCAS_HeldDebt(Finish)
+	else
+		Finish.Call()
 	Expected := Mode == "owned" || Mode == "foreign" || Mode == "successor" ? 1 : 0
 	AssertEqual(Expected, State["empty_calls"], "Only a context-current settled timeout owns its one empty continuation")
 	AssertEqual(0, State["delivered"].Length, "An empty timeout never calls the successful-selection continuation")
