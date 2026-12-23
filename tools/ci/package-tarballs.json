@@ -1,6 +1,43 @@
 {
 	"_comment": "What each prepared package (a package.json with a publishConfig) puts on npm: the exact files of its tarball and the size it may not exceed. tools/test/test-package-tarballs.cjs packs every one and compares, so a file never enters or leaves a published package unnoticed.",
 	"packages": {
+		"@ergopti/hotstrings-web": {
+			"max_bytes": 38000,
+			"files": [
+				"CHANGELOG.md",
+				"LICENSE",
+				"README.md",
+				"dist/HotstringEditor.svelte",
+				"dist/HotstringEditor.svelte.d.ts",
+				"dist/editor_model.d.ts",
+				"dist/editor_model.js",
+				"dist/index.d.ts",
+				"dist/index.js",
+				"dist/matcher.d.ts",
+				"dist/matcher.js",
+				"dist/placeholders.d.ts",
+				"dist/placeholders.js",
+				"dist/toml.d.ts",
+				"dist/toml.js",
+				"dist/toml_reader.d.ts",
+				"dist/toml_reader.js",
+				"dist/types.d.ts",
+				"dist/types.js",
+				"dist/typography.d.ts",
+				"dist/typography.js",
+				"dist/typography_code.d.ts",
+				"dist/typography_code.js",
+				"dist/typography_rules.d.ts",
+				"dist/typography_rules.js",
+				"dist/typography_text.d.ts",
+				"dist/typography_text.js",
+				"dist/typography_types.d.ts",
+				"dist/typography_types.js",
+				"dist/undo.d.ts",
+				"dist/undo.js",
+				"package.json"
+			]
+		},
 		"@ergopti/tap-hold": {
 			"max_bytes": 30000,
 			"files": [

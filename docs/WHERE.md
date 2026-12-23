@@ -134,7 +134,7 @@ The hotstring catalogue every Ergopti engine loads: the shared rules, the French
 
 ### hotstrings-web
 
-The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract. (package, `@ergopti/hotstrings-web`)
+Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency. (package, `@ergopti/hotstrings-web`)
 
 - The module: [`packages/features/hotstrings-web`](../packages/features/hotstrings-web)
 - Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
