@@ -2494,6 +2494,23 @@ function M.start(script_control)
 				error("keyboard event tap is unavailable")
 			end
 			_event_tap = true
+			-- The application in front could not be read before the permission: read
+			-- it again, its password fields and private windows included.
+			local EventTapGate = require("keyboard.adapters.event_tap_gate")
+			local function capture_first_context()
+				local ok_capture, captured = Logger.pcall(LOG, ContextTracker.capture_frontmost_app)
+				if ok_capture and captured == true then return end
+				CoreState.is_secure_field = true
+				if EventTapGate.is_open() then
+					Logger.error(LOG, "Initial application context was unavailable — logging remains disabled.")
+				else
+					Logger.info(LOG, "The application in front is read once the Accessibility permission is granted.")
+				end
+			end
+			EventTapGate.on_change("keystats", function(open)
+				if open ~= true or runtime_generation ~= _runtime_generation then return end
+				invoke_runtime_callback(runtime_generation, "Accessibility grant context", capture_first_context)
+			end)
 	
 			local watchdog_committed = acquire_recurring_timer(TAP_WATCHDOG_INTERVAL_SEC,
 				function()
@@ -2566,13 +2583,7 @@ function M.start(script_control)
 						Logger.error(LOG,
 							"Foreground-context bootstrap cleanup remains pending.")
 					end
-					local ok_capture, captured = Logger.pcall(LOG,
-						ContextTracker.capture_frontmost_app)
-					if not ok_capture or captured ~= true then
-						CoreState.is_secure_field = true
-						Logger.error(LOG,
-							"Initial application context was unavailable — logging remains disabled.")
-					end
+					capture_first_context()
 				end)
 			end, function(candidate)
 				bootstrap_candidate = candidate

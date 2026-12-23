@@ -56,8 +56,7 @@ local new_key_event = assert(event_api.newKeyEvent,
 	"platform.input.synthetic_input: hs.eventtap.event.newKeyEvent is unavailable")
 local new_mouse_event = assert(event_api.newMouseEvent,
 	"platform.input.synthetic_input: hs.eventtap.event.newMouseEvent is unavailable")
-local new_tap = assert(eventtap.new,
-	"platform.input.synthetic_input: hs.eventtap.new is unavailable")
+local new_tap = require("keyboard.adapters.event_tap_gate").new
 local timer_api = assert(hs.timer,
 	"platform.input.synthetic_input: hs.timer is unavailable")
 local do_after = assert(timer_api.doAfter,
@@ -1690,7 +1689,7 @@ local function ensure_pump_started()
 		end
 		return consume, events
 	end
-	local ok, tap_or_err = pcall(new_tap, { OTHER_MOUSE_UP_EVENT_TYPE }, callback)
+	local ok, tap_or_err = pcall(new_tap, { OTHER_MOUSE_UP_EVENT_TYPE }, callback, { waits = false })
 	if not ok or tap_or_err == nil or type(tap_or_err.start) ~= "function" then
 		Logger.error(LOG, "Cannot create synthetic batch pump - %s.",
 			tostring(tap_or_err or "eventtap.new returned no usable tap"))
