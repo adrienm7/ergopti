@@ -142,7 +142,12 @@ test('a hold of several modifiers shows and says them all, and latches no layer'
 });
 
 test('a key drawn as a figure is an image no focus reaches', () => {
-	const view = buildViewModel(AZERTY, ISO, { keys: { AltLeft: { figure: true } } });
+	const view = buildViewModel(AZERTY, ISO, {
+		keys: {
+			AltLeft: { figure: true, tooltip: 'For a pointer alone' },
+			AltRight: { tooltip: 'With its key' }
+		}
+	});
 	const svg = renderSvg(view);
 	const button = (id) =>
 		new RegExp(`data-key-id="${id}"[^>]*><g class="keyviz-button"([^>]*)>`).exec(svg)[1];
@@ -150,6 +155,8 @@ test('a key drawn as a figure is an image no focus reaches', () => {
 	assert.doesNotMatch(button('AltLeft'), /tabindex/);
 	assert.match(button('AltLeft'), /aria-label="Alt"/, 'it is still named');
 	assert.match(button('AltRight'), /role="button" tabindex=/);
+	assert.match(svg, /<title>With its key<\/title>/);
+	assert.doesNotMatch(svg, /For a pointer alone/, 'and holds nothing only a pointer reads');
 	assert.throws(
 		() => buildViewModel(AZERTY, ISO, { keys: { AltLeft: { figure: 1 } } }),
 		/figure must be a boolean/

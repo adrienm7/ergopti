@@ -337,8 +337,8 @@ function day_speed(d) {
 }
 
 /**
- * Fills the (i) beside the precision chart's title with its formula, even
- * while its view is closed: an empty button has no name.
+ * Fills the (i) beside the precision chart's title, even while its view is
+ * closed: an empty button has no name.
  */
 function _fill_precision_info() {
 	const ms = parseInt(document.getElementById('pause_threshold')?.value, 10) || 5000;

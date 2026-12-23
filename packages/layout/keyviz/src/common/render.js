@@ -558,9 +558,9 @@ function renderKey(key, drawing, origin, focusId) {
 			`<text x="${n(BADGE.inset * unit)}" y="${n(BADGE.inset * unit)}" font-size="${n(BADGE.size * unit)}" ` +
 			`text-anchor="middle" dominant-baseline="central">${escapeXml(key.badge)}</text></g>`
 		: '';
-	// A page's hover tooltip (keys[id].tooltip): the button's SVG title; its
-	// aria-label stays its name, so a screen reader hears the name.
-	const tooltip = key.tooltip ? `<title>${escapeXml(key.tooltip)}</title>` : '';
+	// The hover tooltip (keys[id].tooltip) is the button's SVG title, beside its
+	// name; a figure has none, as no focus reaches it.
+	const tooltip = key.tooltip && !key.figure ? `<title>${escapeXml(key.tooltip)}</title>` : '';
 	return (
 		`<g ${attributes.join(' ')}><g ${button.join(' ')}>${tooltip}${shape}${top}${mark}</g>` +
 		`<g class="keyviz-legends" aria-hidden="true">${texts.join('')}</g>${badge}</g>`
