@@ -367,26 +367,28 @@ BootProfile_Stamp("Bundle extracted")
 
 ; Compute _StaticDir and _VendorDir early so i18n.ahk and any module-level
 ; t() calls that run during #Include processing can resolve locale file paths.
-; _AppDir is the app folder: in compiled mode its repository-relative path under
-; the extracted bundle dir in LocalAppData (resolved by Bundle_Init above, the
-; bundle mirrors the repository layout), in dev mode the parent of the script
-; folder. _StaticDir is the folder that holds it, and _VendorDir is the vendor/
-; sibling of the entry script in dev mode and of the bundle in compiled mode.
+; _AppDir is the folder that holds windows/ and _shared/ side by side: in
+; compiled mode its repository-relative path under the extracted bundle dir in
+; LocalAppData (resolved by Bundle_Init above, the bundle mirrors the repository
+; layout), in dev mode the parent of the script folder. _StaticDir is the folder
+; that holds the whole application, and _VendorDir is the vendor/ sibling of the
+; entry script in dev mode and of the bundle in compiled mode.
 ; _ImgDir is the site's image folder (the manifest's site_img id), which holds
 ; the tray logos, the language flags and the app icons: the bundle keeps its
 ; repository-relative path under _BundleDir, a source run finds it from the
 ; checkout root.
 #Include _generated/repo_paths.ahk
 if A_IsCompiled {
-		_AppDir := _BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia"], "/", "\")
+		SplitPath(_BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia.shared"], "/", "\"), , &_AppDir)
 		_VendorDir := _BundleDir . "\vendor"
 		_ImgDir := _BundleDir . "\" . StrReplace(RepoPaths.Ids["site_img"], "/", "\")
+		SplitPath(_BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia"], "/", "\"), , &_StaticDir)
 } else {
-		SplitPath(A_ScriptDir, , &_AppDir)    ; the app folder, parent of windows/
+		SplitPath(A_ScriptDir, , &_AppDir)    ; parent of windows/
 		_VendorDir := A_ScriptDir . "\vendor"
 		_ImgDir := RepoPaths.Abs("site_img", A_ScriptDir)
+		SplitPath(RepoPaths.Abs("ergoptia", A_ScriptDir), , &_StaticDir)
 }
-SplitPath(_AppDir, , &_StaticDir)    ; the folder holding the app folder
 global _AppDir
 global _StaticDir
 global _VendorDir

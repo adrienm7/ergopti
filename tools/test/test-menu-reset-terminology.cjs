@@ -40,11 +40,12 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
 const { scriptTokens } = require('../lib/script-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 const RESTORE_KEY = 'common.restore_recommended';
 const CLEAR_KEY = 'common.clear_to_system';
@@ -180,7 +181,7 @@ for (const file of localeFiles) {
 // ==================================================
 
 for (const rel of WRAP_RESET_CONSUMERS) {
-	const text = fs.readFileSync(path.join(SP, rel), 'utf8');
+	const text = fs.readFileSync(appPath(rel), 'utf8');
 	const extension = path.extname(rel);
 	if (
 		!publishesMenuTemplate(text, extension, 'wrap_symbols_global_controls') ||
@@ -201,7 +202,7 @@ for (const rel of [
 	'windows/hotstrings/ui/menu/hotstrings.ahk',
 	'linux/menu/ui/builder/builder.lua'
 ]) {
-	const text = readSourceFile(path.join(SP, rel));
+	const text = readSourceFile(appPath(rel));
 	for (const owner of ['word_expanders_menu', 'word_expanders_restore', 'word_expander_entries']) {
 		if (!text.includes(`"${owner}"`)) {
 			errors.push(`${rel} does not delegate its word-delimiter restore through ${owner}.`);

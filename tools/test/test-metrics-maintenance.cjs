@@ -27,13 +27,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const STATIC = path.join(ROOT, 'apps', 'ergoptia');
-const DB_DIR = path.join(STATIC, '_shared', 'metrics', 'data', 'db');
+const DB_DIR = appPath('_shared', 'metrics', 'data', 'db');
 const VECTORS = JSON.parse(
 	fs.readFileSync(
-		path.join(STATIC, '_shared', 'tests', 'corpus', 'keystats', 'metrics_maintenance_vectors.json'),
+		appPath('_shared', 'tests', 'corpus', 'keystats', 'metrics_maintenance_vectors.json'),
 		'utf8'
 	)
 );
@@ -173,7 +173,7 @@ check('purge-schema-coverage: every raw and derived table of the shared schema i
 // ======================================
 // ======================================
 
-const read = (relative) => fs.readFileSync(path.join(STATIC, relative), 'utf8');
+const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 check(
 	'purge-schema-installed: every driver installs the triggers where it opens or replays a store',

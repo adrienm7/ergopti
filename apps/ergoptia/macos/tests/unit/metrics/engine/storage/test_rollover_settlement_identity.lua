@@ -102,7 +102,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-settle-identity-') as tmp:
 print('PASS: exact settlement identity')
 ]]
 		local executable = os.getenv("LUA") or arg[-1]
-		local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. "../../..")
+		local command = "python3 -c " .. quote(script) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP)
 			.. " " .. quote(executable) .. " " .. quote(source) .. " 2>&1"
 		local pipe = assert(io.popen(command, "r"))
 		local output = assert(pipe:read("*a"))

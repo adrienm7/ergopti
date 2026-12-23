@@ -33,7 +33,7 @@ print("PASS: rollover marker "+sys.argv[4]+" "+sys.argv[5]+" "+sys.argv[6])
 ]]
 	local executable = os.getenv("LUA") or arg[-1]
 	helpers.assert_true(type(executable) == "string" and executable ~= "")
-	local command = "python3 -c " .. quote(python) .. " " .. quote(helpers.driver_root() .. "../../..")
+	local command = "python3 -c " .. quote(python) .. " " .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP)
 		.. " " .. quote(executable) .. " " .. quote(source) .. " " .. quote(case)
 		.. " " .. quote(strategy) .. " " .. quote(cache) .. " 2>&1"
 	local pipe = assert(io.popen(command, "r")); local output = assert(pipe:read("*a"))

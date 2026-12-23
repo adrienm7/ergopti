@@ -225,8 +225,12 @@ CI yet).
 
 Two more changes follow, not measured yet. Common's E2E jobs start with Integration
 instead of after it. A job no hosted runner took is run once more
-(`.github/workflows/rerun-unstarted.yml`); GitHub reads that workflow from
-main, so it starts working when main holds it.
+(`.github/workflows/rerun-unstarted.yml`). It waits beside each push of dev:
+started by `workflow_run`, which GitHub reads from main alone, it had never run.
+The macOS E2E cells also start once the managed Ollama builds are over, whatever
+their result, so a missing Apple silicon Mac stops the one cell that needs its
+build. From 2026-12-22 to 23 no such Mac came for 41 of 80 jobs (macos-15 and
+macos-latest alike), while all 46 jobs of macos-15-intel were served.
 
 ### Why no run narrows
 

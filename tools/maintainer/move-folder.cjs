@@ -319,10 +319,14 @@ function strayUnderFormer(files, manifest) {
 	);
 	const live = (former) =>
 		current.some((value) => value === former || value.startsWith(`${former}/`));
+	// A frozen path of a remote contract holds the copy its clients still fetch.
+	const frozen = Object.values(manifest.remote_contracts || {}).flatMap((c) => c.frozen);
+	const mirrored = (file) => frozen.some((folder) => file.startsWith(`${folder}/`));
 	const stray = [];
 	for (const { id, former } of formers) {
 		if (live(former)) continue;
-		for (const file of files) if (file.startsWith(`${former}/`)) stray.push({ file, id, former });
+		for (const file of files)
+			if (file.startsWith(`${former}/`) && !mirrored(file)) stray.push({ file, id, former });
 	}
 	return stray;
 }

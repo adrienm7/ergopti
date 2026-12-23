@@ -41,12 +41,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const REGISTRY = path.join(SP, '_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
-const HID_USAGES = path.join(SP, '_shared', 'layouts', 'data', 'keycodes', 'hid_usages.json');
-const OUT = path.join(SP, 'macos', '_generated', 'hid_key_identity.lua');
+const REGISTRY = appPath('_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
+const HID_USAGES = appPath('_shared', 'layouts', 'data', 'keycodes', 'hid_usages.json');
+const OUT = appPath('macos', '_generated', 'hid_key_identity.lua');
 
 // The largest usage of each page a registry key may carry: the Keyboard/Keypad
 // page (0x07) addresses one byte, the Consumer page (0x0C) sixteen bits.

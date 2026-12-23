@@ -4273,7 +4273,7 @@ function graphProblems(files) {
 			if (job && pipeline.field(job.body, 'continue-on-error') !== null) {
 				problems.push(`${rel} ${id} must remain a mandatory phase`);
 			}
-			const expectedCondition = STAGE_CONDITIONS[stage] ?? null;
+			const expectedCondition = macRole.admission(id, STAGE_CONDITIONS[stage]);
 			if (job && pipeline.field(job.body, 'if') !== expectedCondition) {
 				problems.push(`${rel} ${id} must retain its exact mandatory admission`);
 			}
@@ -6678,7 +6678,7 @@ function reporterLifecycleProblems(files) {
 			if (
 				JSON.stringify(pipeline.needsOf(job.body)) !==
 					JSON.stringify(['integration-hs', 'e2e-ollama-build']) ||
-				pipeline.field(job.body, 'if') !== null ||
+				pipeline.field(job.body, 'if') !== macRole.E2E_CONDITION ||
 				pipeline.field(job.body, 'continue-on-error') !== null ||
 				admissions.length !== 1 ||
 				steps.filter((step) => step.name === 'Admit complete successful predecessor stage')

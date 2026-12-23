@@ -54,6 +54,40 @@ function sharedRel(...segments) {
 	return [SHARED_REL, ...segments].join('/');
 }
 
+/**
+ * The trees of the application, by the folder name tools know them under, and
+ * their path ids. The application is found by the role of its shared anchor.
+ */
+const APP_ID = Object.keys(repoPaths.manifest.anchors)
+	.find((id) => id.endsWith('.shared'))
+	.split('.')[0];
+const TREE_IDS = new Map([
+	['_shared', `${APP_ID}.shared`],
+	['windows', `${APP_ID}.windows`],
+	['macos', `${APP_ID}.macos`],
+	['extensions', `${APP_ID}.extensions`],
+	['linux', `${APP_ID}.linux`]
+]);
+
+/** The folder that holds the application's trees side by side, repository-relative. */
+const TREES_REL = path.posix.dirname(repoPaths.rel(`${APP_ID}.shared`));
+
+/** The same folder as a package target names it: below the folder that holds the application. */
+const PACKAGE_TREES = path.posix.relative(path.posix.dirname(repoPaths.rel(APP_ID)), TREES_REL);
+
+/**
+ * Resolves a path of the application whose first segment may name one of its
+ * trees (`_shared`, `windows`, `macos`, `linux`, `extensions`): the manifest says
+ * where that tree is, so a caller never assumes it sits directly in the application folder.
+ * @param {...string} segments - Path segments, e.g. "windows", "tests/run_all.ahk".
+ * @returns {string} Absolute filesystem path.
+ */
+function appPath(...segments) {
+	const parts = segments.join('/').split(/[\\/]/).filter(Boolean);
+	const id = TREE_IDS.get(parts[0]);
+	return id ? repoPaths.abs(id, ...parts.slice(1)) : repoPaths.abs(APP_ID, ...parts);
+}
+
 // The tray-menu source (the [menu] tables) and the feature manifest, under
 // _shared/. Every reader names these constants instead of the literal paths.
 const MENU_SOURCE_REL = 'menu/data/menu.toml';
@@ -65,6 +99,9 @@ module.exports = {
 	SHARED_DIR,
 	shared,
 	sharedRel,
+	appPath,
+	TREES_REL,
+	PACKAGE_TREES,
 	MENU_SOURCE_REL,
 	FEATURES_MANIFEST_REL
 };

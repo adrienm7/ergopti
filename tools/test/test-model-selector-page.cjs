@@ -35,9 +35,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
+const { appPath } = require('../lib/paths.cjs');
 
-const SP = path.resolve(__dirname, '../../apps/ergoptia');
-const SHARED_UI = path.join(SP, '_shared/ui');
+const SHARED_UI = appPath('_shared/ui');
 
 // =========================================
 // ======= 1/ Minimal DOM ==================
@@ -169,10 +169,10 @@ function loadPage(strings) {
 // =========================================
 
 const en = fillCatalogue(
-	JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
+	JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const brands = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared/ai/data/backends.json'), 'utf8')
+	fs.readFileSync(appPath('_shared/ai/data/backends.json'), 'utf8')
 ).backends;
 
 function backend(id, available, reason_key) {
@@ -962,7 +962,7 @@ page.context.injectModels(payload);
 
 // The page and the shared Lua rule accept and refuse the same identifiers.
 const corpus = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared/tests/corpus/llm/model_identifiers.json'), 'utf8')
+	fs.readFileSync(appPath('_shared/tests/corpus/llm/model_identifiers.json'), 'utf8')
 );
 const luaCases = [];
 for (const backendId of ['ollama', 'mlx']) {
@@ -981,7 +981,7 @@ for (const backendId of ['ollama', 'mlx']) {
 	}
 }
 const luaCorpus = spawnSync('lua', ['-'], {
-	cwd: path.join(SP, '_shared'),
+	cwd: appPath('_shared'),
 	encoding: 'utf8',
 	input: `
 package.path = './?.lua;./?/init.lua;' .. package.path
@@ -1000,10 +1000,10 @@ assert.equal(luaCorpus.status, 0, luaCorpus.stderr);
 
 // The shared projection emits every field a column reads, from the real catalogue.
 const fields = [...page.context.COLUMNS].filter((c) => c.field).map((c) => c.field);
-const catalogue = JSON.parse(fs.readFileSync(path.join(SP, '_shared/ai/data/models.json'), 'utf8'));
+const catalogue = JSON.parse(fs.readFileSync(appPath('_shared/ai/data/models.json'), 'utf8'));
 const first = catalogue[0].families[0].models[0];
 const luaProbe = spawnSync('lua', ['-'], {
-	cwd: path.join(SP, '_shared'),
+	cwd: appPath('_shared'),
 	encoding: 'utf8',
 	input: `
 package.path = './?.lua;./?/init.lua;' .. package.path
@@ -1042,7 +1042,7 @@ assert.ok(Number(projected.params_b) > 0, 'params from parameters.total');
 assert.equal(projected.backend, 'ollama', 'each row names its backend');
 
 // The Windows twin emits the same fields into the page.
-const ahk = fs.readFileSync(path.join(SP, 'windows/ai/ui/model_browser/init.ahk'), 'utf8');
+const ahk = fs.readFileSync(appPath('windows/ai/ui/model_browser/init.ahk'), 'utf8');
 for (const field of [...fields, 'backend', 'installed']) {
 	assert.ok(ahk.includes(`${field}:`) || ahk.includes(`"${field}"`), `Windows projects ${field}`);
 }
@@ -1055,7 +1055,7 @@ assert.ok(ahk.includes(',brand:" . JsonStringLiteral(Brands[Id]["brand"])'), 'Wi
 // backends, and routes the page's install click to its owned-runtime install.
 assert.ok(ahk.includes('",install:" . InstallJson'), 'Windows projects the install state');
 assert.ok(ahk.includes('Tools["ollama`ninstall"] := (*) => _LLM_MBW_InstallOllama()'));
-const macPage = fs.readFileSync(path.join(SP, 'macos/ai/ui/menu/models/selector_page.lua'), 'utf8');
+const macPage = fs.readFileSync(appPath('macos/ai/ui/menu/models/selector_page.lua'), 'utf8');
 assert.ok(!macPage.includes('BackendLabels.brand('), 'macOS: no "<brand> <emoji>" in the payload');
 assert.ok(macPage.includes('brand = BackendLabels.name(backend)'), 'macOS: bare brand');
 assert.ok(
@@ -1063,7 +1063,7 @@ assert.ok(
 	'macOS projects the install state'
 );
 assert.ok(macPage.includes('if id == "install" then return install_runtime(ctx, backend'));
-const linuxBridge = fs.readFileSync(path.join(SP, 'linux/ai/ui/model_browser/bridge.lua'), 'utf8');
+const linuxBridge = fs.readFileSync(appPath('linux/ai/ui/model_browser/bridge.lua'), 'utf8');
 assert.ok(linuxBridge.includes('brand = BackendBrands.brand(id)'), 'Linux: bare brand');
 assert.ok(
 	linuxBridge.includes('b.install = ollama_install(frame, blocked, ollama_ok)'),
@@ -1078,7 +1078,7 @@ for (const replay of [
 	'windows/tests/unit/ai/menu/test_backend_model_labels.ahk'
 ]) {
 	assert.ok(
-		fs.readFileSync(path.join(SP, replay), 'utf8').includes('api_model_listing_vectors.json'),
+		fs.readFileSync(appPath(replay), 'utf8').includes('api_model_listing_vectors.json'),
 		`${replay} replays the API listing corpus`
 	);
 }

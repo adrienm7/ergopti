@@ -34,10 +34,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SHARED = path.join(SP, '_shared');
+const SHARED = appPath('_shared');
 
 const order = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'core/i18n/data/locale_order.json'), 'utf8')
@@ -173,9 +173,9 @@ function emitWindows() {
 }
 
 const targets = [
-	[path.join(SP, 'macos/_generated/locale_table.lua'), emitMacos()],
-	[path.join(SP, 'linux/_generated/locale_table.lua'), emitLinux()],
-	[path.join(SP, 'windows/_generated/locale_table.ahk'), emitWindows()]
+	[appPath('macos/_generated/locale_table.lua'), emitMacos()],
+	[appPath('linux/_generated/locale_table.lua'), emitLinux()],
+	[appPath('windows/_generated/locale_table.ahk'), emitWindows()]
 ];
 
 for (const [abs, content] of targets) {

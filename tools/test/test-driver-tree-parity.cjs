@@ -43,12 +43,12 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const DRIVERS = ['macos', 'windows', 'linux'];
 
-const TRACKED_PREFIX = 'apps/ergoptia/';
+const TRACKED_PREFIX = `${TREES_REL}/`;
 
 // The architecture is the commit candidate, not every local directory under
 // the checkout. `--cached` includes newly staged files while excluding runtime
@@ -321,7 +321,7 @@ const testsShared = [...testsUnion]
 // `modules/<name>/`, and ten of the 25 are windows that live in `ui/`. A feature
 // the user OPERATES is a module; one the user LOOKS AT is a window.
 const CANONICAL = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'core', 'features.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'core', 'features.json'), 'utf8')
 ).features;
 
 /** True when `dir` contains at least one driver source file, at any depth. */

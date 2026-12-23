@@ -30,10 +30,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(DRIVERS, '_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
 
 const failures = [];
 let checks = 0;
@@ -51,7 +51,7 @@ function expect(condition, message) {
 
 /** Every source file of a driver with an extension, relative to the driver. */
 function sources(driver, extension) {
-	const base = path.join(DRIVERS, driver);
+	const base = appPath(driver);
 	const out = [];
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -69,7 +69,7 @@ function sources(driver, extension) {
 /** A driver file's text without its comment lines. */
 function code(driver, file, comment) {
 	return fs
-		.readFileSync(path.join(DRIVERS, driver, file), 'utf8')
+		.readFileSync(appPath(driver, file), 'utf8')
 		.split('\n')
 		.filter((line) => !comment.test(line))
 		.join('\n');
@@ -77,7 +77,7 @@ function code(driver, file, comment) {
 
 /** The body of an AHK function, from its definition to the closing brace. */
 function ahkBody(file, name) {
-	const text = fs.readFileSync(path.join(DRIVERS, 'windows', file), 'utf8');
+	const text = fs.readFileSync(appPath('windows', file), 'utf8');
 	const start = text.search(new RegExp('^' + name + '\\(.*\\)\\s*\\{\\s*$', 'm'));
 	if (start < 0) return '';
 	const end = text.indexOf('\n}\n', start);
@@ -99,6 +99,7 @@ const WINDOWS_MECHANICS = {
 	'settings/engine/publication/registry_cache.ahk':
 		'fingerprint the executable when parser sources are embedded',
 	'core/lifecycle/engine/lifecycle.ahk': 'which executable a reload relaunches',
+	'platform/system/second_launch.ahk': 'which command line launches this copy again',
 	'core/text/engine/toml/helpers.ahk': "the compiled exe's former paths.toml location",
 	'diagnostics/engine/reports/snapshot.ahk': 'the snapshot reports the flag itself',
 	'diagnostics/engine/field_run/startup_smoke.ahk':

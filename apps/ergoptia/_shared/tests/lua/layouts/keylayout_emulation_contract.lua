@@ -32,7 +32,7 @@ function M.register(helpers, shared)
 	local registry = Json.decode_lossless(read_all(shared("layouts/data/keycodes/physical_keys.json")))
 	-- The registry folder sits at its manifest path below the checkout root,
 	-- three levels above the shared tree.
-	local registry_dir = "../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+	local registry_dir = require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 	local index = Json.decode(read_all(shared(registry_dir .. "index.json")))
 	local rows = Emulation.row_map(registry, Json.is_null)
 	local by_scan = {}

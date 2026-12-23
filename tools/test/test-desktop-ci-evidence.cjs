@@ -120,7 +120,10 @@ function macRoleBody(body, role, expectedCount) {
 	assert.deepEqual(pipeline.needsOf(body), predecessors);
 	assert.equal(pipeline.field(body, 'runs-on'), '${{ ' + selected + '.runner }}');
 	assert.equal(pipeline.field(body, 'timeout-minutes'), '${{ ' + selected + '.timeout_minutes }}');
-	assert.equal(pipeline.field(body, 'if'), null);
+	assert.equal(
+		pipeline.field(body, 'if'),
+		predecessors.length === 1 ? null : require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
 	assert.equal(pipeline.field(body, 'continue-on-error'), null);
 	assert.equal(
 		pipeline.field(body, 'strategy'),

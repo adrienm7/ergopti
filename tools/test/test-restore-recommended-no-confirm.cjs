@@ -40,10 +40,11 @@ const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const { stripComments } = require('../lib/script-source.cjs');
 const { namesCommandConstant } = require('../lib/menu-command-constant.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
 const RESTORE_KEY = 'common.restore_recommended';
 const CLEAR_KEY = 'common.clear_to_system';
 
@@ -289,7 +290,7 @@ if (clearRows < 5)
 
 const driverSources = {};
 for (const driver of DRIVERS) {
-	driverSources[driver.dir] = sourceFiles(path.join(SP, driver.dir), driver.ext).map((file) => ({
+	driverSources[driver.dir] = sourceFiles(appPath(driver.dir), driver.ext).map((file) => ({
 		rel: path.relative(SP, file).split(path.sep).join('/'),
 		text: stripComments(fs.readFileSync(file, 'utf8'), driver.ext)
 	}));
@@ -330,14 +331,14 @@ for (const driver of DRIVERS) {
 		);
 }
 let sharedLua = 0;
-for (const file of sourceFiles(path.join(SP, '_shared'), '.lua')) {
+for (const file of sourceFiles(appPath('_shared'), '.lua')) {
 	const rel = path.relative(SP, file).split(path.sep).join('/');
 	sharedLua += checkQuestions(rel, stripComments(fs.readFileSync(file, 'utf8'), '.lua'), '.lua');
 }
 
 let pages = 0;
 let restorePages = 0;
-for (const file of sourceFiles(path.join(SP, '_shared', 'ui'), '.js')) {
+for (const file of sourceFiles(appPath('_shared', 'ui'), '.js')) {
 	const rel = path.relative(SP, file).split(path.sep).join('/');
 	const text = stripJsComments(fs.readFileSync(file, 'utf8'));
 	if (JS_RESTORE.test(text)) restorePages += 1;

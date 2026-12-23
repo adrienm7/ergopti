@@ -39,17 +39,17 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const PORTS = path.join(SP, '_shared', 'core', 'ports');
-const DOMAIN = path.join(SP, '_shared', 'core', 'text', 'data', 'domain');
+const PORTS = appPath('_shared', 'core', 'ports');
+const DOMAIN = appPath('_shared', 'core', 'text', 'data', 'domain');
 const TOOL = path.join(ROOT, 'tools', 'codegen', 'new-driver.js');
 
 // A name no real driver will ever take, so a failed cleanup is obvious rather
 // than mistaken for a driver somebody added.
 const PROBE = 'scaffold-probe-driver';
-const TARGET = path.join(SP, PROBE);
+const TARGET = path.join(ROOT, TREES_REL, PROBE);
 
 // Places a mis-rooted run has been observed to write to, checked and cleaned
 // after every run. tools/static/drivers/ is where the tool actually put its

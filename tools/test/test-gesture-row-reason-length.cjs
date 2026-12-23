@@ -26,10 +26,10 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 // The widest reason head a greyed gesture row may carry, in characters.
 const MAX_HEAD = 32;
@@ -97,7 +97,7 @@ for (const name of files) {
 	}
 }
 for (const site of DRIVER_SITES) {
-	const source = fs.readFileSync(path.join(SP, site.file), 'utf8');
+	const source = fs.readFileSync(appPath(site.file), 'utf8');
 	if (!source.includes(site.has)) problems.push(`${site.file} no longer hands the reason as a key`);
 	if (source.includes(site.lacks))
 		problems.push(`${site.file} writes the whole reason into the label`);

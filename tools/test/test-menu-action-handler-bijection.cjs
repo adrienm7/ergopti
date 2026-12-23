@@ -66,6 +66,7 @@ const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
 
 const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
 const { namesCommandConstant } = require('../lib/menu-command-constant.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 assert.equal(
 	namesCommandConstant('[COMMAND.COMPOSER_CHECK] = run', 'composer_check', '.lua'),
@@ -85,8 +86,7 @@ assert.equal(
 );
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
 
 // Frozen baselines — declared rows with no handler named, on 2026-08-01.
 // 2026-08-04: hs 20 → 16, linux 27 → 10. Two different kinds of progress, and
@@ -415,7 +415,7 @@ function nativeFunctionReferenceKeys(source) {
 		assert.equal(nativeFunctionReferenceKeys(changed).has('actual_row'), false);
 	// The legacy editor shortcut row left with the configured-character magic key
 	// (2026-11-21): the personal menu binds no shortcut command of its own.
-	const actual = fs.readFileSync(path.join(SP, 'macos/hotstrings/ui/menu/custom.lua'), 'utf8');
+	const actual = fs.readFileSync(appPath('macos/hotstrings/ui/menu/custom.lua'), 'utf8');
 	assert.equal(nativeFunctionReferenceKeys(actual).has('personal_legacy_shortcut'), false);
 }
 
@@ -501,7 +501,7 @@ function nativeFunctionReferenceKeys(source) {
 			nativeTemplateBinding(changed, '.ahk', 'actual_frame', 'actual_command', 1),
 			false
 		);
-	const mac = fs.readFileSync(path.join(SP, 'macos/hotstrings/ui/menu/management.lua'), 'utf8');
+	const mac = fs.readFileSync(appPath('macos/hotstrings/ui/menu/management.lua'), 'utf8');
 	assert.equal(
 		nativeTemplateBinding(mac, '.lua', 'hotstrings_magic_trigger_frame', 'magic_key_change', 1),
 		true
@@ -516,7 +516,7 @@ function nativeFunctionReferenceKeys(source) {
 		),
 		false
 	);
-	const linux = readSourceFile(path.join(SP, 'linux/menu/ui/builder/builder.lua'));
+	const linux = readSourceFile(appPath('linux/menu/ui/builder/builder.lua'));
 	assert.equal(
 		nativeTemplateBinding(linux, '.lua', 'hotstrings_magic_trigger_frame', 'magic_key_change', 1),
 		true
@@ -566,8 +566,8 @@ function nativeFunctionReferenceKeys(source) {
 		]
 	])
 		assert.equal(nativeTemplateBinding(linux.replace(from, to), '.lua', section, key, port), false);
-	const win = fs.readFileSync(path.join(SP, 'windows/hotstrings/ui/menu/hotstrings.ahk'), 'utf8'),
-		editor = fs.readFileSync(path.join(SP, 'windows/core/ui/ui/editors.ahk'), 'utf8');
+	const win = fs.readFileSync(appPath('windows/hotstrings/ui/menu/hotstrings.ahk'), 'utf8'),
+		editor = fs.readFileSync(appPath('windows/core/ui/ui/editors.ahk'), 'utf8');
 	assert.equal(
 		nativeTemplateBinding(win, '.ahk', 'hotstrings_magic_trigger_frame', 'magic_key_change', 1, [
 			{ src: win },
@@ -597,12 +597,9 @@ function nativeFunctionReferenceKeys(source) {
 // Genuine current native Layout row owners, with independent non-vacuity controls.
 {
 	const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
-	const source = fs.readFileSync(
-		path.join(SP, 'macos/layouts/ui/menu/keyboard_layout.lua'),
-		'utf8'
-	);
+	const source = fs.readFileSync(appPath('macos/layouts/ui/menu/keyboard_layout.lua'), 'utf8');
 	const english = fillCatalogue(
-		JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
 	);
 	const caption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
 	const behavior = [['layout_native_record_choice', 'layout_native_select']];
@@ -786,7 +783,7 @@ function nativeFunctionReferenceKeys(source) {
 }
 
 const layoutEnglish = fillCatalogue(
-	JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
+	JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const canonicalLayoutCaption = (key) =>
 	Object.hasOwn(layoutEnglish, key) ? layoutEnglish[key] : undefined;
@@ -863,7 +860,7 @@ const summary = [];
 }
 
 for (const { key, driver, ext } of PLATFORMS) {
-	const base = path.join(SP, driver);
+	const base = appPath(driver);
 	if (!fs.existsSync(base)) {
 		errors.push(`${driver}: driver directory is missing — its rows are unchecked`);
 		continue;
@@ -889,7 +886,7 @@ for (const { key, driver, ext } of PLATFORMS) {
 			}
 		}
 	})(base);
-	const delegated = delegatedMenuSources(nativeSources, path.join(SP, '_shared'));
+	const delegated = delegatedMenuSources(nativeSources, appPath('_shared'));
 	const sharedHandlers = new Set(delegated.flatMap((source) => [...source.handlers]));
 	const nativeReferences =
 		ext === '.lua'

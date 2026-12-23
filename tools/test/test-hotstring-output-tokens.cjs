@@ -21,12 +21,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const CORPUS_RELATIVE = ['tests', 'corpus', 'hotstrings', 'output_token_vectors.json'];
-const CORPUS = path.join(SP, '_shared', ...CORPUS_RELATIVE);
-const VOCABULARY = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
+const CORPUS = appPath('_shared', ...CORPUS_RELATIVE);
+const VOCABULARY = appPath('_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
 
 const errors = [];
 let checks = 0;
@@ -129,10 +129,7 @@ for (const vector of corpus.vectors) {
 
 // What the shared editor's token palette offers is promised to the user, so each
 // one resolves and has a vector. Every driver shows this same page.
-const editor = fs.readFileSync(
-	path.join(SP, '_shared', 'ui', 'hotstring_editor', 'script.js'),
-	'utf8'
-);
+const editor = fs.readFileSync(appPath('_shared', 'ui', 'hotstring_editor', 'script.js'), 'utf8');
 const help = /const TOKEN_NAMES = \[([^\]]*)\]/.exec(editor);
 check(help !== null, 'the shared editor must still declare its TOKEN_NAMES palette');
 for (const name of help ? help[1].match(/[A-Za-z]+/g) : []) {
@@ -143,7 +140,7 @@ for (const name of help ? help[1].match(/[A-Za-z]+/g) : []) {
 
 // Every {U+XXXX} the shipped packs hold is a token of the grammar, not text.
 const magic = fs.readFileSync(
-	path.join(SP, '_shared', 'hotstrings', 'data', 'catalogue', 'magickey.toml'),
+	appPath('_shared', 'hotstrings', 'data', 'catalogue', 'magickey.toml'),
 	'utf8'
 );
 for (const match of magic.matchAll(/output = "(\{U\+[0-9A-Fa-f]+\})"/g)) {
@@ -161,16 +158,16 @@ const CONSUMERS = [
 	'windows/tests/unit/hotstrings/engine/engine/test_output_tokens.ahk'
 ];
 for (const file of CONSUMERS) {
-	const abs = path.join(SP, file);
+	const abs = appPath(file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	check(source.includes('output_token_vectors.json'), `${file} must read the shared corpus`);
 }
-const linuxManifest = fs.readFileSync(path.join(SP, 'linux', 'tests', 'test_manifest.lua'), 'utf8');
+const linuxManifest = fs.readFileSync(appPath('linux', 'tests', 'test_manifest.lua'), 'utf8');
 check(
 	linuxManifest.includes('"tests.unit.hotstrings.engine.engine.test_output_token_vectors"'),
 	'the Linux test manifest must list test_output_token_vectors'
 );
-const ahkRunner = fs.readFileSync(path.join(SP, 'windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
 check(
 	/^#Include unit\/hotstrings\/engine\/engine\/test_output_tokens\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include test_hotstring_output_tokens.ahk'

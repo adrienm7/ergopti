@@ -29,6 +29,7 @@
 const { gitPaths } = require('../lib/git-paths.cjs');
 const fs = require('fs');
 const path = require('path');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -77,7 +78,7 @@ const SELF = 'tools/test/test-no-plan-refs-in-source.cjs';
 
 const files = gitPaths(ROOT, ['ls-files', '--cached', '-z'])
 	.filter((f) => /\.(lua|ahk|py|cjs|js)$/.test(f))
-	.filter((f) => f.startsWith('apps/ergoptia/') || f.startsWith('tools/'))
+	.filter((f) => f.startsWith(`${TREES_REL}/`) || f.startsWith('tools/'))
 	.filter((f) => !f.includes('/_generated/'))
 	.filter((f) => f !== SELF); // this file necessarily names the tokens it forbids
 

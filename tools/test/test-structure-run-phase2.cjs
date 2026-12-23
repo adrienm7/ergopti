@@ -197,10 +197,11 @@ function run() {
 	// On a tree S01 already rearranged, the next step is still S02: its commit
 	// named it S01, its rank among the steps left.
 	const Plan = require('../audit/structure/plan.cjs');
-	const tsv = 'old\tnew\tstep\napps/ergoptia/a/x.lua\tapps/ergoptia/b/x.lua\tS01\n';
+	const { TREES_REL } = require('../lib/paths.cjs');
+	const tsv = `old\tnew\tstep\n${TREES_REL}/a/x.lua\t${TREES_REL}/b/x.lua\tS01\n`;
 	const done = Plan.committedSteps(
-		`${tsv}apps/ergoptia/core/crypto/y.lua\tapps/ergoptia/core/crypto/z/y.lua\tS02\n`,
-		(f) => f === 'apps/ergoptia/b/x.lua' || f === 'apps/ergoptia/core/crypto/y.lua'
+		`${tsv}${TREES_REL}/core/crypto/y.lua\t${TREES_REL}/core/crypto/z/y.lua\tS02\n`,
+		(f) => f === `${TREES_REL}/b/x.lua` || f === `${TREES_REL}/core/crypto/y.lua`
 	);
 	assert.equal(done.stepped, true);
 	const left = Plan.steps(new Map([['core/crypto/y.lua', 'core/crypto/z/y.lua']]), done);

@@ -584,8 +584,11 @@ function validateChain(chain, beforeStage, context) {
 
 /**
  * The direct GitHub matrix aggregates are admitted before any receipt is
- * consumed: every job of the predecessor stages, plus the jobs of its own
- * stage the receiving job needs (sameStage).
+ * consumed: every job of the predecessor stages, which must have succeeded, plus
+ * the jobs of its own stage the receiving job needs (sameStage), which only
+ * have to be over: one result covers all their cells, and the cell that
+ * receives a build admits that build by itself (managed-ollama-handoff.cjs).
+ * The next stage still requires a receipt of every cell, these jobs' included.
  */
 function aggregate(needs, stages, sameStage = []) {
 	const names = typeof stages === 'string' ? [stages] : stages;
@@ -596,8 +599,15 @@ function aggregate(needs, stages, sameStage = []) {
 	assert.ok(Array.isArray(sameStage), 'Same-stage needs must be a list');
 	const jobs = [...names.flatMap((stage) => STAGE_JOBS[stage]), ...sameStage];
 	fields(needs, jobs);
-	for (const job of jobs)
-		assert.equal(needs[job].result, 'success', 'Direct predecessor aggregate did not succeed');
+	for (const job of jobs) {
+		if (!sameStage.includes(job))
+			assert.equal(needs[job].result, 'success', 'Direct predecessor aggregate did not succeed');
+		else
+			assert.ok(
+				['success', 'failure', 'cancelled'].includes(needs[job].result),
+				'A job of the same stage has not ended'
+			);
+	}
 	return 'success';
 }
 

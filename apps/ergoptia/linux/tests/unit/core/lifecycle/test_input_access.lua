@@ -81,7 +81,7 @@ helpers.describe("input_access: telling the user", function()
 	end)
 
 	helpers.it("the AppImage's tray launch goes through the permission launcher", function()
-		local fh = assert(io.open(helpers.driver_root() .. "/../../../tools/build/build-linux-appimage.sh", "r"))
+		local fh = assert(io.open(helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "build-linux-appimage.sh"), "r"))
 		local builder = fh:read("*a")
 		fh:close()
 		local apprun = builder:match("cat > \"%$APPDIR/AppRun\" << 'APPRUN_EOF'\n(.-)\nAPPRUN_EOF")

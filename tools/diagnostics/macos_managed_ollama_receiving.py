@@ -732,6 +732,7 @@ class Receiver:
         }
 
     def payload(self, app):
+        resources = app / "Contents/Resources"
         payload = app / "Contents/Resources/apps/ergoptia"
         relatives = [
             "_shared/core/network/data/http/redirect_policy.json",
@@ -758,7 +759,8 @@ class Receiver:
             "_shared/core/timing/data/constants.toml",
         ]
         for relative in relatives:
-            self.copy_source("apps/ergoptia/" + relative, payload / relative)
+            target = payload / relative
+            self.copy_source(target.relative_to(resources).as_posix(), target)
         catalogue = payload / "_shared/ai/data/managed_ollama_release.json"
         self.receiving_catalogue(catalogue, payload)
         return payload

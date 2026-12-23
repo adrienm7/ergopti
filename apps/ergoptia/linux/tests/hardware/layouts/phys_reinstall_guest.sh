@@ -48,13 +48,15 @@ install_from() { # tree log
 	rm -rf "${PHYS_HOME}/ergopti"
 	# shellcheck source=/dev/null
 	. "$1/tools/lib/_generated/paths.env"
-	mkdir -p "${PHYS_HOME}/ergopti/static" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
-	cp -r "$1/apps/ergoptia" "${PHYS_HOME}/ergopti/static/"
+	# The folder that holds the driver, the shared tree and the extensions side by side.
+	TREES="${P_ERGOPTIA_LINUX%/*}"
+	mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
+	cp -r "$1/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
 	cp "$1/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 	chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
-	as_user "bash ~/ergopti/apps/ergoptia/linux/install.sh" > "$2" 2>&1
+	as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "$2" 2>&1
 }
 VERIFY_SCRIPT="$(mktemp /tmp/ergopti-phys-verify.XXXXXX.lua)"
 cat > "${VERIFY_SCRIPT}" <<'LUA'

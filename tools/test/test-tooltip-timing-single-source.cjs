@@ -40,10 +40,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const read = (relative) => fs.readFileSync(path.join(SP, relative), 'utf8');
+const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 const KEYS = ['timeout_decrement_sec', 'timeout_floor_sec'];
 const RETIRED_TIMINGS_COPIES = [
@@ -76,7 +77,7 @@ function tomlFiles(directory, out = []) {
 	}
 	return out;
 }
-for (const file of tomlFiles(path.join(SP, '_shared'))) {
+for (const file of tomlFiles(appPath('_shared'))) {
 	const relative = path.relative(SP, file).replaceAll('\\', '/');
 	if (relative === '_shared/core/ui/data/tooltip/constants.toml') continue;
 	const source = fs.readFileSync(file, 'utf8');
@@ -103,7 +104,7 @@ for (const relative of [
 	);
 	assert.ok(!/\bor\s+DEFAULT_|\?\?\s*DEFAULT_/.test(source), `${relative} falls back to a default`);
 }
-const dequeue = loadCjsModule(path.join(SP, '_shared/core/ui/data/tooltip/dequeue.js'));
+const dequeue = loadCjsModule(appPath('_shared/core/ui/data/tooltip/dequeue.js'));
 assert.deepEqual(
 	Object.keys(dequeue).filter((name) => /TIMEOUT/.test(name)),
 	[],

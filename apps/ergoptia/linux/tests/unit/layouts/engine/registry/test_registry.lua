@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local REGISTRY_DIR = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local CHANNEL = require("updater.engine.manager").installed_channel()
 local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/index.json"
 local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
@@ -30,7 +30,7 @@ local SHIPPED_DIR = "/pkg/linux/packages/layout/layouts/catalog/common/"
 local CONVERTER_DATA = "/pkg/linux/xkb_generation/data"
 local XKB_GENERATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_generation"]
 local XKB_INSTALLATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_installation"]
-local DATA_SOURCE = helpers.driver_root() .. "/../../../" .. XKB_GENERATION .. "/data/"
+local DATA_SOURCE = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").from_tree(XKB_GENERATION) .. "/data/"
 local KEYCODES_PATH = "/pkg/_shared/layouts/data/mac_keycodes.json"
 local INSTALLER = "/pkg/linux/xkb_installation/user_layout_installer.py"
 
@@ -1023,11 +1023,11 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		helpers.assert_eq(LayoutRegistry.installer_path("/pkg/linux", exists), INSTALLER)
 		helpers.assert_eq(LayoutRegistry.bundled_dir("/pkg/linux", settings, exists), SHIPPED_DIR)
 		local checkout = {
-			["/repo/apps/ergoptia/linux/../../../" .. XKB_INSTALLATION .. "/user_layout_installer.py"] = true,
-			["/repo/apps/ergoptia/linux/../../../packages/layout/layouts/catalog/common/index.json"] = true,
+			["/repo/apps/ergoptia/linux/" .. require("core.text.engine.repo_root").from_tree(XKB_INSTALLATION) .. "/user_layout_installer.py"] = true,
+			["/repo/apps/ergoptia/linux/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry", "index.json")] = true,
 		}
 		local function in_checkout(path) return checkout[path] == true end
-		checkout["/repo/apps/ergoptia/linux/../../../" .. XKB_GENERATION .. "/data/key_sym.json"] = true
+		checkout["/repo/apps/ergoptia/linux/" .. require("core.text.engine.repo_root").from_tree(XKB_GENERATION) .. "/data/key_sym.json"] = true
 		helpers.assert_contains(LayoutRegistry.converter_data_path("/repo/apps/ergoptia/linux", in_checkout),
 			XKB_GENERATION .. "/data")
 		helpers.assert_contains(LayoutRegistry.installer_path("/repo/apps/ergoptia/linux", in_checkout),

@@ -29,19 +29,16 @@
 const fs = require('fs');
 const path = require('path');
 const products = require('../lib/products.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared/core/text/data/identifiers.json');
-const OUTPUT = path.join(SP, '_shared/core/text/engine/identifiers.lua');
-const OUTPUT_JS = path.join(SP, '_shared/ui/_generated/identifiers.js');
-const OUTPUT_SH = path.join(SP, '_shared/core/text/data/identifiers.sh');
-const OUTPUT_PY = path.join(SP, '_shared/core/text/data/identifiers.py');
-const OUTPUT_AHK = path.join(SP, 'windows/_generated/identifiers.ahk');
-const OUTPUT_SWIFT = path.join(
-	SP,
-	'macos/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift'
-);
+const SOURCE = appPath('_shared/core/text/data/identifiers.json');
+const OUTPUT = appPath('_shared/core/text/engine/identifiers.lua');
+const OUTPUT_JS = appPath('_shared/ui/_generated/identifiers.js');
+const OUTPUT_SH = appPath('_shared/core/text/data/identifiers.sh');
+const OUTPUT_PY = appPath('_shared/core/text/data/identifiers.py');
+const OUTPUT_AHK = appPath('windows/_generated/identifiers.ahk');
+const OUTPUT_SWIFT = appPath('macos/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift');
 
 const GROUPS = [
 	'app',

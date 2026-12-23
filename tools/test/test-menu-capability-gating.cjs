@@ -34,7 +34,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
-const { shared, SHARED_DIR } = require('../lib/paths.cjs');
+const { shared, SHARED_DIR, appPath } = require('../lib/paths.cjs');
 const availability = require('../lib/menu-row-availability.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -87,7 +87,7 @@ const BOOT = Object.fromEntries(
 	['hs', 'linux'].map((platform) => [
 		platform,
 		fs
-			.readdirSync(path.join(DRIVERS, DRIVER_ROOTS[platform]))
+			.readdirSync(appPath(DRIVER_ROOTS[platform]))
 			.filter((name) => name.endsWith('.lua'))
 			.map((name) => `${DRIVER_ROOTS[platform]}/${name}`)
 	])
@@ -140,9 +140,9 @@ function requires(key, name) {
 const seenExempt = new Set();
 let gatedSites = 0;
 for (const [platform, patterns] of Object.entries(DRIVES)) {
-	for (const file of sources(path.join(DRIVERS, DRIVER_ROOTS[platform]), '.lua')) {
+	for (const file of sources(appPath(DRIVER_ROOTS[platform]), '.lua')) {
 		if (!/\/ui\//.test(file)) continue;
-		const text = fs.readFileSync(path.join(DRIVERS, file), 'utf8');
+		const text = fs.readFileSync(appPath(file), 'utf8');
 		const sites = patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((m) => m[0]));
 		if (sites.length === 0) continue;
 		if (Object.hasOwn(EXEMPT, file)) {
@@ -231,7 +231,7 @@ assert.ok(
 for (const [name, declaration] of Object.entries(capabilities)) {
 	for (const platform of ['hs', 'linux']) {
 		const registering = luaSources[platform].filter((file) => {
-			const text = fs.readFileSync(path.join(DRIVERS, file), 'utf8');
+			const text = fs.readFileSync(appPath(file), 'utf8');
 			return (
 				/require\("menu\.engine\.capabilities"\)\.register\(/.test(text) &&
 				namesCapability(text, name)
@@ -249,13 +249,13 @@ for (const [name, declaration] of Object.entries(capabilities)) {
 			.replace(/\.lua$/, '');
 		assert.ok(BOOT[platform].length > 0, `${platform} has a boot entry`);
 		const booted = BOOT[platform].some((boot) =>
-			fs.readFileSync(path.join(DRIVERS, boot), 'utf8').includes(`require("${moduleName}")`)
+			fs.readFileSync(appPath(boot), 'utf8').includes(`require("${moduleName}")`)
 		);
 		assert.ok(booted, `${platform}: the boot requires ${moduleName}, the ${name} probe`);
 	}
 	const ahk = sources(repoPaths.abs('ergoptia.windows'), '.ahk').filter((file) =>
 		new RegExp(`MenuCapability_Register\\(\\s*"${name}"`).test(
-			fs.readFileSync(path.join(DRIVERS, file), 'utf8')
+			fs.readFileSync(appPath(file), 'utf8')
 		)
 	);
 	assert.equal(
@@ -267,7 +267,7 @@ for (const [name, declaration] of Object.entries(capabilities)) {
 for (const file of sharedLua) {
 	if (file === '_shared/menu/engine/capabilities.lua') continue;
 	assert.doesNotMatch(
-		fs.readFileSync(path.join(DRIVERS, file), 'utf8'),
+		fs.readFileSync(appPath(file), 'utf8'),
 		/require\("menu\.engine\.capabilities"\)\.register\(/,
 		`${file}: a probe belongs to the driver that owns the engine`
 	);

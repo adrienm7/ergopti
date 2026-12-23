@@ -43,10 +43,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SHARED_UI = path.join(SP, '_shared', 'ui');
+const SHARED_UI = appPath('_shared', 'ui');
 
 // The windows this gate covers, and where each driver hosts them. AHK is absent
 // on purpose and not by oversight: the Windows driver renders these two settings
@@ -66,7 +66,7 @@ const WINDOWS = {
 // The shared handler of the editor's requests (clipboard, export, own file, import).
 const EDITOR_REQUESTS = {
 	module: 'hotstrings.engine.catalogue.editor_requests',
-	file: path.join(SP, '_shared', 'hotstrings', 'engine', 'catalogue', 'editor_requests.lua')
+	file: appPath('_shared/hotstrings/engine/catalogue/editor_requests.lua')
 };
 
 // Actions a bridge may legitimately not handle, with the reason. Empty, and it
@@ -156,7 +156,7 @@ for (const [name, drivers] of Object.entries(WINDOWS)) {
 	const vocabulary = VOCABULARY[name] || [];
 
 	for (const [driver, relative] of Object.entries(drivers)) {
-		const file = path.join(SP, relative);
+		const file = appPath(relative);
 		if (!fs.existsSync(file)) {
 			errors.push(`${relative} does not exist — ${driver} cannot host ${name} at all.`);
 			continue;
@@ -220,7 +220,7 @@ for (const [name, keys] of Object.entries(REQUIRED_PAYLOAD_KEYS)) {
 	}
 
 	for (const [driver, relative] of Object.entries(WINDOWS[name])) {
-		const src = fs.readFileSync(path.join(SP, relative), 'utf8');
+		const src = fs.readFileSync(appPath(relative), 'utf8');
 		const absent = keys.filter((k) => !src.includes(k));
 		if (absent.length > 0) {
 			errors.push(
@@ -242,7 +242,7 @@ if (process.argv.includes('--measure')) {
 	for (const [name, vocabulary] of Object.entries(VOCABULARY)) {
 		console.log(`${name}: ${vocabulary.join(', ')}`);
 		for (const [driver, relative] of Object.entries(WINDOWS[name])) {
-			const src = fs.readFileSync(path.join(SP, relative), 'utf8');
+			const src = fs.readFileSync(appPath(relative), 'utf8');
 			const missing = vocabulary.filter((a) => !handles(src, a));
 			console.log(
 				`  ${driver.padEnd(6)} ${missing.length ? 'missing: ' + missing.join(', ') : 'complete'}`

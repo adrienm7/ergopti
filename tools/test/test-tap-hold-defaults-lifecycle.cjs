@@ -47,13 +47,13 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const DEFAULTS = path.join(SP, '_shared/tap_hold/data/defaults.toml');
+const DEFAULTS = appPath('_shared/tap_hold/data/defaults.toml');
 
 const errors = [];
-const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
+const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 
 // ── 1. The loaders that make the file a runtime input ───────────────────────
 
@@ -79,7 +79,7 @@ const LOADERS = [
 ];
 
 for (const l of LOADERS) {
-	const abs = path.join(SP, l.file);
+	const abs = appPath(l.file);
 	if (!fs.existsSync(abs)) {
 		errors.push(`${l.file}: missing — the loader moved and this guard no longer covers it`);
 		continue;
@@ -113,7 +113,7 @@ const FALSE_CLAIMS = [
 
 if (loadersStillRead) {
 	for (const rel of DOCS) {
-		const abs = path.join(SP, rel);
+		const abs = appPath(rel);
 		if (!fs.existsSync(abs)) {
 			errors.push(`${rel}: missing — this guard cannot check the claim it exists to check`);
 			continue;

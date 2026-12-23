@@ -49,6 +49,7 @@ const layoutLevels = require('./layout-levels.cjs');
 // A layout's own repeat and magic keys in the key panel (editor-context-keys).
 const contextKeys = require('./layout-editor-context-keys.cjs');
 const { TEXT_SPACING_CSS } = require('./site-reading.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const KEYLAYOUT = path.join(ROOT, repoRel('layouts.registry'), 'ergopti', 'ergopti.keylayout');
@@ -947,7 +948,7 @@ function windowsStudioStrings(locale) {
 		);
 	const catalogue = { ...read('en'), ...read(locale) };
 	const source = fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', 'windows', 'layouts', 'ui', 'layout_manager', 'init.ahk'),
+		repoPaths.abs('ergoptia.windows', 'layouts/ui/layout_manager/init.ahk'),
 		'utf8'
 	);
 	const start = source.indexOf('LayoutManager_EditorStrings() {');

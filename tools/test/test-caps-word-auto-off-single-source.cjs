@@ -25,13 +25,14 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
-const SPEC = path.join(SP, '_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
-const CORPUS = path.join(SP, '_shared', 'tests', 'corpus', 'caps_word', 'auto_off_vectors.json');
-const EN = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
+const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
+const SPEC = appPath('_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
+const CORPUS = appPath('_shared', 'tests', 'corpus', 'caps_word', 'auto_off_vectors.json');
+const EN = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 // Physical keys a driver may bind natively and name by their delimiter key;
 // the magic key is spelled "star" by unrelated hotstring code.
@@ -67,7 +68,7 @@ const flattened = toml.parse(
 const feature = (prefix, id) =>
 	(flattened.entries || []).find((entry) => entry.path_prefix === prefix && entry.id === id);
 const menu = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
 const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));
 const en = JSON.parse(fs.readFileSync(EN, 'utf8'));
@@ -235,7 +236,7 @@ function walk(directory, out) {
 // The CapsWord sources are the files named after it: a shared menu file that
 // merely opens the submenu also lists wrap symbols such as "period".
 for (const driver of ['windows', 'macos', 'linux']) {
-	const sources = walk(path.join(SP, driver), []).filter((file) =>
+	const sources = walk(appPath(driver), []).filter((file) =>
 		/caps_?word/i.test(path.basename(file))
 	);
 	// Linux keeps one since its per-letter engine mode was removed (2026-10-22):

@@ -82,10 +82,10 @@ def main():
     parser.add_argument("shared", type=pathlib.Path, help="the _shared folder of the clone")
     arguments = parser.parse_args()
     dirs = load(arguments.shared / "core/fs/data/paths/app_dirs.toml")
-    # The folder is the application's file stem in manifest/products.json, the
-    # repository root being three folders above _shared.
+    # The folder is the application's file stem in the
+    # manifest/products.json of the clone this script belongs to.
     products = json.loads(
-        (arguments.shared.resolve().parents[2] / "manifest/products.json").read_text(
+        (pathlib.Path(__file__).resolve().parents[2] / "manifest/products.json").read_text(
             encoding="utf-8"
         )
     )

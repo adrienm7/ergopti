@@ -64,9 +64,9 @@ const WEB_GENERATORS = [
 		// The browser keylayout emulation's tables: keycodes, rows, [layout] defaults, catalogue.
 		script: 'build/gen-layouts-web-emulation-data.cjs',
 		precommitInputs: [
-			'{ergoptia}/_shared/layouts/data/mac_keycodes.json',
-			'{ergoptia}/_shared/layouts/data/keycodes/physical_keys.json',
-			'{ergoptia}/_shared/settings/data/features/manifest.toml',
+			'{ergoptia.shared}/layouts/data/mac_keycodes.json',
+			'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
+			'{ergoptia.shared}/settings/data/features/manifest.toml',
 			'{layouts}/catalog/common/index.json',
 			'{tools}/build/gen-layouts-web-emulation-data.cjs'
 		],
@@ -77,7 +77,7 @@ const WEB_GENERATORS = [
 		// 13 s of the 19 s the registry takes: the pre-commit regeneration runs it
 		// only when one of its sources is staged.
 		precommitInputs: [
-			'{ergoptia}/_shared/layouts/data/',
+			'{ergoptia.shared}/layouts/data/',
 			'{analyzer}/catalog/',
 			'{corpus}/',
 			// textTables() counts the analysers' own skipgrams of each text corpus.

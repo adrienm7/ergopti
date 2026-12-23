@@ -36,6 +36,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { scannedFiles, readText, compare, runCli } = require('../lib/literal-ratchet.cjs');
 const cq = require('../lib/quality/code.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'code-quality-baseline.json');
 const CACHE_FILE = path.join(
@@ -159,6 +160,18 @@ function selfTest() {
 	};
 	const facts = new Map(Object.entries(files).map(([f, t]) => [f, cq.measureFile(f, t)]));
 	const words = new Map(Object.entries(files).map(([f, t]) => [f, cq.wordsOf(t)]));
+	// Each driver resolves a shared module name in its own tree first.
+	const factsOf = (code) => cq.measureFile('m.lua', code);
+	const trees = new Map([
+		[`${TREES_REL}/linux/core/a.lua`, factsOf('local b = require("core.b")\nreturn {}\n')],
+		[`${TREES_REL}/linux/core/b.lua`, factsOf('local a = require("core.a")\nreturn {}\n')],
+		[`${TREES_REL}/macos/core/a.lua`, factsOf('local b = require("core.b")\nreturn {}\n')],
+		[`${TREES_REL}/macos/core/b.lua`, factsOf('return {}\n')]
+	]);
+	assert.deepEqual(cq.crossFile(trees, new Map()), {
+		[`${TREES_REL}/linux/core/a.lua`]: { import_cycle: 1 },
+		[`${TREES_REL}/linux/core/b.lua`]: { import_cycle: 1 }
+	});
 	const counts = cq.crossFile(facts, words);
 	assert.deepEqual(counts['a.js'], { duplicate_block: 1, import_cycle: 1, dead_export: 1 });
 	assert.deepEqual(counts['b.js'], { duplicate_block: 1, import_cycle: 1 });

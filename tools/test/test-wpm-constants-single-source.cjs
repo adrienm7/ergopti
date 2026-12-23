@@ -23,12 +23,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps/ergoptia');
 
 function read(rel) {
-	return fs.readFileSync(path.join(SP, rel), 'utf8');
+	return fs.readFileSync(appPath(rel), 'utf8');
 }
 
 /**

@@ -40,11 +40,11 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CATALOGUE = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const KARABINER = path.join(SP, 'macos', 'keyboard', 'data', 'actions.json');
+const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const KARABINER = appPath('macos', 'keyboard', 'data', 'actions.json');
 
 // Floors — a walk that collapses would find nothing missing and pass having
 // compared nothing, which is the failure mode every gate in this suite shares.

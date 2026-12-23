@@ -33,9 +33,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { stripComments } = require('../lib/script-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 const BASELINE_FILE = path.join(__dirname, 'shared-lua-helpers-baseline.json');
 
 // The three trees and the floor each walk must reach, so a broken walk cannot
@@ -328,7 +328,7 @@ for (const [helper, source, expected] of CONTROLS) {
 
 /** Lists the production Lua sources of one tree, relative to the drivers root. */
 function collect(relative, excluded, out) {
-	for (const entry of fs.readdirSync(path.join(DRIVERS, relative), { withFileTypes: true })) {
+	for (const entry of fs.readdirSync(appPath(relative), { withFileTypes: true })) {
 		const child = `${relative}/${entry.name}`;
 		if (entry.isDirectory()) {
 			if (`${child}/` !== excluded) collect(child, excluded, out);
@@ -401,7 +401,7 @@ for (const tree of TREES) {
 	for (const rel of files) {
 		scanned++;
 		seen.add(rel);
-		const code = stripComments(fs.readFileSync(path.join(DRIVERS, rel), 'utf8'), '.lua');
+		const code = stripComments(fs.readFileSync(appPath(rel), 'utf8'), '.lua');
 		for (const helper of Object.keys(DETECTORS)) {
 			if (DETECTORS[helper].owner === rel) continue;
 			const found = countMatches(helper, code);
@@ -446,7 +446,7 @@ const OWNER_DEFINITIONS = {
 	]
 };
 for (const [owner, names] of Object.entries(OWNER_DEFINITIONS)) {
-	const source = fs.readFileSync(path.join(DRIVERS, owner), 'utf8');
+	const source = fs.readFileSync(appPath(owner), 'utf8');
 	for (const name of names) {
 		if (!new RegExp(String.raw`^function M\.${name}\(`, 'm').test(source))
 			errors.push(`${owner} no longer defines M.${name}`);

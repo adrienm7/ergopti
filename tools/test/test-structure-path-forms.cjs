@@ -36,8 +36,9 @@ const { escapeRegExp } = require('../lib/text-escape.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
-const P = 'apps/ergoptia/';
+const P = `${TREES_REL}/`;
 // Synthetic paths, so the test holds before and after phase 2.
 const FAKE = [
 	'_shared/zz_probe_data/locales/en.json',
