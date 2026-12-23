@@ -30,6 +30,7 @@ const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
+const { exerciseSiteDownloads } = require('./site-downloads.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
@@ -126,6 +127,7 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus#ep-faq', '/ergoptia/help#ep-faq'],
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
+const APP_ROUTE = `/${products.name('app', 'route')}`;
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
@@ -955,6 +957,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
 	await exerciseLiveParts(page, origin, basePath);
+	await exerciseSiteDownloads(page, origin, basePath, APP_ROUTE);
 	await exerciseLanguages(page, origin, basePath);
 	await exerciseMotion(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);

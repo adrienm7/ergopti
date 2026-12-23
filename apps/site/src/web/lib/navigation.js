@@ -35,6 +35,9 @@ export const ROUTES = Object.freeze({
 	compareApps: '/compare/apps',
 	compareTrainers: '/compare/trainers',
 	download: '/download',
+	downloadWindows: '/download/windows',
+	downloadMacos: '/download/macos',
+	downloadLinux: '/download/linux',
 	developers: '/developers',
 	accessibility: '/accessibility',
 	notice: '/legal/notice',
@@ -45,6 +48,13 @@ export const ROUTES = Object.freeze({
 	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
 	notFor: '/learn/blog/what-ergopti-is-not-built-for',
 	scoring: '/learn/blog/how-ergopti-scores-a-layout'
+});
+
+/** The download page of each system. */
+export const DOWNLOAD_PAGES = Object.freeze({
+	windows: ROUTES.downloadWindows,
+	macos: ROUTES.downloadMacos,
+	linux: ROUTES.downloadLinux
 });
 
 /** The folders a route's file has and its address does not: the site's frame, then its languages. */

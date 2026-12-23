@@ -160,7 +160,6 @@
 		"hero": {
 			"title": "Let your fingers rest.",
 			"lead": "A free keyboard layout for French, English and code, and an app that speeds up any layout.",
-			"download": "Download {@app}",
 			"layout": "See the layout",
 			"board": "The letters of {@layout} on an ISO keyboard",
 			"caption": "{@layout} {version}. The letters you type most sit under your resting fingers."
@@ -249,7 +248,6 @@
 		"hero": {
 			"tag": "Type less. Write more.",
 			"lead": "A free app that expands abbreviations, corrects typos and gives your keys a second role. It works in every program, on the layout you already use.",
-			"download": "Download",
 			"more": "See what it does"
 		},
 		"expansion": {
@@ -318,17 +316,19 @@
 			"windows": {
 				"detail": "One program, no installer.",
 				"action": "Download for Windows",
-				"note": "Not signed yet: Windows may ask you to confirm the first start."
+				"note": "Not signed yet: Windows may ask you to confirm the first start.",
+				"steps": "Step by step"
 			},
 			"macos": {
 				"detail": "The app, in a zip file.",
 				"action": "Download for macOS",
-				"note": "Unzip it, then move the app to your Applications folder. If a list of files opens instead, take the one that ends in .app.zip."
+				"note": "Unzip it, then move the app to your Applications folder. If a list of files opens instead, take the one that ends in .app.zip.",
+				"steps": "Step by step"
 			},
 			"linux": {
-				"detail": "An AppImage, for X11 and Wayland.",
-				"action": "Download for Linux",
-				"note": "Also as .deb, .rpm and Flatpak in the latest release."
+				"detail": "A .deb, an .rpm, an AppImage…: the right one for your distribution.",
+				"action": "Choose your distribution",
+				"note": "For Intel and AMD processors, on X11 and Wayland."
 			},
 			"gaps": {
 				"one": "{count} difference with the other systems",
@@ -661,9 +661,149 @@
 			]
 		},
 		"file": "Download for {system}",
+		"main": {
+			"any": "Download {@app}",
+			"windows": "Download for Windows",
+			"macos": "Download for macOS",
+			"linux": "Download for Linux",
+			"arm": "See {@app} for Linux",
+			"phone": "See {@app} for computers",
+			"send": "Email myself the link"
+		},
+		"phone": "{@app} runs on Windows, macOS and Linux computers, not on phones or tablets.",
+		"systems": {
+			"others": "Other systems",
+			"layout": "Only the {@layout} layout",
+			"after": {
+				"kicker": "Afterwards",
+				"title": "Start, update, remove."
+			},
+			"windows": {
+				"title": "Download {@app} for Windows",
+				"description": "Download {@app} for Windows, start it in three steps, and see what to do when Windows blocks it or the layout does not appear.",
+				"heading": "{@app} for Windows.",
+				"lead": "One program, no installer and no administrator rights.",
+				"steps": [
+					"Download the file and put it in a folder you will keep, such as Documents.",
+					"Open it. If Windows says it protected your PC, choose “More info”, then “Run anyway”: the program is not signed yet.",
+					"Follow the setup window. {@app} can install the {@layout} layout for you."
+				],
+				"after": {
+					"first": {
+						"title": "The first start",
+						"text": "A setup window asks what you want. You can open it again from the menu near the clock."
+					},
+					"update": {
+						"title": "Updates",
+						"text": "{@app} tells you when a version is out and installs it when you agree."
+					},
+					"remove": {
+						"title": "Removing it",
+						"text": "Uninstall it from its menu. You then choose to keep your data or erase everything."
+					}
+				}
+			},
+			"macos": {
+				"title": "Download {@app} for macOS",
+				"description": "Download {@app} for Mac, with an Apple or Intel processor, install it in three steps, and see which permissions macOS asks for.",
+				"heading": "{@app} for macOS.",
+				"lead": "One file for every Mac, with an Apple or Intel processor.",
+				"steps": [
+					"Download the file and unzip it. If a list of files opens instead, take the one that ends in .app.zip.",
+					"Move the app to your Applications folder. Apple has not verified it yet: the command under “macOS refuses to open the app” lets it start.",
+					"Open it, then allow it in Accessibility and in Input Monitoring when macOS asks."
+				],
+				"after": {
+					"first": {
+						"title": "The first start",
+						"text": "A setup window asks what you want. You can open it again from the menu bar."
+					},
+					"update": {
+						"title": "Updates",
+						"text": "{@app} tells you when a version is out and installs it when you agree."
+					},
+					"remove": {
+						"title": "Removing it",
+						"text": "Uninstall it from its menu. You then choose to keep your data or erase everything."
+					}
+				}
+			},
+			"linux": {
+				"title": "Download {@app} for Linux: Ubuntu, Debian, Fedora, Arch…",
+				"description": "Choose your Linux distribution and get the right file for {@app}: .deb, .rpm, Arch package, archive or AppImage, with the command to install it.",
+				"heading": "{@app} for Linux.",
+				"lead": "Tell us your distribution: here is its file, the command and how it updates.",
+				"after": {
+					"first": {
+						"title": "The first start",
+						"text": "Open {@app} from your applications. A setup window asks what you want. Sign out and back in if it asks you to."
+					},
+					"update": {
+						"title": "Updates",
+						"text": "It depends on your distribution: the answer is with its file, above. Your settings are always kept."
+					},
+					"remove": {
+						"title": "Removing it",
+						"text": "Uninstall it from its menu, or with your software manager. Your settings stay unless you erase them."
+					}
+				}
+			}
+		},
+		"linux": {
+			"question": "Which distribution do you use?",
+			"every": "Show them all",
+			"other": "Another one, or I do not know",
+			"other_name": "Any other distribution",
+			"shown": "Shown: how to install it on %.",
+			"unsure": "How do I find out?",
+			"find": "Open a terminal and type this command. It shows the name of your system and changes nothing.",
+			"arm": "Your computer has an ARM processor. {@app} for Linux only exists for Intel and AMD processors for now, so none of these files will work on it.",
+			"methods": {
+				"deb": {
+					"text": "A .deb file, which your software manager opens.",
+					"action": "Download the .deb file",
+					"command": "If it does not open, type this in the folder of the file:",
+					"update": "To update, come back here and install the new file over the old one.",
+					"tested": "Every version is installed on Ubuntu before it comes out. The others share its base."
+				},
+				"rpm": {
+					"text": "An .rpm file, which your software manager opens.",
+					"action": "Download the .rpm file",
+					"command": "If it does not open, type this in the folder of the file:",
+					"update": "To update, come back here and install the new file over the old one.",
+					"tested": "Every version is installed on Fedora before it comes out."
+				},
+				"arch": {
+					"text": "A package your computer prepares itself, from the recipe of the latest version.",
+					"command": "Type this command as your usual user:",
+					"update": "To update, delete the folder and type the same command again.",
+					"tested": "Every version is installed on Arch Linux before it comes out. The others share its base."
+				},
+				"archive": {
+					"text": "An archive and its installation program: there is no package of ours for these systems.",
+					"command": "Type this command. On Alpine, first install bash and curl.",
+					"update": "{@app} tells you when a version is out and installs it when you agree.",
+					"tested": "The installation program is tested on openSUSE Tumbleweed and Alpine."
+				},
+				"nix": {
+					"text": "A module for your configuration, because NixOS installs nothing by hand.",
+					"action": "Open the NixOS guide",
+					"update": "To update, update the input of your configuration, then rebuild it.",
+					"tested": "The guide is in English."
+				},
+				"appimage": {
+					"text": "An AppImage: one file that needs no installation. It needs glibc 2.35, so a system from 2022 or later.",
+					"action": "Download the AppImage",
+					"command": "Then type this in the folder of the file:",
+					"update": "{@app} tells you when a version is out and replaces its own file when you agree.",
+					"tested": "Every version is started on Ubuntu before it comes out. It does not work on Alpine."
+				}
+			}
+		},
 		"problems": {
+			"hub": "A page of help for each system.",
 			"kicker": "If something is wrong",
-			"title": "Known problems, system by system.",
+			"title": "Known problems.",
 			"lead": "Still stuck? Ask below: we answer in English and in French.",
 			"items": {
 				"blocked": {

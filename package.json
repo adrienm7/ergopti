@@ -404,6 +404,7 @@
 		"test:site-video-captions": "node ./tools/test/test-site-video-captions.cjs",
 		"test:site-playground": "node ./tools/test/test-site-playground.cjs",
 		"test:site-preferences": "node ./tools/test/test-site-preferences.cjs",
+		"test:site-downloads": "node ./tools/test/test-site-downloads.cjs",
 		"test:site-design": "node ./tools/test/test-site-design.cjs",
 		"codegen:site-tokens": "node ./tools/codegen/codegen-site-tokens.cjs",
 		"test:site-learn-content": "node ./tools/test/test-site-learn-content.cjs",
