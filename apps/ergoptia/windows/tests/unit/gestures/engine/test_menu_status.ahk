@@ -594,7 +594,7 @@ _GSS_RetiresTheDismissedEntries() {
 	AssertEqual("gesture_conflict_dismissed.tap_2", Deleted[2])
 	AssertEqual(0, GestureSystemRetireDismissals((*) => Records, (*) => false),
 		"a refused deletion is not counted and raises nothing")
-	Assert(InStr(FSReadUtf8Exact(A_ScriptDir . "\..\Ergoptia.ahk"), "`nGestureSystemRetireDismissals()`n"),
+	Assert(InStr(FSReadUtf8Exact(A_ScriptDir . "\..\Ergoptia.ahk"), "`nReloadTakeOver_Own(GestureSystemRetireDismissals)`n"),
 		"the boot runs the sweep")
 }
 Test("Gestures availability: boot removes the retired notice entries and nothing else", _GSS_RetiresTheDismissedEntries)

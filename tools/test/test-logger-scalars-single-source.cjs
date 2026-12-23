@@ -208,7 +208,7 @@ mustNotDeclare(
 	const entry = read('windows/Ergoptia.ahk');
 	const loggerInclude = entry.indexOf('#Include core/logger/engine/logger.ahk');
 	const bootInclude = entry.indexOf('#Include core/lifecycle/engine/boot.ahk');
-	const init = entry.indexOf('\nLoggerInit()\n');
+	const init = entry.indexOf('\nReloadTakeOver_Own(LoggerInit)\n');
 	if (loggerInclude < 0 || bootInclude < 0 || loggerInclude > bootInclude) {
 		errors.push(
 			'windows/Ergoptia.ahk: core/logger/engine/logger.ahk must be included before core/lifecycle/engine/boot.ahk, or its ' +

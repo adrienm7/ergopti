@@ -155,6 +155,31 @@ for arg in "$@"; do
 	fi
 done
 
+# Prints the App Cloner clone a process belongs to, from its environment: an
+# empty line for the original application.
+#
+# The kernel hands an environment out in several reads, and cuts it short when
+# the process ends or runs another program meanwhile. A cut text lacks the
+# clone's name, so a clone would pass for the original: only two readings in a
+# row that agree are believed.
+# @param $1 The process's environment file (/proc/<pid>/environ).
+# @return 0 with the name printed, 1 when the process has no environment (left).
+ergopti_holder_clone() {
+	local entry clone text="" previous
+	while :; do
+		previous="$text"
+		text=""
+		clone=""
+		while IFS= read -r -d '' entry; do
+			text+="$entry"$'\n'
+			case "$entry" in ERGOPTI_APP_CLONE=*) clone="${entry#*=}" ;; esac
+		done 2>/dev/null <"$1" || true
+		if [ "$text" = "$previous" ]; then break; fi
+	done
+	if [ -z "$text" ]; then return 1; fi
+	printf '%s\n' "$clone"
+}
+
 # Asks the processes holding the instance lock (descriptor 9 here) for their
 # controlled exit and waits for the lock, within the daemon's own quit deadline
 # plus a margin (_generated/launch_timings.sh).
@@ -167,7 +192,7 @@ done
 # @return 0 once this launch holds the lock, 1 when it did not get it, 3 when a
 #   clone, or the original of this clone, holds it.
 ergopti_restart_lock_holders() {
-	local lock_path="$1" fd pid clone entry holders=()
+	local lock_path="$1" fd pid clone holders=()
 	for fd in /proc/[0-9]*/fd/*; do
 		# A test of the shell itself: a program started per open file took ten
 		# seconds on a session that holds ten thousand of them.
@@ -178,11 +203,9 @@ ergopti_restart_lock_holders() {
 	done
 	if [ "${#holders[@]}" -eq 0 ]; then return 1; fi
 	for pid in "${holders[@]}"; do
-		clone=""
-		# A holder that leaves meanwhile has no environment left to read.
-		while IFS= read -r -d '' entry; do
-			case "$entry" in ERGOPTI_APP_CLONE=*) clone="${entry#*=}" ;; esac
-		done 2>/dev/null <"/proc/$pid/environ" || true
+		# A holder that left meanwhile, such as a program the daemon ran, is
+		# nobody's application, not the original.
+		clone="$(ergopti_holder_clone "/proc/$pid/environ")" || continue
 		if [ "$clone" != "$APP_CLONE" ]; then return 3; fi
 	done
 	ergopti_msg launch.restarting >&2
