@@ -241,6 +241,53 @@
 				"{layouts.registry}/ergopti/hotstrings/*.toml"
 			]
 		},
+		"ahk-reload-while-typing": {
+			"source": "9fe1ad504c438bc7",
+			"scans": [
+				"apps/*.bmp",
+				"apps/*.cs",
+				"apps/*.csv",
+				"apps/*.go",
+				"apps/*.sql",
+				"apps/*.toml",
+				"apps/*.woff2",
+				"{ergoptia.shared}/*.ahk",
+				"{ergoptia.shared}/*.lua",
+				"{ergoptia.shared}/*.md",
+				"{ergoptia.shared}/*.py",
+				"{ergoptia.shared}/*.txt",
+				"{ergoptia.windows}/*.c",
+				"{ergoptia.windows}/*.h",
+				"{ergoptia.windows}/*.md",
+				"{ergoptia.windows}/_generated/*.ahk",
+				"{ergoptia.windows}/ai/*.ahk",
+				"{ergoptia.windows}/ai/*.ps1",
+				"{ergoptia.windows}/apps/*.ahk",
+				"{ergoptia.windows}/core/*.ahk",
+				"{ergoptia.windows}/diagnostics/*.ahk",
+				"{ergoptia.windows}/gestures/*.ahk",
+				"{ergoptia.windows}/hotstrings/*.ahk",
+				"{ergoptia.windows}/keyboard/*.ahk",
+				"{ergoptia.windows}/layouts/*.ahk",
+				"{ergoptia.windows}/menu/*.ahk",
+				"{ergoptia.windows}/metrics/*.ahk",
+				"{ergoptia.windows}/onboarding/*.ahk",
+				"{ergoptia.windows}/platform/*.ahk",
+				"{ergoptia.windows}/settings/*.ahk",
+				"{ergoptia.windows}/shortcuts/*.ahk",
+				"{ergoptia.windows}/tap_hold/*.ahk",
+				"{ergoptia.windows}/tray/*.ahk",
+				"{ergoptia.windows}/updater/*.ahk",
+				"{ergoptia.windows}/vendor/*.ahk",
+				"{ergoptia.windows}/vendor/*.ps1",
+				"{ergoptia}/*.css",
+				"{ergoptia}/*.html",
+				"{ergoptia}/*.js",
+				"{ergoptia}/*.json",
+				"{ergoptia}/*.png",
+				"{layouts.registry}/ergopti/hotstrings/*.toml"
+			]
+		},
 		"ahk-tray-rows-read-as-text": {
 			"source": "8e1af1352f56c9df",
 			"scans": []
@@ -2107,7 +2154,7 @@
 			]
 		},
 		"js-0093": {
-			"source": "3f68e1d2743bc596",
+			"source": "4734a7c95115a1fd",
 			"scans": [
 				"{ergoptia.macos}/launcher/Tests/*.swift",
 				"{github.workflows}/*.yml",
@@ -3297,7 +3344,7 @@
 			"scans": ["{ergoptia.macos}/launcher/Sources/*.swift"]
 		},
 		"js-0177": {
-			"source": "2a3954a63e1eabed",
+			"source": "fb0441b83aba9c92",
 			"scans": [
 				"apps/*.woff2",
 				"{ai}/*.json",
@@ -3515,7 +3562,7 @@
 			]
 		},
 		"js-0192": {
-			"source": "037964c9b7571783",
+			"source": "b790f160ff2c43cb",
 			"scans": [
 				"{ergoptia.macos}/launcher/Tests/*.swift",
 				"{github}/actions/*.yml",
@@ -5714,7 +5761,7 @@
 			]
 		},
 		"js-0321": {
-			"source": "e4faba635e090cbd",
+			"source": "11215eab245bc312",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0322": {
@@ -6544,7 +6591,7 @@
 			"scans": []
 		},
 		"js-0435": {
-			"source": "7d11a001fce80aa3",
+			"source": "e5bcf5276bc0fcf3",
 			"scans": []
 		},
 		"js-0436": {
@@ -6564,7 +6611,7 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0440": {
-			"source": "7e5c9d933125d3ef",
+			"source": "1f3d14e7de9a48f4",
 			"scans": []
 		},
 		"js-0441": {
@@ -9621,6 +9668,10 @@
 			"source": "83acc2078c4e0a72",
 			"scans": []
 		},
+		"js-managed-ollama-reuse": {
+			"source": "7e564afb08e59385",
+			"scans": []
+		},
 		"js-managed-pyobjc": {
 			"source": "6f84e9b1c8dcf90e",
 			"scans": []
@@ -10862,7 +10913,7 @@
 			"scans": []
 		},
 		"prerelease-fast-workflow": {
-			"source": "252d64f97d5460eb",
+			"source": "de53c0d50da568bd",
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"prompt-editor-raw-whitespace": {

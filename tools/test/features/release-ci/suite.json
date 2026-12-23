@@ -469,6 +469,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-check-scans.cjs"],
 			"repro": "npm run test:check-scans"
+		},
+		{
+			"id": "js-managed-ollama-reuse",
+			"ordinal": 968,
+			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
+			"cmd": "node",
+			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
+			"repro": "npm run test:managed-ollama-reuse"
 		}
 	]
 }
