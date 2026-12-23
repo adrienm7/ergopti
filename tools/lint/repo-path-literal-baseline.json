@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2233,
-		"total": 10646,
-		"slash": 9045,
-		"hop": 976,
+		"files": 2231,
+		"total": 10635,
+		"slash": 9038,
+		"hop": 975,
 		"piecewise": 583,
 		"backslash": 39
 	},
@@ -2620,7 +2620,7 @@
 		"tools/audit/structure/edits.cjs": {
 			"hop": 2,
 			"piecewise": 2,
-			"slash": 141
+			"slash": 139
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -4357,9 +4357,6 @@
 		"tools/test/fixtures/validation-curl/setup_validation_curl.py": {
 			"slash": 1
 		},
-		"tools/test/fixtures/windows-upgrade-prior.json": {
-			"slash": 2
-		},
 		"tools/test/fixtures/windows_dev_interpreter_controls.ps1": {
 			"backslash": 2,
 			"slash": 1
@@ -4660,7 +4657,7 @@
 			"slash": 4
 		},
 		"tools/test/run-compiled-save-upgrade.ps1": {
-			"slash": 3
+			"slash": 1
 		},
 		"tools/test/run-compiled-user-hotstrings.ps1": {
 			"slash": 5
