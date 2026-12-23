@@ -74,7 +74,7 @@ end
 local function ordinary_hold(ops, code, entry)
 	if entry and entry.layer then return { layer = entry.layer } end
 	if entry and #entry.mods > 0 then return { mods = entry.mods } end
-	if ops.MODIFIER_KEYS[code] then return { mods = { code } } end
+	if ops.MODIFIER_KEYS[ops.native(code)] then return { mods = { ops.native(code) } } end
 	return nil
 end
 
@@ -104,10 +104,11 @@ end
 --- @param key_id string
 --- @param config table The key's fields.
 --- @param typing_key boolean Whether another key struck under it types its tap.
+--- @param code integer The code the engine knows it by.
+--- @param binding string What its actions run under.
 --- @return table|nil dance
-local function dance_of(self, names, key_id, config, typing_key)
+local function dance_of(self, names, key_id, config, typing_key, code, binding)
 	local ops = self.ops
-	local code = ops.KEY_CODES[key_id]
 	local entry = self.by_code[code]
 	local taps, holds, identities = slot_actions(config, names.taps), {}, {}
 	for count, value in pairs(slot_actions(config, names.holds)) do holds[count] = dance_hold(ops, key_id, value) end
@@ -122,7 +123,7 @@ local function dance_of(self, names, key_id, config, typing_key)
 		lone_tap_ms = lone_tap_ms, tap_min_ms = tap_min_ms })
 	if not TapDance.is_dance(shape) then return nil end
 	return {
-		code = code, id = key_id, shape = shape, machine = TapDance.new(shape), taps = taps, holds = holds,
+		code = code, id = key_id, binding = binding, shape = shape, machine = TapDance.new(shape), taps = taps, holds = holds,
 		-- A modifier hold that takes the other key's press takes it at
 		-- key-down too, whatever its count, as the key's ordinary hold does
 		-- (engine.lua, 1.): a chord or a click under it never waits.
@@ -144,14 +145,17 @@ function M.build(self, options, roll_keys)
 	local names = dance_field_names(options)
 	if not names or type(options.keys) ~= "table" then return nil end
 	local dances = nil
-	for key_id, config in pairs(options.keys) do
-		if self.ops.KEY_CODES[key_id] and type(config) == "table" and config.enabled ~= false then
-			local dance = dance_of(self, names, key_id, config, roll_keys[key_id] == true)
-			if dance then
-				dances = dances or {}
-				dances[dance.code] = dance
-			end
+	local function add(key_id, code, config, binding)
+		if not code or type(config) ~= "table" or config.enabled == false then return end
+		local dance = dance_of(self, names, key_id, config, roll_keys[key_id] == true, code, binding)
+		if dance then
+			dances = dances or {}
+			dances[code] = dance
 		end
+	end
+	for key_id, config in pairs(options.keys) do add(key_id, self.ops.KEY_CODES[key_id], config, "tap_hold__" .. key_id) end
+	for id, codes in pairs(self.keyboards or {}) do
+		for key_id, own in pairs(options.keyboards[id]) do add(key_id, codes[self.ops.KEY_CODES[key_id]], own.config, own.binding) end
 	end
 	return dances
 end
@@ -178,9 +182,9 @@ local function run_dance_tap(self, out, dance, tap, now_ms)
 		self.ops.arm_one_shot(self, now_ms)
 		return
 	end
-	local typed = tap == "" and dance.code or self.ops.KEY_TAPS[tap]
+	local typed = tap == "" and self.ops.native(dance.code) or self.ops.KEY_TAPS[tap]
 	if typed then tap = self.ops.type_key_tap(self, out, { id = dance.id }, typed, now_ms) end
-	if tap ~= nil then out[#out + 1] = { tap = tap, binding = "tap_hold__" .. dance.id } end
+	if tap ~= nil then out[#out + 1] = { tap = tap, binding = dance.binding } end
 end
 
 local function press_dance_hold(self, out, dance, spec)
@@ -258,7 +262,7 @@ end
 --- @param code integer
 --- @return boolean
 function M.under_partner(self, code)
-	for _, partner in ipairs(self.release_partners[code] or {}) do
+	for _, partner in ipairs(self.release_partners[self.ops.native(code)] or {}) do
 		if self.physical_down[partner] then return self.partners_live() end
 	end
 	return false
@@ -333,7 +337,7 @@ end
 function M.takes(self, dance, value)
 	if dance.machine:key_down() then return true end
 	return value == DOWN and self.layer_depth == 0
-		and not (self.ops.NATIVE_UNDER_MODIFIER[dance.code] and self.ops.modifier_held(self))
+		and not (self.ops.NATIVE_UNDER_MODIFIER[self.ops.native(dance.code)] and self.ops.modifier_held(self))
 end
 
 --- The active dance's due decisions, a click under it first.
@@ -346,7 +350,7 @@ function M.tick(self, rows, now_ms)
 	if interrupted then M.interrupt(self, out, now_ms) end
 	run_dance(self, out, dance, dance.machine:tick(now_ms), now_ms)
 	for _, row in ipairs(out) do
-		row.owner = dance.code
+		row.owner = self.ops.native(dance.code)
 		rows[#rows + 1] = row
 	end
 end

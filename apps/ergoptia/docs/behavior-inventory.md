@@ -38,7 +38,7 @@ Edit `_shared/settings/data/features/behaviors.json` after reviewing the named o
 
 - windows: [apps/ergoptia/src/windows/layouts/engine/layout.ahk](../src/windows/layouts/engine/layout.ahk) — `DeadKey(Mapping)`, SHA-256 `9e2e5de90df1996c0e33956fa3babe7503dc09a2522ee7c594e894d79eb0e7a7`; [apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk](../src/windows/layouts/engine/keylayout/emulation.ahk) — `KeylayoutEmulation_PressNative`, SHA-256 `76027bd1314640a80cc1670460f1a1710d5b8ff43817aa9fd6ef08c21ad9053a`.
 - macos: [apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua](../src/macos/hotstrings/engine/expander/init.lua) — `local chars = e:getCharacters(false)`, SHA-256 `a734cae792ce22913531aa6515a9ee3ffbffc9e312c9cc917e84e73ebb04ab8c`.
-- linux: [apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua](../src/linux/layouts/adapters/xkb_capture.lua) — `local function resolve_press(keycode)`, SHA-256 `4629c5ee05d46f3f56882e8e036941c3c8f497b3ff168d8296f54997a0ac845d`; [apps/ergoptia/src/linux/platform/input/keyboard_hook.lua](../src/linux/platform/input/keyboard_hook.lua) — `local function _dispatch_post_remap(ev, source)`, SHA-256 `c12537ecc26cce914a251b070d239d23146728758a4c515186b9b3ab976d153c`.
+- linux: [apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua](../src/linux/layouts/adapters/xkb_capture.lua) — `local function resolve_press(keycode)`, SHA-256 `4629c5ee05d46f3f56882e8e036941c3c8f497b3ff168d8296f54997a0ac845d`; [apps/ergoptia/src/linux/platform/input/keyboard_hook.lua](../src/linux/platform/input/keyboard_hook.lua) — `local function _dispatch_post_remap(ev, source)`, SHA-256 `95694f4aa9ffd9cf3ecdb30043e13b02f39d7f8ec63ff15b654feb6ecfa538ba`.
 
 ## deadkeys.unmapped_continuation
 
@@ -50,7 +50,7 @@ Edit `_shared/settings/data/features/behaviors.json` after reviewing the named o
 
 - windows: [apps/ergoptia/src/windows/layouts/engine/layout.ahk](../src/windows/layouts/engine/layout.ahk) — `DeadKey(Mapping)`, SHA-256 `9e2e5de90df1996c0e33956fa3babe7503dc09a2522ee7c594e894d79eb0e7a7`; [apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk](../src/windows/layouts/engine/keylayout/emulation.ahk) — `KeylayoutEmulation_PressNative`, SHA-256 `76027bd1314640a80cc1670460f1a1710d5b8ff43817aa9fd6ef08c21ad9053a`.
 - macos: [apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua](../src/macos/hotstrings/engine/expander/init.lua) — `local chars = e:getCharacters(false)`, SHA-256 `a734cae792ce22913531aa6515a9ee3ffbffc9e312c9cc917e84e73ebb04ab8c`.
-- linux: [apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua](../src/linux/layouts/adapters/xkb_capture.lua) — `local function resolve_press(keycode)`, SHA-256 `4629c5ee05d46f3f56882e8e036941c3c8f497b3ff168d8296f54997a0ac845d`; [apps/ergoptia/src/linux/platform/input/keyboard_hook.lua](../src/linux/platform/input/keyboard_hook.lua) — `local function _dispatch_post_remap(ev, source)`, SHA-256 `c12537ecc26cce914a251b070d239d23146728758a4c515186b9b3ab976d153c`.
+- linux: [apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua](../src/linux/layouts/adapters/xkb_capture.lua) — `local function resolve_press(keycode)`, SHA-256 `4629c5ee05d46f3f56882e8e036941c3c8f497b3ff168d8296f54997a0ac845d`; [apps/ergoptia/src/linux/platform/input/keyboard_hook.lua](../src/linux/platform/input/keyboard_hook.lua) — `local function _dispatch_post_remap(ev, source)`, SHA-256 `95694f4aa9ffd9cf3ecdb30043e13b02f39d7f8ec63ff15b654feb6ecfa538ba`.
 
 ## layout.emulation
 

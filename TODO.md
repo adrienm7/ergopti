@@ -753,10 +753,12 @@ Each names the default kept meanwhile; an answer moves into the item or into
       `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
       `llm_translate_selection`. Decide whether these become steps (a `run_action` parameter, or one step each).
       Meanwhile: they stay unbindable.
-- [ ] **108. Per-device physical bindings, for v2.0** (maintainer, 2026-12-23). The same key does different things on two
-      keyboards. Design first, shown to the maintainer before any code: the collision, source, modifier and output joins
-      of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only `native_code` and
-      `mods`.
+- [ ] **108. Per-keyboard bindings** (decided on 2026-12-23, for 2.0.0; branch `v2-per-device`). Any key of a chosen
+      keyboard runs any action, on Linux and macOS; Windows cannot (`docs/memory/maintainer-decisions.md`). Done: the
+      file's shape for every key, and the Tap-Hold keys on Linux, set in `tap_hold.toml`. Left, each landing complete:
+      the same keys on macOS (`device_if` rules; measure about a hundred more rules), every other key and the chords, then
+      the editor and its menu rows. Checks on real machines: two keyboards on Linux and on a Mac, and
+      `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native

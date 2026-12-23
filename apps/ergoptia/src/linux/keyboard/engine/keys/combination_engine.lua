@@ -106,6 +106,12 @@ function M.new(base, options, buffered_ports, projection, roll_ports)
 	local input_revision = 0
 	local input_frames = setmetatable({}, { __mode = "k" })
 	local ids = {}; for id, code in pairs(Engine.KEY_CODES) do ids[code] = id end
+	-- The code the base engine knows a key by on the keyboard it is held on: its
+	-- own there when that keyboard sets it apart (engine.lua key_code).
+	local function base_code(code, source)
+		return base.keyboards and base:key_code(code, source) or code
+	end
+	local function held_code(code) return base_code(code, presses[code]) end
 	local function token(effect) return effect.source .. "\0" .. effect.pair_id end
 	local function spec(id)
 		local result = { mods = {} }
@@ -183,8 +189,9 @@ function M.new(base, options, buffered_ports, projection, roll_ports)
 			restore = function() return {}, nil end }
 	end
 local function revoke_event(code, source)
-		local consumed = base.held[code] or base.layer_keys[code] or base.instant_down[code]
-			or base.native_keys[code] or base.one_shot_swallowed[code]
+		local known = base_code(code, source)
+		local consumed = base.held[known] or base.layer_keys[known] or base.instant_down[known]
+			or base.native_keys[known] or base.one_shot_swallowed[known]
 			or policy and policy.owns(ids[code] or tostring(code), source)
 		return owner:release_all(), nil, nil, retired_frame(not consumed)
 	end
@@ -225,7 +232,7 @@ local function revoke_event(code, source)
 		local previous = delivery; delivery = nil
 		return retirement == previous.retirement and epoch == previous.epoch
 	end
-	function owner.handles(_, code) return base:handles(code) or ids[code] ~= nil end
+	function owner.handles(_, code, source) return base:handles(code, source) or ids[code] ~= nil end
 	local function process_ordered(code, value, at_ms, receipt)
 		if acting or delivery or pending then return owner:release_all(), nil, nil, retired_frame() end
 		if retirement then return {} end
@@ -258,8 +265,9 @@ local function revoke_event(code, source)
 				return base_ports.process(base, code, value, at_ms, receipt)
 			end
 			if presses[code] and presses[code] ~= source then
-				local delegated = base.held[code] ~= nil or base.instant_down[code] ~= nil
-					or base.layer_keys[code] ~= nil or base.native_keys[code] ~= nil or base.passed_down[code] ~= nil
+				local known = held_code(code)
+				local delegated = base.held[known] ~= nil or base.instant_down[known] ~= nil
+					or base.layer_keys[known] ~= nil or base.native_keys[known] ~= nil or base.passed_down[code] ~= nil
 				blocked[source .. "\0" .. code] = { delegated = delegated }
 				base_ports.activity(base)
 				if policy then policy.activity() end
@@ -295,7 +303,7 @@ local function revoke_event(code, source)
 		-- no source holds, or one still undecided, is not.
 		local unavailable = {}
 		for id, first_code in pairs(Engine.KEY_CODES) do
-			local state = base.held[first_code]
+			local state = base.held[held_code(first_code)]
 			unavailable[id] = presses[first_code] == nil or state and state.undecided == true
 		end
 		local result = policy.process({ key = ids[code] or tostring(code), value = value, at_ms = at_ms,
@@ -307,7 +315,7 @@ local function revoke_event(code, source)
 		for _, effect in ipairs(result.effects) do
 			local exact = token(effect)
 			if effect.kind == "take_first" then
-				local first = base.held[Engine.KEY_CODES[effect.first]]
+				local first = base.held[held_code(Engine.KEY_CODES[effect.first])]
 				if first then first.cancelled = true end
 			elseif effect.kind == "take_hold" then
 				local generated, hold = base_ports.combination_hold(base, spec(effect.hold))
@@ -319,7 +327,7 @@ local function revoke_event(code, source)
 				action, binding = effect.tap, effect.binding
 				action_guard = capture(options.capture_action, binding, action)
 				if action_guard and action_guard() == true then
-					local released; released, lifted = base_ports.combination_lift(base, Engine.KEY_CODES[effect.first]); append(rows, released)
+					local released; released, lifted = base_ports.combination_lift(base, held_code(Engine.KEY_CODES[effect.first])); append(rows, released)
 				else action, binding = nil, nil end
 			end
 		end
@@ -500,10 +508,10 @@ local function revoke_event(code, source)
 		end
 		return chord_policy and chord_policy.choose(first,second,elapsed) or nil
 	end
-	local function candidate(code)
+	local function candidate(code, source)
 		if not ids[code] or not runtime_chords or not options.chord_settings or next(presses) or next(native_presses) or next(chords)
 			or next(blocked) or not source_settings_current()
-			or base_ports.combination_first_available(base,code) ~= true then return false end
+			or base_ports.combination_first_available(base,base_code(code,source)) ~= true then return false end
 		for _, second in ipairs(options.keys) do if choose(ids[code],second,0) then return true end end
 		return false
 	end
@@ -523,7 +531,8 @@ local function revoke_event(code, source)
 		fallback_origin = nil
 		if not called then error(rows, 0) end
 		rows = rows or {{code=first.code,value=1,physical=true}}
-		if first.cancelled and base.held[first.code] then base.held[first.code].cancelled=true end
+		local known = base_code(first.code, first.receipt.source)
+		if first.cancelled and base.held[known] then base.held[known].cancelled=true end
 		local due = base_ports.tick(base,now_ms)
 		if #due == 1 and due[1].roll_journal then
 			local journal = due[1].roll_journal
@@ -590,7 +599,7 @@ local function revoke_event(code, source)
 			if owned and (owned.buffered or owned.next) then owned.replay=true end
 			return rows,action,binding,owned
 		end
-		if physical(receipt) and value==1 and candidate(code) then
+		if physical(receipt) and value==1 and candidate(code,receipt.source) then
 			local guard=capture(options.capture)
 			local token=capture_original(code,at_ms)
 			if token and guard and guard()==true and source_settings_current() and receiver_current(token,true) and not retirement and not disabled then

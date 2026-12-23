@@ -208,6 +208,7 @@ _THSF_WriterKeepsOtherDriversOwned(TargetPath) {
 	try {
 		Source := "[_meta]`nschema_version = " . TapHoldMigrationRegistry()["current"] . "`n`n"
 			. "[karabiner]`nintegration_enabled = false`n`n"
+			. "[keyboards.046d_c31c.keys.KeyA]`ntap_action = " . Chr(34) . "copy" . Chr(34) . "`n`n"
 			. "[tap_hold.keys.left_option]`nhold_modifier = " . Chr(34) . "alt" . Chr(34) . "`n`n"
 			. "[tap_hold.keys.caps_lock]`nhold_action = " . Chr(34) . "hyper" . Chr(34) . "`nenabled = false`n"
 		AssertEqual(1, FSWriteCreateDurable(TargetPath, Source))
@@ -218,6 +219,8 @@ _THSF_WriterKeepsOtherDriversOwned(TargetPath) {
 		Assert(Document.Has("karabiner") && Document["karabiner"].Has("integration_enabled"),
 			"the macOS Karabiner section stays")
 		Assert(Document["tap_hold"]["keys"].Has("left_option"), "a key only macOS has stays")
+		AssertEqual("copy", Document["keyboards"]["046d_c31c"]["keys"]["KeyA"]["tap_action"],
+			"a key set apart on one keyboard, which Windows cannot run, stays")
 		CapsLock := Document["tap_hold"]["keys"]["caps_lock"]
 		AssertEqual("ctrl", CapsLock["hold_modifier"], "the Windows hold is written")
 		AssertFalse(CapsLock.Has("hold_action"), "the macOS hold it replaces goes")

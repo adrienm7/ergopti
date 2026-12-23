@@ -147,8 +147,9 @@ function M.with_session(options, body)
 		is_interceptable_key_device = function() return true end,
 		is_interceptable_event_mask = require("tests.support.evdev_capabilities_fixture").policy,
 		physical_sources = function(devices)
+			local ids = {}; for id, path in pairs(paths) do ids[path] = id end
 			local result = {}; for _, path in ipairs(devices) do result[#result + 1] = {
-				path = path, sysfs = "/controlled/source", name = "controlled", physical = s.virtual ~= true } end
+				path = path, keyboard = options.keyboards and options.keyboards[ids[path]] or nil, sysfs = "/controlled/source", name = "controlled", physical = s.virtual ~= true } end
 			return result
 		end,
 	}

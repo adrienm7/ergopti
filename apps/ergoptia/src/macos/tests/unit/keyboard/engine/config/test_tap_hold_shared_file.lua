@@ -254,6 +254,22 @@ helpers.describe("The shared tap_hold.toml on macOS (tap-hold-shared-file)", fun
 		end)
 	end)
 
+	helpers.it("a macOS save and a macOS reset keep the keyboards set apart (keyboards-apart-file)", function()
+		with_folder(function(f)
+			local apart = '[keyboards.046d_c31c]\nname = "Pad"\n\n[keyboards.046d_c31c.keys.KeyA]\ntap_action = "copy"\n\n'
+				.. '[keyboards.046d_c31c.chords]\nctrl_KeyA = "cut"\n'
+			local source = assert(read(CORPUS .. "linux_written.toml")) .. "\n" .. apart
+			write(f.path, source)
+			local state = f.load()
+			state.tap_hold_config.escape = { tap = "copy", hold = "none" }
+			helpers.assert_true(f.config.save_user_config(state, f.path), "the change is saved")
+			helpers.assert_eq(decode(read(f.path)).keyboards, decode(apart).keyboards, "after a save")
+			local reset = f.config.build_default_state(f.keys, f.combos)
+			helpers.assert_true(f.config.save_user_config(reset, f.path, true), "the reset is saved")
+			helpers.assert_eq(decode(read(f.path)).keyboards, decode(apart).keyboards, "after a reset")
+		end)
+	end)
+
 	helpers.it("a macOS reset replaces macOS's keys and keeps the Linux-only ones (tap-hold-shared-file)", function()
 		with_folder(function(f)
 			write(f.path, assert(read(CORPUS .. "linux_written.toml")))
@@ -370,3 +386,5 @@ helpers.describe("The shared tap_hold.toml on macOS (tap-hold-shared-file)", fun
 		end)
 	end)
 end)
+
+require("tests.lua.keyboard.tap_hold_keyboards_contract").register(helpers)

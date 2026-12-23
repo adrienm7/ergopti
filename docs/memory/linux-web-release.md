@@ -463,6 +463,17 @@ one free-text action. No Linux release had been installed, so nothing
 migrates an old kanata unit. Action: do not reintroduce an external remapper or a `kanata.kbd` release asset; change
 tap-hold behaviour in the engine and its loader/writer, with Lua tests.
 
+### project-linux-a-key-set-apart-has-a-code-of-its-own
+
+A key that `[keyboards]` of tap_hold.toml sets apart on one keyboard is another key to `tap_hold/engine/engine.lua`: its
+evdev code plus an offset per keyboard (`key_table.lua`), so its hold, taps and dance never mix with the same key
+elsewhere. `key_code(code, source)` gives that code at the entry of `process`, and `native(code)` takes it off wherever a code leaves the engine or
+is looked up in a table of evdev codes (rows, the layout's text, the navigation layer, the modifier tables). A missed one
+sends a code no keyboard has, or misses a rule. The pair engine asks `base_code` for the same reason: key combinations
+are common to every keyboard, but the first key's hold lives under the code of the keyboard it is held on. Action: a new
+lookup by code in the engine goes through `native`, and a new read of the base engine's state from outside through
+`key_code`; `keyboards-apart` plays both keyboards through the real hook.
+
 ### project-linux-script-chords-decide-in-the-consumption-callback
 
 The Linux script chords (`shortcuts/engine/script_chords.lua`) decide in the

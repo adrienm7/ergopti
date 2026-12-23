@@ -1162,7 +1162,7 @@ local function _resynchronise(source, snapshot, cohort)
 		if _release_remapped() == false then return false, "combination key retirement refused" end
 		if _remapper.activate and _remapper:activate() ~= true then return false, "combination activation refused" end
 		for key, current in pairs(pressed) do
-			if _remapper:handles(current.code) and not (_source_recovery.native_handoff and _source_recovery.native_handoff[key]) then
+			if _remapper:handles(current.code, current.source) and not (_source_recovery.native_handoff and _source_recovery.native_handoff[key]) then
 				_remap_orphans[key] = true
 				pressed[key] = nil
 			end
@@ -3574,9 +3574,10 @@ function M.physical_source_receipt()
 	local ok, Finder = pcall(require, "hotstrings.engine.device_finder")
 	local sources = ok and type(Finder.physical_sources) == "function" and Finder.physical_sources(_devices) or {}
 	local ready = _running and _intercept and #_devices > 0 and #sources == #_devices
-	local signature, physical = { tostring(ready) }, {}
+	local signature, physical, keyboards = { tostring(ready) }, {}, {}
 	for _, source in ipairs(sources) do
 		physical[source.path] = source.physical == true
+		keyboards[source.path] = source.keyboard
 		ready = ready and source.physical == true
 		for _, value in ipairs({ source.path, source.sysfs, source.name, tostring(source.physical) }) do
 			signature[#signature + 1] = #value .. ":" .. value
@@ -3585,8 +3586,19 @@ function M.physical_source_receipt()
 	local encoded = table.concat(signature, ";")
 	if _origin_signature ~= encoded then _origin_signature, _origin_generation = encoded, _origin_generation + 1 end
 	_physical_sources = physical
+	_source_recovery.keyboards = keyboards
 	_origin_ready = ready == true
 	return { generation = _origin_generation, ready = ready == true }
+end
+
+--- The keyboard a source belongs to, as tap_hold.toml `[keyboards]` names it.
+--- Read from the snapshot the last published device set was checked against,
+--- so it costs one table read on the keystroke path.
+--- @param source string An open /dev/input/eventN path.
+--- @return string|nil id
+function M.keyboard_of(source)
+	local keyboards = _source_recovery.keyboards
+	return keyboards and keyboards[source] or nil
 end
 
 --- Resolves every device the daemon should be reading right now.

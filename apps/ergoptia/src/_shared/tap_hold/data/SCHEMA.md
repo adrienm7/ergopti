@@ -9,7 +9,7 @@ one OS to another works as it did, Cmd versus Ctrl aside.
 
 | Home            | What it holds                                                                                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, macOS `[karabiner]`                                                                      |
+| `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, `[keyboards.<keyboard>]`, macOS `[karabiner]`                                            |
 | `config.toml`   | every `[[features.*]]` row: `[tap_holds]` `enabled`, `lone_modifier_tap_max_ms`, `sticky_timeout_ms`; the whole `[mod_combos]`; `[category_enabled]`; `[shortcuts.key_combination_*]` |
 
 | Driver  | File                                 | Reader and writer                                                                                                     |
@@ -100,6 +100,38 @@ A hold is one of `hold_modifier`, `hold_layer`, `hold_action`; writing one
 removes the other two. `cmd` and `fn` are macOS modifiers: Windows and Linux
 warn once and hold nothing on a key that holds them, and keep its tap.
 `alt_gr` is written for the macOS AltGr hold (`altgr`).
+
+### `[keyboards.<keyboard>]`
+
+The keyboards whose keys do something else than on the other keyboards. Linux
+runs it (macOS next); Windows names a key's keyboard only once the key is
+delivered, so it cannot, and leaves the table as it is.
+
+| Field    | Type   | Meaning                                                                                                            |
+| -------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `name`   | string | What the menu calls the keyboard.                                                                                  |
+| `keys`   | table  | `[keyboards.<keyboard>.keys.<key>]`: the fields of `[tap_hold.keys.<key id>]`.                                     |
+| `chords` | table  | `<modifiers>_<key> = "<action>"`: `ctrl`, `alt`, `shift`, `super` in this order, then the key (`ctrl_shift_KeyA`). |
+
+- `<keyboard>` is the model, `<vendor id>_<product id>` in lowercase
+  hexadecimal (`046d_c31c`), or `built_in` for the computer's own keyboard. Two
+  keyboards of one model share the entry. No serial number and no address is
+  stored.
+- `<key>` is the physical key's W3C `KeyboardEvent.code` (`CapsLock`, `KeyA`),
+  never a catalogue id: the entry is of one physical keyboard, whose keys keep
+  their code on every OS, where catalogue ids follow positions. A key without a
+  code is its HID usage: `usage_0007_006a`.
+- A key named here is the whole key on that keyboard. Nothing of the general
+  key or of the recommendation is laid under it; `enabled = false` gives the key
+  back to the keyboard.
+- Combinations and the navigation layer are common to every keyboard.
+- An action runs under the binding `tap_hold__<keyboard>__<key>`, so its
+  parameter is that keyboard's own.
+- The table needs no new file version: a build that does not know it keeps it
+  through its own writes. Linux runs the keys of the tap-hold catalogue; it
+  leaves the other keys and the chords in the file and says so in the log.
+
+`_shared/tap_hold/engine/keyboards.lua` owns these names.
 
 ## The config.toml rows
 

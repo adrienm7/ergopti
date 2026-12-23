@@ -5048,3 +5048,15 @@ page. The code reference and the changelogs of the package pages stay in English
 are not concerned. Action: write a French text of the site by
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
 word per idea; `tools/lib/french-voice.cjs` is the check.
+
+## A key can do something else on one keyboard, not on Windows (2026-12-23)
+
+- Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
+  Linux and macOS have it; the Windows menu says plainly why it cannot. Measured on Windows Server 2022 and 2025
+  (`tools/diagnostics/keyboard_device_windows_probe.ps1`): a key the low-level hook swallows never reaches Raw Input, the
+  only thing that names the keyboard, and one it holds back reaches it only after the hook answered. No wait joins the
+  two. A kernel driver, a library injected into every application and a guess from the last keyboard used are refused.
+- Two keyboards of one model are one entry. The keyboard's setting replaces the whole key, never a mix of fields.
+- Out of 2.0: a whole layout, hotstrings and gestures per keyboard.
+
+Action: never promise it on Windows without a new system interface, and never key an entry on a port or a serial number.
