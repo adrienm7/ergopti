@@ -327,32 +327,42 @@ async function bepo(browser, origin) {
 }
 
 /**
- * Framed as the site frames it: the opening leaves the focus to the page
- * around (WCAG 3.2.1), and a new text asked for inside puts the keyboard in
- * the field.
+ * Framed as the site frames it: once the page is loaded the field takes the
+ * keyboard if nobody has it (maintainer, 2026-12-22), and leaves it to a
+ * control of the page around that the visitor is using. A new text asked for
+ * inside puts the keyboard in the field.
  */
 async function framed(browser, origin) {
 	const context = await browser.newContext({ viewport: { width: 1200, height: 1000 } });
-	const page = await context.newPage();
 	const host = `${origin}/framing-page`;
-	await page.route(host, (route) =>
-		route.fulfill({
-			contentType: 'text/html',
-			body: '<iframe id="trainer" src="/ui/ergotype/index.html?lang=en" width="1000" height="900"></iframe>'
-		})
-	);
-	await page.goto(host);
-	const trainer = page.frameLocator('#trainer');
-	await trainer
-		.locator('#tr-input[data-train-state="ready"]:not(:disabled)')
-		.waitFor({ state: 'attached' });
+	const frame =
+		'<iframe id="trainer" src="/ui/ergotype/index.html?lang=en" width="1000" height="900"></iframe>';
+	const visit = async (body) => {
+		const page = await context.newPage();
+		await page.route(host, (route) => route.fulfill({ contentType: 'text/html', body }));
+		await page.goto(host);
+		const trainer = page.frameLocator('#trainer');
+		await trainer
+			.locator('#tr-input[data-train-state="ready"]:not(:disabled)')
+			.waitFor({ state: 'attached' });
+		return { page, trainer };
+	};
+
+	const free = await visit(frame);
+	await free.trainer.locator('#tr-input:focus').waitFor({ state: 'attached' });
+
+	const taken = await visit(`<input id="search" autofocus />${frame}`);
+	// The field looks at the focus when its text is ready: let that turn end.
+	await taken.trainer
+		.locator('body')
+		.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))));
 	assert.equal(
-		await page.evaluate(() => document.activeElement === document.body),
-		true,
-		'a framed trainer leaves the focus to the page around it'
+		await taken.page.evaluate(() => document.activeElement.id),
+		'search',
+		'a framed trainer leaves the focus to the control the visitor uses'
 	);
-	await trainer.locator('#tr-new').click();
-	await trainer.locator('#tr-input:focus').waitFor({ state: 'attached' });
+	await taken.trainer.locator('#tr-new').click();
+	await taken.trainer.locator('#tr-input:focus').waitFor({ state: 'attached' });
 	await context.close();
 }
 
