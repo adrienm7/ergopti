@@ -3919,14 +3919,11 @@ local function main()
 			keystats.set_private_window(keystats.is_private_window(windowTitle))
 			-- A focus change moves the caret to a different text context. The matcher
 			-- and its aligned timing history must cross that boundary together.
-			-- After another window the next run starts a word, as on Windows (a new
-			-- focused control) and macOS (invalidate_window_context): an unknown
-			-- start let a mid-word rule beat the word-start mask that guards it, so
-			-- « arrête » typed after a window change became « arrute ». A title-only
-			-- change of an admitted, unprotected field keeps the word and the field
-			-- verdict (word_reset.focus_change_effect): a browser retitles while its
-			-- address bar is typed in. The field's own focus watch still revokes the
-			-- verdict when the focused element changes.
+			-- After another window the next run starts a word, as on Windows and macOS
+			-- (invalidate_window_context): an unknown start made « arrute » of
+			-- « arrête » typed after a window change. A title-only
+			-- change of an admitted field keeps the word and the field verdict (a browser
+			-- retitles while its address bar is typed in); the field's watch revokes it.
 			local focus_effect = require("hotstrings.engine.word_reset").focus_change_effect({
 				moved = moved == true, navigated = _navigation.last == true,
 				protected = function() return keystats.is_context_protected(appName, windowTitle) end,
@@ -3935,9 +3932,11 @@ local function main()
 			local field_kept = focus_effect == "kept"
 			_undoable = nil
 			-- A kept field also keeps the preview and the prediction offered for it.
-			if tooltip_preview and not field_kept then tooltip_preview.hide() end
-			if llm_overlay and not field_kept then llm_overlay.hide() end
-			if not field_kept then engine:reset(focus_effect == "word_start", nil, nil, "elsewhere") end
+			if not field_kept then
+				if tooltip_preview then tooltip_preview.hide() end
+				if llm_overlay then llm_overlay.hide() end
+				engine:reset(focus_effect == "word_start", nil, nil, "elsewhere")
+			end
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("layouts.engine.game_keys_focus").follow_focus(_cached_app_id)
