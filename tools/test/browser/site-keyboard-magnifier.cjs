@@ -47,9 +47,13 @@ async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 	const magnifier = page.locator(`${board} .keyviz-magnifier`);
 	let release;
 	const held = new Promise((resolve) => (release = resolve));
-	const hold = async (route) => {
-		await held;
-		await route.continue();
+	// Dropping the route answers what is still held, and does not wait for this
+	// handler: its own answers must be over by then.
+	const answers = [];
+	const hold = (route) => {
+		const answer = held.then(() => route.continue());
+		answers.push(answer);
+		return answer;
 	};
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
@@ -109,6 +113,7 @@ async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 		await caption.waitFor({ state: 'hidden' });
 	} finally {
 		release();
+		await Promise.allSettled(answers);
 		await page.unroute(CHARACTER_NAMES, hold);
 		await page.mouse.move(0, 0);
 	}
