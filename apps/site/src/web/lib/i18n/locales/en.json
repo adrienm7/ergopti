@@ -58,11 +58,11 @@
 			},
 			"option": {
 				"name": "AltGr",
-				"caption": "What each key gives while AltGr is held."
+				"caption": "What each key gives while AltGr (Option on a Mac) is held."
 			},
 			"shift-option": {
 				"name": "AltGr + Shift",
-				"caption": "What each key gives while AltGr and Shift are held."
+				"caption": "What each key gives while AltGr (Option on a Mac) and Shift are held."
 			},
 			"caps": {
 				"name": "Caps Lock",
@@ -70,7 +70,7 @@
 			},
 			"all": {
 				"name": "All on one drawing",
-				"caption": "Bottom left: the key alone. Top left: Shift. Bottom right: AltGr. Top right: both. A hatched part is a dead key: it waits for the next letter."
+				"caption": "Bottom left: the key alone. Top left: Shift. Bottom right: AltGr (Option on a Mac). Top right: both. A hatched part is a dead key: it waits for the next letter."
 			},
 			"frequency": {
 				"name": "The keys you use most",
