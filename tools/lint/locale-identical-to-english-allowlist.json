@@ -4754,6 +4754,34 @@
 			"reason": "keyboard-key-name",
 			"locales": "*"
 		},
+		"keyviz.legend.command": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"keyviz.legend.option": {
+			"reason": "keyboard-key-name",
+			"locales": "*"
+		},
 		"keyviz.legend.menu": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "fr", "it", "nl", "pl", "pt"]

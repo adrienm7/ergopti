@@ -149,7 +149,8 @@ function slotLayers(model, options) {
  *   Key id to the code whose outputs it shows (with `layer`, that layer only, as
  *   its base); null shows no output there.
  * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
- *   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
+ *   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; `tap` and `hold` are
+ *   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
  *   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
  *   sign over short words (soft hyphens say where one breaks), its whole name when the words
  *   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
@@ -293,7 +294,10 @@ export function buildViewModel(model, geometry, options = {}) {
 		if (custom.legend || custom.tap || custom.hold || key.legend)
 			view.classes.push('keyviz-function');
 		if (options.overlay && !overlay) view.classes.push('keyviz-dimmed');
-		const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
+		// A chord held is no single layer: the key latches nothing.
+		const modifierLegend = Array.isArray(custom.hold)
+			? null
+			: (custom.hold ?? view.legends.find((entry) => entry.legend)?.legend);
 		// Control opens a layout's Command layer only where no key is Command.
 		const idle = modifierLegend === 'control' && hasCommand;
 		view.modifier = idle ? null : (MODIFIER_LEGENDS[modifierLegend] ?? null);
@@ -448,8 +452,20 @@ function merge(legends) {
 	return out;
 }
 
-/** A functional legend's symbol and name. */
+/**
+ * A functional legend's symbol and name; a list of ids is a chord, its symbols
+ * and names one after another, which stands for no single modifier.
+ */
 function legendOf(id, labels, look) {
+	if (Array.isArray(id)) {
+		if (id.length === 0) throw new Error('keyviz: a chord names at least one legend');
+		const parts = id.map((part) => legend(part, labels.legends, look));
+		return {
+			text: parts.map((part) => part.symbol).join(' '),
+			name: parts.map((part) => part.name).join(' + '),
+			legend: null
+		};
+	}
 	const { symbol, name } = legend(id, labels.legends, look);
 	return { text: symbol, name, legend: id };
 }
