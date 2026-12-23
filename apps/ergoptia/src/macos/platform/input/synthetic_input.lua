@@ -811,7 +811,7 @@ function M.prepare_scroll_event(owner, horizontal, vertical)
 		return nil, "scroll offsets must be integers"
 	end
 	return prepare_mouse_event(owner, event_types.scrollWheel, { horizontal, vertical },
-		{ phase = "scroll", modifiers = {} }, false)
+		{ phase = "down", modifiers = {} }, false)
 end
 
 

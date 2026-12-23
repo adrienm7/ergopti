@@ -22,46 +22,27 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local MouseControl = require("shortcuts.adapters.mouse_control")
+local SharedActions = require("shortcuts.engine.pointer_actions")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "gestures.pointer_actions"
 local OWNER = "pointer_action"
 
---- How many wheel notches one scroll action turns.
-M.SCROLL_NOTCHES = Timings.count("gestures", "scroll_action_notches")
-
---- A click names its button and count; a scroll its horizontal and vertical
---- direction, as Quartz counts them (left and up are positive).
-M.ACTIONS = {
-	left_click   = { button = "left", count = 1 },
-	middle_click = { button = "middle", count = 1 },
-	right_click  = { button = "right", count = 1 },
-	double_click = { button = "left", count = 2 },
-	scroll_up    = { x = 0, y = 1 },
-	scroll_down  = { x = 0, y = -1 },
-	scroll_left  = { x = 1, y = 0 },
-	scroll_right = { x = -1, y = 0 },
+-- The horizontal and vertical direction of each turn of the wheel, as Quartz
+-- counts them: left and up are positive.
+local WHEEL_DIRECTIONS = {
+	up = { x = 0, y = 1 }, down = { x = 0, y = -1 }, left = { x = 1, y = 0 }, right = { x = -1, y = 0 },
 }
-
---- The real dependencies, required at the first action: the hotstring engine
---- loads after the gesture registry.
---- @return table { synthetic, click, note_click }
-local function default_deps()
-	return {
-		synthetic = require("platform.input.synthetic_input"),
-		click = require("platform.input.synthetic_click").click_as,
-		note_click = function() require("hotstrings.engine.expander").note_click() end,
-	}
-end
 
 --- Clicks where the pointer is.
 --- @param action string For the log.
---- @param spec table An ACTIONS entry.
+--- @param spec table Its shared entry.
 --- @param deps table
 --- @return boolean done
 local function click(action, spec, deps)
+	local click_as = deps.click or require("platform.input.synthetic_click").click_as
 	local position = MouseControl.getPos()
-	local clicked, detail = deps.click(OWNER, position.x, position.y, spec.button, spec.count)
+	local clicked, detail = click_as(OWNER, position.x, position.y, spec.button, spec.count)
 	if not clicked then
 		Logger.error(LOG, "%s was refused: %s.", action, tostring(detail))
 		return false
@@ -72,26 +53,26 @@ end
 
 --- Turns the wheel where the pointer is.
 --- @param action string For the log.
---- @param spec table An ACTIONS entry.
+--- @param spec table Its shared entry.
 --- @param deps table
 --- @return boolean done
 local function scroll(action, spec, deps)
-	local event, detail = deps.synthetic.prepare_scroll_event(OWNER,
-		spec.x * M.SCROLL_NOTCHES, spec.y * M.SCROLL_NOTCHES)
+	local synthetic = deps.synthetic or require("platform.input.synthetic_input")
+	local direction, notches = WHEEL_DIRECTIONS[spec.wheel], Timings.count("gestures", "scroll_action_notches")
+	local event, detail = synthetic.prepare_scroll_event(OWNER, direction.x * notches, direction.y * notches)
 	local posted = false
-	if event then posted, detail = deps.synthetic.post_mouse_event(event) end
+	if event then posted, detail = synthetic.post_mouse_event(event) end
 	if not posted then Logger.error(LOG, "%s was refused: %s.", action, tostring(detail)) end
 	return posted == true
 end
 
 --- Runs one pointer action.
---- @param action string An ACTIONS id.
---- @param deps table|nil { synthetic, click, note_click } (tests).
+--- @param action string An id of the shared pointer actions.
+--- @param deps table { note_click = fn(), synthetic|nil, click|nil (tests) }. The
+---   hotstring engine is handed in: it loads this driver's actions itself.
 --- @return boolean done
 function M.run(action, deps)
-	local spec = M.ACTIONS[action]
-	if not spec then error("pointer_actions: unknown action '" .. tostring(action) .. "'", 2) end
-	deps = deps or default_deps()
+	local spec = assert(SharedActions.ACTIONS[action], "pointer_actions: unknown action")
 	if spec.button then return click(action, spec, deps) end
 	return scroll(action, spec, deps)
 end

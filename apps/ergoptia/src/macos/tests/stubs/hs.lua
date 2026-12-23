@@ -779,6 +779,15 @@ M.mouse = {
 	setAbsolutePosition = function() end,
 }
 
+--- One pointer event: its construction arguments, and properties that read back.
+local function tagged_event(event)
+	local properties = {}
+	event.getProperty = function(_, prop) return properties[prop] or 0 end
+	event.setProperty = function(self, prop, value) properties[prop] = value; return self end
+	event.post = function(self) return self end
+	return event
+end
+
 M.eventtap = {
 	-- The third argument is recorded so tests can assert an explicit delay was passed.
 	-- Real hs.eventtap.keyStroke() defaults it to a BLOCKING 200 000 us usleep on the
@@ -864,23 +873,9 @@ M.eventtap = {
 			}
 			return event
 		end,
-		newMouseEvent = function(t, pos, mods)
-			local properties = {}
-			return {
-				t = t, pos = pos, mods = mods,
-				getProperty = function(_, prop) return properties[prop] or 0 end,
-				setProperty = function(self, prop, value) properties[prop] = value; return self end,
-				post = function(self) return self end,
-			}
-		end,
+		newMouseEvent = function(t, pos, mods) return tagged_event({ t = t, pos = pos, mods = mods }) end,
 		newScrollEvent = function(offsets, mods, unit)
-			local properties = {}
-			return {
-				t = 22, offsets = offsets, mods = mods, unit = unit,
-				getProperty = function(_, prop) return properties[prop] or 0 end,
-				setProperty = function(self, prop, value) properties[prop] = value; return self end,
-				post = function(self) return self end,
-			}
+			return tagged_event({ t = 22, offsets = offsets, mods = mods, unit = unit })
 		end,
 	},
 	checkKeyboardModifiers = function() return {} end,

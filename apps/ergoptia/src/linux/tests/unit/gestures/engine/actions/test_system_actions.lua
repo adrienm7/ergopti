@@ -33,6 +33,7 @@
 local helpers = require("tests.helpers")
 local SystemCommands = require("core.process.engine.system_commands")
 local ProgramBox = require("tests.support.core.program_box")
+local run_with_stubs = require("tests.support.gestures.stub_tools").run
 
 --- Runs `body` with os.execute recording instead of running.
 --- @param body function Receives the recorded command table.
@@ -91,40 +92,6 @@ local function with_modules(stubs, body)
 	local ok, err = pcall(body)
 	for name in pairs(stubs) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end
-end
-
---- Runs `script` with `sh`, its programs moved to the folder of the stub tools.
---- Every stub appends its name and arguments to the log the result returns.
---- @param script string Shell text, as the driver would background it.
---- @param stubs table name -> shell body run after the call is logged.
---- @return string log One "name arg arg" line per stub call.
---- @return string dir The stub folder (for files a stub wrote).
-local function run_with_stubs(script, stubs)
-	local dir = os.tmpname()
-	os.remove(dir)
-	-- LuaJIT's os.execute returns the status number, Lua 5.4's a boolean.
-	local made = os.execute("mkdir '" .. dir .. "'")
-	helpers.assert_true(made == true or made == 0, "the stub folder must be created")
-	for name, body in pairs(stubs) do
-		local fh = assert(io.open(dir .. "/" .. name, "w"))
-		fh:write("#!/bin/sh\necho \"" .. name .. " $*\" >> \"" .. dir .. "/calls.log\"\n" .. body .. "\n")
-		fh:close()
-		os.execute("chmod +x '" .. dir .. "/" .. name .. "'")
-	end
-	local script_file = dir .. "/script.sh"
-	local fh = assert(io.open(script_file, "w"))
-	fh:write(ProgramBox.move(script, dir) .. "\n")
-	fh:close()
-	-- install/launch.sh creates the session lock folder the serialized toggles
-	-- flock in; the test provides it rather than depending on the host's home.
-	local session = os.execute("mkdir '" .. dir .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "'")
-	helpers.assert_true(session == true or session == 0, "the session lock folder must be created")
-	os.execute("PATH='" .. dir .. ":/usr/bin:/bin' STUBS='" .. dir .. "' XDG_RUNTIME_DIR='" .. dir
-		.. "' sh '" .. script_file .. "' </dev/null >/dev/null 2>&1")
-	local log_fh = io.open(dir .. "/calls.log", "r")
-	local log = log_fh and log_fh:read("*a") or ""
-	if log_fh then log_fh:close() end
-	return log, dir
 end
 
 --- The shell text one action backgrounds, without its backgrounding suffix.
@@ -587,62 +554,6 @@ helpers.describe("Linux system actions", function()
 			helpers.assert_true(not log:find("wmctrl -k", 1, true), "unobserved state must not be changed: " .. log)
 		end)
 	end
-
-	-- power-actions: the desktop's session manager lets an application keep its
-	-- unsaved document; logind is only for a desktop that has none.
-	helpers.it("ending the session asks the first session manager that answers (power-actions)", function()
-		local SystemActions = require("gestures.engine.system_actions")
-		local cases = {
-			{ gdbus = 'case "$*" in *org.gnome*) exit 0;; *) exit 1;; esac', last = "gdbus", manager = "org.gnome.SessionManager" },
-			{ gdbus = 'case "$*" in *org.kde*) exit 0;; *) exit 1;; esac', last = "gdbus", manager = "org.kde.Shutdown" },
-			{ gdbus = "exit 1", xfce = "exit 0", last = "xfce4-session-logout" },
-			{ gdbus = "exit 1", xfce = "exit 1" },
-		}
-		local direct = { log_out = "loginctl terminate-session", restart_computer = "systemctl reboot",
-			shut_down = "systemctl poweroff" }
-		for action, fallback in pairs(direct) do
-			for index, case in ipairs(cases) do
-				local log = run_with_stubs(SystemCommands.fill(SystemActions.COMMANDS[action]), {
-					gdbus = case.gdbus, ["xfce4-session-logout"] = case.xfce or "exit 1",
-					systemctl = "", loginctl = "",
-				})
-				local last = log:match("([^\n]+)\n$") or ""
-				helpers.assert_true(last:find(case.last or fallback, 1, true) == 1, action .. " case " .. index .. ": " .. log)
-				if case.manager then helpers.assert_true(last:find(case.manager, 1, true) ~= nil, log) end
-			end
-		end
-	end)
-
-	helpers.it("the radio toggles switch the state they read, and nothing they could not read (radio-actions)", function()
-		local SystemActions = require("gestures.engine.system_actions")
-		local cases = {
-			{ "wifi_toggle", "nmcli", 'radio wifi" ]', "enabled", "nmcli radio wifi off" },
-			{ "wifi_toggle", "nmcli", 'radio wifi" ]', "disabled", "nmcli radio wifi on" },
-			{ "bluetooth_toggle", "bluetoothctl", 'show" ]', "Powered: yes", "bluetoothctl power off" },
-			{ "bluetooth_toggle", "bluetoothctl", 'show" ]', "Powered: no", "bluetoothctl power on" },
-			{ "wifi_toggle", "nmcli", 'radio wifi" ]', "" },
-			{ "bluetooth_toggle", "bluetoothctl", 'show" ]', "No default controller available" },
-		}
-		for index, case in ipairs(cases) do
-			local action, tool, query, state, wanted = (table.unpack or unpack)(case, 1, 5)
-			local log = run_with_stubs(SystemCommands.fill(SystemActions.COMMANDS[action]), {
-				[tool] = '[ "$*" = "' .. query .. ' && echo "' .. state .. '"; exit 0', rfkill = "exit 0",
-			})
-			local last = log:match("([^\n]+)\n$")
-			if wanted then
-				helpers.assert_eq(last, wanted, action .. " case " .. index)
-			else
-				helpers.assert_true(not log:find("power o", 1, true) and not log:find("wifi o", 1, true), log)
-			end
-			helpers.assert_eq(log:find("rfkill unblock bluetooth", 1, true) ~= nil, state == "Powered: no")
-		end
-	end)
-
-	helpers.it("open_task_manager starts the installed process viewer (radio-actions)", function()
-		helpers.with_available_programs({ ["xfce4-taskmanager"] = "/usr/bin/xfce4-taskmanager" }, function()
-			helpers.assert_true(backgrounded(Gestures, "open_task_manager"):find("/usr/bin/xfce4-taskmanager", 1, true) ~= nil)
-		end)
-	end)
 
 	for _, vector in ipairs({ { "ON", "off" }, { "OFF", "on" } }) do
 		helpers.it("toggles observed desktop visibility " .. vector[1], function()

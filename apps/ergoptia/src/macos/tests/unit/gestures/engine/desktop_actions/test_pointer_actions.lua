@@ -1,4 +1,4 @@
---- tests/unit/gestures/engine/actions/test_pointer_actions.lua
+--- tests/unit/gestures/engine/desktop_actions/test_pointer_actions.lua
 
 --- ==============================================================================
 --- MODULE: Clicks and Wheel Turns (macOS)

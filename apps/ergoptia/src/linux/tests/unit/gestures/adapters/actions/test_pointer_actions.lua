@@ -75,10 +75,12 @@ helpers.describe("linux pointer actions on X11 (pointer-actions)", function()
 
 	helpers.it("a click is refused while a hold keeps a button down (pointer-actions)", function()
 		local Pointer = helpers.load_module("gestures.adapters.pointer_actions")
+		local function unmodified(_, body) return body() end
 		local ran = 0
 		Display._set_for_test(Display.X11, "")
 		Shell._set_runner(function() ran = ran + 1 return true end)
-		local deps = { holding = function() return true end }
+		local deps = { holding = function() return true end, without_modifiers = unmodified,
+			timings = require("core.timing.engine.timings"), shell = Shell }
 		local clicked, scrolled = Pointer.run("left_click", deps), Pointer.run("scroll_up", deps)
 		Shell._reset_runner()
 		Display._set_for_test(nil, nil)
@@ -91,10 +93,11 @@ end)
 helpers.describe("linux pointer actions: no borrowed modifier (pointer-actions)", function()
 	helpers.it("the held Ctrl is up while the body runs, then down again (pointer-actions)", function()
 		Fixture.with_session(nil, function(s)
-			local Combo = helpers.load_module("gestures.engine.combo_emitter")
+			helpers.load_module("gestures.engine.combo_emitter")
+			local Neutral = helpers.load_module("gestures.engine.neutral_modifiers")
 			s.queue("a", KEY_LEFTCTRL, 1, 1); s.pump()
 			local written
-			helpers.assert_eq(Combo.without_modifiers("test", function()
+			helpers.assert_eq(Neutral.run("test", function()
 				written = #s.rows
 				return true
 			end), true)
@@ -108,9 +111,10 @@ helpers.describe("linux pointer actions: no borrowed modifier (pointer-actions)"
 
 	helpers.it("a body that raises still gives the modifier back (pointer-actions)", function()
 		Fixture.with_session(nil, function(s)
-			local Combo = helpers.load_module("gestures.engine.combo_emitter")
+			helpers.load_module("gestures.engine.combo_emitter")
+			local Neutral = helpers.load_module("gestures.engine.neutral_modifiers")
 			s.queue("a", KEY_LEFTCTRL, 1, 1); s.pump()
-			helpers.assert_eq(Combo.without_modifiers("test", function() error("tool failure") end), false)
+			helpers.assert_eq(Neutral.run("test", function() error("tool failure") end), false)
 			helpers.assert_eq(s.view().down, { KEY_LEFTCTRL })
 		end)
 	end)

@@ -60,10 +60,13 @@ local function run(action, texts, session)
 		return true
 	end)
 	local ok, started = pcall(function()
-		return helpers.load_module("gestures.adapters.window_placement").run(action, function(seconds, callback)
-			delays[#delays + 1] = seconds
-			callback()
-		end)
+		return helpers.load_module("gestures.adapters.window_placement").run(action, {
+			shell = Shell, screens = require("gestures.adapters.pointer_warp"), settle_ms = 150,
+			after = function(seconds, callback)
+				delays[#delays + 1] = seconds
+				callback()
+			end,
+		})
 	end)
 	Shell._reset_runner()
 	Display._set_for_test(nil, nil)

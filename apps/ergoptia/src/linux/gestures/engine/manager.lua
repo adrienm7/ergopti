@@ -60,7 +60,7 @@ local AiActions = require("shortcuts.engine.ai_actions")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SystemActions = require("gestures.engine.system_actions")
-local PointerActions = require("gestures.adapters.pointer_actions")
+local PointerCatalogue = require("shortcuts.engine.pointer_actions")
 local BackgroundCommands = require("gestures.engine.background_commands")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
@@ -649,13 +649,6 @@ local DIRECT_COMMANDS = {
 	["open_file_manager"] = '@{xdg-open} "$HOME"',
 }
 
---- The settings applications open_system_settings tries, in order: GNOME, KDE,
---- Xfce, Cinnamon, MATE, LXQt. Data, so the order is visible and testable.
-local SETTINGS_APPLICATIONS = {
-	"gnome-control-center", "systemsettings", "xfce4-settings-manager",
-	"cinnamon-settings", "mate-control-center", "lxqt-config",
-}
-
 --- Actions that need more than one fixed command, by action id. Each receives
 --- the binding that fired it, which parameterized actions read their value by.
 local BUILTIN_HANDLERS = {
@@ -693,17 +686,6 @@ local BUILTIN_HANDLERS = {
 		return UserActions.open_path(fields)
 	end,
 	["alt_tab_monitor"] = function(binding) return M.run_window_switch(binding) end,
-	["open_system_settings"] = function()
-		local Shell = require("core.process.adapters.shell_runner")
-		for _, application in ipairs(SETTINGS_APPLICATIONS) do
-			if Shell.has_command(application) then
-				run_background(SystemCommands.path(application))
-				return
-			end
-		end
-		Logger.error(LOG, "open_system_settings: none of %s is installed — nothing opened.",
-			table.concat(SETTINGS_APPLICATIONS, ", "))
-	end,
 	["left_click_toggle"] = function(binding)
 		if (_parameter_configuration_owner or _gesture_click_fence) and M.DEFAULT_GESTURES[binding] ~= nil then return false end
 		return _click_holds.toggle("1", binding)
@@ -997,8 +979,10 @@ local function _execute_action(action_name, go_next, binding)
 		return
 	end
 
-	if PointerActions.ACTIONS[action_name] then
-		PointerActions.run(action_name, { holding = _click_holds.holding, on_click = _click_observer })
+	if PointerCatalogue.ACTIONS[action_name] then
+		require("gestures.adapters.pointer_actions").run(action_name, {
+			holding = _click_holds.holding, on_click = _click_observer, timings = Timings, shell = ShellRunner,
+			without_modifiers = require("gestures.engine.neutral_modifiers").run })
 		return
 	end
 
@@ -1104,7 +1088,7 @@ function M.is_runnable(action_name)
 		or BUILTIN_HANDLERS[action_name] ~= nil
 		or SystemActions.COMMANDS[action_name] ~= nil
 		or SystemActions.HANDLERS[action_name] ~= nil
-		or PointerActions.ACTIONS[action_name] ~= nil
+		or PointerCatalogue.ACTIONS[action_name] ~= nil
 end
 
 --- Every id the executor can run, for the catalogue parity test's reverse
@@ -1116,7 +1100,7 @@ function M.runnable_action_ids()
 	for _, source in ipairs({ MODIFIER_ACTION_COMMANDS, _EMIT_ROWS, OPEN_WINDOW, OPEN_PATH,
 		OPEN_LOG, WORKSPACE_ACTIONS, MEDIA_ACTIONS,
 		_action_handlers, SCREENSHOT_COMMANDS, DIRECT_COMMANDS, BUILTIN_HANDLERS,
-		SystemActions.COMMANDS, SystemActions.HANDLERS, PointerActions.ACTIONS }) do
+		SystemActions.COMMANDS, SystemActions.HANDLERS, PointerCatalogue.ACTIONS }) do
 		for action_name in pairs(source) do
 			if not seen[action_name] then
 				seen[action_name] = true

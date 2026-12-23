@@ -24,8 +24,8 @@ local text_utils    = require("core.text.engine.utils")
 local FileSystem    = require("core.fs.adapters.file_system")
 local KeyState      = require("platform.input.key_state")
 local SyntheticInput = require("platform.input.synthetic_input")
-local PointerActions = require("gestures.engine.pointer_actions")
-local WindowZones = require("shortcuts.engine.window_zones")
+local PointerCatalogue = require("shortcuts.engine.pointer_actions")
+local WindowActions = require("gestures.engine.window_actions")
 local Clipboard     = require("clipboard.adapters.clipboard")
 local ClipboardBorrowers = require("clipboard.borrowers")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
@@ -192,22 +192,6 @@ local function sysKey(key)
 	local down_posted = post_phase(true)
 	local up_posted = post_phase(false)
 	return down_posted and up_posted
-end
-
-local function apply_focused_window_action(label, callback)
-	local focused, window_or_error = xpcall(hs.window.focusedWindow, debug.traceback)
-	if not focused then
-		Logger.error(LOG, "%s focused-window lookup failed: %s.",
-			label, tostring(window_or_error))
-		return false
-	end
-	if window_or_error == nil or window_or_error == false then return false end
-	local applied, result = xpcall(callback, debug.traceback, window_or_error)
-	if not applied or result == nil or result == false then
-		Logger.error(LOG, "%s was refused: %s.", label, tostring(result))
-		return false
-	end
-	return true
 end
 
 --- Simulates a keystroke with optional modifiers.
@@ -1087,48 +1071,21 @@ sg("sticky_altgr_shift",       function() arm_sticky({ "alt", "shift" }) end)
 sg("win_app_prev",        function() return switch_application_window(-1) end)
 sg("win_app_next",        function() return switch_application_window(1) end)
 sg("snap_left",              function()
-	return apply_focused_window_action("Snap left", function(win)
+	return WindowActions.apply("Snap left", function(win)
 		return win:moveToUnit(hs.layout.left50)
 	end)
 end)
 sg("snap_right",             function()
-	return apply_focused_window_action("Snap right", function(win)
+	return WindowActions.apply("Snap right", function(win)
 		return win:moveToUnit(hs.layout.right50)
 	end)
 end)
 sg("maximize",                     function()
-	return apply_focused_window_action("Maximize", function(win)
+	return WindowActions.apply("Maximize", function(win)
 		return win:maximize()
 	end)
 end)
-for zone_action, zone in pairs(WindowZones.ZONES) do
-	sg(zone_action, function()
-		return apply_focused_window_action(zone_action, function(win)
-			return win:setFrame(WindowZones.place(win:screen():frame(), zone))
-		end)
-	end)
-end
-sg("center_window", function()
-	return apply_focused_window_action("Center the window", function(win)
-		local size = win:size()
-		local x, y = WindowZones.center(win:screen():frame(), size.w, size.h)
-		return win:setTopLeft({ x = x, y = y })
-	end)
-end)
-sg("minimize_window", function()
-	return apply_focused_window_action("Minimize the window", function(win) return win:minimize() end)
-end)
--- The window keeps its size, and stays inside a smaller screen.
-sg("window_screen_left", function()
-	return apply_focused_window_action("Window to the screen on the left", function(win)
-		return win:moveOneScreenWest(true, true)
-	end)
-end)
-sg("window_screen_right", function()
-	return apply_focused_window_action("Window to the screen on the right", function(win)
-		return win:moveOneScreenEast(true, true)
-	end)
-end)
+for window_action, run in pairs(WindowActions.ACTIONS) do sg(window_action, run) end
 sg("space_prev",             function() space_step(DesktopNavigation.PREVIOUS) end)
 sg("space_next",               function() space_step(DesktopNavigation.NEXT) end)
 sg("space_prev_wrap",        function() return wrapping_space_step(DesktopNavigation.PREVIOUS) end)
@@ -1565,15 +1522,19 @@ local SYSTEM_ACTIONS = {
 	"center_mouse", "mic_mute_toggle", "sleep_displays", "toggle_dark_mode",
 	"empty_trash", "eject_all_disks", "remove_quarantine_selection",
 	"make_executable_selection", "open_terminal_here", "new_text_file_here",
-	"sleep_computer", "log_out", "restart_computer", "shut_down",
-	"open_task_manager", "wifi_toggle",
 }
 for _, system_action in ipairs(SYSTEM_ACTIONS) do
 	sg(system_action, owner_action("gestures.engine.system_actions", system_action))
 end
+for _, id in ipairs({ "sleep_computer", "log_out", "restart_computer", "shut_down", "open_task_manager", "wifi_toggle" }) do
+	sg(id, owner_action("gestures.engine.session_actions", id))
+end
 -- Clicks and wheel turns where the pointer is (gestures/engine/pointer_actions.lua).
-for pointer_id in pairs(PointerActions.ACTIONS) do
-	sg(pointer_id, function() return PointerActions.run(pointer_id) end)
+for pointer_id in pairs(PointerCatalogue.ACTIONS) do
+	sg(pointer_id, function()
+		return require("gestures.engine.pointer_actions").run(pointer_id,
+			{ note_click = function() require("hotstrings.engine.expander").note_click() end })
+	end)
 end
 -- The application is the binding's own parameter, as for open_url.
 sg("run_program", function(binding) return M.run_program(binding) end)

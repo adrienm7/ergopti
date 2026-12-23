@@ -1,4 +1,4 @@
---- tests/unit/gestures/engine/actions/test_window_actions.lua
+--- tests/unit/gestures/engine/desktop_actions/test_window_actions.lua
 
 --- ==============================================================================
 --- MODULE: Window Placement Actions (macOS)
