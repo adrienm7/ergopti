@@ -254,7 +254,7 @@ _RemoteOwnedLaunch_RetainsCreatedProcessHandle() {
 		Assert(ProcessOwner is Map and ProcessOwner["pid"] == Pid
 			and ProcessOwner["handle"] != 0 and !ProcessOwner["released"],
 			"the successful CreateProcess call must retain its exact process handle")
-		Deadline := A_TickCount + 3000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !_LLM_CurlProcessExited(ProcessOwner) and A_TickCount < Deadline
 			Sleep(10)
 		AssertTrue(_LLM_CurlProcessExited(ProcessOwner),

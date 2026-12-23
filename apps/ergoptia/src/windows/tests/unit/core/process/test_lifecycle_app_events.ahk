@@ -48,10 +48,10 @@ _PLCAE_RealChildIsReported() {
 		; Let the first snapshot become the baseline before the child exists.
 		Sleep(500)
 		Run('"' . Executable . '" "' . Script . '"', Root, "Hide", &Pid)
-		AssertTrue(_PLCAE_AwaitEvent(Events, "launch", 10000), "the launch of a new executable must be reported")
+		AssertTrue(_PLCAE_AwaitEvent(Events, "launch", TEST_NATIVE_SETTLE_TIMEOUT_MS), "the launch of a new executable must be reported")
 		AssertTrue(ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) == 0, "the probe child must exit on its own")
 		Pid := 0
-		AssertTrue(_PLCAE_AwaitEvent(Events, "quit", 10000), "the exit of its last process must be reported")
+		AssertTrue(_PLCAE_AwaitEvent(Events, "quit", TEST_NATIVE_SETTLE_TIMEOUT_MS), "the exit of its last process must be reported")
 		AssertEqual(2, Events.Length, "each transition must be reported exactly once")
 	} finally {
 		PLC_Stop()

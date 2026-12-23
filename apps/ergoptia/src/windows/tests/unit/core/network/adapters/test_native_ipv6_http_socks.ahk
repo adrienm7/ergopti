@@ -22,7 +22,7 @@ _NativeIpv6HttpSocks_Controls(TargetPort := 80) {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)), , , 8192)
 		AssertTrue(Handle.start(), "The private IPv6 SOCKS fixture must start")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 45000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -389,7 +389,7 @@ _RQS_ExhaustedBudget(Mode) {
 		AssertTrue(State.Task.start(), "The child must acquire its actual tree owner.")
 		Started := A_TickCount
 		while !State.Done {
-			if TickExpired(Started, 5000) {
+			if TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 				State.TimedOut := true
 				State.StopRequested := true
 				State.FirstFailure := Error("The exact budget child exceeded its bound; native retirement remains owned until actual completion.")

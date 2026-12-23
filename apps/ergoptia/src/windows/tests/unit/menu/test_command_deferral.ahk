@@ -388,7 +388,7 @@ class _MCDS_ObservedStartup extends MenuStartupCommands {
 }
 
 _MCDS_Wait(StartupCondition, StartupDiagnostic) {
-	StartupDeadline := A_TickCount + 3000
+	StartupDeadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !StartupCondition.Call() {
 		if A_TickCount >= StartupDeadline
 			throw Error(StartupDiagnostic)
@@ -700,7 +700,7 @@ _MCDF_PrivateFilterBody(Fixture) {
 		AssertTrue(_ConfigWriteLeaseRelease(Lease))
 		Lease := 0
 		; Both retries run from real one-shot timers; let the second one fire too.
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while Effects.Rebuilds == 0 && Effects.Notices == 0 && A_TickCount < Deadline
 			Sleep(10)
 		Sleep(4 * MENU_COMMAND_DEFERRAL_RETRY_MS)

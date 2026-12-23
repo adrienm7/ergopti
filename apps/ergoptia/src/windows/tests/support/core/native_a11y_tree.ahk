@@ -29,8 +29,8 @@
 #Requires AutoHotkey v2.0
 
 ; How long the reader may take to start (UI Automation loads) and to answer.
-global NATIVE_A11Y_START_TIMEOUT_MS := 20000
-global NATIVE_A11Y_READ_TIMEOUT_MS := 10000
+global NATIVE_A11Y_START_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
+global NATIVE_A11Y_READ_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 ; UI Automation control types and MSAA roles each control may show.
 global NATIVE_A11Y_UIA_WINDOW := 50032
 global NATIVE_A11Y_MSAA_UNAVAILABLE := 0x1

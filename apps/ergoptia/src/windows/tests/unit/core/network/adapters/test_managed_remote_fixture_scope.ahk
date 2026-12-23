@@ -191,7 +191,7 @@ _ManagedRemoteTimingPendingRetirement() {
 		AssertTrue(Fixture.RetireRequests(), "the original fixture retirement path admits no remaining exact request")
 		AssertFalse(_LLM_Remote_Async.Has(Control["request"]), "retirement removes the pending poll's exact registry owner")
 		Started := A_TickCount
-		while Http.Aborts == 0 && !TickExpired64(Started, 1000)
+		while Http.Aborts == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 			Sleep(10)
 		AssertEqual(1, Http.Aborts, "the independent cancellation timer delivers Abort despite a zero remote poll period")
 		Sleep(TimingsGet("llm", "poll_interval_ms") * 2)
@@ -282,7 +282,7 @@ _ManagedRemoteTrustPublisherIndependent() {
 		; A cold powershell.exe settles in about one second but has taken over
 		; five on a loaded runner; the budget matches this file's other cold
 		; PowerShell probes. Exit code, exact output and stderr stay asserted.
-		while Results.Length == 0 && !TickExpired64(Started, 18000) {
+		while Results.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -489,7 +489,7 @@ _ManagedRemoteScopeProducerControl() {
 		; A cold powershell.exe settles in about one second but has taken over
 		; five on a loaded runner; the budget matches this file's other cold
 		; PowerShell probes. Exit code, exact output and stderr stay asserted.
-		while Results.Length == 0 && !TickExpired64(Started, 18000) {
+		while Results.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}

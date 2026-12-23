@@ -87,7 +87,7 @@ _UA_Script() {
 Test("user actions: a script's lines and a failure's first line (user-actions)", _UA_Script)
 
 ; Runs one stored command through the real shell and waits for its own completion.
-_UA_Run(Command, Output := "none", TimeoutMs := 30000) {
+_UA_Run(Command, Output := "none", TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	global _UserActionPorts, GestureActionParameters, _UserCommandEntries
 	Record := Map("notices", [], "copied", [], "typed", [])
 	SavedPorts := _UserActionPorts, SavedParameters := GestureActionParameters

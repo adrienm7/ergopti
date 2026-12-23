@@ -253,7 +253,7 @@ _UMF_ActualOwnedFileReceipt() {
 		; that alone passed 10 s. This bounds a hang, not the fixture's speed, as
 		; the WinHTTP artifact test bounds the same helper.
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 60000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -477,7 +477,7 @@ _UMF_ObserverAdmissionDefersActualTimer() {
 		Release.DefineProp("RawJson", {get: _UMF_ObserverRaceReadRelease.Bind(State)})
 		Admission := _Updater_AdmitInstallObserver(Release, OldObserver, Request, Owner)
 		RestoredCritical := A_IsCritical
-		Limit := A_TickCount + 2000
+		Limit := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !State["fired"] && A_TickCount < Limit
 			Sleep(10)
 		Assert(Admission is Map, "the original exact intent must be admitted before the queued successor")

@@ -876,7 +876,7 @@ _G4B_RealCaptureHoldsStderr() {
 			"[Console]::Error.WriteLine('Error: digest mismatch, file must be downloaded again'); exit 7"],
 		OnDone, , , LLM_OLLAMA_PULL_CAPTURE_BYTES, true, true)
 	AssertTrue(Task.start(), "the real child must start")
-	Deadline := A_TickCount + 20000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !Done && A_TickCount < Deadline
 		Sleep(20)
 	AssertTrue(Done, "the real child must finish")

@@ -25,7 +25,7 @@
 
 ; AutoHotkey registers its tray icon with uID AHK_NOTIFYICON (WM_USER + 4).
 global _WTIH_AHK_NOTIFYICON_ID := 1028
-global _WTIH_READY_TIMEOUT_MS := 30000
+global _WTIH_READY_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 
 ; Returns true when the shell reports a notification icon for (Hwnd, uID).
 _WTIH_ShellHasIcon(Hwnd) {

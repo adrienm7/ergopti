@@ -853,7 +853,7 @@ _LATRT_StopPeer(State) {
     if !IsObject(State.Peer)
         return true
     _LATRT_Control(State, "stop")
-    _LATRT_Wait(() => State.PeerCalls > 0, 5000)
+    _LATRT_Wait(() => State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS)
     Started := A_TickCount
     loop {
         Ack := State.Peer.terminate()
@@ -901,7 +901,7 @@ _LATRT_Retire(State) {
     }
     try {
         _LATRT_CancelRequests(State)
-        if !_LATRT_Wait(() => _LATRT_RequestsGone(State), 10000) {
+        if !_LATRT_Wait(() => _LATRT_RequestsGone(State), TEST_NATIVE_SETTLE_TIMEOUT_MS) {
             State.CleanupIssues.Push("requests:pending")
             Complete := false
         }
@@ -1088,7 +1088,7 @@ _LATRT_Case(Cancel, AliasMode := "") {
 
         ; Before checking the repaired outcome, obtain independent HTTP evidence.
         AssertEqual(1, _LATRT_Control(State, "stop"))
-        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, 10000), "the peer must exit and publish its exact receipt")
+        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS), "the peer must exit and publish its exact receipt")
         AssertEqual(1, State.PeerCalls)
         AssertEqual(0, State.PeerCode, State.PeerOutput . State.PeerErrors)
         AssertEqual("", State.PeerErrors)
@@ -1122,7 +1122,7 @@ _LATRT_Case(Cancel, AliasMode := "") {
             AssertTrue(Notices[1]["ok"], "second response must complete through the genuine Menu callback")
         }
         if AliasMode != "" {
-            AssertTrue(_LATRT_Wait(() => _LATRA_ChildSettled(State), 10000),
+            AssertTrue(_LATRT_Wait(() => _LATRA_ChildSettled(State), TEST_NATIVE_SETTLE_TIMEOUT_MS),
                 "native child completion/abort and its exact artifact custody must settle")
             AssertFalse(_LLM_Remote_RetryOf.Has(State.OriginalId),
                 "a physically retired retry must retire its original cancellation alias")
@@ -1299,9 +1299,9 @@ _LATHTTP_Case(Status) {
         State.OriginalEntry := _LLM_Remote_Async[Id]
         AssertEqual(1, _LATRT_Control(State, "release"))
         AssertTrue(_LATRT_Wait(() => Heard.Length > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS), "genuine terminal must invoke the neutral callback")
-        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), 10000))
+        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), TEST_NATIVE_SETTLE_TIMEOUT_MS))
         AssertEqual(1, _LATRT_Control(State, "stop"))
-        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, 10000))
+        AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS))
         AssertEqual(1, State.PeerCalls)
         AssertEqual(0, State.PeerCode, State.PeerOutput . State.PeerErrors)
         Receipt := JsonParse(FSReadUtf8Exact(State.Directory . "\receipt.json"))

@@ -27,13 +27,13 @@
 ; return as soon as the worker reports, so the ceiling only costs time on a
 ; genuine failure; a loaded CI runner once took over 10 s to finish the
 ; large-snapshot worker whose run is otherwise well under a second.
-global _CRWT_TIMEOUT_MS := 30000
+global _CRWT_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 global _CRWT_FallbackSpawnState := 0
 global _CRWT_PrimaryExitSpawnState := 0
 global _CRWT_ShutdownSpawnState := 0
 global _CRWT_ReentrantSpawnState := 0
 
-_CRWT_WaitUntil(Predicate, TimeoutMs := 10000) {
+_CRWT_WaitUntil(Predicate, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	StartedTick := A_TickCount
 	while !Predicate.Call() {
 		if TickExpired(StartedTick, TimeoutMs)

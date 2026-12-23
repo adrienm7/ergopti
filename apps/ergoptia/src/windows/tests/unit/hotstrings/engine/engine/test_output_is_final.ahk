@@ -690,7 +690,7 @@ _HOF_RealSpaceTapLike() {
 }
 
 ; Waits until the control holds the same text for the settle time.
-_HOF_RealSettle(Edit, Timeout := 4000) {
+_HOF_RealSettle(Edit, Timeout := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	global _HOF_TrailingSettleMs
 	Started := A_TickCount
 	Last := Edit.Value
