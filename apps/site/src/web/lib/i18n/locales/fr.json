@@ -175,7 +175,7 @@
 	},
 	"home": {
 		"title": "{@layout} : disposition de clavier ergonomique pour le français",
-		"description": "{@layout} est une disposition de clavier gratuite pour le français, l’anglais et le code. {@app} l’installe et ajoute abréviations, touches à double rôle et IA locale.",
+		"description": "{@layout} est une disposition de clavier gratuite pour le français, l’anglais et le code. {@app} y ajoute abréviations, touches à double rôle et prédictions par IA.",
 		"hero": {
 			"title": "Reposez vos doigts.",
 			"lead": "Une disposition de clavier gratuite pour le français, l’anglais et le code, et une application qui accélère toutes les dispositions.",

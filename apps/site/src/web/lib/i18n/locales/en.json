@@ -175,7 +175,7 @@
 	},
 	"home": {
 		"title": "{@layout}: ergonomic keyboard layout for French and English",
-		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and local AI to any layout.",
+		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and AI predictions to any layout.",
 		"hero": {
 			"title": "Let your fingers rest.",
 			"lead": "A free keyboard layout for French, English and code, and an app that speeds up any layout.",
