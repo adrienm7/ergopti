@@ -95,7 +95,7 @@ The work happened in an AFNOR commission. According to the 2017 draft, it
 included Ergodis (the association behind BÉPO), the keyboard maker Cherry,
 Orange, Inria, universities and the Ministry of Culture
 ([NF Z71-300 draft](https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf)).
-The draft went to public enquiry in June 2017. The press kit says it received
+The draft went to public inquiry in June 2017. The press kit says it received
 more than 3,000 comments, all reviewed by the commission before publication.
 
 The commission faced two strong and opposite demands: change nothing, or
@@ -119,8 +119,8 @@ Institute for Informatics and ETH Zurich.
 3. **Time real key presses.** Participants typed 7,560 possible slot sequences,
    each one by at least three different people. More than 630 people took
    part through the CrowdFlower platform and about 270 as volunteers.
-4. **Solve an integer programme.** The problem was written as an integer
-   linear programme and solved with the commercial solver Gurobi. The
+4. **Solve an integer program.** The problem was written as an integer
+   linear program and solved with the commercial solver Gurobi. The
    committee then explored scenarios and weightings with it, and finally made
    manual adjustments on the best solution.
 
@@ -209,7 +209,7 @@ change still breaks some habits, and the letters keep their old costs.
   characters.
 - The AZERTY kept its letters and digits; only special characters were
   optimized, with a five-billion-character corpus, timed key sequences and an
-  integer programme.
+  integer program.
 - Familiarity was one of four weighted criteria, beside speed, associations
   and ergonomics.
 - The standard itself says the AZERTY letter layout is linked to
