@@ -2571,6 +2571,32 @@
 						"consent": false,
 						"groups": [
 							{
+								"select_all": false,
+								"items": [
+									{
+										"path": "hotstrings.typed_languages",
+										"value": [
+											"en"
+										],
+										"default": [],
+										"recommended": false,
+										"member": "en",
+										"members": [
+											"de",
+											"en",
+											"es",
+											"fr",
+											"it"
+										],
+										"label": [
+											{
+												"key": "onboarding.hotstrings.typed_english"
+											}
+										]
+									}
+								]
+							},
+							{
 								"select_all": true,
 								"groups": [
 									{
@@ -5182,6 +5208,32 @@
 						"consent": false,
 						"groups": [
 							{
+								"select_all": false,
+								"items": [
+									{
+										"path": "hotstrings.typed_languages",
+										"value": [
+											"en"
+										],
+										"default": [],
+										"recommended": false,
+										"member": "en",
+										"members": [
+											"de",
+											"en",
+											"es",
+											"fr",
+											"it"
+										],
+										"label": [
+											{
+												"key": "onboarding.hotstrings.typed_english"
+											}
+										]
+									}
+								]
+							},
+							{
 								"select_all": true,
 								"groups": [
 									{
@@ -7201,6 +7253,32 @@
 						"description_key": "onboarding.page.hotstrings.description",
 						"consent": false,
 						"groups": [
+							{
+								"select_all": false,
+								"items": [
+									{
+										"path": "hotstrings.typed_languages",
+										"value": [
+											"en"
+										],
+										"default": [],
+										"recommended": false,
+										"member": "en",
+										"members": [
+											"de",
+											"en",
+											"es",
+											"fr",
+											"it"
+										],
+										"label": [
+											{
+												"key": "onboarding.hotstrings.typed_english"
+											}
+										]
+									}
+								]
+							},
 							{
 								"select_all": true,
 								"groups": [

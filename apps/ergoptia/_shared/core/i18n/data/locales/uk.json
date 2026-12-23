@@ -4495,6 +4495,7 @@
 	"onboarding.gestures.register_section": "Жести потрібно налаштувати в параметрах Windows (Bluetooth і пристрої → Сенсорна панель → Розширені жести):",
 	"onboarding.gestures.register_success": "Жести тепер налаштовані в параметрах Windows.",
 	"onboarding.hotstrings.all_languages": "Усі мови",
+	"onboarding.hotstrings.typed_english": "Я також пишу англійською: не змінювати слова на кшталт «theatre» і «naive»",
 	"onboarding.layout.desc": "Активує емуляцію розкладки (базовий шар + AltGr) та хотстринги {@layout}.",
 	"onboarding.magic_key.choose_freely": "Будь-який символ може бути тригером — достатньо рідкісний, щоб уникнути хибних спрацювань, і достатньо доступний, щоб залишатися зручним.",
 	"onboarding.magic_key.desc": "Символ, що запускає хотстринги.",

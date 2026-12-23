@@ -1106,6 +1106,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-practice-step.cjs"],
 			"repro": "npm run test:onboarding-practice-step"
+		},
+		{
+			"id": "onboarding-typed-english",
+			"ordinal": 930,
+			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts unticked while the setting recommends none",
+			"cmd": "node",
+			"args": ["tools/test/test-onboarding-typed-english.cjs"],
+			"repro": "npm run test:onboarding-typed-english"
 		}
 	]
 }
