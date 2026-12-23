@@ -60,6 +60,19 @@ headings, its contents, the words it uses and its sources.
 	<div class="prose">{@html page.html}</div>
 
 	<footer>
+		{#if page.quotes.length}
+			<section>
+				<h2>{t('learn.quotes.title')}</h2>
+				<ol class="sources">
+					{#each page.quotes as quote, i (i)}
+						<li id="original-{i + 1}">
+							<span lang="en">“{quote}”</span>
+							<a href="#quote-{i + 1}">{t('learn.quotes.back', { count: i + 1 })}</a>
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
 		{#if page.terms.length}
 			<section>
 				<h2>{t('learn.terms')}</h2>

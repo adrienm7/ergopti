@@ -363,7 +363,8 @@ run([
 // 7. The translations of the sentences the site shows.
 {
 	assert.deepEqual(figuresOf('2,500 keys, 69.2 m, $6 and $6'), ['2500', '6', '69.2']);
-	assert.deepEqual(figuresOf('2 500 touches, 69,2 m et 6 $'), ['2500', '6', '69.2']);
+	assert.deepEqual(figuresOf('1,167 fois', 'fr'), figuresOf('1.167 times'));
+	assert.deepEqual(figuresOf('2 500 touches, 69,2 m et 6 $', 'fr'), ['2500', '6', '69.2']);
 	const shown = entry({
 		product: { ...PRODUCT, category: 'remapper', version: 'Planted 2.1 (git tag)' },
 		summary: '{@app} moves 17 keys.',
@@ -393,6 +394,7 @@ run([
 			{ ...french, '{@app} moves 17 keys.': '{@app} déplace 18 touches.' },
 			/says « 18 » where the English says « 17 »/u
 		],
+		['a text to the reader', { ...french, 'Small.': 'Votre petit.' }, /addresses the reader/u],
 		['an empty text', { ...french, 'Small.': ' ' }, /« Small\. » is empty/u]
 	])
 		assert.throws(() => translated(texts), pattern, label);

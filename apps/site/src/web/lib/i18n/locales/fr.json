@@ -379,6 +379,12 @@
 		"related": "À lire ensuite",
 		"sources": "Sources",
 		"percentage": "{value} %",
+		"quotes": {
+			"title": "Citations traduites de l’anglais",
+			"first": "traduit de l’anglais, {count}",
+			"next": "trad. {count}",
+			"back": "Retour à la citation {count}"
+		},
 		"accessed": "lu le {date}",
 		"pending": "valeur à venir",
 		"table": "Tableau {count}",

@@ -8,12 +8,15 @@
  * build time: the front-matter, the body as HTML with the site's own links and
  * generated values, the table of contents and the related pages. The folder's
  * README is the contract; test-site-learn-content.cjs holds the files to it.
+ * Every function takes the language of the page it serves.
  *
  * FEATURES & RATIONALE:
  * 1. A link to a page that is only planned renders as plain text, a value no
  *    generator emits yet as a visible « pending » mark: never a dead link or
  *    an invented number.
  * 2. A demo hook renders nothing until the page can run it.
+ * 3. A translation holds its words only: its sources, dates and relations are
+ *    those of the English page, so the two cannot disagree on a fact.
  * ==============================================================================
  */
 
@@ -21,15 +24,19 @@ import { Marked } from 'marked';
 import YAML from 'yaml';
 import { resolve as address } from '$app/paths';
 import history from '../../content/data/_history/site_history.json';
-import glossarySet from '../../content/learn/en/glossary-set.json';
 import pages from '../../content/learn/pages.json';
 import statuses from '../../content/learn/statuses.json';
+import { withFrenchSpaces } from '../i18n/core.js';
 import { translator } from '../i18n/index.js';
+import { DEFAULT_LANGUAGE, inLanguage } from '../i18n/languages.js';
 import { dataValue, isPercentage } from './data.server.js';
 
-const { t, number } = translator();
-const files = import.meta.glob('../../content/learn/en/*/*.md', {
+const files = import.meta.glob('../../content/learn/*/*/*.md', {
 	query: '?raw',
+	import: 'default',
+	eager: true
+});
+const glossarySets = import.meta.glob('../../content/learn/*/glossary-set.json', {
 	import: 'default',
 	eager: true
 });
@@ -43,31 +50,52 @@ const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const DEMO_LINE = /^::demo\{name="[^"]+"\}$/gm;
 /** The end of a key whose value is a system's status, a word to translate. */
 const STATUS = '.badge';
+/** The original of a quotation, after its translation; the README says how it is written. */
+const ORIGINAL = /^\{(en|fr):\s+([\s\S]+?)\}/;
 const DATA_VALUE = /\{\{data:([^}]+)\}\}/g;
 
-const entries = new Map(
+/** A text as its language prints it. */
+const typeset = (language, text) => (language === 'fr' ? withFrenchSpaces(text) : text);
+
+/** Every file, by « language/folder/slug ». */
+const sources = new Map(
 	Object.entries(files).map(([file, text]) => {
-		const [folder, name] = file.split('/').slice(-2);
+		const [language, folder, name] = file.split('/').slice(-3);
 		const match = FRONT_MATTER.exec(text);
 		if (!match) throw new Error(`learn: ${file} has no front-matter`);
 		const slug = name.replace(/\.md$/, '');
 		const data = YAML.parse(match[1], { schema: 'core' });
 		return [
-			`${folder}/${slug}`,
-			{ folder, slug, data, body: match[2], href: `${PREFIX[folder]}/${slug}` }
+			`${language}/${folder}/${slug}`,
+			{ language, folder, slug, data, body: match[2], href: `${PREFIX[folder]}/${slug}` }
 		];
 	})
 );
 
 /**
+ * One page, a translation completed with the facts of its English page.
+ * @param {string} language The language.
+ * @param {string} folder The content folder.
+ * @param {string} slug The page.
+ * @returns {object|undefined} Nothing when the page is not written in that language.
+ */
+function entryOf(language, folder, slug) {
+	const entry = sources.get(`${language}/${folder}/${slug}`);
+	if (!entry || language === DEFAULT_LANGUAGE) return entry;
+	const { data } = sources.get(`${DEFAULT_LANGUAGE}/${folder}/${slug}`);
+	return { ...entry, data: { ...data, ...typeset(language, entry.data) } };
+}
+
+/**
  * The page a `scheme:slug` reference names.
+ * @param {string} language The language of the page that names it.
  * @param {string} reference Such as `term:layer` or `page:lab`.
  * @returns {{href: string, title: string}|null} Null when the page is not written yet.
  */
-function resolve(reference) {
+function resolve(language, reference) {
 	const [scheme, slug] = reference.split(':');
 	if (scheme === 'page') return { href: pages[slug].route, title: pages[slug].title };
-	const entry = entries.get(`${FOLDER[scheme]}/${slug}`);
+	const entry = entryOf(language, FOLDER[scheme], slug);
 	return entry ? { href: entry.href, title: entry.data.term ?? entry.data.title } : null;
 }
 
@@ -85,37 +113,73 @@ function anchor(text) {
 		.replace(/^-|-$/g, '');
 }
 
-/** A generated value as the page prints it. */
-function printValue(key) {
+/** A generated value as a page of the language prints it. */
+function printValue(language, key) {
+	const { t, number } = translator(language);
 	const value = dataValue(key);
 	if (value === undefined) return `<mark>${t('learn.pending')}</mark>`;
-	if (key.endsWith(STATUS)) return statuses.en[value];
-	if (isPercentage(key)) return t('learn.percentage', { value });
+	if (key.endsWith(STATUS)) return statuses[language][value];
+	if (isPercentage(key)) return typeset(language, t('learn.percentage', { value }));
 	return typeof value === 'number' ? number(value) : value;
 }
 
 /**
- * Render a body.
- * @param {string} source The Markdown.
- * @returns {{html: string, contents: {id: string, text: string}[]}} The HTML and its sections.
+ * What turns « … »{en: …} into a mark that leads to the original, listed at the end of the page.
+ * @param {ReturnType<typeof translator>['t']} t The words of the page's language.
+ * @param {string[]} quotes Receives the originals, in order.
+ * @returns {object} An inline extension of marked. {fr: …} says that the French is the original:
+ *   it shows nothing.
  */
-function render(source) {
+function originalMarks(t, quotes) {
+	return {
+		name: 'original',
+		level: 'inline',
+		start: (source) => source.search(/\{(?:en|fr):\s/),
+		tokenizer(source) {
+			const match = ORIGINAL.exec(source);
+			return match && { type: 'original', raw: match[0], language: match[1], text: match[2] };
+		},
+		renderer({ language, text }) {
+			if (language !== DEFAULT_LANGUAGE) return '';
+			const count = quotes.push(text.replace(/\s+/g, ' '));
+			const words = t(count === 1 ? 'learn.quotes.first' : 'learn.quotes.next', { count });
+			return ` <a class="original" id="quote-${count}" href="#original-${count}">(${words})</a>`;
+		}
+	};
+}
+
+/**
+ * Render a body.
+ * @param {string} language Its language.
+ * @param {string} source The Markdown.
+ * @returns {{html: string, contents: {id: string, text: string}[], quotes: string[]}} The HTML, its
+ *   sections and the originals of its translated quotations.
+ */
+function render(language, source) {
+	const { t } = translator(language);
 	const contents = [];
+	const quotes = [];
 	let tables = 0;
 	const marked = new Marked({
+		extensions: [originalMarks(t, quotes)],
+		walkTokens(token) {
+			if (token.type === 'text' && !token.tokens) token.text = typeset(language, token.text);
+		},
 		renderer: {
 			heading({ tokens, depth, text }) {
 				const id = anchor(text);
 				const html = this.parser.parseInline(tokens);
-				if (depth === 2) contents.push({ id, text });
+				if (depth === 2) contents.push({ id, text: typeset(language, text) });
 				return `<h${depth} id="${id}">${html}</h${depth}>\n`;
 			},
 			link({ href, tokens }) {
 				const label = this.parser.parseInline(tokens);
 				if (/^https?:/.test(href)) return `<a href="${href}" rel="external">${label}</a>`;
 				if (href.startsWith('#')) return `<a href="${href}">${label}</a>`;
-				const page = resolve(href);
-				return page ? `<a href="${address(page.href)}">${label}</a>` : label;
+				const page = resolve(language, href);
+				return page
+					? `<a href="${address(inLanguage(language, page.href).path)}">${label}</a>`
+					: label;
 			},
 			table(token) {
 				const cells = (row, tag, scope) =>
@@ -130,40 +194,51 @@ function render(source) {
 			}
 		}
 	});
-	const text = source.replace(DEMO_LINE, '').replace(DATA_VALUE, (_, key) => printValue(key));
-	return { html: marked.parse(text), contents };
+	const text = source
+		.replace(DEMO_LINE, '')
+		.replace(DATA_VALUE, (_, key) => printValue(language, key));
+	return { html: marked.parse(text), contents, quotes };
 }
 
 /**
- * The slugs of a content folder.
+ * The slugs of a content folder in a language.
+ * @param {string} language The language.
  * @param {'articles'|'glossary'|'posts'} folder The folder.
  * @returns {string[]} The slugs, sorted.
  */
-export function slugs(folder) {
-	return [...entries.values()]
-		.filter((entry) => entry.folder === folder)
+export function slugs(language, folder) {
+	return [...sources.values()]
+		.filter((entry) => entry.language === language && entry.folder === folder)
 		.map((entry) => entry.slug)
 		.sort();
 }
 
-export { glossarySet };
+/**
+ * The name and the description of a language's glossary.
+ * @param {string} language The language.
+ * @returns {{name: string, description: string}} Its words.
+ */
+export function glossarySet(language) {
+	return typeset(language, glossarySets[`../../content/learn/${language}/glossary-set.json`]);
+}
 
 /** The day a post was first written, from the Git history; undefined for the other pages. */
 function publishedOn(folder, slug) {
 	if (folder !== 'posts') return undefined;
-	const post = history.posts[`en/${slug}`];
+	const post = history.posts[`${DEFAULT_LANGUAGE}/${slug}`];
 	if (!post) throw new Error(`learn: no publication date for the post ${slug}`);
 	return post.published.slice(0, 10);
 }
 
 /**
  * The card of a page: what a list shows of it.
+ * @param {string} language The language.
  * @param {string} folder The content folder.
  * @param {string} slug The page.
  * @returns {{href: string, title: string, summary: string, published?: string, category?: string, aliases: string[]}} The card.
  */
-export function card(folder, slug) {
-	const { href, data } = entries.get(`${folder}/${slug}`);
+export function card(language, folder, slug) {
+	const { href, data } = entryOf(language, folder, slug);
 	return {
 		href,
 		title: data.term ?? data.title,
@@ -176,22 +251,26 @@ export function card(folder, slug) {
 
 /**
  * Every post, newest first; posts of one day in alphabetical order.
+ * @param {string} language The language.
  * @returns {ReturnType<typeof card>[]} The cards.
  */
-export function posts() {
-	return slugs('posts')
-		.map((slug) => card('posts', slug))
-		.sort((a, b) => b.published.localeCompare(a.published) || a.title.localeCompare(b.title, 'en'));
+export function posts(language) {
+	return slugs(language, 'posts')
+		.map((slug) => card(language, 'posts', slug))
+		.sort(
+			(a, b) => b.published.localeCompare(a.published) || a.title.localeCompare(b.title, language)
+		);
 }
 
 /**
  * Everything a content page shows.
+ * @param {string} language The language.
  * @param {string} folder The content folder.
  * @param {string} slug The page.
  * @returns {object|null} Null when there is no such page.
  */
-export function readPage(folder, slug) {
-	const entry = entries.get(`${folder}/${slug}`);
+export function readPage(language, folder, slug) {
+	const entry = entryOf(language, folder, slug);
 	if (!entry) return null;
 	const { data, body, href } = entry;
 	return {
@@ -206,8 +285,10 @@ export function readPage(folder, slug) {
 		reviewed: data.last_reviewed,
 		sources: data.sources,
 		minutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
-		terms: (data.related_terms ?? []).map((term) => resolve(`term:${term}`)).filter(Boolean),
-		related: (data.related ?? []).map(resolve).filter(Boolean),
-		...render(body)
+		terms: (data.related_terms ?? [])
+			.map((term) => resolve(language, `term:${term}`))
+			.filter(Boolean),
+		related: (data.related ?? []).map((page) => resolve(language, page)).filter(Boolean),
+		...render(language, body)
 	};
 }

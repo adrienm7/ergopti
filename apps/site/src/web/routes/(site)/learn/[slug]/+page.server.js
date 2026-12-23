@@ -1,14 +1,13 @@
 // apps/site/src/web/routes/(site)/learn/[slug]/+page.server.js
 
-import { readingPage } from '#lib/server/reading.server.js';
-import { slugs } from '#lib/server/learn.server.js';
+import { readingEntries, readingPage } from '#lib/server/reading.server.js';
 
-/** Every article, for the prerenderer. */
+/** Every article in every language, for the prerenderer. */
 export function entries() {
-	return slugs('articles').map((slug) => ({ slug }));
+	return readingEntries('articles');
 }
 
 /** One article. */
 export function load({ params }) {
-	return readingPage('articles', params.slug);
+	return readingPage(params.lang, 'articles', params.slug);
 }

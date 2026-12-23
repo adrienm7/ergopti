@@ -1,14 +1,13 @@
 // apps/site/src/web/routes/(site)/learn/glossary/[slug]/+page.server.js
 
-import { readingPage } from '#lib/server/reading.server.js';
-import { slugs } from '#lib/server/learn.server.js';
+import { readingEntries, readingPage } from '#lib/server/reading.server.js';
 
-/** Every term, for the prerenderer. */
+/** Every term in every language, for the prerenderer. */
 export function entries() {
-	return slugs('glossary').map((slug) => ({ slug }));
+	return readingEntries('glossary');
 }
 
 /** One term. */
 export function load({ params }) {
-	return readingPage('glossary', params.slug);
+	return readingPage(params.lang, 'glossary', params.slug);
 }

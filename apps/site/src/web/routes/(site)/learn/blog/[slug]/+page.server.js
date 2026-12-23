@@ -1,14 +1,13 @@
 // apps/site/src/web/routes/(site)/learn/blog/[slug]/+page.server.js
 
-import { readingPage } from '#lib/server/reading.server.js';
-import { slugs } from '#lib/server/learn.server.js';
+import { readingEntries, readingPage } from '#lib/server/reading.server.js';
 
-/** Every post, for the prerenderer. */
+/** Every post in every language, for the prerenderer. */
 export function entries() {
-	return slugs('posts').map((slug) => ({ slug }));
+	return readingEntries('posts');
 }
 
 /** One post. */
 export function load({ params }) {
-	return readingPage('posts', params.slug);
+	return readingPage(params.lang, 'posts', params.slug);
 }
