@@ -24,12 +24,13 @@
 		"fr": "Français"
 	},
 	"board": {
-		"layer": "Couche",
+		"layer": "Afficher",
 		"failed": "Cette couche n’a pas pu être chargée. Vérifiez la connexion, puis choisissez-la à nouveau.",
 		"groups": {
 			"keys": "Touches",
 			"dead": "Touches mortes",
-			"whole": "Tout"
+			"whole": "Tout",
+			"rolls": "Roulements"
 		},
 		"layers": {
 			"base": {
@@ -62,6 +63,10 @@
 			}
 		},
 		"dead_caption": "Touche morte « {name} » : ce que donne chaque touche après elle, seule en bas et avec Maj en haut. Une touche entourée la déclenche. Une touche en pointillés ne donne rien.",
+		"roll_caption": {
+			"pair": "{letters} : deux doigts voisins de la même main, dans un seul mouvement. C’est {share} des paires de lettres du français.",
+			"triple": "{letters} : trois doigts voisins de la même main, dans un seul mouvement. C’est {share} des suites de trois lettres du français."
+		},
 		"dead": {
 			"circumflex": "Accent circonflexe",
 			"currency": "Monnaies",
