@@ -21,6 +21,7 @@ const vm = require('node:vm');
 const { createRequire } = require('node:module');
 const repoPaths = require('../lib/repo-paths.cjs');
 const suite = require('./run-ahk-wine-suite.cjs');
+const batches = require('./lib/wine-batch-results.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
 const wine = require('./lib/wine-host.cjs');
 const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
@@ -28,7 +29,7 @@ const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
-const LEDGER_CEILING = 406;
+const LEDGER_CEILING = 405;
 
 // ==================================================
 // ==================================================
@@ -53,7 +54,7 @@ const tap = [
 	'# duration_ms 2 1.000',
 	'RUNNING 3/4 - third'
 ].join('\n');
-const joined = suite.joinResults(plan, tap);
+const joined = batches.joinResults(plan, tap);
 assert.deepEqual(
 	joined.map((test) => [test.file, test.test, test.status, test.ms]),
 	[
@@ -65,7 +66,7 @@ assert.deepEqual(
 );
 assert.equal(joined[1].detail, '— expected true [a.ahk:3]');
 assert.equal(
-	suite.joinResults(
+	batches.joinResults(
 		`core\t${root}unit\\a.ahk\tnative`,
 		'ok 1 - native # SKIP NOT EXECUTED: no device'
 	)[0].status,
@@ -75,7 +76,7 @@ assert.equal(
 
 const batch = ['unit/a.ahk', 'unit/b.ahk', 'unit/c.ahk'];
 const crash = { tests: joined, empty: false, status: 5, stopped: null, output: 'boom' };
-const sorted = suite.sortBatch(batch, crash);
+const sorted = batches.sortBatch(batch, crash);
 assert.deepEqual(
 	sorted.lost,
 	['unit/b.ahk', 'unit/c.ahk'],
@@ -85,24 +86,30 @@ assert.equal(sorted.culprit, 'unit/b.ahk', 'the test that was running ended the 
 assert.equal(sorted.complete.length, 2);
 assert.match(sorted.reason, /exited 5 .*boom/s);
 const silent = { tests: [], empty: false, status: 3, stopped: null, output: '' };
-assert.deepEqual(suite.sortBatch(batch, silent).lost, batch, 'a run without a plan ran nothing');
+assert.deepEqual(batches.sortBatch(batch, silent).lost, batch, 'a run without a plan ran nothing');
 assert.deepEqual(
-	suite.sortBatch(batch, { ...silent, empty: true }).lost,
+	batches.sortBatch(batch, { ...silent, empty: true }).lost,
 	[],
 	'files that register no test are complete'
 );
-const aborted = suite.abortedFile('unit/b.ahk', joined.slice(2), 'boom');
+const aborted = batches.abortedFile('unit/b.ahk', joined, 'boom');
 assert.deepEqual(
-	aborted.map((test) => test.status),
-	['abort', 'abort']
+	aborted.results.map((test) => `${test.test}: ${test.status}`),
+	['first - with a dash: pass', 'second: fail', 'third: abort'],
+	'only the test that was running answers for the end of the process'
 );
-assert.equal(aborted[0].detail, 'boom');
-assert.match(aborted[1].detail, /« third » ended the process/);
-assert.equal(
-	suite.abortedFile('unit/x.ahk', [], 'boom').length,
-	1,
-	'a silent crash is still one red'
+assert.equal(aborted.results[2].detail, 'boom');
+assert.deepEqual(
+	aborted.unreached.map((test) => test.test),
+	['fourth'],
+	'a test that never started runs again without it, whatever the order'
 );
+const endToEnd = batches.abortedFile(batches.E2E_RUNNER, joined.slice(2), 'boom');
+assert.deepEqual(endToEnd.unreached, [], 'the end-to-end runner cannot leave a test out');
+assert.match(endToEnd.results[1].detail, /« third » ended the process/);
+const mute = batches.abortedFile('unit/x.ahk', [], 'boom');
+assert.equal(mute.results.length, 1, 'a silent crash is still one red');
+assert.deepEqual(mute.unreached, []);
 
 // ==================================================
 // ==================================================
@@ -198,7 +205,7 @@ assert.deepEqual(
 	[],
 	'--all must run every test file'
 );
-const known = new Set([...files, suite.E2E_RUNNER]);
+const known = new Set([...files, batches.E2E_RUNNER]);
 const used = new Set();
 let entries = 0;
 for (const [file, tests] of Object.entries(tracked.tests)) {

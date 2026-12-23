@@ -514,7 +514,6 @@
 				"menu deferred: a child is built once, from the state at its first open": "thread-cycles",
 				"menu deferred: a failed build leaves no partial row and the next open retries": "thread-cycles",
 				"menu deferred: a real native open swaps the placeholder inside WM_INITMENUPOPUP": "thread-cycles",
-				"menu deferred: a refused build releases its probe": "thread-cycles",
 				"menu deferred: a reload replay builds every child before it searches": "thread-cycles",
 				"menu deferred: each build line names its menu, so none folds as a repeat": "thread-cycles",
 				"menu deferred: the build probe names the costliest call inside it": "thread-cycles",
