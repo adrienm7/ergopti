@@ -48,7 +48,8 @@ local discovery = {
 local ports = {
 	["tests.helpers"] = reporter,
 	["core.text.engine.utils_core"] = { shell_quote = function(value) return value end },
-	["tests.support.module_isolation"] = { purge = function() end },
+	["tests.support.module_isolation"] = {
+		purge = function() end, capture_test_library = function() return function() end end },
 	["tests.support.only_selector"] = selector,
 	["tests.support.module_groups"] = groups,
 	["tests.support.command_lines"] = {},
