@@ -151,16 +151,15 @@ const LayoutEditorBoardKeys = (function () {
 		);
 	}
 
-	/** A keyviz keyboard, and the place of each of its keys the editor knows. */
-	function shippedShape({ form, data, functionRow }, KEYS) {
+	/** A keyviz keyboard, and the place of each of its keys that has a code. */
+	function shippedShape({ form, functionRow }, KEYS) {
 		const geometry = KEYS.shippedGeometry(form, { functionRow });
-		const codes = new Set(data.keys.filter(({ kind }) => kind === 'key').map(({ code }) => code));
-		const known = geometry.keys.filter((key) => codes.has(key.id));
+		const named = geometry.keys.filter((key) => key.code);
 		// The columns of a split keyboard are shifted by less than a key.
 		return {
 			geometry,
 			remap: {},
-			places: new Map(known.map((key) => [key.id, { row: Math.floor(key.y), col: key.x }]))
+			places: new Map(named.map((key) => [key.id, { row: Math.floor(key.y), col: key.x }]))
 		};
 	}
 
@@ -198,16 +197,24 @@ const LayoutEditorBoardKeys = (function () {
 	 * @param {object} KEYS - The Lab's keyboards (keyviz_board.js).
 	 * @param {function(number, number): string} say - A row and a rank, in words.
 	 * @returns {{keys: object[], geometry: object, remap: object, units: number,
-	 *   positions: Map<string, string>}} The keys and positions by row, then column;
-	 *   units is the board's width in keys.
+	 *   positions: Map<string, string>, fixed: Map<string, string>}} The keys and
+	 *   positions by row, then column; units is the board's width in keys; fixed: the
+	 *   keys of the keyboard itself (Fn), which no layout maps, with their keyviz legend.
 	 */
 	function shape(board, KEYS, say) {
 		const shipped = SHIPPED_FORMS.includes(board.form);
 		const { geometry, remap, places } = (shipped ? shippedShape : registryShape)(board, KEYS);
 		const positions = positionsOf(places, say);
-		const byCode = new Map(board.data.keys.map((key) => [key.code, key]));
+		const byCode = new Map(
+			board.data.keys.filter(({ kind }) => kind === 'key').map((key) => [key.code, key])
+		);
+		const codes = [...positions.keys()];
+		const legends = new Map(geometry.keys.map((key) => [key.id, key.legend]));
 		return {
-			keys: [...positions.keys()].map((code) => byCode.get(code)),
+			keys: codes.filter((code) => byCode.has(code)).map((code) => byCode.get(code)),
+			fixed: new Map(
+				codes.filter((code) => !byCode.has(code)).map((code) => [code, legends.get(code)])
+			),
 			geometry,
 			remap,
 			units: Math.max(...geometry.keys.map((key) => key.x + (key.w || 1))),

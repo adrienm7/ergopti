@@ -3202,7 +3202,7 @@ var LayoutEditorPage = (function () {
 			const holding = layerKeys.holding();
 			const holdWords = LayoutEditorBoardKeys.whole(tl('board.hold'));
 			const hidden = LAYOUT_ANALYSIS.formatHiddenKeys(state.format);
-			const { keys, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
+			const { keys, fixed, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
 				{ form, data, functionRow, hidden },
 				KEYS,
 				(row, column) => tl('board.position', { row, column })
@@ -3285,6 +3285,13 @@ var LayoutEditorPage = (function () {
 					dead
 				});
 			}
+			// A key of the keyboard itself (Fn) says what it is and where, and has nothing to edit.
+			const words = KEYS.labels().legends;
+			// Its code until the catalogue of words arrives, as keyName does.
+			const fixedName = (code) => words[fixed.get(code)] || code;
+			for (const code of fixed.keys())
+				options[code] = { name: `${fixedName(code)}: ${positions.get(code)}` };
+			const edits = (code) => positions.has(code) && !fixed.has(code);
 			// The key the Tab key enters the board on: the last one focused, else
 			// the selected one, else the first.
 			const entry = [state.boardFocus, state.selected].find((code) =>
@@ -3300,11 +3307,10 @@ var LayoutEditorPage = (function () {
 					// The editor chooses keys: a dead key or a modifier is edited, not entered.
 					layerKeys: false,
 					focusKey: entry || null,
-					// A key of the keyboard itself (Fn, a free thumb key) has nothing to edit.
-					onKey: ({ key }) => positions.has(key.id) && chooseKey(key.id),
+					// Neither has a free thumb key, which has no code.
+					onKey: ({ key }) => edits(key.id) && chooseKey(key.id),
 					onMove: editableLayer()
-						? ({ from, to, copy }) =>
-								positions.has(from) && positions.has(to) && moveKey(from, to, copy)
+						? ({ from, to, copy }) => edits(from) && edits(to) && moveKey(from, to, copy)
 						: undefined,
 					options: { name: doc().layout.name, single: 'base', remap }
 				}
@@ -3350,7 +3356,7 @@ var LayoutEditorPage = (function () {
 							options: () => ({ words: [doc().layout.name] })
 						})
 					: null,
-				boardTable(keys, positions)
+				boardTable(positions, (code) => (fixed.has(code) ? fixedName(code) : keyName(code)))
 			]);
 		}
 
@@ -3360,7 +3366,7 @@ var LayoutEditorPage = (function () {
 		 * layer, each cell what the key does there in words. Built only while
 		 * unfolded, so a closed table costs no render time.
 		 */
-		function boardTable(keys, positions) {
+		function boardTable(positions, nameOf) {
 			const box = el('details', {
 				class: 'le-board-table',
 				id: 'le-board-table',
@@ -3378,14 +3384,14 @@ var LayoutEditorPage = (function () {
 				el('th', { scope: 'col', text: tl('board.table_key') }),
 				...layers.map((layer) => el('th', { scope: 'col', text: layerName(layer) }))
 			]);
-			const body = keys.map((key) =>
+			const body = [...positions].map(([code, place]) =>
 				el('tr', {}, [
-					el('th', { scope: 'row', text: `${keyName(key.code)} (${positions.get(key.code)})` }),
+					el('th', { scope: 'row', text: `${nameOf(code)} (${place})` }),
 					...layers.map((layer) => {
 						const found = LayoutEditorModel.mappingAt(
 							doc(),
 							layer.id,
-							key.code,
+							code,
 							state.platform || null
 						);
 						return el('td', { text: found ? spokenMapping(found.mapping) : '' });

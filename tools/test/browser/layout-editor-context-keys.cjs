@@ -353,6 +353,14 @@ async function navBoardForms(page, strings) {
 			assert.equal(await page.locator(key(code)).count(), 1, `${form} ${code}`);
 		for (const code of missing)
 			assert.equal(await page.locator(key(code)).count(), 0, `${form} has no ${code}`);
+		const names = await page.$$eval('#le-board svg.keyviz [data-code] .keyviz-button', (keys) =>
+			keys.map((node) => node.getAttribute('aria-label'))
+		);
+		assert.deepEqual(
+			names.filter((name) => !/row \d+, key \d+/.test(name)),
+			[],
+			`${form}: every key says where it is`
+		);
 		for (const code of mapped)
 			assert.equal(
 				(await page.locator(key(code)).count()) + (await chip(code).count()),
@@ -360,6 +368,21 @@ async function navBoardForms(page, strings) {
 				`${form}: ${code} is on the board or under it, once`
 			);
 	}
+	// Apple's Fn belongs to the keyboard: it has a name and a place, and nothing to edit.
+	await page.selectOption('#le-board-form', 'apple_iso');
+	const label = (code) => page.locator(`${key(code)} .keyviz-button`).getAttribute('aria-label');
+	assert.equal(await label('Fn'), `${strings['keyviz.legend.fn']}: row 5, key 1`);
+	assert.match(await label('ControlLeft'), /row 5, key 2/, 'the keys after it count it');
+	await page.locator(key('KeyB')).click();
+	await page.locator(key('Fn')).click();
+	assert.deepEqual(
+		await page.$$eval('#le-board .le-selected', (keys) =>
+			keys.map((node) => node.getAttribute('data-code'))
+		),
+		['KeyB'],
+		'Fn opens nothing'
+	);
+	await page.selectOption('#le-board-form', 'ergodox');
 	assert.ok(
 		(await chip('IntlBackslash').textContent()).includes(
 			strings['layer_actions.duplicate_line_up']
