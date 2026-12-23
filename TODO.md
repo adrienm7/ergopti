@@ -487,7 +487,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 ### All drivers
 
 - [ ] **Keep « même » corrected in a French sentence** (idea of 2026-12-23, no work now): English is protected by
-      default, which costs French writers « même », « plaît », « fête » and about eighty other rules. A tagged rule could
+      default, which costs French writers « même », « plaît », « fête » and about seventy other rules. A tagged rule could
       still fire when the words around it are French, so that protecting English no longer costs them.
 
 ### Linux

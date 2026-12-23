@@ -32,6 +32,8 @@
  *     (ram, RAM), in a section the recommended set turns on: a section left off
  *     says it is risky, and whoever ticks it means it. `same_word` names the
  *     spellings that are right in the language as well, each with its reason;
+ *   - `kept` names the rolls whose English words are masked or repaired instead
+ *     (build-english-roll-masks.cjs), each with its reason;
  *   - `common` adds the frequent words no dictionary holds (Israel, Haiti). It
  *     mixes in French words, so one conflicts only when it is at least half as
  *     frequent there as its correction is in the pack's own language.
@@ -151,14 +153,8 @@ function firesInLanguage(entry, list, own) {
 	if (!caseCanBeWord(entry.trigger)) return false;
 	const trigger = fold(entry.trigger);
 	if (!trigger) return false;
-	if (fold(entry.output) === trigger)
-		return (
-			list.forms !== undefined &&
-			entry.recommended === true &&
-			entry.output.replace(/[’ʼ]/g, "'") !== entry.trigger &&
-			list.dictionary.has(trigger) &&
-			!Object.hasOwn(list.forms.same_word, trigger)
-		);
+	if (fold(entry.output) === trigger) return changesCapitals(entry, trigger, list);
+	if (list.forms && Object.hasOwn(list.forms.kept, trigger)) return false;
 	if (matchesWord(entry, trigger, list)) return true;
 	if (!list.forms) return false;
 	// parents', then its comma: an automatic trigger may end on the punctuation.
@@ -166,6 +162,19 @@ function firesInLanguage(entry, list, own) {
 	if (entry.auto && closed && list.forms.punctuation.includes(trigger.at(-1)))
 		if (matchesWord({ auto: false, word: entry.word }, closed, list)) return true;
 	return own !== undefined && replacesCommonWord(entry, trigger, list.common, own);
+}
+
+/**
+ * Whether an entry only gives capitals to an ordinary word (ram, RAM).
+ * @param {{trigger: string, output: string, recommended?: boolean}} entry Entry.
+ * @param {string} trigger Folded trigger.
+ * @param {object} list Word list.
+ * @returns {boolean} False for a mask, which changes nothing.
+ */
+function changesCapitals(entry, trigger, { forms, dictionary }) {
+	if (!forms || entry.recommended !== true) return false;
+	if (entry.output.replace(/[’ʼ]/g, "'") === entry.trigger) return false;
+	return dictionary.has(trigger) && !Object.hasOwn(forms.same_word, trigger);
 }
 
 /**

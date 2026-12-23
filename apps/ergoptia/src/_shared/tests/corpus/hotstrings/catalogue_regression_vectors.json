@@ -448,6 +448,36 @@
 				"french_magickey.polite_formulas",
 				"english_magickey.abbreviations"
 			]
+		},
+		{
+			"id": "sorter-loss-hyphens",
+			"typed": "a't'il a't'on va-t'elle ",
+			"expected": "a-t-il a-t-on va-t-elle "
+		},
+		{
+			"id": "sorter-loss-suffixes",
+			"typed": "androide steroides paranoiaque egoisme egoiste maoiste ",
+			"expected": "androïde stéroïdes paranoïaque égoïsme égoïste maoïste "
+		},
+		{
+			"id": "sorter-loss-suffix-guards",
+			"typed": "froide froideur embroidered avoided hoisted cloister ",
+			"expected": "froide froideur embroidered avoided hoisted cloister "
+		},
+		{
+			"id": "sorter-loss-patis",
+			"typed": "patis patisserie ",
+			"expected": "pâtis pâtisserie "
+		},
+		{
+			"id": "sorter-loss-symbols",
+			"typed": "(0b)★ (0g)★ >★ ->★",
+			"expected": "𝟎 𝟬 ➢ →"
+		},
+		{
+			"id": "owners-before-a-comma",
+			"typed": "the parents', puis',e ",
+			"expected": "the parents', puis-je "
 		}
 	]
 }

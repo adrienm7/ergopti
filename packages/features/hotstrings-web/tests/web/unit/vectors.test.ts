@@ -236,7 +236,7 @@ describe('collision_priority_vectors.json contract', () => {
 		auto: boolean;
 		word_start: boolean;
 		priority: number;
-		final_result?: boolean;
+		case_sensitive?: boolean;
 	}
 	interface Session {
 		id: string;
@@ -257,7 +257,7 @@ describe('collision_priority_vectors.json contract', () => {
 					output: rule.replacement,
 					expand: rule.auto ? 'immediate' : 'terminator',
 					terminator: 'echo',
-					caseSensitive: false,
+					caseSensitive: rule.case_sensitive === true,
 					wordStart: rule.word_start,
 					priority: rule.priority
 				}))
