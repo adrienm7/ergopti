@@ -159,6 +159,7 @@ global Features := Map(
             "sx",                       Map("enabled", true),
             "cx",                       Map("enabled", true),
             "english_negation",         Map("enabled", true),
+            "english_words",            Map("enabled", true),
             "ez",                       Map("enabled", true),
             "ct",                       Map("enabled", true),
             "close_chevron_tag",        Map("enabled", true),

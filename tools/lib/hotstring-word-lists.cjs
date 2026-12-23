@@ -7,7 +7,7 @@
  * Reads the pinned word lists and answers which words start with, end with or
  * contain a trigger. A list that declares `forms` also holds what is typed
  * around its words: the endings, the contractions and the frequent names no
- * dictionary has (tools/build/tag-hotstring-conflicts.cjs explains their use).
+ * dictionary has (tag-hotstring-conflicts.cjs explains their use).
  * ==============================================================================
  */
 
@@ -19,7 +19,7 @@ const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const SOURCES = path.join(ROOT, 'tools', 'data', 'wordlists', 'sources.json');
+const SOURCES = path.join(__dirname, '../data/wordlists/sources.json');
 const WORD_MARKERS = /[%!+]+$/;
 
 /**

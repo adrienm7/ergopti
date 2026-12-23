@@ -17,9 +17,14 @@
  * declares right in English as well (Google, SSH), each with its reason, and the
  * typographic apostrophe and ellipsis.
  *
+ * The Ergopti rolls stay on: masks and repairs keep the English words they meet
+ * (build-english-roll-masks.cjs), but for COLLISIONS, where the roll
+ * gives a word. This gate also types the French and English words through those
+ * rolls, to prove that no mask takes a roll away.
+ *
  * Single quotation marks are typed as double ones: `,'` gives « j' » on
- * Ergopti, a quoting style and not a word. The letter's plural in « P's and Q's »
- * is left out as well: it alone would cost French writers `q'` → « qu' ».
+ * Ergopti, a quoting style and not a word. The letters of « P's and Q's » are
+ * left out as well: they alone would cost French writers `q'` → « qu' ».
  * ==============================================================================
  */
 
@@ -33,6 +38,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const Replay = require('../lib/hotstring-web-replay.cjs');
 const tagger = require('../build/tag-hotstring-conflicts.cjs');
 const wordLists = require('../lib/hotstring-word-lists.cjs');
+const rollMasks = require('../build/build-english-roll-masks.cjs');
 
 const LANGUAGE = 'en';
 const TEXTS = repoPaths.abs('corpus', 'catalog/languages/english/original');
@@ -44,7 +50,21 @@ const ENGLISH_TEXTS = [
 	'doyle_adventures_of_sherlock_holmes.txt'
 ];
 // Names no dictionary holds, that a French correction or a layout roll would change.
-const NAMES = ['Israel', 'Haiti', 'Taiwan', 'Dubai', 'Jerome', 'Joel', 'Iraqi', 'Iraqis', 'Qatar'];
+const NAMES = [
+	'Israel',
+	'Haiti',
+	'Taiwan',
+	'Dubai',
+	'Jerome',
+	'Joel',
+	'Iraqi',
+	'Iraqis',
+	'Qatar',
+	'xlsx'
+];
+
+// The possessives a roll turns into a word: « trap's » gives « tracts ».
+const COLLISIONS = ["cant's", "pap's", "reap's", "strip's", "tap's", "trap's", "wont's"];
 
 /** The languages the recommended set says are typed too. */
 function recommendedLanguages() {
@@ -53,15 +73,18 @@ function recommendedLanguages() {
 	return rows.find((row) => row.id === 'typed_languages').recommended;
 }
 
-/** The recommended rules as {trigger, rule, language}, in catalogue order. */
+/** The recommended rules as {trigger, rule, section, language}, in catalogue order. */
 function recommendedRules() {
 	const on = tagger.recommendedSections();
 	return tagger.catalogueFiles().flatMap(({ file, language, group }) => {
 		const document = parse(fs.readFileSync(file, 'utf8'));
 		return (document._meta.sections_order ?? [])
 			.filter((section) => on.has(`${group}.${section}`))
-			.flatMap((section) => (document[section] ?? []).flatMap((block) => Object.entries(block)))
-			.map(([trigger, rule]) => ({ trigger, rule, language }));
+			.flatMap((section) =>
+				(document[section] ?? [])
+					.flatMap((block) => Object.entries(block))
+					.map(([trigger, rule]) => ({ trigger, rule, section, language }))
+			);
 	});
 }
 
@@ -70,10 +93,15 @@ function englishLines(list) {
 	const { endings, punctuation, words: contractions } = list.forms;
 	const capital = (word) => word[0].toUpperCase() + word.slice(1);
 	const lines = [];
-	const add = (word) => lines.push(`${word} `, `${capital(word)}\n`);
+	const add = (word) => lines.push(`${word} `, `${capital(word)}\n`, `${word.toUpperCase()} `);
+	// A lone apostrophe marks the owners: parents', never ship'.
+	const owns = (word, ending) => ending !== "'" || word.endsWith('s');
 	for (const word of [...list.dictionary, ...contractions, ...NAMES]) add(word);
 	for (const word of list.dictionary)
-		for (const ending of endings) lines.push(`${word}${ending} `, `${word}${ending}, `);
+		for (const ending of endings.filter((one) => owns(word, one))) {
+			add(word + ending);
+			lines.push(`${word}${ending}, `);
+		}
 	// Layouts give either apostrophe.
 	for (const line of [...lines]) if (line.includes("'")) lines.push(line.replaceAll("'", '’'));
 	for (const word of [...list.common.keys()].filter((common) => list.dictionary.has(common)))
@@ -85,7 +113,7 @@ function englishLines(list) {
 				.replace(/[“”]/g, '"')
 				.replace(/_/g, '')
 				.replace(/([,.!?;:-])'/g, '$1"')
-				.replace("Q's", 'Qs');
+				.replace("P's and Q's", 'Ps and Qs');
 			if (sentence) lines.push(`${sentence}\n`);
 		}
 	return lines;
@@ -122,18 +150,47 @@ async function main() {
 	]);
 	if (languages.length > 1) sets.push(['all languages', rules]);
 	for (const [name, set] of sets) {
-		const changed = changedBy(set.filter((one) => !isTagged(one)));
-		assert.deepEqual(changed.slice(0, 40), [], `${name}: ${changed.length} English texts change`);
+		const collides = (text) => COLLISIONS.some((word) => text.toLowerCase().startsWith(word));
+		const changed = changedBy(set.filter((one) => !isTagged(one))).filter(
+			(text) => !collides(text)
+		);
+		assert.deepEqual(changed.slice(0, 400), [], `${name}: ${changed.length} English texts change`);
 		console.log(
 			`[OK] ${name}: ${lines.length} English lines stay as typed; ` +
 				`${set.filter(isTagged).length} of ${set.length} recommended rules are off for English.`
 		);
 	}
 
-	// The probe can fail: the same lines, without the choice, are corrected.
-	const unprotected = changedBy(rules).join('\n');
+	// The probe can fail: the same lines, without the choice or the masks, change.
+	const isMask = ({ section }) => section === 'english_words';
+	const unprotected = changedBy(rules.filter((one) => !isMask(one))).join('\n');
 	for (const sample of ['theatre → théâtre', 'ram → RAM', "ship's → shicts", 'Israel → Israël'])
 		assert.ok(unprotected.includes(sample), `without the choice: ${sample}`);
+	for (const word of COLLISIONS) assert.ok(unprotected.includes(`${word} → `), `${word} collides`);
+
+	assert.ok(rollMasks.run({ check: true }), 'run build-english-roll-masks.cjs');
+	const kept = rules.filter((one) => !isTagged(one));
+	const [withMasks, without] = [kept, kept.filter((one) => !isMask(one))].map(
+		(set) => new Matcher(set.map((one) => Replay.hotstringOf(one.trigger, one.rule)))
+	);
+	let rolled = 0;
+	for (const word of new Set([
+		...list.dictionary,
+		...list.forms.words,
+		...wordLists.wordList('fr').words
+	]))
+		for (const [keys, output] of rollMasks.ROLLS) {
+			if (!word.includes(output)) continue;
+			const typed = `${word.replaceAll(output, keys)} `;
+			rolled += 1;
+			assert.equal(
+				Replay.type(withMasks, typed),
+				Replay.type(without, typed),
+				`a mask stops ${typed}`
+			);
+		}
+	assert.ok(rolled > 4000, `${rolled} words typed through a roll`);
+	console.log(`[OK] ${rolled} French and English words still come out of the Ergopti rolls.`);
 }
 
 main().catch((error) => {

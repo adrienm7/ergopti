@@ -12704,6 +12704,43 @@
 					}
 				},
 				{
+					"path": "hotstrings.rolls.english_words",
+					"id": "english_words",
+					"family": "feature",
+					"type": "feature",
+					"default": {
+						"enabled": false
+					},
+					"recommended": {
+						"enabled": true
+					},
+					"active_by_default": false,
+					"label": "Keep English words as typed despite the rolls: ship's, president's, Qatar",
+					"label_key": "menu.hotstrings.rolls.english_words",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.rolls.equal_string",
 					"id": "equal_string",
 					"family": "feature",
@@ -31659,7 +31696,7 @@
 			"question",
 			"colon"
 		],
-		"total": 5344,
+		"total": 5634,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -32218,7 +32255,7 @@
 			{
 				"id": "rolls",
 				"languages": [],
-				"count": 33,
+				"count": 305,
 				"sections": [
 					{
 						"id": "rolls.hc",
@@ -32238,11 +32275,15 @@
 						"section": "sx",
 						"language": null,
 						"priority": 10,
-						"count": 1,
+						"count": 2,
 						"examples": [
 							{
 								"trigger": "sx",
 								"output": "sk"
+							},
+							{
+								"trigger": "xlsx",
+								"output": "xlsx"
 							}
 						]
 					},
@@ -32452,6 +32493,40 @@
 						]
 					},
 					{
+						"id": "rolls.english_words",
+						"section": "english_words",
+						"language": null,
+						"label": "Keep English words as typed despite the rolls: ship's, president's, Qatar",
+						"priority": 10,
+						"count": 271,
+						"examples": [
+							{
+								"trigger": "'nt'",
+								"output": "'nt'"
+							},
+							{
+								"trigger": "-up'",
+								"output": "-up'"
+							},
+							{
+								"trigger": "acant'",
+								"output": "acant'"
+							},
+							{
+								"trigger": "alp'",
+								"output": "alp'"
+							},
+							{
+								"trigger": "andup'",
+								"output": "andup'"
+							},
+							{
+								"trigger": "ant'",
+								"output": "ant'"
+							}
+						]
+					},
+					{
 						"id": "rolls.equal_string",
 						"section": "equal_string",
 						"language": null,
@@ -32571,7 +32646,7 @@
 			{
 				"id": "magic_key",
 				"languages": [],
-				"count": 1727,
+				"count": 1729,
 				"sections": [
 					{
 						"id": "magic_key.repeat_corrections",
@@ -32579,7 +32654,7 @@
 						"language": null,
 						"label": "★ repeat key false positive fixes (ê→u)",
 						"priority": 10,
-						"count": 15,
+						"count": 14,
 						"examples": [
 							{
 								"trigger": "arrê",
@@ -32681,7 +32756,7 @@
 						"language": null,
 						"label": "Symbol text expansion: -->★ = ➜, (v)★ = ✓, …",
 						"priority": 10,
-						"count": 140,
+						"count": 143,
 						"examples": [
 							{
 								"trigger": " -> ★",
@@ -32700,12 +32775,12 @@
 								"output": "🄋"
 							},
 							{
-								"trigger": "(0n)★",
-								"output": "🄌"
+								"trigger": "(0b)★",
+								"output": "𝟎"
 							},
 							{
-								"trigger": "(1)★",
-								"output": "➀"
+								"trigger": "(0g)★",
+								"output": "𝟬"
 							}
 						]
 					},
@@ -32861,7 +32936,7 @@
 				"languages": [
 					"fr"
 				],
-				"count": 2160,
+				"count": 2176,
 				"sections": [
 					{
 						"id": "french_autocorrection.circumflex",
@@ -32869,7 +32944,7 @@
 						"language": "fr",
 						"label": "Automatic circumflex accent",
 						"priority": 10,
-						"count": 461,
+						"count": 462,
 						"examples": [
 							{
 								"trigger": "abim",
@@ -32971,7 +33046,7 @@
 						"language": "fr",
 						"label": "Automatic diaeresis",
 						"priority": 10,
-						"count": 83,
+						"count": 92,
 						"examples": [
 							{
 								"trigger": "aieul",
@@ -33201,7 +33276,7 @@
 						"language": "fr",
 						"label": "Typos",
 						"priority": 10,
-						"count": 14,
+						"count": 15,
 						"examples": [
 							{
 								"trigger": "acceuil",
@@ -33216,16 +33291,16 @@
 								"output": "avec"
 							},
 							{
+								"trigger": "bsequio",
+								"output": "bsequio"
+							},
+							{
 								"trigger": "eiu",
 								"output": "ieu"
 							},
 							{
 								"trigger": "eua",
 								"output": "eau"
-							},
-							{
-								"trigger": "fenètre",
-								"output": "fenêtre"
 							}
 						]
 					},
@@ -33423,7 +33498,7 @@
 						"language": "fr",
 						"label": "Apostrophe acts as a hyphen: ai’je = ai-je, a’t’il = a-t-il, …",
 						"priority": 10,
-						"count": 17,
+						"count": 22,
 						"examples": [
 							{
 								"trigger": "a't",
@@ -33442,12 +33517,12 @@
 								"output": "a-t-o"
 							},
 							{
-								"trigger": "ai',",
-								"output": "ai-j"
+								"trigger": "a-t’e",
+								"output": "a-t-e"
 							},
 							{
-								"trigger": "ai'j",
-								"output": "ai-j"
+								"trigger": "a-t’i",
+								"output": "a-t-i"
 							}
 						]
 					}
@@ -42902,8 +42977,8 @@
 		}
 	],
 	"counts": {
-		"hotstrings": 5344,
-		"hotstring_sections": 78,
+		"hotstrings": 5634,
+		"hotstring_sections": 79,
 		"hotstring_families": 10,
 		"actions": 303,
 		"actions_per_os": {
@@ -42911,11 +42986,11 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 392,
+		"settings": 393,
 		"settings_per_os": {
-			"windows": 278,
-			"macos": 356,
-			"linux": 336
+			"windows": 279,
+			"macos": 357,
+			"linux": 337
 		},
 		"settings_modules": 39,
 		"layouts": 6,

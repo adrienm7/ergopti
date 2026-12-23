@@ -725,6 +725,29 @@
 			"uk": "Перекати",
 			"zh": "连击"
 		},
+		"layouts/registry/ergopti/hotstrings/rolls.toml#english_words": {
+			"ar": "إبقاء الكلمات الإنجليزية كما تُكتب رغم التداول: ship's وpresident's وQatar",
+			"cs": "Nechat anglická slova tak, jak jsou napsána, i při rolování: ship's, president's, Qatar",
+			"da": "Behold engelske ord, som de er skrevet, trods rolls: ship's, president's, Qatar",
+			"de": "Englische Wörter trotz der Läufe wie getippt lassen: ship's, president's, Qatar",
+			"en": "Keep English words as typed despite the rolls: ship's, president's, Qatar",
+			"es": "Dejar las palabras inglesas tal como se escriben pese a los roles: ship's, president's, Qatar",
+			"fr": "Garder les mots anglais tels quels malgré les roulements : ship's, president's, Qatar",
+			"he": "להשאיר מילים באנגלית כפי שהוקלדו למרות הגלגולים: ship's, president's, Qatar",
+			"hi": "रोल्स के बावजूद अंग्रेज़ी शब्द जैसे लिखे वैसे ही रखें: ship's, president's, Qatar",
+			"it": "Lasciare le parole inglesi come digitate nonostante le rollate: ship's, president's, Qatar",
+			"ja": "ロールを使っても英単語は入力したままにする: ship's、president's、Qatar",
+			"ko": "롤을 사용해도 영어 단어를 입력한 그대로 유지: ship's, president's, Qatar",
+			"nl": "Engelse woorden laten zoals getypt, ondanks de rolbewegingen: ship's, president's, Qatar",
+			"no": "Behold engelske ord slik de skrives, til tross for rolls: ship's, president's, Qatar",
+			"pl": "Zostawiaj angielskie słowa tak, jak je wpisano, mimo rolad: ship's, president's, Qatar",
+			"pt": "Manter as palavras inglesas como digitadas, apesar das rolagens: ship's, president's, Qatar",
+			"ru": "Оставлять английские слова как набраны, несмотря на перекаты: ship's, president's, Qatar",
+			"sv": "Behåll engelska ord som de skrivs trots rolls: ship's, president's, Qatar",
+			"tr": "Yuvarlamalara rağmen İngilizce sözcükleri yazıldığı gibi bırak: ship's, president's, Qatar",
+			"uk": "Залишати англійські слова як набрано, попри перекати: ship's, president's, Qatar",
+			"zh": "使用连击时英文单词保持原样：ship's、president's、Qatar"
+		},
 		"hotstrings/french/autocorrection.toml": {
 			"ar": "تصحيح تلقائي",
 			"cs": "Automatická oprava",
@@ -2993,6 +3016,17 @@
 											"label": [
 												{
 													"text": "P’ ➜ CT"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.rolls.english_words.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "layouts/registry/ergopti/hotstrings/rolls.toml#english_words"
 												}
 											]
 										},
@@ -5634,6 +5668,17 @@
 											]
 										},
 										{
+											"path": "hotstrings.modules.rolls.english_words",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "layouts/registry/ergopti/hotstrings/rolls.toml#english_words"
+												}
+											]
+										},
+										{
 											"path": "hotstrings.modules.rolls.close_chevron_tag",
 											"value": true,
 											"default": false,
@@ -7676,6 +7721,17 @@
 											"label": [
 												{
 													"text": "P’ ➜ CT"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.rolls.english_words",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "layouts/registry/ergopti/hotstrings/rolls.toml#english_words"
 												}
 											]
 										},

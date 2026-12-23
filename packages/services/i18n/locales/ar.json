@@ -3562,6 +3562,7 @@
 	"menu.hotstrings.rolls.ct": "P' ➜ CT",
 	"menu.hotstrings.rolls.cx": "CX ➜ CK",
 	"menu.hotstrings.rolls.english_negation": "NT' ➜ N'T",
+	"menu.hotstrings.rolls.english_words": "إبقاء الكلمات الإنجليزية كما تُكتب رغم التداول: ship's وpresident's وQatar",
 	"menu.hotstrings.rolls.equal_string": "[) ➜ = \"\"",
 	"menu.hotstrings.rolls.ez": "EÉ ➜ EZ",
 	"menu.hotstrings.rolls.hashtag_close_bracket": "#] ➜ \"]",

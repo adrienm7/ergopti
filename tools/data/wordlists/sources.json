@@ -12,7 +12,7 @@
 			"sha256": "55d23dfc4b2058cd317a86b368d0d95b743e1f3a0acaec5cbb310f54f6f9c254",
 			"note": "American/2of12inf.txt of the 6.0.2 archive with its CRLF line ends converted to LF; no word changed. Alan Beale releases 12dicts to the public domain and asks for acknowledgment; 2of12inf depends on AGID, whose notice (Copyright 2000 by Kevin Atkinson, permission to use, copy, modify, distribute and sell) and sources must travel with it.",
 			"forms": {
-				"description": "English is protected in the recommended settings, so what is typed around a word counts too: the possessives, the contractions the dictionary leaves out and one punctuation mark. same_word names the spellings that are right in English as well, so that their capitals stay corrected; common names the frequent words no dictionary holds.",
+				"description": "English is protected in the recommended settings, so what is typed around a word counts too: the possessives, the contractions the dictionary leaves out and one punctuation mark. same_word names the spellings that are right in English as well, so that their capitals stay corrected; kept names the rolls that stay on because a mask or a repair gives the English word back; common names the frequent words no dictionary holds.",
 				"endings": ["'s", "'"],
 				"punctuation": [",", ".", ";", ":", "!", "?"],
 				"words": [
@@ -60,6 +60,12 @@
 					"we're",
 					"we've",
 					"weren't",
+					"crete",
+					"iraqi",
+					"qaeda",
+					"qantas",
+					"qatar",
+					"qatari",
 					"what's",
 					"where's",
 					"who's",
@@ -71,6 +77,14 @@
 					"you're",
 					"you've"
 				],
+				"kept": {
+					"p'": "The roll of « direct ». english_words masks or repairs ship's, map's.",
+					"nt'": "The roll of « don't ». english_words masks president's.",
+					"hc": "The roll of « what ». english_words masks beachcomber.",
+					"qa": "The roll of « quand ». english_words repairs Qatar.",
+					"s',": "The roll of « puis-je ». The typed hyphen rule s-j puts parents', back.",
+					"ai',": "The roll of « ai-je ». The typed hyphen rule ai-j puts samurai', back."
+				},
 				"same_word": {
 					"google": "The company and the verb are written Google in English too.",
 					"ok": "The word is written OK in English too.",

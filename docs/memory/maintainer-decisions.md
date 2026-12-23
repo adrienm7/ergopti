@@ -4855,11 +4855,15 @@ screenshot.
 - A job GitHub never started is run again up to three times, half an hour apart, with a token limited to that; a job
   that ran and failed never is (once until 2026-12-23, when half the Apple silicon jobs were refused).
 - The recommended set protects English for every language and layout: « Je tape aussi en anglais » starts ticked in the
-  wizard, and whatever changes ordinary English carries the English tag and stays off, the rest of its package keeps
-  working (2026-12-23). Accepted cost: « même », « plaît » or « théâtre » are no longer corrected, « ram », « raid » and
-  « rib » keep their lower case, and the Ergopti rolls `p'` → « ct », `nt'` → « n't » and `qa` → « qua » are off, until
-  English is unticked. « Google », « SSH », « OK » and « TypeScript » stay: they are right in English too, each with its
-  reason in `tools/data/wordlists/sources.json`. English is named only in the recommended value and that data.
+  wizard (2026-12-23). Principle: prefer a targeted repair to turning a useful rule off whenever the wrong form is no
+  word; turn a rule off only when both readings are real words (« même » and « meme », « RIB » and « rib »). So the
+  Ergopti rolls `p'` → « ct », `nt'` → « n't », `hc` → « wh » and `qa` → « qua » stay on, and the generated section
+  `rolls.english_words` keeps « ship's », « president's » or « Qatar » as typed.
+- Known limits of that protection, agreed: `,'` → « j' » breaks `'Yes,' he said` and `q'` → « qu' » breaks « P's and
+  Q's », two rolls French cannot lose; seven possessives give a real word (« trap's », « strip's », « tap's », « pap's »,
+  « reap's », « cant's », « wont's »); « François » keeps its cedilla, which is right in English too.
+- « Google », « SSH », « OK » and « TypeScript » keep their correction: they are right in English too. The reasons are in
+  `tools/data/wordlists/sources.json`; English is named only there and in the recommended value.
 
 ## Website: justified paragraphs, legal pages online (2026-12-23)
 
