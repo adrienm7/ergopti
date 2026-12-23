@@ -436,6 +436,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-workflow-relative-paths.cjs"],
 			"repro": "npm run test:workflow-relative-paths"
+		},
+		{
+			"id": "package-tarballs",
+			"ordinal": 942,
+			"name": "every package prepared for npm installs from its tarball outside the repository, runs its README example and type-checks",
+			"cmd": "node",
+			"args": ["tools/test/test-package-tarballs.cjs"],
+			"repro": "npm run test:package-tarballs"
 		}
 	]
 }

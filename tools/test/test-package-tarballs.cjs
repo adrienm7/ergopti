@@ -1,0 +1,292 @@
+// tools/test/test-package-tarballs.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Package Tarballs Gate
+ * DESCRIPTION:
+ * Packs every prepared package (a package.json with a publishConfig) as the
+ * publishing workflow does, installs the tarball in an empty folder outside
+ * the repository, with no network, and uses it as a stranger would.
+ *
+ * FEATURES & RATIONALE:
+ * 1. The README's example runs from the installed package and prints exactly
+ *    what the README says, and it type-checks in strict mode under Node's and
+ *    the bundlers' module resolution. Every other JavaScript entry is imported.
+ * 2. The tarball holds exactly the files package-tarballs.json lists, within
+ *    its size, with the licence, and no address of a person.
+ * 3. publint, pinned, finds no problem in the installed package.
+ * 4. Self-tests plant a good package, then break it in each way the gate must
+ *    refuse, because no real package shows that a refusal can fire.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { loadModules } = require('../lib/modules.cjs');
+const { readExample } = require('../lib/package-example.cjs');
+const Packer = require('../ci/pack-package.cjs');
+const LEDGER = require('../ci/package-tarballs.json').packages;
+
+const SCOPE = '@ergopti/';
+// The domains RFC 2606 reserves for examples; any other address is a person's.
+const EXAMPLE_DOMAIN = /(^|\.)example(\.(com|net|org))?$/;
+const ADDRESS = /[\w.+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})\b/gi;
+// How a package may be resolved: by Node itself and by every bundler.
+const RESOLUTIONS = [
+	['NodeNext', 'NodeNext'],
+	['ESNext', 'Bundler']
+];
+
+/**
+ * Installs tarballs in an empty project, offline.
+ * @param {string} project An empty folder.
+ * @param {string[]} tarballs The package and its @ergopti dependencies.
+ * @returns {Promise<void>}
+ */
+async function install(project, tarballs) {
+	fs.writeFileSync(path.join(project, 'package.json'), '{ "private": true, "type": "module" }\n');
+	await Packer.runNode(
+		Packer.npmCli(),
+		['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', ...tarballs],
+		project
+	);
+}
+
+/**
+ * Imports the JavaScript entries of the installed package, and compiles its
+ * Svelte ones as an application would.
+ * @param {string} project The consumer project.
+ * @param {string} installed The installed package's folder.
+ * @param {object} pkg Its package.json.
+ * @returns {Promise<void>}
+ */
+async function checkEntries(project, installed, pkg) {
+	const specifiers = [];
+	for (const [subpath, target] of Object.entries(pkg.exports)) {
+		if (subpath.includes('*')) continue;
+		const file = Packer.exportTargets(target).at(-1);
+		if (/\.[cm]?js$/.test(file)) specifiers.push(path.posix.join(pkg.name, subpath));
+		if (!file.endsWith('.svelte')) continue;
+		const source = fs.readFileSync(path.join(installed, file), 'utf8');
+		const { js } = require('svelte/compiler').compile(source, { filename: file });
+		assert.ok(js.code.length > 0, `${pkg.name}: ${file} compiles to nothing`);
+	}
+	assert.ok(specifiers.length > 0, `${pkg.name} exports no JavaScript entry`);
+	const code = specifiers.map((name) => `await import(${JSON.stringify(name)});`).join('\n');
+	fs.writeFileSync(path.join(project, 'entries.mjs'), code);
+	await Packer.runNode(path.join(project, 'entries.mjs'), [], project);
+}
+
+/**
+ * Runs the README's example and type-checks it.
+ * @param {string} project The consumer project.
+ * @param {string} installed The installed package's folder.
+ * @param {string} name The package's name.
+ * @returns {Promise<void>}
+ */
+async function checkExample(project, installed, name) {
+	const example = readExample(fs.readFileSync(path.join(installed, 'README.md'), 'utf8'));
+	const file = path.join(project, 'example.mjs');
+	fs.writeFileSync(file, example.code);
+	const printed = await Packer.runNode(file, [], project);
+	assert.equal(printed, example.output, `${name}: the README example prints something else`);
+	const tsc = require.resolve('typescript/bin/tsc');
+	for (const [module, resolution] of RESOLUTIONS) {
+		const options = `--noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM --module ${module} --moduleResolution ${resolution}`;
+		await Packer.runNode(tsc, ['example.mjs', '--ignoreConfig', ...options.split(' ')], project);
+	}
+}
+
+/**
+ * Refuses the address of a person, which must never reach a public registry.
+ * @param {string} installed The installed package's folder.
+ * @param {string[]} files The tarball's files.
+ * @param {string} name The package's name.
+ * @returns {void}
+ */
+function checkPrivacy(installed, files, name) {
+	for (const file of files) {
+		const text = fs.readFileSync(path.join(installed, file), 'utf8');
+		for (const [, domain] of text.matchAll(ADDRESS))
+			assert.match(domain.toLowerCase(), EXAMPLE_DOMAIN, `${name}: ${file} holds an address`);
+	}
+}
+
+/**
+ * Checks one packed package end to end.
+ * @param {Awaited<ReturnType<typeof Packer.packPackage>>} packed The tarball.
+ * @param {string[]} dependencies The tarballs of its @ergopti dependencies.
+ * @param {{files: string[], max_bytes: number}|null|undefined} expected Its ledger entry.
+ * @returns {Promise<void>}
+ */
+async function checkTarball(packed, dependencies, expected) {
+	assert.ok(expected, `${packed.name} is prepared but package-tarballs.json does not list it`);
+	assert.deepEqual(packed.files, expected.files, `${packed.name}: the tarball's files changed`);
+	assert.ok(
+		packed.bytes <= expected.max_bytes,
+		`${packed.name}: ${packed.bytes} bytes, over its ${expected.max_bytes} budget`
+	);
+	for (const file of ['LICENSE', 'README.md', 'CHANGELOG.md'])
+		assert.ok(packed.files.includes(file), `${packed.name}: the tarball lacks ${file}`);
+	const project = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-consumer-'));
+	try {
+		await install(project, [packed.file, ...dependencies]);
+		const installed = path.join(project, 'node_modules', ...packed.name.split('/'));
+		const pkg = JSON.parse(fs.readFileSync(path.join(installed, 'package.json'), 'utf8'));
+		checkPrivacy(installed, packed.files, packed.name);
+		await checkEntries(project, installed, pkg);
+		await checkExample(project, installed, packed.name);
+		const { publint } = await import('publint');
+		const { messages } = await publint({ pkgDir: installed, strict: true, pack: false });
+		assert.deepEqual(messages, [], `${packed.name}: publint reports a problem`);
+	} finally {
+		fs.rmSync(project, { recursive: true, force: true });
+	}
+}
+
+/**
+ * Lists the tarballs a package needs: its @ergopti dependencies, and theirs.
+ * @param {string} name The package's name.
+ * @param {Map<string, {packed: {file: string}, pkg: object}>} all Every packed package.
+ * @param {Set<string>} [seen] The names already listed.
+ * @returns {string[]} The tarballs, the package's own left out.
+ */
+function dependencyTarballs(name, all, seen = new Set([name])) {
+	const found = [];
+	for (const [dependency, version] of Object.entries(all.get(name).pkg.dependencies ?? {})) {
+		if (!dependency.startsWith(SCOPE) || seen.has(dependency)) continue;
+		seen.add(dependency);
+		const target = all.get(dependency);
+		assert.ok(target, `${name} depends on ${dependency}, which is not prepared for npm`);
+		assert.equal(version, target.pkg.version, `${name} depends on another ${dependency}`);
+		found.push(target.packed.file, ...dependencyTarballs(dependency, all, seen));
+	}
+	return found;
+}
+
+/** A small package that passes; each self-test breaks one thing in it. */
+const PLANTED = {
+	'package.json': JSON.stringify({
+		name: `${SCOPE}zz-planted`,
+		version: '0.1.0',
+		private: true,
+		description: 'A planted package.',
+		license: 'MIT',
+		type: 'module',
+		exports: { '.': './src/web/index.js' },
+		files: ['src', 'types', 'README.md', 'CHANGELOG.md'],
+		publishConfig: {
+			exports: { '.': { types: './types/src/web/index.d.ts', default: './src/web/index.js' } }
+		}
+	}),
+	'README.md':
+		"# Planted\n\n<!-- example -->\n\n```js\nimport { twice } from '@ergopti/zz-planted';\nconsole.log(twice(2));\n```\n\n```text\n4\n```\n",
+	'CHANGELOG.md': '# Planted\n',
+	'src/web/index.js':
+		'/**\n * Doubles.\n * @param {number} n A number.\n * @returns {number} Twice it.\n */\nexport function twice(n) {\n\treturn 2 * n;\n}\n'
+};
+const PLANTED_LEDGER = {
+	files: [
+		'CHANGELOG.md',
+		'LICENSE',
+		'README.md',
+		'package.json',
+		'src/web/index.js',
+		'types/src/web/index.d.ts'
+	],
+	max_bytes: 4000
+};
+
+/**
+ * Packs and checks the planted package after some changes.
+ * @param {string} work A temporary folder.
+ * @param {Record<string, (text: string) => string>} [edits] File to change.
+ * @param {object} [ledger] Its ledger entry.
+ * @returns {Promise<void>}
+ */
+async function plant(work, edits = {}, ledger = PLANTED_LEDGER) {
+	const dir = fs.mkdtempSync(path.join(work, 'planted-'));
+	for (const [file, text] of Object.entries(PLANTED)) {
+		fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+		const changed = edits[file] ? edits[file](text) : text;
+		assert.ok(!edits[file] || changed !== text, `the self-test did not change ${file}`);
+		fs.writeFileSync(path.join(dir, file), changed);
+	}
+	await checkTarball(await Packer.packPackage(dir, dir), [], ledger);
+}
+
+/**
+ * Proves that the gate passes a good package and refuses each broken one.
+ * @param {string} work A temporary folder.
+ * @returns {Promise<void>}
+ */
+async function selfTest(work) {
+	const entry = 'src/web/index.js';
+	await plant(work);
+	await Promise.all([
+		assert.rejects(plant(work, {}, null), /does not list it/),
+		assert.rejects(
+			plant(work, {}, { ...PLANTED_LEDGER, files: ['LICENSE'] }),
+			/the tarball's files changed/
+		),
+		assert.rejects(plant(work, {}, { ...PLANTED_LEDGER, max_bytes: 1 }), /over its 1 budget/),
+		assert.rejects(
+			plant(work, { [entry]: (text) => text.replace('2 * n', '3 * n') }),
+			/prints something else/
+		),
+		assert.rejects(
+			plant(work, { [entry]: (text) => `import '../../../outside.js';\n${text}` }),
+			/outside\.js/
+		),
+		assert.rejects(
+			plant(work, { [entry]: (text) => text.replace('{number} n', '{string} n') }),
+			/not assignable to parameter/
+		),
+		assert.rejects(
+			plant(work, { 'CHANGELOG.md': (text) => `${text}someone@mail.invalid.fr\n` }),
+			/CHANGELOG\.md holds an address/
+		),
+		assert.rejects(
+			plant(work, { 'package.json': (text) => text.replace('./types/src', './typings/src') }),
+			/exports name no file/
+		)
+	]);
+}
+
+(async () => {
+	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tarballs-'));
+	try {
+		await selfTest(work);
+		const all = new Map();
+		for (const { dir, kind } of loadModules(repoPaths.REPO_ROOT)) {
+			if (kind === 'app') continue;
+			const folder = path.join(repoPaths.REPO_ROOT, dir);
+			const pkg = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));
+			if (!pkg.publishConfig) continue;
+			all.set(pkg.name, { pkg, packed: await Packer.packPackage(folder, work) });
+		}
+		assert.deepEqual(
+			Object.keys(LEDGER).filter((name) => !all.has(name)),
+			[],
+			'package-tarballs.json lists a package that is not prepared'
+		);
+		await Promise.all(
+			[...all].map(([name, { packed }]) =>
+				checkTarball(packed, dependencyTarballs(name, all), LEDGER[name])
+			)
+		);
+		process.stdout.write(
+			`\u001b[32m[OK] package tarballs: ${all.size} prepared packages install, run their README example and type-check outside the repository.\u001b[0m\n`
+		);
+	} finally {
+		fs.rmSync(work, { recursive: true, force: true });
+	}
+})().catch((error) => {
+	process.stderr.write(`${error.stack}\n`);
+	process.exit(1);
+});
