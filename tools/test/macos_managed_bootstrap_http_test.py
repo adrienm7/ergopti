@@ -92,6 +92,7 @@ class BootstrapDownloadTests(unittest.TestCase):
             deadline=self.deadline,
             idle_timeout=1,
             request=request,
+            wait=lambda _seconds: None,
         )
         parameters.update(overrides)
         return BOOTSTRAP.download(**parameters)
@@ -182,6 +183,84 @@ class BootstrapDownloadTests(unittest.TestCase):
                     self.receive(lambda *args, **kwargs: response)
                 self.assertTrue(response.closed)
                 self.assertFalse(self.output.exists())
+
+    def resume(self, *responses, size=7):
+        """Download over scripted answers and return the offsets asked for."""
+        offsets, waits, given = [], [], iter(responses)
+
+        def request(url, **options):
+            asked = [value for name, value in options["headers"] if name == "Range"]
+            offsets.append(int(asked[0][6:-1]) if asked else 0)
+            answer = next(given)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        failure = None
+        with contextlib.redirect_stderr(io.StringIO()):
+            try:
+                self.receive(request, size=size, wait=waits.append, deadline=time.monotonic() + 600)
+            except BOOTSTRAP.BootstrapFailure as caught:
+                failure = caught.reason
+        return offsets, waits, failure
+
+    def test_download_resume_continues_a_cut_stream_where_it_stopped(self):
+        part = (("Content-Range", "bytes 3-6/7"),)
+        offsets, waits, failure = self.resume(
+            Response(302, headers=(("Location", "https://next.invalid/signed-1"),)),
+            Response(body=b"pay", terminal=False),
+            Response(302, headers=(("Location", "https://next.invalid/signed-2"),)),
+            Response(206, b"load", part),
+        )
+        self.assertIsNone(failure)
+        self.assertEqual(self.output.read_bytes(), b"payload")
+        self.assertEqual(offsets, [0, 0, 3, 3])
+        self.assertEqual(waits, [2])
+
+    def test_download_resume_accepts_the_whole_file_again(self):
+        offsets, _, failure = self.resume(Response(body=b"pay", terminal=False), Response())
+        self.assertIsNone(failure)
+        self.assertEqual(self.output.read_bytes(), b"payload")
+        self.assertEqual(offsets, [0, 3])
+
+    def test_download_resume_never_keeps_another_part_or_a_busy_page(self):
+        offsets, _, failure = self.resume(
+            Response(body=b"pay", terminal=False),
+            Response(503, b"<html>busy</html>"),
+            Response(206, b"pay", (("Content-Range", "bytes 0-6/7"),)),
+            Response(),
+        )
+        self.assertIsNone(failure)
+        self.assertEqual(self.output.read_bytes(), b"payload")
+        self.assertEqual(offsets, [0, 3, 3, 0])
+
+    def test_download_resume_tells_an_offline_computer_and_a_refusal_at_once(self):
+        for answer, reason in (
+            (BOOTSTRAP.BootstrapFailure("offline"), "offline"),
+            (Response(404), "http"),
+        ):
+            with self.subTest(reason=reason):
+                self.assertEqual(self.resume(answer), ([0], [], reason))
+                self.assertFalse(self.output.exists())
+
+    def test_download_resume_waits_for_a_lost_network_then_gives_up(self):
+        lost = [BOOTSTRAP.BootstrapFailure("offline") for _ in range(4)]
+        offsets, waits, failure = self.resume(Response(body=b"pay", terminal=False), *lost)
+        self.assertEqual((offsets, waits, failure), ([0, 3, 3, 3, 3], [2, 4, 8, 16], "offline"))
+        self.assertFalse(self.output.exists())
+
+    def test_download_resume_answers_the_shared_corpus(self):
+        vectors = rel("ergoptia.shared", "tests/corpus/network/download_retry_vectors.json")
+        corpus = json.loads((ROOT / vectors).read_text("utf-8"))
+        self.assertGreater(len(corpus["cases"]), 5)
+        for case in corpus["cases"]:
+            retry = BOOTSTRAP.DownloadRetry(BOOTSTRAP._retry_policy(), corpus["total"])
+            for failure, expected in zip(case["failures"], case["answers"], strict=True):
+                with self.subTest(case=case["name"], failure=failure):
+                    answer = retry.next(**failure)
+                    self.assertEqual(
+                        answer, expected and (expected["delay_ms"], expected["offset"])
+                    )
 
     def test_exclusive_destination_preserves_existing_file_and_symlink_target(self):
         target = Path(self.directory.name) / "foreign"

@@ -912,6 +912,7 @@
 		"test:browser:metrics-live-appearance": "node ./tools/test/browser/metrics-live-appearance.playwright.cjs",
 		"test:personal-info-editor-multiline": "node ./tools/test/test-personal-info-editor-multiline.cjs",
 		"test:prompt-editor-raw-whitespace": "node ./tools/test/test-prompt-editor-raw-whitespace.cjs",
+		"test:windows-download-resume": "node ./tools/test/test-windows-download-resume.cjs",
 		"test:crash-worker-partial-write": "node ./tools/test/test-crash-worker-partial-write.cjs",
 		"test:windows-relay-hop-socks-methods": "node ./tools/test/test-windows-relay-hop-socks-methods.cjs",
 		"test:typing-metrics-partial-live": "node ./tools/test/test-typing-metrics-partial-live.cjs",

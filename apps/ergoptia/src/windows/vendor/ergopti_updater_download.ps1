@@ -332,6 +332,58 @@ function Invoke-ErgoptiUpdaterDownload {
 
 # Release assets use the same WinHTTP attempt engine as the managed HTTP requests.
 # The legacy .NET function remains an explicitly selected path.
+# When a download that stopped half way is taken up again. The values are those of
+# the shared download_retry.json, and the function is the twin of download_retry.lua:
+# test-windows-download-resume.cjs compares both. This script is embedded in the staging worker, which reads no
+# shared file it was not given.
+$ErgoptiDownloadRetryPolicy = @{ max_failures = 5; max_attempts = 20; first_delay_ms = 2000; max_delay_ms = 30000;
+    http_statuses = @(408, 429, 500, 502, 503, 504); refused_reasons = @('file', 'certificate', 'cancelled', 'integrity') }
+
+function New-ErgoptiDownloadRetryState([int64]$Total) {
+    return @{ total = $Total; attempts = 0; failures = 0; best = [int64]0; answered = $false; ranges = $true }
+}
+
+# Answers one failure: the wait and the offset of the next attempt, or $null to give
+# up. $Failure holds received, answered, status, ranges and reason.
+function Get-ErgoptiDownloadRetry([hashtable]$State, [hashtable]$Failure) {
+    $Policy = $ErgoptiDownloadRetryPolicy
+    $State.attempts++
+    if ($Failure.received -gt $State.best) { $State.failures = 1; $State.best = [int64]$Failure.received } else { $State.failures++ }
+    $State.answered = $State.answered -or $Failure.answered
+    $State.ranges = $State.ranges -and $Failure.ranges
+    if ($Failure.reason -cin $Policy.refused_reasons) { return $null }
+    if ($Failure.status -ne 0) { if ($Failure.status -notin $Policy.http_statuses) { return $null } }
+    elseif (-not $State.answered) { return $null }
+    if ($State.failures -ge $Policy.max_failures -or $State.attempts -ge $Policy.max_attempts) { return $null }
+    $Offset = if ($State.ranges -and $Failure.received -lt $State.total) { [int64]$Failure.received } else { [int64]0 }
+    return @{ delay_ms = [int][Math]::Min($Policy.max_delay_ms, $Policy.first_delay_ms * [Math]::Pow(2, $State.failures - 1)); offset = $Offset }
+}
+
+# Says what one attempt of a file brought: the bytes of the file it may keep, and why
+# it is not the whole file. $Held is the offset it asked for.
+function Get-ErgoptiArtifactAttempt($Metrics, [int64]$Held, [int64]$Total) {
+    $Answered = $Metrics.status -in @(200, 206) -and -not $Metrics.proxy_answered
+    $Attempt = @{ start = $Held; delivered = [int64]0; answered = $Answered; ranges = $true; status = 0; reason = '' }
+    if ($Metrics.failure -ceq 'file_write') { $Attempt.reason = 'file' }
+    elseif ($Metrics.failure -ceq 'tls') { $Attempt.reason = 'certificate' }
+    elseif ($Metrics.failure -ceq 'oversize') { $Attempt.reason = 'integrity' }
+    if (-not $Answered) {
+        if ($Metrics.status -eq 416) { $Attempt.answered = $true; $Attempt.ranges = $false }
+        elseif ($Metrics.completed) { $Attempt.status = $Metrics.status }
+        return $Attempt
+    }
+    $Attempt.delivered = [int64]$Metrics.delivered
+    if ($Metrics.status -eq 200) {
+        # The whole file again: a proxy may drop the Range header.
+        if ($Held -ne 0) { $Attempt.start = [int64]0; $Attempt.ranges = $false }
+    } elseif ([string]$Metrics.headers.headers['content-range'] -cnotmatch ('^bytes ' + $Held + '-\d+/' + $Total + '\z')) {
+        # Another part than the one asked for has no place in the file.
+        $Attempt.delivered = [int64]0; $Attempt.ranges = $false
+    }
+    if ($Attempt.start + $Attempt.delivered -gt $Total) { $Attempt.reason = 'integrity' }
+    return $Attempt
+}
+
 function Invoke-ErgoptiUpdaterArtifactDownload {
     param(
         [Uri]$Destination, [string]$NewExe, [int]$TimeoutMs, [hashtable]$State,
@@ -361,7 +413,7 @@ function Invoke-ErgoptiUpdaterArtifactDownload {
     $Directory = $null
     $ParentOwnedCapture = $false
     $Engine = $null
-    $Input = $null
+    $Files = @{ output = $null; owner = $null }
     $Output = $null
     $OutputOwner = $null
     $Answer = @{ child_quiesced = $false }
@@ -439,6 +491,44 @@ function Invoke-ErgoptiUpdaterArtifactDownload {
             }
             return $Selection
         }
+        # Appends one attempt's bytes to the destination, which keeps them while the
+        # capture file serves the next attempt.
+        $Keep = {
+            param([int64]$Start)
+            $State.Stage = 'file_read'
+            $Part = [IO.File]::Open($Parameters.response_path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+            try {
+                $State.Stage = 'file_create'
+                if ($null -eq $Files.output) {
+                    if ($null -eq $OpenDestination) {
+                        $Files.output = [IO.File]::Open($NewExe, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+                    } else {
+                        $Adopted = $null
+                        try { $Files.owner = Open-ErgoptiOwnedArtifactOutput $OpenDestination $NewExe $AuthenticatedSize ([ref]$Adopted) }
+                        finally { $Files.output = $Adopted }
+                    }
+                    $State.StagedExecutableOwned = $true
+                }
+                if ($null -ne $Files.owner) { Assert-ErgoptiOwnedArtifactOutputCurrent $Files.owner }
+                $State.Stage = 'file_write'
+                $Files.output.SetLength($Start)
+                $Files.output.Position = $Start
+                $Bytes = New-Object byte[] 65536
+                while ($true) {
+                    $null = $Engine.GetRemainingBudget()
+                    $State.Stage = 'file_read'
+                    $Count = $Part.Read($Bytes, 0, $Bytes.Length)
+                    $null = $Engine.GetRemainingBudget()
+                    if ($Count -eq 0) { break }
+                    $State.Stage = 'file_write'
+                    $Files.output.Write($Bytes, 0, $Count)
+                }
+                return $Files.output.Position
+            } finally { $Part.Dispose() }
+        }
+        $FirstDestination = $Destination
+        $Retry = New-ErgoptiDownloadRetryState $AuthenticatedSize
+        $Held = [int64]0
         $MaximumHops = $null
         $Hop = 0
         while ($true) {
@@ -456,6 +546,7 @@ function Invoke-ErgoptiUpdaterArtifactDownload {
                 continue
             }
             $Metrics = $null
+            $Parameters.headers = @(if ($Held -gt 0) { [pscustomobject]@{ name = 'Range'; value = 'bytes=' + $Held + '-' } })
             for ($RouteOrdinal = 0; $RouteOrdinal -lt $Selection.Routes.Count; $RouteOrdinal++) {
                 $Route = $Selection.Routes[$RouteOrdinal]
                 if ($Route.Kind -ceq 'proxy' -and -not $Capability.sspi) {
@@ -463,69 +554,63 @@ function Invoke-ErgoptiUpdaterArtifactDownload {
                 }
                 $State.Stage = 'connect'
                 $State.Receipt = @{ backend = 'winhttp'; stage = 'connect'; failure_provenance = 'unknown'; tls_verification = 'enforced' }
-                $Metrics = $Engine.InvokeRoute($Destination, $Route, 'GET', $false, $false)
+                $Metrics = $Engine.InvokeRoute($Destination, $Route, 'GET', $false, $true)
                 # A complete response is the origin's unless the proxy produced it
                 # (a refused tunnel or an unanswered proxy challenge).
                 if ($Metrics.completed -and -not $Metrics.proxy_answered) { break }
                 $State.Receipt = $Engine.GetFailureReceipt($Metrics, $Destination)
-                if (-not $Engine.TestFailover($Metrics, $Route)) {
-                    throw [InvalidOperationException]::new('Artifact transport was refused.')
-                }
+                if (-not $Engine.TestFailover($Metrics, $Route)) { break }
             }
-            if ($null -eq $Metrics -or -not $Metrics.completed -or $Metrics.proxy_answered -or -not $Engine.ChildQuiesced()) {
+            if ($null -eq $Metrics -or $Metrics.proxy_answered -or -not $Engine.ChildQuiesced()) {
                 throw [InvalidOperationException]::new('All artifact routes were refused.')
             }
-            if ($Metrics.status -in @(301, 302, 303, 307, 308)) {
+            if ($Metrics.completed -and $Metrics.status -in @(301, 302, 303, 307, 308)) {
                 if ($Hop -ge $MaximumHops -or -not $Metrics.headers.headers.ContainsKey('location')) { throw 'Artifact redirect was refused.' }
                 $Destination = [Uri]::new($Destination, $Metrics.headers.headers.location)
                 Assert-ErgoptiUpdaterDestination $Destination
                 $Hop++
                 continue
             }
-            if ($Metrics.status -ne 200) {
+            $Attempt = Get-ErgoptiArtifactAttempt $Metrics $Held $AuthenticatedSize
+            $Received = $Attempt.start + $Attempt.delivered
+            if ($Metrics.completed -and $Attempt.reason -ceq '' -and $Attempt.answered -and $Received -eq $AuthenticatedSize) {
+                $Held = $Attempt.start
+                break
+            }
+            if ($Metrics.completed -and -not $Attempt.answered) {
                 $State.Receipt = @{ backend = 'winhttp'; stage = 'http'; failure_provenance = 'verified';
                     http_status = $Metrics.status; http_response_source = 'unavailable' }
-                throw [InvalidOperationException]::new('Artifact HTTP response was refused.')
             }
-            if ($Metrics.delivered -ne $AuthenticatedSize) {
-                $State.Reason = 'verify'
-                throw [InvalidOperationException]::new('Authenticated artifact size mismatch.')
+            $Next = Get-ErgoptiDownloadRetry $Retry @{ received = $(if ($Attempt.delivered -gt 0) { $Received } else { $Held });
+                answered = $Attempt.answered; status = $Attempt.status; ranges = $Attempt.ranges; reason = $Attempt.reason }
+            if ($null -eq $Next -or $Next.delay_ms -ge $Engine.GetRemainingBudget()) {
+                if ($Metrics.completed -and $Attempt.answered) {
+                    $State.Reason = 'verify'
+                    throw [InvalidOperationException]::new('Authenticated artifact size mismatch.')
+                }
+                throw [InvalidOperationException]::new('Artifact transport was refused.')
             }
-            break
+            if ($Next.offset -gt $Held) {
+                if ((& $Keep $Attempt.start) -ne $Next.offset) { $State.Reason = 'verify'; throw 'Interrupted artifact copy size mismatch.' }
+            }
+            $Held = $Next.offset
+            # Emptied before the kept bytes are told: a progress reader adds both.
+            [IO.File]::WriteAllBytes($Parameters.response_path, [byte[]]@())
+            if ($State.ContainsKey('Transfer')) { $State.Transfer.held = $Held }
+            [Threading.Thread]::Sleep($Next.delay_ms)
+            # From the first URL: a release link is signed for some minutes only.
+            $Destination = $FirstDestination
+            $Hop = 0
         }
         $State.Receipt = @{}
-        $State.Stage = 'file_read'
-        $Input = [IO.File]::Open($Parameters.response_path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::None)
-        if ($Input.Length -ne $AuthenticatedSize) { $State.Reason = 'verify'; throw 'Captured artifact size changed.' }
-        $State.Stage = 'file_create'
-        if ($null -eq $OpenDestination) {
-        $Output = [IO.File]::Open($NewExe, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-        } else {
-            $OutputOwner = Open-ErgoptiOwnedArtifactOutput $OpenDestination $NewExe $AuthenticatedSize ([ref]$Output)
-        }
-        $State.StagedExecutableOwned = $true
-        if ($null -ne $OutputOwner) { Assert-ErgoptiOwnedArtifactOutputCurrent $OutputOwner }
-        $Bytes = New-Object byte[] 65536
-        $Copied = [int64]0
-        while ($true) {
-            $null = $Engine.GetRemainingBudget()
-            $State.Stage = 'file_read'
-            $Count = $Input.Read($Bytes, 0, $Bytes.Length)
-            $null = $Engine.GetRemainingBudget()
-            if ($Count -eq 0) { break }
-            $State.Stage = 'file_write'
-            $Output.Write($Bytes, 0, $Count)
-            $Copied += $Count
-        }
-        if ($Copied -ne $AuthenticatedSize) { $State.Reason = 'verify'; throw 'Artifact copy size mismatch.' }
+        if ((& $Keep $Held) -ne $AuthenticatedSize) { $State.Reason = 'verify'; throw 'Artifact copy size mismatch.' }
+        $Output = $Files.output; $OutputOwner = $Files.owner
         $State.Stage = 'file_write'
         if ($null -ne $OutputOwner) { Assert-ErgoptiOwnedArtifactOutputCurrent $OutputOwner }
         $Output.Flush($true)
         if ($null -ne $OutputOwner) { Assert-ErgoptiOwnedArtifactOutputCurrent $OutputOwner }
         $null = $Engine.GetRemainingBudget()
-        $Output.Dispose(); $Output = $null
-        $State.Stage = 'file_read'
-        $Input.Dispose(); $Input = $null
+        $Output.Dispose(); $Output = $null; $Files.output = $null
         $null = $Engine.GetRemainingBudget()
         return $AuthenticatedSize
     } catch {
@@ -534,8 +619,7 @@ function Invoke-ErgoptiUpdaterArtifactDownload {
         $State.Receipt = Get-ErgoptiUpdaterFailureReceipt $_.Exception $State
         throw
     } finally {
-        Close-ErgoptiUpdaterResource $Output 'output' 'file_write' $State
-        Close-ErgoptiUpdaterResource $Input 'input' 'file_read' $State
+        Close-ErgoptiUpdaterResource $Files.output 'output' 'file_write' $State
         if ($null -ne $Directory -and -not $ParentOwnedCapture) {
             if ($null -ne $Engine -and -not $Engine.ChildQuiesced()) {
                 $State.NativeCleanupDebt = $true

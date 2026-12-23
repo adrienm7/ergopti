@@ -177,6 +177,8 @@ local MODULES = {
 	"tests.unit.core.network.engine.test_managed_http_deadline_native",
 	"tests.unit.core.network.engine.test_managed_http_queued_deadline",
 	"tests.unit.core.network.engine.test_proxy_policy_contract",
+	"tests.unit.core.network.engine.test_download_resume_native",
+	"tests.unit.core.network.engine.test_download_retry_contract",
 	"tests.unit.core.network.engine.test_route_plan_contract",
 	"tests.unit.core.network.engine.test_proxy_auth_relay",
 	"tests.unit.core.network.engine.test_proxy_override_contract",

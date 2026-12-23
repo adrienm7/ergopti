@@ -23,9 +23,10 @@ function New-OllamaOwnedCurlCapture($Wal, [string]$Stage, $Directories) {
 # A watcher runspace reads the capture's length meanwhile and prints one transfer
 # line at each new whole percentage: at most 101 short lines, far below the task's
 # output ceiling, and never the last line, which stays the receipt. The length
-# only grows (a failover or a redirect restarts at zero bytes), and the printed
-# percentage never goes back.
-function Start-OllamaArchiveProgress([string]$Path, [int64]$Total, [int]$IntervalMs, [IO.TextWriter]$Writer) {
+# only grows (a failover, a redirect or a new attempt restarts at zero bytes), and
+# the printed percentage never goes back. $Transfer.held counts the bytes an
+# interrupted transfer already kept.
+function Start-OllamaArchiveProgress([string]$Path, [int64]$Total, [int]$IntervalMs, [IO.TextWriter]$Writer, [hashtable]$Transfer = @{ held = [int64]0 }) {
 	if ($Path -cnotmatch '^[A-Za-z]:\\' -or $Total -le 0 -or $IntervalMs -le 0 -or $null -eq $Writer) {
 		throw 'Archive progress requires its capture, pinned size and interval.'
 	}
@@ -33,7 +34,7 @@ function Start-OllamaArchiveProgress([string]$Path, [int64]$Total, [int]$Interva
 	$shell = [PowerShell]::Create()
 	try {
 		$null = $shell.AddScript({
-			param($Path, $Total, $IntervalMs, $Stop, $Writer)
+			param($Path, $Total, $IntervalMs, $Stop, $Writer, $Transfer)
 			Set-StrictMode -Version Latest
 			$ErrorActionPreference = 'Stop'
 			$told = -1
@@ -42,7 +43,7 @@ function Start-OllamaArchiveProgress([string]$Path, [int64]$Total, [int]$Interva
 				# print an empty size instead of stopping.
 				$capture = [IO.FileInfo]::new($Path)
 				if (-not $capture.Exists) { throw 'The archive capture is missing.' }
-				$bytes = [int64]$capture.Length
+				$bytes = [int64]$capture.Length + [int64]$Transfer.held
 				$percent = [int][Math]::Min(100, [Math]::Floor($bytes * 100 / $Total))
 				if ($percent -gt $told) {
 					$told = $percent
@@ -51,7 +52,7 @@ function Start-OllamaArchiveProgress([string]$Path, [int64]$Total, [int]$Interva
 				}
 				if ($Stop.WaitOne($IntervalMs)) { return }
 			}
-		}).AddArgument($Path).AddArgument($Total).AddArgument($IntervalMs).AddArgument($stop).AddArgument($Writer)
+		}).AddArgument($Path).AddArgument($Total).AddArgument($IntervalMs).AddArgument($stop).AddArgument($Writer).AddArgument($Transfer)
 		return @{ shell = $shell; stop = $stop; handle = $shell.BeginInvoke() }
 	} catch { $shell.Dispose(); $stop.Dispose(); throw }
 }
@@ -78,7 +79,8 @@ function Invoke-OllamaManagedArchiveDownload {
 		-not $Source.stream.CanRead -or $ConnectTimeoutMs -le 0 -or
 		$DeadlineMs -le 0 -or $StartedTick -le 0 -or $ProgressIntervalMs -le 0) { throw 'Managed archive acquisition requires its original source and clock.' }
 	$state = @{ Stage = 'file_create'; Reason = 'download'; Receipt = @{};
-		CleanupDebt = @(); NativeCleanupDebt = $false; PacFallbackStage = '' }
+		CleanupDebt = @(); NativeCleanupDebt = $false; PacFallbackStage = '';
+		Transfer = [hashtable]::Synchronized(@{ held = [int64]0 }) }
 	$null = Get-ErgoptiUpdaterRemainingMilliseconds $StartedTick $DeadlineMs $state
 	$stagePath = [IO.Path]::Combine($Root.path, '.stage-' + $Ticket)
 	$drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($stagePath))
@@ -123,7 +125,7 @@ function Invoke-OllamaManagedArchiveDownload {
 			param($DestinationUrl, $RemainingMs)
 			return Resolve-ErgoptiNativeNetworkRoutes $DestinationUrl $RemainingMs $ReadConfig $ReadEnvironment $PolicyPath $DefaultsPath
 		}
-		$progress = Start-OllamaArchiveProgress ([IO.Path]::Combine($state.OwnedCaptureDirectory, 'artifact.bin')) $Source.pin.bytes $ProgressIntervalMs ([Console]::Out)
+		$progress = Start-OllamaArchiveProgress ([IO.Path]::Combine($state.OwnedCaptureDirectory, 'artifact.bin')) $Source.pin.bytes $ProgressIntervalMs ([Console]::Out) $state.Transfer
 		try {
 			$bytes = Invoke-ErgoptiUpdaterArtifactDownload ([Uri]$Source.url) $destination $ConnectTimeoutMs $state $resolver $DeadlineMs $StartedTick $Source.pin.bytes $PolicyPath $DefaultsPath $ReadEnvironment $factory
 		} finally { Stop-OllamaArchiveProgress $progress }

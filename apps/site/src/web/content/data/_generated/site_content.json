@@ -43183,10 +43183,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 952,
+			"js_checks": 953,
 			"windows_ahk_files": 2097,
 			"macos_lua_files": 2470,
-			"linux_lua_files": 1123,
+			"linux_lua_files": 1126,
 			"shared_lua_files": 2
 		}
 	},
