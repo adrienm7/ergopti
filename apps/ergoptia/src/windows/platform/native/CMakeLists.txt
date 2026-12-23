@@ -20,7 +20,8 @@ add_library(ergopti_nav_owner SHARED
 	terminal_output_plan.c
 	hook_trace.c
 	editor_replace.c
-	tray_icon/tray_icon_worker.c
+	workers/tray_icon/tray_icon_worker.c
+	workers/wlan_probe/wlan_probe.c
 	nav_event_owner.def
 )
 
@@ -69,13 +70,21 @@ add_executable(ergopti_terminal_output_plan_test
 target_compile_features(ergopti_terminal_output_plan_test PRIVATE c_std_11)
 
 add_executable(ergopti_tray_icon_worker_test
-	tray_icon/tray_icon_worker.c
-	tray_icon/tray_icon_worker_test.c
+	workers/tray_icon/tray_icon_worker.c
+	workers/tray_icon/tray_icon_worker_test.c
 )
 target_compile_features(ergopti_tray_icon_worker_test PRIVATE c_std_11)
 target_compile_definitions(ergopti_tray_icon_worker_test PRIVATE
 	ERGOPTI_NAV_TESTING=1)
 target_link_libraries(ergopti_tray_icon_worker_test PRIVATE user32 shell32)
+
+add_executable(ergopti_wlan_probe_test
+	workers/wlan_probe/wlan_probe.c
+	workers/wlan_probe/wlan_probe_test.c
+)
+target_compile_features(ergopti_wlan_probe_test PRIVATE c_std_11)
+target_compile_definitions(ergopti_wlan_probe_test PRIVATE
+	ERGOPTI_NAV_TESTING=1)
 
 add_executable(ergopti_hook_trace_test
 	hook_trace.c
@@ -105,6 +114,9 @@ if(MSVC)
 	set_property(TARGET ergopti_tray_icon_worker_test PROPERTY
 		MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	target_compile_options(ergopti_tray_icon_worker_test PRIVATE /W4 /WX /wd5105)
+	set_property(TARGET ergopti_wlan_probe_test PROPERTY
+		MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+	target_compile_options(ergopti_wlan_probe_test PRIVATE /W4 /WX /wd5105)
 	target_compile_options(ergopti_nav_owner PRIVATE /W4 /WX /wd5105)
 	target_compile_options(ergopti_nav_event_owner_test PRIVATE /W4 /WX /wd5105)
 endif()
@@ -115,6 +127,7 @@ if(BUILD_TESTING)
 		COMMAND ergopti_terminal_capture_owned_test)
 	add_test(NAME ergopti_hook_trace_test COMMAND ergopti_hook_trace_test)
 	add_test(NAME ergopti_tray_icon_worker_test COMMAND ergopti_tray_icon_worker_test)
+	add_test(NAME ergopti_wlan_probe_test COMMAND ergopti_wlan_probe_test)
 	add_test(NAME ergopti_terminal_output_plan_test
 		COMMAND ergopti_terminal_output_plan_test)
 	add_test(NAME ergopti_replay_route_core_test

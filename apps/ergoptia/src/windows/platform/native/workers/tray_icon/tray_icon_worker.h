@@ -1,4 +1,4 @@
-// platform/native/tray_icon/tray_icon_worker.h
+// platform/native/workers/tray_icon/tray_icon_worker.h
 /**
  * @file tray_icon_worker.h
  * @brief One notification-area icon published from its own thread.

@@ -1,4 +1,4 @@
-// platform/native/tray_icon/tray_icon_worker_test.c
+// platform/native/workers/tray_icon/tray_icon_worker_test.c
 /**
  * @file tray_icon_worker_test.c
  * @brief The notification icon worker against a deliberately slow Explorer.

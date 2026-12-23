@@ -1,4 +1,4 @@
-// platform/native/tray_icon/tray_icon_worker.c
+// platform/native/workers/tray_icon/tray_icon_worker.c
 /**
  * @file tray_icon_worker.c
  * @brief Publishes one notification-area icon from a dedicated thread.
