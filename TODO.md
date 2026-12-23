@@ -527,20 +527,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
       another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
 
-- [ ] **Linux keys never wait for the accessibility focus (maintainer decision, 2026-11-25; reverted 2026-11-26).**
-      Reverted before the v1.0.10 release: a control that turns into a password field on the same object sends no
-      focus event, so keys read a stale receipt and typed into it (`run_secure_focus_watch.py`, « same native object
-      changes to password role »). To re-land: have the focus worker report role and state changes of the focused
-      object (AT-SPI `object:state-changed` / role property events), then read the receipt again. Original item: Arch,
-      KDE Plasma Wayland, Brave and Discord: every key waited the 20 ms barrier (`focus_barrier_timeout_ms`) for a
-      fresh AT-SPI answer, twice per character (`Slow input.char 21.44 ms own`, `input.dispatch` about 21 ms).
-      Decided: a key reads the last receipt the focus worker already sent (`watch.snapshot()`), never a barrier; the
-      password-manager list, the private-window filter and the password-field latch still close it. Proof:
-      `test_focus_guard_input_latency.lua` (no barrier step, no query, with a silent or slow worker; a latched password
-      field stays closed). Left: on the tester's machine, type a paragraph in Brave and in Discord and check the log has
-      no `Slow input.char` or `Slow input.dispatch` line of about 20 ms; then Tab into a password field and check that
-      a hotstring trigger typed there does not expand. macOS and Windows have no such wait (their key paths read a
-      cached field verdict).
 - [ ] **[FIELD] A layout install keeps the layout manager open (maintainer decision, 2026-11-25).** Arch, KDE Plasma
       Wayland: installing Ergopti from the layout manager restarted the daemon and closed the window, and logged a
       spurious « WebKit process for 'layout_manager' terminated » ERROR. Linux now reloads the layout's hotstring
