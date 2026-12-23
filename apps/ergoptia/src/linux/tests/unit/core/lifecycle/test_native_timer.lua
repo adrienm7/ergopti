@@ -88,7 +88,7 @@ local require = function(name) assert(name == "core.timing.engine.native_timer")
 		assert(not source:find(marker, first + #marker, true), "HTTP fixture owner must be unique")
 		local arm = assert(source:find("\t\tlocal function arm()", first, true))
 		local last = assert(source:find("\n\t\tuv.update_time()", arm, true))
-		local bound = assert(tonumber(source:match("assert%(requests%(%) == 1 and duration >= 25 and duration < (%d+)%)")))
+		local bound = assert(tonumber(source:match("local HTTP_DEADLINE_MS = (%d+)\n")))
 		local contract = (source:match("local HTTP_DEADLINE_MS = [^\n]+\n") or "")
 			.. (source:match("local HTTP_STALE_WORK_MS = [^\n]+\n") or "")
 		local compile = loadstring or load
@@ -119,7 +119,7 @@ local require = function(name) assert(name == "core.timing.engine.native_timer")
 			return timeout, wall, expiry - wall
 		end
 		local timeout, blocked, remaining = exercise(Timer.start)
-		helpers.assert_eq(timeout, bound, "cold curl receives the unchanged asserted completion budget")
+		helpers.assert_eq(timeout, bound, "cold curl receives the whole declared deadline")
 		helpers.assert_true(blocked > timeout, "blocked work must exceed the deadline to retain the original bug")
 		helpers.assert_eq(remaining, timeout, "actual native timer owner preserves the full new relative deadline")
 		local stale_timeout, stale_blocked, stale_remaining = exercise(function(backend, ...)

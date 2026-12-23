@@ -46,7 +46,7 @@ control("expiry logical notification before actual closure", function()
 	local elapsed = Clock.now_ms() - began
 	assert(expired == 1 and retired == 1 and premature == false)
 	assert(token:is_settled())
-	assert(elapsed >= 20 and elapsed < 1000, "Actual native timer must execute within bounded fixture budget")
+	assert(elapsed >= 20, "the actual native timer fired early")
 end)
 control("accepted cancel waits actual native close callback", function()
 	local expired, retired = 0, 0

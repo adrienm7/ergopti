@@ -610,7 +610,7 @@ _NECP_Phase(Exports, Token, Minimum) {
 			"UInt*", &Phase, "UInt*", &NativeError, "Int"), "BUSINESS: actual native phase receipt")
 		if Phase >= Minimum
 			return {Phase: Phase, NativeError: NativeError}
-		AssertTrue(TickElapsed(Started) < 5000, "BUSINESS: actual native worker phase timed out")
+		AssertTrue(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "BUSINESS: actual native worker phase timed out")
 		_SR_TreePoll()
 		Sleep(10)
 	}

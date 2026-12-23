@@ -62,7 +62,7 @@ _RQS_RealRefusalWaitsForNativeExit() {
 		ReloadTerminalHandoffRefuse(Record, "native regression")
 		Started := A_TickCount
 		while State.Callbacks == 0 || State.Closes == 0 {
-			AssertTrue(A_TickCount - Started < 5000, "The actual owned stop must complete through timer polling.")
+			AssertTrue(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "The actual owned stop must complete through timer polling.")
 			Sleep(10)
 		}
 		AssertEqual(0, State.Wait, "The real refusal callback sees WAIT_OBJECT_0 on its still-owned process handle.")
