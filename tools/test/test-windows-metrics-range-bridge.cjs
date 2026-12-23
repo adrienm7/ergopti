@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('assert');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -476,6 +477,7 @@ function snapshotReceiptCustody(existing, mutation) {
 	const context = vm.createContext({
 		assert,
 		path,
+		HANG_BOUND_MS,
 		__dirname: path.join(root, 'tools/test/support'),
 		process: { env: { OWNED: 'retained' } },
 		os: { tmpdir: () => '/owned-temp' },
