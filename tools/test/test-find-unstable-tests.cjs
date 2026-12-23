@@ -23,7 +23,10 @@ const SAMPLES = [
 			'	while State.Calls == 0 && TickElapsed(Started) < 15000 {',
 			'		&& ((A_TickCount - Started) & 0xFFFFFFFF) < 5000',
 			'	AssertTrue(WinWaitActive("ahk_id " . Target.Hwnd, , 2), "active")',
-			'	ProcessWaitClose(Pid, 5)'
+			'	ProcessWaitClose(Pid, 5)',
+			'	while !Done && !TickExpired64(Started, 10000)',
+			'	Deadline := A_TickCount + 5000',
+			'_Await(Condition, TimeoutMs := 3000) {'
 		],
 		[
 			'	while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {',
@@ -31,7 +34,9 @@ const SAMPLES = [
 			'	while A_TickCount - Started < 100',
 			'	WinWaitActive("ahk_id " . Target.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)',
 			'	WinWaitClose("ahk_id " . Hwnd)',
-			'	Bytes := ClipWait(0, 1)'
+			'	Bytes := ClipWait(0, 1)',
+			'	Now := A_TickCount + 1000',
+			'	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS'
 		]
 	],
 	[

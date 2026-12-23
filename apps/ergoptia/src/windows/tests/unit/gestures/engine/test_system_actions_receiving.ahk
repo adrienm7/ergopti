@@ -16,7 +16,7 @@
 #Requires AutoHotkey v2.0
 
 ; How long a real worker may take to start PowerShell and exit.
-global PWRT_WORKER_TIMEOUT_MS := 60000
+global PWRT_WORKER_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 
 ; The real SystemControl, refusing any command but the scenario's own, so the
 ; production Clear-RecycleBin of every drive can never run here.

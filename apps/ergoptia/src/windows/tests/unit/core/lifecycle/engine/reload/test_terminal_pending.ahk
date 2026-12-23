@@ -522,7 +522,7 @@ _RTP_RealPortOwnsTheSuccessorProcess() {
 			"a running successor must probe alive")
 		AssertTrue(Port["terminate"].Call(Successor),
 			"the port must stop the exact successor")
-		AssertEqual(0, PLC_WaitHandle(Successor["handle"], 5000),
+		AssertEqual(0, PLC_WaitHandle(Successor["handle"], TEST_NATIVE_SETTLE_TIMEOUT_MS),
 			"termination must end the owned process")
 		AssertFalse(Port["alive"].Call(Successor),
 			"an exited successor must probe dead through the same handle")
@@ -558,7 +558,7 @@ _RTP_FailingSuccessorExitsOnItsOwn() {
 			Successor := ReloadSuccessorLaunch(Command, Dir)
 			try {
 				Started := A_TickCount
-				while ReloadSuccessorAlive(Successor) && !TickExpired64(Started, 10000)
+				while ReloadSuccessorAlive(Successor) && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 					Sleep(50)
 				AssertFalse(ReloadSuccessorAlive(Successor),
 					Name . ": a successor whose boot fails must exit, not wait on a dialog")

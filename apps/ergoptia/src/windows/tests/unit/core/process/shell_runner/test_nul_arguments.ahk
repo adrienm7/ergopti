@@ -24,7 +24,7 @@ _SRNUL_Done(State, Code, Output, Errors) {
 ; Launches the argv echo fixture and returns whether start() admitted it. On
 ; admission the completion is awaited so the receipt (if any) is final.
 _SRNUL_Launch(SpawnFn, Executable, Values, ReceiptPath) {
-	static TimeoutMs := 10000
+	static TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS
 	State := Map("done", false)
 	Args := ["/ErrorStdOut", A_ScriptDir . "\support\argv_echo.ahk", ReceiptPath]
 	for Value in Values

@@ -1809,7 +1809,7 @@ _HNPU_BackspaceRestoresThroughTheEditor(Mode) {
 		; The editor refuses before any change while the Backspace has not reached
 		; the document: the same request is asked again, until the settle window ends.
 		Refusals := Mode == "late" ? 1 : Mode == "never" ? 1000 : 0
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while Refusals > 0 && A_TickCount < Deadline {
 			Count := State["Requests"].Length
 			_HNPU_Settle(State["Requests"][Count], false)

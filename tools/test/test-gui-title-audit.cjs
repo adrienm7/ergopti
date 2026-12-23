@@ -621,8 +621,8 @@ function assertNativeFileFilterBehavior(source) {
 		assert.ok(probe.includes(invariant), `the actual native producer retains ${invariant}`);
 	assert.match(
 		source,
-		/^_NDT_RunChild\([^\n]*TimeoutMs := 15000\) \{/m,
-		'unrelated native families preserve their original process bound'
+		/^_NDT_RunChild\([^\n]*TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS\) \{/m,
+		'unrelated native families keep the bound of the suite'
 	);
 	assert.match(
 		body('_NDT_RunChild'),

@@ -165,7 +165,7 @@ _RPA_WithFixture(Body) {
 	Context := Map("directory", Directory, "script", Script, "output", Output, "scalar", Scalar)
 	try Body.Call(Context)
 	finally {
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !ProgramActions_Stop(true) && A_TickCount < Deadline
 			Sleep(10)
 		AssertEqual(0, _UserProgramEntries.Count, "owned native child is retired before fixture cleanup")
@@ -182,7 +182,7 @@ _RPA_WithFixture(Body) {
 
 _RPA_WaitSettled() {
 	global _UserProgramEntries
-	Deadline := A_TickCount + 5000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while _UserProgramEntries.Count != 0 && A_TickCount < Deadline
 		Sleep(10)
 	AssertEqual(0, _UserProgramEntries.Count, "native tree reports strict terminal settlement")
@@ -543,7 +543,7 @@ _RPA_IndependentLiteralScript(Context) {
 		}
 	} finally {
 		try {
-			Deadline := A_TickCount + 5000
+			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			StopReceipt := ProgramActions_Stop(true)
 			while !((StopReceipt is Integer) && StopReceipt == 1) && A_TickCount < Deadline {
 				Sleep(10)
@@ -555,7 +555,7 @@ _RPA_IndependentLiteralScript(Context) {
 				Assert(DllCall("Kernel32\TerminateJobObject", "Ptr", JobObserver,
 					"UInt", SR_TREE_TERMINATE_EXIT_CODE, "Int"), "failed-fixture cleanup stops only its exact Job")
 			ProcessExited := !ProcessObserver || _SRTOW_WaitForExactProcessExit(ProcessObserver)
-			Deadline := A_TickCount + 5000
+			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			while JobObserver && _SRTOW_ExactJobActiveProcessCount(JobObserver) != 0 && A_TickCount < Deadline
 				Sleep(10)
 			JobEmpty := !JobObserver || _SRTOW_ExactJobActiveProcessCount(JobObserver) == 0

@@ -231,7 +231,7 @@ _MP_RealBackgroundTimer() {
 		; The headless runner is itself a foreground thread. Lower its priority
 		; to model an idle driver while exercising actual one-shot callbacks.
 		Thread("Priority", -2)
-		Deadline := A_TickCount + 1500
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while Owner.Pending.Count > 0 && A_TickCount < Deadline
 			Sleep(5)
 		AssertEqual(0, Owner.Pending.Count, "background callbacks finish every prepared leaf")
@@ -430,7 +430,7 @@ _MPA_StartAdmission(Reject) {
 		AssertTrue(_MPA_Start(Owner, State), "the same owner must admit a genuine native timer")
 		AssertEqual(1, State.NativeAdmissions)
 		Thread("Priority", -2)
-		Deadline := A_TickCount + 1500
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while Owner.Pending.Count > 0 && A_TickCount < Deadline
 			Sleep(5)
 		AssertEqual(0, Owner.Pending.Count, "actual native callbacks must finish the prepared menu")
@@ -486,7 +486,7 @@ _MPA_RearmAdmission() {
 		AssertTrue(_MPA_Start(Owner, State))
 		AssertEqual(1, State.NativeAdmissions)
 		Thread("Priority", -2)
-		Deadline := A_TickCount + 1500
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while State.Errors.Length == 0 && A_TickCount < Deadline
 			Sleep(5)
 		Thread("Priority", 0)
@@ -503,7 +503,7 @@ _MPA_RearmAdmission() {
 		State.RejectRearm := false
 		AssertTrue(_MPA_Start(Owner, State))
 		Thread("Priority", -2)
-		Deadline := A_TickCount + 1500
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while Owner.Pending.Count > 0 && A_TickCount < Deadline
 			Sleep(5)
 		Thread("Priority", 0)

@@ -46,18 +46,29 @@ const waitsForCondition = (line) =>
 const HANG_BOUND_MS = 60000;
 const HANG_BOUND_NS = HANG_BOUND_MS * 1e6;
 
+// How an AutoHotkey wait spells its bound in milliseconds.
+const AHK_BOUNDS = [
+	{ exec: (line) => waitsForCondition(line) && ELAPSED_BOUND.exec(line) },
+	/(?<!["\w])TickExpired(?:64)?\([^,()]+,\s*(\d+)\)/,
+	/\b(?:Deadline|Limit)\w*\s*:=\s*A_TickCount\s*\+\s*(\d+)\b/,
+	/\b(?:Timeout(?:Ms)?|_TIMEOUT_MS)\s*:=\s*(\d+)\b/
+];
+const ELAPSED_BOUND = new RegExp(`${AHK_ELAPSED}\\s*<=?\\s*(\\d+)(?!\\s*\\*)\\b`);
+// These built-ins take their bound in seconds.
+const SECONDS_BOUND = /\b(?:WinWait\w*|ProcessWait\w*)\(.*,\s*[1-9]\d*(?:\.\d+)?\)/;
+
+// Below it, a loop watches that nothing happens.
+const QUIET_BOUND_MS = 200;
+
+/** Whether a wait's bound, in milliseconds, could end a healthy wait. */
+const tooShort = (digits) => Number(digits) >= QUIET_BOUND_MS && Number(digits) < HANG_BOUND_MS;
+
 const SHAPES = {
 	'short-deadline': {
 		instead:
 			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS: it ends as soon as its condition holds',
 		ahk: (line) =>
-			(waitsForCondition(line) &&
-				Number(
-					new RegExp(`${AHK_ELAPSED}\\s*<=?\\s*(\\d+)(?!\\s*\\*)\\b`).exec(line)?.[1] ??
-						HANG_BOUND_MS
-				) < HANG_BOUND_MS) ||
-			// These built-ins take their bound in seconds
-			/\b(?:WinWait\w*|ProcessWait\w*)\(.*,\s*[1-9]\d*(?:\.\d+)?\)/.test(line),
+			AHK_BOUNDS.some((bound) => tooShort(bound.exec(line)?.[1])) || SECONDS_BOUND.test(line),
 		// libuv's clock counts nanoseconds; a shorter window observes that nothing happens
 		lua: (line) => {
 			const bound = /\bhrtime\(\)\s*\+\s*(\d+(?:e\d+)?(?:\s*\*\s*1e9)?)(?![\w.])/.exec(line);

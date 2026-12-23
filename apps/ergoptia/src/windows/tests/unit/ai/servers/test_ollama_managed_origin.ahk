@@ -176,7 +176,7 @@ Test("managed bootstrap: deferred retry preserves absent callbacks (groups247-op
 ; A cold Windows PowerShell 5.1 takes about 1 s on a hosted runner and more
 ; than 5 s on a loaded one (run 39700749511). Each wait below also ends as soon
 ; as the child exits, so a generous bound costs nothing on success.
-global _G4B_NATIVE_LISTENER_WAIT_MS := 30000
+global _G4B_NATIVE_LISTENER_WAIT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 
 /** Uses an actual owned Windows listener; this is not Ollama installation qualification. */
 _G4B_NativeListenerIdentity() {

@@ -259,7 +259,7 @@ _LCT_UnmodifiedCloneCase() {
 _LCT_RealGitCase() {
 	Answers := []
 	_LayoutCatalogueRegistryChanges((Changes, GitError) => Answers.Push(Map("changes", Changes, "error", GitError)))
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while Answers.Length == 0 && A_TickCount < Deadline
 		Sleep(10)
 	AssertEqual(1, Answers.Length, "git answered exactly once")

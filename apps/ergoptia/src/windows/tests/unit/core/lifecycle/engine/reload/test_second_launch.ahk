@@ -266,7 +266,7 @@ _SL2_ARunningOwnerIsClosedAndReplaced() {
 		. "Persistent()`nSetTimer(() => ExitApp(9), -60000)`n", Script, "UTF-8")
 	try {
 		Run(Quote . A_AhkPath . Quote . " /ErrorStdOut " . Quote . Script . Quote, Folder, "Hide", &OwnerPid)
-		Deadline := A_TickCount + 20000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !FileExist(Session) && A_TickCount < Deadline
 			Sleep(50)
 		Assert(FileExist(Session) != "", "the owner fixture must start and publish its session")

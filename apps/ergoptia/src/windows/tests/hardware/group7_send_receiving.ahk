@@ -212,7 +212,7 @@ for Backend in ["SendEvent", "SendInput"] {
 				ProbeToken := 0
 			}
 			Expected := CaseRecord.Payload . (Physical ? "xyz" : "")
-			Deadline := A_TickCount + 5000
+			Deadline := A_TickCount + 5000  ; host-bound: a person watches this run on their own keyboard
 			while Editor.Value != Expected && A_TickCount < Deadline {
 				ProbeForeground(Editor)
 				Sleep(1)

@@ -379,7 +379,7 @@ _DST_NativeInterpreterPolicy() {
 					&& !FileExist(Claim["TmpFile"]) && !DirExist(Claim["CaptureDir"])
 					break
 			}
-			if TickExpired64(Started, 45000)
+			if TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 				break
 			Sleep(10)
 		}

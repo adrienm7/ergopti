@@ -258,7 +258,7 @@ _HCH_RealSpaceTapLike() {
 	} finally Critical(PreviousCritical)
 }
 
-_HCH_RealSettle(Edit, Timeout := 6000) {
+_HCH_RealSettle(Edit, Timeout := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	global _HCH_SettleMs
 	Started := A_TickCount
 	Last := Edit.Value

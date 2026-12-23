@@ -280,7 +280,7 @@ _HCPO_Cleanup() {
 		try {
 			if !Owner.Terminal {
 				Owner.Cancel()
-				_HCPO_WaitTerminal(Owner, 10000)
+				_HCPO_WaitTerminal(Owner, EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 			}
 		} catch Any as Failure {
 			_HCPO_Failure(Failure)
@@ -365,7 +365,7 @@ _HCPO_Main() {
 		_HCPO.APid := _HCPO.A.Task.processId()
 		_HCPO_Require(_HCPO.APid > 0 && !_HCPO.A.Terminal, "The current positive requires a genuine live native task.")
 		_HCPO.A.Cancel()
-		_HCPO_WaitTerminal(_HCPO.A, 10000)
+		_HCPO_WaitTerminal(_HCPO.A, EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 		; Main resumes only after the interrupted native completion/log stack returns.
 		_EDOS_Phase("Main resumed after A completion; before business observation")
 		_HCPO_Observe(), Observed := true
