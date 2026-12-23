@@ -23,8 +23,10 @@
  *      with one section recommended on reads ticked.
  *   3. The categories that read unticked after a restore are exactly those
  *      whose every section is recommended off. That is the manifest's choice,
- *      not a defect: the English pack ships recommended off, so its gates are
- *      restored on and its rows read « (0) », unticked. « Hotstrings
+ *      not a defect: the English magic-key pack ships recommended off, so its
+ *      gate is restored on and its row reads « (0) », unticked. English
+ *      autocorrection reads ticked: its common misspellings are recommended on
+ *      (maintainer, 2026-12-23), its contractions stay off. « Hotstrings
  *      dynamiques » reads ticked: its three date families are recommended on
  *      (maintainer, 2026-12-21), personal information, prefixes and
  *      programmable hotstrings stay off.
@@ -54,7 +56,7 @@ const RESTORE_EXCLUDED = [
 
 // Categories whose every section ships recommended off: their row reads
 // « (0) », unticked, after a restore, by the family rule.
-const UNTICKED_AFTER_RESTORE = ['english_autocorrection', 'english_magickey'];
+const UNTICKED_AFTER_RESTORE = ['english_magickey'];
 
 const parsed = parseManifest(fs.readFileSync(MANIFEST, 'utf8'));
 const scope = parsed.scopes.hotstrings;

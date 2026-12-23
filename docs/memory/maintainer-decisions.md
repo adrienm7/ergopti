@@ -154,7 +154,7 @@ programmable hotstrings stay recommended off. Their default stays off (a
 feature's neutral default). A category row is still ticked only while one of
 its hotstrings is active, never « checked (0) » (2026-11-25), so the row now
 reads ticked after a restore; `test-hotstrings-restore-recommended-ticks.cjs`
-pins which categories a restore leaves unticked (only the English pack).
+pins which categories a restore leaves unticked (only the English magic key).
 
 ## Every external command is named by its absolute path (2026-12-20)
 
@@ -4638,7 +4638,7 @@ brand's own casing), `text_expansion_git` off. French autocorrection:
 on; `circumflex_ambiguous`, `foreign_words` off. French ★:
 `abbreviations_everyday`, `abbreviations_work`, `ordinals`,
 `text_expansion_emojis` on; `abbreviations_tech`, `places` off. The `english`
-pack (`contractions`, `misspellings`, `abbreviations`) ships off. A section's on/off is its
+pack recommends `misspellings` only; `contractions` and `abbreviations` are off. A section's on/off is its
 manifest row's `recommended`; the Lua drivers spell the section
 `hotstrings.modules.<group>.<section>` and read that row through the dynamic
 default's `recommended_from` (shared `publication/defaults.lua`, Windows
@@ -4921,6 +4921,13 @@ screenshot.
   « reap's », « cant's », « wont's »); « François » keeps its cedilla, which is right in English too.
 - « Google », « SSH », « OK » and « TypeScript » keep their correction: they are right in English too. The reasons are in
   `tools/data/wordlists/sources.json`; English is named only there and in the recommended value.
+
+## English misspellings are recommended on (2026-12-23)
+
+The common English misspellings (`english_autocorrection.misspellings`: recieve → receive) are ticked in the recommended
+settings, for every language and layout: none is a French word or a correct English one, so they cost nothing to someone
+who writes only French. English contractions and abbreviations stay off. Action: an entry enters that list only if
+`tools/test/test-hotstring-english-misspellings.cjs` accepts it; never weaken that gate to fit a word in.
 
 ## Website: justified paragraphs, legal pages online (2026-12-23)
 
