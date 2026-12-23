@@ -1081,3 +1081,18 @@ for _TRFC_AssertionVector in [
 ]
 	Test("runner assertions: actual " . _TRFC_AssertionVector[1] . " throw is accepted (runner-assert-throws-values)",
 		_TRFC_AssertThrowsValue.Bind(_TRFC_AssertionVector*))
+
+; Another process may hold a private copy of the runner in this folder for seconds.
+_TRFE_PrivateRunnerIsNoSource() {
+	Probe := A_ScriptDir . "\meta\suite\.ergopti_scan_probe_" . DllCall("Kernel32\GetCurrentProcessId", "UInt") . ".ahk"
+	Marker := "ergopti_scan_probe_" . "marker"
+	AssertFalse(FileExist(Probe), "never reuse another run's probe")
+	try {
+		FileAppend("; " . Marker . "`n", Probe, "UTF-8")
+		AssertFalse(InStr(_DriverDirConcat("tests/meta/suite"), Marker), "a dot file is no source of the suite")
+	} finally {
+		if FileExist(Probe)
+			FileDelete(Probe)
+	}
+}
+Test("driver sources: a private runner of another process is not read (private-runner-scan)", _TRFE_PrivateRunnerIsNoSource)

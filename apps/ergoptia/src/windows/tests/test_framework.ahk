@@ -713,8 +713,12 @@ _DriverDirConcat(RelDir) {
 	SplitPath(A_ScriptDir, , &Root)   ; A_ScriptDir = windows/tests  ->  Root = windows
 	Dir := Root . "\" . StrReplace(RelDir, "/", "\")
 	Combined := ""
-	Loop Files, Dir . "\*.ahk", "FR"
-		Combined .= "`n" . _DriverResolveConstants(FileRead(A_LoopFileFullPath, "UTF-8"))
+	; A dot file is a test's private runner, there for seconds while it runs in
+	; another process: read here, it would double whatever a scan counts.
+	Loop Files, Dir . "\*.ahk", "FR" {
+		if SubStr(A_LoopFileName, 1, 1) != "."
+			Combined .= "`n" . _DriverResolveConstants(FileRead(A_LoopFileFullPath, "UTF-8"))
+	}
 	if (Combined == "")
 		throw Error("_DriverDirConcat: '" . RelDir . "' holds no readable .ahk file — the directory was renamed, moved or emptied. Update the test's directory name; do not let it scan nothing.")
 	return Combined
