@@ -69,11 +69,17 @@ jobs:
           sudo ln -sf "$(command -v lua5.4)" /usr/local/bin/lua
 
       - name: Install Wine and the pinned AutoHotkey
+        id: wine
         if: matrix.suite == 'windows'
-        timeout-minutes: 15
+        uses: ./.github/actions/install-wine
+        with:
+          deadline_seconds: '900'
+
+      - name: Require Wine
+        if: matrix.suite == 'windows' && steps.wine.outputs.installed != 'true'
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends wine wine64 xvfb unzip
-          node tools/test/lib/wine-host.cjs --install
+          echo "::error::Wine could not be installed in time."
+          exit 1
 
       - name: Run the suite in random order on a poor host
         shell: bash

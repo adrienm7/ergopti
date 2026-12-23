@@ -6,7 +6,9 @@ from contextlib import contextmanager
 import errno
 import io
 import tempfile
+import signal
 import subprocess
+import time
 import stat
 import hashlib
 import json
@@ -1201,6 +1203,30 @@ class ArchiveCacheControls(unittest.TestCase):
                 sorted(p.name for p in (cache / "used").glob("*.deb")),
                 ["xdotool_1%3a3.2_amd64.deb"],
             )
+
+    def test_the_callers_deadline_stops_the_acquisition_without_a_retry(self):
+        # 2026-12-23: Wine at 70 KB/s outlasted its job, which kept nothing.
+        calls = []
+
+        def download(_arguments):
+            def execute(argv, *, check, timeout):
+                calls.append(argv)
+                time.sleep(30)
+
+            owner.run_network_call(execute, ["apt-get"], "download", lambda _delay: None)
+
+        with self.assertRaises(owner.DeadlineReached):
+            owner.within_deadline(["--deadline-seconds=1", "wine"], download)
+        self.assertEqual(calls, [["apt-get"]])
+        self.assertEqual(signal.alarm(0), 0, "no alarm outlives the acquisition")
+
+    def test_the_deadline_is_the_callers_alone_and_reaches_no_apt_call(self):
+        seen = []
+        owner.within_deadline(["--deadline-seconds=60", "-y", "wine"], seen.append)
+        owner.within_deadline(["-y", "wine"], seen.append)
+        self.assertEqual(seen, [["-y", "wine"], ["-y", "wine"]])
+        with self.assertRaises(ValueError):
+            owner.package_arguments(["--deadline-seconds=60", "wine"])
 
     def test_hash_matching_archives_are_reused_and_every_used_one_is_kept(self):
         listing = "\n".join(
