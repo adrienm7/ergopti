@@ -651,16 +651,14 @@ local shutdown = ShutdownCoordinator.new({
 			name = "accessible focus watch",
 			wait_for_ack = true,
 			stop = function()
-				if privacy_owners.watch then return privacy_owners.watch.stop() == true end
-				return true
+				return not privacy_owners.watch or privacy_owners.watch.stop() == true
 			end,
 		},
 		{
 			name = "file watchers",
 			wait_for_ack = true,
 			stop = function()
-				if file_watchers and type(file_watchers.stop) == "function" then return file_watchers.stop() == true end
-				return true
+				return not (file_watchers and type(file_watchers.stop) == "function") or file_watchers.stop() == true
 			end,
 		},
 		{
