@@ -81,6 +81,7 @@
 	}
 
 	.layer-choice select,
+	.distribution select,
 	.settings :is(select, [type='reset']) {
 		background: var(--raised);
 		border: var(--hairline) solid var(--edge);

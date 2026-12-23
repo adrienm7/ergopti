@@ -14,10 +14,17 @@
  *    the stylesheet reads: a value it does not know changes nothing.
  * 2. A browser that refuses storage keeps the default look: there is nothing
  *    to restore.
+ * 3. The visitor's system and Linux distribution are there from the start too:
+ *    the download made for them takes the place of the others, and moves nothing.
  * ==============================================================================
  */
 
 import { THEME_STORAGE_KEY } from '#lib/js/frameTheme.js';
+import {
+	DISTRIBUTION_STORAGE_KEY,
+	visitorDistribution,
+	visitorSystem
+} from '#lib/js/visitorSystem.js';
 
 /** Where a11y_prefs.js keeps the reading settings (test-site-preferences.cjs compares them). */
 export const READING_STORAGE_KEY = 'ergopti-a11y-preferences';
@@ -31,14 +38,20 @@ export const READING_ATTRIBUTE = 'data-a11y-';
  * @returns {string} One inline script element.
  */
 export function earlyPreferencesScript() {
-	const [theme, reading, prefix] = [THEME_STORAGE_KEY, READING_STORAGE_KEY, READING_ATTRIBUTE].map(
-		(text) => JSON.stringify(text)
-	);
+	const [theme, reading, prefix, distribution] = [
+		THEME_STORAGE_KEY,
+		READING_STORAGE_KEY,
+		READING_ATTRIBUTE,
+		DISTRIBUTION_STORAGE_KEY
+	].map((text) => JSON.stringify(text));
 	return (
 		'<scr' +
 		`ipt>(function(){var r=document.documentElement,s,t,p,n;r.dataset.script="";` +
+		`r.dataset.system=(${visitorSystem})(navigator);` +
+		`r.dataset.distribution=(${visitorDistribution})(navigator);` +
 		`try{s=localStorage;t=s.getItem(${theme});if(t=="light"||t=="dark")r.dataset.theme=t;` +
-		`p=JSON.parse(s.getItem(${reading}));for(n in p)r.setAttribute(${prefix}+n,p[n])}catch(e){}})()</scr` +
+		`p=JSON.parse(s.getItem(${reading}));for(n in p)r.setAttribute(${prefix}+n,p[n]);` +
+		`if(t=s.getItem(${distribution}))r.dataset.distribution=t}catch(e){}})()</scr` +
 		'ipt>'
 	);
 }
