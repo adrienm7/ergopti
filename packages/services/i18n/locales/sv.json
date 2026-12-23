@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "det här menyobjektet finns inte på det här systemet",
 	"menu_command.refused.not_shown": "det här menyobjektet visas inte just nu",
 	"menu_command.refused.per_entry": "det här menyobjektet upprepas för varje post och kan därför inte anges ensamt",
+	"menu_command.refused.entry_gone": "den här posten finns inte längre i menyn",
 	"menu_command.refused.greyed": "det här menyobjektet är inte tillgängligt just nu",
 	"dialog.gestures.param_err_apple_shortcut": "Välj en genväg i ditt Genvägar-bibliotek.",
 	"dialog.gestures.param_shortcut_input": "Vad ska genvägen få?",

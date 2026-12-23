@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "ta pozycja menu nie istnieje w tym systemie",
 	"menu_command.refused.not_shown": "ta pozycja menu nie jest teraz wyświetlana",
 	"menu_command.refused.per_entry": "ta pozycja menu powtarza się przy każdym wpisie, więc nie można wskazać jej osobno",
+	"menu_command.refused.entry_gone": "tej pozycji nie ma już w menu",
 	"menu_command.refused.greyed": "ta pozycja menu jest teraz niedostępna",
 	"dialog.gestures.param_err_apple_shortcut": "Wybierz skrót z biblioteki Skrótów.",
 	"dialog.gestures.param_shortcut_input": "Co ma otrzymać skrót?",

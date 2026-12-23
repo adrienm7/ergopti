@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "פריט תפריט זה אינו קיים במערכת זו",
 	"menu_command.refused.not_shown": "פריט תפריט זה אינו מוצג כעת",
 	"menu_command.refused.per_entry": "פריט תפריט זה חוזר בכל רשומה, ולכן אי אפשר לציין אותו לבדו",
+	"menu_command.refused.entry_gone": "פריט זה כבר אינו בתפריט",
 	"menu_command.refused.greyed": "פריט תפריט זה אינו זמין כעת",
 	"dialog.gestures.param_err_apple_shortcut": "בחר קיצור מספריית הקיצורים שלך.",
 	"dialog.gestures.param_shortcut_input": "מה הקיצור צריך לקבל?",

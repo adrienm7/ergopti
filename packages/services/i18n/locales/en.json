@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "this menu item does not exist on this system",
 	"menu_command.refused.not_shown": "this menu item is not shown right now",
 	"menu_command.refused.per_entry": "this menu item repeats for each entry, so it cannot be named alone",
+	"menu_command.refused.entry_gone": "this entry is no longer in the menu",
 	"menu_command.refused.greyed": "this menu item is unavailable right now",
 	"dialog.gestures.param_err_apple_shortcut": "Choose a shortcut from your Shortcuts library.",
 	"dialog.gestures.param_shortcut_input": "What should the shortcut receive?",

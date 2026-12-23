@@ -422,7 +422,9 @@ local function build_hotstrings_rows(ctx, menu_mods)
 				hotstring_language_name = function() return language_label(pack.locale) end,
 				hotstring_language_count = function() return fmt_grand(total) end,
 			}, { hotstring_language_children = items })
-			for _, row in ipairs(parents or {}) do language_rows[#language_rows + 1] = row end
+			for _, row in ipairs(parents or {}) do
+				language_rows[#language_rows + 1] = require("menu.engine.row_entries").mark(row, pack.id)
+			end
 		end
 	end
 	local custom_item = type(menu_mods.hotstrings.build_custom) == "function"

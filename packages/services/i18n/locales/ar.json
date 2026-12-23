@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "عنصر القائمة هذا غير موجود على هذا النظام",
 	"menu_command.refused.not_shown": "عنصر القائمة هذا غير معروض حاليًا",
 	"menu_command.refused.per_entry": "عنصر القائمة هذا يتكرر لكل إدخال، لذا لا يمكن تحديده وحده",
+	"menu_command.refused.entry_gone": "لم يعد هذا الإدخال موجودًا في القائمة",
 	"menu_command.refused.greyed": "عنصر القائمة هذا غير متاح حاليًا",
 	"dialog.gestures.param_err_apple_shortcut": "اختر اختصارًا من مكتبة الاختصارات لديك.",
 	"dialog.gestures.param_shortcut_input": "ماذا يجب أن يتلقى الاختصار؟",

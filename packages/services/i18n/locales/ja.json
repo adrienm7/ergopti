@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "このメニュー項目はこのシステムにはありません",
 	"menu_command.refused.not_shown": "このメニュー項目は現在表示されていません",
 	"menu_command.refused.per_entry": "このメニュー項目は項目ごとに繰り返されるため、単独では指定できません",
+	"menu_command.refused.entry_gone": "この項目はメニューにもうありません",
 	"menu_command.refused.greyed": "このメニュー項目は現在使用できません",
 	"dialog.gestures.param_err_apple_shortcut": "ショートカットライブラリからショートカットを選んでください。",
 	"dialog.gestures.param_shortcut_input": "ショートカットに何を渡しますか？",

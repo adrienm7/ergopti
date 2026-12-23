@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "dette menyelementet finnes ikke på dette systemet",
 	"menu_command.refused.not_shown": "dette menyelementet vises ikke nå",
 	"menu_command.refused.per_entry": "dette menyelementet gjentas for hver oppføring og kan derfor ikke angis alene",
+	"menu_command.refused.entry_gone": "dette elementet finnes ikke lenger i menyen",
 	"menu_command.refused.greyed": "dette menyelementet er ikke tilgjengelig nå",
 	"dialog.gestures.param_err_apple_shortcut": "Velg en snarvei fra Snarveier-biblioteket ditt.",
 	"dialog.gestures.param_shortcut_input": "Hva skal snarveien motta?",

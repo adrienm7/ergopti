@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "यह मेनू आइटम इस सिस्टम पर मौजूद नहीं है",
 	"menu_command.refused.not_shown": "यह मेनू आइटम अभी दिखाई नहीं दे रहा है",
 	"menu_command.refused.per_entry": "यह मेनू आइटम हर प्रविष्टि के लिए दोहराया जाता है, इसलिए इसे अकेले नहीं चुना जा सकता",
+	"menu_command.refused.entry_gone": "यह प्रविष्टि अब मेनू में नहीं है",
 	"menu_command.refused.greyed": "यह मेनू आइटम अभी उपलब्ध नहीं है",
 	"dialog.gestures.param_err_apple_shortcut": "अपनी शॉर्टकट लाइब्रेरी से एक शॉर्टकट चुनें।",
 	"dialog.gestures.param_shortcut_input": "शॉर्टकट को क्या मिले?",

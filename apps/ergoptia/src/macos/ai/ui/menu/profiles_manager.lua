@@ -18,6 +18,7 @@ local i18n          = require("core.i18n.engine.i18n")
 local dialog        = require("core.ui.engine.dialog_util")
 local ProfileLabel  = require("ai.ui.menu.profile_label")
 local ManifestMenu  = require("menu.engine.manifest_menu")
+local RowEntries = require("menu.engine.row_entries")
 local AppProfileOverrides = require("ai.engine.policy.app_profile_overrides")
 local PreferencesTransaction = require("settings.ui.menu.preferences_transaction")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -1082,11 +1083,11 @@ local function build_profile_menu(
 			-- profile" sub-item. Mirrors the AHK tray where clicking a built-in row
 			-- activates it (ui/menu/menu_llm/menu_profiles.ahk). Customising a built-in is
 			-- still reachable via the "Clone active profile…" entry further down.
-			table.insert(rows, {
+			table.insert(rows, RowEntries.mark({
 				label    = display_label .. (profile.description and ("  —  " .. profile.description) or "") .. extra,
 				checked  = (state.llm_active_profile == pid) or nil,
 				action       = function() return select_manual_profile(deps, state, pid) end,
-			})
+			}, pid))
 		end
 		return rows
 	end
@@ -1191,7 +1192,7 @@ local function build_profile_menu(
 			for _, row in ipairs(item.items) do
 				if row.disabled then row.action = nil end
 			end
-			table.insert(rows, item)
+			table.insert(rows, RowEntries.mark(item, pid))
 		end
 		return rows
 	end

@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "questa voce di menu non esiste su questo sistema",
 	"menu_command.refused.not_shown": "questa voce di menu ora non è visualizzata",
 	"menu_command.refused.per_entry": "questa voce di menu si ripete per ogni elemento, quindi non può essere indicata da sola",
+	"menu_command.refused.entry_gone": "questa voce non è più nel menu",
 	"menu_command.refused.greyed": "questa voce di menu ora non è disponibile",
 	"dialog.gestures.param_err_apple_shortcut": "Scegli un comando rapido dalla tua libreria Comandi Rapidi.",
 	"dialog.gestures.param_shortcut_input": "Cosa deve ricevere il comando rapido?",

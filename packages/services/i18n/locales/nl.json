@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "dit menu-item bestaat niet op dit systeem",
 	"menu_command.refused.not_shown": "dit menu-item wordt nu niet getoond",
 	"menu_command.refused.per_entry": "dit menu-item herhaalt zich per vermelding en kan dus niet los worden aangewezen",
+	"menu_command.refused.entry_gone": "dit item staat niet meer in het menu",
 	"menu_command.refused.greyed": "dit menu-item is nu niet beschikbaar",
 	"dialog.gestures.param_err_apple_shortcut": "Kies een opdracht uit je Opdrachten-bibliotheek.",
 	"dialog.gestures.param_shortcut_input": "Wat moet de opdracht ontvangen?",

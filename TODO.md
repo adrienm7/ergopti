@@ -734,12 +734,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
       says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
       `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
-- [ ] **Menu rows drawn once per entry (2026-12-20).** The `menu_command` action and workflow step name a tray row by
-      its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a workflow » in the
-      decisions). Decided on 2026-12-23: a row drawn once per entry (template rows and `list` providers) becomes
-      bindable where its entry has a stable key, with a clear refusal when the entry is gone; `letter_picker` and
-      `native_content` rows stay out, their reason in the actions README. The rows are listed in
-      `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry » meanwhile.
 - [ ] **108. Per-keyboard bindings** (decided on 2026-12-23, for 2.0.0; branch `v2-per-device`). Any key of a chosen
       keyboard runs any action, on Linux and macOS; Windows cannot (`docs/memory/maintainer-decisions.md`). Done: the
       file's shape for every key, and the Tap-Hold keys on Linux, set in `tap_hold.toml`. Left, each landing complete:

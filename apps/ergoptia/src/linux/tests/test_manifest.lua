@@ -569,6 +569,7 @@ local MODULES = {
 	"tests.unit.menu.structure.test_parent_source",
 	"tests.unit.menu.structure.test_separators",
 	"tests.unit.menu.structure.test_item_ref",
+	"tests.unit.menu.structure.test_row_entries",
 	"tests.unit.menu.structure.test_picker_sections",
 	"tests.unit.menu.structure.test_personal_info_source",
 	"tests.unit.menu.structure.test_toggle_row_is_check",

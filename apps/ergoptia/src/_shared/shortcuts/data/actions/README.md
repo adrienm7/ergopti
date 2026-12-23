@@ -77,7 +77,8 @@ replays the corpus against the page.
 reference in `_shared/menu/data/menu_manifest.json`, the single source of the
 rows: `<menu_key>/<row>` (the row id, or the config path of a feature row),
 plus `:on`, `:off` or `:toggle` for a check, toggle or feature row and
-`=<value>` for a choice. A submenu, a list or a picker row is refused.
+`=<value>` for a choice. A submenu, a list or a picker row is refused; one
+entry of a list is not (below).
 `_shared/menu/engine/item_ref.lua` owns the grammar and its checks
 against the manifest, pinned by
 `_shared/tests/corpus/menu/menu_item_ref_vectors.json` (both Lua suites and
@@ -94,10 +95,22 @@ against the manifest, pinned by
   finds the row by its reload-replay identity and runs it through
   `MenuCommandRun`. `:on` and `:off` read the row's tick and run nothing when
   it already shows that state.
+- A row drawn once per entry takes `@<entry>` after the row, then its mode:
+  `hotstring_category_menu/hotstring_category_sections@rolls/hc:off`. The entry
+  is the stable key the row's provider marked it with, the keys of the rows
+  above it first (`_shared/menu/engine/row_entries.lua` and `row_entries.ahk`);
+  a list names its own entries, which have no row in the manifest. Marked
+  today: hotstring languages, categories, sections and files, word delimiters,
+  wrap symbols and their groups, and prompt profiles. Mark another list where
+  its rows have an id that survives a restart and a translation.
 - A greyed row refuses with the reason its tray shows; a row this platform
-  hides, a row not drawn now (a state-gated row) and a row drawn once per
-  entry (one per file, profile or key) refuse with a `menu_command.refused.*`
+  hides, a row not drawn now (a state-gated row), an entry that is gone and a
+  repeated row named without its entry refuse with a `menu_command.refused.*`
   reason.
+- Never bindable: a letter picker (it only opens a list that writes the letter
+  of one accent key, a setting made once), native content (a picture or a
+  progress bar, with nothing to run) and the two hundred pairs of key
+  combinations, whose one command clears a pair the user has just set.
 - The binding editors list the rows of the published tray by their menu path,
   in tray order, then ask a switch's mode.
 
@@ -116,7 +129,7 @@ and stores it like a value the page's own editor collected.
 - « Tray menu »: the published tray as a tree, its submenus as headings, each
   row binding `menu_command` with its reference; a switch row lists its three
   modes, a choice its values, and a greyed row stays listed, greyed, with its
-  reason. A row drawn once per entry is left out.
+  reason. A repeated row whose entry has no stable key is left out.
 
 A section is listed only when the picker offers its action enabled.
 

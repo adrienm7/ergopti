@@ -13,6 +13,7 @@ local M = {}
 local SaveFailure = require("settings.engine.publication.save_failure")
 local ParameterLabel = require("shortcuts.engine.actions.parameter_label")
 local RowDialect = require("menu.engine.row_dialect")
+local RowEntries = require("menu.engine.row_entries")
 local Logger = require("core.logger.engine.shim")
 local Extensions = require("hotstrings.engine.extensions")
 local TextPrompt = require("core.ui.ui.text_prompt")
@@ -224,7 +225,7 @@ local function wrap_symbol_rows(ctx, sc)
 		}, getters)
 		if not items then return {} end
 		for _, pair in ipairs(group.pairs) do
-			items[#items + 1] = {
+			items[#items + 1] = RowEntries.switch({
 				label = WrapPair.label(pair),
 				checked = WrapPair.is_enabled(pair, states),
 				disabled = not ready or nil,
@@ -235,9 +236,9 @@ local function wrap_symbol_rows(ctx, sc)
 						return true
 					end)
 				end or nil,
-			}
+			}, pair.left)
 		end
-		rows[#rows + 1] = {
+		rows[#rows + 1] = RowEntries.mark({
 			-- The group's name with the count of its symbols switched on
 			-- (maintainer, 2026-12-21, as every Shortcuts submenu counts), then
 			-- sample symbols generated from its own pairs.
@@ -245,7 +246,7 @@ local function wrap_symbol_rows(ctx, sc)
 				.. " (" .. on .. ")", group.pairs),
 			items = items,
 			checked = all_on,
-		}
+		}, group.i18n or "menu.shortcuts.wrap_symbols_title")
 	end
 
 	-- The custom section is always drawn: a separator then its title (the first
@@ -270,11 +271,11 @@ local function wrap_symbol_rows(ctx, sc)
 		}, getters)
 		if not controls then return {} end
 		-- A custom pair always wraps: its mark is the same as Windows's.
-		custom_rows[#custom_rows + 1] = {
+		custom_rows[#custom_rows + 1] = RowEntries.mark({
 			label = left == right and left or (left .. " … " .. right),
 			checked = true,
 			items = controls,
-		}
+		}, left)
 	end
 
 	local add_controls = ManifestMenu.template_rows("wrap_symbols_add_controls", {

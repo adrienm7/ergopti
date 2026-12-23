@@ -36,6 +36,7 @@ _TMIR_VectorsBody(*) {
 			AssertEqual(TestCase["type"], Got["type"], Name . " type")
 			AssertEqual(TestCase["available"] ? true : false, Got["available"], Name . " availability")
 			AssertEqual(TestCase.Get("reason_key", ""), Got["reason_key"], Name . " reason")
+			AssertEqual(TestCase.Get("entry", ""), Got["entry"], Name . " entry")
 		}
 	}
 }
@@ -144,3 +145,61 @@ _TMIR_SectionsBody(Fixture) {
 }
 Test("menu item reference: the action picker lists the tray as presets (picker-sections)",
 	(*) => _MRR_Run(_TMIR_SectionsBody))
+
+; Draws a declared list whose two entries hold the same rows, as the shared
+; renderer draws a provider's: one switch per section, one command per file.
+_TMIR_EntriesBody(Fixture) {
+	global _MenuReloadReplayRoot, _MenuItemRefGreyedReasons
+	Saved := _MenuItemRefGreyedReasons
+	_MenuItemRefGreyedReasons := Map()
+	try {
+		Categories := []
+		for Category in ["rolls", "autocorrection"] {
+			Items := []
+			for Section in ["one", "café"]
+				Items.Push(MenuRowEntry_Switch(Map("label", Section, "checked", Section == "one",
+					"action", _MRR_Command.Bind(Fixture.Runs, Category . " " . Section)), Section))
+			Items.Push(Map("label", "Open the file", "action", _MRR_Command.Bind(Fixture.Runs, Category . " file"),
+				"replay_id", _MR_ReplayIdentity("hotstring_file_commands", "hotstring_file_open")))
+			Items.Push(MenuRowEntry_Mark(Map("label", "Use", "action", _MRR_Command.Bind(Fixture.Runs, Category . " use")), "use"))
+			Categories.Push(MenuRowEntry_Mark(Map("label", Category, "items", Items), Category))
+		}
+		List := "hotstring_category_menu/hotstring_category_sections"
+		MenuRowEntry_NameList(Categories, List)
+		AssertTrue(_MR_AppendTemplateRowsAdmitted(Categories, 1, Map()), "an entry is a field a provider row may hold")
+		Root := Menu()
+		_MR_RenderRows(Root, Categories, "hotstring_category_sections", 1, 0)
+		Fixture.Menus.Push(Root)
+		_MenuReloadReplayRoot := Root
+
+		Offered := ""
+		for Choice in MenuItemRef_TrayChoices()
+			Offered .= Choice["value"] . " " . Choice["type"] . "`n"
+		Expected := ""
+		for Category in ["rolls", "autocorrection"]
+			Expected .= List . "@" . Category . "/one check`n" . List . "@" . Category . "/caf%C3%A9 check`n"
+				. "hotstring_file_commands/hotstring_file_open@" . Category . " command`n"
+				. List . "@" . Category . "/use command`n"
+		AssertEqual(Expected, Offered, "each row is named with the entries above it, then its own")
+
+		Notify := _MRR_Notify.Bind(Fixture)
+		AssertTrue(MenuItemRef_Run(List . "@rolls/one:on", Notify))
+		AssertEqual(0, Fixture.Runs.Length, "a section already on runs nothing")
+		AssertTrue(MenuItemRef_Run(List . "@autocorrection/caf%C3%A9:on", Notify))
+		AssertEqual("autocorrection café", Fixture.Runs[1].Who)
+		AssertTrue(MenuItemRef_Run("hotstring_file_commands/hotstring_file_open@rolls", Notify))
+		AssertEqual("rolls file", Fixture.Runs[2].Who)
+		AssertEqual(0, Fixture.Notices.Length)
+		for Reference, Reason in Map(
+				"hotstring_file_commands/hotstring_file_open", "menu_command.refused.per_entry",
+				List . "@rolls/gone:on", "menu_command.refused.entry_gone",
+				List . "@rolls/one", "menu_command.error.mode_required",
+				List . "@rolls/use:on", "menu_command.error.mode_forbidden") {
+			AssertFalse(MenuItemRef_Run(Reference, Notify), Reference)
+			AssertTrue(InStr(Fixture.Notices[Fixture.Notices.Length].Message, t(Reason)) > 0, Reference . " names " . Reason)
+		}
+		AssertEqual(2, Fixture.Runs.Length, "a refused reference runs nothing")
+	} finally _MenuItemRefGreyedReasons := Saved
+}
+Test("menu item reference: a row drawn once per entry is named by its entry (menu-row-entries)",
+	(*) => _MRR_Run(_TMIR_EntriesBody))

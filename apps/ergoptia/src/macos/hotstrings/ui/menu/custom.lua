@@ -13,6 +13,7 @@
 local PersonalFileScope = require("settings.engine.scope.personal_file_scope")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PersonalFileMenu = require("menu.engine.personal_files")
+local RowEntries = require("menu.engine.row_entries")
 local M = {}
 local i18n   = require("core.i18n.engine.i18n")
 local DeferredWork = require("core.timing.engine.deferred_work")
@@ -478,7 +479,7 @@ function M.build_custom(ctx, counts)
 				-- Preserve the native nil fields of the original inert and unchecked leaves.
 				if not ready then row.action = nil end
 				if row.checked == false then row.checked = nil end
-				target[#target + 1] = row
+				target[#target + 1] = RowEntries.mark(row, sec.name)
 			end
 			::continue_sec::
 		end
@@ -661,7 +662,7 @@ function M.build_custom(ctx, counts)
 		end
 		table.sort(node.files, function(a, b) return a.label < b.label end)
 		for _, file in ipairs(node.files) do
-			file_rows[#file_rows + 1] = { label = file.label, submenu = file.submenu }
+			file_rows[#file_rows + 1] = RowEntries.mark({ label = file.label, submenu = file.submenu }, file.name)
 		end
 		local rows = ManifestMenu.template_rows("hotstring_personal_directory_frame", {}, {
 			["personal_folder_file_boundary"] = function()
@@ -732,6 +733,7 @@ function M.build_custom(ctx, counts)
 					local file_menu = file_menu_for_group(gname, g_rows, admission, readonly)
 					if type(file_menu) ~= "table" then return nil end
 					node.files[#node.files + 1] = {
+						name = gname,
 						label = file_label,
 						count = g_count,
 						submenu = file_menu,

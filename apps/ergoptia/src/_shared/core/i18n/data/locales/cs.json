@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "tato položka nabídky v tomto systému neexistuje",
 	"menu_command.refused.not_shown": "tato položka nabídky se teď nezobrazuje",
 	"menu_command.refused.per_entry": "tato položka nabídky se opakuje u každé položky, a proto ji nelze označit samostatně",
+	"menu_command.refused.entry_gone": "tato položka už v nabídce není",
 	"menu_command.refused.greyed": "tato položka nabídky teď není dostupná",
 	"dialog.gestures.param_err_apple_shortcut": "Vyberte zkratku z knihovny Zkratky.",
 	"dialog.gestures.param_shortcut_input": "Co má zkratka dostat?",
