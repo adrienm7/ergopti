@@ -220,12 +220,30 @@ end
 --- Native base characters address the layout's actions by their neutral
 --- output, never by the physical position (_KLE_BuildCompositions): a key the
 --- emulation leaves to the OS still completes a pending dead key.
-local function build_compositions(model)
+--- The keypad may type a character by an action of its own, with other results
+--- after a dead key (Optimot); the emulation leaves every keypad key to the OS
+--- without composing it, so the action of a key it knows is the character's
+--- rule, and any other action typing it is not.
+--- @param model table
+--- @param reached table Set of the action ids the emulated keys use.
+--- @return table state -> neutral character -> { output, next }
+local function build_compositions(model, reached)
+	local function typed(action)
+		local neutral = action[M.NEUTRAL]
+		if neutral == nil or (neutral.next ~= nil and neutral.next ~= "") or not printable(neutral.output) then
+			return nil
+		end
+		return neutral.output
+	end
+	local known = {}
+	for id in pairs(reached) do
+		local text = typed(model.actions[id])
+		if text ~= nil then known[text] = true end
+	end
 	local result = {}
 	for id, action in pairs(model.actions) do
-		local neutral = action[M.NEUTRAL]
-		if neutral ~= nil and (neutral.next == nil or neutral.next == "") and printable(neutral.output) then
-			local text = neutral.output
+		local text = typed(action)
+		if text ~= nil and (reached[id] or not known[text]) then
 			for state, step in pairs(action) do
 				if state ~= M.NEUTRAL then
 					result[state] = result[state] or {}
@@ -335,10 +353,14 @@ function M.compile(canonical, keycodes, convention, opts)
 	end
 	-- Resolve every key of every level once: a broken action or chain raises
 	-- here, at load, never inside a key callback.
+	local reached = {}
 	for _, index in pairs(model.levels) do
-		for _, code in pairs(model.mac_codes) do M.resolve(model, index, code) end
+		for _, code in pairs(model.mac_codes) do
+			local action = M.resolve(model, index, code).action
+			if action ~= "" then reached[action] = true end
+		end
 	end
-	model.compositions = build_compositions(model)
+	model.compositions = build_compositions(model, reached)
 	return model
 end
 
