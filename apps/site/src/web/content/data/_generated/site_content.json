@@ -39746,7 +39746,7 @@
 						"Runs as a Linux daemon below the display server, so it works under Wayland.",
 						"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.",
 						"Ergoptia covers Windows and macOS with the same feature set, and adds hotstrings, predictions and metrics.",
-						"Its Linux driver is still an alpha; keyd is the more proven choice on Linux today."
+						"keyd is the more proven choice on Linux today."
 					]
 				}
 			]
@@ -44127,7 +44127,6 @@
 			"It uses firmware combos and Adaptive Keys to remove the SFBs left after the letter layout is fixed.": "Utilise des combinaisons de touches du micrologiciel et des touches adaptatives (Adaptive Keys) pour retirer les bigrammes de même doigt qui restent une fois les lettres placées.",
 			"It was designed together with its own contoured keyboard, so layout and hardware match.": "Conçue en même temps que son propre clavier creusé : la disposition et le matériel vont ensemble.",
 			"Its 1977 paper is a rare primary source with explicit requirements and full comparison tables.": "Son article de 1977 est une source d’époque rare, avec des exigences explicites et des tableaux de comparaison complets.",
-			"Its Linux driver is still an alpha; keyd is the more proven choice on Linux today.": "Son pilote Linux est encore en alpha ; keyd est aujourd’hui le choix le plus éprouvé sur Linux.",
 			"Its behaviour is tested per OS in the repository's own suites.": "Son comportement est testé sur chaque système par les tests du dépôt.",
 			"Its effort model was written by its own author, who acknowledges the bias.": "Son modèle d’effort a été écrit par son propre auteur, qui reconnaît ce biais.",
 			"Its hand-centred effort model with strong penalties on lateral index stretches is simple and reusable.": "Son modèle d’effort, centré sur la main et sévère avec les extensions latérales de l’index, est simple et réutilisable.",
@@ -44284,6 +44283,7 @@
 			"free for personal use; lifetime Standard/Professional/Enterprise licences": "gratuit pour un usage personnel ; licences à vie Standard, Professional et Enterprise",
 			"from $39.99; Basic one-time Mac-only, Advanced/Business yearly": "à partir de 39,99 $ ; Basic en une fois, sur Mac seulement ; Advanced et Business à l’année",
 			"git tag": "tag git",
+			"keyd is the more proven choice on Linux today.": "keyd est aujourd’hui le choix le plus éprouvé sur Linux.",
 			"keyd v2.6.0 (git tag)": "keyd v2.6.0 (tag git)",
 			"no version": "aucune version",
 			"no version found": "aucune version trouvée",

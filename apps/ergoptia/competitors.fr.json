@@ -52,7 +52,7 @@
 	"Runs as a Linux daemon below the display server, so it works under Wayland.": "C’est un service Linux placé sous le serveur d’affichage : il fonctionne donc sous Wayland.",
 	"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.": "Son clavier virtuel réunit le clavier intégré et les claviers externes, ce qui peut gêner la désactivation du pavé tactile pendant la frappe.",
 	"{@app} covers Windows and macOS with the same feature set, and adds hotstrings, predictions and metrics.": "{@app} apporte les mêmes fonctions sur Windows et macOS, et ajoute abréviations, prédictions et statistiques.",
-	"Its Linux driver is still an alpha; keyd is the more proven choice on Linux today.": "Son pilote Linux est encore en alpha ; keyd est aujourd’hui le choix le plus éprouvé sur Linux.",
+	"keyd is the more proven choice on Linux today.": "keyd est aujourd’hui le choix le plus éprouvé sur Linux.",
 	"An application-aware remapper for Linux.": "Un outil de remappage pour Linux qui tient compte de l’application.",
 	"Per-application remapping that works on Wayland.": "Un remappage par application qui fonctionne sous Wayland.",
 	"Emacs-style shortcut modes in a compact YAML file.": "Des modes de raccourcis à la Emacs, dans un fichier YAML compact.",
