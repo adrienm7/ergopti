@@ -1,4 +1,5 @@
 import { writable } from 'svelte/store';
+import { SITE_GEOMETRY } from '#lib/keyboard/siteGeometry.js';
 export const versionsList = ['1.1', '2.0', '2.1', '2.2'].reverse();
 export const latestVersion = versionsList[0];
 export let version = writable(latestVersion); // Default value
@@ -17,7 +18,7 @@ export { DISCORD as discordLink } from '#lib/navigation.js';
 export const presentation = writable({
 	emplacement: 'keyboard_presentation',
 	plus: 'no',
-	type: 'iso',
+	type: SITE_GEOMETRY,
 	layer: 'Visuel',
 	color: 'yes'
 });
@@ -25,7 +26,7 @@ export const presentation = writable({
 export const presentation_plus = writable({
 	emplacement: 'keyboard_presentation_plus',
 	plus: 'yes',
-	type: 'iso',
+	type: SITE_GEOMETRY,
 	layer: 'Visuel',
 	color: 'yes'
 });
@@ -41,7 +42,7 @@ export const reference = writable({
 export const frequences = writable({
 	emplacement: 'keyboard_frequences',
 	plus: 'no',
-	type: 'iso',
+	type: SITE_GEOMETRY,
 	layer: 'Primary',
 	color: 'freq'
 });
@@ -49,7 +50,7 @@ export const frequences = writable({
 export const roulements = writable({
 	emplacement: 'keyboard_roulements',
 	plus: 'no',
-	type: 'iso',
+	type: SITE_GEOMETRY,
 	layer: 'Visuel',
 	color: 'no'
 });
@@ -73,7 +74,7 @@ export const raccourcis_ergodox = writable({
 export const symboles = writable({
 	emplacement: 'keyboard_symboles',
 	plus: 'no',
-	type: 'iso',
+	type: SITE_GEOMETRY,
 	layer: 'AltGr',
 	color: 'no'
 });
@@ -82,7 +83,7 @@ export const symboles = writable({
 export const rangee_milieu = writable({
 	emplacement: 'keyboard_rangee_milieu',
 	plus: 'no',
-	type: 'iso',
+	type: SITE_GEOMETRY,
 	layer: 'Visuel',
 	color: 'ergopti'
 });

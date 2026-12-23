@@ -2,7 +2,7 @@
 
 <!--
 A few keys of a layout the site has no .keylayout for, drawn by
-@ergopti/keyviz on the site's ISO board (illustrationOptions in
+@ergopti/keyviz on the site's board (illustrationOptions in
 siteKeyboard.js): the page gives each key's text, keyviz draws, names and
 describes the keys. It has the classic look of the site's other drawings, in
 the classic default hue; the high contrast setting of the accessibility menu
