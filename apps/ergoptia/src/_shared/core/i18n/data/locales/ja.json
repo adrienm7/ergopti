@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "この検索に一致する配列はありません。",
 	"emulation_picker.current": "使用中",
 	"emulation_picker.choose": "エミュレート",
+	"emulation_picker.reason.download_first": "アプリには含まれていません。作者とライセンスが表示される「キーボード配列」ウィンドウから先にインストールしてください。",
 	"emulation_picker.reason.not_compiled": "エミュレーション用データなしで保存されています。{@lab} で開いてもう一度保存してください。",
 	"emulation_picker.reason.refused": "このシステムではエミュレートできません。理由は {@lab} のエクスポートツールで確認できます。",
 	"emulation_picker.reason.unreadable": "保存されたファイルを読み取れません。",

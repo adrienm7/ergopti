@@ -37,6 +37,10 @@ M.SAVED_REASONS = {
 	unreadable = "emulation_picker.reason.unreadable",
 }
 
+-- Why a registry layout the app only downloads is greyed until it is installed:
+-- the layout manager shows its author and licence before the download.
+local DOWNLOAD_FIRST_KEY = "emulation_picker.reason.download_first"
+
 --- Checks the saved-sources port of the menu.
 --- @param saved any { list = function() -> source_store.lua saved entries,
 ---   choose = function(file) -> committed, composer_id = the composed layout's id }
@@ -83,18 +87,21 @@ end
 --- Every choice, the choice in force and its label.
 --- @param opts table { t, settings, snapshot = layout registry snapshot,
 ---   fold = text_fold.json's folding map, which orders the registry layouts }
---- @return table choices Array of { value, label }, « None » first.
+--- @return table choices Array of { value, label, download_first? }, « None » first;
+---   download_first: a layout the app does not ship and the user has not installed.
 --- @return string current The choice in force.
 --- @return string shown The label of the choice in force.
 local function all_choices(opts)
 	local t, settings, snapshot = opts.t, opts.settings, opts.snapshot or {}
 	local registry_ids = {}
+	local installed = type(snapshot.installed) == "table" and snapshot.installed or {}
 	for _, entry in ipairs(type(snapshot.index) == "table" and snapshot.index.layouts or {}) do
 		if type(entry) == "table" and type(entry.id) == "string" and entry.id ~= "ergopti" and entry.id ~= "ergopti_plus" then
-			registry_ids[#registry_ids + 1] = { id = entry.id, name = type(entry.name) == "string" and entry.name or entry.id }
+			registry_ids[#registry_ids + 1] = { id = entry.id, name = type(entry.name) == "string" and entry.name or entry.id,
+				download_first = entry.distribution == "download" and installed[entry.id] == nil }
 		end
 	end
-	for id, entry in pairs(type(snapshot.installed) == "table" and snapshot.installed or {}) do
+	for id, entry in pairs(installed) do
 		local listed = false
 		for _, known in ipairs(registry_ids) do listed = listed or known.id == id end
 		if not listed and id ~= "ergopti" and id ~= "ergopti_plus" then
@@ -109,12 +116,12 @@ local function all_choices(opts)
 		and settings.id or nil
 	local current = current_choice(settings, emulated_layout)
 	local choices, shown = {}, nil
-	local function add(value, label)
+	local function add(value, label, download_first)
 		if value == current then shown = label end
-		choices[#choices + 1] = { value = value, label = label }
+		choices[#choices + 1] = { value = value, label = label, download_first = download_first == true }
 	end
 	for _, choice in ipairs(M.BUILTIN) do add(choice.value, t(choice.label_key)) end
-	for _, entry in ipairs(registry_ids) do add(entry.id, entry.name) end
+	for _, entry in ipairs(registry_ids) do add(entry.id, entry.name, entry.download_first) end
 	local fallback = false
 	if shown == nil then
 		-- A stored layout absent from the catalogue stays named, never "none".
@@ -142,10 +149,13 @@ function M.choice_rows(opts)
 	end
 	local t = opts.t
 	local choices, current, shown = all_choices(opts)
-	local labels = {}
-	for _, choice in ipairs(choices) do labels[choice.value] = choice.label end
+	local labels, offered = {}, {}
+	for _, choice in ipairs(choices) do
+		labels[choice.value] = choice.label
+		offered[choice.value] = not choice.download_first or choice.value == current
+	end
 	local recents = type(opts.settings.recents) == "table" and opts.settings.recents or {}
-	local quick = Recents.quick(current, recents, function(id) return labels[id] ~= nil end)
+	local quick = Recents.quick(current, recents, function(id) return offered[id] == true end)
 	local items = {}
 	local function add(value)
 		-- One choice of several: drawn as a radio where the tray has one.
@@ -189,6 +199,10 @@ function M.picker_choices(opts)
 		if choice.value ~= "none" and not unnamed then
 			result[#result + 1] = { id = choice.value, label = choice.label, current = choice.value == current
 				and not (saved_current and choice.value == opts.saved.composer_id) }
+			if choice.download_first then
+				local row = result[#result]
+				row.current, row.disabled, row.reason = false, true, opts.t(DOWNLOAD_FIRST_KEY)
+			end
 		end
 		if index == #M.BUILTIN then
 			for _, entry in ipairs(saved) do result[#result + 1] = entry end

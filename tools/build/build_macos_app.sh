@@ -545,6 +545,13 @@ bundle_layout_registry() {
 	mkdir -p "${dest_dir%/*}"
 	rm -rf "$dest_dir"
 	cp -R "$src_dir" "$dest_dir"
+	# A layout whose licence refuses commercial use is downloaded by the app, never shipped.
+	local download_only layout
+	download_only="$(python3 "$REPO_ROOT/tools/build/check_layout_extension_payload.py" --download-only "$src_dir")" \
+		|| fail "The download-only layouts could not be read from $src_dir/index.json"
+	for layout in $download_only; do
+		rm -r "${dest_dir:?}/$layout" || fail "The download-only layout $layout is not in $dest_dir"
+	done
 	[ -f "$dest_dir/index.json" ] || fail "Keyboard-layout registry was not packaged at $dest_dir"
 }
 

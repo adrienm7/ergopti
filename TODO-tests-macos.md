@@ -487,6 +487,9 @@ Hands needed:
 - [ ] <!-- field-point: game_keys_letters --> **Game keys ([decision](docs/memory/maintainer-decisions.md#touches-de-jeu-held-keys-a-choice-per-game-2026-11-26)):** « letters » rewrites the key code a keyCode game (SDL) binds, down, repeat and up alike, over the emulation and over the installed Ergopti layout; « physical » leaves it; GameController games keep the physical place (the greyed note).
 - [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout ([design](packages/layout/format/docs/magic-and-repeat-keys.md)):** with a layout that has a repeat and a magic key, each types its rule from the hotstring buffer (`CoreState.buffer`); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
 - [ ] <!-- field-point: repeat_magic_text_bound --> **Repeat or magic rule text of 256 characters:** typed through the event tap, which macOS disables when a callback overruns its deadline: the whole text arrives and the tap stays on; if input drops, lower `types_max` in `analysis_model.json`.
+- [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » greys Optimot and says to install it first; the
+      layout manager shows its author and licence, then downloads it; emulated, then installed as an input source, it
+      types the same text, its dead keys and its locked modes included.
 
 ## Layout matrix plan (code work)
 

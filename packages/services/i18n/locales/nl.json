@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Geen indeling komt overeen met deze zoekopdracht.",
 	"emulation_picker.current": "in gebruik",
 	"emulation_picker.choose": "Emuleren",
+	"emulation_picker.reason.download_first": "Niet inbegrepen in de app: installeer het eerst via het venster ‘Toetsenbordindelingen’, dat de maker en de licentie toont.",
 	"emulation_picker.reason.not_compiled": "Opgeslagen zonder emulatie: open het in {@lab} en sla het opnieuw op.",
 	"emulation_picker.reason.refused": "Dit systeem kan het niet emuleren: de exportfunctie van {@lab} vertelt waarom.",
 	"emulation_picker.reason.unreadable": "Het opgeslagen bestand kan niet worden gelezen.",

@@ -1431,6 +1431,12 @@
 			"title": "Embedded runtime renamed after the app, grants carried over",
 			"checks": [],
 			"not_testable": "Needs the renaming build installed over a Mac with its grants given, and a person reading the privacy lists and Activity Monitor."
+		},
+		{
+			"id": "optimot_download",
+			"title": "Optimot downloaded, then typed",
+			"checks": [],
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys, installed as an input source too; the greyed row and the download are unit-tested."
 		}
 	]
 }

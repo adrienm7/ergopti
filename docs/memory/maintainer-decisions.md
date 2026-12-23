@@ -4918,3 +4918,12 @@ propose a split again unless a package has contributors or users of its own who 
   itself when a layer uses it. Action: never lose a setting silently; say it is on that row.
 - CapsWord stays on the layer key then CapsLock, so the recommended navigation layer leaves CapsLock free. No
   recommended setting may hide another (`tools/test/test-recommended-settings-agree.cjs`).
+
+## Optimot is a download, never in an installer (2026-12-23)
+
+Optimot 1.8.1 is a registry layout, its author's own macOS file unmodified. Its licence (CC BY-NC-SA 4.0) refuses
+commercial use, so the maintainer chose to offer it « en téléchargement dans l'application ». Action: a layout under
+such a licence has `distribution = "download"` in its `meta.toml`; the index builder requires it, the installers,
+the site's emulation data and `@ergopti/layouts` leave the file out, and the layout manager names the author and the licence
+before the download. The Lab's analysis data is another matter: it holds our re-encoded, credited Optimot arrangement
+since the decision of 2026-11-19.

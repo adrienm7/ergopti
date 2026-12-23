@@ -35,6 +35,7 @@
 		"types",
 		"catalog/common",
 		"!catalog/common/*/kbdedit",
+		"!catalog/common/optimot",
 		"README.md",
 		"CHANGELOG.md"
 	],

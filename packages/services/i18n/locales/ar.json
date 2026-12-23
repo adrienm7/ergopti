@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "لا يوجد تخطيط يطابق هذا البحث.",
 	"emulation_picker.current": "قيد الاستخدام",
 	"emulation_picker.choose": "محاكاة",
+	"emulation_picker.reason.download_first": "غير مضمَّن في التطبيق: ثبّته أولًا من نافذة «تخطيطات لوحة المفاتيح» التي تعرض مؤلفه ورخصته.",
 	"emulation_picker.reason.not_compiled": "حُفظ دون محاكاته: افتحه في {@lab} واحفظه مرة أخرى.",
 	"emulation_picker.reason.refused": "لا يستطيع هذا النظام محاكاته: أداة التصدير في {@lab} توضح السبب.",
 	"emulation_picker.reason.unreadable": "يتعذر قراءة ملفه المحفوظ.",

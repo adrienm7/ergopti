@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "이 검색과 일치하는 배열이 없습니다.",
 	"emulation_picker.current": "사용 중",
 	"emulation_picker.choose": "에뮬레이션",
+	"emulation_picker.reason.download_first": "앱에 포함되어 있지 않음: 제작자와 라이선스를 보여 주는 “키보드 자판” 창에서 먼저 설치하세요.",
 	"emulation_picker.reason.not_compiled": "에뮬레이션 데이터 없이 저장됨: {@lab}에서 열어 다시 저장하세요.",
 	"emulation_picker.reason.refused": "이 시스템에서는 에뮬레이트할 수 없습니다. 이유는 {@lab}의 내보내기 도구에서 확인하세요.",
 	"emulation_picker.reason.unreadable": "저장된 파일을 읽을 수 없습니다.",

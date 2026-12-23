@@ -74,7 +74,8 @@ global LAYOUT_CATALOGUE_PLATFORM := "windows"
 ; member of a recorded row has no owner in this build and stays source data.
 global LAYOUT_CATALOGUE_OWNED_FIELDS := ["id", "name", "family", "keyboard_name", "version", "file",
 	"sha256", "size", "licence", "homepage", "author", "languages", "variants", "platforms",
-	"keycode_convention", "source_url", "extension", "source_sha256", "licence_file", "xkb"]
+	"keycode_convention", "source_url", "extension", "source_sha256", "licence_file", "xkb",
+	"distribution"]
 
 
 
@@ -617,12 +618,16 @@ _LayoutCatalogueOnInstallIndex(Id, LocalDir, Transport, Bundled, BundledDir, Fin
 		Finish.Call(false, LAYOUT_CATALOGUE_FAILURE_UNSUPPORTED, "the layout '" . Id . "' is not published for Windows")
 		return
 	}
-	; The shipped copy is used only when it IS the file the index describes.
+	; The shipped copy is used only when it IS the file the index describes. A
+	; listed layout with no file here is one the app only downloads (its licence
+	; keeps it out of the installer), or a file lost since: the registry serves
+	; the same bytes, as catalogue.lua acquire.
 	Shipped := LayoutCatalogue_Entry(Bundled, Id)
+	ShippedPath := BundledDir . StrReplace(Entry["file"], "/", "\")
 	if (Shipped is Map) && (Shipped["file"] == Entry["file"]) && (Shipped["size"] == Entry["size"])
-			&& (Shipped["sha256"] == Entry["sha256"]) {
+			&& (Shipped["sha256"] == Entry["sha256"]) && FileExist(ShippedPath) {
 		try {
-			Text := _LayoutRegistryReadText(BundledDir . StrReplace(Entry["file"], "/", "\"))
+			Text := _LayoutRegistryReadText(ShippedPath)
 			LayoutRegistry_Verify(Entry, Text)
 		} catch as Err {
 			Finish.Call(false, LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, "the shipped copy is damaged: " . Err.Message)

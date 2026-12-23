@@ -1,0 +1,7 @@
+# packages/layout/layouts/catalog/common/optimot/manifest.toml
+
+[extension]
+id = "optimot"
+name = "Optimot"
+version = "1.8.1"
+author = "Patrick Jamet"

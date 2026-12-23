@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "没有与此搜索匹配的布局。",
 	"emulation_picker.current": "使用中",
 	"emulation_picker.choose": "模拟",
+	"emulation_picker.reason.download_first": "未包含在应用中：请先从“键盘布局”窗口安装，该窗口会显示其作者和许可证。",
 	"emulation_picker.reason.not_compiled": "保存时未包含其模拟数据：请在 {@lab} 中打开并重新保存。",
 	"emulation_picker.reason.refused": "此系统无法模拟它：{@lab} 的导出工具会说明原因。",
 	"emulation_picker.reason.unreadable": "无法读取其保存的文件。",

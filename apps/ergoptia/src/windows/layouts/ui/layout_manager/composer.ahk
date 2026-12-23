@@ -113,7 +113,9 @@ LayoutComposer_Sources(LocalDir, RegistryDir := unset) {
 	if (Index is Map) && Index.Has("layouts") {
 		for Entry in Index["layouts"] {
 			Id := Entry["id"]
-			if Id == ComposedId || !_LayoutComposer_Supports(Entry)
+			; A download-only layout has no shipped file: it is a source once
+			; installed, from the local folder below (composer.lua M.sources).
+			if Id == ComposedId || Entry.Get("distribution", "") == "download" || !_LayoutComposer_Supports(Entry)
 				continue
 			try {
 				Copy := LayoutRegistry_ReadBundled(Id, RegistryDir)

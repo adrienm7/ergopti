@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Ingen oppsett samsvarer med søket.",
 	"emulation_picker.current": "i bruk",
 	"emulation_picker.choose": "Emuler",
+	"emulation_picker.reason.download_first": "Ikke inkludert i appen: installer det først fra vinduet «Tastaturoppsett», som viser opphavsperson og lisens.",
 	"emulation_picker.reason.not_compiled": "Lagret uten emulering: åpne det i {@lab} og lagre det på nytt.",
 	"emulation_picker.reason.refused": "Dette systemet kan ikke emulere det: eksportverktøyet i {@lab} forteller hvorfor.",
 	"emulation_picker.reason.unreadable": "Den lagrede filen kan ikke leses.",

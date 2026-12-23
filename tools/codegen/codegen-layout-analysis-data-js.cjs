@@ -577,6 +577,9 @@ function buildLibrary(model) {
 	const composer = loadComposer();
 	const out = [];
 	for (const entry of composer.INDEX.layouts) {
+		// A layout the apps only download is not embedded in their pages: the
+		// library credits its own re-encoded arrangement (layout_library.json).
+		if (entry.distribution !== undefined) continue;
 		const layout = fromComposer(
 			engine,
 			composer.SOURCES[entry.id],

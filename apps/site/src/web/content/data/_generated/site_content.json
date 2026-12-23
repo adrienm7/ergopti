@@ -8744,7 +8744,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- How to add a layout: create `catalog/common/<id>/` with `<id>.keylayout`,\n  `meta.toml` and `manifest.toml` (copy `ergol/`), then run\n  `npm run build:layouts-index`.\n- How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,\n  then rebuild the `.keylayout` with `node tools/layout-source.cjs`.\n- How to publish a KLA export: add the JSON file to\n  `catalog/platforms/web/kla_iso/` or `catalog/platforms/web/kla_ergodox/`."
+						"markdown": "- How to add a layout: create `catalog/common/<id>/` with `<id>.keylayout`,\n  `meta.toml` and `manifest.toml` (copy `ergol/`), then run\n  `npm run build:layouts-index`.\n- How to add a layout whose licence refuses commercial use: the same, with\n  `distribution = \"download\"` in its `meta.toml`. The app then lists it and downloads it on request, its\n  author and licence shown first; no installer holds it, nor does this package. Such a layout ships\n  its `LICENSE` and `NOTICE`, and `tools/build/check_layout_extension_payload.py` refuses a built app that has it.\n- How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,\n  then rebuild the `.keylayout` with `node tools/layout-source.cjs`.\n- How to publish a KLA export: add the JSON file to\n  `catalog/platforms/web/kla_iso/` or `catalog/platforms/web/kla_ergodox/`."
 					},
 					{
 						"heading": "Competitors",
@@ -34206,6 +34206,34 @@
 			],
 			"dead_keys": 7,
 			"keys": 49
+		},
+		{
+			"id": "optimot",
+			"name": "Optimot",
+			"family": "optimot",
+			"version": "1.8.1",
+			"author": "Patrick Jamet",
+			"licence": "CC-BY-NC-SA-4.0",
+			"homepage": "https://optimot.fr",
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
+			"keycode_convention": "iso",
+			"layers": [
+				"base",
+				"shift",
+				"altgr",
+				"shift_altgr"
+			],
+			"dead_keys": 186,
+			"keys": 48
 		}
 	],
 	"platforms": {
@@ -43154,7 +43182,7 @@
 			"linux": 337
 		},
 		"settings_modules": 39,
-		"layouts": 6,
+		"layouts": 7,
 		"ui_languages": [
 			"ar",
 			"cs",

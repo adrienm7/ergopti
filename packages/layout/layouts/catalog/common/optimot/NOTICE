@@ -1,0 +1,22 @@
+Optimot keyboard layout for macOS, version 1.8.1
+
+Copyright © 2022-2026 Patrick Jamet, the author of Optimot (https://optimot.fr/).
+
+optimot.keylayout is the file
+"macOS_181/Optimot.bundle/Contents/Resources/Optimot.keylayout" of
+https://optimot.fr/downloads/Optimot_1.8/mac/Optimot_181_Mac.zip, vendored
+unmodified (SHA-256
+fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c).
+
+Its author publishes the layout, its drivers and its documentation under the
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence,
+whose text is LICENSE next to this file
+(https://creativecommons.org/licenses/by-nc-sa/4.0/). You may use, change and
+share it, at work too, with this credit and under the same licence; any
+commercial use needs the author's prior written agreement
+(https://optimot.fr/licence.html).
+
+What is made from this file on a user's machine (the XKB symbols and XCompose
+files on Linux, the emulation on Windows) is an adaptation of this work and
+stays under the same licence. The author of Optimot does not endorse this
+project.

@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Ninguna distribución coincide con esta búsqueda.",
 	"emulation_picker.current": "en uso",
 	"emulation_picker.choose": "Emular",
+	"emulation_picker.reason.download_first": "No está incluida en la aplicación: instálala primero desde la ventana «Distribuciones de teclado», que muestra su autor y su licencia.",
 	"emulation_picker.reason.not_compiled": "Guardada sin su emulación: ábrela en {@lab} y vuelve a guardarla.",
 	"emulation_picker.reason.refused": "Este sistema no puede emularla: la herramienta de exportación de {@lab} indica por qué.",
 	"emulation_picker.reason.unreadable": "Su archivo guardado no se puede leer.",

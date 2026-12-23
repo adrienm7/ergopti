@@ -43447,7 +43447,7 @@
 			"unit": null
 		},
 		"counts.layouts": {
-			"value": 6,
+			"value": 7,
 			"unit": null
 		},
 		"counts.settings": {
@@ -43560,6 +43560,10 @@
 		},
 		"layout.ergopti_plus_ansi.version": {
 			"value": "2.2.2",
+			"unit": null
+		},
+		"layout.optimot.version": {
+			"value": "1.8.1",
 			"unit": null
 		},
 		"platforms.ergoptia.linux.badge": {

@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Жодна розкладка не відповідає пошуку.",
 	"emulation_picker.current": "використовується",
 	"emulation_picker.choose": "Емулювати",
+	"emulation_picker.reason.download_first": "Не входить до застосунку: спочатку встановіть її у вікні «Розкладки клавіатури», де вказано автора й ліцензію.",
 	"emulation_picker.reason.not_compiled": "Збережено без емуляції: відкрийте в {@lab} і збережіть знову.",
 	"emulation_picker.reason.refused": "Ця система не може її емулювати: інструмент експорту {@lab} пояснює чому.",
 	"emulation_picker.reason.unreadable": "Збережений файл неможливо прочитати.",

@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Intet layout matcher denne søgning.",
 	"emulation_picker.current": "i brug",
 	"emulation_picker.choose": "Emulér",
+	"emulation_picker.reason.download_first": "Ikke inkluderet i appen: installer det først fra vinduet »Tastaturlayouts«, som viser ophavsperson og licens.",
 	"emulation_picker.reason.not_compiled": "Gemt uden emulering: åbn det i {@lab}, og gem det igen.",
 	"emulation_picker.reason.refused": "Dette system kan ikke emulere det: eksportværktøjet i {@lab} fortæller hvorfor.",
 	"emulation_picker.reason.unreadable": "Den gemte fil kan ikke læses.",

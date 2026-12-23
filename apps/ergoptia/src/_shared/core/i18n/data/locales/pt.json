@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Nenhuma disposição corresponde a esta pesquisa.",
 	"emulation_picker.current": "em uso",
 	"emulation_picker.choose": "Emular",
+	"emulation_picker.reason.download_first": "Não incluída na aplicação: instale-a primeiro na janela «Disposições de teclado», que mostra o seu autor e a sua licença.",
 	"emulation_picker.reason.not_compiled": "Guardado sem a sua emulação: abra-o no {@lab} e guarde-o novamente.",
 	"emulation_picker.reason.refused": "Este sistema não o pode emular: a ferramenta de exportação do {@lab} explica porquê.",
 	"emulation_picker.reason.unreadable": "O seu ficheiro guardado não pode ser lido.",
