@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17671550172/zip" > package.zip
-          unzip -q package.zip -d package
+          python -m zipfile -e package.zip package
           find package -name '*.exe'
       - name: Update every published release to it
         shell: bash
