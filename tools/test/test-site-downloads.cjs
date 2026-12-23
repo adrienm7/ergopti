@@ -150,6 +150,17 @@ function checkTable(table) {
 		for (const lot of proof) assert.ok(Object.hasOwn(lots, lot), `${id}: CI runs « ${lot} »`);
 		assert.ok(files.length === 0 || proof.length > 0, `${id}: what is offered is tried`);
 	}
+	// The distributions named besides those of the lots are the images of their own check.
+	const script = fs.readFileSync(
+		repoPaths.abs('ergoptia.linux', 'tests/distro/run_deb_in_docker.sh'),
+		'utf8'
+	);
+	const [, images] = /^IMAGES=\((.+)\)$/m.exec(script);
+	assert.deepEqual(
+		table.flatMap(({ images: named = [] }) => named),
+		images.split(' '),
+		'The page names the images CI installs the .deb on'
+	);
 	const ids = table.flatMap(({ distributions }) => distributions.map(({ id }) => id));
 	assert.equal(new Set(ids).size, ids.length, 'A distribution has one way to install the app');
 	assert.equal(

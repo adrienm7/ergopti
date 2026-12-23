@@ -4,6 +4,7 @@
 			"id": "deb",
 			"files": ["{app}-linux-amd64.deb"],
 			"proof": [".deb package"],
+			"images": ["debian:12", "debian:13", "linuxmintd/mint22-amd64"],
 			"distributions": [
 				{
 					"id": "ubuntu",
