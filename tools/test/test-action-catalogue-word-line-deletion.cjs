@@ -38,10 +38,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
 
 // The driver tree's path id is named after the application.
-const SP = repoPaths.abs(products.name('app', 'slug'));
+const { TREES_REL } = require('../lib/paths.cjs');
+const SP = path.join(repoPaths.REPO_ROOT, TREES_REL);
 const LOCALES = repoPaths.abs('i18n.package', 'locales');
 const Generator = require('../codegen/codegen-action-catalogue.cjs');
 

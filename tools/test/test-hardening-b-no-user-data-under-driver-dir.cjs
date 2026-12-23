@@ -275,7 +275,7 @@ const allowedSeen = new Set();
 		'local CONFIG_DIR      = hs.configdir .. "/data"',
 		'local CATEGORIES_FILE = CONFIG_DIR .. "/app_categories.json"',
 		'-- hs.configdir .. "/ignored_in_a_comment.json"',
-		'local logo = hs.configdir .. "/../../img/logo/"',
+		`local logo = hs.configdir .. "${'/..'.repeat(APP.split('/').length + 1)}/img/logo/"`,
 		'local ok = Paths.shared("hotstrings/data/catalogue/_index.toml")'
 	].join('\n');
 	const shipped = new Set([
