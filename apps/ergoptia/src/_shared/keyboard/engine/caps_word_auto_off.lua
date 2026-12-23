@@ -15,7 +15,8 @@
 ---    come from there, so no driver keeps a list of its own.
 --- 2. One Rule per Event: a typed payload ends CapsWord when any of its
 ---    characters belongs to a checked delimiter; a native key binding asks by
----    the delimiter key it types; a pointer event asks by its declared kind.
+---    the delimiter key it types; a pointer event asks by its declared kind;
+---    any other key asks by its kind (KEY_KINDS), read from its output.
 --- 3. Fail Fast: compile() refuses a malformed value, an unknown delimiter or
 ---    an undeclared or missing pointer kind instead of guessing; asking about a
 ---    key or kind the settings never declared raises.
@@ -50,21 +51,53 @@ end
 -- ======================================
 -- ======================================
 
--- The editing and navigation keys that always end CapsWord, whatever the
--- delimiter settings: macOS's fixed Karabiner exits (capsword.json), which
--- Windows and Linux follow (decision of 2026-11-06). Backspace keeps CapsWord.
-M.FIXED_EXIT_KEYS = {
-	"escape", "delete", "up", "down", "left", "right", "home", "end", "page_up", "page_down",
-	"f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12",
-}
-local FIXED_EXIT_SET = {}
-for _, key in ipairs(M.FIXED_EXIT_KEYS) do FIXED_EXIT_SET[key] = true end
+-- The key settings, one checkbox each. A key is judged by what comes OUT of it,
+-- so a tap-hold, a layer or a remap follows the same box as the physical key.
+M.KEY_KINDS = { "navigation", "shortcut", "tap_action", "other_key", "deletion" }
 
---- Whether `key` is one of the editing or navigation keys that always end CapsWord.
---- @param key any Neutral key name (FIXED_EXIT_KEYS spelling).
+-- Keys that delete, whatever modifiers extend them to a word or a line.
+M.DELETION_KEYS = { "backspace", "delete" }
+M.NAVIGATION_KEYS = { "up", "down", "left", "right", "home", "end", "page_up", "page_down" }
+
+-- Keys that decide nothing: a modifier alone waits for the key it is held with
+-- (Cmd before Backspace), and Caps Lock has an owner of its own on every driver.
+M.WAITING_KEYS = { "shift", "ctrl", "alt", "meta", "altgr", "caps_lock" }
+
+-- The modifiers a key can carry, by neutral name: whether one makes the key a
+-- shortcut. Shift and AltGr only choose the character. AltGr is always reported
+-- as "altgr", never as the Ctrl+Alt some layouts send for it.
+M.SHORTCUT_MODIFIERS = { shift = false, altgr = false, ctrl = true, alt = true, meta = true }
+
+-- The catalogue actions that continue the word: they type text the text rule
+-- judges, arm the capital of the next character, or own CapsLock themselves.
+-- Every sticky_* action only arms modifiers for the next key, which decides.
+M.CONTINUING_ACTIONS = {
+	"none", "one_shot_shift", "send_text", "caps_word", "capsword", "caps_lock", "toggle_capslock",
+}
+local STICKY_PREFIX = "sticky_"
+M.DELETION_ACTIONS = {
+	"backspace", "ctrl_backspace", "opt_backspace", "cmd_backspace",
+	"delete", "ctrl_delete", "opt_delete_fwd", "cmd_delete_fwd", "delete_line_end",
+}
+M.NAVIGATION_ACTIONS = {
+	"arrow_up", "arrow_down", "arrow_left", "arrow_right", "home", "end", "page_up", "page_down",
+}
+M.OTHER_KEY_ACTIONS = { "escape" }
+
+local KEY_KIND_OF, ACTION_KIND_OF, WAITING, CONTINUING = {}, {}, {}, {}
+for _, key in ipairs(M.DELETION_KEYS) do KEY_KIND_OF[key] = "deletion" end
+for _, key in ipairs(M.NAVIGATION_KEYS) do KEY_KIND_OF[key] = "navigation" end
+for _, key in ipairs(M.WAITING_KEYS) do WAITING[key] = true end
+for _, action in ipairs(M.CONTINUING_ACTIONS) do CONTINUING[action] = true end
+for _, action in ipairs(M.DELETION_ACTIONS) do ACTION_KIND_OF[action] = "deletion" end
+for _, action in ipairs(M.NAVIGATION_ACTIONS) do ACTION_KIND_OF[action] = "navigation" end
+for _, action in ipairs(M.OTHER_KEY_ACTIONS) do ACTION_KIND_OF[action] = "other_key" end
+
+--- Whether `key` deletes text, whatever modifiers extend what it deletes.
+--- @param key any Neutral key name.
 --- @return boolean
-function M.is_fixed_exit_key(key)
-	return type(key) == "string" and FIXED_EXIT_SET[key] == true
+function M.is_deletion_key(key)
+	return KEY_KIND_OF[key] == "deletion"
 end
 
 --- Whether `key` names a built-in delimiter of the hotstring catalogue.
@@ -105,8 +138,25 @@ function M.validate_terminators(value)
 	return true
 end
 
+--- Validates the key switches: one boolean for each of KEY_KINDS, nothing else.
+--- @param value any Candidate table of kind -> boolean.
+--- @return boolean valid
+--- @return string|nil reason Stable refusal reason.
+local function validate_key_kinds(value)
+	if type(value) ~= "table" then return false, "invalid_key_kinds" end
+	local declared = {}
+	for _, kind in ipairs(M.KEY_KINDS) do
+		declared[kind] = true
+		if type(value[kind]) ~= "boolean" then return false, "invalid_key_kinds" end
+	end
+	for kind in pairs(value) do
+		if not declared[kind] then return false, "unknown_key_kind" end
+	end
+	return true
+end
+
 --- Compiles validated settings into an immutable-by-convention policy.
---- @param values table { idle_timeout_seconds, terminators, pointer }.
+--- @param values table { idle_timeout_seconds, terminators, pointer, key_kinds }.
 --- @param pointer_kinds table Dense array of the declared pointer kind ids.
 --- @return table|nil policy
 --- @return string|nil reason Stable refusal reason.
@@ -129,6 +179,10 @@ function M.compile(values, pointer_kinds)
 	for kind in pairs(pointer) do
 		if not declared[kind] then return nil, "unknown_pointer_kind" end
 	end
+	local keys_ok, keys_reason = validate_key_kinds(values.key_kinds)
+	if not keys_ok then return nil, keys_reason end
+	local key_kinds = {}
+	for _, kind in ipairs(M.KEY_KINDS) do key_kinds[kind] = values.key_kinds[kind] end
 	local keys, chars = {}, {}
 	for _, key in ipairs(values.terminators) do
 		keys[key] = true
@@ -140,6 +194,7 @@ function M.compile(values, pointer_kinds)
 		keys = keys,
 		chars = chars,
 		pointer = kinds,
+		key_kinds = key_kinds,
 	}
 end
 
@@ -155,7 +210,7 @@ end
 
 local function require_policy(policy)
 	if type(policy) ~= "table" or type(policy.keys) ~= "table" or type(policy.chars) ~= "table"
-		or type(policy.pointer) ~= "table" then
+		or type(policy.pointer) ~= "table" or type(policy.key_kinds) ~= "table" then
 		error("keyboard.engine.caps_word_auto_off: a compiled policy is required", 3)
 	end
 end
@@ -190,6 +245,126 @@ function M.ends_on_key(policy, key)
 		error("keyboard.engine.caps_word_auto_off: unknown delimiter key " .. tostring(key), 2)
 	end
 	return policy.keys[key] == true
+end
+
+--- Whether the settings end CapsWord on one kind of key.
+--- @param policy table Compiled policy.
+--- @param kind string One of KEY_KINDS.
+--- @return boolean
+local function ends_on_key_kind(policy, kind)
+	return policy.key_kinds[kind]
+end
+
+--- Whether held modifiers make a shortcut of the key they are held with.
+--- @param mods table Set of neutral modifier names.
+--- @return boolean
+local function makes_shortcut(mods)
+	if type(mods) ~= "table" then
+		error("keyboard.engine.caps_word_auto_off: the held modifiers are required", 3)
+	end
+	local shortcut = false
+	for name, held in pairs(mods) do
+		local makes = M.SHORTCUT_MODIFIERS[name]
+		if makes == nil then
+			error("keyboard.engine.caps_word_auto_off: unknown modifier " .. tostring(name), 3)
+		end
+		if held and makes then shortcut = true end
+	end
+	return shortcut
+end
+
+--- Whether a character key ends CapsWord by the modifiers held with it.
+--- @param policy table Compiled policy.
+--- @param mods table Set of neutral modifier names (SHORTCUT_MODIFIERS spelling).
+--- @return boolean
+function M.ends_on_chord(policy, mods)
+	require_policy(policy)
+	return makes_shortcut(mods) and ends_on_key_kind(policy, "shortcut")
+end
+
+--- Whether a key that types no letter ends CapsWord, by the key that comes out
+--- (of a tap-hold, a layer or a remap too). A deletion stays one under any
+--- modifier; another key under Ctrl, Alt or Cmd is a shortcut; a bare delimiter
+--- key follows its own box. A key that types a character is judged by
+--- ends_on_text, and by ends_on_chord under held modifiers.
+--- @param policy table Compiled policy.
+--- @param key string Neutral key name.
+--- @param mods table Set of neutral modifier names held with it.
+--- @return boolean
+function M.ends_on_keystroke(policy, key, mods)
+	require_policy(policy)
+	if type(key) ~= "string" or key == "" then
+		error("keyboard.engine.caps_word_auto_off: a named key is required", 2)
+	end
+	local shortcut = makes_shortcut(mods)
+	if WAITING[key] then return false end
+	local kind = KEY_KIND_OF[key]
+	if kind == "deletion" then return ends_on_key_kind(policy, kind) end
+	if shortcut then return ends_on_key_kind(policy, "shortcut") end
+	if M.is_terminator_key(key) then return M.ends_on_key(policy, key) end
+	return ends_on_key_kind(policy, kind or "other_key")
+end
+
+--- Whether the catalogue action a tap-hold's tap runs ends CapsWord. An action
+--- that only presses a key follows that key's box, any other the tap-hold one.
+--- A tap whose output is a key the caller knows (its own key, a send_key
+--- parameter) is judged by ends_on_keystroke instead.
+--- @param policy table Compiled policy.
+--- @param action string Catalogue action id.
+--- @return boolean
+function M.ends_on_action(policy, action)
+	require_policy(policy)
+	if type(action) ~= "string" or action == "" then
+		error("keyboard.engine.caps_word_auto_off: a catalogue action is required", 2)
+	end
+	if CONTINUING[action] or action:sub(1, #STICKY_PREFIX) == STICKY_PREFIX then return false end
+	if M.is_terminator_key(action) then return M.ends_on_key(policy, action) end
+	return ends_on_key_kind(policy, ACTION_KIND_OF[action] or "tap_action")
+end
+
+--- Whether a tap-hold's command ends CapsWord, for a driver that sees the
+--- command arrive without its action id.
+--- @param policy table Compiled policy.
+--- @return boolean
+function M.ends_on_command(policy)
+	require_policy(policy)
+	return ends_on_key_kind(policy, "tap_action")
+end
+
+--- Watches the contacts of touch devices for one that is new. A driver whose
+--- device repeats its frames while a finger rests cannot tell a landing from a
+--- finger already there when CapsWord starts: the contacts seen within
+--- resting_ms of the activation are that finger. It ends nothing until it lifts
+--- and lands again; moving it is pointer motion. A contact the device itself
+--- names a palm is no touch.
+--- @param armed_ms number Clock of the activation.
+--- @param resting_ms number How long after it a contact counts as already there.
+--- @return table watch `observe(source, contacts, now_ms)`.
+function M.new_contact_watch(armed_ms, resting_ms)
+	if type(armed_ms) ~= "number" or type(resting_ms) ~= "number" or resting_ms < 0 then
+		error("keyboard.engine.caps_word_auto_off: a contact watch needs its clock and its delay", 2)
+	end
+	local known = {}
+	local watch = {}
+
+	--- Records one frame of one device: every contact it reports now.
+	--- @param source any Device identity.
+	--- @param contacts table Dense array of { id, palm }.
+	--- @param now_ms number Clock of the frame.
+	--- @return boolean new Whether a finger landed.
+	function watch.observe(source, contacts, now_ms)
+		local before, now, landed = known[source] or {}, {}, false
+		for _, contact in ipairs(contacts) do
+			if not contact.palm then
+				now[contact.id] = true
+				if not before[contact.id] then landed = true end
+			end
+		end
+		known[source] = now
+		return landed and now_ms - armed_ms >= resting_ms
+	end
+
+	return watch
 end
 
 --- Whether a pointer event of a declared kind ends CapsWord.

@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -219,7 +220,7 @@ for (const scenario of scenarios) {
 			spawnSync(bashExecutable(), [bashPath(file)], {
 				env,
 				encoding: 'utf8',
-				timeout: 20000,
+				timeout: HANG_BOUND_MS,
 				maxBuffer: 4096
 			});
 		const result = run(files.phase);
@@ -392,7 +393,7 @@ try {
 	const runLayout = (script, args) => {
 		const result = spawnSync(bashExecutable(), [bashPath(script), ...args.map(bashPath)], {
 			encoding: 'utf8',
-			timeout: 10000,
+			timeout: HANG_BOUND_MS,
 			maxBuffer: 4096
 		});
 		if (result.error || result.status === null || result.signal !== null) {

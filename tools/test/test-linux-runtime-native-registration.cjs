@@ -11,6 +11,7 @@
  */
 
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
@@ -248,7 +249,7 @@ print(f'Native physical receipt parser: 2 admitted, {len(invalid)} refused')
 	const result = spawnSync(
 		process.platform === 'win32' ? 'python' : 'python3',
 		['-c', control, path.join(root, MANUAL_FIXTURES[1])],
-		{ encoding: 'utf8', timeout: 30000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, result.stderr);
@@ -371,7 +372,7 @@ function validateDiagnosticProjection(root) {
 	const result = spawnSync(
 		'python3',
 		['--', fixture, '--source', path.join(root, MANUAL_FIXTURES[1]), '--repository', root],
-		{ encoding: 'utf8', timeout: 30000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, result.stderr || result.stdout);

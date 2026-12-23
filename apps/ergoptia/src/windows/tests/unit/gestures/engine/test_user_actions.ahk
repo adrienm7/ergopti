@@ -87,7 +87,7 @@ _UA_Script() {
 Test("user actions: a script's lines and a failure's first line (user-actions)", _UA_Script)
 
 ; Runs one stored command through the real shell and waits for its own completion.
-_UA_Run(Command, Output := "none", TimeoutMs := 30000) {
+_UA_Run(Command, Output := "none", TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	global _UserActionPorts, GestureActionParameters, _UserCommandEntries
 	Record := Map("notices", [], "copied", [], "typed", [])
 	SavedPorts := _UserActionPorts, SavedParameters := GestureActionParameters
@@ -264,7 +264,7 @@ _UAN_Run(Command, Output, State) {
 		if _UserCommandEntries.Has(State.Binding)
 			State.Entry := _UserCommandEntries[State.Binding]
 		Started := A_TickCount
-		while _UserCommandEntries.Has(State.Binding) && TickElapsed64(Started) < 30000
+		while _UserCommandEntries.Has(State.Binding) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(20)
 		; Retiring a timeout afterward cannot turn the original deadline green.
 		Record["finished"] := !_UserCommandEntries.Has(State.Binding)

@@ -2,6 +2,7 @@
 
 /** Verify the production range mount and script inside a hidden native WebView. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -27,7 +28,7 @@ try {
 	const result = spawnSync(ahk, ['/ErrorStdOut', fixture, path.join(root, 'native')], {
 		windowsHide: true,
 		encoding: 'utf8',
-		timeout: 45000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, TEMP: root, TMP: root }
 	});
 	assert.ifError(result.error);

@@ -373,7 +373,7 @@ _OllamaStream_CompletedNativeOwner() {
 		Command := _Q(A_ComSpec) . ' /D /C "exit /b 0"'
 		_LLM_CurlArtifactRun(Command, "", "Hide", &Pid, &Owner)
 		Start := A_TickCount
-		while !_LLM_CurlProcessExited(Owner) && TickElapsed(Start) < 5000
+		while !_LLM_CurlProcessExited(Owner) && TickElapsed(Start) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(_LLM_CurlProcessExited(Owner), "the reader fixture child must acknowledge exit")
 		ExitCode := 0
@@ -648,7 +648,7 @@ _OllamaStream_NativeExitStatus(ExitCode, Queryable := true) {
 		AssertTrue(Owner is Map && Owner.Get("handle", 0) != 0,
 			"the fixture retains the actual native child handle")
 		Start := A_TickCount
-		while !_LLM_CurlProcessExited(Owner) && TickElapsed(Start) < 5000
+		while !_LLM_CurlProcessExited(Owner) && TickElapsed(Start) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(_LLM_CurlProcessExited(Owner), "the native child exits within the fixture deadline")
 		NativeExit := 0
@@ -830,7 +830,7 @@ _OllamaStream_HttpStatus(Status, ExpectedSuccess, BodyKind) {
 		PeerPid := 0
 		_LLM_CurlArtifactRun(Command, Directory, "Hide", &PeerPid, &PeerOwner)
 		Started := A_TickCount
-		while !FileExist(PortPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < 5000
+		while !FileExist(PortPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(FileExist(PortPath), "the actual peer must publish its bound loopback port")
 		ReadyBytes := FileRead(PortPath, "RAW")
@@ -852,7 +852,7 @@ _OllamaStream_HttpStatus(Status, ExpectedSuccess, BodyKind) {
 			(*) => State["failures"] += 1, "", "", false, "", Map("run", NativeRun))
 		Started := A_TickCount
 		; Longer than the observer's wait below, so a slow first curl settles before this gives up.
-		while State["successes"] + State["failures"] == 0 && TickElapsed(Started) < 20000
+		while State["successes"] + State["failures"] == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(1, State["runs"], "the public driver must launch the real curl transport exactly once")
 		AssertEqual(1, State["successes"] + State["failures"], "the real transport settles exactly once")
@@ -871,7 +871,7 @@ _OllamaStream_HttpStatus(Status, ExpectedSuccess, BodyKind) {
 		}
 		AssertEqual(0, ExitCode, "the actual transport exit is successful independently of the HTTP status")
 		Started := A_TickCount
-		while !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < 5000
+		while !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(_LLM_CurlProcessExited(PeerOwner), "the actual peer finishes after sending its response")
 		PeerExit := 0, PeerDiagnostic := ""

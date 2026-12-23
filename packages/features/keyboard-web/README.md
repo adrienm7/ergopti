@@ -30,17 +30,17 @@ outside the package.
 
 ### CapsWord (`src/web/caps_word.js`, `src/web/caps_word_session.js`)
 
-| Export                                                                   | What it does                                                                                                                                                                     |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CAPS_WORD_DEFAULTS`                                                     | The `[shortcuts.caps_word]` manifest defaults (frozen).                                                                                                                          |
-| `POINTER_KINDS`, `FIXED_EXIT_KEYS`                                       | The declared pointer kinds and the keys that always end CapsWord.                                                                                                                |
-| `compilePolicy(values, pointerKinds?)`                                   | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                          |
-| `endsOnText`, `endsOnKey`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                               |
-| `terminatorRows()`, `withTerminator(list, key, checked)`                 | The menu rows and a checkbox change in catalogue order.                                                                                                                          |
-| `createCapsWord(policy)`                                                 | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |
-| `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                | The browser events in the policy's names.                                                                                                                                        |
-| `capsWordText(text)`                                                     | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                         |
-| `CAPS_WORD_END`                                                          | The stable reasons a session ends with.                                                                                                                                          |
+| Export                                                                                                     | What it does                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CAPS_WORD_DEFAULTS`                                                                                       | The `[shortcuts.caps_word]` manifest defaults (frozen).                                                                                                                                 |
+| `POINTER_KINDS`, `KEY_KINDS`                                                                               | The declared kinds of pointer event and of key that a setting ends CapsWord on.                                                                                                         |
+| `compilePolicy(values, pointerKinds?)`                                                                     | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                                 |
+| `endsOnText`, `endsOnKey`, `endsOnKeystroke`, `endsOnChord`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                                      |
+| `terminatorRows()`, `withTerminator(list, key, checked)`                                                   | The menu rows and a checkbox change in catalogue order.                                                                                                                                 |
+| `createCapsWord(policy)`                                                                                   | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now, mods?)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |
+| `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                                                  | The browser events in the policy's names.                                                                                                                                               |
+| `capsWordText(text)`                                                                                       | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                                |
+| `CAPS_WORD_END`                                                                                            | The stable reasons a session ends with.                                                                                                                                                 |
 
 ### Navigation layer (`src/web/nav_layer.js`)
 
@@ -101,7 +101,7 @@ instead of the TOML, Lua and classic scripts the drivers read:
 - `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the
   delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer
   kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the
-  fixed exit keys (`caps_word_auto_off.lua`) and the magic key families
+  lists of keys (`caps_word_auto_off.lua`) and the magic key families
   (`magic_key.json`).
 - `text_rules.js` (same generator): the analyzer's `isWordChar` and
   `layoutMagicChar` (`shortcut_typing.js`), their source text verbatim.
@@ -133,7 +133,6 @@ generated file to its generator and sources.
 | Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                          |
 | The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                     |
 | CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                              |
-| Touchpad gestures on Windows                                                                                                                                   | The system keeps them (`gesture` is not a Windows kind).                           | The browser maps touch input to `gesture` on every OS.                                                                                         |
 
 ## How to add…
 
@@ -144,4 +143,4 @@ generated file to its generator and sources.
   `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.
 - **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer
   maps in `src/web/caps_word.js`; the module refuses to load when its maps
-  miss a declared kind or exit key.
+  miss a declared kind or a listed key.

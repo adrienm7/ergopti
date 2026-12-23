@@ -85,9 +85,9 @@ function unexplained(html, scripts, known) {
 	for (const card of cardsOf(html)) {
 		const keys = card.ids.flatMap((id) => helpWrittenInto(scripts, id));
 		const button = /class="tooltip\b/.test(card.body);
-		const statics = [...card.body.matchAll(/data-i18n="(ui_typing\.tooltip_[a-z_]+)"/g)].map(
-			(m) => m[1]
-		);
+		const statics = [
+			...card.body.matchAll(/data-(?:i18n|tip)="(ui_typing\.tooltip_[a-z_]+)"/g)
+		].map((m) => m[1]);
 		const all = keys.concat(statics);
 		if (!all.length) missing.push(card.id + ': no help text');
 		else if (!button && !keys.length) missing.push(card.id + ': no « i » button');

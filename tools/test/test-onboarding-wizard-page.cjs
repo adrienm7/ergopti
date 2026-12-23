@@ -45,6 +45,7 @@ const TOML = require('smol-toml');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 const KeyNames = require('../lib/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { expectedTapHold } = require('./lib/onboarding-tap-holds.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SHARED = appPath('_shared');
@@ -1008,57 +1009,6 @@ function recommendedTapHoldKeys(driver) {
 })();
 
 /**
- * The English label of a tap and of a hold an engine ships for one key, as its
- * tray names them: Windows and Linux through the action registry and the hold
- * picker, macOS through its Karabiner actions (registry label under the
- * Karabiner alias, else the catalogue's short label).
- * @param {string} driver
- * @param {string} key The key's id on the driver.
- * @returns {{tap: string, hold: string}}
- */
-function expectedTapHold(driver, key) {
-	const en = locale('en');
-	if (driver === 'macos') {
-		const aliases = TOML.parse(
-			fs.readFileSync(path.join(SHARED, 'shortcuts/data/actions/actions.toml'), 'utf8')
-		).karabiner_aliases;
-		const karabiner = JSON.parse(
-			fs.readFileSync(appPath('macos/keyboard/data/actions.json'), 'utf8')
-		);
-		// A modifier hold reads as its modifiers' key names (« Cmd + Shift »), a
-		// sticky one fills its template with them, and the layer hold reads as
-		// the hold picker names the layer: until 2026-11-03 the sticky labels
-		// spelled « Cmd+Shift » and the layer hold « Layer (hold) » in every locale.
-		const names = (modifiers) =>
-			modifiers.map((modifier) => en[KeyNames.i18n(modifier, 'hs')]).join(' + ');
-		const name = (action) => {
-			const entry = karabiner.find((candidate) => candidate.id === action);
-			const registry = en['sg_actions.' + (aliases[action] || action)];
-			const sticky = KeyNames.stickyModifiers(action);
-			if (registry && sticky !== null) return registry.replace('{1}', names(sticky));
-			if (registry) return registry;
-			if (Array.isArray(entry.modifiers)) return names(entry.modifiers);
-			if (typeof entry.hold_layer === 'string')
-				return en['tap_hold.hold.' + entry.hold_layer + '_layer'];
-			return entry.short_label;
-		};
-		const slots = TAP_HOLD_DEFAULTS.hs_tap_hold[key];
-		return { tap: name(slots.tap), hold: name(slots.hold) };
-	}
-	const preset = TAP_HOLD_DEFAULTS.tap_hold.keys[key];
-	const tap = preset.tap_action ? en['sg_actions.' + preset.tap_action] : en['tap_hold.tap.none'];
-	let hold = en['tap_hold.hold.none'];
-	if (preset.hold_layer) hold = en['tap_hold.hold.' + preset.hold_layer + '_layer'];
-	else if (preset.hold_modifier) {
-		hold = preset.hold_modifier
-			.split('+')
-			.map((modifier) => en[KeyNames.i18n(modifier, driver)])
-			.join(' + ');
-	}
-	return { tap, hold };
-}
-
-/**
  * Asserts a row draws its trigger, the separator element, then its action.
  * @param {object} row From checkRows.
  * @param {string} where Assertion context.
@@ -1093,7 +1043,7 @@ function assertSeparated(row, where) {
 			const row = rows.find((candidate) => candidate.name === en[item.label[0].key]);
 			assert.ok(row, `${driver}: ${item.tap_hold_key} has its row`);
 			assertSeparated(row, `${driver}/${item.tap_hold_key}`);
-			const { tap, hold } = expectedTapHold(driver, item.tap_hold_key);
+			const { tap, hold } = expectedTapHold(driver, item.tap_hold_key, locale('en'));
 			assert.equal(
 				row.action,
 				en['onboarding.checklist.tap_hold'].split('{1}').join(tap).split('{2}').join(hold),
@@ -1121,6 +1071,15 @@ function assertSeparated(row, where) {
 		})()
 	).find((row) => row.name === 'Caps Lock');
 	assert.equal(winCaps.action, 'tap: ↵ Enter · hold: Ctrl');
+	// A shipped double tap is told before it is imported, on every OS.
+	for (const platform of Object.keys(DRIVER_MANIFESTS)) {
+		const page = openWizard({ platform });
+		page.platform = platform;
+		goToPage(page, 'tap_holds');
+		answer(page, true);
+		const shift = checkRows(page).find((row) => row.action?.includes(' / ×'));
+		assert.ok(shift, `${platform}: the shipped double tap is shown`);
+	}
 })();
 
 (function shortcutItemsShowTheirChordBeforeTheAction() {

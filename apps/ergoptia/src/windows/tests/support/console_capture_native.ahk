@@ -92,7 +92,7 @@ _CNP_Run(Kind, Operation) {
 	try {
 		Witness.Show("w320 h100")
 		WitnessEdit.Focus()
-		_CNP_Require(WinWaitActive("ahk_id " . Witness.Hwnd, , 3), "The native focus witness must activate.")
+		_CNP_Require(WinWaitActive("ahk_id " . Witness.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The native focus witness must activate.")
 		_CNP_RequireWitness(Witness, WitnessEdit, Pid, MainThread)
 		_CNP_Require(ConsoleWindowNative.Open(Kind) == true, "The production native adapter must acknowledge priming.")
 		Cached := ControlGetText(RuntimeEdit)
@@ -103,7 +103,7 @@ _CNP_Run(Kind, Operation) {
 		Witness.Title := "CNP_FRESH_FOREGROUND_3186"
 		Witness.Show()
 		WitnessEdit.Focus()
-		_CNP_Require(WinWaitActive("ahk_id " . Witness.Hwnd, , 3), "The changed foreground witness must activate.")
+		_CNP_Require(WinWaitActive("ahk_id " . Witness.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The changed foreground witness must activate.")
 		_CNPSentinel := "CNP_FRESH_VALUE_9472"
 		_CNP_Require(!_CNP_HasMarker(ControlGetText(RuntimeEdit), Kind, NewMarker), "Cached text must precede the new sentinel.")
 		_CNP_Require(!DllCall("IsWindowVisible", "Ptr", Main), "Acquisition must start with a hidden runtime.")
@@ -127,7 +127,7 @@ _CNP_Run(Kind, Operation) {
 			WinHide("ahk_id " . Main)
 			Witness.Show()
 			WitnessEdit.Focus()
-			_CNP_Require(WinWaitActive("ahk_id " . Witness.Hwnd, , 3), "Final-state restoration must complete.")
+			_CNP_Require(WinWaitActive("ahk_id " . Witness.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "Final-state restoration must complete.")
 		}
 		; Out-of-context WinEvents are queued on this thread, even after restoration.
 		Sleep(80)

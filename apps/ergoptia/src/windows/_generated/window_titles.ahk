@@ -51,6 +51,7 @@ class WindowApp {
 	static PERMISSION_DIALOG := "permission_dialog"
 	static PERSONAL_INFO_EDITOR := "personal_info_editor"
 	static PROMPT_EDITOR := "prompt_editor"
+	static SHORTCUT_SEQUENCES_EDITOR := "shortcut_sequences_editor"
 	static TOKEN_PROMPT := "token_prompt"
 	static UPDATE_CHECK := "update_check"
 	static USER_WORKFLOWS := "user_workflows"

@@ -10,6 +10,36 @@
 		"pending-translation": "Studio, layout editor or analyser label written in English and French first (maintainer rule, 2026-11-14): the other locales carry the English value until the labels settle, then the entry is translated and deleted. Never for French."
 	},
 	"entries": {
+		"shortcut_sequences.hint_line": {
+			"reason": "symbol-or-placeholder-only",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk"
+			]
+		},
+		"shortcut_sequences.editor.options": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"shortcut_sequences.editor.kind": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
 		"hotstring_palette.new.trigger_label": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]
@@ -2301,7 +2331,7 @@
 		},
 		"menu.metrics.wpm_unit": {
 			"reason": "unit-or-abbreviation",
-			"locales": ["it", "nl"]
+			"locales": ["de", "nl"]
 		},
 		"menu.shortcuts.right_opt_back": {
 			"reason": "keyboard-key-name",
@@ -2318,6 +2348,10 @@
 		"menu.studio.title": {
 			"reason": "brand-or-feature-name",
 			"locales": "*"
+		},
+		"menu.tapholds.key_dance_tap": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "fr", "it", "nl"]
 		},
 		"menu.tapholds.key_tap_delay_inherited": {
 			"reason": "loanword-or-cognate",
@@ -3575,7 +3609,7 @@
 		},
 		"ui_typing.unit_mpm": {
 			"reason": "unit-or-abbreviation",
-			"locales": ["de", "fr", "it", "nl", "pl", "pt"]
+			"locales": ["de", "nl"]
 		},
 		"ui_typing.unit_triggers": {
 			"reason": "loanword-or-cognate",
@@ -4977,6 +5011,34 @@
 		"karabiner.install_progress.log.duration": {
 			"reason": "unit-or-abbreviation",
 			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"ui_typing.page_data": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "no", "sv"]
+		},
+		"ui_typing.page_ai": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "he", "hi", "ja", "ko", "nl", "sv", "zh"]
+		},
+		"ui_typing.page_hotstrings": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "he", "hi", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.answer.app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.answer.signal": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"ui_typing.page_records": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"ui_typing.page_filters": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
 		}
 	}
 }

@@ -11,3 +11,6 @@ debounce_ms = 200
 
 [shortcuts.keyboard]
 hs_ctrl_space = "llm_generate_prediction"
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

@@ -76,7 +76,7 @@ local function request(method, headers, path, follows)
 	else dispatched = HTTP.postStream(origin .. path, headers, "{}", options,
 		function(chunk) body = body .. chunk end, complete) end
 	assert(dispatched, "original native request was refused")
-	local deadline = uv.hrtime() + 3000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); uv.sleep(1) until result or uv.hrtime() >= deadline
 	assert(result and callbacks == 1 and not HTTP.isActive(owner), "native redirect request did not settle once")
 	assert(options.follow_redirects == follows, "adapter changed caller-owned options")

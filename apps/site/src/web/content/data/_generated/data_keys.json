@@ -43447,39 +43447,39 @@
 			"unit": null
 		},
 		"counts.layouts": {
-			"value": 6,
+			"value": 7,
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 394,
+			"value": 406,
 			"unit": null
 		},
 		"counts.settings_modules": {
-			"value": 39,
+			"value": 42,
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 337,
+			"value": 349,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 357,
+			"value": 369,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 280,
+			"value": 293,
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 952,
+			"value": 966,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1123,
+			"value": 1136,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2470,
+			"value": 2483,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2097,
+			"value": 2105,
 			"unit": null
 		},
 		"counts.ui_languages.count": {
@@ -43560,6 +43560,10 @@
 		},
 		"layout.ergopti_plus_ansi.version": {
 			"value": "2.2.2",
+			"unit": null
+		},
+		"layout.optimot.version": {
+			"value": "1.8.1",
 			"unit": null
 		},
 		"platforms.ergoptia.linux.badge": {

@@ -13,7 +13,7 @@
 global _USTX_TransactionCounter := 0
 ; Allowance for the fixture's own steps only. A worker phase is bounded by the
 ; production deadline that governs it, never by this shorter fixture guess.
-global USTX_WAIT_TIMEOUT_MS := 10000
+global USTX_WAIT_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 global USTX_FIXTURE_SETTLE_MS := 1400
 global USTX_PROCESS_TERMINATE := 0x0001
 global USTX_DIAGNOSTIC_CHAR_LIMIT := 2048

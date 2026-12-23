@@ -434,10 +434,11 @@ KeylayoutEmulation_Check(Id, Text, Convention, KeycodeTable) {
 	}
 	LevelIndex["command"] := Keylayout_KeyMapIndex(Model, Map("command", true))
 	_KLE_ShortcutLevels(Model, Id, LevelIndex)
+	Reached := Map()
 	for _, Index in LevelIndex
 		for _, Code in KeyCodes
-			Keylayout_Resolve(Model, Index, Code)
-	_KLE_BuildCompositions(Model)
+			Reached[Keylayout_Resolve(Model, Index, Code)["Action"]] := true
+	_KLE_BuildCompositions(Model, Reached)
 	return KeyCodes.Count
 }
 
@@ -461,14 +462,26 @@ _KLE_ShortcutLevels(Model, Id, LevelIndex) {
 
 ; Native base characters address the layout's actions by their neutral output,
 ; never by the physical position of the selected layout's different base layer.
-_KLE_BuildCompositions(Model) {
+; The keypad may type a character by an action of its own, with other results
+; after a dead key (Optimot); the emulation leaves every keypad key to the OS
+; without composing it, so the action of a key it knows (Reached) is the
+; character's rule, and any other action typing it is not.
+_KLE_BuildCompositions(Model, Reached) {
 	global KEYLAYOUT_NEUTRAL_STATE
-	Result := Map()
-	for _, Action in Model["Actions"] {
+	; Case-sensitive: « a » and « A » are two characters.
+	Typed := Map(), Known := Map(), Result := Map()
+	for Id, Action in Model["Actions"] {
 		Neutral := Action.Get(KEYLAYOUT_NEUTRAL_STATE, 0)
 		if !(Neutral is Map) || Neutral["Next"] != "" || !Keylayout_IsPrintable(Neutral["Output"])
 			continue
-		Text := Neutral["Output"]
+		Typed[Id] := Neutral["Output"]
+		if Reached.Has(Id)
+			Known[Neutral["Output"]] := true
+	}
+	for Id, Text in Typed {
+		if !Reached.Has(Id) && Known.Has(Text)
+			continue
+		Action := Model["Actions"][Id]
 		for State, Step in Action {
 			if State == KEYLAYOUT_NEUTRAL_STATE
 				continue
@@ -1916,10 +1929,11 @@ _KLE_CanonicalSourceOwner(Request, Args*) {
 			}
 			LevelIndex["command"] := Keylayout_KeyMapIndex(Model, Map("command", true))
 			_KLE_ShortcutLevels(Model, Id, LevelIndex)
+			Reached := Map()
 			for _, Index in LevelIndex
 				for _, Code in KeyCodes
-					Keylayout_Resolve(Model, Index, Code)
-			Compositions := _KLE_BuildCompositions(Model)
+					Reached[Keylayout_Resolve(Model, Index, Code)["Action"]] := true
+			Compositions := _KLE_BuildCompositions(Model, Reached)
 			RequireFunctions()
 			Levels := [LevelIndex[_KLE_ComboKey(0, 0, 0)], LevelIndex[_KLE_ComboKey(1, 0, 0)]]
 			Graph := NativeCall.Call(OriginalOwners[3], Model, KeyCodes, Levels, Id, 0, 0)

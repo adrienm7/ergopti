@@ -4,11 +4,11 @@
 ; MODULE: Shortcuts — CapsWord Auto-Off
 ; DESCRIPTION:
 ; Ends CapsWord on its own, as [shortcuts.caps_word] says: after a delay
-; without a keystroke, on a checked word delimiter, and on a checked pointer
-; kind. The decisions are the shared policy's
-; (_shared/settings/data/features/caps_word_auto_off_policy.ahk); this module reads
-; the settings, maps Windows events to the policy's questions, and owns every
-; subscription and timer of one active CapsWord.
+; without a keystroke, on a checked word delimiter, on a checked kind of key,
+; on a checked pointer kind and on a finger that lands. The decisions are the
+; shared policy's (_shared/settings/data/features/caps_word_auto_off_policy.ahk);
+; this module reads the settings, maps Windows events to the policy's
+; questions, and owns every subscription and timer of one active CapsWord.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Armed per Activation: ToggleCapsWord arms the listeners with the policy of
@@ -20,23 +20,20 @@
 ; 2. Typed Delimiters: the HookDispatcher InputHook (I1) sees what the user
 ;    types and the layout emulation sends at level 2, never TextSender's level-0
 ;    output. Space and Enter keep capsword.ahk's own hotkeys, which send the key
-;    themselves (invisible here), and a tap-hold's synthetic tap goes through
-;    the tap-hold dispatcher; both ask CapsWordAutoOffEndsOnNativeKey. Every
-;    other delimiter (Tab, the no-break spaces, punctuation) is the typed
-;    character, read through CapsWordAutoOffEndsOnText.
-; 3. Pointer Kinds: left, right, middle and the X buttons through the
+;    themselves (invisible here). Every other delimiter (Tab, the no-break
+;    spaces, punctuation) is the typed character, read through
+;    CapsWordAutoOffEndsOnText.
+; 3. The Key That Comes Out: a tap-hold's tap and a key pair are judged by their
+;    action before it runs (CapsWordAutoOffEndsOnTap, CapsWordAutoOffRunAction),
+;    the navigation layer and any other key the driver sends by the adapter's
+;    report (CapsWordAutoOffObserveKeystroke), a bound shortcut by its chord
+;    (CapsWordAutoOffRunShortcut). A held modifier decides nothing: the key it is
+;    held with does, so Ctrl+Backspace is a deletion.
+; 4. Pointer Kinds: left, right, middle and the X buttons through the
 ;    dispatcher, scrolling through its wheel events, pointer movement through a
-;    poll that runs only while CapsWord is active. Windows keeps touchpad
-;    gestures to itself (the manifest declares no gesture kind for it); the
-;    scrolling a two-finger swipe produces still counts as pointer motion.
-; 4. Defaults: Space, Tab, Enter and every pointer kind, no delay — Space,
-;    Enter and the left and right clicks ended CapsWord before; Tab, the middle
-;    and X buttons and the pointer motion join them for parity with macOS.
-; 5. Fixed Exits and Activity: Escape, Delete, the arrows, Home/End, Page
-;    Up/Down and F1-F12 always end CapsWord, and a modifier pressed alone is no
-;    keystroke for the delay, as on macOS (decision of 2026-11-06). The names
-;    are the shared policy's FIXED_EXIT_KEYS (_shared/keyboard/engine/caps_word_auto_off.lua),
-;    pinned by tools/test/test-capsword-fixed-exits-single-source.cjs.
+;    poll that runs only while CapsWord is active, and a finger that lands
+;    through capsword_touch.ahk, which reads the digitizers itself: a light
+;    touch or a swipe Windows keeps to itself moves no cursor and clicks nothing.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -57,6 +54,11 @@ class CapsWordAutoOff {
 	static Generation := 0
 	; Callback identities retained for this activation and its exact cleanup.
 	static Callbacks := Map()
+	; How many actions already judged are running: the keys they send are not
+	; judged again.
+	static Judged := 0
+	; The neutral names of the modifiers held now; replaced by the tests.
+	static ModsFn := _CapsWordAutoOffHeldModifiers
 	; What ends CapsWord: called with the reason and the pointer kind ("" otherwise).
 	static EndFn := ""
 	; [event type, callback] pairs registered on HookDispatcher.
@@ -78,27 +80,47 @@ class CapsWordAutoOff {
 ; ===========================
 ; ===========================
 
-; Virtual-key code -> shared fixed-exit name (FIXED_EXIT_KEYS).
-global CAPSWORD_FIXED_EXIT_VKS := Map(
-	0x1B, "escape", 0x2E, "delete", 0x26, "up", 0x28, "down", 0x25, "left", 0x27, "right",
+; Virtual-key code -> the policy's name of a key that types no character. The
+; delimiter keys are named by the character they type.
+global CAPSWORD_KEY_NAMES := Map(
+	0x08, "backspace", 0x2E, "delete", 0x26, "up", 0x28, "down", 0x25, "left", 0x27, "right",
 	0x24, "home", 0x23, "end", 0x21, "page_up", 0x22, "page_down",
+	0x1B, "escape", 0x2D, "insert", 0x5D, "context_menu", 0x2C, "print_screen", 0x13, "pause",
+	0x90, "num_lock", 0x91, "scroll_lock", 0x14, "caps_lock",
 	0x70, "f1", 0x71, "f2", 0x72, "f3", 0x73, "f4", 0x74, "f5", 0x75, "f6",
-	0x76, "f7", 0x77, "f8", 0x78, "f9", 0x79, "f10", 0x7A, "f11", 0x7B, "f12")
+	0x76, "f7", 0x77, "f8", 0x78, "f9", 0x79, "f10", 0x7A, "f11", 0x7B, "f12",
+	0x7C, "f13", 0x7D, "f14", 0x7E, "f15", 0x7F, "f16", 0x80, "f17", 0x81, "f18",
+	0x82, "f19", 0x83, "f20", 0x84, "f21", 0x85, "f22", 0x86, "f23", 0x87, "f24")
+
+; Virtual keys that stand for no key of the user: injected text (judged by its
+; characters) and AutoHotkey's menu mask.
+global CAPSWORD_IGNORED_VKS := Map(0xE7, true, 0xE8, true)
 
 ; Modifier virtual-key codes: pressed alone they are no keystroke for the delay.
 global CAPSWORD_MODIFIER_VKS := Map(
 	0x10, true, 0x11, true, 0x12, true, 0xA0, true, 0xA1, true, 0xA2, true,
 	0xA3, true, 0xA4, true, 0xA5, true, 0x5B, true, 0x5C, true)
 
+; The kinds the manifest declares in one section of switches, in order.
+_CapsWordAutoOffDeclaredKinds(Section) {
+	Kinds := []
+	for Entry in ManifestFeaturesForSection(Section)
+		Kinds.Push(Entry["id"])
+	if Kinds.Length == 0
+		throw Error("The manifest declares no [" . Section . "] kind.")
+	return Kinds
+}
+
+; The kinds of key, in order.
+; @returns {Array}
+CapsWordAutoOffKeyKindNames() {
+	return _CapsWordAutoOffDeclaredKinds("shortcuts.caps_word.keys")
+}
+
 ; The pointer kinds the manifest declares for this platform, in order.
 ; @returns {Array}
 CapsWordAutoOffPointerKinds() {
-	Kinds := []
-	for Entry in ManifestFeaturesForSection("shortcuts.caps_word.pointer")
-		Kinds.Push(Entry["id"])
-	if Kinds.Length == 0
-		throw Error("The manifest declares no [shortcuts.caps_word.pointer] kind.")
-	return Kinds
+	return _CapsWordAutoOffDeclaredKinds("shortcuts.caps_word.pointer")
 }
 
 ; The shared policy admits finite seconds; Windows can arm only its native
@@ -178,14 +200,14 @@ _CapsWordAutoOffReadTerminators(Cache) {
 	return Kept
 }
 
-; The stored pointer switches, each its default when absent or no boolean.
-_CapsWordAutoOffReadPointer(Cache, Kinds, Snapshot := 0) {
+; The stored switches of one section, each its default when absent or no boolean.
+_CapsWordAutoOffReadSwitches(Cache, Section, Kinds, Snapshot := 0) {
 	Values := Map()
 	for Kind in Kinds {
-		Path := "shortcuts.caps_word.pointer." . Kind
-		Raw := IniCacheGet(Cache, "shortcuts.caps_word.pointer", Kind)
+		Path := Section . "." . Kind
+		Raw := IniCacheGet(Cache, Section, Kind)
 		if IsObject(Snapshot)
-			ConfigTomlBootSnapshotValue(Snapshot, "shortcuts.caps_word.pointer", Kind, &Raw)
+			ConfigTomlBootSnapshotValue(Snapshot, Section, Kind, &Raw)
 		if Raw == "_" {
 			Values[Kind] := ManifestDefaultFor(Path) ? 1 : 0
 		} else if Type(Raw) == "Integer" && (Raw == 0 || Raw == 1) {
@@ -202,7 +224,7 @@ _CapsWordAutoOffReadPointer(Cache, Kinds, Snapshot := 0) {
 ; The settings of a parsed config.toml, each invalid entry already read as its
 ; default (one WARNING each).
 ; @param Cache {Map} The parsed configuration cache (Map() for the defaults).
-; @returns {Map} "idle_timeout_seconds", "terminators", "pointer".
+; @returns {Map} "idle_timeout_seconds", "terminators", "pointer", "key_kinds".
 CapsWordAutoOffReadValues(Cache) {
 	; Read the admitted source once for all leaves: native booleans have lost
 	; their type distinction from integers in the compatibility cache.
@@ -210,7 +232,10 @@ CapsWordAutoOffReadValues(Cache) {
 	return Map(
 		ConfigLeaf.IDLE_TIMEOUT_SECONDS, _CapsWordAutoOffReadIdle(Cache, Snapshot),
 		"terminators", _CapsWordAutoOffReadTerminators(Cache),
-		"pointer", _CapsWordAutoOffReadPointer(Cache, CapsWordAutoOffPointerKinds(), Snapshot))
+		"pointer", _CapsWordAutoOffReadSwitches(Cache, "shortcuts.caps_word.pointer",
+			CapsWordAutoOffPointerKinds(), Snapshot),
+		"key_kinds", _CapsWordAutoOffReadSwitches(Cache, "shortcuts.caps_word.keys",
+			CapsWordAutoOffKeyKindNames(), Snapshot))
 }
 
 ; Compiles settings that passed the reader. A refusal is a driver defect.
@@ -239,11 +264,17 @@ _CapsWordAutoOffLog(Values, Policy, Verb) {
 	Delimiters := ""
 	for Key in Values["terminators"]
 		Delimiters .= (Delimiters == "" ? "" : ",") . Key
-	Pointer := ""
-	for Kind, On in Policy["pointer"]
-		Pointer .= (Pointer == "" ? "" : ",") . Kind . "=" . (On ? "on" : "off")
-	LoggerInfo("CapsWord", "Auto-off settings {1}: delay={2} ms, delimiters=[{3}], pointer=[{4}].",
-		Verb, Policy["idle_ms"], Delimiters, Pointer)
+	LoggerInfo("CapsWord", "Auto-off settings {1}: delay={2} ms, delimiters=[{3}], keys=[{4}], pointer=[{5}].",
+		Verb, Policy["idle_ms"], Delimiters, _CapsWordAutoOffSwitchText(Policy["key_kinds"]),
+		_CapsWordAutoOffSwitchText(Policy["pointer"]))
+}
+
+; "kind=on,kind=off" for the log.
+_CapsWordAutoOffSwitchText(Switches) {
+	Text := ""
+	for Kind, On in Switches
+		Text .= (Text == "" ? "" : ",") . Kind . "=" . (On ? "on" : "off")
+	return Text
 }
 
 ; Reads [shortcuts.caps_word] once at boot; the next activation uses it.
@@ -263,7 +294,7 @@ CapsWordAutoOffCurrentPolicy() {
 }
 
 ; A detached copy of the current settings, for the menu's ticks.
-; @returns {Map} "idle_timeout_seconds", "terminators", "pointer".
+; @returns {Map} "idle_timeout_seconds", "terminators", "pointer", "key_kinds".
 CapsWordAutoOffValues() {
 	return ManifestCloneValue(CapsWordAutoOff.Values is Map
 		? CapsWordAutoOff.Values : CapsWordAutoOffReadValues(Map()))
@@ -274,7 +305,8 @@ CapsWordAutoOffValues() {
 ; with the new policy, so the change applies from its next event (decision of
 ; 2026-11-06, as on macOS and Linux) and its delay restarts from the change.
 ; @param Path {String} "shortcuts.caps_word.idle_timeout_seconds",
-;   "shortcuts.caps_word.terminators" or "shortcuts.caps_word.pointer.<kind>".
+;   "shortcuts.caps_word.terminators", "shortcuts.caps_word.keys.<kind>" or
+;   "shortcuts.caps_word.pointer.<kind>".
 ; @param Value {Any} The new value, in its stored shape.
 ; @param ConfigPath {String} config.toml to write; the driver's own when "".
 ; @returns {Boolean} False when the write was refused (already reported).
@@ -321,13 +353,14 @@ _CapsWordAutoOffBuildStore(Path, Value, Outcome) {
 }
 
 _CapsWordAutoOffPrepareStore(Path, Value, Values) {
+	static SwitchPath := "^shortcuts\.caps_word\.(pointer|keys)\.(\w+)$"
 	if Path == ConfigKey.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS || Path == "shortcuts.caps_word.terminators" {
 		Values[SubStr(Path, StrLen("shortcuts.caps_word.") + 1)] := ManifestCloneValue(Value)
-	} else if InStr(Path, "shortcuts.caps_word.pointer.") == 1 {
-		Kind := SubStr(Path, StrLen("shortcuts.caps_word.pointer.") + 1)
-		if !Values["pointer"].Has(Kind)
-			throw ValueError("No CapsWord pointer kind '" . Kind . "' on this platform.")
-		Values["pointer"][Kind] := Value ? 1 : 0
+	} else if RegExMatch(Path, SwitchPath, &Found) {
+		Switches := Values[Found[1] == "keys" ? "key_kinds" : "pointer"]
+		if !Switches.Has(Found[2])
+			throw ValueError("No CapsWord setting '" . Path . "' on this platform.")
+		Switches[Found[2]] := Value ? 1 : 0
 		Value := Value ? true : false
 	} else {
 		throw ValueError("No CapsWord auto-off setting at '" . Path . "'.")
@@ -376,6 +409,33 @@ CapsWordAutoOffPolledKind() {
 	return "pointer_motion"
 }
 
+; The pointer kind a finger or a pen that lands is.
+CapsWordAutoOffTouchKind() {
+	return "gesture"
+}
+
+; The policy's names of the modifiers held now, real or pressed by the driver.
+; AltGr is one modifier: the left Ctrl an AltGr layout adds to it is not
+; reported, and right Alt is Alt only where it is no AltGr.
+; @returns {Array}
+_CapsWordAutoOffHeldModifiers() {
+	global _TapHoldModifierIsHeld
+	Held := _TapHoldModifierIsHeld
+	AltGr := KS_LayoutHasAltGr() && Held(KS_AltGrKeyName())
+	Mods := []
+	if Held("LShift") || Held("RShift")
+		Mods.Push("shift")
+	if Held("RCtrl") || (Held("LCtrl") && !(AltGr && KS_AltGrAddsFakeLCtrl()))
+		Mods.Push("ctrl")
+	if Held("LAlt") || (Held("RAlt") && !KS_LayoutHasAltGr())
+		Mods.Push("alt")
+	if Held("LWin") || Held("RWin")
+		Mods.Push("meta")
+	if AltGr
+		Mods.Push("altgr")
+	return Mods
+}
+
 ; Each activation owns distinct bound callbacks. HookDispatcher may already
 ; hold a snapshot when its old subscriptions are removed. The class fields are
 ; initialized on first access, including before this file's include position.
@@ -388,7 +448,8 @@ _CapsWordAutoOffBindCallbacks(Generation) {
 		"char", _CapsWordAutoOff_OnChar.Bind(Generation),
 		"key_down", _CapsWordAutoOff_OnKeyDown.Bind(Generation),
 		"idle", _CapsWordAutoOff_OnIdle.Bind(Generation),
-		"motion", _CapsWordAutoOff_OnMotionPoll.Bind(Generation))
+		"motion", _CapsWordAutoOff_OnMotionPoll.Bind(Generation),
+		"touch", _CapsWordAutoOff_OnPointer.Bind(Generation, CapsWordAutoOffTouchKind()))
 	for Event, Kind in CapsWordAutoOffPointerEvents()
 		Bound[Event] := _CapsWordAutoOff_OnPointer.Bind(Generation, Kind)
 	return Bound
@@ -413,7 +474,7 @@ CapsWordAutoOffArm(EndFn) {
 	Generation := CapsWordAutoOffDisarm()
 	Policy := CapsWordAutoOffCurrentPolicy()
 	Callbacks := _CapsWordAutoOffBindCallbacks(Generation)
-	; Key-downs always: the fixed exits end CapsWord even without a delay.
+	; Key-downs always: a key that types nothing ends CapsWord even without a delay.
 	Subscriptions := [[HookDispatcherConst.EVT_KB_CHAR, Callbacks["char"]],
 		[HookDispatcherConst.EVT_KB_DOWN, Callbacks["key_down"]]]
 	for Event, Kind in CapsWordAutoOffPointerEvents() {
@@ -421,6 +482,7 @@ CapsWordAutoOffArm(EndFn) {
 			Subscriptions.Push([Event, Callbacks[Event]])
 	}
 	Motion := CapsWordAutoOffEndsOnPointer(Policy, CapsWordAutoOffPolledKind())
+	Touch := CapsWordAutoOffEndsOnPointer(Policy, CapsWordAutoOffTouchKind())
 	Position := Motion ? _CapsWordAutoOffPointerPosition() : ""
 	PreviousCritical := Critical("On")
 	try {
@@ -441,9 +503,11 @@ CapsWordAutoOffArm(EndFn) {
 			SetTimer(Callbacks["motion"], TimingsGet("ui", "capsword_check_interval_ms"))
 			CapsWordAutoOff.MotionRunning := true
 		}
+		if Touch
+			CapsWordTouch.Listen(Callbacks["touch"])
 	} finally Critical(PreviousCritical)
-	LoggerDebug("CapsWord", "Auto-off armed: {1} subscription(s), delay={2} ms, motion poll={3}.",
-		Subscriptions.Length, Policy["idle_ms"], Motion ? "on" : "off")
+	LoggerDebug("CapsWord", "Auto-off armed: {1} subscription(s), delay={2} ms, motion poll={3}, touch={4}.",
+		Subscriptions.Length, Policy["idle_ms"], Motion ? "on" : "off", Touch ? "on" : "off")
 	return true
 }
 
@@ -467,6 +531,7 @@ CapsWordAutoOffDisarm(ExpectedGeneration := unset) {
 		CapsWordAutoOff.Armed := ""
 		CapsWordAutoOff.EndFn := ""
 		CapsWordAutoOff.LastPointer := ""
+		CapsWordTouch.Release()
 	} finally Critical(PreviousCritical)
 	for Pair in Subscriptions
 		HookDispatcher.Unregister(Pair[1], Pair[2])
@@ -490,6 +555,24 @@ CapsWordAutoOffEndsOnNativeKey(Key) {
 		return false
 	Policy := CapsWordAutoOff.Armed
 	return Policy is Map && CapsWordAutoOffEndsOnKey(Policy, Key)
+}
+
+; Whether a tap-hold's tap ends the active CapsWord, asked before it runs: by
+; its action, or by the key itself when no action is configured.
+; @param KeyId {String} Canonical tap-hold key id.
+; @param ActionId {String} The configured action, "" for the key's own.
+; @returns {Boolean}
+CapsWordAutoOffEndsOnTap(KeyId, ActionId) {
+	global CapsWordEnabled
+	Policy := CapsWordAutoOff.Armed
+	if !IsSet(CapsWordEnabled) || !CapsWordEnabled || !(Policy is Map)
+		return false
+	if ActionId != ""
+		return CapsWordAutoOffEndsOnAction(Policy, ActionId)
+	; "left_alt" -> "alt", "right_win" -> "meta": the policy knows no side.
+	Name := RegExReplace(KeyId, "^(?:left|right)_(?=(?:shift|ctrl|alt|win)$)")
+	Name := Name == "win" ? "meta" : Name == "alt_gr" ? "altgr" : Name
+	return CapsWordAutoOffEndsOnKeystroke(Policy, Name, CapsWordAutoOff.ModsFn.Call())
 }
 
 
@@ -567,6 +650,91 @@ CapsWordAutoOffObserveOutput(Text) {
 		_CapsWordAutoOffEnd(Generation, "a delimiter in " . StrLen(Text) . " sent character(s)")
 }
 
+; Reports a keystroke the driver itself sends (the navigation layer, a remapped
+; Tab, a command): level 0, so the InputHook never sees it. The keys of a tap or
+; an action already judged are not judged again.
+; @param Payload {String} The Send text of the keystroke or keystrokes.
+CapsWordAutoOffObserveKeystroke(Payload) {
+	global CAPSWORD_KEY_NAMES
+	static Stroke := "i)(<\^>!)?([\^!+#]*)\{(\w+)(?:\s+\d+)?\}"
+	static Prefixes := Map("^", "ctrl", "!", "alt", "+", "shift", "#", "meta")
+	Generation := CapsWordAutoOff.Generation
+	if CapsWordAutoOff.Judged || !_CapsWordAutoOffActive(Generation)
+			|| (IsSet(TapHoldTapInDispatch) && TapHoldTapInDispatch() != "")
+		return
+	; Several keys are one edit: the one that deletes names it, else the first.
+	Key := "", KeyVk := 0, Mods := [], Position := 1
+	while Position := RegExMatch(Payload, Stroke, &Found, Position) {
+		Vk := Found[3] = "Blind" ? 0 : GetKeyVK(Found[3])
+		if Vk {
+			Name := CAPSWORD_KEY_NAMES.Get(Vk, "")
+			Deletes := Name == "backspace" || Name == "delete"
+			if Key == "" || Deletes {
+				Key := Name != "" ? Name : Format("vk{:x}", Vk)
+				KeyVk := Vk
+				Mods := Found[1] != "" ? ["altgr"] : []
+				Loop Parse Found[2]
+					Mods.Push(Prefixes[A_LoopField])
+			}
+			if Deletes
+				break
+		}
+		Position += StrLen(Found[0])
+	}
+	if Key == ""
+		return
+	if InStr(Payload, "{Blind}") == 1
+		Mods.Push(CapsWordAutoOff.ModsFn.Call()*)
+	if _CapsWordAutoOffKeyEnds(CapsWordAutoOff.Armed, KeyVk, Mods)
+		_CapsWordAutoOffEnd(Generation, "sent key " . Key)
+}
+
+; Whether a key ends CapsWord, by its virtual key and the modifiers held with
+; it. A delimiter key ends it by the character it types, which the driver's own
+; keystroke never reports: Bare asks for it here.
+_CapsWordAutoOffKeyEnds(Policy, Vk, Mods, Bare := true) {
+	global CAPSWORD_KEY_NAMES
+	static Delimiters := Map(0x09, "`t", 0x0D, "`n", 0x20, " ")
+	if CAPSWORD_KEY_NAMES.Has(Vk)
+		return CapsWordAutoOffEndsOnKeystroke(Policy, CAPSWORD_KEY_NAMES[Vk], Mods)
+	if CapsWordAutoOffEndsOnChord(Policy, Mods)
+		return true
+	return Bare && Delimiters.Has(Vk) && !_CapsWordAutoOffMakesShortcut(Mods)
+		&& CapsWordAutoOffEndsOnText(Policy, Delimiters[Vk])
+}
+
+; Runs a catalogue action a key pair or a tap key owns, CapsWord ended first when
+; the action does not continue the word: one that starts CapsWord finds it as it was.
+; @param ActionId {String} Catalogue action id.
+; @param RunFn {Func} Runs the action.
+; @returns {Any} What RunFn returns.
+CapsWordAutoOffRunAction(ActionId, RunFn) {
+	Generation := CapsWordAutoOff.Generation
+	if _CapsWordAutoOffActive(Generation) && CapsWordAutoOffEndsOnAction(CapsWordAutoOff.Armed, ActionId)
+		_CapsWordAutoOffEnd(Generation, "action " . ActionId)
+	return _CapsWordAutoOffRunJudged(RunFn)
+}
+
+; Runs what a bound keyboard shortcut does, then ends the CapsWord that was on
+; when it was pressed: the shortcut that starts CapsWord does not end it, and the
+; one that stops it does not start it again.
+; @param RunFn {Func} Runs the shortcut's action.
+; @returns {Any} What RunFn returns.
+CapsWordAutoOffRunShortcut(RunFn) {
+	Generation := CapsWordAutoOff.Generation
+	try return _CapsWordAutoOffRunJudged(RunFn)
+	finally {
+		if _CapsWordAutoOffActive(Generation) && CapsWordAutoOffEndsOnChord(CapsWordAutoOff.Armed, ["ctrl"])
+			_CapsWordAutoOffEnd(Generation, "keyboard shortcut")
+	}
+}
+
+_CapsWordAutoOffRunJudged(RunFn) {
+	CapsWordAutoOff.Judged += 1
+	try return RunFn.Call()
+	finally CapsWordAutoOff.Judged -= 1
+}
+
 ; A readable name for a typed delimiter in the log.
 _CapsWordAutoOffDescribe(Text) {
 	Out := ""
@@ -578,19 +746,24 @@ _CapsWordAutoOffDescribe(Text) {
 _CapsWordAutoOff_OnChar(Generation, Hook, Char) {
 	if !_CapsWordAutoOffActive(Generation)
 		return
+	; Under Ctrl, Alt or Win the key is a shortcut, judged on its key-down.
 	if CapsWordAutoOffEndsOnText(CapsWordAutoOff.Armed, Char)
+			&& !_CapsWordAutoOffMakesShortcut(CapsWordAutoOff.ModsFn.Call())
 		_CapsWordAutoOffEnd(Generation, "delimiter " . _CapsWordAutoOffDescribe(Char))
 }
 
 _CapsWordAutoOff_OnKeyDown(Generation, Hook, Vk, Sc) {
-	global CAPSWORD_FIXED_EXIT_VKS, CAPSWORD_MODIFIER_VKS
-	if !_CapsWordAutoOffActive(Generation)
+	global CAPSWORD_KEY_NAMES, CAPSWORD_MODIFIER_VKS, CAPSWORD_IGNORED_VKS
+	if !_CapsWordAutoOffActive(Generation) || CAPSWORD_IGNORED_VKS.Has(Vk)
 		return
-	if CAPSWORD_FIXED_EXIT_VKS.Has(Vk) {
-		_CapsWordAutoOffEnd(Generation, "editing key " . CAPSWORD_FIXED_EXIT_VKS[Vk])
+	; A modifier alone, a Kana-style AltGr included, waits for the key it is held with.
+	if CAPSWORD_MODIFIER_VKS.Has(Vk) || (Sc && Sc == KS_AltGrScanCode())
+		return
+	if _CapsWordAutoOffKeyEnds(CapsWordAutoOff.Armed, Vk, CapsWordAutoOff.ModsFn.Call(), false) {
+		_CapsWordAutoOffEnd(Generation, "key " . CAPSWORD_KEY_NAMES.Get(Vk, Format("vk{:x} in a shortcut", Vk)))
 		return
 	}
-	if CAPSWORD_MODIFIER_VKS.Has(Vk) || !CapsWordAutoOff.IdleRunning
+	if !CapsWordAutoOff.IdleRunning
 		return
 	; A keystroke restarts the delay; the timer adapter replaces its pending period.
 	PreviousCritical := Critical("On")

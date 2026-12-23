@@ -393,6 +393,20 @@
 			]
 		},
 		{
+			"id": "mlx_http_stack",
+			"title": "MLX runtime on transformers 5.25 (httpx2, huggingface-hub 2)",
+			"checks": [
+				{
+					"step": "mlx_runtime"
+				},
+				{
+					"step": "mlx_model"
+				}
+			],
+			"condition": "An Apple silicon Mac and a connection that does not count.",
+			"remainder": "The update of an installed runtime, an MTPLX prediction, a proxy, an inspecting relay, a cancelled download, offline use and a model behind an account need a person."
+		},
+		{
 			"id": "test_models",
 			"title": "Test models",
 			"checks": [
@@ -1431,6 +1445,12 @@
 			"title": "Embedded runtime renamed after the app, grants carried over",
 			"checks": [],
 			"not_testable": "Needs the renaming build installed over a Mac with its grants given, and a person reading the privacy lists and Activity Monitor."
+		},
+		{
+			"id": "optimot_download",
+			"title": "Optimot downloaded, then typed",
+			"checks": [],
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys, installed as an input source too; the greyed row and the download are unit-tested."
 		}
 	]
 }

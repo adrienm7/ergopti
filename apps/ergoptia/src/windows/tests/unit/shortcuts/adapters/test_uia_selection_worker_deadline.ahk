@@ -422,7 +422,7 @@ _UIASW_RealWorkerEntryStartsAndStops() {
 		Assert(UIASW_Stop("canceled"),
 			"the live worker must be claimed for asynchronous shutdown")
 		StoppedTick := A_TickCount
-		while ProcessExist(WorkerPid) && TickElapsed(StoppedTick) < 3000
+		while ProcessExist(WorkerPid) && TickElapsed(StoppedTick) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(!ProcessExist(WorkerPid),
 			"asynchronous tree termination must actually reap the real UIA worker")

@@ -680,7 +680,7 @@ _SBT_TimerAtTerminal(State) {
 	; A legitimate atomic detach+stop must not be interrupted by the probe.
 	if !A_IsCritical {
 		Started := A_TickCount
-		while !State.Fired && TickElapsed64(Started) < 2000
+		while !State.Fired && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 	}
 }
@@ -692,12 +692,12 @@ _SBT_OldTerminalMustNotDisarmSuccessor(Fake, Observed, Notices) {
 	try {
 		ScreenBrightnessCompleted(First["id"], 1, "", "", _SBT_TimerAtTerminal.Bind(State))
 		Started := A_TickCount
-		while !State.Fired && TickElapsed64(Started) < 2000
+		while !State.Fired && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		AssertTrue(State.Fired && State.Started && IsObject(State.Job),
 			"the actual AHK timer must admit the successor either at the open cutpoint or after an atomic claim")
 		Started := A_TickCount
-		while State.Results.Length == 0 && TickElapsed64(Started) < 600
+		while State.Results.Length == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		_TestPrint("# brightness timer successor critical_at_cut=" . State.CriticalAtCut
 			. " fired=" . State.Fired . " started=" . State.Started

@@ -512,9 +512,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		end,
 		-- The quick search over the hotstrings: a search window, so it opens
 		-- while paused, as the editor does (EDD-1).
-		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
-			return require("hotstrings.ui.hotstring_palette").open()
-		end,
+		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"),
 	}
 	-- « Restore recommended » and « Clear » run the Hotstrings scope owner, which
 	-- asks first and changes config.toml and the override file as one

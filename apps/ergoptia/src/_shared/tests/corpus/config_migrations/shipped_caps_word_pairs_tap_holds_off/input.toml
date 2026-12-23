@@ -1,0 +1,7 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_tap_holds_off/input.toml
+
+[_meta]
+schema_version = 30
+
+[tap_holds]
+enabled = false

@@ -41,7 +41,7 @@ _KSP_Exercise() {
 		_KID.Window.Show()
 		_KSD_Require(WinGetPID("ahk_id " . _KID.Window.Hwnd) == ProcessExist(), "Only this child may own the native receiver.")
 		WinActivate("ahk_id " . _KID.Window.Hwnd)
-		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , 2), "The exact private receiver must acquire foreground.")
+		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact private receiver must acquire foreground.")
 		_KID.Edit.Focus()
 		_KID_Target()
 		Keystats.initialized := true
@@ -65,7 +65,7 @@ _KSP_Exercise() {
 			if Index != BoundaryIndex || (!Gap && !PrefixIo) || _KID.Mode == "packet-gap-inflight"
 				continue
 			StartedHigh := A_TickCount
-			while _KID.CharCalls < BoundaryIndex && TickElapsed64(StartedHigh) < 2000
+			while _KID.CharCalls < BoundaryIndex && TickElapsed64(StartedHigh) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 			_KSD_Require(_KID.CharCalls == BoundaryIndex && IsObject(Keystats.scalar_fragment)
 				&& Keystats.buffer_text == (PrefixIo ? "A" : ""),

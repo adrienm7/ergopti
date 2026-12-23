@@ -3,6 +3,7 @@
 /** Require a clean native teardown after the real personal-menu owner tests. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -27,7 +28,7 @@ module.exports = function checkNativeMenuLifecycle(ahk) {
 			{
 				windowsHide: true,
 				encoding: 'utf8',
-				timeout: 120000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					TEMP: temporary,

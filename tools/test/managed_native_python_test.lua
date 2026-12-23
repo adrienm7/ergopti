@@ -16,8 +16,8 @@ local catalogue = { schema_version = 1, downloads = {
 	intel = { name = "cpython", os = "darwin", libc = "none", prerelease = "", arch = { family = "x86_64" }, major = 3, minor = 11, patch = 16 },
 } }
 local Locator = {
-	arm64 = "cpython-3.11.16-macos-aarch64-none/bin/python3.11",
-	x86_64 = "cpython-3.11.16-macos-x86_64-none/bin/python3.11",
+	arm64 = "cpython-3.11.18-macos-aarch64-none/bin/python3.11",
+	x86_64 = "cpython-3.11.18-macos-x86_64-none/bin/python3.11",
 }
 package.loaded["core.lifecycle.engine.core.managed_python_locator"] = Locator
 package.loaded["ai.engine.bootstrap.retry_generated"] = { admission_seconds = 30 }
@@ -69,7 +69,7 @@ function Provider.resolve()
 	-- malformed source projection is now refused before native task acquisition.
 	Locator.duplicate = catalogue.downloads.duplicate and "unqualified" or nil
 	Locator.arm64 = type(catalogue.downloads.arm.minor) == "number"
-		and "cpython-3.11.16-macos-aarch64-none/bin/python3.11" or false
+		and "cpython-3.11.18-macos-aarch64-none/bin/python3.11" or false
 	local actual = assert(loadfile(root .. "/apps/ergoptia/src/macos/ai/adapters/native_python_probe.lua"))()
 	native_probe.get, native_probe.cancel = actual.get, actual.cancel
 	return resolve()
@@ -77,10 +77,10 @@ end
 local checks = 0
 local function check(value, expected) assert(value == expected); checks = checks + 1 end
 local prefix = assert(os.getenv("HOME")):gsub("/+$", "") .. "/Library/Application Support/" .. APP .. "/native-bootstrap/python/"
-check(Provider.resolve(), prefix .. "cpython-3.11.16-macos-aarch64-none/bin/python3.11")
+check(Provider.resolve(), prefix .. "cpython-3.11.18-macos-aarch64-none/bin/python3.11")
 hs.processInfo.arch = "x86_64"
 header = string.char(0xcf, 0xfa, 0xed, 0xfe, 7, 0, 0, 1)
-check(Provider.resolve(), prefix .. "cpython-3.11.16-macos-x86_64-none/bin/python3.11")
+check(Provider.resolve(), prefix .. "cpython-3.11.18-macos-x86_64-none/bin/python3.11")
 header = string.char(0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0, 0, 1)
 check(Provider.resolve(), nil)
 resolved = "/foreign/python"

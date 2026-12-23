@@ -77,7 +77,7 @@ _CurlCaptureNativeBodyControls() {
 		Start := A_TickCount
 		First := 0
 		Second := 0
-		while !TickExpired64(Start, 10000) {
+		while !TickExpired64(Start, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Size := Capture.ObserveBody(Worker, 16)
 			if Size > 0 && !First {
@@ -198,7 +198,7 @@ _CurlCaptureNativeCancellation(Contract) {
 			Start := A_TickCount
 			First := 0
 			Second := 0
-			while !TickExpired64(Start, 10000) && Run.Results.Length == 0 {
+			while !TickExpired64(Start, TEST_NATIVE_SETTLE_TIMEOUT_MS) && Run.Results.Length == 0 {
 				_SR_TreePoll()
 				Size := Run.Capture.ObserveBody(Run.Handle, 524288)
 				if Size > 0 && !First

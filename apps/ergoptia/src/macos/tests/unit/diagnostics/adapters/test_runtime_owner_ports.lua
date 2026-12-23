@@ -114,7 +114,7 @@ helpers.describe("owned runtime ports", function()
 		local Ports = package.loaded["diagnostics.adapters.runtime_owner_ports"]
 		local saved = {}
 		for _, name in ipairs({ "core.timing.engine.deferred_work", "ai.ui.owned_runtime_install" }) do
-			saved[name] = package.loaded[name]
+			saved[name] = package.loaded[name] or false
 		end
 		local scheduled, opened, shown = 0, 0, {}
 		package.loaded["core.timing.engine.deferred_work"] = { after = function() scheduled = scheduled + 1; return true end }
@@ -138,7 +138,7 @@ helpers.describe("owned runtime ports", function()
 			helpers.assert_eq(opened, 0, "a refused identity is not offered by itself either")
 			helpers.assert_eq(shown, { "notify.karabiner.owned_blocked" }, "an installed runtime that broke is told once")
 		end)
-		for name, value in pairs(saved) do package.loaded[name] = value end
+		for name, value in pairs(saved) do package.loaded[name] = value or nil end
 		assert(ok, failure)
 	end)
 

@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_no_tap_holds/case.toml
+
+[case]
+description = "A Mac without tap-holds and without a tap_hold.toml: only right Option, AltGr by itself, started CapsWord with Caps Lock. The Command keys gain nothing."
+drivers = ["hs"]
+outcome = "migrated"
+from_version = 30
+to_version = 31

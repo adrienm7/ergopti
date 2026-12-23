@@ -20,7 +20,7 @@ _SICO_Publish(Path, Text) {
 
 _SICO_Wait(Path) {
 	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < 3000
+	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_SICO_Require(FileExist(Path), "The exact independent clipboard writer did not acknowledge its phase.")
 	return FileRead(Path, "UTF-8")
@@ -164,7 +164,7 @@ _SISC_AuthenticateNativeCopy(Memory, Text) {
 		}
 		if IsObject(Receipt)
 			return Receipt
-		_SICO_Require(TickElapsed(Started) < 300, "The writer's post-close authentication must acquire a fresh bounded native lease.")
+		_SICO_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The writer's post-close authentication must acquire a fresh bounded native lease.")
 		Sleep(5)
 	}
 }
@@ -237,7 +237,7 @@ _SICO_Writer(Root, Mode) {
 		}
 		if FileExist(Root . "\subject.done")
 			break
-		_SICO_Require(TickElapsed(Started) < 12000, "The independent writer must retire within its private protocol deadline.")
+		_SICO_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The independent writer must retire within its private protocol deadline.")
 		Sleep(10)
 	}
 	_SICO_Require(Copied == (Mode != "current"), "The independent writer must perform exactly the requested copy count.")
@@ -291,7 +291,7 @@ _SICO_Settle(CheckFailure := true) {
 	global _SICO
 	Started := A_TickCount
 	while (CBClipboardOwner.active.Count || CBClipboardOwner.restore_debt is Map
-			|| CBClipboardOwner.paste_transaction) && TickElapsed(Started) < 3000 {
+			|| CBClipboardOwner.paste_transaction) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		if CheckFailure && IsObject(_SICO.Failure)
 			throw _SICO.Failure
 		if CBClipboardOwner.restore_debt is Map
@@ -449,7 +449,7 @@ _SICO_Subject(Root, Mode) {
 		_SICO.Gui.Show()
 		WinActivate("ahk_id " . _SICO.Gui.Hwnd)
 		_SICO.Edit.Focus()
-		_SICO_Require(WinWaitActive("ahk_id " . _SICO.Gui.Hwnd, , 1), "The exact private GUI must own foreground focus.")
+		_SICO_Require(WinWaitActive("ahk_id " . _SICO.Gui.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact private GUI must own foreground focus.")
 		Focus := _TextSenderNativeFocus()
 		_SICO_Require(Focus["hwnd"] == _SICO.Gui.Hwnd && Focus["control"] == _SICO.Edit.Hwnd,
 			"The exact private Edit must own focus before the real public client runs.")

@@ -1046,6 +1046,12 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}"
 				},
 				{
+					"name": "Read the pinned Go toolchain for the launch",
+					"id": "lot-go-pin",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}",
+					"shell": "bash"
+				},
+				{
 					"uses": "actions/setup-go@v5",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}"
 				},
@@ -1083,6 +1089,12 @@
 				{
 					"uses": "actions/setup-python@v5",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}"
+				},
+				{
+					"name": "Read the pinned Go toolchain for the cold application",
+					"id": "cold-go-pin",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}",
+					"shell": "bash"
 				},
 				{
 					"uses": "actions/setup-go@v5",

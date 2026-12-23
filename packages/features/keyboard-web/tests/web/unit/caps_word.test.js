@@ -5,8 +5,8 @@
  * MODULE: CapsWord Session Tests
  * DESCRIPTION:
  * The browser CapsWord session as the Linux manager runs it: capitals while
- * on, the delimiter typed as is and ending it, the fixed exit keys, CapsLock,
- * Backspace keeping it, pointer kinds, the idle delay on a keystroke and on
+ * on, the delimiter typed as is and ending it, the kinds of key, CapsLock,
+ * a deletion keeping it, pointer kinds, the idle delay on a keystroke and on
  * the timer, and the refusals. The policy itself replays the shared corpus in
  * test-keyboard-web-corpora.cjs.
  * ==============================================================================
@@ -62,13 +62,17 @@ test('a letter whose capital is two characters stays as typed', () => {
 	assert.equal(capsWordText('ßa'), 'ßA');
 });
 
-test('editing keys and CapsLock end it, Backspace keeps it', () => {
+test('a key ends it as its kind says, CapsLock always, a deletion never by default', () => {
 	const session = started();
-	assert.equal(session.pressKey(capsWordKeyName('Backspace'), 1).ended, false);
-	assert.equal(
-		session.pressKey(capsWordKeyName('ArrowLeft'), 2).reason,
-		CAPS_WORD_END.FIXED_EXIT_KEY
-	);
+	for (const key of ['Backspace', 'Delete']) {
+		assert.equal(session.pressKey(capsWordKeyName(key), 1).ended, false);
+		assert.equal(session.pressKey(capsWordKeyName(key), 1, ['ctrl']).ended, false);
+	}
+	const key_kinds = { ...CAPS_WORD_DEFAULTS.key_kinds, navigation: false, deletion: true };
+	const changed = started(compilePolicy({ ...CAPS_WORD_DEFAULTS, key_kinds }).policy);
+	assert.equal(changed.pressKey(capsWordKeyName('ArrowLeft'), 1).ended, false);
+	assert.equal(changed.pressKey(capsWordKeyName('Delete'), 2).reason, CAPS_WORD_END.KEY);
+	assert.equal(session.pressKey(capsWordKeyName('ArrowLeft'), 2).reason, CAPS_WORD_END.KEY);
 	const again = started();
 	assert.equal(again.pressKey(capsWordKeyName('CapsLock'), 1).reason, CAPS_WORD_END.CAPS_LOCK);
 	const keyed = started();

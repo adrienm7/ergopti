@@ -185,7 +185,7 @@ _WRCF_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -257,7 +257,7 @@ _WTE_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-wrap-trigger", Mode], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start())
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -344,7 +344,7 @@ _GTRF_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -427,7 +427,7 @@ _SCCF_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -500,7 +500,7 @@ _GTTL_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -568,7 +568,7 @@ _WFC_Case(Mode) {
 				String(SEND_INSTANT_PASTE_DELAY_MS), String(MaxAge)], _WRCF_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native clipboard/render subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 12000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

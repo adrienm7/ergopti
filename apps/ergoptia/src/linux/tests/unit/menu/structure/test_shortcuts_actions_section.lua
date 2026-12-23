@@ -58,7 +58,8 @@ local function split_count(title)
 	return caption, count and tonumber((count:gsub(" ", ""))) or nil
 end
 
---- What « Caps Word » ticks: the delimiters and pointer kinds that end it.
+--- What « Caps Word » ticks: the delimiters and the kinds of key and pointer
+--- that end it.
 --- @return number
 local function caps_word_ticked()
 	local AutoOff = require("shortcuts.engine.caps_word_auto_off")
@@ -70,6 +71,9 @@ local function caps_word_ticked()
 	end
 	for _, entry in ipairs(AutoOff.pointer_kind_rows()) do
 		if entry.available and settings.pointer[entry.kind] == true then count = count + 1 end
+	end
+	for _, row in ipairs(AutoOff.key_kind_rows()) do
+		if settings.key_kinds[row.kind] == true then count = count + 1 end
 	end
 	return count
 end

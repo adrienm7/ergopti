@@ -3,6 +3,7 @@
 /** Independent native bootstrap pin, drift and shell-admission controls. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -29,20 +30,20 @@ const identifiers = JSON.parse(fs.readFileSync(path.join(root, IDENTIFIERS), 'ut
 // The projection expands the host from the generated shell identifiers.
 const shellURL = (value) =>
 	value.replace(`https://${identifiers.hosts.github}/`, 'https://${ERGOPTI_HOST_GITHUB}/');
-const key = 'cpython-3.11.16-darwin-aarch64-none';
+const key = 'cpython-3.11.18-darwin-aarch64-none';
 const url =
-	'https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-aarch64-apple-darwin-install_only_stripped.tar.gz';
-const digest = '53141f31b7cfb2bccf89c2a877827128657dbb8650db06a9a08c7886c28a45ed';
-const intelKey = 'cpython-3.11.16-darwin-x86_64-none';
+	'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz';
+const digest = '4532afc17efb9c01267f8ff8e691b5cbd7479e5dfa77c8987043c8d6124af2c8';
+const intelKey = 'cpython-3.11.18-darwin-x86_64-none';
 const intelURL =
-	'https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-x86_64-apple-darwin-install_only_stripped.tar.gz';
-const intelDigest = 'd1143a947050fbbd17edc0d66ff3f7a63205c8364ef108bddfeece5f360096f8';
-assert.equal(data.uv_release, '0.12.21');
+	'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz';
+const intelDigest = '56b1ed9e7e9a6b70e827026058a0fdba5bbaab843df22d0da376a05a99feea15';
+assert.equal(data.uv_release, '0.13.17');
 assert.equal(
 	data.source.sha256,
-	'6167f194053b58a461b6b440bbfff121f0971bd6757fce95cfec90b19ee080df'
+	'1938af2abff3209664973c568757ac5c8be0d20edac54acbd8438cb19a52fd85'
 );
-assert.equal(data.source.bytes, 3176495);
+assert.equal(data.source.bytes, 3978648);
 assert.deepEqual(Object.keys(data.downloads), [key, intelKey]);
 assert.equal(data.downloads[key].url, url);
 assert.equal(data.downloads[key].sha256, digest);
@@ -62,21 +63,21 @@ assert.ok(output[SHELL_OUTPUT].includes(`MANAGED_PYTHON_URL="${shellURL(url)}"\n
 assert.ok(output[SHELL_OUTPUT].includes(`MANAGED_PYTHON_SHA256="${digest}"\n`));
 assert.ok(
 	output[SHELL_OUTPUT].includes(
-		'MANAGED_PYTHON_CACHE_BASENAME="53141f31b-cpython-3.11.16-20260929-aarch64-apple-darwin-install_only_stripped.tar.gz"\n'
+		'MANAGED_PYTHON_CACHE_BASENAME="4532afc17-cpython-3.11.18-20261215-aarch64-apple-darwin-install_only_stripped.tar.gz"\n'
 	)
 );
 assert.ok(
-	output[SHELL_OUTPUT].includes('MANAGED_PYTHON_REQUEST="cpython-3.11.16-macos-aarch64-none"\n')
+	output[SHELL_OUTPUT].includes('MANAGED_PYTHON_REQUEST="cpython-3.11.18-macos-aarch64-none"\n')
 );
 assert.ok(output[SHELL_OUTPUT].includes(`MANAGED_PYTHON_URL="${shellURL(intelURL)}"\n`));
 assert.ok(output[SHELL_OUTPUT].includes(`MANAGED_PYTHON_SHA256="${intelDigest}"\n`));
 assert.ok(
 	output[SHELL_OUTPUT].includes(
-		'MANAGED_PYTHON_CACHE_BASENAME="d1143a947-cpython-3.11.16-20260929-x86_64-apple-darwin-install_only_stripped.tar.gz"\n'
+		'MANAGED_PYTHON_CACHE_BASENAME="56b1ed9e7-cpython-3.11.18-20261215-x86_64-apple-darwin-install_only_stripped.tar.gz"\n'
 	)
 );
 assert.ok(
-	output[SHELL_OUTPUT].includes('MANAGED_PYTHON_REQUEST="cpython-3.11.16-macos-x86_64-none"\n')
+	output[SHELL_OUTPUT].includes('MANAGED_PYTHON_REQUEST="cpython-3.11.18-macos-x86_64-none"\n')
 );
 assert.deepEqual(JSON.parse(output[METADATA_OUTPUT]), data.downloads);
 assert.equal(
@@ -85,11 +86,11 @@ assert.equal(
 );
 assert.match(
 	output[LUA_LOCATOR_OUTPUT],
-	/arm64 = "cpython-3\.11\.16-macos-aarch64-none\/bin\/python3\.11",/
+	/arm64 = "cpython-3\.11\.18-macos-aarch64-none\/bin\/python3\.11",/
 );
 assert.match(
 	output[LUA_LOCATOR_OUTPUT],
-	/x86_64 = "cpython-3\.11\.16-macos-x86_64-none\/bin\/python3\.11",/
+	/x86_64 = "cpython-3\.11\.18-macos-x86_64-none\/bin\/python3\.11",/
 );
 assert.ok(
 	Buffer.byteLength(output[LUA_LOCATOR_OUTPUT]) < 1024,
@@ -110,24 +111,24 @@ for (const [family, oldKey] of [
 ]) {
 	const entry = later.downloads[oldKey];
 	delete later.downloads[oldKey];
-	entry.patch = 17;
-	entry.url = entry.url.replace('3.11.16', '3.11.17');
-	later.downloads[`cpython-3.11.17-darwin-${family}-none`] = entry;
+	entry.patch = 19;
+	entry.url = entry.url.replace('3.11.18', '3.11.19');
+	later.downloads[`cpython-3.11.19-darwin-${family}-none`] = entry;
 }
 const laterLocator = render(later, identifiers)[LUA_LOCATOR_OUTPUT];
-assert.match(laterLocator, /cpython-3\.11\.17-macos-aarch64-none\/bin\/python3\.11/);
-assert.match(laterLocator, /cpython-3\.11\.17-macos-x86_64-none\/bin\/python3\.11/);
-assert.doesNotMatch(laterLocator, /3\.11\.16/);
+assert.match(laterLocator, /cpython-3\.11\.19-macos-aarch64-none\/bin\/python3\.11/);
+assert.match(laterLocator, /cpython-3\.11\.19-macos-x86_64-none\/bin\/python3\.11/);
+assert.doesNotMatch(laterLocator, /3\.11\.18/);
 
 for (const mutate of [
 	(value) => {
 		value.schema_version = true;
 	},
 	(value) => {
-		value.source.bytes = '3176495';
+		value.source.bytes = '3978648';
 	},
 	(value) => {
-		value.uv_release = '0.12.21"; echo private';
+		value.uv_release = '0.13.17"; echo private';
 	},
 	(value) => {
 		value.source.url += '?unqualified';
@@ -167,8 +168,8 @@ for (const mutate of [
 	},
 	(value) => {
 		const moved = value.downloads[intelKey];
-		moved.build = '20260930';
-		moved.url = moved.url.replaceAll('20260929', '20260930');
+		moved.build = '20261216';
+		moved.url = moved.url.replaceAll('20261215', '20261216');
 	}
 ]) {
 	const candidate = structuredClone(data);
@@ -224,7 +225,7 @@ for (const prefix of nativePrefixes) {
 		fs.copyFileSync(generatedShell, shell);
 		const parser = spawnSync(bashExecutable(), ['-n', bashPath(shell)], {
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(parser.error, undefined);
 		assert.equal(parser.status, 0, parser.stderr);
@@ -232,19 +233,19 @@ for (const prefix of nativePrefixes) {
 			[
 				'arm64',
 				[
-					'cpython-3.11.16-macos-aarch64-none',
+					'cpython-3.11.18-macos-aarch64-none',
 					url,
 					digest,
-					'53141f31b-cpython-3.11.16-20260929-aarch64-apple-darwin-install_only_stripped.tar.gz'
+					'4532afc17-cpython-3.11.18-20261215-aarch64-apple-darwin-install_only_stripped.tar.gz'
 				]
 			],
 			[
 				'x86_64',
 				[
-					'cpython-3.11.16-macos-x86_64-none',
+					'cpython-3.11.18-macos-x86_64-none',
 					intelURL,
 					intelDigest,
-					'd1143a947-cpython-3.11.16-20260929-x86_64-apple-darwin-install_only_stripped.tar.gz'
+					'56b1ed9e7-cpython-3.11.18-20261215-x86_64-apple-darwin-install_only_stripped.tar.gz'
 				]
 			]
 		]) {
@@ -258,7 +259,7 @@ for (const prefix of nativePrefixes) {
 				],
 				{
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, ERGOPTI_NATIVE_ARCH: nativeArchitecture }
 				}
 			);
@@ -266,7 +267,7 @@ for (const prefix of nativePrefixes) {
 			assert.equal(selected.status, 0, selected.stderr);
 			assert.deepEqual(selected.stdout.trimEnd().split('\n'), [
 				...expected,
-				'0.12.21',
+				'0.13.17',
 				'managed-python-downloads.json'
 			]);
 		}
@@ -281,7 +282,7 @@ for (const prefix of nativePrefixes) {
 				],
 				{
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, ERGOPTI_NATIVE_ARCH: unsupported }
 				}
 			);
@@ -304,7 +305,11 @@ for (const prefix of nativePrefixes) {
 				'ergopti-native-python-hostless',
 				bashPath(shell)
 			],
-			{ encoding: 'utf8', timeout: 10000, env: { ...process.env, ERGOPTI_NATIVE_ARCH: 'arm64' } }
+			{
+				encoding: 'utf8',
+				timeout: HANG_BOUND_MS,
+				env: { ...process.env, ERGOPTI_NATIVE_ARCH: 'arm64' }
+			}
 		);
 		assert.equal(hostless.error, undefined);
 		assert.equal(hostless.status, 78, hostless.stderr);

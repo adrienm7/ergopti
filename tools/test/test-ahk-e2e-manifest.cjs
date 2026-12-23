@@ -7,6 +7,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -76,7 +77,7 @@ try {
 		const result = spawnSync(
 			process.execPath,
 			[path.join(__dirname, 'validate-ahk-e2e-manifest.cjs'), '--input', receipt],
-			{ encoding: 'utf8', windowsHide: true, timeout: 5000 }
+			{ encoding: 'utf8', windowsHide: true, timeout: HANG_BOUND_MS }
 		);
 		assert.ifError(result.error);
 		assert.equal(result.status, expected, name + ': ' + result.stderr);
@@ -114,7 +115,7 @@ try {
 	const result = spawnSync(process.execPath, [isolatedValidator, '--input', receipt], {
 		encoding: 'utf8',
 		windowsHide: true,
-		timeout: 5000
+		timeout: HANG_BOUND_MS
 	});
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, result.stderr);
@@ -285,7 +286,7 @@ try {
 	const invoke = (args) =>
 		spawnSync(process.execPath, [path.join(__dirname, 'validate-ahk-e2e-manifest.cjs'), ...args], {
 			encoding: 'utf8',
-			timeout: 5000,
+			timeout: HANG_BOUND_MS,
 			windowsHide: true
 		});
 	const base = ['--plan', files.plan, '--discovery', files.discovery, '--json', files.json];

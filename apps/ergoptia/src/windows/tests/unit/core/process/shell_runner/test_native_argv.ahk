@@ -30,7 +30,7 @@ _SRAV_Expected(Values) {
 }
 
 _SRAV_RoundTrip(SpawnFn, Values) {
-	static TimeoutMs := 10000, PollMs := 20
+	static TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS, PollMs := 20
 	State := Map("done", false)
 	ReceiptPath := _FSWL_Path()
 	Args := ["/ErrorStdOut", A_ScriptDir . "\support\argv_echo.ahk", ReceiptPath]

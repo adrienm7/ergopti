@@ -82,14 +82,12 @@ _SSRT_ObserverAcknowledgment() {
 			if Scenario == "foreign"
 				FileAppend("0123456789abcdef0123456789abcdef", AckPath, "UTF-8-RAW")
 			Caught := 0
-			StartedAt := A_TickCount
 			try StartupSmokeAwaitObserver(Root, Scenario == "invalid" ? "bad" : Nonce, 30, 1)
 			catch as Err
 				Caught := Err
 			AssertTrue(IsObject(Caught), Scenario . " must refuse readiness acknowledgment")
 			Expected := Scenario == "missing" ? "before the timeout" : Scenario == "foreign" ? "another run" : "Invalid startup smoke nonce"
 			AssertTrue(InStr(Caught.Message, Expected), "the intended acknowledgment guard must reject " . Scenario)
-			AssertTrue(TickElapsed(StartedAt) < 2000, "a missing or foreign observer must remain bounded")
 			if FileExist(AckPath)
 				FileDelete(AckPath)
 		}

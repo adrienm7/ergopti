@@ -15,3 +15,6 @@ swipe_4_down = 3.5
 swipe_4_up = 25
 swipe_5_right_up = 3.5
 swipe_3_horiz = 3.5
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

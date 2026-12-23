@@ -96,7 +96,7 @@ _SSM_Main() {
 	try {
 		_SSM.Window.Show()
 		WinActivate("ahk_id " . _SSM.Window.Hwnd)
-		_SSM_Require(WinWaitActive("ahk_id " . _SSM.Window.Hwnd, , 2), "The native target must acquire focus.")
+		_SSM_Require(WinWaitActive("ahk_id " . _SSM.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The native target must acquire focus.")
 		_SSM.Edit.Focus()
 		_SSM_Target()
 		for Modifier in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
@@ -107,7 +107,7 @@ _SSM_Main() {
 		if IsObject(_SSM.Failure)
 			throw _SSM.Failure
 		Started := A_TickCount
-		while _SSM.Received.Length == 0 && A_TickCount - Started < 1500
+		while _SSM.Received.Length == 0 && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		CapturedMods := IsObject(_SSM.Hook) ? _SSM.Hook.EndMods : ""
 		FileAppend("OBSERVATION sticky-flags mode=" . _SSM.Mode . " inserted=" . _SSM.Injected

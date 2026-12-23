@@ -41,6 +41,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
@@ -348,7 +349,7 @@ function buildCiBody(
 				encoding: 'utf8',
 				env: { ...process.env, ...env },
 				windowsHide: true,
-				timeout: 5000,
+				timeout: HANG_BOUND_MS,
 				maxBuffer: 65536
 			});
 			if (result.error) throw result.error;

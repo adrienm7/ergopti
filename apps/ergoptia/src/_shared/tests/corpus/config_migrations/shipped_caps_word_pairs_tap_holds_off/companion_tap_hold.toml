@@ -1,0 +1,13 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_tap_holds_off/companion_tap_hold.toml
+
+[tap_hold.keys.left_command]
+hold_layer = "nav"
+tap_action = "backspace"
+
+[tap_hold.keys.right_command]
+hold_modifier = "alt_gr"
+tap_action = "tab"
+
+[tap_hold.keys.right_option]
+hold_modifier = "shift"
+tap_action = "one_shot_shift"

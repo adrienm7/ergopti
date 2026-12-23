@@ -395,6 +395,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
+- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
+      transformers below 5.23, which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open
+      flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check
+      reports the release that fixes it.
+
 - **Compiled-module cache, to decide after a Mac measurement (maintainer, 2026-12-22: wait).** A boot compiles about 780
   Lua modules from source each time. A cache compiled on the user's own Mac by its own engine would skip that.
   Harness figures, Lua 5.4.6 on Linux, on a start-up of about 785 ms: 105 to 140 ms less when each source is compared
@@ -434,14 +439,16 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
-- **First keys after a prepared reload (after v1.3).** With `script.prepared_reload` on, the first key the new
-  driver serves waits about 0.15 s on hosted Windows, and one hand-over in 40 took 0.78 s with an exit of 0.42 s. Guess,
-  not measured: the take-over opens the log and the tray before that key is answered, on the same thread. Read the
-  maintainer's own log of a prepared reload (« Keys served again », « The previous driver released its keys ») first.
-- **What is left of the keys lost in a reload (2026-12-23, Wine).** The ordinary reload loses none in 150 (a key every
-  120 or 40 ms, idle or loaded). The prepared one, off by default, lost 1 press in about 200 reloads, at a key every
-  40 ms, and once gave 5 characters more than presses; neither came back under observation. About 1 exit in 50 at that
-  pace still takes 1 s more, the time AutoHotkey waits for one `#HotIf` answer: where that key waits is not known.
+- [ ] **A line for the v1.3 release notes (Windows).** No file holds such lines: the workflow writes the notes from the
+      commits. To add by hand: « Quitting or reloading Ergoptia while one of its windows was opening could crash it. ». The
+      crash was in the published code before the reload line too: 4 of 13 exits on hosted Windows, none in 65 since the fix.
+- **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
+  served within 0.25 s, and no press gives two characters since the wait for the previous driver answers messages
+  (30 reloads). An ordinary reload still did it once in 60: the new driver had just installed its hook, and its boot
+  held the thread 470 ms (`KeyboardHookGuard_ServeHook` between the steps after « Keys served again » would answer it;
+  the step is not known). The same key pressed again within 15 ms while the thread is busy can be dropped once:
+  AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a reload waits for it.
+  Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
   rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll

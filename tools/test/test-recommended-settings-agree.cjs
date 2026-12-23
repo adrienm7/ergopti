@@ -19,8 +19,9 @@
  * WHAT IS READ:
  * The navigation layer (layers.recommended.toml), the key that holds it and the
  * pairs of Windows and Linux (the feature manifest and [tap_hold.keys]), the
- * pairs of macOS ([hs_tap_hold], [hs_combos]), the script chords, and the
- * CapsWord rule macOS deploys before every other (capsword.json).
+ * pairs of macOS ([hs_tap_hold], [hs_combos]) and the script chords. The two
+ * fixed starts of capsword.json are not read: the generator deploys neither, the
+ * pair with Caps Lock decides (test_capsword_pair_setting.lua holds it to that).
  * ==============================================================================
  */
 
@@ -56,12 +57,8 @@ const MODIFIER_CODES = {
 /**
  * Contradictions waiting for a change that is not this check's: each names who
  * hides whom. An entry that no longer happens must be removed.
- *
- * macos MetaRight > CapsLock: the fixed CapsWord rule of capsword.json answers
- * before the pair that deletes the next word; it is to follow the pairs' own
- * settings (maintainer, 2026-12-23).
  */
-const KNOWN = new Set(['macos MetaRight > CapsLock: capsword_rule / pair opt_delete_fwd']);
+const KNOWN = new Set([]);
 
 const read = (...parts) => fs.readFileSync(appPath(...parts), 'utf8');
 
@@ -167,20 +164,6 @@ function macClaims() {
 	};
 	const layerKey = holding('layer');
 	const altGr = holding('altgr');
-	// CapsWord's own activations: under the layer, and under the AltGr key.
-	const capsword = JSON.parse(read('macos', 'keyboard', 'data', 'capsword.json'))
-		.manipulators.filter((rule) =>
-			rule.to.some(({ set_variable: set }) => set && set.name === 'capsword' && set.value === 1)
-		)
-		.flatMap((rule) => {
-			const second = codeOfHs(rule.from.key_code);
-			const inLayer = (rule.conditions || []).some(
-				(entry) => entry.name === 'layer_active' && entry.type === 'variable_if'
-			);
-			const underAltGr = ((rule.from.modifiers || {}).mandatory || []).includes('right_option');
-			assert.ok(inLayer || underAltGr, `unread CapsWord activation: ${rule.description}`);
-			return [{ first: inLayer ? layerKey : altGr, second, by: 'capsword_rule' }];
-		});
 	const combos = JSON.parse(read('macos', 'keyboard', 'data', 'mod_combos.json'));
 	const pairs = combos.flatMap((combo) => {
 		const slots = defaults.hs_combos[combo.id];
@@ -190,21 +173,8 @@ function macClaims() {
 			.filter((action) => action !== NONE)
 			.map((action) => ({ first, second, by: `pair ${action}` }));
 	});
-	assert.ok(capsword.length === 2 && pairs.length >= 3, 'the macOS rules and pairs are read');
-	// The pair that starts CapsWord and the fixed rule that does agree.
-	const agreeing = pairs.filter(
-		(pair) =>
-			!(
-				pair.by === 'pair capsword' &&
-				capsword.some((rule) => rule.first === pair.first && rule.second === pair.second)
-			)
-	);
-	return [
-		...capsword,
-		...agreeing,
-		...scriptClaims('macos', altGr),
-		...layerClaims('macos', layerKey)
-	];
+	assert.ok(pairs.length >= 3, 'the macOS pairs are read');
+	return [...pairs, ...scriptClaims('macos', altGr), ...layerClaims('macos', layerKey)];
 }
 
 // The check sees the contradiction it was written for.

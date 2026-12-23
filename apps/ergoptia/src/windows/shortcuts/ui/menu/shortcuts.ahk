@@ -34,6 +34,8 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 	; updater-driven tray refresh
 	ListProviders := Map(
 		"keyboard_slots",             () => KeyboardSlotRows(),
+		"shortcut_sequences_notices", () => ShortcutSequencesMeetLayoutSwitch()
+			? MenuRenderer_TemplateRows("shortcut_sequences_layout_switch_rows", Map(), Map(), Map()) : [],
 		; The number-row tap keys: labels read live from the layout in use.
 		"tap_keys",                   () => TapKeyRows(),
 		"wrap_symbols_menu",          () => _SC_WrapSymbolRows(),
@@ -126,8 +128,8 @@ _SC_KeyCombinationCommands(Options := unset) {
 }
 
 ; « CapsWord : désactivation automatique », declared by caps_word_auto_off_group:
-; the delay choice, one checkbox per delimiter of the hotstring catalogue and
-; one per pointer kind of [shortcuts.caps_word.pointer]. Every row stores
+; the delay choice, one checkbox per delimiter of the hotstring catalogue, one
+; per kind of key and one per pointer kind. Every row stores
 ; through CapsWordAutoOffStore, which re-arms an active CapsWord; no reload.
 _SC_CapsWordAutoOffSubmenu() {
 	Commands := Map(MenuCommand.CAPS_WORD_IDLE_TIMEOUT,
@@ -136,16 +138,19 @@ _SC_CapsWordAutoOffSubmenu() {
 		() => CapsWordAutoOffValues()[ConfigLeaf.IDLE_TIMEOUT_SECONDS])
 	ListProviders := Map(
 		"caps_word_terminators", () => _SC_CapsWordTerminatorRows(),
-		"caps_word_pointer_kinds", () => _SC_CapsWordPointerRows())
+		"caps_word_key_kinds", () => _SC_CapsWordSwitchRows("shortcuts.caps_word.keys", "key_kinds"),
+		"caps_word_pointer_kinds", () => _SC_CapsWordSwitchRows("shortcuts.caps_word.pointer", "pointer"))
 	return MenuRenderer_Build("caps_word_auto_off_group", "Shortcuts", "", "", ListProviders, Commands, Getters)
 }
 
 ; How many rows of « CapsWord : désactivation automatique » are ticked: the
-; delimiters and pointer kinds that end CapsWord now, counted in its title. It
+; delimiters and the kinds of key and pointer that end CapsWord now, counted in its title. It
 ; reads the submenu's own rows, so the count and the ticks cannot disagree.
 _SC_CapsWordAutoOffCount() {
 	Count := 0
-	for Rows in [_SC_CapsWordTerminatorRows(), _SC_CapsWordPointerRows()] {
+	for Rows in [_SC_CapsWordTerminatorRows(),
+			_SC_CapsWordSwitchRows("shortcuts.caps_word.keys", "key_kinds"),
+			_SC_CapsWordSwitchRows("shortcuts.caps_word.pointer", "pointer")] {
 		for Row in Rows {
 			if (Row is Map) && Row.Get("checked", false)
 				Count += 1
@@ -154,39 +159,23 @@ _SC_CapsWordAutoOffCount() {
 	return Count
 }
 
-; One checkbox per pointer kind the manifest declares for Windows, in its
-; order, then each kind it declares for other platforms only, greyed with the
-; kind's own reason and nothing to run (the touchpad gesture). The generated
-; manifest keeps no label key or position for a feature this platform lacks,
-; so such a row reads the kinds' shared key spelling,
-; menu.caps_word.pointer.<kind>.
-_SC_CapsWordPointerRows() {
-	global FEATURES_MANIFEST
-	Pointer := CapsWordAutoOffValues()["pointer"]
+; One checkbox per switch the manifest declares in a section, in its order.
+; @param Section {String} The section of the kinds of key or of pointer.
+; @param Values {String} Their name in CapsWordAutoOffValues.
+_SC_CapsWordSwitchRows(Section, Values) {
+	Switches := CapsWordAutoOffValues()[Values]
 	Rows := []
-	for Entry in ManifestFeaturesForSection("shortcuts.caps_word.pointer") {
+	for Entry in ManifestFeaturesForSection(Section) {
 		Rows.Push(Map(
 			"label", t(Entry["description_key"]),
-			"checked", Pointer[Entry["id"]] == 1,
-			"action", _SC_CapsWordPointerToggle.Bind(Entry["id"])))
-	}
-	if !ManifestEnsureLoaded()
-		return Rows
-	for Entry in FEATURES_MANIFEST["unavailable"] {
-		if Entry["section"] != "shortcuts.caps_word.pointer"
-			continue
-		Kind := SubStr(Entry["path"], StrLen("shortcuts.caps_word.pointer.") + 1)
-		Rows.Push(Map(
-			"label", t("menu.caps_word.pointer." . Kind),
-			"disabled", true,
-			"disabled_reason_key", Entry["reason_key"]))
+			"checked", Switches[Entry["id"]] == 1,
+			"action", _SC_CapsWordSwitchToggle.Bind(Section, Values, Entry["id"])))
 	}
 	return Rows
 }
 
-_SC_CapsWordPointerToggle(Kind, *) {
-	return CapsWordAutoOffStore("shortcuts.caps_word.pointer." . Kind,
-		CapsWordAutoOffValues()["pointer"][Kind] != 1)
+_SC_CapsWordSwitchToggle(Section, Values, Kind, *) {
+	return CapsWordAutoOffStore(Section . "." . Kind, CapsWordAutoOffValues()[Values][Kind] != 1)
 }
 
 ; One checkbox per catalogue delimiter, in its order, with its separators and
@@ -657,6 +646,7 @@ _SC_ScopeCommands(Options := unset) {
 		MenuCommand.SHORTCUTS_TOGGLE, MenuRenderer_CategoryGateCommand("Shortcuts"),
 		MenuCommand.EDIT_SHORTCUTS, OpenPersonalShortcuts,
 		MenuCommand.USER_WORKFLOWS_EDITOR, WorkflowsEditorOpen,
+		MenuCommand.SHORTCUT_SEQUENCES_OPEN, (*) => ShortcutSequencesEditor_Open(),
 		MenuCommand.SCOPE_RESTORE, (*) => _SC_ApplyScope("recommended", OwnedOptions),
 		MenuCommand.SCOPE_CLEAR, (*) => _SC_ApplyScope("clear", OwnedOptions))
 }
@@ -826,6 +816,12 @@ ShortcutsScopeFollow(Changes, RebuildFn := 0) {
 	}
 	if KeyboardShortcutsFollowCategory() != true
 		Settled := false
+	; config.toml is the only store of the double taps and sequences.
+	try ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))
+	catch as Err {
+		Settled := false
+		LoggerError("Shortcuts", "The shortcut sequences could not take the restored settings: {1}.", Err.Message)
+	}
 	try _CapsWordAutoOffRearmActive()
 	catch as Err {
 		Settled := false

@@ -190,7 +190,7 @@ for (const host of ['macos', 'windows', 'linux']) {
 	assert.match(text('hs_habit_val'), /^10</, `${host}: 10 uses for 1,000 characters of text`);
 	assert.match(text('hs_habit_uses'), /10/, `${host}: only the selected application counts`);
 	assert.match(text('hs_habit_change'), /\+100/, `${host}: twice the rate of the day before`);
-	assert.match(text('hs_habit_time'), /^16[.,]0 s$/, `${host}: 80 characters at 200 ms`);
+	assert.match(text('hs_habit_time'), /^16\ss$/, `${host}: 80 characters at 200 ms`);
 	assert.equal(page.elements.get('hs_habit_details').style.display, 'flex');
 	const ranking = page.elements.get('hs_ranking_container');
 	const note = page.elements.get('hs_ranking_note');
@@ -298,7 +298,7 @@ for (const host of ['macos', 'windows', 'linux']) {
 	// A translated element's text is replaced whole: a button inside it is lost.
 	assert.match(
 		page.html,
-		/<h2>\s*<span data-i18n="ui_typing.h2_hs_habit"><\/span>\s*<button[^>]*id="hs_habit_info"/,
+		/<h2>\s*<span data-i18n="ui_typing.h2_hs_habit"><\/span>\s*<button[^>]*data-tip="ui_typing\.tooltip_hs_habit"/,
 		'the card title keeps its explanation button through a translation'
 	);
 }

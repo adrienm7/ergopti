@@ -54,7 +54,7 @@ local function with_config(content, body)
 	local previous = {}
 	for _, name in ipairs({ "hotstrings.engine.matcher.preferences", "hotstrings.engine.matcher.terminator_settings",
 		"hotstrings.engine.legacy_hotstring_storage" }) do
-		previous[name] = package.loaded[name]
+		previous[name] = package.loaded[name] or false
 		package.loaded[name] = nil
 	end
 	local path = string.format("%s/ergopti_legacy_hotstrings_%d_%d/config.toml",
@@ -71,7 +71,7 @@ local function with_config(content, body)
 		assert(Preferences._set_file_for_test(path))
 		body(require("hotstrings.engine.legacy_hotstring_storage"), path, Preferences)
 	end)
-	for name, value in pairs(previous) do package.loaded[name] = value end
+	for name, value in pairs(previous) do package.loaded[name] = value or nil end
 	os.remove(path)
 	os.remove(path .. ".tmp")
 	os.remove(directory)

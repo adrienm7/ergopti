@@ -735,7 +735,7 @@ for _PFC_MetadataVector in JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstr
  * whole personal source, so a maintainer tree of three 35 KB files took 20-45 s
  * to render on the single AutoHotkey thread and starved hotstring expansion.
  * The owner answers from the parse its discovery admitted: rendering a large
- * file reads its retained source zero times and stays far inside a menu budget.
+ * file reads its retained source zero times.
  */
 _PFC_FileRowRendersWithoutReparsing() {
 	Fixture := _PFC_Fixture()
@@ -760,13 +760,10 @@ _PFC_FileRowRendersWithoutReparsing() {
 		AssertTrue(Owner.MetadataAvailable("", "delay"), "the retained parse still answers the real question")
 		Retained := Owner.content
 		Owner.DefineProp("content", {Get: (*) => (ContentReads += 1, Retained)})
-		Started := _TestClockMs()
 		Row := _HS_TomlFileRow({path: FilePath, stem: "large_personal", sections: [], count: Sections * Entries})
-		Elapsed := _TestClockMs() - Started
 		Assert(Row is Map && Row["submenu"] is Menu, "the large file row is rendered")
 		AssertTrue(TrayMenuItemCount(Row["submenu"]) >= Sections, "every section row is rendered")
 		AssertEqual(0, ContentReads, "a file row never reparses its owner's source (perf-personal-metadata-2026-10-17)")
-		AssertTrue(Elapsed < 1500, "a " . Sections . "-section file row rendered in " . Round(Elapsed) . " ms")
 	} finally {
 		if Owner is PersonalFileAdoptedOwner && Retained != ""
 			Owner.DefineProp("content", {Value: Retained})

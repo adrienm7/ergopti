@@ -127,6 +127,29 @@
 				}
 			}
 		},
+		"@ergopti/layout-optimot": {
+			"max_bytes": 40000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"NOTICE": true,
+				"README.md": true,
+				"optimot.keylayout": true,
+				"package.json": true,
+				"src": {
+					"common": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"index.d.ts": true
+						}
+					}
+				}
+			}
+		},
 		"@ergopti/layouts": {
 			"max_bytes": 133000,
 			"files": {

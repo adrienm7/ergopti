@@ -5,6 +5,46 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Tap dance: five taps, two shipped double taps, none on Backspace (2026-12-22)
+
+Decided by the maintainer on 2026-12-22.
+
+- A key counts up to five taps, and the number is written once:
+  `max_tap_count` in `_shared/tap_hold/data/shared_file.toml` `[tap_dance]`.
+  The fields, menu rows, JSON Schema, messages and tests derive from it, a field
+  past it is refused when the file is read, and
+  `test-tap-dance-fields-single-source.cjs` refuses another copy.
+- Shipped: Left Shift taps Copy, taps twice Cut, holds Shift; Left Ctrl taps
+  Paste, taps twice Paste without formatting, holds Ctrl.
+- Left Shift's Copy waits for nothing: a Cut after it leaves what Cut alone
+  leaves, so it runs at its release. `[tap_dance.superseded_by]` declares such
+  pairs, for any key; a clipboard history may keep one more entry. Left Ctrl's
+  Paste waits one key delay, 201 ms after the release at the shipped 200 ms
+  (it was 0 ms), since pasting twice shows. Each slot is
+  switched off in the key's own submenu, which gives the immediate tap back. A
+  file written before this keeps what it says; « Restore recommended values »
+  brings the double taps.
+- Copy never interrupts a program: in a terminal on Windows and Linux, Copy, Cut
+  and Paste send that terminal's own keys (`terminal_chords.toml`), once, with
+  no second try. Ctrl+Insert is preferred to Ctrl+Shift+C, which some terminals
+  let through as Ctrl+C when nothing is selected. A window nobody can name gets
+  Ctrl+Insert too. Not covered: the terminal inside an editor (VS Code,
+  JetBrains), and the actions that read the selection with Ctrl+C. macOS sends
+  Cmd+C, which interrupts nothing.
+- Backspace and Delete ship no double tap. Word deletion on two taps is the
+  user's choice, and then the first press still deletes at once and repeats
+  while held (`at_once_keys`): their taps are never held back.
+- An action of several taps on a key often pressed several times in a row
+  (`risky_keys`) is allowed and told: a line above the choice in the menu, a
+  WARNING at each load, one notice per run. The shipped defaults raise none.
+- macOS ships Left Shift with the same double tap and the same immediate copy. A
+  tap that must wait there runs two key delays after its key-down (400 ms), the
+  first instant no second tap can count. Left Control still taps Cut and Fn, at the place of Left Ctrl, taps
+  Paste once only (`[hs_tap_hold]`): Karabiner's catalogue has no paste without
+  formatting. Both wait for the maintainer, with the other differences of PAR-17.
+
+Action: never add a wait to Backspace, and never type the maximum again.
+
 ## Every window follows the system's appearance (2026-12-22)
 
 Decided by the maintainer on 2026-12-22: the windows that were always dark
@@ -49,6 +89,24 @@ reads Ergoptia. Sparkle installs after « Mettre à jour » through a consent to
 the launcher verifies (a nonce), proved in macOS CI, never a new URL verb. The
 AZERTY `.keylayout` the site's keyboards need is generated in the repository, not
 vendored. Action: do not reopen the site naming; build the other three as decided.
+
+## Left Ctrl and left Shift released together search the hotstrings (2026-12-22)
+
+Decided by the maintainer on 2026-12-22, in place of the double Shift of the same
+day: left Ctrl and left Shift pressed together and let go quickly, with no other
+key or click in between, run `hotstring_palette` from a fresh install on the
+three drivers. The chord is only watched, so Ctrl+Shift+letter is what it was,
+and one gesture runs one action: neither key's own tap (copy, cut, paste, plain
+paste) runs with it. The row `shortcuts.sequences.release-left_ctrl-left_shift`
+is `active_by_default` with a `rule_exception`, like the script-management
+chords, and `cleared = "none"`: a clear or the editor's switch writes `"none"`,
+since deleting the key brings the default back. The shared reader
+(`shortcuts/engine/sequences/config.lua`, `ShortcutSequencesReadBindings` on
+Windows) appends the manifest's rows after the user's own bindings, so a conflict
+refuses the shipped trigger and never the user's. Where the system switches its
+keyboard layout with the same keys, Windows is kept from doing so while the
+shortcut is on; on Linux both happen, which the editor and the menu say. Action:
+add another shipped trigger as a manifest row, never in a driver.
 
 ## A guillemet and a no-break space open a word (2026-12-21)
 
@@ -3910,11 +3968,9 @@ its menu caption says ★ on Windows, macOS and Linux.
 ## CapsWord variants follow one contract (6 November 2026)
 
 The catalogue action toggles on every OS (macOS used to re-request ACTIVE).
-Escape, Delete, the arrows, Home/End, Page Up/Down and F1-F12 always end
-CapsWord, as macOS's fixed Karabiner exits do: one list,
-`FIXED_EXIT_KEYS` in `_shared/keyboard/engine/caps_word_auto_off.lua`, pinned by
-`test-capsword-fixed-exits-single-source.cjs`. A modifier pressed alone is no
-keystroke for the idle delay (macOS and Linux; Windows follows).
+The keys that always ended it became settings on 2026-12-23 (last entry of this
+file). A modifier pressed alone is no keystroke for the idle delay (macOS and
+Linux; Windows follows).
 
 ## The magic-key repeat has the magic key's activation window (6 November 2026)
 
@@ -4918,3 +4974,31 @@ propose a split again unless a package has contributors or users of its own who 
   itself when a layer uses it. Action: never lose a setting silently; say it is on that row.
 - CapsWord stays on the layer key then CapsLock, so the recommended navigation layer leaves CapsLock free. No
   recommended setting may hide another (`tools/test/test-recommended-settings-agree.cjs`).
+
+## CapsWord ends on any contact, and on any key that does not continue the word (2026-12-23)
+
+A new finger or pen on a touchpad or touch screen, the mouse, and every key that does not continue the word end CapsWord
+at once on the three systems, whether or not the gestures are on. A finger already resting when it starts and a contact
+the device names a palm do not. The real Caps Lock is never concerned.
+
+- The key that comes out decides, never the physical one: a tap-hold, a pair, a layer or a remap is judged by its
+  output, and a modifier or a hold alone waits for the complete chord.
+- Deletions keep CapsWord by default (Backspace, forward Delete, by word or by line): correcting the word is part of
+  typing it.
+- Each kind is a checkbox: five of key in `[shortcuts.caps_word.keys]`, six of pointer in
+  `[shortcuts.caps_word.pointer]`. The rule is `_shared/keyboard/engine/caps_word_auto_off.lua`, replayed by every
+  driver from `caps_word/auto_off_vectors.json`.
+- On the Mac the pair with Caps Lock decides alone, « none » included. The one-time migration writes the pair only where
+  the key really gave CapsWord.
+
+Action: Windows keeps one Raw Input registration per device type and per process. Read a digitizer through
+`platform/system/raw_input_hub.ahk`, never with a second registration, or one reader cuts the other off.
+
+## Optimot is a download, never in an installer (2026-12-23)
+
+Optimot 1.8.1 is a registry layout, its author's own macOS file unmodified. Its licence (CC BY-NC-SA 4.0) refuses
+commercial use, so the maintainer chose to offer it « en téléchargement dans l'application ». Action: a layout under
+such a licence has `distribution = "download"` in its `meta.toml`; the index builder requires it, the installers,
+the site's emulation data and `@ergopti/layouts` leave the file out, and the layout manager names the author and the licence
+before the download. The Lab's analysis data is another matter: it holds our re-encoded, credited Optimot arrangement
+since the decision of 2026-11-19.

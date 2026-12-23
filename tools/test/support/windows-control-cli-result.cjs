@@ -2,6 +2,7 @@
 
 /** Executes the actual public receiver AST against private JSON files. */
 'use strict';
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -298,7 +299,7 @@ function heldRecordControl({
 				'-ReadyPath',
 				ready
 			],
-			{ encoding: 'utf8', windowsHide: true, timeout: 90000 }
+			{ encoding: 'utf8', windowsHide: true, timeout: HANG_BOUND_MS }
 		);
 		let passed = false;
 		try {

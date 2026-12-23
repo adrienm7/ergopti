@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; Renders « CapsWord : désactivation automatique » from caps_word_auto_off_group
 ; and checks its rows: the delay choice, one checkbox per catalogue delimiter
-; with the catalogue's separators, one per pointer kind, the gesture row greyed
-; on Windows, and a click that stores the setting.
+; with the catalogue's separators, one per kind of key and per pointer kind,
+; and a click that stores the setting.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -36,26 +36,23 @@ _CWSM_RendersEveryRow() {
 	for Row in CapsWordAutoOffTerminatorRows()
 		Row.Has("separator") ? Separators++ : Delimiters++
 	Kinds := CapsWordAutoOffPointerKinds().Length
-	; choice, ---, header, delimiters with separators, ---, header, pointer rows (+ greyed gesture)
-	AssertEqual(1 + 1 + 1 + Delimiters + Separators + 1 + 1 + Kinds + 1, Rows.Length,
+	KeyKinds := CapsWordAutoOffKeyKindNames().Length
+	; choice, then ---, header and rows for the delimiters, the keys and the pointer
+	AssertEqual(1 + 2 + Delimiters + Separators + 2 + KeyKinds + 2 + Kinds, Rows.Length,
 		"every declared row and every catalogue entry is drawn")
-	Greyed := 0
-	for Row in Rows {
-		if (Row["state"] & 0x3) && InStr(Row["label"], t("menu.caps_word.pointer.gesture")) == 1
-			Greyed++
-	}
-	AssertEqual(1, Greyed, "the gesture row is greyed with its reason on Windows")
 	Values := CapsWordAutoOffValues()
-	for Kind in CapsWordAutoOffPointerKinds() {
-		Label := t("menu.caps_word.pointer." . Kind)
-		Found := 0
-		for Row in Rows {
-			if Row["label"] == Label {
-				Found++
-				AssertEqual(Values["pointer"][Kind] == 1, (Row["state"] & 0x8) != 0, Kind . " tick follows its setting")
+	for Section, Switches in Map("keys", Values["key_kinds"], "pointer", Values["pointer"]) {
+		for Kind, On in Switches {
+			Label := t("menu.caps_word." . Section . "." . Kind)
+			Found := 0
+			for Row in Rows {
+				if Row["label"] == Label {
+					Found++
+					AssertEqual(On == 1, (Row["state"] & 0x8) != 0, Kind . " tick follows its setting")
+				}
 			}
+			AssertEqual(1, Found, Kind . " has exactly one row")
 		}
-		AssertEqual(1, Found, Kind . " has exactly one row")
 	}
 }
 Test("caps-word submenu: the delay, each delimiter and each pointer kind are drawn", _CWSM_RendersEveryRow)

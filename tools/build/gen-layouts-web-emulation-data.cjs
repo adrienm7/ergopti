@@ -107,10 +107,14 @@ function layoutDefaults() {
 	return defaults;
 }
 
-/** The registry's layouts, with the fields a page needs. */
+/**
+ * The registry's layouts, with the fields a page needs. A layout the apps only
+ * download is left out: the package this file ships in does not hold it.
+ */
 function catalogue() {
 	const index = readJson(INDEX);
-	return index.layouts.map((entry) =>
+	const shipped = index.layouts.filter((entry) => entry.distribution === undefined);
+	return shipped.map((entry) =>
 		Object.fromEntries(CATALOGUE_FIELDS.filter((field) => field in entry).map((f) => [f, entry[f]]))
 	);
 }

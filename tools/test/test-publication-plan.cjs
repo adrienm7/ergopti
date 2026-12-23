@@ -3,6 +3,7 @@
 /** Exercises retained publication authority without native jobs or publication. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const fs = require('node:fs');
@@ -268,7 +269,7 @@ try {
 	const cli = path.resolve(__dirname, '../ci/publication-plan.cjs');
 	const result = spawnSync(process.execPath, [cli, 'receive', file], {
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			...process.env,
 			...env,
@@ -289,7 +290,7 @@ try {
 	fs.unlinkSync(file);
 	const absent = spawnSync(process.execPath, [cli, 'receive', file], {
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, ...env, GITHUB_OUTPUT: output, CI_JOB_RESULTS: JSON.stringify(jobs) }
 	});
 	assert.equal(absent.status, 1);

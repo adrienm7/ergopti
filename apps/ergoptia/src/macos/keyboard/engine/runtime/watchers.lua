@@ -46,10 +46,13 @@ local LeaseContract  = require("keyboard.adapters.karabiner.lease_contract")
 local KeVariables   = require("keyboard.adapters.karabiner.ke_variables")
 local CapsWordAutoOff = require("keyboard.engine.capsword_auto_off")
 local CapsWordOutput = require("keyboard.engine.capsword_output")
+local CapsWordTouch = require("keyboard.adapters.capsword_touch")
 local AutoOffPolicy  = require("keyboard.engine.caps_word_auto_off")
 -- Layout observation does not own keyboard-control resources. Acquire this
 -- dependency only when the CapsWord generation starts its gesture watcher.
 local ControlSentinels = nil
+-- Reads the keys through that owner, so it is loaded with it.
+local CapsWordKeys = nil
 
 
 local LOG = "karabiner"
@@ -150,6 +153,9 @@ local _input_source_callback_owned = false
 -- Every installed callback captures this generation. A native watcher/timer
 -- whose stop fails remains physically live but becomes logically inert at once.
 local _input_source_watcher_gen = 0
+
+-- Starts reading the touches of a new CapsWord; set by the running watcher.
+local _begin_capsword_touch = nil
 
 -- Monotonic timestamp of the last CapsWord check.
 local _capsword_last_check_ns = 0
@@ -373,13 +379,13 @@ end
 --- read a variable (no --get-variable), so no other activation can be detected
 --- and none is cleared. The clear is serialized and asynchronous; a throttle and
 --- a pending flag keep pointer events from queuing duplicates. A keystroke cause
---- (a checked delimiter, the inactivity delay) is never throttled and switches
---- CapsLock off at once, before the event reaches the application: waiting for
---- the asynchronous clear would capitalise the next letters.
+--- (a checked delimiter, the inactivity delay) and a finger that lands are never
+--- throttled and switch CapsLock off at once: waiting for the asynchronous clear
+--- would capitalise the next letters.
 --- @param watcher_gen number Watcher lifecycle generation.
 --- @param cause string What ends CapsWord, for the log.
 --- @param unthrottled boolean|nil A discrete click must not be lost to motion throttling.
---- @param immediate boolean|nil True for a keystroke cause.
+--- @param immediate boolean|nil True for a keystroke or a contact.
 local function deactivate_capsword(watcher_gen, cause, immediate, unthrottled)
 	if watcher_gen ~= _capsword_watcher_gen then return end
 	if not drain_scheduled_backlog(_capsword_timer_cleanup_backlog,
@@ -419,6 +425,7 @@ local function deactivate_capsword(watcher_gen, cause, immediate, unthrottled)
 				or current_revision ~= accepted_revision then return end
 			Logger.info(LOG, "CapsWord deactivated: %s.", tostring(cause))
 			cancel_capsword_idle_timer()
+			CapsWordTouch.stop()
 			if immediate then Logger.pcall(LOG, KeyState.set_capslock, false) end
 		end
 		return
@@ -489,6 +496,8 @@ local function start_capsword_idle_clock(watcher_gen)
 	-- An earlier pointer event belongs to the previous inactive/active period.
 	-- It must not throttle the first click of this new activation.
 	_capsword_last_check_ns = -math.huge
+	CapsWordKeys.reset()
+	if _begin_capsword_touch then Logger.pcall(LOG, _begin_capsword_touch) end
 	cancel_capsword_idle_timer()
 	-- Stamped even without a delay: a later 0 -> positive change measures from
 	-- this activation, not from a previous session's last keystroke.
@@ -532,8 +541,8 @@ local function capsword_pointer_kind(event, types)
 end
 
 --- Handles one watched event: a keystroke while CapsWord is on resets the
---- inactivity clock and ends CapsWord on a checked delimiter; a pointer event
---- ends it when its kind is checked.
+--- inactivity clock and ends CapsWord on a checked delimiter or a checked kind of
+--- key; a pointer event ends it when its kind is checked.
 --- @param watcher_gen number Watcher lifecycle generation.
 --- @param event table hs.eventtap.event.
 --- @param types table hs.eventtap.event.types.
@@ -544,10 +553,8 @@ local function handle_capsword_event(watcher_gen, event, types)
 		-- a completed dead key, a French spaced-punctuation carrier.
 		if not KeVariables.capsword_known_active() then return end
 		_capsword_last_activity_ns = TimerScheduler.now_ns()
-		local text = event:getCharacters()
-		if AutoOffPolicy.ends_on_text(CapsWordAutoOff.policy(), text) then
-			deactivate_capsword(watcher_gen, "delimiter typed", true)
-		end
+		local cause = CapsWordKeys.ending_cause(CapsWordAutoOff.policy(), event)
+		if cause then deactivate_capsword(watcher_gen, cause, true) end
 		return
 	end
 	local kind = capsword_pointer_kind(event, types)
@@ -572,9 +579,8 @@ end
 
 --- Starts the eventtap watching for any pointer event that signals the user
 --- has left the keyboard: movement, scroll, gestures, and all click types.
---- Bare finger contact is handled via gestures_engine.set_any_touch_hook(),
---- which piggybacks on the existing touchdevice frameCallback in the gestures
---- module rather than registering a competing second frameCallback.
+--- A finger that lands is read through gestures_engine.set_any_touch_hook() while
+--- Gestures is on, and through keyboard/adapters/capsword_touch.lua otherwise.
 --- @param gestures_engine table The gestures engine module (may be nil).
 --- @param lease_token string Exact active generation token.
 --- @return hs.eventtap|nil The running eventtap watcher instance.
@@ -592,7 +598,7 @@ function M.start_gesture_watcher(gestures_engine, lease_token)
 			Logger.error(LOG, "CapsWord control signal owner could not be loaded: %s.", tostring(owner_or_err))
 			return nil
 		end
-		ControlSentinels = owner_or_err
+		ControlSentinels, CapsWordKeys = owner_or_err, require("keyboard.adapters.capsword_keys")
 	end
 	_capsword_watcher_gen = _capsword_watcher_gen + 1
 	local watcher_gen = _capsword_watcher_gen
@@ -600,11 +606,14 @@ function M.start_gesture_watcher(gestures_engine, lease_token)
 	local function handle_current_event(event)
 		return handle_capsword_event(watcher_gen, event, ev)
 	end
-	-- A bare finger on the trackpad is a gesture kind for the CapsWord settings.
-	local function touch_current_capsword()
-		if AutoOffPolicy.ends_on_pointer(CapsWordAutoOff.policy(), "gesture") then
-			return deactivate_capsword(watcher_gen, "pointer gesture")
+	-- A finger that lands on a trackpad is a gesture kind for the CapsWord settings.
+	local function on_landing()
+		if watcher_gen == _capsword_watcher_gen and AutoOffPolicy.ends_on_pointer(CapsWordAutoOff.policy(), "gesture") then
+			deactivate_capsword(watcher_gen, "pointer gesture", true)
 		end
+	end
+	_begin_capsword_touch = function()
+		CapsWordTouch.begin(on_landing, gestures_engine and gestures_engine.receives_touches())
 	end
 	local watcher
 	-- Every type is armed and the settings filter each event: a menu change
@@ -652,7 +661,7 @@ function M.start_gesture_watcher(gestures_engine, lease_token)
 		_gestures_engine = gestures_engine
 		local hook_ok, hook_err = pcall(
 			gestures_engine.set_any_touch_hook,
-			touch_current_capsword
+			function(touches) CapsWordTouch.observe("gestures", touches) end
 		)
 		if not hook_ok then
 			_capsword_watcher_gen = _capsword_watcher_gen + 1
@@ -667,7 +676,7 @@ function M.start_gesture_watcher(gestures_engine, lease_token)
 		end
 		Logger.success(LOG, "Bare-touch CapsWord hook registered on gestures engine.")
 	else
-		Logger.warn(LOG, "gestures_engine unavailable — bare-touch CapsWord detection disabled.")
+		Logger.debug(LOG, "No gestures engine: the trackpads are read at each CapsWord.")
 	end
 
 	-- Initialize the serialized owner's exact token off the HID callback. The
@@ -681,6 +690,7 @@ function M.start_gesture_watcher(gestures_engine, lease_token)
 			-- payload. The active graph and captured watcher lease are the fences;
 			-- a queued identical tag cannot prove its original producing token.
 			if watcher_gen ~= _capsword_watcher_gen then return end
+			if signal == ControlSentinels.TAP_HOLD_COMMAND then return CapsWordKeys.note_command_tap() end
 			local value = signal == ControlSentinels.CAPSWORD_ACTIVATED and 1
 				or (signal == ControlSentinels.CAPSWORD_DEACTIVATED and 0 or nil)
 			if value == nil then return end
@@ -691,6 +701,7 @@ function M.start_gesture_watcher(gestures_engine, lease_token)
 				Logger.pcall(LOG, start_capsword_idle_clock, watcher_gen)
 			else
 				cancel_capsword_idle_timer()
+				CapsWordTouch.stop()
 			end
 		end)
 	end
@@ -753,6 +764,7 @@ function M.end_capsword_for_pause()
 		end
 	end
 	cancel_capsword_idle_timer()
+	CapsWordTouch.stop()
 	local called, cleared = Logger.pcall(LOG, KeyState.set_capslock, false)
 	if not called or cleared ~= true then
 		Logger.error(LOG, "CapsLock could not be switched off as CapsWord ended at pause.")
@@ -770,6 +782,8 @@ function M.stop_gesture_watcher(watcher)
 	_capsword_last_check_ns = 0
 	CapsWordOutput.set_observer(nil)
 	CapsWordAutoOff.set_observer(nil)
+	_begin_capsword_touch = nil
+	CapsWordTouch.stop()
 	local all_stopped = true
 	if _capsword_listener_owned then
 		local removed, remove_err = pcall(ControlSentinels.set_listener, "karabiner.capsword", nil)

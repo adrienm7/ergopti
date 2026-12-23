@@ -89,3 +89,64 @@ hs_hold_actions = { altgr = "alt_gr" }
 left_command = "left_alt"
 right_command = "alt_gr"
 right_option = "right_ctrl"
+
+
+
+
+
+# =================================
+# =================================
+# ======= 4. Tap dance ============
+# =================================
+# =================================
+
+# A tap dance counts from 2 to max_tap_count taps, and that number is written
+# HERE ONLY: the machine, the loaders, the writers, the menu rows, the JSON
+# Schema, the messages and the tests all derive from it
+# ({tools.test}/test-tap-dance-fields-single-source.cjs refuses another copy).
+#
+# The [tap_hold.keys.<key id>] fields are derived too, {n} being a number of
+# taps: tap_field is the action of n taps (2 to max_tap_count) and hold_field
+# the hold after n taps (1 to max_tap_count - 1). A tap field takes what
+# tap_action takes; a hold field takes a hold-picker id (a modifier combination
+# such as "ctrl+shift", or a layer such as "nav") or a tap action run once when
+# the hold starts. One tap stays tap_action, and a hold with no tap before it
+# hold_modifier / hold_layer. A key with none of these fields is an ordinary
+# tap-hold and never waits for a second tap. A field past the maximum is
+# refused when the file is read. _shared/tap_hold/engine/tap_dance_fields.lua
+# derives the names, tap_dance.lua beside it is the decision machine, and
+# windows/tap_hold/engine/loader.ahk ports the derivation.
+[tap_dance]
+max_tap_count = 5
+tap_field = "tap_action_{n}"
+hold_field = "hold_after_taps_{n}"
+# The keys whose taps run as they are made instead of waiting for the count
+# (maintainer decision of 2026-12-22): Backspace deletes at its first press and
+# keeps repeating while it is held, and a second quick press then runs its own
+# action, a word deletion for who chooses one. They ship with no double tap.
+at_once_keys = ["backspace", "delete"]
+# The keys often pressed several times in a row while typing (ids of
+# _shared/layouts/data/keycodes/key_names.json): an action of several taps there
+# can run by accident. Setting one is allowed; the menu says so beside the
+# choice, and a file that holds one is told when it is read. The arrows and the
+# page keys are no tap-hold keys; they are listed for the other counters of taps.
+risky_keys = [
+	"backspace",
+	"delete",
+	"enter",
+	"space",
+	"tab",
+	"arrow_up",
+	"arrow_down",
+	"arrow_left",
+	"arrow_right",
+	"page_up",
+	"page_down",
+]
+
+# The actions that leave no trace once a later one has run, each with those
+# later ones: Copy then Cut leaves what Cut alone leaves. A tap whose every
+# later count supersedes it runs as soon as it is made instead of waiting for the
+# count. Paste is not here: pasted twice, the text is there twice.
+[tap_dance.superseded_by]
+copy = ["cut"]

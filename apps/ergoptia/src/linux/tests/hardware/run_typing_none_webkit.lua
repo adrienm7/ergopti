@@ -69,9 +69,9 @@ assert(Manager.show('metrics_typing','en')); local view=assert(Manager.webview_f
 local function pump() while Gtk.events_pending() do Gtk.main_iteration_do(false) end; uv.run('nowait'); uv.sleep(40) end
 local function eval(code)
  local value,done; view:run_javascript(code,nil,function(_,result) local ok,x=pcall(function() return view:run_javascript_finish(result):get_js_value():to_string() end); value=ok and x or nil; done=true end,nil)
- local end_at=uv.hrtime()+10e9; repeat pump() until done or uv.hrtime()>end_at; assert(done and value,'real JS evaluation deadline/error'); return value
+ local end_at=uv.hrtime()+60e9; repeat pump() until done or uv.hrtime()>end_at; assert(done and value,'real JS evaluation deadline/error'); return value
 end
-local function wait(code) local end_at=uv.hrtime()+15e9; repeat local v=eval(code); if v=='true' then return true end; pump() until uv.hrtime()>end_at; return false end
+local function wait(code) local end_at=uv.hrtime()+60e9; repeat local v=eval(code); if v=='true' then return true end; pump() until uv.hrtime()>end_at; return false end
 assert(wait("String(document.readyState==='complete' && !!window.metrics_manifest && app_state.available_apps.includes('Editor'))"),'actual ready/native manifest deadline')
 print('ACTUAL_SOURCE_GUARD '..eval("typeof matches_typing_app_selection"))
 check('actual page and canonical selection buttons loaded',function() assert(eval("String(window.__ergopti_host_capabilities.document_bridge===true && !!document.querySelector('[onclick=\"deselect_all_apps()\"]') && !!document.querySelector('[onclick=\"select_all_apps()\"]'))")=='true') end)

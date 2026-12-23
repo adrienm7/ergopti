@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('assert');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -1031,7 +1032,7 @@ function testTimingDiagnostics(spawnReporter = spawnSync) {
 					],
 					{
 						encoding: 'utf8',
-						timeout: 10000,
+						timeout: HANG_BOUND_MS,
 						env: { ...process.env, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary }
 					}
 				);
@@ -1099,7 +1100,7 @@ function testTimingDiagnostics(spawnReporter = spawnSync) {
 			[reporter, '--name', 'captured-lua', '--', 'PARSE_FILE', transcript],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' }
 			}
 		);
@@ -1128,7 +1129,7 @@ function testTimingDiagnostics(spawnReporter = spawnSync) {
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' }
 			}
 		);
@@ -1186,7 +1187,7 @@ function testTimingUtf8() {
 					: [process.execPath, runner, transcript, stderrFile, String(code), JSON.stringify(cuts)])
 			],
 			{
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '' }
 			}
 		);

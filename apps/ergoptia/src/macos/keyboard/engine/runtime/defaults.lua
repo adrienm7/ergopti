@@ -132,12 +132,28 @@ D.tap_min_duration_ms        = require("core.timing.engine.timings").ms("tap_hol
 D.simultaneous_threshold_ms  = timeouts.simultaneous_threshold_ms  -- Combo activation window
 D.combo_symmetric            = timeouts.combo_symmetric            -- A+B == B+A for the chord slot
 
+-- ----- Tap dances (_shared/tap_hold/data/shared_file.toml [tap_dance]) -----
+-- The fields of every count, and the two key lists under the macOS key ids.
+do
+	local KeyCatalog = require("tap_hold.engine.key_catalog")
+	local path = shared_defaults_path():gsub("defaults%.toml$", "shared_file.toml")
+	D.tap_dance_fields = require("tap_hold.engine.tap_dance_fields").parse(KeyCatalog.read_toml(path).tap_dance)
+	D.tap_dance_at_once_keys, D.tap_dance_risky_keys = {}, {}
+	for _, entry in ipairs(KeyCatalog.for_platform(KeyCatalog.read_toml(shared_defaults_path()), "hs")) do
+		D.tap_dance_at_once_keys[entry.id] = D.tap_dance_fields.at_once[entry.key]
+		D.tap_dance_risky_keys[entry.id] = D.tap_dance_fields.risky[entry.key]
+	end
+end
+
 -- ----- Tap / hold per key ([hs_tap_hold]) -----
--- key_id = { tap_action_id, hold_action_id } (positional, as consumers expect).
+-- key_id = { tap_action_id, hold_action_id } (positional, as consumers expect),
+-- with the tap-dance slots the key ships under their own field names.
 D.tap_hold = {}
 for key, slots in pairs(require_section(sections, "hs_tap_hold")) do
 	if not READER_ARTIFACT_KEYS[key] and type(slots) == "table" then
-		D.tap_hold[key] = { slots.tap, slots.hold }
+		local entry = { slots.tap, slots.hold }
+		for _, field in ipairs(D.tap_dance_fields.all) do entry[field] = slots[field] end
+		D.tap_hold[key] = entry
 	end
 end
 

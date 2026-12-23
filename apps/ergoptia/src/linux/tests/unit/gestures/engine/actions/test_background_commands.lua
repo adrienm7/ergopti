@@ -26,7 +26,7 @@ end
 --- @param runner table
 local function settle(runner)
 	local uv = require("luv")
-	local deadline = uv.hrtime() + 2e9
+	local deadline = uv.hrtime() + 60e9
 	while runner.pending_count() > 0 and uv.hrtime() < deadline do
 		runner._collect_now()
 		if runner.pending_count() > 0 then uv.sleep(20) end

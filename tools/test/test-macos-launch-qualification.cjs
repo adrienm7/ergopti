@@ -2,6 +2,7 @@
 'use strict';
 
 /** Portable qualification controls; no native Mac actor or process is invoked. */
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -418,7 +419,7 @@ try {
 	const model = spawnSync(
 		python,
 		[path.join(__dirname, 'macos_launch_qualification_model.py'), modelInput],
-		{ encoding: 'utf8', timeout: 10000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(model.error, undefined);
 	assert.equal(model.status, 0, model.stderr + model.stdout);

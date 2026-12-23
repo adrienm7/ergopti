@@ -59,7 +59,7 @@ KL_FocusedHostHwnd() {
 		_KCPB_Require(!A_IsCritical && !A_IsSuspended, "The real privacy callout must start interruptible and running.")
 		SetTimer(_KCPB.PauseTimer, -1)
 		Started := A_TickCount
-		while !_KCPB.PauseDone && TickElapsed(Started) < 2000
+		while !_KCPB.PauseDone && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KCPB_Require(_KCPB.PauseDone && _KCPB.TimerCalls == 1 && A_IsSuspended,
 			"The genuine pause timer must settle before returning the captured HWND.")

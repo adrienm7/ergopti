@@ -76,7 +76,7 @@ _HCSO_Replace(State) {
 		AssertTrue(DllCall("User32\PostMessageW", "Ptr", _HC_Gui.Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int"),
 			"the native hidden host accepts WM_CLOSE without a window-title lookup")
 		Started := A_TickCount
-		while _HC_WindowEpoch == Epoch && A_TickCount - Started < 5000
+		while _HC_WindowEpoch == Epoch && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertTrue(_HC_WindowEpoch != Epoch && _HC_Session == 0, "the actual Close handler retires A")
 		if !State["reopen"]
@@ -89,7 +89,7 @@ _HCSO_Replace(State) {
 			Map("path_of", (Id) => State["folder"] . "\" . Id . ".toml"))
 		State["run"] := _HC_ProbeRun
 		Started := A_TickCount
-		while Session["snapshot"]["probes"]["configuration"]["state"] == "pending" && A_TickCount - Started < 5000
+		while Session["snapshot"]["probes"]["configuration"]["state"] == "pending" && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertEqual("ok", Session["snapshot"]["probes"]["configuration"]["state"], "B's real local probe completed")
 		AssertTrue(State["view"].Scripts.Length > 0, "the real publish path reached B's native-shaped WebView")
@@ -159,7 +159,7 @@ _HCSO_With(Action) {
 				for Pending in View.Pending {
 					try {
 						Started := A_TickCount
-						while Pending.HasOwnProp("callbacks") && A_TickCount - Started < 5000
+						while Pending.HasOwnProp("callbacks") && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 							Sleep(1)
 						AssertFalse(Pending.HasOwnProp("callbacks"), "the real Promise completion timer retires before restoration")
 					} catch as Err

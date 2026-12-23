@@ -59,7 +59,7 @@ _RSH_GroupRules() {
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\engine\personal\test_user_hotstrings.ahk"))
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\engine\test_dynamic_hotstrings_module.ahk"))
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\test_user_hotstrings_native.ahk"))
-	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\shortcuts\engine\test_capsword_auto_off.ahk"))
+	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\shortcuts\engine\capsword\test_capsword_auto_off.ahk"))
 	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\shortcuts\engine\take_note\test_async_job.ahk"))
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\engine\expander\test_kbd_register.ahk"))
 	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\keyboard\engine\tap_hold\test_loader.ahk"))
@@ -212,6 +212,24 @@ _RSH_Reverse() {
 	AssertEqual(0, _SelectReversed([], true).Length)
 }
 Test("runner module: --reverse runs the selection backwards (runner-module)", _RSH_Reverse)
+
+_RSH_Shuffle() {
+	Tests := []
+	for Name in ["a", "b", "c", "d", "e"]
+		Tests.Push({name: Name})
+	Joined(List) {
+		Text := ""
+		for Entry in List
+			Text .= Entry.name
+		return Text
+	}
+	; runner_files_contract.lua pins the same order for the same seed.
+	AssertEqual("cbade", Joined(_SelectShuffled(Tests, 7)), "one seed gives one order")
+	AssertEqual("abcde", Joined(Tests), "the registry itself keeps its order")
+	AssertTrue(_SelectShuffled(Tests, 0) == Tests, "no seed keeps the registry order")
+	AssertEqual(0, _SelectShuffled([], 7).Length)
+}
+Test("runner module: --shuffle orders the selection by its seed (runner-shuffle)", _RSH_Shuffle)
 
 
 _RSH_DefaultPlanOwner() {

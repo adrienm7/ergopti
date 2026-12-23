@@ -2,7 +2,7 @@
 	"schema_version": 1,
 	"version": "0.40.6",
 	"source_commit": "2476d5ead197abe04629651028f83d48dc75d2b2",
-	"go_version": "go1.26.8",
+	"go_version": "go1.26.12",
 	"capability": "ERGOPTI_OLLAMA_NATIVE_HTTP_V1",
 	"native_http_capability": 1,
 	"deployment_target": "14.0",

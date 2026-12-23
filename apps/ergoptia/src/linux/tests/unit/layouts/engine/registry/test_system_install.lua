@@ -14,7 +14,7 @@
 
 local helpers = require("tests.helpers")
 
-local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.16/python/bin/python3"
+local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.18/python/bin/python3"
 local SCRIPT = "/pkg/linux/xkb_system/xkb_installation/install.sh"
 local DETECT = "/pkg/linux/xkb_system/xkb_installation/detect_installation_method.sh"
 local CLEAN = { exit_code = 0, stdout = "Session graphique : wayland\nMETHOD=clean\n", stderr = "" }

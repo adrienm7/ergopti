@@ -503,7 +503,7 @@ _RPP_NativeScript(ProviderId, Context, RequiredCommand := "") {
 		Assert(ProcessObserver && JobObserver, "exact process and duplicate Job stay retained before opening the fixture gate")
 		AssertFalse(NativeState["CaptureOutput"], "actual provider streams are physically discarded")
 		AssertTrue(NativeState["PrivateDiagnostics"], "actual provider diagnostics use closed native status")
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !FileExist(Output) && A_TickCount < Deadline
 			Sleep(10)
 		Assert(FileExist(Output) != "", "actual independently authored script records its own argv")
@@ -622,7 +622,7 @@ _RPPCS_RunExact(Context, Record, Script, Marker, Index) {
 		Record["job"] := _SRTOW_DuplicateNativeHandle(State["JobHandle"])
 	} finally Critical(PreviousCritical)
 	Assert(Record["process"] && Record["job"], "SETUP: process and Job observers are retained before opening the gate")
-	Deadline := A_TickCount + 5000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !FileExist(Output) && A_TickCount < Deadline
 		Sleep(10)
 	Assert(FileExist(Output) != "", "SETUP: the actual private script publishes its own receipt")
@@ -660,7 +660,7 @@ _RPPCS_WithFixture(Body) {
 		Body.Call(Context)
 	} finally {
 		try {
-			Deadline := A_TickCount + 5000
+			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			while !ProgramActions_Stop(true) && A_TickCount < Deadline
 				Sleep(10)
 			AssertEqual(0, _UserProgramEntries.Count, "exact private program owners retire before directory cleanup")

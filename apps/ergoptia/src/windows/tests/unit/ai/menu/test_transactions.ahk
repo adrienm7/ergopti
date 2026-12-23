@@ -607,7 +607,7 @@ ExitApp(0)
 		Quiesced := false
 		AssertTrue(Task.start())
 		Started := A_TickCount
-		while !State.done && TickElapsed(Started) < 5000
+		while !State.done && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(State.done, "the exact inert observation child must exit naturally")
 		AssertEqual(0, State.exit, State.output)

@@ -24,7 +24,7 @@ _SRNUL_Done(State, Code, Output, Errors) {
 ; Launches the argv echo fixture and returns whether start() admitted it. On
 ; admission the completion is awaited so the receipt (if any) is final.
 _SRNUL_Launch(SpawnFn, Executable, Values, ReceiptPath) {
-	static TimeoutMs := 10000
+	static TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS
 	State := Map("done", false)
 	Args := ["/ErrorStdOut", A_ScriptDir . "\support\argv_echo.ahk", ReceiptPath]
 	for Value in Values
@@ -179,7 +179,7 @@ _SRNUL_EnvironmentControl() {
 		Task := ShellRunner_SpawnTreeOwnedCommand(A_ComSpec, Command, Environment, Root, _SRAV_Done.Bind(State))
 		AssertTrue(Task.start(), "the real child must receive the builder's private environment")
 		Started := A_TickCount
-		while !State["done"] && TickElapsed(Started) < 10000
+		while !State["done"] && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(State["done"], "the real child must settle within its bounded wait")
 		AssertEqual(0, State["code"])
@@ -190,7 +190,7 @@ _SRNUL_EnvironmentControl() {
 		EnvSet(Name, Original)
 		if IsObject(Task) {
 			Retired := Task.requestTerminate(), Started := A_TickCount
-			while !Retired && TickElapsed(Started) < 5000 {
+			while !Retired && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				Sleep(10)
 				Retired := Task.requestTerminate()
 			}

@@ -14,6 +14,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const products = require('../lib/products.cjs');
@@ -168,7 +169,7 @@ function child(update = false) {
 	return spawnSync(process.execPath, [childPath, ...(update ? ['--update-baseline'] : [])], {
 		cwd: fixture,
 		encoding: 'utf8',
-		timeout: 15000
+		timeout: HANG_BOUND_MS
 	});
 }
 

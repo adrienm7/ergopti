@@ -38,7 +38,7 @@ const { app } = require('../lib/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
-const { readGaps, readPhases, servesAtTheEnd } = require('./ahk-reload-report.cjs');
+const { describeReload, readGaps, readPhases, servesAtTheEnd } = require('./ahk-reload-report.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
 const {
 	DEFAULT_AHK,
@@ -61,6 +61,7 @@ const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
 const FLAGS = ['--prepared', '--compiled', '--wine'];
 const COMPILE_TIMEOUT_MS = 300_000;
+const BUNDLE_MODULE = 'core/lifecycle/engine/bundle.ahk';
 // The statement that reveals the driver's tray icon.
 const TRAY_ICON = '\n\t\tA_IconHidden := false';
 // Wine lacks what these call. Each would end in an error report, and a report
@@ -199,6 +200,14 @@ function compileDriver(script, ahk, wine) {
 	// What the driver checks the extracted archive against, written beside it.
 	const inventory = 'bundle_inventory.ahk';
 	fs.copyFileSync(path.join(path.dirname(bundle), inventory), path.join(build, inventory));
+	// A build without an identity installs its files again at each boot.
+	const identity = path.join(path.dirname(script), BUNDLE_MODULE);
+	const source = fs.readFileSync(identity, 'utf8');
+	const stamped = source
+		.replaceAll('__BUNDLE_VERSION__', '0.0.0-bench')
+		.replaceAll('__BUNDLE_COMMIT__', 'bench');
+	if (stamped === source) throw new Error(`${BUNDLE_MODULE} is stamped elsewhere now.`);
+	fs.writeFileSync(identity, stamped);
 	const executable = script.replace(/\.ahk$/, '.exe');
 	const [command, ...first] = wine ? ['wine', compiler] : [compiler];
 	const files = { '/in': script, '/out': executable, '/base': path.resolve(ahk) };
@@ -303,7 +312,7 @@ async function runReloads(
 
 async function main() {
 	const options = parseArgs(process.argv.slice(2));
-	const { gaps, phases, log } = await runReloads(options);
+	const { gaps, phases, log, typed } = await runReloads(options);
 	// A reload that fell back to the ordinary one would be measured as a prepared one.
 	const lines = log.split(/\r?\n/).filter((line) => /prepared (?:driver|reload)/.test(line));
 	const fallbacks = lines.filter((line) => line.includes('started again as an ordinary one'));
@@ -315,7 +324,12 @@ async function main() {
 			`${fallbacks.length} of ${options.reloads} reloads fell back, ` +
 				`${complete.length} were prepared to the end:\n${lines.join('\n')}`
 		);
-	gaps.forEach((gap, index) => console.log(JSON.stringify({ ...gap, ...phases[index] })));
+	gaps.forEach((gap, index) => {
+		console.log(JSON.stringify({ ...gap, ...phases[index] }));
+		if (gap.lost !== 0) console.log(`  ${describeReload(typed, index)}`);
+	});
+	const stalls = log.split(/\r?\n/).filter((line) => line.includes('Keyboard hook stall'));
+	if (stalls.length > 0) console.log(`Stalls of the driver:\n${stalls.join('\n')}`);
 }
 
 module.exports = { createDriver, parseArgs, runReloads };

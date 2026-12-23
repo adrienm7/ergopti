@@ -289,6 +289,14 @@ local function session_layout_names()
 	return nil
 end
 
+--- The XKB options of the session (« grp:ctrl_shift_toggle »), from the desktop's
+--- own settings. It runs the desktop's query tools: never from the key path.
+--- @return string options Comma-separated, "" when none is set or no store answers.
+function M.session_options()
+	local names = session_layout_names()
+	return names and names.options or ""
+end
+
 --- The 0-based layout the desktop reports as active, for a session whose
 --- compositor switches the keymap's group itself (KDE Plasma on Wayland).
 --- @param source string What produced the keymap.

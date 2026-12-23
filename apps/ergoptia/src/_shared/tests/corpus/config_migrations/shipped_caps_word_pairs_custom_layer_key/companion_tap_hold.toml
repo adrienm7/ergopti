@@ -1,0 +1,7 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_custom_layer_key/companion_tap_hold.toml
+
+[tap_hold.keys.space]
+hold_layer = "nav"
+
+[tap_hold.keys.left_command]
+hold_modifier = "cmd"

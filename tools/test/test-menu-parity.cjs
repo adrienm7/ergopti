@@ -130,6 +130,16 @@ const OPENS_SUBMENU = {
 		kind: 'compose',
 		native_sources: { linux: 'linux/menu/ui/builder/builder.lua' }
 	},
+	// The warning that the system switches the layout with the same two keys.
+	shortcut_sequences_notices: {
+		menu: 'shortcut_sequences_layout_switch_rows',
+		platforms: ['ahk', 'linux'],
+		kind: 'compose',
+		native_sources: {
+			ahk: 'windows/shortcuts/ui/menu/shortcuts.ahk',
+			linux: 'linux/shortcuts/ui/menu/shortcuts.lua'
+		}
+	},
 	// The empty native Input Sources provider composes its actual shared command.
 	active_layouts: {
 		menu: 'layout_active_source_empty_commands',
@@ -1016,6 +1026,7 @@ const OPENS_SUBMENU = {
 	],
 	// Optional category-file providers return this declared opening command.
 	hotstring_category_file: 'hotstring_file_commands',
+	tap_hold_key_dance_slots: 'tap_hold_dance_slot_rows',
 	llm_display: [
 		'llm_display_menu',
 		{
@@ -1664,9 +1675,11 @@ function project(menuKey, platform, visiting = new Set(), rowId, keep = visibleO
 {
 	const assert = require('node:assert/strict');
 	const root = manifest.tap_hold_key_rows;
-	assert.equal(project('tap_hold_key_rows', 'ahk').length, 7);
-	assert.equal(project('tap_hold_key_rows', 'hs').length, 7);
-	assert.equal(project('tap_hold_key_rows', 'linux').length, 7);
+	// 7 rows, then a separator, the tap-dance header, its warning and the list of
+	// its slots, and on Windows a separator, the header and why AltGr and Copilot have none.
+	assert.equal(project('tap_hold_key_rows', 'ahk').length, 14);
+	assert.equal(project('tap_hold_key_rows', 'hs').length, 11);
+	assert.equal(project('tap_hold_key_rows', 'linux').length, 11);
 	const original = root.slice();
 	try {
 		root.push({ type: 'include', section: 'tap_hold_key_head' });

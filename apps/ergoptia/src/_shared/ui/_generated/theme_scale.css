@@ -267,6 +267,7 @@
 	}
 }
 
+:root[data-a11y-contrast='high'],
 :root[data-theme='dark'] {
 	--scale-surface: #13161a;
 	--scale-raised: #1e2227;

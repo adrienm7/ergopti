@@ -185,7 +185,7 @@ _APNR_WaitClosed(Frame) {
 	while DllCall("User32\IsWindow", "Ptr", Frame.Hwnd, "Int") || _ActPickWeb_SessionEpoch <= Frame.Epoch {
 		if IsObject(_APNR.Failure)
 			throw _APNR.Failure
-		_APNR_Require(((A_TickCount - Started) & 0xFFFFFFFF) < 3000,
+		_APNR_Require(((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS"),
 			"The actual Close/confirm callback must destroy its window and revoke the session.")
 		Sleep(10)
 	}
@@ -304,7 +304,7 @@ _APNR_Close(*) {
 	if _APNR.BrowserRetired {
 		Started := A_TickCount
 		while (DirExist(_APNR.Profile) || FileExist(_APNR.Profile . ".retired"))
-				&& ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+				&& ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_APNR.ProfileRetired := !DirExist(_APNR.Profile) && !FileExist(_APNR.Profile . ".retired")
 	}

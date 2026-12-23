@@ -20,7 +20,7 @@
 ; This test asserts that Ergopti_OnSuspendEnter calls DisableCapsWord() with an IsSet
 ; guard. What DisableCapsWord then does (clears the flag, disarms the listeners,
 ; corrects the LED) is pinned by behaviour in
-; unit/shortcuts/engine/test_capsword_state.ahk.
+; unit/shortcuts/engine/capsword/test_capsword_state.ahk.
 ;
 ; SCOPE: source introspection of core/lifecycle/engine/lifecycle.ahk.
 ; ==============================================================================

@@ -405,7 +405,7 @@ _TestHC_CpuProbeSamplesTwice() {
 		Publish: (Epoch, Id, Result, Sections) => Published.Push(Map("id", Id, "result", Result, "sections", Sections)) }
 	_HC_ProbeCpu(Run, Map("sample_ms", 30, "timeout_ms", 4000))
 	AssertEqual(0, Published.Length, "the second sample waits for its timer")
-	Deadline := A_TickCount + 2000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while (Published.Length = 0 && A_TickCount < Deadline)
 		Sleep(20)
 	AssertEqual(1, Published.Length, "the probe answers once after its sample")

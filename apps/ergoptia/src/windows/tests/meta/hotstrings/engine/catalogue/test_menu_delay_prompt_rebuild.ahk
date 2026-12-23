@@ -93,7 +93,7 @@ _MDPN_Case(Mode) {
   Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\_shared"], _MDPN_Done.Bind(State))
   AssertTrue(Handle.start(), "The exact private timer child must really start")
   Started := A_TickCount
-  while !State.Calls && TickElapsed64(Started) < 15000 {
+  while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
    _SR_TreePoll()
    Sleep(10)
   }

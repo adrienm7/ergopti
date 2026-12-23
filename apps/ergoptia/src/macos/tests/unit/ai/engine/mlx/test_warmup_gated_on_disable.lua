@@ -316,7 +316,7 @@ helpers.describe("M-3: set_llm_enabled(false) stops the api_mlx self-retry chain
 			"ai.engine.api.streaming_handler", "ai.engine.prediction.app_filter", "ai.engine.api.common",
 			"core.ui.ui.tooltip", "metrics.engine", "core.ui.engine.notifications", "platform.input.keycodes",
 		}) do
-			saved[name] = package.loaded[name]
+			saved[name] = package.loaded[name] or false
 		end
 
 		-- Deferred timer queue: nothing runs until the drain below
@@ -461,7 +461,7 @@ helpers.describe("M-3: set_llm_enabled(false) stops the api_mlx self-retry chain
 		local observed = post_count
 
 		-- Restore before asserting so a red assertion never leaves the suite poisoned
-		for name, mod in pairs(saved) do package.loaded[name] = mod end
+		for name, mod in pairs(saved) do package.loaded[name] = mod or nil end
 		package.loaded["ai.engine.api.mlx"]           = nil
 		package.loaded["ai.engine.prediction.engine"] = nil
 

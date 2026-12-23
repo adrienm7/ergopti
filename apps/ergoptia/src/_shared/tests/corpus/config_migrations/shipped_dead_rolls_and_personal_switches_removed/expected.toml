@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_dead_rolls_and_personal_switches_removed/expected.toml
 
 [_meta]
-schema_version = 30
+schema_version = 31
 
 [hotstrings.rolls.chevron_equal]
 enabled = true
@@ -12,3 +12,6 @@ time_activation_seconds = 0.5
 
 [shortcuts.personal]
 lock_screen = true
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

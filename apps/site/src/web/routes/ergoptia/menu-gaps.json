@@ -472,6 +472,18 @@
 		}
 	},
 	{
+		"path": "shortcuts_menu.shortcut_sequences_notices",
+		"visibility": "hide",
+		"labels": { "fr": "shortcut_sequences_notices", "en": "shortcut_sequences_notices" },
+		"platforms": { "windows": true, "macos": false, "linux": true },
+		"reasons": {
+			"macos": {
+				"en": "Windows and Linux only: macOS switches the input source with a key of its own, never with two modifiers alone, so this shortcut meets nothing there.",
+				"fr": "Windows et Linux seulement : macOS change la source de saisie avec une touche à part, jamais avec deux modificateurs seuls, et ce raccourci n’y rencontre rien."
+			}
+		}
+	},
+	{
 		"path": "selection_caps_word_control.selection_caps_word",
 		"visibility": "hide",
 		"labels": {

@@ -234,7 +234,7 @@ _TestHC_ActualControlTimer(Scenario) {
 			AssertEqual("one-shot", Scenario, "the authored native scenario must be known")
 			Control.TimerFn.Call(Callback, -1)
 			Started := A_TickCount
-			while Count == 0 && A_TickCount - Started < 2000
+			while Count == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(1, Count, "the actual deferred callback must run")
 			Sleep(100)

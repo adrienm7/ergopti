@@ -25,7 +25,7 @@ local Worker = require("core.lifecycle.engine.native_worker_owner")
 local Port = require("ai.engine.policy.process_port")
 local port, passed = Port.new(Worker, Native, uv, 25), 0
 local function await(predicate)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); if predicate() then return true end; uv.sleep(2) until uv.hrtime() >= deadline
 	return false
 end

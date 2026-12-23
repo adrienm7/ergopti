@@ -787,7 +787,7 @@ _CNR_ControlledNativePacFixture() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)), , , 8192)
 		AssertTrue(Handle.start(), "controlled native PAC fixture must actually start")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 30000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -913,7 +913,7 @@ _CNR_ControlledNativePacPaths() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)), , , 8192)
 		AssertTrue(Handle.start(), "the source-bound native path fixture must actually start")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 30000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}

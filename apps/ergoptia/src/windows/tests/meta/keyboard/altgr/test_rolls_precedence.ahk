@@ -98,14 +98,14 @@ _ARP_EarliestVariantFires() {
 		_ARP_Fired := ""
 		SendEvent("{F23}")
 		Started := A_TickCount
-		while (_ARP_Fired == "") && (A_TickCount - Started < 2000)
+		while (_ARP_Fired == "") && (A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS)
 			Sleep(10)
 		Sleep(100)
 		AssertEqual("first", _ARP_Fired, "the earliest-created eligible variant of a hotkey fires, alone")
 		_ARP_Fired := ""
 		SendEvent("{F24 down}{F23}{F24 up}")
 		Started := A_TickCount
-		while (_ARP_Fired == "") && (A_TickCount - Started < 2000)
+		while (_ARP_Fired == "") && (A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS)
 			Sleep(10)
 		Sleep(100)
 		AssertEqual("first-combo", _ARP_Fired, "the earliest-created eligible variant of a custom combination fires, alone")

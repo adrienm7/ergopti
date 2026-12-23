@@ -513,7 +513,17 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 		fs.copyFileSync(path.join(ROOT, pathsEnv), path.join(fixture, 'repo', pathsEnv));
 		fs.mkdirSync(path.join(source, 'ergol'), { recursive: true });
 		fs.writeFileSync(path.join(source, 'ergol', 'ergol.keylayout'), 'layout');
-		if (withIndex) fs.writeFileSync(path.join(source, registry.index_file), '{}');
+		// A layout the app only downloads stays out of the package.
+		fs.mkdirSync(path.join(source, 'nonfree'));
+		const layouts = [{ id: 'ergol' }, { id: 'nonfree', distribution: 'download' }];
+		if (withIndex)
+			fs.writeFileSync(path.join(source, registry.index_file), JSON.stringify({ layouts }));
+		const checker = require('../lib/repo-paths.cjs').rel(
+			'tools.build',
+			'check_layout_extension_payload.py'
+		);
+		fs.mkdirSync(path.join(fixture, 'repo', path.dirname(checker)), { recursive: true });
+		fs.copyFileSync(path.join(ROOT, checker), path.join(fixture, 'repo', checker));
 		const staticRoot = path.join(fixture, 'app', 'static');
 		fs.mkdirSync(staticRoot, { recursive: true });
 		const bash = [
@@ -532,7 +542,8 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 		const outcome = {
 			status: result.status,
 			index: fs.existsSync(path.join(packaged, registry.index_file)),
-			layout: fs.existsSync(path.join(packaged, 'ergol', 'ergol.keylayout'))
+			layout: fs.existsSync(path.join(packaged, 'ergol', 'ergol.keylayout')),
+			downloadOnly: fs.existsSync(path.join(packaged, 'nonfree'))
 		};
 		fs.rmSync(fixture, { recursive: true, force: true });
 		return outcome;
@@ -540,7 +551,7 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 	const shipped = run(true);
 	assert.deepStrictEqual(
 		shipped,
-		{ status: 0, index: true, layout: true },
+		{ status: 0, index: true, layout: true, downloadOnly: false },
 		'the registry must land at <static root>/../<folder>'
 	);
 	assert.notStrictEqual(run(false).status, 0, 'a build without the registry index must fail');

@@ -719,7 +719,7 @@ class _LAG_QP_BusyCount extends Map {
 
 _LAG_QP_WaitForTimer(State) {
 	Started := A_TickCount
-	while !State["done"] && TickElapsed64(Started) < 2000
+	while !State["done"] && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	AssertTrue(State["done"], "the genuine publication-boundary timer must complete")
 	if IsObject(State["error"])
@@ -912,7 +912,7 @@ _JRO_Cleanup(State) {
             AssertTrue(State.DirectoryOwned, "an unacknowledged root grants no stopfile publication authority")
             AssertTrue(FSWrite(State.StopPath, "owned stop"))
             Started := A_TickCount
-            while !_LLM_CurlProcessExited(State.Peer) && TickElapsed64(Started) < 5000
+            while !_LLM_CurlProcessExited(State.Peer) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(10)
             AssertTrue(_LLM_CurlProcessExited(State.Peer))
             AssertTrue(_LLM_CurlReleaseProcess(State.Peer))
@@ -1052,7 +1052,7 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
         _LLM_CurlArtifactRun(Command, State.Directory, "Hide", &PeerPid, &Peer)
         State.Peer := Peer
         Started := A_TickCount
-        while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(Peer) && TickElapsed64(Started) < 5000
+        while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(Peer) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
             Sleep(10)
         AssertTrue(FileExist(ReadyPath), "the actual loopback peer publishes its OS-owned port")
         Ready := FileRead(ReadyPath, "UTF-8-RAW")
@@ -1094,7 +1094,7 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
         } finally Critical(PreviousCritical)
         AssertFalse(A_IsCritical, "the short owner mutation must restore the open native loop")
         Started := A_TickCount
-        while _LLM_Remote_Async.Has(State.Id) && TickElapsed64(Started) < 20000 {
+        while _LLM_Remote_Async.Has(State.Id) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
             _SR_TreePoll()
             Sleep(10)
         }
@@ -1105,7 +1105,7 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
         AssertTrue(State.DirectoryOwned, "normal stop uses only the exclusively acknowledged root")
         AssertTrue(FSWrite(State.StopPath, "owned stop"))
         Started := A_TickCount
-        while !_LLM_CurlProcessExited(Peer) && TickElapsed64(Started) < 5000
+        while !_LLM_CurlProcessExited(Peer) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
             Sleep(10)
         AssertTrue(_LLM_CurlProcessExited(Peer))
         ExitCode := -1, Diagnostic := ""

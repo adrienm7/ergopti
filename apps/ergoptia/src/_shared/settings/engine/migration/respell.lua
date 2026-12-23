@@ -39,7 +39,7 @@ local math_type = math.type
 --- other ops own their source shapes (chord tables, variant witnesses,
 --- companions, prefixes) and keep them byte for byte.
 M.RESPELLED_OPS = { rename = true, copy_if_absent = true, delete = true, delete_when = true, map_value = true,
-	set_if_absent = true }
+	set_if_absent = true, set_if_absent_when = true }
 
 
 
@@ -82,7 +82,12 @@ function M.addressed(registry, driver, from_version)
 				elseif M.RESPELLED_OPS[op.op] then
 					-- set_if_absent only writes its section: a value already there,
 					-- inline included, is the user's and stays as written.
-					if op.op ~= "set_if_absent" then sources[op.section] = true end
+					if op.op ~= "set_if_absent" and op.op ~= "set_if_absent_when" then sources[op.section] = true end
+					for _, condition in ipairs(op.when or {}) do
+						if condition.file == nil then
+							sources[condition.section], tables[condition.section] = true, true
+						end
+					end
 					tables[op.section] = true
 					tables[op.to_section or op.section] = true
 				end

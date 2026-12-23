@@ -3,6 +3,7 @@
 /** Replays the real aggregate runner over owned executable child fixtures. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -91,7 +92,7 @@ healthy('independent compiler output');
 		},
 		encoding: 'utf8',
 		maxBuffer: 8 * 1024 * 1024,
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	});
 	assert.ifError(result.error);
 	assert.equal(result.signal, null, 'the aggregate runner must finish normally');

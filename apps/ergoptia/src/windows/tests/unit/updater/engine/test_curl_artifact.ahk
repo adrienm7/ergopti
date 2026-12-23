@@ -29,7 +29,7 @@ class _ArtifactNtlmProxyOwner {
 			ObjBindMethod(this, "OnDone"), , ObjBindMethod(this, "OnAdopt"), 8192)
 		AssertTrue(this.Handle.start(), "actual SSPI relay private Job starts")
 		Started := A_TickCount
-		while !TickExpired64(Started, 20000) {
+		while !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			if this.Read() && this.State.Get("state", "") == "ready"
 				return
@@ -63,7 +63,7 @@ class _ArtifactNtlmProxyOwner {
 		if this.Event
 			DllCall("Kernel32\SetEvent", "Ptr", this.Event, "Int")
 		Started := A_TickCount
-		while this.Results.Length == 0 && IsObject(this.Handle) && !TickExpired64(Started, 8000) {
+		while this.Results.Length == 0 && IsObject(this.Handle) && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -197,7 +197,7 @@ class _ArtifactCurlDownloadRun extends _UpdaterNativeDownloadRun {
 			AssertTrue(this.Handle.start(), "real authenticated artifact stage private Job starts")
 		} finally _Updater_ClearStagingTransport(this.Transport)
 	}
-	Wait(BudgetMs := 35000) {
+	Wait(BudgetMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 		Result := super.Wait(BudgetMs)
 		if Result["exit"] != 0
 			AssertTrue(this.StagingOwner.Retire(), "only the parent retires its exact staged identities after Job quiescence")
@@ -510,7 +510,7 @@ _ArtifactNtlmTunnelCopyControls() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)))
 		AssertTrue(Handle.start(), "actual relay source TCP component process starts")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 15000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -539,7 +539,7 @@ _ArtifactNtlmFullDuplexRetirementControls() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)))
 		AssertTrue(Handle.start(), "actual full-duplex relay source process starts")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 15000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -633,7 +633,7 @@ _ArtifactOwnedCloseProgressControls() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)))
 		AssertTrue(Handle.start(), "actual owned close methods component process starts")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 15000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -663,7 +663,7 @@ _ArtifactQueuedTlsShutdownControls() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)))
 		AssertTrue(Handle.start(), "actual owned close methods component process starts")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 15000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}

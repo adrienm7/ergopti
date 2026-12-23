@@ -25,7 +25,7 @@ _KRSC_Getter() {
 	_KRSC.GetterWaiting := true
 	SetTimer(_KRSC_Timer, -1)
 	Start := A_TickCount
-	while !_KRSC.TimerDone && TickElapsed64(Start) < 2500
+	while !_KRSC.TimerDone && TickElapsed64(Start) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	if IsObject(_KRSC.Failure)
 		throw _KRSC.Failure

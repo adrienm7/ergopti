@@ -682,6 +682,7 @@ const THEME_OWNER_FILES = new Set([
 	// the sheet codegen-web-theme-scale.cjs computes from it.
 	repoExpand('{ergoptia.shared}/core/ui/data/web_theme_scale.toml'),
 	repoExpand('{ergoptia.shared}/ui/_generated/theme_scale.css'),
+	repoExpand('{ergoptia.shared}/ui/_generated/subject_hues.css'),
 	repoExpand('{ergoptia.shared}/core/ui/data/native_theme.toml'),
 	repoExpand('{ergoptia.shared}/core/ui/engine/native_theme_data.lua'),
 	repoExpand('{ergoptia.windows}/_generated/native_theme.ahk'),

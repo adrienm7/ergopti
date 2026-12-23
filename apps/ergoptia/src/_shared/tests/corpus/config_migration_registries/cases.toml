@@ -70,4 +70,9 @@ rejected = [
 	"rebuild_map_member_field_not_bare",
 	"rebuild_map_member_field_repeated",
 	"rebuild_map_member_fields_not_array",
+	"set_if_absent_when_no_condition",
+	"set_if_absent_when_value_and_absent",
+	"set_if_absent_when_absent_false",
+	"set_if_absent_when_file_path",
+	"set_if_absent_when_unknown_field",
 ]

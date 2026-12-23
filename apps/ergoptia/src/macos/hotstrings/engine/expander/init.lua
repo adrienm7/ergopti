@@ -491,7 +491,9 @@ local function invalidate_window_context(focus_moved, field_kept)
 		-- The mark goes below and the secret stays in the buffer.
 		CoreState.typed_word_withheld = true
 	end
-	LlmContext.reset(CoreState)
+	-- The AI reads the kept text too: an editor renames its window at the first
+	-- key, and the prediction then missed the letters typed before.
+	if not field_kept or CoreState.llm_private_mark ~= "" then LlmContext.reset(CoreState) end
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
 	TerminatorReplay.discard_pending("window context changed", true)
@@ -1900,6 +1902,10 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_changed then invalidate_observed_context() end
 		if game_consumed then return true end
 		if game_mode == GameChat.GAME then return false end
+		-- A double tap or a chord sequence (ADR 013) claims its steps before anything decodes them.
+		local sequences = package.loaded["shortcuts.engine.sequences"]
+		if sequences and sequences.on_key_down(keyCode, e:getFlags(),
+			e:getProperty(eventtap.event.properties.keyboardEventAutorepeat) ~= 0) then return true end
 	end
 	-- An Ergopti field that records a trigger, a key or a shortcut has the
 	-- focus (M.set_recording_field): the key reaches it raw, with neither the
@@ -2678,6 +2684,8 @@ shift_tap = eventtap.new(
 			local kc = e:getKeyCode()
 			local f  = e:getFlags()
 			M.observe_modifier_edge(f)
+			local sequences = package.loaded["shortcuts.engine.sequences"]
+			if sequences then pcall(sequences.on_flags_changed, kc, f) end
 			-- Its own pcall: a watch failure must never pass for a shift-side one.
 			if _tap_copy and CoreState.processing_paused ~= true and SyntheticInput.admission_open() then
 				local _, stamp = EventClock.lateness_ms(e)
@@ -2798,6 +2806,8 @@ mouse_tap = eventtap.new(
 		if CoreState.processing_paused == true then return false, fence_events end
 		-- A modifier held through a click was used with it: its release is no tap.
 		if _tap_copy then _tap_copy:activity() end
+		local sequences = package.loaded["shortcuts.engine.sequences"]
+		if sequences then sequences.on_pointer() end
 		if provenance_status == EventProvenance.STATUS_UNREADABLE then
 			invalidate_observed_context()
 			return false, fence_events
@@ -3207,15 +3217,8 @@ local function build_tap_copy()
 		defer = SyntheticInput.defer_after_callback,
 		event_flags = function(event) return event:getFlags() end,
 		event_chars = function(event) return event:getCharacters(true) end,
-		-- The tap timeout Karabiner was given for the key: the lone tap window
-		-- when it applies (Generator.last_tap_timeouts), else its delay.
-		key_config = function(key_id)
-			local Remap = require("keyboard.engine")
-			if Remap.get_tap_holds_enabled() ~= true then return nil, nil end
-			local deployed = require("keyboard.engine.runtime.generator").last_tap_timeouts() or {}
-			return Remap.get_tap_action(key_id),
-				deployed[key_id] or Remap.get_tap_timeout(key_id) or Remap.get_tap_hold_timeout()
-		end,
+		key_config = require("tap_hold.engine.deployed_tap")(function() return require("keyboard.engine"), require("keyboard.engine.runtime.generator") end),
+		tap_wait_ms = function(key_id) return require("keyboard.engine.runtime.generator").last_tap_waits()[key_id] or 0 end,
 		log = log,
 		checker = checker,
 	})

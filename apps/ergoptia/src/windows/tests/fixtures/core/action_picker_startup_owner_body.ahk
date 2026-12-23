@@ -134,7 +134,7 @@ _APSO_CloseDuringCreate() {
 		CloseStarted := A_TickCount
 		while (DllCall("User32\IsWindow", "Ptr", OldHwnd, "Int")
 				|| _ActPickWeb_SessionEpoch <= _APSO.OldEpoch)
-				&& ((A_TickCount - CloseStarted) & 0xFFFFFFFF) < 1000
+				&& ((A_TickCount - CloseStarted) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_APSO_Require(!DllCall("User32\IsWindow", "Ptr", OldHwnd, "Int"),
 			"The production Close handler must actually destroy the original native window.")
@@ -336,7 +336,7 @@ _APSO_SubscriptionClose() {
 	_APSO_Require(DllCall("PostMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int"),
 		"The owned picker must admit the genuine WM_CLOSE")
 	Started := A_TickCount
-	while _ActPickWeb_SessionEpoch == Epoch && A_TickCount - Started < 1000
+	while _ActPickWeb_SessionEpoch == Epoch && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_APSO.CloseObserved := _ActPickWeb_SessionEpoch > Epoch && !IsObject(_ActPickWeb_Gui)
 	_APSO_Require(_APSO.CloseObserved, "The actual Close must revoke the picker before add-event returns")

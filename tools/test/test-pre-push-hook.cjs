@@ -27,6 +27,7 @@
 
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -148,7 +149,7 @@ function runHook(mode, input, extra = {}) {
 		encoding: 'utf8',
 		input,
 		env: childEnv(mode, extra),
-		timeout: 60000
+		timeout: HANG_BOUND_MS
 	});
 }
 

@@ -1,0 +1,55 @@
+# .github/workflows/dependency-advisories.yml
+#
+# Known flaws of the pinned dependencies of dev, asked from osv.dev every day and
+# whenever a pin or a shipped library changes. GitHub's alerts read main, often weeks behind. A red
+# run means an update to make, or an accepted flaw that a release now fixes
+# (tools/ci/check-advisories.cjs names which). It gates nothing: the CI lanes
+# stay network-independent. The daily run starts once this file is on main,
+# where GitHub reads schedules; it then checks dev, not main.
+
+name: Dependency advisories
+
+on:
+  schedule:
+    # 04:41 UTC, 05:41 or 06:41 in Paris.
+    - cron: '41 4 * * *'
+  push:
+    branches: [dev]
+    paths:
+      - '**/package-lock.json'
+      - '**/uv.lock'
+      - '**/Package.resolved'
+      - '**/managed_ollama_runtime.json'
+      - '**/managed_python_release.json'
+      - '**/ollama_release.json'
+      - '**/windows/vendor/**/*.dll'
+      - tools/ci/check-advisories.cjs
+      - tools/data/accepted-advisories.json
+      - .github/workflows/dependency-advisories.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-advisories
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Known flaws of the pinned dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+      - name: Install the TOML reader
+        run: npm ci --ignore-scripts
+      - name: Ask osv.dev
+        run: npm run check:advisories

@@ -90,7 +90,7 @@ _TNDO_WaitJob(JobId) {
 	global _TakeNotePending
 	_TNDO_Require(JobId > 0, "The public request must admit a real deferred job")
 	Started := A_TickCount
-	while _TakeNotePending.Has(JobId) && TickElapsed64(Started) < 12000 {
+	while _TakeNotePending.Has(JobId) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		_TNDO_ObserveWindows()
 		Sleep(10)
 	}

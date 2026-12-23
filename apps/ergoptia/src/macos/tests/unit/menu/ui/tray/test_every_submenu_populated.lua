@@ -660,7 +660,9 @@ helpers.describe("the real macOS tray: a toggle rebuilds its own branch alone", 
 			local menu = builder.generate(ctx, mods, actions)
 			local found = {}
 			for _, row in ipairs(menu) do
-				if type(row.title) == "string" then found[row.title] = rows.branch_of(row.title) end
+				if type(row.title) == "string" then -- the Tap-Holds title may end with a status dot
+					found[row.title:match("^%S+") or row.title] = rows.branch_of(row.title)
+				end
 			end
 			helpers.assert_eq(found["menu.tapholds.title"], "tap_holds")
 			helpers.assert_eq(found["menu.gestures.title"], "gestures")

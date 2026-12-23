@@ -540,7 +540,7 @@ _GSS_InfoOpensAtOnce(Owner, State) {
 	} finally {
 		if Hwnd && WinExist("ahk_id " . Hwnd) {
 			WinClose("ahk_id " . Hwnd)
-			WinWaitClose("ahk_id " . Hwnd, , 2)
+			WinWaitClose("ahk_id " . Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 		}
 		_DriverUiCleanupReady := IsSet(SavedCleanup) ? SavedCleanup : unset
 		_DriverMenuReady := IsSet(SavedMenu) ? SavedMenu : unset

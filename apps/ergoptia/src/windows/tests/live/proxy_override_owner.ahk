@@ -99,7 +99,7 @@ _OwnerMain(PlanPath) {
 	Http.SetManagedRouting(() => Settings, () => true)
 	Http.SetDeadline(A_TickCount, 45000)
 	Started := Http.Send("")
-	Deadline := A_TickCount + 50000
+	Deadline := A_TickCount + 50000  ; host-bound: the owner is started by hand and reports a late answer
 	while Started && !Http.WaitForResponse(0) && A_TickCount < Deadline
 		Sleep(20)
 	Result["request_started"] := Started ? true : false
@@ -111,7 +111,7 @@ _OwnerMain(PlanPath) {
 	Result["for_url"] := _OwnerForUrl(Plan["url"], Reader)
 	Answer := 0
 	SystemProxy_ResolveAsync([Plan["url"]], (Resolved) => (Answer := Resolved), Reader)
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + 30000  ; host-bound: the owner is started by hand and reports a late answer
 	while !IsObject(Answer) && A_TickCount < Deadline
 		Sleep(20)
 	Result["async_resolved"] := IsObject(Answer) && Answer["_proxy_resolved"] ? true : false
@@ -141,7 +141,7 @@ _OwnerChildren(Plan, Result) {
 		(Code, Stdout, *) => (Answer := Map("code", Code, "stdout", Stdout)))
 	if !Task.start()
 		throw Error("The worker probe did not start.")
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + 30000  ; host-bound: the owner is started by hand and reports a late answer
 	while !IsObject(Answer) && A_TickCount < Deadline
 		Sleep(20)
 	Result["worker"] := IsObject(Answer) ? Answer : Map("code", -1, "stdout", "")
@@ -154,7 +154,7 @@ _OwnerChildren(Plan, Result) {
 _OwnerCurlRoute(Url, Reader) {
 	Route := 0
 	SystemProxy_ResolveCurlAsync(Url, (Selection) => (Route := Selection), Reader)
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + 30000  ; host-bound: the owner is started by hand and reports a late answer
 	while !IsObject(Route) && A_TickCount < Deadline
 		Sleep(20)
 	if !IsObject(Route)

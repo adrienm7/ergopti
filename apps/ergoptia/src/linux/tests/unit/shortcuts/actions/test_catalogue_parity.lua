@@ -200,7 +200,7 @@ helpers.describe("action picker items (Linux)", function()
 		-- the very core the headings are read from.
 		local saved = {}
 		for _, name in ipairs({ "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core", MANAGER }) do
-			saved[name] = package.loaded[name]
+			saved[name] = package.loaded[name] or false
 		end
 		package.loaded["core.i18n.engine.i18n"] = nil
 		package.loaded["core.i18n.engine.locale"] = nil
@@ -251,7 +251,7 @@ helpers.describe("action picker items (Linux)", function()
 					code .. ": the page must list the catalogue's actions in the catalogue's order")
 			end
 		end)
-		for name, module in pairs(saved) do package.loaded[name] = module end
+		for name, module in pairs(saved) do package.loaded[name] = module or nil end
 		if not ok then error(err, 0) end
 	end)
 

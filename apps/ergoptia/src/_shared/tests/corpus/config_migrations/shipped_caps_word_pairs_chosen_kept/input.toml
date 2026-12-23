@@ -1,0 +1,13 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_chosen_kept/input.toml
+
+[_meta]
+schema_version = 30
+
+[tap_holds]
+enabled = true
+
+[mod_combos.config.left_command_then_caps_lock]
+tap = "none"
+
+[mod_combos.config.right_command_then_caps_lock]
+hold = "cmd"

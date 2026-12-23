@@ -1584,7 +1584,7 @@ caption_count_policy = { value_getter = "keep_awake_total", present_getter = "sh
 # drivers (its rows are caps_word_auto_off_group). Titled « CapsWord :
 # désactivation automatique » among the modifier groups until 2026-12-20, when
 # the maintainer moved it here with the other settings of actions. Its caption
-# counts the delimiters and pointer kinds that end CapsWord now, the rows its
+# counts the delimiters, key kinds and pointer kinds that end CapsWord now, the rows its
 # submenu ticks (maintainer, 2026-12-21); the delay choice is not counted.
 [[menu.shortcuts_menu]]
 type = "group"
@@ -1712,6 +1712,36 @@ id = "keyboard_slots"
 # chord — which is why only the canonical Ctrl+G product shortcut is bound by
 # default there and every general catalogue assignment remains opt-in.
 platforms = ["ahk", "hs", "linux"]
+
+# The double taps and the sequences (ADR 013), edited in their own window
+# (_shared/ui/shortcut_sequences_editor): a trigger is recorded as it is pressed
+# or composed from lists, which no menu row can do.
+[[menu.shortcuts_menu]]
+type = "command"
+id = "shortcut_sequences_open"
+i18n = "menu.shortcuts.sequences.open"
+
+# Says, under the command above, that the system switches the keyboard layout
+# with the two keys a release shortcut is bound to; absent while it does not.
+[[menu.shortcuts_menu]]
+type = "list"
+id = "shortcut_sequences_notices"
+platforms = ["ahk", "linux"]
+reason_key = "platform_reason.macos_switches_input_sources_with_a_key"
+
+[[menu.shortcut_sequences_layout_switch_rows]]
+type = "label"
+id = "shortcut_sequences_layout_switch_stopped"
+i18n = "shortcut_sequences.editor.layout_switch.stopped"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.shortcut_sequences_layout_switch_rows]]
+type = "label"
+id = "shortcut_sequences_layout_switch_both"
+i18n = "shortcut_sequences.editor.layout_switch.both"
+platforms = ["linux"]
+unavailable = "hide"
 
 # « Combinaisons de touches »: every combination of two tap-hold keys, in one
 # group with a first-row switch of its own. Its rows are
@@ -2017,6 +2047,78 @@ section = "tap_hold_key_head"
 type = "include"
 section = "tap_hold_key_delay_tail"
 
+[[menu.tap_hold_key_rows]]
+type = "include"
+section = "tap_hold_key_dance_tail"
+present_when = "tap_hold_key_takes_dance"
+
+[[menu.tap_hold_key_rows]]
+type = "include"
+section = "tap_hold_key_no_dance_tail"
+present_when = "tap_hold_key_lacks_dance"
+
+# A tap dance (_shared/tap_hold/engine/tap_dance.lua): the action of several
+# quick taps and the hold after some taps. The driver draws the list from
+# tap_hold_dance_slot_rows, one row per count up to max_tap_count
+# (_shared/tap_hold/data/shared_file.toml), so no row names a count.
+[[menu.tap_hold_key_dance_tail]]
+type = "---"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "section_header"
+i18n = "menu.tapholds.key_dance_header"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "include"
+section = "tap_hold_key_dance_risk_rows"
+present_when = "tap_hold_key_dance_is_risky"
+
+[[menu.tap_hold_key_dance_tail]]
+type = "list"
+id = "tap_hold_key_dance_slots"
+
+# On a key often pressed several times in a row (risky_keys in
+# _shared/tap_hold/data/shared_file.toml), above the choice it warns about.
+[[menu.tap_hold_key_dance_risk_rows]]
+type = "label"
+id = "tap_hold_key_dance_risk"
+i18n = "menu.tapholds.key_dance_risk"
+
+# AltGr (a Left Ctrl and a Right Alt) and the Copilot key (Win, Shift and F23)
+# reach the Windows driver as several keys, which no pair of hotkeys can count.
+[[menu.tap_hold_key_no_dance_tail]]
+type = "---"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_no_dance_tail]]
+type = "section_header"
+id = "tap_hold_key_no_dance_header"
+i18n = "menu.tapholds.key_dance_header"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_no_dance_tail]]
+type = "label"
+id = "tap_hold_key_no_dance_reason"
+i18n = "menu.tapholds.key_dance_several_keys"
+platforms = ["ahk"]
+unavailable = "hide"
+
+# One slot, drawn once per count: a tap row opens the picker of what that many
+# taps do, a hold row the picker of the hold that follows that many taps.
+[[menu.tap_hold_dance_slot_rows]]
+type = "command"
+id = "tap_hold_dance_tap"
+i18n = "menu.tapholds.key_dance_tap"
+caption_getters = ["tap_hold_dance_taps", "tap_hold_dance_slot_caption"]
+
+[[menu.tap_hold_dance_slot_rows]]
+type = "command"
+id = "tap_hold_dance_hold"
+i18n = "menu.tapholds.key_dance_hold"
+caption_getters = ["tap_hold_dance_taps", "tap_hold_dance_slot_caption"]
+
 [[menu.tap_hold_key_delay_tail]]
 type = "---"
 
@@ -2293,6 +2395,17 @@ i18n = "menu.caps_word.terminators_header"
 [[menu.caps_word_auto_off_group]]
 type = "list"
 id = "caps_word_terminators"
+
+[[menu.caps_word_auto_off_group]]
+type = "---"
+
+[[menu.caps_word_auto_off_group]]
+type = "section_header"
+i18n = "menu.caps_word.keys_header"
+
+[[menu.caps_word_auto_off_group]]
+type = "list"
+id = "caps_word_key_kinds"
 
 [[menu.caps_word_auto_off_group]]
 type = "---"

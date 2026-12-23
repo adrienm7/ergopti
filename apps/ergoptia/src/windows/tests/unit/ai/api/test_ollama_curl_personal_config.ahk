@@ -63,12 +63,12 @@ _OCPC_RecordRun(State, Command, WorkingDir, Options, &Pid, &ProcessOwner) {
 _OCPC_AwaitExit(Owner) {
 	AssertTrue(Owner is Map, "the production launch must hand back its exact process owner")
 	Begin := A_TickCount
-	while !_LLM_CurlProcessExited(Owner) && TickElapsed(Begin) < 10000
+	while !_LLM_CurlProcessExited(Owner) && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	AssertTrue(_LLM_CurlProcessExited(Owner), "the actual curl child must finish against the closed port")
 	Retired := _LLM_CurlReleaseProcess(Owner, true)
 	Begin := A_TickCount
-	while !Retired && TickElapsed(Begin) < 5000 {
+	while !Retired && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		Sleep(10)
 		Retired := _LLM_CurlReleaseProcess(Owner, true)
 	}

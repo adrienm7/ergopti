@@ -4,11 +4,13 @@
 # without running a step, and the lane is red for no reason of the code. Beside
 # each push to dev, this waits for its CI run to end, and for the newest runs of
 # the other workflows a release depends on, then runs those jobs again,
-# three times at most and half an hour apart, never one that ran and failed
+# three times at most each and half an hour apart, never one that ran and failed
 # (tools/ci/rerun-unstarted.cjs decides and names them in the summary).
 # It starts with the push, not on workflow_run: GitHub reads that kind from the
 # default branch alone, and main only moves with a release, so it never ran.
-# A newer push replaces the wait: it tests the same code.
+# Each push has its own wait and no concurrency group: when a newer push replaced
+# it, a day of several pushes ran nothing again. The tool ends a wait by itself
+# once a newer run has finished.
 
 name: 'Re-run jobs GitHub never started'
 
@@ -18,10 +20,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: rerun-unstarted-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   rerun:

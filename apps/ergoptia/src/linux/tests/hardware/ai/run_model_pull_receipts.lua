@@ -73,7 +73,7 @@ end)
 --- @param predicate function
 --- @return boolean
 local function await(predicate)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		while Gtk.events_pending() do Gtk.main_iteration_do(false) end

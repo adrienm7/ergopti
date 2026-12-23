@@ -35,6 +35,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,7 +69,7 @@ const MIN_SCANNED = 100;
 // ==================================================
 
 const bash = bashExecutable();
-const probe = spawnSync(bash, ['-c', 'uname -s'], { encoding: 'utf8', timeout: 30000 });
+const probe = spawnSync(bash, ['-c', 'uname -s'], { encoding: 'utf8', timeout: HANG_BOUND_MS });
 assert.equal(probe.status, 0, `${bash} -c 'uname -s' failed: ${probe.stderr || probe.error}`);
 const kernel = probe.stdout.trim();
 if (process.platform === 'win32') {
@@ -93,11 +94,11 @@ if (process.platform === 'win32') {
 	const hostile = '$(echo injected); echo injected';
 	const scripted = spawnBashScript('printf "%s|%s|%s" "$#" "$1" "$2"', [hostile, 'a b'], {
 		encoding: 'utf8',
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(scripted.status, 0, scripted.stderr);
 	assert.equal(scripted.stdout, `2|${hostile}|a b`, 'arguments stay literal parameters');
-	const named = spawnBashScript('printf %s "$0"', [], { encoding: 'utf8', timeout: 30000 });
+	const named = spawnBashScript('printf %s "$0"', [], { encoding: 'utf8', timeout: HANG_BOUND_MS });
 	assert.match(named.stdout, /ergopti-bash-[^/\\]+[/\\]script\.sh$/);
 	assert.ok(
 		!fs.existsSync(path.dirname(named.stdout.replace(/^\/([a-z])\//, '$1:/'))),
@@ -374,7 +375,7 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 		const observed = spawnSync(program, ['-e', source], {
 			cwd: ROOT,
 			encoding: 'utf8',
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		});
 		assert.ifError(observed.error);
 		assert.equal(observed.status, 0, observed.stderr);
@@ -450,7 +451,7 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 					input: e2eBootstrapSource,
 					cwd,
 					encoding: 'utf8',
-					timeout: 30000,
+					timeout: HANG_BOUND_MS,
 					env: { ...env, PWD: '/not-the-actual-checkout', CDPATH: temporary }
 				}
 			);
@@ -548,7 +549,7 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 					const launched = spawnSync(command.program, command.args, {
 						cwd: command.cwd,
 						encoding: 'utf8',
-						timeout: 30000,
+						timeout: HANG_BOUND_MS,
 						maxBuffer: 8 * 1024 * 1024,
 						env: { ...command.env, HOME: home }
 					});
@@ -730,7 +731,7 @@ end
 				input: bootstrapFailureSource,
 				cwd: ROOT,
 				encoding: 'utf8',
-				timeout: 30000,
+				timeout: HANG_BOUND_MS,
 				env: withoutSdk
 			}
 		);
@@ -802,7 +803,7 @@ io.write("CENSUS_HIDDEN_ACCEPTED\n")
 				path.join(ROOT, 'apps/ergoptia/src/_shared/core/timing/data/constants.toml'),
 				path.join(ROOT, 'apps/ergoptia/src/_shared')
 			],
-			{ input: censusSource, env: withoutMac, cwd: ROOT, encoding: 'utf8', timeout: 30000 }
+			{ input: censusSource, env: withoutMac, cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.ifError(census.error);
 		assert.match(census.stdout, /CENSUS_CONTROL_PASSED=[1-9][0-9]*\n/);
@@ -860,7 +861,7 @@ io.write("NATIVE_TEMP_ALLOCATION_RETIRED\n")
 					cwd: ROOT,
 					env: { ...withoutMac, TMPDIR: expected },
 					encoding: 'utf8',
-					timeout: 30000
+					timeout: HANG_BOUND_MS
 				}
 			);
 			assert.ifError(child.error);

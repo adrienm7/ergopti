@@ -78,6 +78,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
@@ -6416,7 +6417,7 @@ for (const [what, rel, from, to] of [
 function concurrencyProblems(files) {
 	const problems = [];
 	const expected =
-		"group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}\n" +
+		"group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref == 'refs/heads/dev' && github.run_attempt > 1 && format('rerun-{0}', github.run_id) || 'automatic' }}\n" +
 		"  cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') }}";
 	for (const entry of files) {
 		const text = codeOf(entry.text);
@@ -6524,7 +6525,7 @@ errors.push(...concurrencyProblems(pipeline.files()));
 for (const [what, from, to] of [
 	[
 		'manual branch collision',
-		"-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}",
+		"-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref == 'refs/heads/dev' && github.run_attempt > 1 && format('rerun-{0}', github.run_id) || 'automatic' }}",
 		''
 	],
 	['manual duplicate-SHA collision', '&& github.run_id', '&& github.sha'],
@@ -6554,9 +6555,8 @@ function cancellationFor(value, github) {
 	if (value === 'true' || value === 'false') return value === 'true';
 	const expression = /^\$\{\{\s*(.*?)\s*\}\}$/.exec(value ?? '')?.[1];
 	if (expression === undefined) throw new Error('The cancellation expression is unavailable.');
-	// The bound only stops a runaway expression: on a loaded host the vm watchdog
-	// fired after 100 ms even for 1 + 1 (2026-12-19, 33 Node processes at 85 % CPU).
-	const result = require('node:vm').runInNewContext(expression, { github }, { timeout: 5000 });
+	// The bound only stops a runaway expression: 100 ms failed 1 + 1 on a loaded host.
+	const result = require('node:vm').runInNewContext(expression, { github }, BOUND);
 	if (typeof result !== 'boolean') throw new Error('Cancellation must be a Boolean.');
 	return result;
 }
@@ -6593,7 +6593,7 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 		if (!readers[id] || readers[id].if !== undefined)
 			errors.push(`the ${id} screen reader walk must run on every push`);
 	const voiceOverRuns = (github) =>
-		require('node:vm').runInNewContext(readers.voiceover.if, { github }, { timeout: 5000 });
+		require('node:vm').runInNewContext(readers.voiceover.if, { github }, BOUND);
 	for (const [github, expected] of [
 		[{ ref: 'refs/heads/main', base_ref: '', event_name: 'push' }, true],
 		[{ ref: 'refs/pull/7/merge', base_ref: 'main', event_name: 'pull_request' }, true],
@@ -7328,7 +7328,7 @@ for (const [choice, mask] of choices) {
 	const selected = spawnSync(
 		process.execPath,
 		[require.resolve('../ci/manual-ci-lanes.cjs'), 'select'],
-		{ env, encoding: 'utf8', timeout: 5000 }
+		{ env, encoding: 'utf8', ...BOUND }
 	);
 	assert.equal(selected.error, undefined);
 	assert.equal(selected.signal, null);
@@ -7341,7 +7341,7 @@ for (const [choice, mask] of choices) {
 	const verified = spawnSync(
 		process.execPath,
 		[require.resolve('../ci/manual-ci-lanes.cjs'), 'verdict'],
-		{ env, encoding: 'utf8', timeout: 5000 }
+		{ env, encoding: 'utf8', ...BOUND }
 	);
 	assert.equal(verified.error, undefined);
 	assert.equal(verified.signal, null);
@@ -7391,7 +7391,7 @@ for (const input of ['{', 'null', '[]', '{}']) {
 				CI_JOB_RESULTS: input
 			},
 			encoding: 'utf8',
-			timeout: 5000
+			...BOUND
 		}
 	);
 	assert.equal(result.error, undefined);
@@ -8174,7 +8174,7 @@ for (const [what, from, to] of [
 				'distro-suite-selection',
 				suite
 			],
-			{ encoding: 'utf8', timeout: 5000 }
+			{ encoding: 'utf8', ...BOUND }
 		);
 		return result.status === 0 ? result.stdout : 'refused ' + result.status;
 	};
@@ -8297,7 +8297,7 @@ try {
 			[DISTRO_DIAGNOSTIC_PATH, log, runner, 'debian', native, suite],
 			{
 				encoding: 'utf8',
-				timeout: 5000,
+				...BOUND,
 				env: { ...process.env, GITHUB_OUTPUT: outputFile }
 			}
 		);
@@ -8317,7 +8317,7 @@ try {
 				native,
 				String(result.status)
 			],
-			{ encoding: 'utf8', timeout: 5000 }
+			{ encoding: 'utf8', ...BOUND }
 		);
 		assert.equal(propagated.error, undefined, what);
 		assert.equal(propagated.signal, null, what);
@@ -8345,7 +8345,7 @@ try {
 				String(tee),
 				String(diagnosticStatus)
 			],
-			{ encoding: 'utf8', timeout: 5000 }
+			{ encoding: 'utf8', ...BOUND }
 		);
 		assert.equal(result.error, undefined);
 		assert.equal(result.signal, null);
@@ -8376,7 +8376,7 @@ try {
 		footer;
 	const result = spawnSync(distroControlBash, ['-c', script], {
 		encoding: 'utf8',
-		timeout: 10000,
+		...BOUND,
 		env: {
 			...process.env,
 			GITHUB_WORKSPACE: distroControlWorkspace,
@@ -8405,7 +8405,7 @@ try {
 			distroControlWorkspace,
 			'unit'
 		],
-		{ encoding: 'utf8', timeout: 5000 }
+		{ encoding: 'utf8', ...BOUND }
 	);
 	assert.equal(helperRefusal.status, 1, 'the genuine helper refuses an unknown distribution');
 	assert.match(helperRefusal.stderr, /^Unsupported mandatory unit distribution\.$/m);
@@ -8418,7 +8418,7 @@ try {
 		const refusal = spawnSync(
 			distroControlBash,
 			[path.join(__dirname, 'prepare-linux-distro-unit.sh').replaceAll('\\', '/'), ...args],
-			{ encoding: 'utf8', timeout: 5000 }
+			{ encoding: 'utf8', ...BOUND }
 		);
 		assert.equal(refusal.status, 1, 'the genuine helper refuses suite ' + args[2]);
 		assert.match(refusal.stderr, /Unsupported distribution suite\.|suite is required/);
@@ -8426,7 +8426,7 @@ try {
 	const runnerRefusal = spawnSync(
 		distroControlBash,
 		[path.join(__dirname, 'run-linux-distro-unit.sh').replaceAll('\\', '/'), 'debian', 'e2e'],
-		{ encoding: 'utf8', timeout: 5000, env: { ...process.env, PATH: '/nonexistent' } }
+		{ encoding: 'utf8', ...BOUND, env: { ...process.env, PATH: '/nonexistent' } }
 	);
 	assert.equal(
 		runnerRefusal.status,
@@ -8466,7 +8466,7 @@ try {
 		footer;
 	const refusedTee = spawnSync(distroControlBash, ['-c', teeScript], {
 		encoding: 'utf8',
-		timeout: 5000,
+		...BOUND,
 		stdio: ['pipe', 'pipe', 'pipe']
 	});
 	assert.equal(refusedTee.error, undefined);

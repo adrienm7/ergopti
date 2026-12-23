@@ -28,6 +28,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
@@ -287,7 +288,7 @@ function assertManagedWindowsRuntimeContract() {
 						}
 					}
 				},
-				{ timeout: 2000, filename: 'actual-app-dirs-generator.cjs' }
+				{ timeout: HANG_BOUND_MS, filename: 'actual-app-dirs-generator.cjs' }
 			);
 		} catch (error) {
 			if (error !== exit) throw error;

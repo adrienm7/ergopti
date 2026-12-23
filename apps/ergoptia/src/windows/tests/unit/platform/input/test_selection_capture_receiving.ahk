@@ -18,13 +18,9 @@
 
 #Requires AutoHotkey v2.0
 
-; How long a window may take to become the foreground one, in seconds.
-global PWRS_ACTIVATE_TIMEOUT_S := 3
-
 ; Two real top-level windows of this process, the first one with its text
 ; field focused; restores the user's clipboard and foreground afterwards.
 _PWRS_WithWindows(Body) {
-	global PWRS_ACTIVATE_TIMEOUT_S
 	ReceivingProfileRoot()
 	Previous := WinExist("A")
 	SavedClipboard := ClipboardAll()
@@ -36,7 +32,7 @@ _PWRS_WithWindows(Body) {
 		Source.Show("x40 y40 NoActivate")
 		Other.Show("x420 y40 NoActivate")
 		WinActivate("ahk_id " . Source.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Source.Hwnd, , PWRS_ACTIVATE_TIMEOUT_S), "positive control: the source window is the foreground")
+		AssertTrue(WinWaitActive("ahk_id " . Source.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "positive control: the source window is the foreground")
 		Field.Focus()
 		Body(Source, Other)
 	} finally {
@@ -53,7 +49,6 @@ _PWRS_WithWindows(Body) {
 _PWRS_ForegroundChangeRefusesFirst() {
 	_PWRS_WithWindows(Body)
 	Body(Source, Other) {
-		global PWRS_ACTIVATE_TIMEOUT_S
 		Sentinel := "receiving-user-copy-" . A_TickCount
 		A_Clipboard := Sentinel
 		Sequence := DllCall("GetClipboardSequenceNumber", "UInt")
@@ -63,7 +58,7 @@ _PWRS_ForegroundChangeRefusesFirst() {
 		SaveThenSwitch() {
 			Snapshot := CB_SaveAll()
 			WinActivate("ahk_id " . Other.Hwnd)
-			Switched := WinWaitActive("ahk_id " . Other.Hwnd, , PWRS_ACTIVATE_TIMEOUT_S) != 0
+			Switched := WinWaitActive("ahk_id " . Other.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0
 			return Snapshot
 		}
 		Ports := Map("save", SaveThenSwitch, "send", () => Sends.Push(WinExist("A")))

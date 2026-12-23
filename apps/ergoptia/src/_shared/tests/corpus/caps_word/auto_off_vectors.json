@@ -411,5 +411,835 @@
 		"equal",
 		"slash",
 		"backslash"
+	],
+	"key_kinds": {
+		"navigation": true,
+		"shortcut": true,
+		"tap_action": true,
+		"other_key": true,
+		"deletion": false
+	},
+	"events": [
+		{ "name": "a letter", "type": "text", "text": "a", "ends": false },
+		{ "name": "an accented capital", "type": "text", "text": "É", "ends": false },
+		{ "name": "a digit", "type": "text", "text": "7", "ends": false },
+		{ "name": "an unchecked delimiter", "type": "text", "text": "-", "ends": false },
+		{ "name": "a checked delimiter", "type": "text", "text": ",", "ends": true },
+		{ "name": "a space", "type": "text", "text": " ", "ends": true },
+		{ "name": "space", "type": "key", "key": "space", "mods": [], "ends": true },
+		{ "name": "enter", "type": "key", "key": "enter", "mods": [], "ends": true },
+		{ "name": "tab", "type": "key", "key": "tab", "mods": [], "ends": true },
+		{ "name": "Shift+Enter", "type": "key", "key": "enter", "mods": ["shift"], "ends": true },
+		{
+			"name": "Enter unchecked",
+			"type": "key",
+			"key": "enter",
+			"mods": [],
+			"terminators": ["space"],
+			"ends": false
+		},
+		{
+			"name": "Ctrl+Enter, Enter unchecked",
+			"type": "key",
+			"key": "enter",
+			"mods": ["ctrl"],
+			"terminators": ["space"],
+			"ends": true
+		},
+		{
+			"name": "Ctrl+Enter, shortcuts unchecked: no longer a delimiter",
+			"type": "key",
+			"key": "enter",
+			"mods": ["ctrl"],
+			"off": ["shortcut"],
+			"ends": false
+		},
+		{ "name": "up", "type": "key", "key": "up", "mods": [], "ends": true },
+		{
+			"name": "up, navigation unchecked",
+			"type": "key",
+			"key": "up",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "down", "type": "key", "key": "down", "mods": [], "ends": true },
+		{
+			"name": "down, navigation unchecked",
+			"type": "key",
+			"key": "down",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "left", "type": "key", "key": "left", "mods": [], "ends": true },
+		{
+			"name": "left, navigation unchecked",
+			"type": "key",
+			"key": "left",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "right", "type": "key", "key": "right", "mods": [], "ends": true },
+		{
+			"name": "right, navigation unchecked",
+			"type": "key",
+			"key": "right",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "home", "type": "key", "key": "home", "mods": [], "ends": true },
+		{
+			"name": "home, navigation unchecked",
+			"type": "key",
+			"key": "home",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "end", "type": "key", "key": "end", "mods": [], "ends": true },
+		{
+			"name": "end, navigation unchecked",
+			"type": "key",
+			"key": "end",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "page_up", "type": "key", "key": "page_up", "mods": [], "ends": true },
+		{
+			"name": "page_up, navigation unchecked",
+			"type": "key",
+			"key": "page_up",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "page_down", "type": "key", "key": "page_down", "mods": [], "ends": true },
+		{
+			"name": "page_down, navigation unchecked",
+			"type": "key",
+			"key": "page_down",
+			"mods": [],
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "Shift+Left", "type": "key", "key": "left", "mods": ["shift"], "ends": true },
+		{
+			"name": "Ctrl+Left is a shortcut",
+			"type": "key",
+			"key": "left",
+			"mods": ["ctrl"],
+			"off": ["navigation"],
+			"ends": true
+		},
+		{
+			"name": "Ctrl+Left, shortcuts unchecked",
+			"type": "key",
+			"key": "left",
+			"mods": ["ctrl"],
+			"off": ["shortcut"],
+			"ends": false
+		},
+		{ "name": "escape", "type": "key", "key": "escape", "mods": [], "ends": true },
+		{
+			"name": "escape, other keys unchecked",
+			"type": "key",
+			"key": "escape",
+			"mods": [],
+			"off": ["other_key"],
+			"ends": false
+		},
+		{ "name": "f1", "type": "key", "key": "f1", "mods": [], "ends": true },
+		{
+			"name": "f1, other keys unchecked",
+			"type": "key",
+			"key": "f1",
+			"mods": [],
+			"off": ["other_key"],
+			"ends": false
+		},
+		{ "name": "f12", "type": "key", "key": "f12", "mods": [], "ends": true },
+		{
+			"name": "f12, other keys unchecked",
+			"type": "key",
+			"key": "f12",
+			"mods": [],
+			"off": ["other_key"],
+			"ends": false
+		},
+		{ "name": "insert", "type": "key", "key": "insert", "mods": [], "ends": true },
+		{
+			"name": "insert, other keys unchecked",
+			"type": "key",
+			"key": "insert",
+			"mods": [],
+			"off": ["other_key"],
+			"ends": false
+		},
+		{ "name": "context_menu", "type": "key", "key": "context_menu", "mods": [], "ends": true },
+		{
+			"name": "context_menu, other keys unchecked",
+			"type": "key",
+			"key": "context_menu",
+			"mods": [],
+			"off": ["other_key"],
+			"ends": false
+		},
+		{
+			"name": "backspace keeps the word",
+			"type": "key",
+			"key": "backspace",
+			"mods": [],
+			"ends": false
+		},
+		{
+			"name": "backspace, deletions checked",
+			"type": "key",
+			"key": "backspace",
+			"mods": [],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "shift+backspace keeps the word",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["shift"],
+			"ends": false
+		},
+		{
+			"name": "shift+backspace, deletions checked",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["shift"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "ctrl+backspace keeps the word",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["ctrl"],
+			"ends": false
+		},
+		{
+			"name": "ctrl+backspace, deletions checked",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["ctrl"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "alt+backspace keeps the word",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["alt"],
+			"ends": false
+		},
+		{
+			"name": "alt+backspace, deletions checked",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["alt"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "meta+backspace keeps the word",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["meta"],
+			"ends": false
+		},
+		{
+			"name": "meta+backspace, deletions checked",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["meta"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "ctrl+shift+backspace keeps the word",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["ctrl", "shift"],
+			"ends": false
+		},
+		{
+			"name": "ctrl+shift+backspace, deletions checked",
+			"type": "key",
+			"key": "backspace",
+			"mods": ["ctrl", "shift"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{ "name": "delete keeps the word", "type": "key", "key": "delete", "mods": [], "ends": false },
+		{
+			"name": "delete, deletions checked",
+			"type": "key",
+			"key": "delete",
+			"mods": [],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "shift+delete keeps the word",
+			"type": "key",
+			"key": "delete",
+			"mods": ["shift"],
+			"ends": false
+		},
+		{
+			"name": "shift+delete, deletions checked",
+			"type": "key",
+			"key": "delete",
+			"mods": ["shift"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "ctrl+delete keeps the word",
+			"type": "key",
+			"key": "delete",
+			"mods": ["ctrl"],
+			"ends": false
+		},
+		{
+			"name": "ctrl+delete, deletions checked",
+			"type": "key",
+			"key": "delete",
+			"mods": ["ctrl"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "alt+delete keeps the word",
+			"type": "key",
+			"key": "delete",
+			"mods": ["alt"],
+			"ends": false
+		},
+		{
+			"name": "alt+delete, deletions checked",
+			"type": "key",
+			"key": "delete",
+			"mods": ["alt"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "meta+delete keeps the word",
+			"type": "key",
+			"key": "delete",
+			"mods": ["meta"],
+			"ends": false
+		},
+		{
+			"name": "meta+delete, deletions checked",
+			"type": "key",
+			"key": "delete",
+			"mods": ["meta"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "ctrl+shift+delete keeps the word",
+			"type": "key",
+			"key": "delete",
+			"mods": ["ctrl", "shift"],
+			"ends": false
+		},
+		{
+			"name": "ctrl+shift+delete, deletions checked",
+			"type": "key",
+			"key": "delete",
+			"mods": ["ctrl", "shift"],
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "shift pressed alone waits for its key",
+			"type": "key",
+			"key": "shift",
+			"mods": [],
+			"ends": false
+		},
+		{
+			"name": "altgr pressed alone waits for its key",
+			"type": "key",
+			"key": "altgr",
+			"mods": [],
+			"ends": false
+		},
+		{
+			"name": "ctrl pressed alone waits for its key",
+			"type": "key",
+			"key": "ctrl",
+			"mods": [],
+			"ends": false
+		},
+		{
+			"name": "alt pressed alone waits for its key",
+			"type": "key",
+			"key": "alt",
+			"mods": [],
+			"ends": false
+		},
+		{
+			"name": "meta pressed alone waits for its key",
+			"type": "key",
+			"key": "meta",
+			"mods": [],
+			"ends": false
+		},
+		{
+			"name": "Ctrl then Shift, no key yet",
+			"type": "key",
+			"key": "shift",
+			"mods": ["ctrl"],
+			"ends": false
+		},
+		{
+			"name": "Caps Lock has its own owner",
+			"type": "key",
+			"key": "caps_lock",
+			"mods": [],
+			"ends": false
+		},
+		{ "name": "ctrl+C", "type": "chord", "mods": ["ctrl"], "ends": true },
+		{
+			"name": "ctrl+C, shortcuts unchecked",
+			"type": "chord",
+			"mods": ["ctrl"],
+			"off": ["shortcut"],
+			"ends": false
+		},
+		{ "name": "alt+C", "type": "chord", "mods": ["alt"], "ends": true },
+		{
+			"name": "alt+C, shortcuts unchecked",
+			"type": "chord",
+			"mods": ["alt"],
+			"off": ["shortcut"],
+			"ends": false
+		},
+		{ "name": "meta+C", "type": "chord", "mods": ["meta"], "ends": true },
+		{
+			"name": "meta+C, shortcuts unchecked",
+			"type": "chord",
+			"mods": ["meta"],
+			"off": ["shortcut"],
+			"ends": false
+		},
+		{ "name": "Ctrl+Shift+C", "type": "chord", "mods": ["ctrl", "shift"], "ends": true },
+		{ "name": "Shift with a letter", "type": "chord", "mods": ["shift"], "ends": false },
+		{ "name": "AltGr with a letter", "type": "chord", "mods": ["altgr"], "ends": false },
+		{
+			"name": "AltGr and Shift with a letter",
+			"type": "chord",
+			"mods": ["altgr", "shift"],
+			"ends": false
+		},
+		{ "name": "a tap that runs none", "type": "action", "action": "none", "ends": false },
+		{
+			"name": "a tap that runs one_shot_shift",
+			"type": "action",
+			"action": "one_shot_shift",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs sticky_shift",
+			"type": "action",
+			"action": "sticky_shift",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs sticky_altgr",
+			"type": "action",
+			"action": "sticky_altgr",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs sticky_altgr_shift",
+			"type": "action",
+			"action": "sticky_altgr_shift",
+			"ends": false
+		},
+		{ "name": "a tap that runs send_text", "type": "action", "action": "send_text", "ends": false },
+		{ "name": "a tap that runs caps_word", "type": "action", "action": "caps_word", "ends": false },
+		{ "name": "a tap that runs capsword", "type": "action", "action": "capsword", "ends": false },
+		{ "name": "a tap that runs caps_lock", "type": "action", "action": "caps_lock", "ends": false },
+		{
+			"name": "a tap that runs toggle_capslock",
+			"type": "action",
+			"action": "toggle_capslock",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs sticky_ctrl",
+			"type": "action",
+			"action": "sticky_ctrl",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs sticky_option",
+			"type": "action",
+			"action": "sticky_option",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs sticky_cmd",
+			"type": "action",
+			"action": "sticky_cmd",
+			"ends": false
+		},
+		{ "name": "a tap that runs backspace", "type": "action", "action": "backspace", "ends": false },
+		{
+			"name": "a tap that runs backspace, deletions checked",
+			"type": "action",
+			"action": "backspace",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs ctrl_backspace",
+			"type": "action",
+			"action": "ctrl_backspace",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs ctrl_backspace, deletions checked",
+			"type": "action",
+			"action": "ctrl_backspace",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs opt_backspace",
+			"type": "action",
+			"action": "opt_backspace",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs opt_backspace, deletions checked",
+			"type": "action",
+			"action": "opt_backspace",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs cmd_backspace",
+			"type": "action",
+			"action": "cmd_backspace",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs cmd_backspace, deletions checked",
+			"type": "action",
+			"action": "cmd_backspace",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{ "name": "a tap that runs delete", "type": "action", "action": "delete", "ends": false },
+		{
+			"name": "a tap that runs delete, deletions checked",
+			"type": "action",
+			"action": "delete",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs ctrl_delete",
+			"type": "action",
+			"action": "ctrl_delete",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs ctrl_delete, deletions checked",
+			"type": "action",
+			"action": "ctrl_delete",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs opt_delete_fwd",
+			"type": "action",
+			"action": "opt_delete_fwd",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs opt_delete_fwd, deletions checked",
+			"type": "action",
+			"action": "opt_delete_fwd",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs cmd_delete_fwd",
+			"type": "action",
+			"action": "cmd_delete_fwd",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs cmd_delete_fwd, deletions checked",
+			"type": "action",
+			"action": "cmd_delete_fwd",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs delete_line_end",
+			"type": "action",
+			"action": "delete_line_end",
+			"ends": false
+		},
+		{
+			"name": "a tap that runs delete_line_end, deletions checked",
+			"type": "action",
+			"action": "delete_line_end",
+			"on": ["deletion"],
+			"ends": true
+		},
+		{ "name": "a tap that runs space", "type": "action", "action": "space", "ends": true },
+		{
+			"name": "a tap that runs space, tap-hold actions unchecked",
+			"type": "action",
+			"action": "space",
+			"off": ["tap_action"],
+			"ends": true
+		},
+		{ "name": "a tap that runs enter", "type": "action", "action": "enter", "ends": true },
+		{
+			"name": "a tap that runs enter, tap-hold actions unchecked",
+			"type": "action",
+			"action": "enter",
+			"off": ["tap_action"],
+			"ends": true
+		},
+		{ "name": "a tap that runs tab", "type": "action", "action": "tab", "ends": true },
+		{
+			"name": "a tap that runs tab, tap-hold actions unchecked",
+			"type": "action",
+			"action": "tab",
+			"off": ["tap_action"],
+			"ends": true
+		},
+		{
+			"name": "a tap that runs enter, Enter unchecked",
+			"type": "action",
+			"action": "enter",
+			"terminators": ["space"],
+			"ends": false
+		},
+		{
+			"name": "a tap that runs arrow_left",
+			"type": "action",
+			"action": "arrow_left",
+			"ends": true
+		},
+		{
+			"name": "a tap that runs arrow_left, navigation unchecked",
+			"type": "action",
+			"action": "arrow_left",
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "a tap that runs home", "type": "action", "action": "home", "ends": true },
+		{
+			"name": "a tap that runs home, navigation unchecked",
+			"type": "action",
+			"action": "home",
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "a tap that runs page_down", "type": "action", "action": "page_down", "ends": true },
+		{
+			"name": "a tap that runs page_down, navigation unchecked",
+			"type": "action",
+			"action": "page_down",
+			"off": ["navigation"],
+			"ends": false
+		},
+		{ "name": "a tap that runs escape", "type": "action", "action": "escape", "ends": true },
+		{
+			"name": "a tap that runs escape, other keys unchecked",
+			"type": "action",
+			"action": "escape",
+			"off": ["other_key"],
+			"ends": false
+		},
+		{ "name": "a tap that runs copy", "type": "action", "action": "copy", "ends": true },
+		{
+			"name": "a tap that runs copy, tap-hold actions unchecked",
+			"type": "action",
+			"action": "copy",
+			"off": ["tap_action"],
+			"ends": false
+		},
+		{ "name": "a tap that runs paste", "type": "action", "action": "paste", "ends": true },
+		{
+			"name": "a tap that runs paste, tap-hold actions unchecked",
+			"type": "action",
+			"action": "paste",
+			"off": ["tap_action"],
+			"ends": false
+		},
+		{
+			"name": "a tap that runs alt_tab_windows",
+			"type": "action",
+			"action": "alt_tab_windows",
+			"ends": true
+		},
+		{
+			"name": "a tap that runs alt_tab_windows, tap-hold actions unchecked",
+			"type": "action",
+			"action": "alt_tab_windows",
+			"off": ["tap_action"],
+			"ends": false
+		},
+		{ "name": "a tap that runs layer_on", "type": "action", "action": "layer_on", "ends": true },
+		{
+			"name": "a tap that runs layer_on, tap-hold actions unchecked",
+			"type": "action",
+			"action": "layer_on",
+			"off": ["tap_action"],
+			"ends": false
+		},
+		{
+			"name": "a tap that runs llm_generate_prediction",
+			"type": "action",
+			"action": "llm_generate_prediction",
+			"ends": true
+		},
+		{
+			"name": "a tap that runs llm_generate_prediction, tap-hold actions unchecked",
+			"type": "action",
+			"action": "llm_generate_prediction",
+			"off": ["tap_action"],
+			"ends": false
+		},
+		{ "name": "pointer gesture", "type": "pointer", "kind": "gesture", "ends": true },
+		{ "name": "pointer pointer_motion", "type": "pointer", "kind": "pointer_motion", "ends": true },
+		{ "name": "pointer left_click", "type": "pointer", "kind": "left_click", "ends": true },
+		{ "name": "pointer right_click", "type": "pointer", "kind": "right_click", "ends": true },
+		{ "name": "pointer middle_click", "type": "pointer", "kind": "middle_click", "ends": true },
+		{ "name": "pointer other_buttons", "type": "pointer", "kind": "other_buttons", "ends": true }
+	],
+	"contacts": [
+		{
+			"name": "a finger that lands and does not move",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1500, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": true }
+			]
+		},
+		{
+			"name": "three fingers landing together",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{
+					"at": 1500,
+					"source": "pad",
+					"contacts": [
+						{ "id": 0, "palm": false },
+						{ "id": 1, "palm": false },
+						{ "id": 2, "palm": false }
+					],
+					"new": true
+				}
+			]
+		},
+		{
+			"name": "a finger already resting when CapsWord starts",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1008, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": false },
+				{ "at": 1016, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": false },
+				{ "at": 4000, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": false }
+			]
+		},
+		{
+			"name": "a second finger beside a resting one",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1008, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": false },
+				{
+					"at": 2000,
+					"source": "pad",
+					"contacts": [
+						{ "id": 0, "palm": false },
+						{ "id": 1, "palm": false }
+					],
+					"new": true
+				}
+			]
+		},
+		{
+			"name": "a resting finger lifted and laid down again",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1008, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": false },
+				{ "at": 2000, "source": "pad", "contacts": [], "new": false },
+				{ "at": 2100, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": true }
+			]
+		},
+		{
+			"name": "a contact exactly at the end of the resting window is new",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1060, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": true }
+			]
+		},
+		{
+			"name": "a palm the device names, then a finger",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1500, "source": "pad", "contacts": [{ "id": 0, "palm": true }], "new": false },
+				{
+					"at": 1600,
+					"source": "pad",
+					"contacts": [
+						{ "id": 0, "palm": true },
+						{ "id": 1, "palm": false }
+					],
+					"new": true
+				}
+			]
+		},
+		{
+			"name": "a contact first named a palm, then a finger",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1500, "source": "pad", "contacts": [{ "id": 0, "palm": true }], "new": false },
+				{ "at": 1600, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": true }
+			]
+		},
+		{
+			"name": "a finger resting on one device hides none of another",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [
+				{ "at": 1008, "source": "pad", "contacts": [{ "id": 0, "palm": false }], "new": false },
+				{ "at": 1500, "source": "screen", "contacts": [{ "id": 0, "palm": false }], "new": true }
+			]
+		},
+		{
+			"name": "frames without a contact",
+			"armed_at": 1000,
+			"resting_ms": 60,
+			"frames": [{ "at": 1500, "source": "pad", "contacts": [], "new": false }]
+		}
 	]
 }

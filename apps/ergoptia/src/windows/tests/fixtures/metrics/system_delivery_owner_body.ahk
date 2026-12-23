@@ -56,7 +56,7 @@ MF_ShouldFilter() {
 		_KSDO.BeforeTimer := true
 		SetTimer(_KSDO.Timer, -1)
 		Started := A_TickCount
-		while !_KSDO.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 2000
+		while !_KSDO.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KSDO_Require(_KSDO.Done, "The native pause must finish before classification returns.")
 	} catch Any as Failure {

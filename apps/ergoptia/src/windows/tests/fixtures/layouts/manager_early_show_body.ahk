@@ -49,7 +49,7 @@ class _LMSO_Core {
 					_LMSO_Require(DllCall("PostMessageW", "Ptr", _LMSO.Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Int"),
 						"The existing settings effect boundary must accept exact native WM_CLOSE")
 					Started := A_TickCount
-					while _LayMgrWeb_SessionEpoch == Before && A_TickCount - Started < 1000
+					while _LayMgrWeb_SessionEpoch == Before && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 						Sleep(1)
 					_LMSO.CloseObserved := _LayMgrWeb_SessionEpoch != Before
 						&& !DllCall("IsWindow", "Ptr", _LMSO.Hwnd, "Int")
@@ -127,7 +127,7 @@ _LMSO_SubscriptionBoundary() {
 	_LMSO_Require(DllCall("PostMessageW", "Ptr", _LMSO.Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Int"),
 		"The real GUI must accept native WM_CLOSE while its subscription call is pending")
 	Started := A_TickCount
-	while _LayMgrWeb_SessionEpoch == Before && A_TickCount - Started < 1000
+	while _LayMgrWeb_SessionEpoch == Before && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(1)
 	; Logical retirement is required here; physical Close/Destroy may correctly
 	; wait for the subscription to return before its exact unsubscribe.
@@ -384,7 +384,7 @@ _LMSO_SettingsGeneration(Mode) {
 				"The pending real-subscription boundary must observe the original native Close handler")
 			StartedRetirement := A_TickCount
 			while (DllCall("IsWindow", "Ptr", _LMSO.Hwnd, "Int") || !Environment.Controllers[1].Closed)
-				&& A_TickCount - StartedRetirement < 1000
+				&& A_TickCount - StartedRetirement < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(1)
 			FileAppend("OBSERVATION layout-subscription calls=" . _LMSO.SubscriptionCalls
 				. " close_observed=" . _LMSO.CloseObserved . " native_alive_at_return=" . _LMSO.AliveAtSubscriptionReturn
@@ -459,7 +459,7 @@ _LMSO_NavigationBoundary() {
 	_LMSO_Require(DllCall("PostMessageW", "Ptr", _LMSO.Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Int"),
 		"The navigation effect port must deliver genuine native WM_CLOSE")
 	Started := A_TickCount
-	while _LayMgrWeb_SessionEpoch == Before && A_TickCount - Started < 1000
+	while _LayMgrWeb_SessionEpoch == Before && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(1)
 	_LMSO.CloseObserved := _LayMgrWeb_SessionEpoch != Before
 	_LMSO_Require(_LMSO.CloseObserved, "The real Close handler must withdraw its epoch before navigation returns")

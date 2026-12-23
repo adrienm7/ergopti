@@ -27,7 +27,7 @@ class _TCWP_Fixture {
 			AssertFalse(A_IsCritical, "the real failed-read diagnostic must remain interruptible")
 			SetTimer(this.TimerFn, -1)
 			Started := A_TickCount
-			while !this.Done && TickElapsed(Started) < 2000
+			while !this.Done && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(this.Done, "the observed timer must settle before the old read returns")
 		} catch as Failure

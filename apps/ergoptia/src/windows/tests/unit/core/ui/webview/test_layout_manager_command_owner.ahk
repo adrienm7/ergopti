@@ -151,7 +151,7 @@ _LMCT_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory, _SharedDir], _LMCT_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine public layout manager child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

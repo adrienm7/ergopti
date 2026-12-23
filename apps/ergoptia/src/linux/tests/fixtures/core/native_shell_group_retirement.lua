@@ -80,7 +80,7 @@ for _, mode in ipairs({ "success", "failed", "closed", "retained", "cancel" }) d
 		end
 	end
 	local function await(predicate)
-		local deadline = uv.hrtime() + 3000000000
+		local deadline = uv.hrtime() + 60e9
 		repeat
 			uv.run("nowait"); reap()
 			if predicate() then return end

@@ -1,0 +1,12 @@
+{
+	"description": "Known advisories of a pinned dependency that no release fixes yet, each with why our code cannot reach it. check-advisories.cjs asks osv.dev every day and fails on an advisory missing here, on one that has a fixed release, and on one that no longer applies; test-accepted-advisories.cjs fails, offline, when product code holds the forbidden call.",
+	"advisories": [
+		{
+			"id": "GHSA-rr9w-vmjp-9cg9",
+			"ecosystem": "PyPI",
+			"package": "pillow",
+			"why": "A division in ImageMath can stop the process. Pillow only comes with MTPLX, which opens images with Image and ImageOps and never imports ImageMath; neither does the driver. Leaving it out would break MTPLX's image input and one of its model families for a flaw nothing reaches.",
+			"forbidden": "ImageMath"
+		}
+	]
+}

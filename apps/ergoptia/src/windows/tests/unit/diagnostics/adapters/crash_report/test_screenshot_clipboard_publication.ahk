@@ -70,7 +70,7 @@ _GSCP_Case(Mode, Configure := 0) {
 		; A clipboard viewer reacting to the write above can hold the native lock, so
 		; rollback owes its first attempt to CB_RetryRestoreDebt, as a real timer would.
 		DebtStarted := A_TickCount
-		while CBClipboardOwner.restore_debt is Map && TickElapsed(DebtStarted) < 2000 {
+		while CBClipboardOwner.restore_debt is Map && TickElapsed(DebtStarted) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			CB_RetryRestoreDebt()
 			Sleep(10)
 		}
@@ -115,7 +115,7 @@ _GSCP_Case(Mode, Configure := 0) {
 				for Token in OwnedTokens {
 					if CB_HasRestoreDebtForOwner(Token) {
 						Started := A_TickCount
-						while CB_HasRestoreDebtForOwner(Token) && TickElapsed(Started) < 2000 {
+						while CB_HasRestoreDebtForOwner(Token) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 							CB_RetryRestoreDebt()
 							Sleep(10)
 						}

@@ -838,6 +838,10 @@ local function convert(deps, entry, layout_path, on_done, rows)
 		Logger.warn(LOG, "Layout '%s': %d dead-key sequence(s) collide; the first output of each is kept.",
 			entry.id, #result.conflicts)
 	end
+	if #result.unheld_states > 0 then
+		Logger.warn(LOG, "Layout '%s': %d dead key(s) type one character and do not hold their mode on Linux (%s).",
+			entry.id, #result.unheld_states, table.concat(result.unheld_states, ", "))
+	end
 	local out_dir = deps.local_dir .. entry.id .. "/"
 	for _, file in ipairs({
 		{ entry.id .. ".xkb", result.symbols_text },

@@ -217,6 +217,10 @@ anything installed for a given platform.
 - How to add a layout: create `catalog/common/<id>/` with `<id>.keylayout`,
   `meta.toml` and `manifest.toml` (copy `ergol/`), then run
   `npm run build:layouts-index`.
+- How to add a layout whose licence refuses commercial use: the same, with
+  `distribution = "download"` in its `meta.toml`. The app then lists it and downloads it on request, its
+  author and licence shown first; no installer holds it, nor does this package. Such a layout ships
+  its `LICENSE` and `NOTICE`, and `tools/build/check_layout_extension_payload.py` refuses a built app that has it.
 - How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,
   then rebuild the `.keylayout` with `node tools/layout-source.cjs`.
 - How to publish a KLA export: add the JSON file to

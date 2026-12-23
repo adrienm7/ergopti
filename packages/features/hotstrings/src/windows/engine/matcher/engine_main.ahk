@@ -788,8 +788,17 @@ HSE_DeferredRegistrationCancel() {
 ; ready that is a tooltip hide and a render per spec, several times the
 ; registration itself). Registration goes on while paused: it changes no output,
 ; and the pause must not leave the registry short on resume.
+; Critical is taken before the job is read: a rebuild on another timer cleared the
+; registry between the checks and the first row, and the slice then opened a
+; block that no longer existed.
 ; @param {Number} BudgetMs The slice length; the timing registry's by default.
 HSE_DeferredRegistrationSlice(BudgetMs := "") {
+		PreviousCritical := Critical("On")
+		try return _HSE_DeferredSliceUnderCritical(BudgetMs, PreviousCritical)
+		finally Critical(PreviousCritical)
+}
+
+_HSE_DeferredSliceUnderCritical(BudgetMs, PreviousCritical) {
 		global HSE_DeferredRegistration
 		Job := HSE_DeferredRegistration
 		; A finished job has no segment left to register: a slice that ran while its
@@ -813,7 +822,6 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		Finished := []
 		RowsDone := _HSE_DeferredRowsDone(Job)
 		FirstSegment := Job.Segments[Job.SegmentIndex].Name
-		PreviousCritical := Critical("On")
 		try {
 				HSE_BeginRegistryTransition()
 				try {

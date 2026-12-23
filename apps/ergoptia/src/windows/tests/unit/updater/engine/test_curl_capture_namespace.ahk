@@ -81,7 +81,7 @@ _CurlCaptureNativeHybridNamespace(UseJunction := false) {
 		Capture.Attach(Worker)
 		AssertTrue(Worker.start(), "the actual owned native writer starts")
 		Start := A_TickCount
-		while !TickExpired64(Start, 10000) && Capture.ObserveBody(Worker, 16) != 4 {
+		while !TickExpired64(Start, TEST_NATIVE_SETTLE_TIMEOUT_MS) && Capture.ObserveBody(Worker, 16) != 4 {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -432,7 +432,7 @@ _CurlCaptureMoveProbeAllocatedNamespace(Phase, LiveBody := false, HeldLease := f
 			Capture.Attach(Worker)
 			AssertTrue(Worker.start(), "the diagnostic body has a real independently owned native Job")
 			Start := A_TickCount
-			while !TickExpired64(Start, 10000) && Capture.ObserveBody(Worker, 16) != 4 {
+			while !TickExpired64(Start, TEST_NATIVE_SETTLE_TIMEOUT_MS) && Capture.ObserveBody(Worker, 16) != 4 {
 				_SR_TreePoll()
 				Sleep(10)
 			}

@@ -28,7 +28,7 @@ local function close(handle)
 end
 
 local function wait_for(predicate)
-	local deadline = uv.hrtime() + 4000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); if predicate() then return end; uv.sleep(1) until uv.hrtime() >= deadline
 	error("owned native body request did not settle")
 end

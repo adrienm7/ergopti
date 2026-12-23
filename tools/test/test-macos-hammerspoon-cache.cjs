@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -124,7 +125,7 @@ download_hammerspoon`
 					HS_TEST_NODE: process.execPath
 				},
 				encoding: 'utf8',
-				timeout: 30000
+				timeout: HANG_BOUND_MS
 			}
 		);
 		const log = path.join(scratch, 'calls.log');

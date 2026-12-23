@@ -14,6 +14,9 @@ package.loaded["tests.support.menu.ui.tap_hold_menu_fixture"] = nil
 local Fixture = require("tests.support.menu.ui.tap_hold_menu_fixture")
 local helpers, DEFAULTS, WRITER, build, restore, key_rows, find =
 	Fixture.helpers, Fixture.DEFAULTS, Fixture.WRITER, Fixture.build, Fixture.restore, Fixture.key_rows, Fixture.find
+local MAX_TAPS = require("tap_hold.engine.loader").tap_dance_fields().max_count
+-- One tap row and one hold row per count past the first (shared_file.toml [tap_dance]).
+local DANCE_ROWS = 2 * (MAX_TAPS - 1)
 
 
 
@@ -459,6 +462,38 @@ end)
 
 
 
+helpers.describe("tap-dance rows derive from the shared maximum (tap-dance-max)", function()
+	helpers.it("draws one tap row per count and one hold row per number of taps before it", function()
+		local section, Manager = build({}, {})
+		local ok, err = pcall(function()
+			local i18n = require("core.i18n.engine.i18n")
+			local rows = assert(find(key_rows(section), i18n.get("key_name.left_shift"))).menu
+			local function caption(key, taps)
+				return i18n.get(key):gsub("%%s", function() return tostring(taps) end, 1):gsub("%%s.*$", "")
+			end
+			local first = #rows - DANCE_ROWS
+			for count = 2, MAX_TAPS do
+				local tap, hold = rows[first + count - 1], rows[first + MAX_TAPS - 1 + count - 1]
+				local tap_text, hold_text = caption("menu.tapholds.key_dance_tap", count), caption("menu.tapholds.key_dance_hold", count - 1)
+				helpers.assert_eq(tap.title:sub(1, #tap_text), tap_text)
+				helpers.assert_eq(hold.title:sub(1, #hold_text), hold_text)
+				helpers.assert_type(tap.fn, "function", "the row opens the picker of its slot")
+				helpers.assert_type(hold.fn, "function", "the row opens the picker of its slot")
+			end
+			helpers.assert_eq(#rows, 9 + DANCE_ROWS, "no warning on a key pressed once at a time")
+			local space = assert(find(key_rows(section), i18n.get("key_name.space"))).menu
+			helpers.assert_eq(#space, 10 + DANCE_ROWS)
+			helpers.assert_eq(space[10].title, i18n.get("menu.tapholds.key_dance_risk"), "the warning stands above the choice")
+			helpers.assert_true(space[10].disabled == true, "and is no command")
+		end)
+		restore(Manager)
+		if not ok then error(err, 0) end
+	end)
+end)
+
+
+
+
 helpers.describe("declared native command reaches the actual Linux writer", function()
 	helpers.it("preserves classified refusal and retries through its retained native owner (tap-hold-key-native)", function()
 		local _, Manager = build({}, {})
@@ -549,7 +584,7 @@ helpers.describe("declared complete per-key head", function()
 
 	helpers.it("retains actual picker and hold writer behind shared order (tap-hold-key-head)", function()
 		with_head(nil, function(rows, calls, picked, i18n)
-			helpers.assert_eq(#rows, 7, "four declared head rows, a separator, the delay row and its reset")
+			helpers.assert_eq(#rows, 9 + DANCE_ROWS, "four declared head rows, a separator, the delay row and its reset, then the tap-dance separator, header and slots")
 			helpers.assert_eq(rows[1].title, i18n.get("tap_hold.action.disable"))
 			helpers.assert_eq(rows[2].title, "-")
 			helpers.assert_true(type(rows[3].fn) == "function" and rows[3].menu == nil)
@@ -591,7 +626,7 @@ helpers.describe("declared complete per-key head", function()
 
 	helpers.it("hides declared tap row without dropping hold payload (tap-hold-key-head)", function()
 		with_head(function(rows) rows[3].platforms = { "ahk" } end, function(rows, calls, picked, i18n)
-			helpers.assert_eq(#rows, 6)
+			helpers.assert_eq(#rows, 8 + DANCE_ROWS)
 			helpers.assert_eq(rows[2].title, "-")
 			helpers.assert_eq(rows[3].title, string.format(i18n.get("tap_hold.picker.hold"), i18n.get("key_name.shift")))
 			rows[3].fn()
@@ -709,9 +744,15 @@ helpers.describe("declared complete per-key delay tail", function()
 						tap_hold_key_global_delay_caption = function() return "200 ms" end,
 						tap_hold_key_delay_is_global = function() return inherited end,
 						tap_hold_key_delay_has_override = function() return not inherited end,
+						tap_hold_key_takes_dance = function() return true end,
+						tap_hold_key_lacks_dance = function() return false end,
+						tap_hold_key_dance_is_risky = function() return false end,
 					}
 					local rows = assert(renderer.template_rows(corpus.complete_section, commands, getters, {
 						tap_hold_key_hold = {},
+						-- The driver draws the tap-dance slots after the delay; no row
+						-- here, so the corpus counts only the declared ones.
+						tap_hold_key_dance_slots = function() return {} end,
 					}))
 					local expected = corpus.platforms[platform]
 					helpers.assert_eq(#rows, expected.key_rows, code .. ": " .. platform)
@@ -759,7 +800,7 @@ helpers.describe("declared complete per-key delay tail", function()
 			group.platforms = { "hs" }
 			section, Manager = build({}, {})
 			key = assert(find(key_rows(section), i18n.get("key_name.left_shift")))
-			helpers.assert_eq(#key.menu, 6, "shared absence policy hides the delay row, not the separator and the reset")
+			helpers.assert_eq(#key.menu, 8 + DANCE_ROWS, "shared absence policy hides the delay row, not the separator and the reset")
 		end)
 		group.i18n, group.caption_getter, group.platforms = caption, getter, platforms
 		if Manager then restore(Manager) end

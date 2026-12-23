@@ -144,7 +144,7 @@ _ODL_Resume(World) {
 
 _ODL_Pump(World, Expected) {
 	Started := A_TickCount
-	while World.View.Settled < Expected && TickElapsed(Started) < 1000
+	while World.View.Settled < Expected && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	if IsObject(World.AsyncFailure)
 		throw World.AsyncFailure

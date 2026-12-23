@@ -50,7 +50,7 @@ const Features = require('./lib/change-features.cjs');
 const { createNameSearch } = require('./lib/file-naming.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
-const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
+const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
@@ -1689,6 +1689,11 @@ function runGate(gate, info = {}) {
 	if (spec.platform && spec.platform !== process.platform)
 		return {
 			skipped: `${gate} requires ${spec.platform}; mandatory native CI remains unexecuted here`
+		};
+	const absent = missingPrerequisites(GATE_REQUIRES[gate] || []);
+	if (absent.length > 0)
+		return {
+			skipped: `${gate} runs in CI only, this host lacks ${absent.map(({ name, why }) => `${name} (${why})`).join(', ')}`
 		};
 	if (spec.wine && process.platform !== 'win32')
 		return WineGate.run(gate, spec.wine, info.files, gateRoot);

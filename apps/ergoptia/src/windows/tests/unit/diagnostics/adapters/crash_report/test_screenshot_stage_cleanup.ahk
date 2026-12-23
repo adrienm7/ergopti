@@ -116,7 +116,7 @@ _GSSC_Run(Owner, Mode) {
 			}
 			Critical("Off")
 			Started := A_TickCount
-			while GestureScreenshotWorkerState.jobs.Has(WorkerId) && TickElapsed(Started) < 2500
+			while GestureScreenshotWorkerState.jobs.Has(WorkerId) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertFalse(GestureScreenshotWorkerState.jobs.Has(WorkerId), "native cleanup must settle after the blocker releases")
 			if Mode == "replacement" {

@@ -438,7 +438,7 @@ _MET_PrivateNativeRegistry() {
 	try {
 		AssertTrue(Handle.start(), "the exact inert native process owner acknowledges publication")
 		Started := A_TickCount
-		while Receipt.Calls == 0 && TickElapsed(Started) < 10000 {
+		while Receipt.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -628,7 +628,7 @@ _MET_CohortRealNativeCustody() {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut", Probe], Done)
 		AssertTrue(Handle.start(), "the exact native cohort probe must start")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed(Started) < 10000 {
+		while !Receipt.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

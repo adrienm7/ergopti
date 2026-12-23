@@ -25,6 +25,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
@@ -185,7 +186,7 @@ if (process.platform !== 'win32') {
 assert(fs.existsSync(AHK), `AutoHotkey 2.0.26 x64 is required: ${AHK}`);
 const run = spawnSync(AHK, ['/ErrorStdOut', PROBE], {
 	encoding: 'utf8',
-	timeout: 30000,
+	timeout: HANG_BOUND_MS,
 	windowsHide: true
 });
 assert.equal(run.error, undefined, `The probe could not run: ${run.error && run.error.message}`);

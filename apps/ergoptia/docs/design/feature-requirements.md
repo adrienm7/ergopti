@@ -280,12 +280,24 @@ two disagree in either direction.
 | `shortcuts.keyboard.primary_shift_v`                          | —               | n/a                                    | —                    |
 | `shortcuts.keyboard.primary_g`                                | n/a             | `evdev`, `uinput`                      | n/a                  |
 | `shortcuts.keyboard.meta_space`                               | n/a             | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequences.release-left_ctrl-left_shift`            | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.double_tap_window_ms`            | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.next_key_timeout_ms`             | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.leader`                          | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.unknown_continuation`            | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.show_hints`                      | —               | `evdev`, `uinput`                      | —                    |
+| `shortcuts.sequence_settings.hint_delay_ms`                   | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.tap_keys.number_row_left`                          | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.tap_keys.number_row_right_1`                       | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.tap_keys.number_row_right_2`                       | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.idle_timeout_seconds`                    | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.terminators`                             | `karabiner`     | `evdev`, `uinput`                      | —                    |
-| `shortcuts.caps_word.pointer.gesture`                         | `karabiner`     | `evdev`, `uinput`                      | n/a                  |
+| `shortcuts.caps_word.keys.navigation`                         | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.shortcut`                           | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.tap_action`                         | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.other_key`                          | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.deletion`                           | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.pointer.gesture`                         | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.pointer.pointer_motion`                  | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.pointer.left_click`                      | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.pointer.right_click`                     | `karabiner`     | `evdev`, `uinput`                      | —                    |

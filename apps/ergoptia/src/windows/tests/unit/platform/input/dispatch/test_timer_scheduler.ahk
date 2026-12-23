@@ -544,7 +544,7 @@ _TSTest_NativeCallbackKeepsIdentity() {
 		AssertEqual(0, Calls, "cancellation retires the exact callback which was armed")
 		TimerSetCallback(Callback, -1)
 		Started := A_TickCount
-		while Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 500
+		while Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		AssertEqual(1, Calls, "the same callback can be rearmed once after cancellation")
 		AssertThrows(() => TimerSetCallback(0, -1))

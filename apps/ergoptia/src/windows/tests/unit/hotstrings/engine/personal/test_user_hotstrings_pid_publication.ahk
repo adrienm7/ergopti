@@ -91,7 +91,7 @@ _UCHR_ChildBeforeRename() {
 		Worker := UserHotstringWorker(_UserHotstringsReadSource(), "execute", "wait", Done, 0, "@wait", "Wait")
 		Started := A_TickCount
 		Assert(Worker.start())
-		while !FSStrictExists(Staged) && TickElapsed(Started) < 10000
+		while !FSStrictExists(Staged) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(FSStrictExists(Staged), "The real child must acknowledge the pre-rename barrier")
 		AssertEqual("STAGED", FSReadUtf8Exact(Staged), "Only the complete barrier acknowledgement authorizes release")
@@ -100,7 +100,7 @@ _UCHR_ChildBeforeRename() {
 		Assert(ProcessExist(StagedPid), "The staged PID must describe a genuinely live fixture descendant")
 		Assert(FSWriteCreateDurable(Release . ".pending", "GO"))
 		AssertEqual(1, FSAtomicMoveCreate(Release . ".pending", Release))
-		while !FSStrictExists(PidPath) && TickElapsed(Started) < 10000
+		while !FSStrictExists(PidPath) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(FSStrictExists(PidPath), "The same actual child must publish after the cooperative release")
 		Pid := _UCHReadFixturePid(PidPath)

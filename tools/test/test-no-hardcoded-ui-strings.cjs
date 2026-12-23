@@ -78,11 +78,6 @@ const PROPER_NOUNS = /Ergopti(?:Plus|\+)?|\b(?:Ollama|MLX|HuggingFace|GitHub)\b/
 // matches anything fails, so an exemption cannot outlive its reason.
 const ALLOWED = [
 	{
-		file: 'windows/core/lifecycle/engine/bundle.ahk',
-		sink: 'Ui_MsgBox',
-		reason: 'bundle extraction runs before the locale catalogue is on disk (audit I10)'
-	},
-	{
 		file: 'windows/diagnostics/engine/reports/error_net.ahk',
 		sink: 'Ui_MsgBox',
 		reason: 'the fatal boot handler can fire before i18n is loaded (audit I10)'
@@ -116,12 +111,7 @@ const ALLOWED = [
 		text: '%s\\t' + file + '\\n',
 		reason: 'digest and installed path emitted by the ownership manifest serializer'
 	})),
-	...['Space', 'BackSpace'].map((text) => ({
-		file: '_shared/ui/metrics_typing/format.js',
-		sink: 'html text',
-		text,
-		reason: 'the keycap chip of a [[SPACE]] or [[BS]] token in a typed sequence, as the key reads'
-	})),
+
 	{
 		file: 'linux/install.sh',
 		sink: 'echo',

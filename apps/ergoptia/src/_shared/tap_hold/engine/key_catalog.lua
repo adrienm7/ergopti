@@ -140,14 +140,21 @@ end
 --- @return table decoded
 local function read_defaults(path)
 	local fh, open_err = io.open(path, "r")
-	if not fh then error("cannot read the tap-hold key catalogue: " .. tostring(open_err), 0) end
+	if not fh then error("cannot read the shared tap-hold data: " .. tostring(open_err), 0) end
 	local text = fh:read("*a")
 	fh:close()
 	local ok, decoded = pcall(require("core.text.engine.toml_codec").decode, text)
 	if not ok or type(decoded) ~= "table" then
-		error("the tap-hold key catalogue does not parse: " .. tostring(path), 0)
+		error("the shared tap-hold data does not parse: " .. tostring(path), 0)
 	end
 	return decoded
+end
+
+--- Reads a shipped tap-hold TOML document, raising when it does not parse.
+--- @param path string Absolute path.
+--- @return table decoded
+function M.read_toml(path)
+	return read_defaults(path)
 end
 
 --- Reads the shared defaults file and returns one driver's keys.

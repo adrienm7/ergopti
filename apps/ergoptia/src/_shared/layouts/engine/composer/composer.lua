@@ -452,7 +452,9 @@ function M.sources(env, on_done)
 	if type(env.bundled_index) == "table" and type(env.bundled_index.layouts) == "table"
 		and type(env.bundled_dir) == "string" then
 		for _, entry in ipairs(env.bundled_index.layouts) do
-			if entry.id ~= env.composer_id and supports(entry) then
+			-- A download-only layout has no shipped file: it is a source once
+			-- installed, from the local folder below.
+			if entry.id ~= env.composer_id and entry.distribution ~= "download" and supports(entry) then
 				candidates[#candidates + 1] = { entry = entry, path = env.bundled_dir .. entry.file }
 				seen[entry.id] = true
 			end

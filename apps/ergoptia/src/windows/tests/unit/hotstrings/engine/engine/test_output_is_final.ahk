@@ -690,7 +690,7 @@ _HOF_RealSpaceTapLike() {
 }
 
 ; Waits until the control holds the same text for the settle time.
-_HOF_RealSettle(Edit, Timeout := 4000) {
+_HOF_RealSettle(Edit, Timeout := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	global _HOF_TrailingSettleMs
 	Started := A_TickCount
 	Last := Edit.Value
@@ -772,7 +772,7 @@ _HOF_RealSession(Primitive, Origin) {
 	try {
 		Window.Show("w460 h130")
 		WinActivate("ahk_id " . Window.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , 3),
+		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
 			"the owned window must take the foreground before keys are injected")
 		Edit.Focus()
 		for Key in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]

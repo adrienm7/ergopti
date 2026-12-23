@@ -30,6 +30,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -410,7 +411,7 @@ const interpreter =
 const probe = spawnSync(
 	interpreter,
 	['-NoProfile', '-NonInteractive', '-Command', '$PSVersionTable.PSVersion.ToString()'],
-	{ encoding: 'utf8', timeout: 20000, windowsHide: true }
+	{ encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 );
 if (probe.error && probe.error.code === 'ENOENT' && process.env.GITHUB_ACTIONS !== 'true') {
 	reportNotExecuted(

@@ -29,7 +29,7 @@ _SKN_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-owned-native-kana-sticky", Mode], _SKN_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The actual sticky producer child must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 10000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

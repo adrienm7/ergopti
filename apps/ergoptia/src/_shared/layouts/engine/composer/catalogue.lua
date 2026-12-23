@@ -423,7 +423,7 @@ local INSTALLED_ENTRY_FIELDS = {
 	licence = true, homepage = true, author = true,
 	languages = true, variants = true, platforms = true,
 	keycode_convention = true, source_url = true, extension = true,
-	source_sha256 = true, licence_file = true, xkb = true,
+	source_sha256 = true, licence_file = true, xkb = true, distribution = true,
 }
 
 local function overlay_verified_entry(installed, entry)

@@ -35,6 +35,7 @@ local BindingIdentity = require("settings.engine.publication.binding_identity")
 local BindingPublication = require("settings.engine.publication.binding_publication")
 local original_combination_catalogue = BindingIdentity.combination_binding_catalogue
 local original_engine_constructor = Engine.new
+local ReleasePartners = require("tap_hold.engine.release_partners")
 local original_config_load, original_config_document = Config.load, Config.load_document
 local NativeCatalogue = require("_generated.action_catalogue")
 local PairModule = require("keyboard.engine.keys.combination_engine")
@@ -143,6 +144,8 @@ local _installed_engine = nil
 local _generation = 0        -- Revokes queued actions across runtime installations.
 local _tap_copy = nil        -- Checks each tap's copy (keyboard/engine/tap_copy.lua).
 
+local _copies_once = nil     -- Whether the focus is a terminal, whose copy is never sent again.
+
 -- The catalogue action whose tap is checked against the clipboard.
 local COPY_ACTION = "copy"
 local managed_options = setmetatable({}, { __mode = "k" })
@@ -213,13 +216,16 @@ local function _run_tap(action, binding)
 		return false
 	end
 	Logger.debug(LOG, "Tap action '%s'.", action)
+	require("shortcuts.engine.caps_word_auto_off").tell_action(action)
 	if pair_current and not pair_current() then return false end
 	if tap_current and not tap_current() then return false end
 	local source = binding or "tap_hold"
 	local ok, err
 	-- A dry run keeps the physical remap and touches no clipboard at all, not
-	-- even its counter: the copy is sent unchecked there.
-	if action == COPY_ACTION and _tap_copy and not _dry_run then
+	-- even its counter: the copy is sent unchecked there. So is a terminal's:
+	-- a tap with nothing selected must not strike its copy key twice.
+	if action == COPY_ACTION and _tap_copy then _tap_copy:stop() end
+	if action == COPY_ACTION and _tap_copy and not _dry_run and not _copies_once() then
 		-- The copy is checked against the clipboard's change counter and sent
 		-- once more when it did not land (keyboard/engine/tap_copy.lua).
 		ok, err = pcall(_tap_copy.run, _tap_copy, source, function()
@@ -671,6 +677,9 @@ local function _build(loaded, boot)
 	local engine = original_engine_constructor({
 		keys = runtime_keys,
 		roll_keys = loaded.roll_keys,
+		-- The tap-dance fields of _shared/tap_hold/data/shared_file.toml [tap_dance].
+		tap_dance_fields = loaded.tap_dance_fields,
+		release_partners = ReleasePartners.by_code, partners_live = ReleasePartners.live,
 		nav_layer = nav_layer,
 		tap_min_ms = Timings.ms("tap_hold", "tap_min_duration_ms"),
 		-- config.toml's [tap_holds] lone_modifier_tap_max_ms, or the manifest's default.
@@ -795,6 +804,7 @@ function M.init(opts)
 	_action_names = opts.action_names
 	_on_text_injected = opts.on_text_injected
 	_tap_copy = build_tap_copy(opts.execute_action, opts.capture_copy_owner)
+	_copies_once = opts.copies_once or function() return false end
 	-- Wayland's copy check counts the selection changes a watcher sees; it
 	-- lives as long as the copy owner (clipboard/adapters/wayland_selection_counter.lua).
 	if not _dry_run and require("core.ui.engine.display_server").is_wayland() then
@@ -1046,6 +1056,33 @@ function M.get_tap_action(key_id)
 	return key and key.id == key_id and key.tap or nil
 end
 
+--- Whether a key of the currently active engine has a tap dance. Its native tap
+--- may be all get_tap_action() reports, so a caller that reads the key's own
+--- lone taps asks this too.
+--- @param key_id string Canonical shared tap-hold key id.
+--- @return boolean
+function M.has_tap_dance(key_id)
+	if not M.is_active() or type(key_id) ~= "string" or not _engine.dances then return false end
+	local dance = _engine.dances[Engine.KEY_CODES[key_id]]
+	return dance ~= nil and dance.id == key_id
+end
+
+--- Whether a tap of a key is the tap-hold engine's to run: the key has a tap
+--- action or a tap-dance slot. Nothing else may read such a tap (a double-tap
+--- shortcut on the same modifier), or one gesture would act twice.
+--- @param key_id string
+--- @return boolean
+function M.claims_tap(key_id)
+	return (M.get_tap_action(key_id) or "") ~= "" or M.has_tap_dance(key_id)
+end
+
+--- Names the pairs of keys whose release together runs a shortcut (release_partners.lua).
+--- @param pairs_bound table Array of { key id, key id }.
+--- @param shortcuts_on function () -> boolean, asked at each such tap.
+function M.set_release_pairs(pairs_bound, shortcuts_on)
+	ReleasePartners.set(Engine.KEY_CODES, pairs_bound, shortcuts_on)
+end
+
 --- Captures an editor's original configuration, independently of input authority.
 --- Disabled features, an absent user file and a pause remain editable: a pause
 --- stops typing, not configuration (EDD-1). The reload of an edit made while
@@ -1195,6 +1232,13 @@ end
 function M.tap_actions()
 	_require_init()
 	return TableUtil.sorted_keys(_tap_action_set())
+end
+
+--- The tap-dance fields (shared_file.toml [tap_dance]).
+--- @return table See tap_hold.engine.tap_dance_fields M.parse.
+function M.tap_dance_fields()
+	_require_init()
+	return _loaded.tap_dance_fields
 end
 
 --- Whether `action` is an id a tap can be set to.

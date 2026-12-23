@@ -15,6 +15,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -78,7 +79,7 @@ function runPowerShell(script, extra = {}) {
 		},
 		encoding: 'utf8',
 		windowsHide: true,
-		timeout: 60000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(child.error, undefined, `PowerShell must run: ${child.error?.message}`);
 	assert.equal(child.status, 0, `the replay failed:\n${child.stdout}\n${child.stderr}`);

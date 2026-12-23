@@ -107,11 +107,11 @@ end
 local function with_package_stubs(stubs, callback)
 	local saved = {}
 	for name, value in pairs(stubs) do
-		saved[name] = package.loaded[name]
+		saved[name] = package.loaded[name] or false
 		package.loaded[name] = value
 	end
 	local outcome = table.pack(xpcall(callback, debug.traceback))
-	for name, value in pairs(saved) do package.loaded[name] = value end
+	for name, value in pairs(saved) do package.loaded[name] = value or nil end
 	if not outcome[1] then error(outcome[2], 0) end
 end
 

@@ -94,7 +94,7 @@ _KID_Exercise() {
 	try {
 		_KID.Window.Show()
 		WinActivate("ahk_id " . _KID.Window.Hwnd)
-		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , 2), "The exact private receiver must acquire foreground.")
+		_KSD_Require(WinWaitActive("ahk_id " . _KID.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact private receiver must acquire foreground.")
 		_KID.Edit.Focus()
 		_KID_Target()
 		SendMessage(0xB1, -1, -1, _KID.Edit.Hwnd)

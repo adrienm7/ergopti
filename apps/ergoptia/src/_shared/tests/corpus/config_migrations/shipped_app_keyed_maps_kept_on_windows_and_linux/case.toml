@@ -5,4 +5,4 @@ description = "v29 rebuilds the application-keyed maps on macOS only: Windows qu
 drivers = ["ahk", "linux"]
 outcome = "migrated"
 from_version = 28
-to_version = 30
+to_version = 31

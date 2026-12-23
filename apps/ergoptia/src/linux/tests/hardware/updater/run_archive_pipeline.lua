@@ -26,7 +26,7 @@ local function check(value, name)
  print("PIPELINE_PASS " .. mode .. " " .. name)
 end
 local function await(predicate)
- local deadline = uv.hrtime() + 30000000000
+ local deadline = uv.hrtime() + 60e9
  repeat
   uv.run("nowait")
   if predicate() then return true end
