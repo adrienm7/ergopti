@@ -20,6 +20,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 
@@ -51,4 +52,42 @@ assert.deepEqual(data.product, {
 assert.ok(data.facts.hotstringTotal > 0, 'the figures come from the sales pages');
 assert.ok(data.bestOf.length > 0, 'the best-of list is not empty');
 assert.ok(Object.keys(data.hotstrings).length > 0, 'the demonstrated triggers resolve');
-console.log(`video data step: ok (${data.product.name}, ${data.bestOf.length} best-of entries)`);
+// Each shortcut a scene shows is one the data holds: the slots were renamed by
+// role on Windows and macOS, the list came out empty, and the film no longer
+// rendered (2026-12-23).
+const scenes = repoPaths.abs('video', 'src', 'common', 'scenes');
+const shown = fs
+	.readdirSync(scenes)
+	.flatMap((name) => [
+		...fs.readFileSync(`${scenes}/${name}`, 'utf8').matchAll(/\bshortcut\('([a-z_]+)'\)/g)
+	])
+	.map((match) => match[1]);
+assert.ok(shown.length > 0, 'the scenes show shortcuts by action');
+const offered = data.shortcuts.map((slot) => slot.action);
+assert.deepEqual(
+	shown.filter((action) => !offered.includes(action)),
+	[],
+	'every shortcut a scene shows is recommended'
+);
+assert.ok(
+	data.shortcuts.some((slot) => slot.macos !== null),
+	'the macOS twins resolve'
+);
+
+/** The film's hotstring editor is given its system, which that window requires. */
+async function checkEditorHost() {
+	const host = repoPaths.abs('site', 'lib', 'js', 'driverWindowHost.js');
+	const { hotstringEditorDemo } = await import(pathToFileURL(host).href);
+	assert.equal(typeof hotstringEditorDemo('en').platform, 'string', 'the demo names its system');
+}
+
+checkEditorHost().then(
+	() =>
+		console.log(
+			`video data step: ok (${data.product.name}, ${data.bestOf.length} best-of entries)`
+		),
+	(error) => {
+		console.error(error);
+		process.exitCode = 1;
+	}
+);

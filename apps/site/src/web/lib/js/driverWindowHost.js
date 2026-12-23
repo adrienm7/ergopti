@@ -192,6 +192,9 @@ export function hotstringEditorDemo(locale) {
 		final_result: false
 	});
 	return {
+		// The editor offers the variables of its host's system, and refuses a host
+		// that does not name it.
+		platform: 'windows',
 		trigger_char: '★',
 		star: '★',
 		compact_view: false,
