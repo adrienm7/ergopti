@@ -31,11 +31,15 @@ STORAGE_HOST = "release-assets.githubusercontent.com"
 HOSTS = (API_HOST, DOWNLOAD_HOST, STORAGE_HOST)
 # Windows refuses a certificate whose revocation list it cannot read.
 REVOCATION_LIST = "/proof.crl"
+# Windows itself holds port 80.
+REVOCATION_PORT = 8097
 
 
 def command(*arguments, **options):
     """Run one tool and return its output; a failure names the tool and its error."""
-    result = subprocess.run(arguments, capture_output=True, text=True, check=False, **options)
+    result = subprocess.run(
+        arguments, capture_output=True, encoding="utf-8", errors="replace", check=False, **options
+    )
     if result.returncode != 0:
         raise RuntimeError(f"{arguments[0]} failed ({result.returncode}): {result.stderr.strip()}")
     return result.stdout
@@ -92,7 +96,7 @@ def create_certificate(directory):
     extensions = directory / "extensions"
     extensions.write_text(
         f"subjectAltName={names}\nextendedKeyUsage=serverAuth\n"
-        f"crlDistributionPoints=URI:http://{DOWNLOAD_HOST}{REVOCATION_LIST}\n"
+        f"crlDistributionPoints=URI:http://{DOWNLOAD_HOST}:{REVOCATION_PORT}{REVOCATION_LIST}\n"
     )
     command(
         "openssl", "x509", "-req", "-days", "2", "-in", f"{server}.csr", "-CA", f"{authority}.pem",
@@ -218,7 +222,7 @@ def make_list_handler(revocation_list):
 
 
 def serve(work):
-    """Answer as GitHub on this machine's own ports 443 and 80 until the process ends."""
+    """Answer as GitHub on this machine's own ports until the process ends."""
     releases = json.loads((work / "releases.json").read_text(encoding="utf-8"))
     server = http.server.ThreadingHTTPServer(
         ("127.0.0.1", 443), make_handler(releases, work / "offered")
@@ -228,7 +232,8 @@ def serve(work):
     context.load_cert_chain(work / "certificate/server.pem", work / "certificate/server.key")
     server.socket = context.wrap_socket(server.socket, server_side=True)
     lists = http.server.ThreadingHTTPServer(
-        ("127.0.0.1", 80), make_list_handler((work / "certificate/authority.crl").read_bytes())
+        ("127.0.0.1", REVOCATION_PORT),
+        make_list_handler((work / "certificate/authority.crl").read_bytes()),
     )
     for listener in (server, lists):
         threading.Thread(target=listener.serve_forever, daemon=True).start()

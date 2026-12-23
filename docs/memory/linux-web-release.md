@@ -1620,3 +1620,16 @@ or `_shared` under another name, blocks every installed Linux copy. They ask
 for a page of 20 releases and refuse a longer answer, look their package up by
 the name of their own time (`linux-release-aliases.cjs`), and need its
 `.sha256`. The signature is reported, never required.
+
+### project-windows-published-updaters-run-against-today-s-application
+
+The Windows launch job ends with the same proof (`windows_update_proof.py`):
+v1.1.5, the last stable release and the last prerelease run unmodified, their
+own background check finds the release, and the proof posts the notification
+click (0x404 with 0x405) and presses the update window's first button. It reads
+nothing inside the new application, but the replacement keeps it only when it
+reports a finished start. Two traps met on 2026-12-24: the date of the last
+check lives in `HKCU\Software\<application>\Storage`, whatever LOCALAPPDATA
+says, so a second version on the same machine never checks unless the key is
+removed; and port 80 is taken on the runners, so the certificate's revocation
+list needs another one. The macOS proof is `macos_update_proof.py`.
