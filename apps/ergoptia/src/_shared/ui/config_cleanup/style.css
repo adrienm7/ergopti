@@ -2,10 +2,6 @@
 
 /* The HTML loads the error window palette before these layout overrides. */
 
-:root {
-	color-scheme: light dark;
-}
-
 html,
 body {
 	height: 100%;

@@ -20,11 +20,6 @@ body {
 	height: 100%;
 }
 
-/* The native controls (scrollbars, drop-downs) follow the light or dark page. */
-:root {
-	color-scheme: light dark;
-}
-
 /* The light and dark tokens of theme.css: the page's own colours follow the
    system appearance, so the Comparer and the optimiser, which inherit them, are
    never dark text on a light page inside a dark window. */

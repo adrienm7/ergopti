@@ -10,7 +10,7 @@ named constraint changes; a change of mind comes from the maintainer.
 Decided by the maintainer on 2026-12-22: the windows that were always dark
 (changelog, download, token prompt, number prompt, model browser) or always light
 (paths, personal information, release notes) follow the system's light or dark
-appearance. The onboarding was not part of the question and stays light. Action:
+appearance, and so does the first-run window, which was always light too. Action:
 never pin `data-theme` on an app window without a new decision, and give a new
 colour both its values in `web_theme_scale.toml`. On Windows the colour shown
 before the page is drawn comes from `WebView_PageBackground()`.

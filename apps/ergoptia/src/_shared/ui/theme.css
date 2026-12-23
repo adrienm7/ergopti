@@ -25,6 +25,10 @@
 /* ========================= */
 
 :root {
+	/* Every page has both appearances: the browser draws its scrollbars, form
+	   controls and blank canvas in the system's one. */
+	color-scheme: light dark;
+
 	/* Apple system colours, light and dark appearance. */
 	--theme-blue: #007aff;
 	--theme-blue-dark: #0a84ff;
