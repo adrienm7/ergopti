@@ -38,7 +38,13 @@ const { app } = require('../lib/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
-const { describeReload, readGaps, readPhases, servesAtTheEnd } = require('./ahk-reload-report.cjs');
+const {
+	slowestPress,
+	describeReload,
+	readGaps,
+	readPhases,
+	servesAtTheEnd
+} = require('./ahk-reload-report.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
 const {
 	DEFAULT_AHK,
@@ -57,6 +63,9 @@ const {
 const DEFAULT_RELOADS = 5;
 const MAX_RELOADS = 50;
 const EVIDENCE_LINES = 25;
+// Windows lets a key through after 300 ms by default; a little less is worth a look.
+const SLOW_PRESS_MS = 200;
+const SHOWN_LINE = 200;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
 const FLAGS = ['--prepared', '--compiled', '--wine'];
@@ -327,6 +336,10 @@ async function main() {
 	gaps.forEach((gap, index) => {
 		console.log(JSON.stringify({ ...gap, ...phases[index] }));
 		if (gap.lost !== 0) console.log(`  ${describeReload(typed, index)}`);
+		const { wait_ms: wait, at_ms: at, lines: meanwhile } = slowestPress(typed, log, index);
+		if (wait < SLOW_PRESS_MS) return;
+		console.log(`  A press waited ${wait} ms, ${at} ms after the request:`);
+		meanwhile.forEach((line) => console.log(`    ${line.slice(0, SHOWN_LINE)}`));
 	});
 	const stalls = log.split(/\r?\n/).filter((line) => line.includes('Keyboard hook stall'));
 	if (stalls.length > 0) console.log(`Stalls of the driver:\n${stalls.join('\n')}`);

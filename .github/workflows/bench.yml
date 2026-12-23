@@ -114,7 +114,7 @@ jobs:
       - name: Count the keys a reload leaves unserved, pressed fast then at a typing pace
         run: |
           node tools/dev/bench-ahk-reload.cjs --reloads=5
-          node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120
+          node tools/dev/bench-ahk-reload.cjs --reloads=20 --every=120
           node tools/dev/bench-ahk-reload.cjs --reloads=5 --prepared
           node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared
 

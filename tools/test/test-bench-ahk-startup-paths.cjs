@@ -254,6 +254,15 @@ assert.equal(
 	'p1 C2 p10 c80 C81',
 	'one press that gave two characters is read from the times'
 );
+assert.deepEqual(
+	Report.slowestPress(
+		'p 0\nc 1 113\nr 1000 2026-12-23T10:00:00.500Z\np 1010\nc 1020 113\np 1100\nc 1500 232\n',
+		'2026-12-23 10:00:00:500 [INFO] before\n2026-12-23 10:00:00:800 [INFO] meanwhile\n  more\n',
+		0
+	),
+	{ wait_ms: 400, at_ms: 100, lines: ['2026-12-23 10:00:00:800 [INFO] meanwhile'] },
+	'a slow press is read beside what the driver logged'
+);
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
 assert.deepEqual(
 	Report.readPhases(
