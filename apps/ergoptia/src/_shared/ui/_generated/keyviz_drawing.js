@@ -876,7 +876,11 @@ var KEYVIZ = (function(exports) {
 			room: box.w - 2 * ACTION.padding,
 			words: short && action.sign ? "" : action.words
 		};
-		const texts = [...signText(action, place, measure), ...wordTexts(action, place)];
+		const lower = Math.max(box.h - 1, 0) / 2;
+		const texts = [...signText(action, place, measure), ...wordTexts(action, place)].map((text) => ({
+			...text,
+			y: text.y + lower
+		}));
 		if (action.corner && !short) texts.push({
 			part: "corner",
 			text: action.corner,

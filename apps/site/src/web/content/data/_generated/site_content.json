@@ -7810,6 +7810,27 @@
 						"source": "packages/layout/keyviz/src/common/geometries/index.js"
 					},
 					{
+						"name": "hasFunctionRow",
+						"kind": "function",
+						"signature": "hasFunctionRow(id)",
+						"description": "Whether a shipped geometry has an Esc and F row of its own.",
+						"params": [
+							{
+								"name": "id",
+								"type": "string",
+								"optional": false,
+								"description": "A GEOMETRIES id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/geometries/index.js"
+					},
+					{
 						"name": "platformGeometry",
 						"kind": "function",
 						"signature": "platformGeometry(platform, form = 'iso')",

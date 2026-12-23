@@ -915,6 +915,7 @@ async function exerciseStudioNav(browser, origin) {
 		'the nav layer joins the opening start, not a document it then replaces'
 	);
 	await contextKeys.navBoardReads(held.page, strings);
+	await contextKeys.navBoardForms(held.page, strings);
 	// Asked again on a document that has its nav layer: it is shown, not imported twice.
 	await held.page.click('.le-tab[data-layer="base"], [data-layer="base"]');
 	await held.page.evaluate((text) => window.studioNav({ text, hold: 'CapsLock' }), layers);
@@ -1055,6 +1056,9 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto(`${origin}/ui/layout_editor/index.html?lang=en`);
 	await page.waitForSelector('#le-board .keyviz-legend.keyviz-kind-dead');
+	// The website draws Apple's keyboard for every visitor (maintainer, 2026-12-23).
+	assert.equal(await page.inputValue('#le-board-form'), 'apple_iso');
+	await page.selectOption('#le-board-form', 'iso');
 	// (keyboard-format) « Format » replaces the numeric keypad checkbox: each
 	// format hides the blocks it lacks, TKL by default.
 	assert.equal(await page.locator('#le-numpad').count(), 0, 'no numeric keypad checkbox');
@@ -3009,11 +3013,13 @@ async function exerciseLayerSelector(browser, origin) {
 		['shift_altgr', null, true]
 	]);
 	assert.equal(await page.getAttribute('[data-layer="base"]', 'aria-selected'), 'true');
-	// A blank layout names no key by its raw code (« KeyQ », « Digit1 », « MetaLeft »).
+	// A blank layout names no key by its raw code (« KeyQ », « Digit1 », « MetaLeft »);
+	// « Fn » is what the Fn key has printed on it.
 	const codes = await page.$$eval('#le-board svg.keyviz [data-code]', (keys) =>
 		keys
 			.filter((key) => key.querySelector('.keyviz-legends').textContent === key.dataset.code)
 			.map((key) => key.dataset.code)
+			.filter((code) => code !== 'Fn')
 	);
 	assert.deepEqual(codes, [], 'raw key codes shown on the board');
 	// A missing level is added with its modifiers and shown at once.

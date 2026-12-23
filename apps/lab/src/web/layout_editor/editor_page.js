@@ -76,9 +76,6 @@ var LayoutEditorPage = (function () {
 		{ id: 'math', from: 0x2200, to: 0x22ff }
 	];
 	const STICKER_LAYERS = ['base', 'shift', 'altgr', 'shift_altgr'];
-	// The boards the editor draws: the registry's ANSI and ISO, and the JIS and
-	// ABNT ones of keyboard_forms.json (LayoutSource.KEYBOARDS).
-	const BOARD_FORMS = ['iso', 'ansi'].concat(LayoutSource.KEYBOARDS);
 	// Physical modifier keys and the sided modifier ids the format names them by.
 	const SIDED_MODIFIERS = {
 		ShiftLeft: 'shift_left',
@@ -328,7 +325,7 @@ var LayoutEditorPage = (function () {
 			return accent || (dead && dead.name) || mapping.dead_key;
 		}
 		if (kind === 'action') return actionLabel(mapping.action);
-		if (kind === 'key') return (mapping.modifiers || []).concat([keyName(mapping.key)]).join('+');
+		if (kind === 'key') return chordLabel(mapping.modifiers || [], mapping.key);
 		if (CONTEXT_KINDS.includes(kind)) {
 			// The boards' own labels (analysis_model.json « context_keys »).
 			const labels = LAYOUT_ANALYSIS_DATA.model.context_keys.labels;
@@ -351,8 +348,25 @@ var LayoutEditorPage = (function () {
 		return keyView ? LayerModel.keyLegend(code, keyView) : code;
 	}
 
-	function keySign(code) {
-		return keyView ? LayerModel.keySign(code, keyView) : '';
+	/** A modifier as the keycaps name it; one no key names keeps its id. */
+	function modifierLabel(mod) {
+		const code = MODIFIER_NAME_KEYS[mod];
+		if (!code) return mod;
+		const name = keyName(code);
+		if (name !== code) return name;
+		// A key each OS names its own way (Meta) when the view states no OS.
+		const names = LayoutEditorModel.PLATFORMS.map((os) =>
+			LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
+		).filter((each) => each !== code);
+		return names.length ? [...new Set(names)].join(' / ') : mod;
+	}
+
+	/** A chord as the keycaps name it: Ctrl + Maj + C. */
+	function chordLabel(modifiers, code) {
+		return modifiers
+			.map(modifierLabel)
+			.concat([keyName(code)])
+			.join(' + ');
 	}
 
 	/** The key-name view for a document and an OS scope. */
@@ -2060,27 +2074,6 @@ var LayoutEditorPage = (function () {
 			return layer.required.map(modifierLabel).join(' + ');
 		}
 
-		/** A modifier as the keycaps name it; one no key names keeps its id. */
-		function modifierLabel(mod) {
-			const code = MODIFIER_NAME_KEYS[mod];
-			if (!code) return mod;
-			const name = keyName(code);
-			if (name !== code) return name;
-			// A key each OS names its own way (Meta) when the view states no OS.
-			const names = LayoutEditorModel.PLATFORMS.map((os) =>
-				LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
-			).filter((each) => each !== code);
-			return names.length ? [...new Set(names)].join(' / ') : mod;
-		}
-
-		/** A chord as the keycaps name it: Ctrl + Maj + C. */
-		function chordLabel(modifiers, code) {
-			return modifiers
-				.map(modifierLabel)
-				.concat([keyName(code)])
-				.join(' + ');
-		}
-
 		/** The key every other combination of a key acts as (keys.<code>.shortcut_key), or null. */
 		function shortcutKeyOf(code) {
 			const entry = (doc().keys || {})[code];
@@ -2349,7 +2342,7 @@ var LayoutEditorPage = (function () {
 					el('label', { class: 'le-inline' }, [
 						tl('board.label'),
 						select(
-							BOARD_FORMS.map((form) => [form, tl(`physical.${form}`)]),
+							LayoutEditorBoardKeys.forms(keyboards(), (form) => tl(`physical.${form}`)),
 							boardForm(),
 							(value) => {
 								state.board = value;
@@ -3178,9 +3171,9 @@ var LayoutEditorPage = (function () {
 			wireBoardKeys();
 		}
 
-		/** The board drawn: the one chosen, else the keyboard the source is for. */
+		/** The board drawn: the one chosen, else the keyboard the source is for, else the usual one. */
 		function boardForm() {
-			return state.board || doc().physical.keyboard || 'iso';
+			return state.board || doc().physical.keyboard || keyboards().usualGeometry(host.platform);
 		}
 
 		/** The Lab's keyboards (layout_analysis/board/keyviz_board.js), read when drawn. */
@@ -3206,8 +3199,9 @@ var LayoutEditorPage = (function () {
 			const functionRow = layerKeys.showsFunctionRow(state.functionRow);
 			const holding = layerKeys.holding();
 			const holdWords = LayoutEditorBoardKeys.whole(tl('board.hold'));
+			const hidden = LAYOUT_ANALYSIS.formatHiddenKeys(state.format);
 			const { keys, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
-				{ form, data, functionRow, hidden: LAYOUT_ANALYSIS.formatHiddenKeys(state.format) },
+				{ form, data, functionRow, hidden },
 				KEYS,
 				(row, column) => tl('board.position', { row, column })
 			);
@@ -3304,35 +3298,34 @@ var LayoutEditorPage = (function () {
 					// The editor chooses keys: a dead key or a modifier is edited, not entered.
 					layerKeys: false,
 					focusKey: entry || null,
-					onKey: ({ key }) => chooseKey(key.source),
-					onMove: editableLayer() ? ({ from, to, copy }) => moveKey(from, to, copy) : undefined,
+					// A key of the keyboard itself (Fn, a free thumb key) has nothing to edit.
+					onKey: ({ key }) => positions.has(key.id) && chooseKey(key.id),
+					onMove: editableLayer()
+						? ({ from, to, copy }) =>
+								positions.has(from) && positions.has(to) && moveKey(from, to, copy)
+						: undefined,
 					options: { name: doc().layout.name, single: 'base', remap }
 				}
 			};
 			paintBoard();
-			const media = data.keys.filter((k) => k.kind === 'key' && !k.geometry);
-			const mediaRow = el(
-				'p',
-				{ class: 'le-media' },
-				media.map((key) =>
-					el(
-						'button',
-						{
-							type: 'button',
-							class: `le-chip${key.code === state.selected ? ' selected' : ''}`,
-							'data-code': key.code,
-							onclick: () => {
-								state.selected = key.code;
-								render();
-							}
-						},
-						[
-							el('b', { 'aria-hidden': 'true', text: keySign(key.code) }),
-							` ${keyName(key.code)} ${legend((currentMapping(key.code) || {}).mapping, doc())}`.trimEnd()
-						]
-					)
-				)
-			);
+			// What a key no board place shows does: hold the layer, or its mapping.
+			const does = (code) =>
+				holding.has(code)
+					? holdWords
+					: legend((layerKeys.mapping(code) || currentMapping(code) || {}).mapping, doc());
+			const media = [
+				...layerKeys.undrawn(positions, hidden),
+				...data.keys.filter((k) => k.kind === 'key' && !k.geometry)
+			];
+			const mediaRow = LayoutEditorBoardKeys.buttons(el, media, {
+				sign: (code) => (keyView ? LayerModel.keySign(code, keyView) : ''),
+				says: (code) => `${keyName(code)} ${does(code)}`.trimEnd(),
+				selected: state.selected,
+				choose: (code) => {
+					state.selected = code;
+					render();
+				}
+			});
 			return el('section', { class: 'le-board-wrap' }, [
 				el('div', { class: 'le-board-scroll' }, boardBox),
 				holding.size
@@ -3355,7 +3348,7 @@ var LayoutEditorPage = (function () {
 							options: () => ({ words: [doc().layout.name] })
 						})
 					: null,
-				boardTable(keys, form, positions)
+				boardTable(keys, positions)
 			]);
 		}
 
@@ -3365,7 +3358,7 @@ var LayoutEditorPage = (function () {
 		 * layer, each cell what the key does there in words. Built only while
 		 * unfolded, so a closed table costs no render time.
 		 */
-		function boardTable(keys, form, positions) {
+		function boardTable(keys, positions) {
 			const box = el('details', {
 				class: 'le-board-table',
 				id: 'le-board-table',
@@ -3383,12 +3376,7 @@ var LayoutEditorPage = (function () {
 				el('th', { scope: 'col', text: tl('board.table_key') }),
 				...layers.map((layer) => el('th', { scope: 'col', text: layerName(layer) }))
 			]);
-			const ordered = keys.slice().sort((a, b) => {
-				const ga = a.geometry[form];
-				const gb = b.geometry[form];
-				return ga.row - gb.row || ga.col - gb.col;
-			});
-			const body = ordered.map((key) =>
+			const body = keys.map((key) =>
 				el('tr', {}, [
 					el('th', { scope: 'row', text: `${keyName(key.code)} (${positions.get(key.code)})` }),
 					...layers.map((layer) => {

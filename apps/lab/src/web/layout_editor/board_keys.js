@@ -11,8 +11,11 @@
  * row is worth drawing.
  *
  * FEATURES & RATIONALE:
- * 1. Pure: it reads a document through the view it is given and draws nothing.
- * 2. On « All systems » a key mapped for one system alone looks empty; the
+ * 1. Pure: it reads a document through the view it is given, and builds its one
+ *    row of buttons with the page's element maker.
+ * 2. A keyboard drawn may lack a key the layer uses (the ErgoDox's thumb keys
+ *    have no fixed one): those keys are listed, for the page to offer them.
+ * 3. On « All systems » a key mapped for one system alone looks empty; the
  *    mapping of this computer's system is shown there, and named so.
  * ==============================================================================
  */
@@ -28,6 +31,22 @@ const LayoutEditorBoardKeys = (function () {
 		'Escape',
 		...Array.from({ length: 12 }, (_, index) => `F${index + 1}`)
 	]);
+
+	// The keyboards of keyviz the editor draws beside the registry's own.
+	const SHIPPED_FORMS = Object.freeze(['apple_iso', 'apple_ansi', 'ergodox']);
+
+	/**
+	 * The boards the editor draws, each with its name: the registry's ANSI and
+	 * ISO, the JIS and ABNT ones of keyboard_forms.json (LayoutSource.KEYBOARDS),
+	 * and keyviz's own, which carry their maker's name in every language.
+	 * @param {object} KEYS - The Lab's keyboards (keyviz_board.js).
+	 * @param {function(string): string} nameOf - The name of a registry board.
+	 * @returns {string[][]} [form, name] pairs.
+	 */
+	const forms = (KEYS, nameOf) => [
+		...['iso', 'ansi', ...LayoutSource.KEYBOARDS].map((form) => [form, nameOf(form)]),
+		...SHIPPED_FORMS.map((form) => [form, KEYS.shippedGeometry(form).name])
+	];
 
 	/**
 	 * The reader of one drawing of the board.
@@ -76,9 +95,7 @@ const LayoutEditorBoardKeys = (function () {
 			if (LayoutEditorModel.kindOf(found) === 'action')
 				return LayerModel.actionCaption(found.action, data, t);
 			const chord = (found.modifiers || []).length > 0;
-			return chord
-				? { words: label.split('+').join('+ ') }
-				: { sign: label, words: t('layer_short.key') };
+			return chord ? { words: label } : { sign: label, words: t('layer_short.key') };
 		}
 
 		/**
@@ -92,11 +109,24 @@ const LayoutEditorBoardKeys = (function () {
 			return Object.fromEntries(Object.entries(texts).filter(([, text]) => text));
 		}
 
+		/** The keys the layer uses or is held by that a board does not draw, of a keyboard's size. */
+		function undrawn(drawn, hidden) {
+			const held = holding();
+			return data.keys.filter(
+				({ kind, code, geometry }) =>
+					kind === 'key' &&
+					geometry &&
+					!drawn.has(code) &&
+					!hidden.has(code) &&
+					(held.has(code) || mapping(code))
+			);
+		}
+
 		/** Whether the Esc and F row is drawn: as asked, else (null) when the layer uses it. */
 		const showsFunctionRow = (asked) =>
 			asked === null ? FUNCTION_ROW.some((code) => mapping(code)) : asked;
 
-		return { mapping, holding, action, showsFunctionRow };
+		return { mapping, holding, action, undrawn, showsFunctionRow };
 	}
 
 	/** The characters a mapping types, for the magnifier: its text, not a symbol. */
@@ -108,30 +138,34 @@ const LayoutEditorBoardKeys = (function () {
 		return (dead && dead.terminator) || '';
 	}
 
-	/** Each drawn key's row from the top and rank from the left, said by the page's words. */
-	function positionsOf(keys, form, say) {
-		const place = (key) => key.geometry[form];
-		const rows = [...new Set(keys.map((key) => place(key).row))].sort((a, b) => a - b);
+	/** The keys by row then column, each with its row and rank said by the page's words. */
+	function positionsOf(places, say) {
+		const rows = [...new Set([...places.values()].map(({ row }) => row))].sort((a, b) => a - b);
 		return new Map(
 			rows.flatMap((row, r) =>
-				keys
-					.filter((key) => place(key).row === row)
-					.sort((a, b) => place(a).col - place(b).col)
-					.map((key, c) => [key.code, say(r + 1, c + 1)])
+				[...places]
+					.filter(([, place]) => place.row === row)
+					.sort(([, a], [, b]) => a.col - b.col)
+					.map(([code], c) => [code, say(r + 1, c + 1)])
 			)
 		);
 	}
 
-	/**
-	 * The keys of a board, where they are, and their keyviz geometry.
-	 * @param {{form: string, data: object, hidden: Set<string>, functionRow: boolean}} board -
-	 *   hidden: the keys the keyboard's format lacks; functionRow: draw the Esc and F row.
-	 * @param {object} KEYS - The Lab's keyboards (keyviz_board.js).
-	 * @param {function(number, number): string} say - A row and a rank, in words.
-	 * @returns {{keys: object[], geometry: object, remap: object, units: number,
-	 *   positions: Map<string, string>}} units is the board's width in keys.
-	 */
-	function shape({ form, data, hidden, functionRow }, KEYS, say) {
+	/** A keyviz keyboard, and the place of each of its keys the editor knows. */
+	function shippedShape({ form, data, functionRow }, KEYS) {
+		const geometry = KEYS.shippedGeometry(form, { functionRow });
+		const codes = new Set(data.keys.filter(({ kind }) => kind === 'key').map(({ code }) => code));
+		const known = geometry.keys.filter((key) => codes.has(key.id));
+		// The columns of a split keyboard are shifted by less than a key.
+		return {
+			geometry,
+			remap: {},
+			places: new Map(known.map((key) => [key.id, { row: Math.floor(key.y), col: key.x }]))
+		};
+	}
+
+	/** A keyboard of the registry, less the blocks its size lacks. */
+	function registryShape({ form, data, hidden, functionRow }, KEYS) {
 		const keys = data.keys.filter(
 			(key) =>
 				key.kind === 'key' &&
@@ -150,12 +184,61 @@ const LayoutEditorBoardKeys = (function () {
 				return place;
 			})
 		);
-		const units = Math.max(...geometry.keys.map((key) => key.x + (key.w || 1)));
-		return { keys, geometry, remap, units, positions: positionsOf(keys, form, say) };
+		return {
+			geometry,
+			remap,
+			places: new Map(keys.map(({ code, geometry: at }) => [code, at[form]]))
+		};
+	}
+
+	/**
+	 * The keys of a board, where they are, and their keyviz geometry.
+	 * @param {{form: string, data: object, hidden: Set<string>, functionRow: boolean}} board -
+	 *   hidden: the keys the keyboard's size lacks; functionRow: draw the Esc and F row.
+	 * @param {object} KEYS - The Lab's keyboards (keyviz_board.js).
+	 * @param {function(number, number): string} say - A row and a rank, in words.
+	 * @returns {{keys: object[], geometry: object, remap: object, units: number,
+	 *   positions: Map<string, string>}} The keys and positions by row, then column;
+	 *   units is the board's width in keys.
+	 */
+	function shape(board, KEYS, say) {
+		const shipped = SHIPPED_FORMS.includes(board.form);
+		const { geometry, remap, places } = (shipped ? shippedShape : registryShape)(board, KEYS);
+		const positions = positionsOf(places, say);
+		const byCode = new Map(board.data.keys.map((key) => [key.code, key]));
+		return {
+			keys: [...positions.keys()].map((code) => byCode.get(code)),
+			geometry,
+			remap,
+			units: Math.max(...geometry.keys.map((key) => key.x + (key.w || 1))),
+			positions
+		};
+	}
+
+	/**
+	 * The keys no drawing shows, each as a button that says what it does.
+	 * @param {Function} el - The page's element maker.
+	 * @param {object[]} keys
+	 * @param {{sign: Function, says: Function, selected: string|null, choose: Function}} page
+	 * @returns {Element}
+	 */
+	function buttons(el, keys, { sign, says, selected, choose }) {
+		const button = ({ code }) =>
+			el(
+				'button',
+				{
+					type: 'button',
+					class: `le-chip${code === selected ? ' selected' : ''}`,
+					'data-code': code,
+					onclick: () => choose(code)
+				},
+				[el('b', { 'aria-hidden': 'true', text: sign(code) }), ` ${says(code)}`]
+			);
+		return el('p', { class: 'le-media' }, keys.map(button));
 	}
 
 	/** A text without the places where it may break on a key. */
 	const whole = (text) => text.replace(SOFT_HYPHEN, '');
 
-	return { characters, reader, shape, whole };
+	return { buttons, characters, forms, reader, shape, whole };
 })();

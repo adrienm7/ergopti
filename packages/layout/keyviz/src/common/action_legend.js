@@ -250,7 +250,12 @@ export function renderActionLegend(action, box, unit, measure) {
 		room: box.w - 2 * ACTION.padding,
 		words: short && action.sign ? '' : action.words
 	};
-	const texts = [...signText(action, place, measure), ...wordTexts(action, place)];
+	// On a key more than a unit high (a thumb key) the legend stays in the middle.
+	const lower = Math.max(box.h - 1, 0) / 2;
+	const texts = [...signText(action, place, measure), ...wordTexts(action, place)].map((text) => ({
+		...text,
+		y: text.y + lower
+	}));
 	if (action.corner && !short)
 		texts.push({
 			part: 'corner',

@@ -329,4 +329,49 @@ async function navBoardReads(page, strings) {
 	assert.equal(await page.locator(key('Escape')).count(), 0);
 }
 
-module.exports = { exerciseKeyPanel, exerciseKeyPanelLocales, navBoardReads };
+/**
+ * (nav-board-forms) The layer on Apple's keyboard and on the ErgoDox: their own
+ * keys only, and no key of the layer lost: one the board does not draw is a
+ * button under it, with what it does.
+ * @param {import('playwright').Page} page - The Studio on its nav layer, held by CapsLock.
+ * @param {Object<string, string>} strings
+ */
+async function navBoardForms(page, strings) {
+	const key = (code) => `#le-board [data-code="${code}"]`;
+	const chip = (code) => page.locator(`.le-media [data-code="${code}"]`);
+	const usual = await page.inputValue('#le-board-form');
+	assert.equal(usual, 'iso', 'a PC keyboard on Linux');
+	const mapped = await page.$$eval('#le-board .le-mapped, #le-board .le-platform', (keys) =>
+		keys.map((node) => node.getAttribute('data-code'))
+	);
+	for (const [form, drawn, missing] of [
+		['apple_iso', ['Fn', 'IntlBackslash', 'ArrowUp'], ['Insert', 'ControlRight']],
+		['ergodox', ['Space', 'KeyB'], ['IntlBackslash', 'ArrowUp']]
+	]) {
+		await page.selectOption('#le-board-form', form);
+		for (const code of drawn)
+			assert.equal(await page.locator(key(code)).count(), 1, `${form} ${code}`);
+		for (const code of missing)
+			assert.equal(await page.locator(key(code)).count(), 0, `${form} has no ${code}`);
+		for (const code of mapped)
+			assert.equal(
+				(await page.locator(key(code)).count()) + (await chip(code).count()),
+				1,
+				`${form}: ${code} is on the board or under it, once`
+			);
+	}
+	assert.ok(
+		(await chip('IntlBackslash').textContent()).includes(
+			strings['layer_actions.duplicate_line_up']
+		),
+		'the button says what its key does'
+	);
+	await chip('IntlBackslash').click();
+	assert.equal(await page.inputValue('#le-kind'), 'action', 'and opens it');
+	// A free thumb key has no code of its own: nothing to edit.
+	await page.locator('#le-board [data-key-id="L_T0"]').click();
+	assert.equal(await chip('IntlBackslash').getAttribute('class'), 'le-chip selected');
+	await page.selectOption('#le-board-form', usual);
+}
+
+module.exports = { exerciseKeyPanel, exerciseKeyPanelLocales, navBoardForms, navBoardReads };

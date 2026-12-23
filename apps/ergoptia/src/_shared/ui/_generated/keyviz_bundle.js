@@ -3442,6 +3442,14 @@ var KEYVIZ = (function(exports) {
 		apple_ansi_keypad: APPLE_FUNCTION_ROW
 	});
 	/**
+	* Whether a shipped geometry has an Esc and F row of its own.
+	* @param {string} id - A GEOMETRIES id.
+	* @returns {boolean}
+	*/
+	function hasFunctionRow(id) {
+		return Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id);
+	}
+	/**
 	* A shipped geometry.
 	* @param {string} id - A GEOMETRIES id.
 	* @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
@@ -3453,7 +3461,7 @@ var KEYVIZ = (function(exports) {
 		if (!Object.prototype.hasOwnProperty.call(GEOMETRIES, id)) throw new Error(`keyviz: unknown geometry « ${id} »`);
 		const geometry = GEOMETRIES[id];
 		if (!functionRow) return geometry;
-		if (!Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id)) throw new Error(`keyviz: the geometry ${id} has no function row`);
+		if (!hasFunctionRow(id)) throw new Error(`keyviz: the geometry ${id} has no function row`);
 		return Object.freeze({
 			...geometry,
 			keys: Object.freeze([...FUNCTION_ROWS[id], ...geometry.keys])
@@ -3756,7 +3764,11 @@ var KEYVIZ = (function(exports) {
 			room: box.w - 2 * ACTION.padding,
 			words: short && action.sign ? "" : action.words
 		};
-		const texts = [...signText(action, place, measure), ...wordTexts(action, place)];
+		const lower = Math.max(box.h - 1, 0) / 2;
+		const texts = [...signText(action, place, measure), ...wordTexts(action, place)].map((text) => ({
+			...text,
+			y: text.y + lower
+		}));
 		if (action.corner && !short) texts.push({
 			part: "corner",
 			text: action.corner,
@@ -6165,6 +6177,7 @@ var KEYVIZ = (function(exports) {
 	exports.geometryBounds = geometryBounds;
 	exports.geometryProblems = geometryProblems;
 	exports.getGeometry = getGeometry;
+	exports.hasFunctionRow = hasFunctionRow;
 	exports.lPath = lPath;
 	exports.layerModifiers = layerModifiers;
 	exports.layerStateAvailable = layerStateAvailable;

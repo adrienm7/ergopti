@@ -18,7 +18,7 @@ import {
 	renderSvg,
 	textEms
 } from '../../../src/common/index.js';
-import { fitWords, wordEms } from '../../../src/common/action_legend.js';
+import { fitWords, renderActionLegend, wordEms } from '../../../src/common/action_legend.js';
 
 const AZERTY = parseKeylayout(
 	fs.readFileSync(new URL('./fixtures/azerty_mini.keylayout', import.meta.url), 'utf8'),
@@ -75,6 +75,19 @@ test('the sign, the lines and the corner are drawn apart, inside the key, unsque
 	const [sign, first, second] = texts;
 	assert.ok(sign.y + sign.size / 2 <= first.y - first.size / 2 + 1, 'the sign clears the words');
 	assert.ok(second.y - first.y >= first.size, 'the lines do not touch');
+});
+
+test('on a key more than a unit high, the legend stays in the middle', () => {
+	const heights = (h) =>
+		[...renderActionLegend(ACTION, { w: 1, h }, 100, textEms).matchAll(/ y="([\d.]+)"/g)].map(
+			([, y]) => Number(y)
+		);
+	const [flat, tall] = [heights(1), heights(2)];
+	// The corner keeps its corner.
+	assert.deepEqual(
+		tall.map((y, index) => Math.round(y - flat[index])),
+		[50, 50, 50, 0]
+	);
 });
 
 test('words break at soft hyphens only, and a word that fits whole is not broken', () => {

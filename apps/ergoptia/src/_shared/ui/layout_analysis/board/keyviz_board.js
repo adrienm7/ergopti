@@ -208,6 +208,35 @@ var LAYOUT_KEYVIZ = (function () {
 	}
 
 	/**
+	 * One of keyviz's own keyboards, each key that has a code named by it, as
+	 * the other boards of this file name theirs.
+	 * @param {string} id - A keyviz geometry id (apple_iso, ergodox…).
+	 * @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F
+	 *   row, left out where the keyboard has none.
+	 * @returns {object} The geometry.
+	 */
+	function shippedGeometry(id, { functionRow = false } = {}) {
+		const K = keyviz();
+		const { keys, ...geometry } = K.getGeometry(id, {
+			functionRow: functionRow && K.hasFunctionRow(id)
+		});
+		return K.validateGeometry({
+			...geometry,
+			keys: keys.map((key) => (key.code ? { ...key, id: key.code } : key))
+		});
+	}
+
+	/**
+	 * The keyboard a page draws until the reader picks one: the usual one of
+	 * their system, Apple's on a page that does not know it (the website).
+	 * @param {string} [platform] - 'macos', 'windows' or 'linux'.
+	 * @returns {string} A keyviz geometry id.
+	 */
+	function usualGeometry(platform) {
+		return keyviz().platformGeometry(platform || 'macos');
+	}
+
+	/**
 	 * A keyviz geometry of an engine board (E.keyboard, E.layoutKeyboard): each
 	 * key one unit wide at its centre, the space bar at most SPACE_UNITS wide.
 	 * @param {{id: string, codes: string[], x: number[], y: number[], width: number[],
@@ -408,6 +437,8 @@ var LAYOUT_KEYVIZ = (function () {
 		cellsModel,
 		model,
 		placesGeometry,
+		shippedGeometry,
+		usualGeometry,
 		boardGeometry,
 		drawnCodes,
 		heat,
