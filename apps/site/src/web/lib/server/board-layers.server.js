@@ -11,7 +11,8 @@
  */
 
 import { translator } from '#lib/i18n/index.js';
-import { boardLayers, busiestKeys, FREQUENCY, layerBoard } from './data.server.js';
+import { useBoards, useGroups } from './board-use.server.js';
+import { boardLayers, layerBoard } from './data.server.js';
 
 /** The layer each width starts on. */
 const DEFAULTS = { wide: 'all', narrow: 'base' };
@@ -24,17 +25,18 @@ function described({ id, dead }, t) {
 	return { id, name, caption };
 }
 
-/** The words of the drawing coloured by use, which name its busiest keys: colour alone says nothing. */
-function usage({ t, number }) {
-	const [first, second, third] = busiestKeys(3).map(
-		({ key, share }) => `${key}\u00a0(${number(share, { style: 'percent' })})`
-	);
-	return {
-		id: FREQUENCY,
-		name: t(`board.layers.${FREQUENCY}.name`),
-		caption: t(`board.layers.${FREQUENCY}.caption`, { first, second, third })
-	};
-}
+/**
+ * The ids of every drawing the list offers.
+ * @returns {string[]} The layers of the layout's file, then the layout at work.
+ */
+export const drawingIds = () => [...boardLayers().map(({ id }) => id), ...useBoards().keys()];
+
+/**
+ * One drawing of the list.
+ * @param {string} id An id of drawingIds.
+ * @returns {string|undefined} SVG, or nothing when there is no such drawing.
+ */
+export const drawing = (id) => layerBoard(id) ?? useBoards().get(id)?.();
 
 /**
  * The drawings and the list of the layout's layers.
@@ -60,7 +62,7 @@ export function layeredBoard(language) {
 			{ id: 'keys', layers: keys },
 			{ id: 'dead', layers: dead },
 			{ id: 'whole', layers: last },
-			{ id: 'use', layers: [usage(words)] }
+			...useGroups(words)
 		]
 	};
 }
