@@ -18,7 +18,7 @@ separate check (macos-update-identity.cjs).
 
 Verdict, for each published release:
 
-1. its launcher installed the new build after its own two confirmations;
+1. its launcher installed the new build after its own one or two confirmations;
 2. one application remains, under the current name, with an intact signature;
 3. the launcher and its engine of the new build run from there;
 4. a preference of the former application is still there;
@@ -69,7 +69,8 @@ OLDEST_TAG = "v1.1.5"
 ARCHIVES = (CURRENT_BUNDLE + ".zip", FORMER_BUNDLE + ".zip")
 # The menu's update command, under the URL scheme the published bundle declares.
 UPDATE_COMMAND = "{scheme}://updater/check"
-CONFIRMATIONS = 2
+# A version before 1.2.1-dev.7 asks to install, then to restart; later ones ask once.
+CONFIRMATIONS = (1, 2)
 # Above any release, so every published application takes it for an update.
 NEW_VERSION = "99.0.0"
 NEW_BUILD = "999999"
@@ -417,10 +418,8 @@ def judge(facts):
         One line per failure, empty when the update succeeded.
     """
     failures = []
-    if len(facts["pressed"]) != CONFIRMATIONS:
-        failures.append(
-            f"the published launcher asked {len(facts['pressed'])} times instead of {CONFIRMATIONS}"
-        )
+    if len(facts["pressed"]) not in CONFIRMATIONS:
+        failures.append(f"the published launcher asked {len(facts['pressed'])} times")
     if facts["installed_build"] != facts["expected_build"]:
         failures.append(
             f"the installed build is {facts['installed_build']}, not {facts['expected_build']}"
