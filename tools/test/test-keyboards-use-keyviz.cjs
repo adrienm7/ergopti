@@ -24,7 +24,10 @@
  * 3. Not vacuous: the registry holds at least MIN_DISPLAYS displays, the sweep
  *    reads at least MIN_SCANNED files, and each refused shape is proved to
  *    match the old drawing it stands for.
- * 4. No pending exception: every display listed here mounts keyviz.
+ * 4. What this reading of the code cannot see, a keyboard drawn in a way not
+ *    listed here, browser/keyboards-use-keyviz.playwright.cjs sees on the
+ *    rendered pages.
+ * 5. No pending exception: every display listed here mounts keyviz.
  * ==============================================================================
  */
 
