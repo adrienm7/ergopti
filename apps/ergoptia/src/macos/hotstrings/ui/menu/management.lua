@@ -22,6 +22,7 @@ local LabelValue = require("core.i18n.engine.label_value")
 local hotstrings_config = require("hotstrings.engine.catalogue.config")
 local ManifestReader = require("menu.engine.manifest_reader")
 local ManifestMenu   = require("menu.engine.manifest_menu")
+local RowEntries = require("menu.engine.row_entries")
 local KeymapLifecycle = require("menu.ui.keyboard.keymap_lifecycle")
 local Terminators     = require("layouts.engine.layers.terminators")
 local LOG               = "menu_hotstrings"
@@ -273,7 +274,7 @@ function M.build_management(ctx)
 					and ctx.keymap.is_terminator_consume(def.key) or def.consume
 				if consumed_t then lbl = lbl .. " " .. i18n.get("menu.hotstrings.consumed_suffix") end
 
-				exp_sub[#exp_sub + 1] = {
+				exp_sub[#exp_sub + 1] = RowEntries.switch({
 					label    = ctx.applyTriggerChar(lbl),
 					checked  = enabled_t or nil,
 					action       = (function(k, l) return function()
@@ -295,7 +296,7 @@ function M.build_management(ctx)
 						ctx.updateMenu()
 						return true
 					end end)(def.key, lbl),
-				}
+				}, def.key)
 			end
 		end
 	end
@@ -375,11 +376,11 @@ function M.build_management(ctx)
 		}, { ["word_expanders_ready"] = word_expanders_ready })
 		local ct_sub = delete_row and { delete_row } or {}
 
-		exp_sub[#exp_sub + 1] = {
+		exp_sub[#exp_sub + 1] = RowEntries.mark({
 			label    = ct_lbl,
 			checked  = enabled_t or nil,
 			items     = ct_sub,
-		}
+		}, ct.key)
 		::continue_ct::
 	end
 

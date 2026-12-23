@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "bu menü öğesi bu sistemde yok",
 	"menu_command.refused.not_shown": "bu menü öğesi şu anda gösterilmiyor",
 	"menu_command.refused.per_entry": "bu menü öğesi her girdi için yinelenir, bu yüzden tek başına belirtilemez",
+	"menu_command.refused.entry_gone": "bu öğe artık menüde yok",
 	"menu_command.refused.greyed": "bu menü öğesi şu anda kullanılamıyor",
 	"dialog.gestures.param_err_apple_shortcut": "Kestirmeler arşivinizden bir kestirme seçin.",
 	"dialog.gestures.param_shortcut_input": "Kestirme ne alsın?",

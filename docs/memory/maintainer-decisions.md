@@ -4818,6 +4818,11 @@ tray's own handler (the published row on macOS and Linux, the reload-replay iden
 logic. Action: never add an action list to a binding; extend the workflow steps instead, and name a tray row by its
 manifest reference, never by its label or its position.
 
+A row drawn once per entry takes « @<entry> » after the row (maintainer, 2026-12-23): the stable key its provider marks
+it with (`menu/engine/row_entries.lua`, `row_entries.ahk`), an id or a file name, never a label. An entry that is gone
+refuses with « entry_gone ». Rows whose entry has no such key stay out, as do the letter pickers and the
+native-content rows (reasons in `_shared/shortcuts/data/actions/README.md`).
+
 ## The WPM widget sits beside the Dock, never over it (2026-12-20)
 
 The maintainer saw the macOS graph widget run over the right end of a centred

@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "dieser Menüeintrag existiert auf diesem System nicht",
 	"menu_command.refused.not_shown": "dieser Menüeintrag wird gerade nicht angezeigt",
 	"menu_command.refused.per_entry": "dieser Menüeintrag wiederholt sich für jeden Eintrag und kann nicht allein benannt werden",
+	"menu_command.refused.entry_gone": "dieser Eintrag ist nicht mehr im Menü",
 	"menu_command.refused.greyed": "dieser Menüeintrag ist gerade nicht verfügbar",
 	"dialog.gestures.param_err_apple_shortcut": "Wählen Sie einen Kurzbefehl aus Ihrer Kurzbefehle-Mediathek.",
 	"dialog.gestures.param_shortcut_input": "Was soll der Kurzbefehl erhalten?",

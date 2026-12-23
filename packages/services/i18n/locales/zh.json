@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "此系统上没有该菜单项",
 	"menu_command.refused.not_shown": "该菜单项当前未显示",
 	"menu_command.refused.per_entry": "该菜单项在每个条目中重复出现，无法单独指定",
+	"menu_command.refused.entry_gone": "此条目已不在菜单中",
 	"menu_command.refused.greyed": "该菜单项当前不可用",
 	"dialog.gestures.param_err_apple_shortcut": "请从你的快捷指令资源库中选择一个快捷指令。",
 	"dialog.gestures.param_shortcut_input": "快捷指令应接收什么？",

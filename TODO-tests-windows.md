@@ -196,6 +196,10 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       same prompt as a shortcut's), « Run a program » (`C:\Windows\notepad.exe`) and « Run a custom workflow ». Run it: each step acts, the
       nested workflow ends before the next step, and Escape stops both. « Shut down » asks first. Export it, import it
       again: the program waits for « Approve ».
+- [ ] <!-- field-point: menu_row_entries --> **Menu rows named by their entry (2026-12-23):** in the action picker choose
+      « Run a menu command » and bind: a section of a hotstring category (« off »), « open the file » of a category, a
+      wrap symbol and an AI prompt profile. Each one does what its menu row does. Rename the section in its file, or
+      delete the custom symbol: the shortcut now says that the entry is no longer in the menu.
 - [ ] <!-- field-point: user_workflow_screen_steps --> **User workflow screen steps (maintainer, 2026-11-25):** on a window showing a button captured in the editor and the word « Envoyer »: `wait_for` the image and the text each end as soon as they show, and stop the run after `timeout_ms` with the « not found » notice naming the step when absent; `click_target` clicks the button by image and by text (left, right and middle) and the pointer lands on it; `capture` full, window and region (drawn by hand; Escape in the selection stops the run) stores a PNG path that a `notify` « {{shot}} » shows and that opens; `ocr` full, window and region puts the text read in its variable (type it into an editor); an `if` « visible » runs its « then » when the target shows and its « else » when not. On a 100 % and a 150 % monitor, through ScreenVision (`shortcuts/engine/workflows/screen.ahk`); quit Ergopti during a `wait_for`: no `powershell.exe` of the worker remains.
 - [ ] <!-- field-point: tray_reading_font --> **Tray menu in the reading font (maintainer, 2026-11-24):** in Configuration › Accessibilité pick
       « OpenDyslexic »: at the next opening the whole tray menu, submenus included, is drawn in OpenDyslexic at the

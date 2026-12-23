@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "этого пункта меню нет в этой системе",
 	"menu_command.refused.not_shown": "этот пункт меню сейчас не показан",
 	"menu_command.refused.per_entry": "этот пункт меню повторяется для каждой записи, поэтому его нельзя указать отдельно",
+	"menu_command.refused.entry_gone": "этого пункта больше нет в меню",
 	"menu_command.refused.greyed": "этот пункт меню сейчас недоступен",
 	"dialog.gestures.param_err_apple_shortcut": "Выберите быструю команду из своей медиатеки «Быстрые команды».",
 	"dialog.gestures.param_shortcut_input": "Что должна получить быстрая команда?",

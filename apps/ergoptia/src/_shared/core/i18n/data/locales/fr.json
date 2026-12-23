@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "cet élément du menu n’existe pas sur ce système",
 	"menu_command.refused.not_shown": "cet élément du menu n’est pas affiché pour l’instant",
 	"menu_command.refused.per_entry": "cet élément du menu se répète pour chaque entrée : il ne peut pas être désigné seul",
+	"menu_command.refused.entry_gone": "cette entrée n’est plus dans le menu",
 	"menu_command.refused.greyed": "cet élément du menu est indisponible pour l’instant",
 	"dialog.gestures.param_err_apple_shortcut": "Choisir un raccourci de la bibliothèque Raccourcis.",
 	"dialog.gestures.param_shortcut_input": "Que doit recevoir le raccourci ?",

@@ -70,7 +70,7 @@ Windows, `ergopti` on Linux):
 
 A `menu_command` step runs one tray row, as the `menu_command` action does
 (`_shared/shortcuts/data/actions/README.md`): `item` names the row by its
-reference in `menu_manifest.json` (`<menu_key>/<row>`), `switch` turns a
+reference in `menu_manifest.json` (`<menu_key>/<row>`, `@<entry>` included), `switch` turns a
 check, toggle or feature row `on`, `off` or `toggle`, and `value` picks one
 value of a choice row; a step carries `switch` or `value`, never both
 (`bad_menu_item`). The file check is syntax only, like `run_action`; the

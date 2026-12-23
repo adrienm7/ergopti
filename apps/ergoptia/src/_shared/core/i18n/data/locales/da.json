@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "dette menupunkt findes ikke på dette system",
 	"menu_command.refused.not_shown": "dette menupunkt vises ikke lige nu",
 	"menu_command.refused.per_entry": "dette menupunkt gentages for hver post og kan derfor ikke angives alene",
+	"menu_command.refused.entry_gone": "dette element findes ikke længere i menuen",
 	"menu_command.refused.greyed": "dette menupunkt er ikke tilgængeligt lige nu",
 	"dialog.gestures.param_err_apple_shortcut": "Vælg en genvej fra dit Genveje-bibliotek.",
 	"dialog.gestures.param_shortcut_input": "Hvad skal genvejen modtage?",

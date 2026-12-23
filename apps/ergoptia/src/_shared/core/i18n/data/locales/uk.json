@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "цього пункту меню немає в цій системі",
 	"menu_command.refused.not_shown": "цей пункт меню зараз не показано",
 	"menu_command.refused.per_entry": "цей пункт меню повторюється для кожного запису, тому його не можна вказати окремо",
+	"menu_command.refused.entry_gone": "цього пункту більше немає в меню",
 	"menu_command.refused.greyed": "цей пункт меню зараз недоступний",
 	"dialog.gestures.param_err_apple_shortcut": "Виберіть швидку команду зі своєї бібліотеки «Швидкі команди».",
 	"dialog.gestures.param_shortcut_input": "Що має отримати швидка команда?",

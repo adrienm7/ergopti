@@ -6410,6 +6410,7 @@
 	"menu_command.refused.hidden": "este item do menu não existe neste sistema",
 	"menu_command.refused.not_shown": "este item do menu não está visível agora",
 	"menu_command.refused.per_entry": "este item do menu repete-se em cada entrada, por isso não pode ser designado sozinho",
+	"menu_command.refused.entry_gone": "esta entrada já não está no menu",
 	"menu_command.refused.greyed": "este item do menu não está disponível agora",
 	"dialog.gestures.param_err_apple_shortcut": "Escolha um atalho da sua biblioteca de Atalhos.",
 	"dialog.gestures.param_shortcut_input": "O que o atalho deve receber?",

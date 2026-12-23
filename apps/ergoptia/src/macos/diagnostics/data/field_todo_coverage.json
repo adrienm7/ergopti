@@ -1181,6 +1181,12 @@
 			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
 		},
 		{
+			"id": "menu_row_entries",
+			"title": "Menu rows named by their entry",
+			"checks": [],
+			"not_testable": "A person binds rows of a live tray and reads the refusal once an entry is gone; the names, the runs and the refusals are unit-tested on the shared corpus and on the real menu builders."
+		},
+		{
 			"id": "user_workflows",
 			"title": "User workflows window, assignment, hotstring and shell approval",
 			"checks": [],

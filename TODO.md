@@ -774,12 +774,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout` (2026-12-17).** Their plus view is the
       standard layout with the plus tap-hold keys. Decide whether to write their plus `.keylayout`. Meanwhile: that
       view stays.
-- [ ] **Menu rows drawn once per entry (2026-12-20).** The `menu_command` action and workflow step name a tray row by
-      its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a workflow » in the
-      decisions). Decided on 2026-12-23: a row drawn once per entry (template rows and `list` providers) becomes
-      bindable where its entry has a stable key, with a clear refusal when the entry is gone; `letter_picker` and
-      `native_content` rows stay out, their reason in the actions README. The rows are listed in
-      `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry » meanwhile.
 - [ ] **108. Per-device physical bindings.** Deferred until designed: the collision, source, modifier and output
       joins of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only
       `native_code` and `mods`. Decide whether and how to design it. Meanwhile: bindings are not per device.

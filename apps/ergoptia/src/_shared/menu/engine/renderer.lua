@@ -48,6 +48,7 @@ local MenuItemRef = require("menu.engine.item_ref")
 
 -- Built row -> the menu item reference naming it, shared by every instance.
 local _row_refs = require("menu.engine.row_refs")
+local RowEntries = require("menu.engine.row_entries")
 -- What each OS capability a feature requires answers now, shared by every instance.
 local Capabilities = require("menu.engine.capabilities")
 
@@ -387,8 +388,9 @@ function M.new(deps)
 	--- @param source table Provider row it was built from.
 	--- @return table target
 	function R.carry_row_ref(target, source)
-		if type(target) == "table" and type(source) == "table" and _row_refs[source] ~= nil then
+		if type(target) == "table" and type(source) == "table" then
 			_row_refs[target] = _row_refs[source]
+			RowEntries.carry(target, source)
 		end
 		return target
 	end
@@ -785,8 +787,9 @@ function M.new(deps)
 	---   disabled_reason_key?, separator? }.
 	--- @param list_id string The provider's id, for the warning.
 	--- @param depth number|nil Current nesting depth, guarded against a cyclic table.
+	--- @param base string|nil The « menu_key/list_id » a declared list's entries are named by.
 	--- @return table Array of menu item tables.
-	local function render_rows(rows, list_id, depth)
+	local function render_rows(rows, list_id, depth, base)
 		depth = depth or 1
 		local out = {}
 		if depth > MAX_LIST_DEPTH then
@@ -831,9 +834,13 @@ function M.new(deps)
 				-- joins the reload in flight (menu/engine/click_intent.lua).
 				if row.joins_reload == true then entry.joins_reload = true end
 				if row.bypasses_reload == true then entry.bypasses_reload = true end
-				if _row_refs[row] ~= nil then _row_refs[entry] = _row_refs[row] end
+				_row_refs[entry] = _row_refs[row]
+				RowEntries.carry(entry, row)
+				-- A row drawn for an entry of a declared list has no row of its own in
+				-- the manifest: the list names it, and the entry says which one.
+				if base ~= nil and _row_refs[row] == nil and RowEntries.of(row) ~= nil then _row_refs[entry] = base end
 				if type(row.items) == "table" then
-					entry.menu = render_rows(row.items, list_id, depth + 1)
+					entry.menu = render_rows(row.items, list_id, depth + 1, base)
 				elseif type(row.submenu) == "table" then
 					-- A subtree this driver has ALREADY built, handed over whole.
 					--
@@ -923,7 +930,8 @@ function M.new(deps)
 				else
 					row = { label = title, action = action, checked = checked, disabled = disabled, image = image,
 						joins_reload = joins_reload, bypasses_reload = bypasses_reload, radio = radio, tooltip = tooltip }
-					if _row_refs[child] ~= nil then _row_refs[row] = _row_refs[child] end
+					_row_refs[row] = _row_refs[child]
+					RowEntries.carry(row, child)
 					if subtree ~= nil then
 						row.items = convert(subtree, depth + 1)
 						if row.items == nil then return nil end
@@ -2180,7 +2188,7 @@ function M.new(deps)
 					-- ERROR inside render_rows names it, and the top-level call was once
 					-- the one caller omitting it — so the single diagnostic that
 					-- identifies a truncated list said "List 'nil'".
-					for _, row in ipairs(render_rows(rows, list_id, 1)) do
+					for _, row in ipairs(render_rows(rows, list_id, 1, manifest_key .. "/" .. list_id)) do
 						table.insert(result, row)
 						item_count = item_count + 1
 					end
