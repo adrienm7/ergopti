@@ -394,6 +394,12 @@ async function exerciseBoardLook(page) {
 			0,
 			`A compact Mac keyboard drawn without its function row has no ${absent}`
 		);
+	for (const half of ['ArrowUp', 'ArrowDown'])
+		assert.equal(
+			await page.locator(`${board} [data-key-id="${half}"] > .keyviz-button`).getAttribute('role'),
+			'img',
+			`${half} is too small to be a button`
+		);
 	const spaceUnits = await page.evaluate((root) => {
 		const width = (id) =>
 			document.querySelector(`${root} [data-key-id="${id}"] .keyviz-cap`).getBoundingClientRect()
