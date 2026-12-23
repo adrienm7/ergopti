@@ -4603,7 +4603,7 @@
 			"app": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/codegen/codegen-app-dirs.cjs": {
 			"app": 2
