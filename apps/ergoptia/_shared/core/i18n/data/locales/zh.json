@@ -4496,6 +4496,7 @@
 	"onboarding.gestures.register_section": "必须在 Windows 设置中配置手势（蓝牙和设备 → 触控板 → 高级手势）：",
 	"onboarding.gestures.register_success": "手势现已在 Windows 设置中配置完成。",
 	"onboarding.hotstrings.all_languages": "所有语言",
+	"onboarding.hotstrings.typed_english": "我也用英语输入：不更改“theatre”“naive”等单词",
 	"onboarding.layout.desc": "激活布局模拟（基础层 + AltGr）和 {@layout} 热字符串。",
 	"onboarding.magic_key.choose_freely": "任何字符都可以作为触发键 — 足够少见以避免误触，足够易按以保持实用。",
 	"onboarding.magic_key.desc": "触发热字符串的字符。",

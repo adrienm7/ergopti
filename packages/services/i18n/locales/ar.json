@@ -4496,6 +4496,7 @@
 	"onboarding.gestures.register_section": "يجب إعداد الإيماءات في إعدادات Windows (البلوتوث والأجهزة ← لوحة اللمس ← الإيماءات المتقدمة):",
 	"onboarding.gestures.register_success": "تم إعداد الإيماءات في إعدادات Windows.",
 	"onboarding.hotstrings.all_languages": "جميع اللغات",
+	"onboarding.hotstrings.typed_english": "أكتب بالإنجليزية أيضًا: عدم تغيير كلمات مثل «theatre» أو «naive»",
 	"onboarding.layout.desc": "يُفعِّل محاكاة تخطيط لوحة المفاتيح (الطبقة الأساسية + AltGr) وسلاسل {@layout} النصية.",
 	"onboarding.magic_key.choose_freely": "أي حرف يمكن أن يكون مُشغِّلاً — نادر بما يكفي لتجنب التفعيل الخاطئ، وسهل الوصول إليه.",
 	"onboarding.magic_key.desc": "الحرف الذي يُشغِّل السلاسل النصية.",

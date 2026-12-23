@@ -1,14 +1,14 @@
 {
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 83,
-		"total": 4748,
-		"specificity": 372,
-		"important": 126,
-		"colour": 922,
-		"id_selector": 77,
-		"px": 2003,
-		"unlayered": 1248
+		"files": 68,
+		"total": 4008,
+		"specificity": 367,
+		"important": 125,
+		"colour": 834,
+		"id_selector": 73,
+		"px": 1617,
+		"unlayered": 992
 	},
 	"files": {
 		"apps/ergoptia/_shared/ui/action_picker/style.css": {
@@ -194,26 +194,8 @@
 			"specificity": 22,
 			"unlayered": 35
 		},
-		"apps/site/src/web/routes/+layout.svelte": {
-			"colour": 11,
-			"id_selector": 3,
-			"px": 21,
-			"specificity": 1,
-			"unlayered": 7
-		},
-		"apps/site/src/web/routes/+page.svelte": {
-			"colour": 5,
-			"id_selector": 1,
-			"px": 8,
-			"unlayered": 13
-		},
 		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"unlayered": 1
-		},
-		"apps/site/src/web/routes/ergopti/+page.svelte": {
-			"colour": 4,
-			"px": 4,
-			"unlayered": 7
 		},
 		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
 			"unlayered": 1
@@ -246,26 +228,12 @@
 			"px": 7,
 			"unlayered": 3
 		},
-		"apps/site/src/web/routes/ergoptia/+page.svelte": {
-			"px": 6,
-			"unlayered": 5
-		},
-		"apps/site/src/web/routes/ergoptia/AiSection.svelte": {
-			"colour": 31,
-			"px": 89,
-			"unlayered": 67
-		},
 		"apps/site/src/web/routes/ergoptia/Compare.svelte": {
 			"colour": 5,
 			"important": 1,
 			"px": 7,
 			"specificity": 2,
 			"unlayered": 14
-		},
-		"apps/site/src/web/routes/ergoptia/Customization.svelte": {
-			"colour": 2,
-			"px": 32,
-			"unlayered": 17
 		},
 		"apps/site/src/web/routes/ergoptia/DriverFrame.svelte": {
 			"colour": 4,
@@ -276,45 +244,16 @@
 			"px": 18,
 			"unlayered": 15
 		},
-		"apps/site/src/web/routes/ergoptia/Faq.svelte": {
-			"colour": 1,
-			"px": 12,
-			"specificity": 2,
-			"unlayered": 11
-		},
-		"apps/site/src/web/routes/ergoptia/Hero.svelte": {
-			"colour": 14,
-			"px": 79,
-			"unlayered": 39
-		},
-		"apps/site/src/web/routes/ergoptia/Hotstrings.svelte": {
-			"colour": 10,
-			"px": 57,
-			"unlayered": 37
-		},
 		"apps/site/src/web/routes/ergoptia/KeyboardPower.svelte": {
 			"colour": 12,
 			"px": 48,
 			"specificity": 1,
 			"unlayered": 39
 		},
-		"apps/site/src/web/routes/ergoptia/KpiStrip.svelte": {
-			"colour": 3,
-			"px": 9,
-			"specificity": 1,
-			"unlayered": 7
-		},
 		"apps/site/src/web/routes/ergoptia/LangToggle.svelte": {
 			"colour": 1,
 			"px": 11,
 			"unlayered": 6
-		},
-		"apps/site/src/web/routes/ergoptia/LiveSession.svelte": {
-			"colour": 2,
-			"important": 1,
-			"px": 21,
-			"specificity": 1,
-			"unlayered": 8
 		},
 		"apps/site/src/web/routes/ergoptia/LiveWpm.svelte": {
 			"colour": 10,
@@ -330,11 +269,6 @@
 			"specificity": 5,
 			"unlayered": 51
 		},
-		"apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte": {
-			"colour": 2,
-			"px": 19,
-			"unlayered": 13
-		},
 		"apps/site/src/web/routes/ergoptia/Personas.svelte": {
 			"colour": 2,
 			"px": 6,
@@ -346,16 +280,6 @@
 			"px": 58,
 			"specificity": 2,
 			"unlayered": 64
-		},
-		"apps/site/src/web/routes/ergoptia/Privacy.svelte": {
-			"colour": 1,
-			"px": 4,
-			"unlayered": 5
-		},
-		"apps/site/src/web/routes/ergoptia/Promises.svelte": {
-			"colour": 2,
-			"px": 6,
-			"unlayered": 5
 		},
 		"apps/site/src/web/routes/ergoptia/PromoFilm.svelte": {
 			"colour": 1,
@@ -371,10 +295,6 @@
 			"colour": 2,
 			"px": 12,
 			"unlayered": 5
-		},
-		"apps/site/src/web/routes/ergoptia/TextReplacements.svelte": {
-			"px": 19,
-			"unlayered": 15
 		},
 		"apps/site/src/web/routes/ergoptia/Trackpad.svelte": {
 			"colour": 4,

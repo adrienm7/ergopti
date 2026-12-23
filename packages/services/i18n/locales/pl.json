@@ -4496,6 +4496,7 @@
 	"onboarding.gestures.register_section": "Gesty muszą być skonfigurowane w Ustawieniach systemu Windows (Bluetooth i urządzenia → Touchpad → Zaawansowane gesty):",
 	"onboarding.gestures.register_success": "Gesty są teraz skonfigurowane w Ustawieniach systemu Windows.",
 	"onboarding.hotstrings.all_languages": "Wszystkie języki",
+	"onboarding.hotstrings.typed_english": "Piszę też po angielsku: nie zmieniaj słów takich jak „theatre” czy „naive”",
 	"onboarding.layout.desc": "Aktywuje emulację układu (warstwa bazowa + AltGr) i hotstring'i {@layout}.",
 	"onboarding.magic_key.choose_freely": "Dowolny znak może pełnić funkcję wyzwalacza — wystarczająco rzadki, by uniknąć fałszywych aktywacji, i wystarczająco dostępny, by pozostać praktycznym.",
 	"onboarding.magic_key.desc": "Znak wyzwalający hotstring'i.",

@@ -33,27 +33,13 @@ export const ui = $state({
  * Windows which matches the majority audience).
  * @returns {'windows'|'macos'|'linux'}
  */
-export function detectOS() {
+function detectOS() {
 	if (typeof navigator === 'undefined') return 'windows';
 	const ua = navigator.userAgent || '';
 	if (/mac/i.test(ua) && !/windows/i.test(ua)) return 'macos';
 	// Android UAs contain "Linux" — only desktop Linux gets the GNOME chrome.
 	if (/linux/i.test(ua) && !/android/i.test(ua)) return 'linux';
 	return 'windows';
-}
-
-/**
- * Set the OS chrome style and persist the explicit choice so it sticks
- * across visits.
- * @param {'windows'|'macos'|'linux'} next
- */
-export function setOS(next) {
-	ui.osStyle = next;
-	try {
-		localStorage.setItem(OS_STORAGE_KEY, next);
-	} catch (_) {
-		/* localStorage might be unavailable — silently fall back. */
-	}
 }
 
 /**

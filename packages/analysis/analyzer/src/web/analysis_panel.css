@@ -117,7 +117,7 @@
    (WCAG 1.4.8 asks for 80): a ch is the width of a digit, wider than the
    average letter. */
 .la-panel :is(p.la-muted, p.la-panel-note) {
-	max-width: 60ch;
+	max-width: 55ch;
 }
 
 /* « Typed with the Ergopti+ shortcuts » (shortcut_option.js): its box, then

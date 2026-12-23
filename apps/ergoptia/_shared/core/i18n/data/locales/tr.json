@@ -4496,6 +4496,7 @@
 	"onboarding.gestures.register_section": "Hareketler Windows Ayarları'nda yapılandırılmalıdır (Bluetooth ve aygıtlar → Dokunmatik yüzey → Gelişmiş hareketler):",
 	"onboarding.gestures.register_success": "Hareketler artık Windows Ayarları'nda yapılandırıldı.",
 	"onboarding.hotstrings.all_languages": "Tüm diller",
+	"onboarding.hotstrings.typed_english": "İngilizce de yazıyorum: “theatre” veya “naive” gibi kelimeleri değiştirme",
 	"onboarding.layout.desc": "Düzen öykünmesini (temel katman + AltGr) ve {@layout} hotstring'lerini etkinleştirir.",
 	"onboarding.magic_key.choose_freely": "Herhangi bir karakter tetikleyici olarak kullanılabilir — yanlış tetiklemeleri önleyecek kadar nadir, pratik kalacak kadar erişilebilir.",
 	"onboarding.magic_key.desc": "Hotstring'leri tetikleyen karakter.",

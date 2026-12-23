@@ -23,6 +23,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const products = require('../lib/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
@@ -36,20 +37,20 @@ const SCRIPT_CLOSE = '</scr' + 'ipt>';
 // Every former address and where it lands: the v1.2.0 rename, then the
 // older moves (2026-11-14 and 2026-11-21) a renamed target must not break.
 // The app's former section: its overview and each sub-page under the old name.
+const APP = `/${products.name('app', 'route')}`;
 const OLD_APP = '/ergopti-plus';
-const APP_SUB_PAGES = [
-	'presentation',
-	'hotstrings',
-	'ia',
-	'fonctionnalites',
-	'configuration',
-	'installation',
-	'faq'
-];
+const APP_SUB_PAGES = ['presentation', 'hotstrings', 'fonctionnalites', 'installation'];
+// The app pages an English page of the new site replaced, under both names of the section.
+const REPLACED = { hotstrings: 'text-expansion', ia: 'ai', configuration: 'settings', faq: 'help' };
 const FORMER = Object.freeze({
-	[OLD_APP]: '/ergoptia',
-	...Object.fromEntries(APP_SUB_PAGES.map((sub) => [`${OLD_APP}/${sub}`, `/ergoptia/${sub}`])),
-	[OLD_APP + '-old']: '/ergoptia',
+	[OLD_APP]: APP,
+	...Object.fromEntries(APP_SUB_PAGES.map((sub) => [`${OLD_APP}/${sub}`, `${APP}/${sub}`])),
+	...Object.fromEntries(
+		Object.entries(REPLACED).flatMap(([former, page]) =>
+			[APP, OLD_APP].map((section) => [`${section}/${former}`, `${APP}/${page}`])
+		)
+	),
+	[OLD_APP + '-old']: APP,
 	'/studio': '/lab',
 	'/studio/comparer': '/lab/comparer',
 	'/studio/optimiser': '/lab/optimiser',
@@ -69,8 +70,14 @@ const routeDir = (route) => path.join(ROUTES, ...route.split('/').filter(Boolean
 
 /** Whether a route (query dropped) is a real page of the site, not a redirect. */
 function isRealPage(route) {
-	const page = path.join(routeDir(route.split('?')[0]), '+page.svelte');
-	return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
+	const parts = route.split('?')[0].split('/').filter(Boolean);
+	// A page of the new shell sits in the (site) route group, which no URL shows, most of them
+	// in the folder of the pages that exist in every language.
+	const group = path.join(ROUTES, '(site)');
+	return [ROUTES, group, path.join(group, '[[lang=language]]')].some((root) => {
+		const page = path.join(root, ...parts, '+page.svelte');
+		return fs.existsSync(page) && !read(page).includes('<LegacyRedirect');
+	});
 }
 
 /** Runs a former page's inline forwarding script on a visited address; returns where it goes. */
@@ -118,11 +125,12 @@ async function checkForwardLeadsHead(nav) {
 		const page = await render(from, template);
 		const forward = page.indexOf(nav.legacyForwardScript(from));
 		assert.ok(forward > 0, `${from} carries its forward`);
+		// -1: the template has none, so nothing can stand before the forward.
 		const firstBlocking = page.search(
 			/<script\b(?!>\(function\(\)\{var p=)|<link\b[^>]*stylesheet/
 		);
 		assert.ok(
-			firstBlocking > forward,
+			firstBlocking === -1 || firstBlocking > forward,
 			`${from} forwards before any script or stylesheet of the template`
 		);
 	}
@@ -177,9 +185,9 @@ async function main() {
 		'/ergoptia/installation#ep-telecharger'
 	);
 	for (const [anchor, sub] of [
-		['ep-ia', 'ia'],
+		['ep-ia', 'ai'],
 		['ep-telecharger', 'installation'],
-		['ep-faq', 'faq'],
+		['ep-faq', 'help'],
 		['ep-pourqui', 'presentation']
 	])
 		assert.equal(

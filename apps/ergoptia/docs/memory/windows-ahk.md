@@ -725,6 +725,17 @@ own work. Do not destroy the window or end the process from OnExit to skip the
 release: the destructors, the hook removal, the tray icon removal and the
 buffered-file flush would then race the successor or not run at all.
 
+### project-ahk-exit-holds-the-keys-it-does-not-answer
+
+OnExit runs on the thread that answers the hook's `#HotIf` questions. A key struck
+during the teardown waited up to a second for each criterion and came out nowhere,
+and `LLM_NavEventOwner_Stop`, which joins its hook thread, waited behind that key:
+4 s in one Wine trace. The successor then gave up on the mutex after 3 s and left no
+driver (5 hosted machines out of 6, one press every 15 ms, 2026-12-23). Action:
+nothing slow before `ExitKeyRelease` once the exit is accepted, and code that saves
+during the exit asks `KL_CaptureHeld` or `ExitKeyReleaseHoldsSuspend`, never
+`A_IsSuspended` alone. Measure with `tools/dev/bench-ahk-reload.cjs`.
+
 ### project-ahk-restart-closes-the-newest-window-with-the-title
 
 `/restart` and `#SingleInstance Force` ask ONE window to close: the newest one

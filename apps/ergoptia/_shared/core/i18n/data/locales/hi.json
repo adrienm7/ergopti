@@ -4496,6 +4496,7 @@
 	"onboarding.gestures.register_section": "जेस्चर को Windows सेटिंग्स में कॉन्फ़िगर किया जाना चाहिए (Bluetooth और डिवाइस → टचपैड → उन्नत जेस्चर):",
 	"onboarding.gestures.register_success": "जेस्चर अब Windows सेटिंग्स में कॉन्फ़िगर किए गए हैं।",
 	"onboarding.hotstrings.all_languages": "सभी भाषाएँ",
+	"onboarding.hotstrings.typed_english": "मैं अंग्रेज़ी में भी टाइप करता/करती हूँ: “theatre” या “naive” जैसे शब्दों को न बदलें",
 	"onboarding.layout.desc": "लेआउट एमुलेशन (बेस लेयर + AltGr) और {@layout} हॉटस्ट्रिंग्स सक्रिय करता है।",
 	"onboarding.magic_key.choose_freely": "कोई भी कैरेक्टर ट्रिगर के रूप में काम कर सकता है — गलत सक्रियण से बचने के लिए पर्याप्त दुर्लभ, और पहुँचने के लिए पर्याप्त आसान।",
 	"onboarding.magic_key.desc": "वह वर्ण जो हॉटस्ट्रिंग्स को ट्रिगर करता है।",

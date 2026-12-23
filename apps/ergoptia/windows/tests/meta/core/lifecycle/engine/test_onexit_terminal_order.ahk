@@ -66,6 +66,16 @@ _OTO_RefusalKeepsGestureHookLive() {
 		if !FirstIrreversiblePos or CallPos < FirstIrreversiblePos
 			FirstIrreversiblePos := CallPos
 	}
+	; The keys go back once nothing can refuse, and before anything that takes time
+	; (exit-key-release).
+	HeldPos := InStr(ShutdownBody, "GameKeys_ReleaseAll()", true)
+	KeysPos := InStr(ShutdownBody, "ExitKeyRelease()", true)
+	Assert(HeldPos > RecoveryPos && KeysPos > HeldPos && KeysPos < FirstIrreversiblePos
+			&& KeysPos < InStr(ShutdownBody, "UninstallCommit(", true),
+		"an accepted exit must release its keys before any teardown, those held for a game first")
+	AnswerPos := InStr(ShutdownBody, "KeyboardHookGuard_AnswerNow()", true)
+	Assert(AnswerPos > KeysPos && AnswerPos < InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true),
+		"the keyboard hook must be answered before its thread is joined")
 	IrreversibleTail := SubStr(ShutdownBody, FirstIrreversiblePos)
 	Assert(!RegExMatch(IrreversibleTail, _SHUTDOWN_REFUSAL_PATTERN),
 		"no refusal may strand the driver after the first irreversible teardown")

@@ -694,9 +694,11 @@ body {
 	width: 100%;
 }
 
-@container layout-editor (min-width: 56.25rem) {
+/* The inspector stands beside the board where the board keeps all its keys at
+   their 44 px target (57.75rem), and takes what is left; under it elsewhere. */
+@container layout-editor (min-width: 75rem) {
 	.le-workspace {
-		grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 21.25rem);
+		grid-template-columns: minmax(0, 1fr) clamp(16.25rem, 100% - 57.75rem - var(--le-gap), 21.25rem);
 	}
 
 	.le-side-slot {
@@ -704,9 +706,12 @@ body {
 	}
 }
 
-@container layout-editor (min-width: 93.75rem) {
+@container layout-editor (min-width: 96.25rem) {
 	.le-workspace:has(.le-side-slot:not(:empty)) {
-		grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 21.25rem) minmax(18.75rem, 25rem);
+		--le-beside: calc(100% - 57.75rem - 2 * var(--le-gap));
+		grid-template-columns:
+			minmax(0, 1fr) clamp(16.25rem, var(--le-beside) - 18.75rem, 21.25rem)
+			clamp(18.75rem, var(--le-beside) - 21.25rem, 25rem);
 	}
 
 	.le-side-slot {
@@ -731,12 +736,12 @@ body {
 }
 
 /* A keyviz board (layout_analysis/board/keyviz_board.js): its keys fill the
-   width available up to the script's max-width, and shrink to a 42 px pitch
-   (a cap of 37 px, its legend readable) before the board scrolls sideways
+   width available up to the script's max-width, and shrink to a 3.1rem pitch
+   (a cap of 44 px, the target of WCAG 2.5.5) before the board scrolls sideways
    instead of shrinking further. Each key's state is a class on keyviz's key
    (editor_page.js board), drawn on its cap. */
 .le-board .keyviz-root {
-	--keyviz-key-min: 2.625rem;
+	--keyviz-key-min: 3.1rem;
 }
 
 .le-board .le-mapped {

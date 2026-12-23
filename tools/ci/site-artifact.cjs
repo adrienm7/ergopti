@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
@@ -29,9 +30,35 @@ const LIMITS = Object.freeze({
 	totalBytes: 4 * 1024 * 1024 * 1024
 });
 
+// The app's new pages, a family's full list among them.
+const APP_PAGES = [
+	'text-expansion',
+	'text-expansion/french-autocorrection',
+	'text-expansion/variables',
+	'ai',
+	'settings',
+	'help'
+].map((page) => `/${products.name('app', 'route')}/${page}`);
 // Real pages of the site, in browsing order; the former addresses (/editeur,
 // /benchmarks, /utilisation, /ergopti/utilisation, /informations, /ergopti-plus-old, /ergopti-plus/*, /studio/*)
 // are redirects that site-structure.playwright.cjs exercises.
+/** The legal pages: in no build before their publisher approves them. */
+const LEGAL_ROUTES = require(repoPaths.abs('site', 'content/legal/facts.json')).reviewed
+	? ['/legal/notice', '/legal/privacy', '/legal/licences']
+	: [];
+/** The pages that exist in every language, in English. */
+const TRANSLATED_ROUTES = Object.freeze([
+	'/',
+	`/${products.name('layout', 'route')}`,
+	`/${products.name('app', 'route')}`,
+	...APP_PAGES,
+	'/download',
+	'/changelog',
+	'/accessibility',
+	'/search',
+	'/playground',
+	...LEGAL_ROUTES
+]);
 const SITE_ROUTES = Object.freeze([
 	'/',
 	'/ergopti',
@@ -41,16 +68,29 @@ const SITE_ROUTES = Object.freeze([
 	'/ergopti/informations',
 	'/ergoptia',
 	'/ergoptia/presentation',
-	'/ergoptia/hotstrings',
-	'/ergoptia/ia',
 	'/ergoptia/fonctionnalites',
-	'/ergoptia/configuration',
 	'/ergoptia/installation',
-	'/ergoptia/faq',
+	...APP_PAGES,
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer',
-	'/lab/ergotype'
+	'/lab/ergotype',
+	'/compare',
+	'/compare/apps',
+	'/compare/trainers',
+	'/developers',
+	'/developers/keyviz',
+	'/learn',
+	'/learn/blog',
+	'/learn/glossary',
+	'/learn/what-are-home-row-mods',
+	'/download',
+	'/changelog',
+	'/accessibility',
+	'/search',
+	'/playground',
+	...LEGAL_ROUTES,
+	...TRANSLATED_ROUTES.map((route) => (route === '/' ? '/fr' : `/fr${route}`))
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 

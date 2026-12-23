@@ -127,7 +127,7 @@
  * ==========================================
  * ========================================== */
 
-/* typography.css justifies every p/ul/li — a direct rule beats inherited
+/* typography.css aligns every p/ul/li — a direct rule beats inherited
  * text-align:center, so "centered" headers rendered left-flush. */
 .ep-root p,
 .ep-root ul,

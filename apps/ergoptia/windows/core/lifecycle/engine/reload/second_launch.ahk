@@ -152,6 +152,29 @@ SecondLaunch_TakeOver(Ports, BudgetMs) {
 
 
 
+; Waits for the mutex of an instance that already accepted its exit: it is asked
+; nothing, and needs no identity.
+; @param Ports {Map} wait, log and now, as SecondLaunch_TakeOver takes them.
+; @param BudgetMs {Integer} The whole wait.
+; @returns {Map} "wait", the last result, and "reason", what to tell the user when
+;     the mutex is still owned, else "".
+SecondLaunch_AwaitExit(Ports, BudgetMs) {
+	Started := Ports["now"].Call()
+	loop {
+		Wait := Ports["wait"].Call(RegistryEarlyGet("ui", "second_launch_poll_ms"))
+		if Wait != SECOND_LAUNCH_STILL_OWNED {
+			Ports["log"].Call("The running copy released the single-owner mutex; this launch takes over.")
+			return Map("wait", Wait, "reason", "")
+		}
+		if Ports["now"].Call() - Started >= BudgetMs
+			return Map("wait", Wait, "reason", SecondLaunchText.REASON_STILL_RUNNING)
+	}
+}
+
+
+
+
+
 ; =============================
 ; =============================
 ; ======= 3/ Log Lines ========

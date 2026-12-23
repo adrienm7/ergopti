@@ -39,6 +39,16 @@ local function unowned_module(source)
 	return nil
 end
 
+--- The first test module a script loads although its modules are those of an
+--- installed tree, which ships no tests/.
+--- @param source string The script's text.
+--- @return string|nil module
+local function missing_when_installed(source)
+	local code = ("\n" .. source):gsub("\n[ \t]*%-%-[^\n]*", "\n")
+	if not code:find("/lib/ergopti", 1, true) then return nil end
+	return code:match("require%(?%s*[\"'](tests%.[%w_.]+)[\"']")
+end
+
 helpers.describe("hardware scripts own the trusted resolver (hardware-resolver-owner)", function()
 	helpers.it("every hardware script that loads production modules initialises the resolver", function()
 		local root = helpers.driver_root():gsub("[/\\]$", "") .. "/tests/hardware"
@@ -47,12 +57,15 @@ helpers.describe("hardware scripts own the trusted resolver (hardware-resolver-o
 		end, {}))
 		helpers.assert_true(#paths > 100, "hardware inventory too small: " .. #paths)
 		local offenders, excepted = {}, {}
+		local absent = {}
 		for _, path in ipairs(paths) do
 			local file = assert(io.open(path, "rb"))
 			local source = file:read("*a")
 			file:close()
 			local name = unowned_module(source)
 			local relative = path:sub(#root + 2)
+			local lost = missing_when_installed(source)
+			if lost then absent[#absent + 1] = relative .. " loads " .. lost end
 			if name and WITHOUT_RESOLVER[relative] then excepted[relative] = true
 			elseif name then offenders[#offenders + 1] = relative .. " loads " .. name end
 		end
@@ -61,6 +74,15 @@ helpers.describe("hardware scripts own the trusted resolver (hardware-resolver-o
 		end
 		helpers.assert_eq(table.concat(offenders, "\n"), "",
 			"add require(\"tests.support.core.system_commands_init\") after the script's package.path")
+		helpers.assert_eq(table.concat(absent, "\n"), "", "start the resolver from the engine itself: SystemCommands.init")
+	end)
+
+	helpers.it("a script of the installed tree loads no test module", function()
+		local installed = "local root = prefix .. \"/lib/ergopti\"\npackage.path = root .. \"/?.lua\"\n"
+		helpers.assert_eq(missing_when_installed(installed .. "require(\"tests.support.core.system_commands_init\")\n"),
+			"tests.support.core.system_commands_init")
+		helpers.assert_eq(missing_when_installed(installed .. "require(\"core.process.engine.system_commands\")\n"), nil)
+		helpers.assert_eq(missing_when_installed("require(\"tests.support.core.system_commands_init\")\n"), nil)
 	end)
 
 	helpers.it("the rule names a script without the init, and accepts each way to own it", function()

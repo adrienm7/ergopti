@@ -15,7 +15,8 @@
  *    AltGr bottom right, Shift+AltGr top right) or a single layer, centred.
  * 2. Dead keys: with `deadKey` set to a state, every key shows what it gives
  *    after that dead key, from the layout's own rules; dead keys are marked
- *    and say so in their name.
+ *    and say so in their name, and the key that starts the shown one has a
+ *    class of its own (keyviz-dead-open).
  * 3. Customization without characters: `remap` makes a key show another
  *    physical key's outputs (or one layer of it), `keys` sets functional
  *    legends, tap-hold pairs, classes or hides a key, and `overlay` replaces
@@ -236,6 +237,7 @@ export function buildViewModel(model, geometry, options = {}) {
 		const opensActive =
 			deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
 		const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;
+		if (opensActive) view.classes.push('keyviz-dead-open');
 		const overlay = options.overlay?.keys?.[source];
 		if (options.overlay && overlay) {
 			view.legends.push({

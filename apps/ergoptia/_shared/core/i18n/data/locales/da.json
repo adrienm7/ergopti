@@ -4496,6 +4496,7 @@
 	"onboarding.gestures.register_section": "Bevægelser skal konfigureres i Windows Indstillinger (Bluetooth og enheder → Touchpad → Avancerede bevægelser):",
 	"onboarding.gestures.register_success": "Bevægelser er nu konfigureret i Windows Indstillinger.",
 	"onboarding.hotstrings.all_languages": "Alle sprog",
+	"onboarding.hotstrings.typed_english": "Jeg skriver også på engelsk: lad ord som »theatre« og »naive« være uændrede",
 	"onboarding.layout.desc": "Aktiverer layoutemulering (basislag + AltGr) og {@layout}-hotstrings.",
 	"onboarding.magic_key.choose_freely": "Ethvert tegn kan fungere som udløser — sjældent nok til at undgå falske positiver, nemt nok at nå.",
 	"onboarding.magic_key.desc": "Tegnet der udløser hotstrings.",

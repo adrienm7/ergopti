@@ -1,0 +1,144 @@
+// apps/site/src/web/static/js/site.js
+
+/**
+ * ==============================================================================
+ * MODULE: Site Preferences
+ * DESCRIPTION:
+ * The one script every new page has: it keeps the theme chosen in the footer,
+ * runs the reading settings of the header, and sends the anchors of the former
+ * one-page site to the page that holds them. The pages are complete without it.
+ *
+ * FEATURES & RATIONALE:
+ * 1. The kept look is already on the page (lib/js/earlyPreferences.js, inline
+ *    in the head); this file only shows it in the controls and changes it.
+ * 2. The reading settings have one owner, a11y_prefs.js, which the tools and
+ *    the app's windows use too. It is loaded when the visitor has settings or
+ *    opens them.
+ * 3. A browser that refuses storage still gets the look on this page, and the
+ *    settings say so.
+ * ==============================================================================
+ */
+
+const root = document.documentElement;
+const themes = document.querySelector('.themes');
+const dialog = document.querySelector('.settings');
+const form = dialog.querySelector('form');
+const status = dialog.querySelector('[role=status]');
+const { theme: THEME_KEY } = themes.dataset;
+const { owner: OWNER, prefix: PREFIX, refused, missing, former } = dialog.dataset;
+
+// ========================
+// ========================
+// ======= 1/ Theme =======
+// ========================
+// ========================
+
+/** The kept theme, or none where storage is refused. */
+function keptTheme() {
+	try {
+		return localStorage.getItem(THEME_KEY);
+	} catch {
+		return null;
+	}
+}
+
+/** Put a theme on the page and in the footer's choice. */
+function showTheme(theme) {
+	const choice = themes.querySelector(`[value="${theme}"]`) ?? themes.querySelector('input');
+	choice.checked = true;
+	if (choice === themes.querySelector('input')) delete root.dataset.theme;
+	else root.dataset.theme = theme;
+}
+
+themes.addEventListener('change', ({ target }) => {
+	showTheme(target.value);
+	try {
+		localStorage.setItem(THEME_KEY, target.value);
+	} catch {
+		// Refused storage: the choice holds for this page, as without a script.
+	}
+});
+
+// ===================================
+// ===================================
+// ======= 2/ Reading settings =======
+// ===================================
+// ===================================
+
+let owner;
+
+/** a11y_prefs.js, loaded once; loading it applies the kept settings. */
+function preferences() {
+	owner ??= new Promise((resolve, reject) => {
+		const script = document.createElement('script');
+		script.src = OWNER;
+		script.onload = () => resolve(window.ErgoptiA11yPrefs);
+		script.onerror = () => reject(new Error(`The reading settings did not load: ${OWNER}`));
+		document.head.append(script);
+	});
+	return owner;
+}
+
+/** Show the settings in the form: a box is ticked by its own value, a list starts at its first. */
+function fill(settings) {
+	for (const field of form.elements) {
+		if (!field.name) continue;
+		if (field.type === 'checkbox') field.checked = settings[field.name] === field.value;
+		else field.value = settings[field.name] ?? field.options[0].value;
+	}
+}
+
+/** Apply and keep settings, and say when the browser refuses to keep them. */
+async function keep(settings) {
+	const prefs = await preferences();
+	status.textContent = prefs.save(settings) ? '' : refused;
+}
+
+document.querySelector('.settings-button').addEventListener('click', async () => {
+	status.textContent = '';
+	// Open at once: the first time, the settings come a request later.
+	dialog.showModal();
+	try {
+		fill((await preferences()).read());
+	} catch (error) {
+		console.error(error);
+		status.textContent = missing;
+	}
+});
+form.addEventListener('change', () => keep(Object.fromEntries(new FormData(form))));
+form.addEventListener('reset', () => keep({}));
+
+// ==============================
+// ==============================
+// ======= 3/ Page opened =======
+// ==============================
+// ==============================
+
+/** Read the kept look again: another page or tab may have changed it. */
+function restore() {
+	showTheme(keptTheme());
+	if (root.getAttributeNames().some((name) => name.startsWith(PREFIX))) return preferences();
+}
+
+restore();
+
+// Entrances are a welcome, not content: they come once the page is idle, if at all.
+const stillness = matchMedia('(prefers-reduced-motion: reduce)');
+if (!stillness.matches && !root.dataset.a11yMotion)
+	(window.requestIdleCallback ?? setTimeout)(() => import('./motion.js'));
+
+addEventListener('storage', ({ key }) => {
+	if (key === THEME_KEY) showTheme(keptTheme());
+	else preferences();
+});
+// The browser's Back button brings a page back as it was left.
+addEventListener('pageshow', async ({ persisted }) => {
+	if (!persisted) return;
+	showTheme(keptTheme());
+	const prefs = await preferences();
+	prefs.apply(prefs.read());
+});
+
+// The former home page held the whole site: its anchors now live on another page.
+const anchor = decodeURIComponent(location.hash.slice(1));
+if (former && anchor && !document.getElementById(anchor)) location.replace(former + location.hash);

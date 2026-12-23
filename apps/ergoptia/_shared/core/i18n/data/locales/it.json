@@ -4496,6 +4496,7 @@
 	"onboarding.gestures.register_section": "I gesti devono essere configurati nelle Impostazioni di Windows (Bluetooth e dispositivi → Touchpad → Gesti avanzati):",
 	"onboarding.gestures.register_success": "I gesti sono ora configurati nelle Impostazioni di Windows.",
 	"onboarding.hotstrings.all_languages": "Tutte le lingue",
+	"onboarding.hotstrings.typed_english": "Scrivo anche in inglese: non modificare parole come «theatre» o «naive»",
 	"onboarding.layout.desc": "Attiva l'emulazione del layout (livello base + AltGr) e gli hotstring di {@layout}.",
 	"onboarding.magic_key.choose_freely": "Qualsiasi carattere può fungere da attivatore — abbastanza raro da evitare falsi positivi, abbastanza accessibile da restare pratico.",
 	"onboarding.magic_key.desc": "Carattere che attiva gli hotstring.",

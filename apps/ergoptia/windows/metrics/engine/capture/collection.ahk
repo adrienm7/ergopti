@@ -24,6 +24,8 @@
 ; ====================================
 
 ; Whether the capture sources must stay silent: true while the driver is paused.
+; An accepted exit suspends the hotkeys too, to give the keys back: that is no
+; pause, and what the exit still records belongs to an active driver.
 KL_CaptureHeld() {
-	return A_IsSuspended ? true : false
+	return A_IsSuspended && !(IsSet(ExitKeyReleaseHoldsSuspend) && ExitKeyReleaseHoldsSuspend()) ? true : false
 }

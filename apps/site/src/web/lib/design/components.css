@@ -1,0 +1,997 @@
+/* apps/site/src/web/lib/design/components.css */
+
+/* The parts more than one page uses. A page's own rules live in its component, in the page layer. */
+
+@layer components {
+	/* ======= Page frame ======= */
+
+	.wrap {
+		margin-inline: auto;
+		max-inline-size: calc(var(--page) + 2 * var(--gutter));
+		padding-inline: var(--gutter);
+	}
+
+	.skip {
+		background: var(--ink);
+		color: var(--bg);
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		padding: 0.75rem 1.25rem;
+		position: absolute;
+		transform: translateY(-120%);
+		z-index: 3;
+	}
+
+	.skip:focus {
+		transform: none;
+	}
+
+	/* Read aloud, not drawn. */
+	.spoken {
+		block-size: 0.0625rem;
+		clip-path: inset(50%);
+		inline-size: 0.0625rem;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+	}
+
+	/* The notice of a copy of the site, such as the development one. */
+	.copy {
+		background: var(--tint);
+		color: var(--ink);
+		font-size: var(--text-small);
+		padding: 0.25rem var(--gutter);
+		text-align: center;
+	}
+
+	.copy a {
+		align-items: center;
+		display: inline-flex;
+		min-block-size: var(--target);
+	}
+
+	.top {
+		background: var(--surface);
+		font-size: var(--text-small);
+	}
+
+	.top-row {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		justify-content: space-between;
+		/* Room for the longest menu, the French one, on one line. */
+		max-inline-size: calc(71rem + 2 * var(--gutter));
+		min-block-size: 3.25rem;
+		padding-block: 0.25rem;
+	}
+
+	.brand {
+		align-items: center;
+		color: var(--ink);
+		display: inline-flex;
+		font-family: var(--display);
+		font-size: 1.1875rem;
+		font-weight: 650;
+		gap: 0.5rem;
+		letter-spacing: -0.02em;
+		min-block-size: var(--target);
+		text-decoration: none;
+	}
+
+	.menu ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.25rem;
+	}
+
+	.menu a {
+		align-items: center;
+		color: var(--muted);
+		display: flex;
+		justify-content: center;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		padding-inline: 0.5rem;
+		text-decoration: none;
+	}
+
+	.menu a:hover,
+	.menu a[aria-current] {
+		color: var(--ink);
+	}
+
+	.menu a[aria-current] {
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-decoration-thickness: 0.125rem;
+		text-underline-offset: 0.5em;
+	}
+
+	.menu-button {
+		display: none;
+	}
+
+	.menu .button {
+		color: var(--on-action);
+		font-size: inherit;
+		min-block-size: var(--target);
+		padding-block: 0.25rem;
+	}
+
+	.menu .button:where(:hover) {
+		color: var(--bg);
+	}
+
+	.mark {
+		block-size: 1.25rem;
+		fill: currentcolor;
+		flex: none;
+		inline-size: 1.25rem;
+	}
+
+	.community-links a {
+		gap: 0.5rem;
+	}
+
+	/* The popover is the menu of a screen where the longest menu, the French one, does not fit. */
+	@media (min-width: 80rem) {
+		.menu {
+			background: none;
+			border: 0;
+			color: inherit;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 0.75rem;
+			inset: auto;
+			overflow: visible;
+			padding: 0;
+			position: static;
+		}
+	}
+
+	@media (max-width: 79.99rem) {
+		.top-row {
+			column-gap: 0.5rem;
+		}
+
+		@supports selector(:popover-open) {
+			.menu-button {
+				align-items: center;
+				background: none;
+				border: 0;
+				border-radius: var(--round);
+				color: var(--ink);
+				cursor: pointer;
+				display: grid;
+				font-weight: 600;
+				gap: 0.625rem;
+				grid-template-columns: 1.25rem auto;
+				margin-inline-end: -0.625rem;
+				min-block-size: var(--target);
+				padding-inline: 0.625rem;
+			}
+
+			.menu-button:hover {
+				background: var(--tint);
+			}
+
+			/* Three bars, drawn as borders so that forced colours keep them. */
+			.bars,
+			.menu-button::before,
+			.menu-button::after {
+				border-block-start: 0.125rem solid;
+				content: '';
+				grid-area: 1 / 1;
+				inline-size: 1.25rem;
+				transition:
+					opacity 0.1s 0.1s,
+					rotate 0.1s,
+					translate 0.1s 0.1s;
+			}
+
+			.bars {
+				block-size: 0;
+				overflow: visible;
+			}
+
+			.menu-button::before {
+				translate: 0 -0.375rem;
+			}
+
+			.menu-button::after {
+				translate: 0 0.375rem;
+			}
+
+			/* Open: the middle bar fades while the others meet, then they turn into a cross. */
+			:where(.top:has(:popover-open)) .bars,
+			:where(.top:has(:popover-open)) .menu-button::before,
+			:where(.top:has(:popover-open)) .menu-button::after {
+				transition-delay: 0s, 0.1s, 0s;
+				translate: none;
+			}
+
+			:where(.top:has(:popover-open)) .bars {
+				opacity: 0;
+			}
+
+			:where(.top:has(:popover-open)) .menu-button::before {
+				rotate: 45deg;
+			}
+
+			:where(.top:has(:popover-open)) .menu-button::after {
+				rotate: -45deg;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.bars,
+				.menu-button::before,
+				.menu-button::after {
+					transition: none;
+				}
+			}
+
+			.menu {
+				background: var(--raised);
+				border: var(--hairline) solid var(--line);
+				border-radius: var(--radius);
+				box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--shade) 28%, transparent);
+				color: var(--ink);
+				inline-size: auto;
+				inset: 4rem var(--gutter) auto;
+				padding: 0.75rem;
+			}
+
+			.menu ul {
+				flex-direction: column;
+			}
+
+			/* At the bottom, where the thumb is. */
+			.menu .community-links {
+				border-block-start: var(--hairline) solid var(--line);
+				flex-direction: row;
+				margin-block-start: 0.5rem;
+				padding-block-start: 0.5rem;
+			}
+
+			.menu a {
+				color: var(--ink);
+				font-size: 1.25rem;
+				justify-content: start;
+				min-block-size: 3.25rem;
+			}
+		}
+	}
+
+	.foot {
+		background: var(--surface);
+		border-block-start: var(--hairline) solid var(--line);
+		color: var(--muted);
+		font-size: var(--text-small);
+		padding-block: 2.5rem;
+	}
+
+	.foot-row {
+		display: grid;
+		gap: 1.75rem;
+	}
+
+	.foot ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.75rem;
+	}
+
+	.foot a {
+		align-items: center;
+		color: inherit;
+		display: flex;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		text-decoration: none;
+	}
+
+	.foot a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+
+	/* The choice needs :has() or the site's script; a browser without both follows the system. */
+	.themes {
+		display: none;
+	}
+
+	@supports selector(:has(a)) {
+		.themes {
+			align-items: center;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.25rem;
+		}
+	}
+
+	[data-script] .themes {
+		display: flex;
+	}
+
+	.themes legend {
+		float: inline-start;
+		margin-inline-end: 0.75rem;
+	}
+
+	.themes label {
+		align-items: center;
+		cursor: pointer;
+		display: inline-flex;
+		min-block-size: var(--target);
+		position: relative;
+	}
+
+	/* Over its whole label, so the browser brings the choice into view when it takes the focus. */
+	.themes input {
+		block-size: 100%;
+		cursor: pointer;
+		inline-size: 100%;
+		inset: 0;
+		opacity: 0;
+		position: absolute;
+	}
+
+	.themes span {
+		border: var(--hairline) solid transparent;
+		border-radius: var(--round);
+		padding: 0.25rem 0.875rem;
+	}
+
+	.themes :checked + span {
+		border-color: var(--edge);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	.themes :focus-visible + span {
+		outline: 0.1875rem solid var(--accent);
+		outline-offset: 0.125rem;
+	}
+
+	/* ======= Bands and headings ======= */
+
+	.band {
+		padding-block: var(--band);
+	}
+
+	.band.alt {
+		background: var(--surface);
+	}
+
+	.night {
+		background: var(--bg);
+		color: var(--ink);
+	}
+
+	/* In the dark theme the page is already night: the band lifts off it instead. */
+	.band.night {
+		border-block: var(--hairline) solid var(--line);
+	}
+
+	.intro {
+		margin-inline: auto;
+		max-inline-size: 58rem;
+		text-align: center;
+	}
+
+	.kicker {
+		color: var(--accent);
+		font-size: var(--text-small);
+		font-weight: 600;
+		margin-block-end: 0.75rem;
+	}
+
+	.intro h2 {
+		font-size: var(--title);
+	}
+
+	.lead {
+		color: var(--muted);
+		font-size: var(--text-lead);
+		line-height: 1.5;
+	}
+
+	.intro .lead {
+		margin: 1.125rem auto 0;
+		max-inline-size: 36rem;
+	}
+
+	/* ======= Actions ======= */
+
+	.actions {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.75rem;
+		justify-content: center;
+	}
+
+	.button {
+		align-items: center;
+		background: var(--action);
+		border: 0.125rem solid transparent;
+		border-radius: var(--round);
+		color: var(--on-action);
+		display: inline-flex;
+		font-weight: 600;
+		justify-content: center;
+		min-block-size: 3rem;
+		overflow-wrap: anywhere;
+		padding: 0.5rem 1.625rem;
+		text-decoration: none;
+	}
+
+	.button:hover {
+		background: var(--ink);
+		color: var(--bg);
+	}
+
+	.more {
+		align-items: center;
+		display: inline-flex;
+		font-weight: 600;
+		min-block-size: var(--target);
+		/* Its text is a flex item: only this lets a word wider than the window break. */
+		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+
+	.more::after {
+		content: '›' / '';
+		margin-inline-start: 0.4em;
+		transition: transform 0.15s;
+	}
+
+	/* A link to a page in another language names it, but for the menu, which has no room. */
+	:where(main, .foot) a[hreflang]::after {
+		content: '(' attr(hreflang) ')';
+		margin-inline-start: 0.25em;
+	}
+
+	.more:where([hreflang])::after {
+		content: '(' attr(hreflang) ') ›' / '(' attr(hreflang) ')';
+	}
+
+	.language {
+		align-items: center;
+		color: var(--muted);
+		display: inline-flex;
+		margin-inline-start: auto;
+		min-block-size: var(--target);
+		text-decoration: none;
+	}
+
+	.language:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+
+	.more:hover {
+		text-decoration: underline;
+	}
+
+	.more:hover::after {
+		transform: translateX(0.2em);
+	}
+
+	.search-label {
+		font-weight: 600;
+	}
+
+	.search-field {
+		background: var(--raised);
+		border: var(--hairline) solid var(--edge);
+		border-radius: var(--round);
+		color: var(--ink);
+		inline-size: 100%;
+		min-block-size: 3rem;
+		padding-inline: 1.25rem;
+	}
+
+	/* A title that is a link keeps the text's look and a finger's height. */
+	.title-link {
+		align-items: center;
+		display: inline-flex;
+		max-inline-size: 100%;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		overflow-wrap: anywhere;
+	}
+
+	/* ======= Cards ======= */
+
+	.card {
+		background: var(--raised);
+		border: var(--hairline) solid var(--line);
+		border-radius: var(--radius);
+		padding: var(--inset);
+	}
+
+	/* A word wider than the card at 200 % breaks instead of leaving it. */
+	.card > * {
+		max-inline-size: 100%;
+	}
+
+	.card h3 {
+		font-size: var(--title-small);
+	}
+
+	.card p {
+		color: var(--muted);
+	}
+
+	/* ======= Keycaps ======= */
+
+	.cap,
+	.keys kbd {
+		background: var(--raised);
+		border: var(--hairline) solid var(--edge);
+		border-block-end-width: 0.1875rem;
+		border-radius: 0.4375rem;
+		color: var(--ink);
+		display: inline-grid;
+		font-family: var(--sans);
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1;
+		min-block-size: 2.25rem;
+		min-inline-size: 2.25rem;
+		padding: 0.25rem 0.5rem;
+		place-items: center;
+	}
+
+	@media (max-width: 29.99rem) {
+		.keys kbd {
+			min-block-size: 1.875rem;
+			min-inline-size: 1.75rem;
+			padding: 0.125rem;
+		}
+	}
+
+	.keys {
+		display: inline-flex;
+		flex-wrap: wrap;
+		font-family: inherit;
+		gap: 0.25rem;
+	}
+
+	.badge {
+		background: var(--tint);
+		border: var(--hairline) solid var(--accent);
+		border-radius: var(--round);
+		color: var(--accent);
+		font-family: var(--sans);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0;
+		padding: 0.125rem 0.625rem;
+		text-transform: capitalize;
+	}
+
+	/* ======= Ranking ======= */
+
+	.ranking figcaption {
+		display: grid;
+		margin-block-end: 1.25rem;
+	}
+
+	.ranking figcaption strong {
+		font-family: var(--display);
+		font-size: var(--title-small);
+		letter-spacing: -0.02em;
+	}
+
+	.ranking figcaption span {
+		color: var(--muted);
+		font-size: var(--text-small);
+	}
+
+	.ranking li {
+		align-items: center;
+		display: grid;
+		gap: 0.875rem;
+		grid-template-columns: minmax(0, 7.5rem) minmax(2rem, 1fr) auto;
+		padding-block: 0.3125rem;
+	}
+
+	.ranking .track {
+		block-size: 0.75rem;
+	}
+
+	.ranking .track span {
+		background: var(--edge);
+		block-size: 100%;
+		border-end-end-radius: 0.25rem;
+		border-start-end-radius: 0.25rem;
+		display: block;
+		inline-size: var(--share);
+	}
+
+	.ranking .ours {
+		font-weight: 700;
+	}
+
+	/* A bar draws itself from its foot (js/motion.js). */
+	.track > span {
+		transform-origin: left;
+	}
+
+	.ranking .ours :where(.track) span {
+		background: var(--accent);
+	}
+
+	.ranking .score {
+		font-variant-numeric: tabular-nums;
+		min-inline-size: 2.25rem;
+		text-align: end;
+	}
+
+	.hero {
+		padding-block: clamp(3.5rem, 2rem + 5vw, 6.5rem) var(--band);
+		text-align: center;
+	}
+
+	.hero h1 {
+		font-size: var(--title-hero);
+		letter-spacing: -0.035em;
+		line-height: 1;
+	}
+
+	.tag {
+		color: var(--accent);
+		font-family: var(--display);
+		font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+		font-weight: 650;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		margin-block-start: 0.75rem;
+	}
+
+	.hero .lead {
+		margin: 1.25rem auto 2rem;
+		max-inline-size: 40rem;
+	}
+
+	.features {
+		display: grid;
+		gap: 3rem 3.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		margin-block-start: var(--gap-large);
+	}
+
+	/* Ideas that read best two by two. */
+	.features.pairs {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+	}
+
+	.features.cards {
+		gap: var(--gap);
+	}
+
+	.features h3 {
+		font-size: var(--title-small);
+	}
+
+	.features p {
+		color: var(--muted);
+		margin-block-start: 0.625rem;
+	}
+
+	.platforms {
+		display: grid;
+		gap: var(--gap);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		margin-block-start: var(--gap-large);
+	}
+
+	.platforms > li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.875rem;
+	}
+
+	.platforms h3 {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.625rem;
+	}
+
+	/* What a file weighs, on the second line its button keeps for it. */
+	.button[data-files] {
+		flex-direction: column;
+		line-height: 1.35;
+		min-block-size: 4.25rem;
+		padding-inline: 1rem;
+		text-align: center;
+	}
+
+	.size {
+		font-size: var(--text-small);
+		font-weight: 400;
+	}
+
+	.platforms summary {
+		cursor: pointer;
+		padding-block: 0.625rem;
+	}
+
+	.platforms details li {
+		padding-block: 0.375rem;
+	}
+
+	/* ======= Figures ======= */
+
+	.figures {
+		display: grid;
+		gap: var(--gap);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		margin-block-start: var(--gap-large);
+	}
+
+	.figures li {
+		color: var(--muted);
+		text-align: center;
+	}
+
+	.figures strong {
+		color: var(--ink);
+		display: block;
+		font-family: var(--display);
+		font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+		letter-spacing: -0.03em;
+		line-height: 1.2;
+	}
+
+	.figures small {
+		display: block;
+		font-size: var(--text-small);
+		margin-block-start: 0.375rem;
+	}
+
+	/* ======= Under a section ======= */
+
+	/* A remark on what the section shows. */
+	.note {
+		color: var(--muted);
+		margin: 1.75rem auto 0;
+		max-inline-size: 38rem;
+		text-align: center;
+	}
+
+	/* The way to the page with the details. */
+	.next-page {
+		margin-block-start: 2.5rem;
+		text-align: center;
+	}
+
+	/* A narrow column for what is read rather than looked at. */
+	.column {
+		margin-inline: auto;
+		max-inline-size: 42rem;
+	}
+
+	/* Short names side by side. */
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: center;
+		margin-block-start: 2rem;
+	}
+
+	.chips li {
+		border: var(--hairline) solid var(--edge);
+		border-radius: var(--round);
+		padding: 0.375rem 1rem;
+	}
+
+	/* A list, a table or an answer one asks for. */
+	.fold {
+		border-block: var(--hairline) solid var(--line);
+	}
+
+	.fold + .fold {
+		border-block-start: 0;
+	}
+
+	.fold > summary {
+		align-items: center;
+		cursor: pointer;
+		display: flex;
+		font-weight: 600;
+		gap: 1rem;
+		justify-content: space-between;
+		list-style: none;
+		min-block-size: 3.5rem;
+		overflow-wrap: anywhere;
+		padding-block: 0.75rem;
+	}
+
+	.fold > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.fold > summary::after {
+		block-size: 1em;
+		content: '+' / '';
+		flex: none;
+		font-size: 1.5rem;
+		font-weight: 400;
+		/* A square: turned, a taller box would stick out of the window. */
+		inline-size: 1em;
+		line-height: 1;
+		text-align: center;
+		transition: rotate 0.2s;
+	}
+
+	.fold:where([open]) > summary::after {
+		rotate: 45deg;
+	}
+
+	.stage {
+		margin-block-start: clamp(2.5rem, 2rem + 3vw, 4rem);
+	}
+
+	.small {
+		color: var(--muted);
+		font-size: var(--text-small);
+	}
+
+	/* ======= Plain pages ======= */
+
+	.page-title {
+		padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) 2rem;
+		text-align: center;
+	}
+
+	.page-title h1 {
+		font-size: var(--title);
+	}
+
+	.page-title .lead {
+		margin: 1rem auto 0;
+		max-inline-size: 42rem;
+	}
+
+	.tabs ul {
+		border-block-end: var(--hairline) solid var(--line);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.5rem;
+		justify-content: center;
+	}
+
+	.tabs a {
+		align-items: center;
+		color: var(--muted);
+		display: flex;
+		justify-content: center;
+		min-block-size: 3rem;
+		min-inline-size: var(--target);
+		text-decoration: none;
+	}
+
+	.tabs a[aria-current] {
+		box-shadow: inset 0 -0.1875rem var(--accent);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	/* ======= Tables and catalogue ======= */
+
+	.matrix {
+		border-collapse: collapse;
+		font-size: var(--text-small);
+		inline-size: 100%;
+		margin-block: 1.5rem;
+	}
+
+	.matrix th,
+	.matrix td {
+		border-block-end: var(--hairline) solid var(--line);
+		padding: 0.75rem 1rem 0.75rem 0;
+		text-align: start;
+		vertical-align: top;
+	}
+
+	/* The abbreviation lists: two columns of text, whatever its length. */
+	.entries {
+		max-inline-size: 44rem;
+		table-layout: fixed;
+	}
+
+	.entries td {
+		overflow-wrap: anywhere;
+		padding-block: 0.375rem;
+		white-space: pre-wrap;
+	}
+
+	.matrix thead th {
+		vertical-align: bottom;
+	}
+
+	.matrix .yes {
+		font-weight: 600;
+	}
+
+	.matrix abbr {
+		text-decoration: none;
+	}
+
+	.notes {
+		display: grid;
+		gap: var(--gap);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+		margin-block-start: var(--gap-large);
+	}
+
+	.notes > li {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.notes h3 {
+		font-size: var(--title-small);
+	}
+
+	.notes .side {
+		font-family: var(--sans);
+		font-size: 1rem;
+		letter-spacing: 0;
+	}
+
+	.notes .facts {
+		border-block-start: var(--hairline) solid var(--line);
+		margin-block-start: auto;
+		padding-block-start: 0.75rem;
+	}
+
+	.notes .facts,
+	.notes details {
+		color: var(--muted);
+		font-size: var(--text-small);
+	}
+
+	.notes li ul {
+		display: grid;
+		gap: 0.375rem;
+		list-style: disc;
+		padding-inline-start: 1.25rem;
+	}
+
+	.notes summary {
+		cursor: pointer;
+		padding-block: 0.625rem;
+	}
+
+	.notes a {
+		overflow-wrap: anywhere;
+	}
+
+	.notes details a {
+		align-items: center;
+		display: inline-flex;
+		min-block-size: var(--target);
+	}
+
+	.scroll {
+		overflow-x: auto;
+	}
+
+	@media (forced-colors: active) {
+		.ranking .track span {
+			background: CanvasText;
+		}
+	}
+}
