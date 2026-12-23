@@ -26,6 +26,11 @@ APP_FOLDER = json.loads(
     ).read_text(encoding="utf-8")
 )["products"]["app"]["current"]["folder"]
 
+# How long a launch may take before the test calls it hung. Each wait ends as
+# soon as its event comes, so this only has to outlast a machine whose every
+# core runs other suites: there a launch took over ten seconds (2026-12-23).
+SETTLE_SECONDS = 60
+
 
 class SessionLockTests(unittest.TestCase):
     """Children must never keep a terminated daemon's singleton lock alive."""
@@ -258,7 +263,7 @@ class SessionLockTests(unittest.TestCase):
             first = subprocess.Popen(launch, env=environment, stderr=subprocess.DEVNULL)
             second = None
             try:
-                deadline = time.monotonic() + 10
+                deadline = time.monotonic() + SETTLE_SECONDS
                 while not (marks.exists() and "start" in marks.read_text()):
                     self.assertLess(time.monotonic(), deadline, "the first daemon never started")
                     time.sleep(0.05)
@@ -271,7 +276,7 @@ class SessionLockTests(unittest.TestCase):
                 )
                 second = subprocess.Popen(launch, env=environment, stderr=subprocess.DEVNULL)
                 first.wait(timeout=20)
-                deadline = time.monotonic() + 20
+                deadline = time.monotonic() + SETTLE_SECONDS
                 while marks.read_text().count("start") < 2:
                     self.assertLess(time.monotonic(), deadline, "the second launch never took over")
                     time.sleep(0.05)
@@ -348,14 +353,14 @@ class SessionLockTests(unittest.TestCase):
             first = launch(original, first_clone)
             second = None
             try:
-                deadline = time.monotonic() + 10
+                deadline = time.monotonic() + SETTLE_SECONDS
                 while not (marks.exists() and "start" in marks.read_text()):
                     self.assertLess(time.monotonic(), deadline, "the first daemon never started")
                     time.sleep(0.05)
                 second = launch(
                     installed(second_driver) if second_driver else original, second_clone
                 )
-                deadline = time.monotonic() + 10
+                deadline = time.monotonic() + SETTLE_SECONDS
                 while second.poll() is None and marks.read_text().count("start") < 2:
                     self.assertLess(time.monotonic(), deadline, "the second launch never settled")
                     time.sleep(0.05)
