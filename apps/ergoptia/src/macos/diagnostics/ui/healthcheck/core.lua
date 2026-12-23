@@ -263,6 +263,12 @@ end
 local ADAPTER_SPECS = {
 	-- Reachable interfaces only; native execution and consent are checked separately.
 	{
+		id       = "core.ui.adapters.first_paint",
+		contract = { "hold" },
+		-- Every page window's chrome holds it (core/ui/ui/builder.lua).
+		wired    = true,
+	},
+	{
 		id       = "shortcuts.adapters.auto_click_native",
 		contract = { "frontmost", "session_properties", "mouse_position", "set_mouse_position",
 			"absolute_time_ns", "preferred_languages" },
