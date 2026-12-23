@@ -132,14 +132,24 @@ function resolveLua(from, spec, index) {
 	return (near.length ? near : matches).sort((a, b) => a.length - b.length)[0];
 }
 
-/** The import graph of the measured files. */
-function importGraph(facts) {
+/**
+ * The import graph of the measured files. A Lua name is resolved from where a
+ * file runs: a package file runs from its module mount, which is not measured,
+ * so without its place every import across the mount would vanish from the graph.
+ * @param {Map<string, object>} facts The measured files.
+ * @param {Map<string, string>} [places] Each mounted file's mount path.
+ * @returns {Map<string, string[]>} File to the files it imports.
+ */
+function importGraph(facts, places = new Map()) {
 	const known = new Set(facts.keys());
-	const lua = luaSuffixIndex(known);
+	const placeOf = (file) => places.get(file) ?? file;
+	const fileAt = new Map([...known].map((file) => [placeOf(file), file]));
+	const lua = luaSuffixIndex(new Set(fileAt.keys()));
+	const resolve = (file, spec) => fileAt.get(resolveLua(placeOf(file), spec, lua));
 	const graph = new Map();
 	for (const [file, f] of facts) {
 		const edges = f.imports
-			.map((spec) => (f.lang === 'js' ? resolveJs(file, spec, known) : resolveLua(file, spec, lua)))
+			.map((spec) => (f.lang === 'js' ? resolveJs(file, spec, known) : resolve(file, spec)))
 			.filter((target) => target && target !== file);
 		graph.set(file, edges);
 	}
