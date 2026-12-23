@@ -251,6 +251,33 @@ function M.convert(sql, device_id, cipher)
 	return splice(sql, row.values, replaced), changed, kept
 end
 
+--- Replaces one text column of a statement that inserts into one table, on
+--- whichever device the row was written.
+--- @param sql string One complete statement, with the blanks and comments before it.
+--- @param table_name string Every other statement is returned as it is.
+--- @param column string
+--- @param replace function fn(value, field) -> string|nil, reason: the text to store
+---   instead, nil to leave it; field(name) reads another text column of the row.
+--- @return string|nil sql The statement to store, nil when it cannot be converted.
+--- @return integer|string changed Values replaced, or the reason of the refusal.
+--- @return integer|nil kept Always 0: nothing here depends on a key.
+function M.replace_value(sql, table_name, column, replace)
+	local start = code_start(sql)
+	if sql:sub(start, start + 80):match(INSERT_PREFIX) ~= table_name then return sql, 0, 0 end
+	local row, unreadable = read_row(sql, start)
+	if not row then return nil, unreadable end
+	local function field(name)
+		local position = row.index[name]
+		return position and SqliteLiteral.decode(trimmed(sql, row.values[position])) or nil
+	end
+	local value = field(column)
+	if value == nil then return sql, 0, 0 end
+	local text, reason = replace(value, field)
+	if reason then return nil, reason end
+	if text == nil then return sql, 0, 0 end
+	return splice(sql, row.values, { [row.index[column]] = "'" .. SqliteLiteral.escape(text) .. "'" }), 1, 0
+end
+
 
 
 
@@ -284,6 +311,8 @@ end
 --- Starts or resumes the rewrite of one ledger.
 --- @param options table {
 ---   device_id = string, cipher = the driver's text cipher,
+---   convert = function|nil: what to do with each statement instead of sealing
+---     it, with the results of M.convert; it needs neither device nor cipher,
 ---   state = table|nil: what state() returned before a stop, for this same ledger,
 ---   files = {
 ---     read = function(offset, count) -> string|nil: the ledger's bytes, "" at its end,
@@ -296,7 +325,11 @@ end
 --- @return table rewrite { step, state, cancel }
 function M.new(options)
 	local files, device_id, cipher = options.files, options.device_id, options.cipher
-	assert(type(device_id) == "string" and device_id ~= "", "a ledger rewrite needs its device")
+	local convert = options.convert
+	if convert == nil then
+		assert(type(device_id) == "string" and device_id ~= "", "a ledger rewrite needs its device")
+		convert = function(sql) return M.convert(sql, device_id, cipher) end
+	end
 	for _, name in ipairs({ "read", "write", "publish", "discard" }) do
 		assert(type(files[name]) == "function", "a ledger rewrite needs the port " .. name)
 	end
@@ -311,7 +344,7 @@ function M.new(options)
 		repeat
 			local finish = M.statement_end(text, consumed + 1)
 			if not finish then break end
-			local converted, changed, kept = M.convert(text:sub(consumed + 1, finish), device_id, cipher)
+			local converted, changed, kept = convert(text:sub(consumed + 1, finish))
 			if not converted then return nil, changed end
 			out[#out + 1], size, consumed = converted, size + #converted, finish
 			state.changed, state.kept = state.changed + changed, state.kept + kept
