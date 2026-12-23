@@ -38,7 +38,7 @@ const { app } = require('../lib/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
-const { readGaps, readPhases, servesAtTheEnd } = require('./ahk-reload-report.cjs');
+const { describeReload, readGaps, readPhases, servesAtTheEnd } = require('./ahk-reload-report.cjs');
 const { driverScript, typistScript } = require('./ahk-reload-scripts.cjs');
 const {
 	DEFAULT_AHK,
@@ -312,7 +312,7 @@ async function runReloads(
 
 async function main() {
 	const options = parseArgs(process.argv.slice(2));
-	const { gaps, phases, log } = await runReloads(options);
+	const { gaps, phases, log, typed } = await runReloads(options);
 	// A reload that fell back to the ordinary one would be measured as a prepared one.
 	const lines = log.split(/\r?\n/).filter((line) => /prepared (?:driver|reload)/.test(line));
 	const fallbacks = lines.filter((line) => line.includes('started again as an ordinary one'));
@@ -324,7 +324,12 @@ async function main() {
 			`${fallbacks.length} of ${options.reloads} reloads fell back, ` +
 				`${complete.length} were prepared to the end:\n${lines.join('\n')}`
 		);
-	gaps.forEach((gap, index) => console.log(JSON.stringify({ ...gap, ...phases[index] })));
+	gaps.forEach((gap, index) => {
+		console.log(JSON.stringify({ ...gap, ...phases[index] }));
+		if (gap.lost !== 0) console.log(`  ${describeReload(typed, index)}`);
+	});
+	const stalls = log.split(/\r?\n/).filter((line) => line.includes('Keyboard hook stall'));
+	if (stalls.length > 0) console.log(`Stalls of the driver:\n${stalls.join('\n')}`);
 }
 
 module.exports = { createDriver, parseArgs, runReloads };

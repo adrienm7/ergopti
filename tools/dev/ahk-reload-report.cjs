@@ -13,6 +13,8 @@
 
 // A press is lost until its character comes.
 const LOST_BY = { p: 1, c: -1 };
+// How many events are shown on each side of a wait.
+const TIMELINE_EVENTS = 24;
 const LAST_KEYS = 5;
 
 /**
@@ -86,4 +88,32 @@ function readPhases(log) {
 	return phases;
 }
 
-module.exports = { readGaps, readPhases, servesAtTheEnd };
+/**
+ * What the typist saw around the longest wait of one reload, for a count that does not
+ * match: « p120 c131 » is a press 120 ms after the request and its character, « C » a
+ * transformed one.
+ * @param {string} report As readGaps reads it.
+ * @param {number} index Which reload, from 0.
+ * @returns {string}
+ */
+function describeReload(report, index) {
+	const plain = /^c \d+ (\d+)$/m.exec(report)?.[1];
+	const [, ...reloads] = report.split(/^r /m);
+	const events = reloads[index]
+		.split('\n')
+		.map((line) => line.trim().split(' '))
+		.filter(([kind]) => kind);
+	const asked = Number(events.shift()[0]);
+	const seen = events.map(([kind, tick, code]) => ({
+		tick: Number(tick) - asked,
+		name: kind === 'c' && code !== plain ? 'C' : kind
+	}));
+	const waits = seen.map(({ tick }, at) => tick - (seen[at - 1]?.tick ?? tick));
+	const longest = waits.indexOf(Math.max(...waits));
+	return seen
+		.slice(Math.max(0, longest - TIMELINE_EVENTS), longest + TIMELINE_EVENTS)
+		.map(({ name, tick }) => `${name}${tick}`)
+		.join(' ');
+}
+
+module.exports = { describeReload, readGaps, readPhases, servesAtTheEnd };
