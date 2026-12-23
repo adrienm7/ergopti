@@ -527,6 +527,7 @@ InstallSendNoOps()
 #Include unit/core/lifecycle/engine/test_siho_boot_window.ahk
 #Include unit/core/ui/windows/test_manager_force_foreground.ahk
 #Include unit/core/ui/windows/test_manager_present_window.ahk
+#Include unit/core/ui/windows/test_windows_left_at_exit.ahk
 #Include unit/core/ui/windows/test_native_dialog_titles.ahk
 #Include unit/core/ui/windows/test_input_box_single_instance.ahk
 #Include unit/core/ui/windows/test_app_picker_names.ahk
