@@ -1904,8 +1904,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_mode == GameChat.GAME then return false end
 		-- A double tap or a chord sequence (ADR 013) claims its steps before anything decodes them.
 		local sequences = package.loaded["shortcuts.engine.sequences"]
-		if sequences and sequences.on_key_down(keyCode, e:getFlags(),
-			e:getProperty(eventtap.event.properties.keyboardEventAutorepeat) ~= 0) then return true end
+		if sequences and sequences.on_event(e, keyCode) then return true end
 	end
 	-- An Ergopti field that records a trigger, a key or a shortcut has the
 	-- focus (M.set_recording_field): the key reaches it raw, with neither the

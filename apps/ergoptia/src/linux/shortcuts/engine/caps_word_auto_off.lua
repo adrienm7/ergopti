@@ -431,14 +431,24 @@ function M.reset_for_tests()
 	_settings, _policy, _kinds = nil, nil, nil
 end
 
---- Tells the running CapsWord session which action a tap runs: the action's keys
---- never reach the hook, so the session cannot see them.
+--- Tells the running CapsWord session which action a tap or a sequence runs: the
+--- action's keys never reach the hook, so the session cannot see them.
 --- @param action string A catalogue action id.
 function M.tell_action(action)
 	local shortcuts = package.loaded["shortcuts.engine.manager"]
 	if type(shortcuts) == "table" and type(shortcuts.caps_word_observe_action) == "function" then
 		shortcuts.caps_word_observe_action(action)
 	end
+end
+
+--- Tells it a chord the daemon posts for a sequence that had swallowed it.
+--- @param modifiers table The native modifier ids of slot_roles.json.
+function M.tell_chord(modifiers)
+	local shortcuts = package.loaded["shortcuts.engine.manager"]
+	if type(shortcuts) ~= "table" or type(shortcuts.caps_word_observe_control) ~= "function" then return end
+	local held = {}
+	for _, name in ipairs(modifiers) do held[name == "super" and "meta" or name] = true end
+	shortcuts.caps_word_observe_control("shortcut", { mods = held })
 end
 
 return M

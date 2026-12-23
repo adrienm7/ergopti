@@ -10,7 +10,7 @@
 --- action catalogue, a synthetic keystroke for a replay and the tooltip.
 ---
 --- FEATURES & RATIONALE:
---- 1. The keymap keyDown tap (hotstrings/engine/expander) asks on_key_down()
+--- 1. The keymap keyDown tap (hotstrings/engine/expander) asks on_event()
 ---    before it decodes the key, so a sequence's steps never reach the
 ---    application; while nothing waits an ordinary key costs one lookup. No
 ---    hs.hotkey is registered: a double tap that keeps its first press has to
@@ -36,6 +36,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local SlotRoles = require("shortcuts.engine.slot_roles")
 local DeferredWork = require("core.timing.engine.deferred_work")
 local Host = require("shortcuts.adapters.sequence_host")
+local CapsWord = require("keyboard.engine.capsword_reports")
 
 local M = {}
 
@@ -160,7 +161,10 @@ local function build(deps)
 		now = Host.now_ms,
 		schedule = function(fn, delay_ms) DeferredWork.after(delay_ms / 1000, fn, "shortcut sequence wait") end,
 		execute = function(action, binding_id)
-			DeferredWork.after(0, function() deps.execute(action, binding_id) end, "shortcut sequence action")
+			DeferredWork.after(0, function()
+				CapsWord.action(action)
+				deps.execute(action, binding_id)
+			end, "shortcut sequence action")
 		end,
 		replay = function(step)
 			local replay = M.replay_of(step)
@@ -168,7 +172,10 @@ local function build(deps)
 				Logger.error(LOG, "Cannot replay %s: no keystroke for it.", step)
 				return
 			end
-			DeferredWork.after(0, function() deps.press(replay.key, replay.modifiers) end, "shortcut sequence replay")
+			DeferredWork.after(0, function()
+				CapsWord.chord(replay.modifiers)
+				deps.press(replay.key, replay.modifiers)
+			end, "shortcut sequence replay")
 		end,
 		show_text = function(title, body)
 			local Tooltip = require("core.ui.ui.tooltip")
@@ -276,6 +283,30 @@ function M.on_key_down(keycode, flags, is_repeat)
 	end
 	if step == nil then return session:interrupt() end
 	return session:press(step, { app = deps.app, is_repeat = is_repeat == true })
+end
+
+--- Whether a key press is the sequences' to decide: it starts one, or one waits.
+--- @param keycode number
+--- @param flags table hs.eventtap flags.
+--- @return boolean
+function M.decides(keycode, flags)
+	local session, deps = Owner.session(), Owner.deps()
+	if session == nil or not deps.active() then return false end
+	local _, key = M.step_of(keycode, flags, Host.key_name(keycode))
+	return key ~= nil and session:is_candidate(key)
+end
+
+--- The keymap tap's key-down: whether it is swallowed. CapsWord hears the one it
+--- left to the sequences and they let through.
+--- @param event table hs.eventtap.event of the key-down.
+--- @param keycode number Its key code.
+--- @return boolean consumed
+function M.on_event(event, keycode)
+	local flags = event:getFlags()
+	local decided = CapsWord.running() and M.decides(keycode, flags)
+	if M.on_key_down(keycode, flags, event:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) ~= 0) then return true end
+	if decided then CapsWord.key(event) end
+	return false
 end
 
 --- The flagsChanged tap's report of a modifier edge, for lone modifier taps.

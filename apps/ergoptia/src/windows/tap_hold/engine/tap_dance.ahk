@@ -586,7 +586,8 @@ _TapDanceReadPressTouched(Dance) {
 
 ; Runs a tap: "" is the key itself, "none" nothing. The first count goes through
 ; the shared tap dispatch (CapsWord, the word reset, hotstring end keys), its
-; own guard left out: the machine has decided it is a tap.
+; own guard left out: the machine has decided it is a tap. A later count tells
+; CapsWord its own action.
 _TapDanceSendTap(Dance, Slot, ActionId) {
 	KeyId := Dance["key"]
 	if (ActionId == "none")
@@ -601,8 +602,10 @@ _TapDanceSendTap(Dance, Slot, ActionId) {
 		: TapHoldInvokeAction.Bind(KeyId, ActionId)
 	if (Slot == 1)
 		TapHoldDispatchTap(KeyId, TapFn, true)
-	else
+	else if (ActionId == "")
 		TapFn.Call()
+	else
+		CapsWordAutoOffRunAction(ActionId, TapFn)
 }
 
 _TapDancePressHold(Dance, Spec) {
