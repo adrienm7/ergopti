@@ -18,6 +18,54 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.left_click",
+		"labels": { "fr": "🖱 L Clic gauche", "en": "🖱 L Left click" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.right_click",
+		"labels": { "fr": "🖱 R Clic droit", "en": "🖱 R Right click" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.middle_click",
+		"labels": { "fr": "🖱 ◦ Clic du milieu", "en": "🖱 ◦ Middle click" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.double_click",
+		"labels": { "fr": "🖱 ×2 Double clic", "en": "🖱 ×2 Double click" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.scroll_up",
+		"labels": { "fr": "🖱 ↑ Défiler vers le haut", "en": "🖱 ↑ Scroll up" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.scroll_down",
+		"labels": { "fr": "🖱 ↓ Défiler vers le bas", "en": "🖱 ↓ Scroll down" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.scroll_left",
+		"labels": { "fr": "🖱 ← Défiler vers la gauche", "en": "🖱 ← Scroll left" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.scroll_right",
+		"labels": { "fr": "🖱 → Défiler vers la droite", "en": "🖱 → Scroll right" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.lookup",
 		"labels": { "fr": "🔍 Définition du mot", "en": "🔍 Word definition" },
 		"platforms": { "windows": false, "macos": true, "linux": false },

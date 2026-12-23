@@ -24,6 +24,7 @@ local text_utils    = require("core.text.engine.utils")
 local FileSystem    = require("core.fs.adapters.file_system")
 local KeyState      = require("platform.input.key_state")
 local SyntheticInput = require("platform.input.synthetic_input")
+local PointerActions = require("gestures.engine.pointer_actions")
 local Clipboard     = require("clipboard.adapters.clipboard")
 local ClipboardBorrowers = require("clipboard.borrowers")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
@@ -1538,6 +1539,10 @@ local SYSTEM_ACTIONS = {
 }
 for _, system_action in ipairs(SYSTEM_ACTIONS) do
 	sg(system_action, owner_action("gestures.engine.system_actions", system_action))
+end
+-- Clicks and wheel turns where the pointer is (gestures/engine/pointer_actions.lua).
+for pointer_id in pairs(PointerActions.ACTIONS) do
+	sg(pointer_id, function() return PointerActions.run(pointer_id) end)
 end
 -- The application is the binding's own parameter, as for open_url.
 sg("run_program", function(binding) return M.run_program(binding) end)

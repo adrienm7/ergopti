@@ -60,6 +60,7 @@ local AiActions = require("shortcuts.engine.ai_actions")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SystemActions = require("gestures.engine.system_actions")
+local PointerActions = require("gestures.adapters.pointer_actions")
 local BackgroundCommands = require("gestures.engine.background_commands")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
@@ -778,6 +779,10 @@ local _action_handlers = {}
 -- word-capitalisation delimiter) can be published, once, after the output is certain.
 local _effect_observer = nil
 
+-- Told the evdev button of every click a pointer action sent: the mouse that
+-- did not move is not read, and the caret did.
+local _click_observer = nil
+
 local function _execute_action(action_name, go_next, binding)
 	if not action_name or action_name == "none" then return end
 
@@ -992,6 +997,11 @@ local function _execute_action(action_name, go_next, binding)
 		return
 	end
 
+	if PointerActions.ACTIONS[action_name] then
+		PointerActions.run(action_name, { holding = _click_holds.holding, on_click = _click_observer })
+		return
+	end
+
 	local workspace = WORKSPACE_ACTIONS[action_name]
 	if workspace then
 		-- Waited for: only the switcher's answer says whether the desktop's own
@@ -1094,6 +1104,7 @@ function M.is_runnable(action_name)
 		or BUILTIN_HANDLERS[action_name] ~= nil
 		or SystemActions.COMMANDS[action_name] ~= nil
 		or SystemActions.HANDLERS[action_name] ~= nil
+		or PointerActions.ACTIONS[action_name] ~= nil
 end
 
 --- Every id the executor can run, for the catalogue parity test's reverse
@@ -1105,7 +1116,7 @@ function M.runnable_action_ids()
 	for _, source in ipairs({ MODIFIER_ACTION_COMMANDS, _EMIT_ROWS, OPEN_WINDOW, OPEN_PATH,
 		OPEN_LOG, WORKSPACE_ACTIONS, MEDIA_ACTIONS,
 		_action_handlers, SCREENSHOT_COMMANDS, DIRECT_COMMANDS, BUILTIN_HANDLERS,
-		SystemActions.COMMANDS, SystemActions.HANDLERS }) do
+		SystemActions.COMMANDS, SystemActions.HANDLERS, PointerActions.ACTIONS }) do
 		for action_name in pairs(source) do
 			if not seen[action_name] then
 				seen[action_name] = true
@@ -2283,6 +2294,16 @@ function M.set_effect_observer(observer)
 		error("the action effect observer must be a function or nil", 2)
 	end
 	_effect_observer = observer
+end
+
+--- Installs the one observer of the clicks the pointer actions send, so the
+--- daemon treats them as the physical clicks they stand for.
+--- @param observer function|nil fn(evdev_button_code), or nil to remove.
+function M.set_click_observer(observer)
+	if observer ~= nil and type(observer) ~= "function" then
+		error("the click observer must be a function or nil", 2)
+	end
+	_click_observer = observer
 end
 
 --- Runs one action by name, whatever asked for it.

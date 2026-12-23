@@ -540,6 +540,14 @@ aux_shell_timeout_ms = 10000
 # and AHK: gestures/engine/system_actions.ahk keep a copy of the same count.
 new_text_file_name_attempts = 100
 
+# Wheel notches one scroll_up, scroll_down, scroll_left or scroll_right action
+# turns: what one notch of a real wheel scrolls is a few lines, too little for
+# one press of a key.
+# HS: gestures/engine/pointer_actions.lua. LX: gestures/adapters/pointer_actions.lua.
+# AHK: the emit_ahk sequences of _shared/shortcuts/data/actions/actions.toml,
+# which tools/test/test-scroll-notches-single-source.cjs compares with this.
+scroll_action_notches = 3
+
 # Longest a hidden run_command child may run before it is stopped and its
 # failure notified (a terminal window is the user's own and is not bounded).
 # HS: gestures/user_actions.lua. LX: gestures/engine/user_actions.lua.

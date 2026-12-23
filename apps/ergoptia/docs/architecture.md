@@ -64,6 +64,7 @@ graph TD
         LINUX_owner_worker["OwnerWorker.lua"]
         LINUX_pac_runtime["PacRuntime.lua"]
         LINUX_paste_report["PasteReport.lua"]
+        LINUX_pointer_actions["PointerActions.lua"]
         LINUX_pointer_warp["PointerWarp.lua"]
         LINUX_program_providers["ProgramProviders.lua"]
         LINUX_program_runner["ProgramRunner.lua"]

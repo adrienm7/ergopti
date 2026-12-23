@@ -20,8 +20,16 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "none" })
 	Items.Push({ Kind: "heading", Level: 1, Key: "sg_actions.sg_order.header.grp_input" })
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.mouse_nav" })
+	Items.Push({ Kind: "action", Id: "left_click" })
+	Items.Push({ Kind: "action", Id: "right_click" })
+	Items.Push({ Kind: "action", Id: "middle_click" })
+	Items.Push({ Kind: "action", Id: "double_click" })
 	Items.Push({ Kind: "action", Id: "left_click_toggle" })
 	Items.Push({ Kind: "action", Id: "right_click_toggle" })
+	Items.Push({ Kind: "action", Id: "scroll_up" })
+	Items.Push({ Kind: "action", Id: "scroll_down" })
+	Items.Push({ Kind: "action", Id: "scroll_left" })
+	Items.Push({ Kind: "action", Id: "scroll_right" })
 	Items.Push({ Kind: "action", Id: "app_switcher" })
 	Items.Push({ Kind: "action", Id: "app_window_previous" })
 	Items.Push({ Kind: "action", Id: "alt_tab_windows" })
@@ -294,6 +302,7 @@ GestureActionCatalogueData() {
 	Actions["display_mirror_toggle"] := { Family: "sg", LabelKey: "sg_actions.display_mirror_toggle", Parameter: "", Confirm: false }
 	Actions["doc_end"] := { Family: "sg", LabelKey: "sg_actions.doc_end", Parameter: "", Confirm: false }
 	Actions["doc_start"] := { Family: "sg", LabelKey: "sg_actions.doc_start", Parameter: "", Confirm: false }
+	Actions["double_click"] := { Family: "sg", LabelKey: "sg_actions.double_click", Parameter: "", Confirm: false }
 	Actions["eject_all_disks"] := { Family: "sg", LabelKey: "sg_actions.eject_all_disks", Parameter: "", Confirm: false }
 	Actions["empty_trash"] := { Family: "sg", LabelKey: "sg_actions.empty_trash", Parameter: "", Confirm: true }
 	Actions["end"] := { Family: "sg", LabelKey: "sg_actions.end", Parameter: "", Confirm: false }
@@ -304,6 +313,7 @@ GestureActionCatalogueData() {
 	Actions["fullscreen"] := { Family: "sg", LabelKey: "sg_actions.fullscreen", Parameter: "", Confirm: false }
 	Actions["home"] := { Family: "sg", LabelKey: "sg_actions.home", Parameter: "", Confirm: false }
 	Actions["hotstring_palette"] := { Family: "sg", LabelKey: "sg_actions.hotstring_palette", Parameter: "", Confirm: false }
+	Actions["left_click"] := { Family: "sg", LabelKey: "sg_actions.left_click", Parameter: "", Confirm: false }
 	Actions["left_click_toggle"] := { Family: "sg", LabelKey: "sg_actions.left_click_toggle", Parameter: "", Confirm: false }
 	Actions["line_down"] := { Family: "sg", LabelKey: "sg_actions.line_down", Parameter: "", Confirm: false }
 	Actions["line_end"] := { Family: "sg", LabelKey: "sg_actions.line_end", Parameter: "", Confirm: false }
@@ -339,6 +349,7 @@ GestureActionCatalogueData() {
 	Actions["maximize"] := { Family: "sg", LabelKey: "sg_actions.maximize", Parameter: "", Confirm: false }
 	Actions["menu_command"] := { Family: "sg", LabelKey: "sg_actions.menu_command", Parameter: "menu_item", Confirm: false }
 	Actions["mic_mute_toggle"] := { Family: "sg", LabelKey: "sg_actions.mic_mute_toggle", Parameter: "", Confirm: false }
+	Actions["middle_click"] := { Family: "sg", LabelKey: "sg_actions.middle_click", Parameter: "", Confirm: false }
 	Actions["minimize_all"] := { Family: "sg", LabelKey: "sg_actions.minimize_all", Parameter: "", Confirm: false }
 	Actions["mute"] := { Family: "sg", LabelKey: "sg_actions.mute", Parameter: "", Confirm: false }
 	Actions["nav_back"] := { Family: "sg", LabelKey: "sg_actions.nav_back", Parameter: "", Confirm: false }
@@ -389,6 +400,7 @@ GestureActionCatalogueData() {
 	Actions["pick_color"] := { Family: "sg", LabelKey: "sg_actions.pick_color", Parameter: "", Confirm: false }
 	Actions["quit_frontmost_app"] := { Family: "sg", LabelKey: "sg_actions.quit_frontmost_app", Parameter: "", Confirm: false }
 	Actions["redo"] := { Family: "sg", LabelKey: "sg_actions.redo", Parameter: "", Confirm: false }
+	Actions["right_click"] := { Family: "sg", LabelKey: "sg_actions.right_click", Parameter: "", Confirm: false }
 	Actions["right_click_toggle"] := { Family: "sg", LabelKey: "sg_actions.right_click_toggle", Parameter: "", Confirm: false }
 	Actions["run_command"] := { Family: "sg", LabelKey: "sg_actions.run_command", Parameter: "command", Confirm: false }
 	Actions["run_program"] := { Family: "sg", LabelKey: "sg_actions.run_program", Parameter: "program", Confirm: false }
@@ -406,6 +418,10 @@ GestureActionCatalogueData() {
 	Actions["script_quit"] := { Family: "sg", LabelKey: "sg_actions.script_quit", Parameter: "", Confirm: false }
 	Actions["script_reload"] := { Family: "sg", LabelKey: "sg_actions.script_reload", Parameter: "", Confirm: false }
 	Actions["script_save_reload"] := { Family: "sg", LabelKey: "sg_actions.script_save_reload", Parameter: "", Confirm: false }
+	Actions["scroll_down"] := { Family: "sg", LabelKey: "sg_actions.scroll_down", Parameter: "", Confirm: false }
+	Actions["scroll_left"] := { Family: "sg", LabelKey: "sg_actions.scroll_left", Parameter: "", Confirm: false }
+	Actions["scroll_right"] := { Family: "sg", LabelKey: "sg_actions.scroll_right", Parameter: "", Confirm: false }
+	Actions["scroll_up"] := { Family: "sg", LabelKey: "sg_actions.scroll_up", Parameter: "", Confirm: false }
 	Actions["search_web"] := { Family: "sg", LabelKey: "sg_actions.search_web", Parameter: "search_url", Confirm: false }
 	Actions["sel_down"] := { Family: "sg", LabelKey: "sg_actions.sel_down", Parameter: "", Confirm: false }
 	Actions["sel_left"] := { Family: "sg", LabelKey: "sg_actions.sel_left", Parameter: "", Confirm: false }

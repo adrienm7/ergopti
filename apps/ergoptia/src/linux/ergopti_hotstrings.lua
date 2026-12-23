@@ -2893,6 +2893,7 @@ local function main()
 		Logger.debug(LOG, "Pointer click — text privacy state invalidated, buffer reset (word start: %s).",
 			tostring(at_word_start))
 	end
+	if gestures then gestures.set_click_observer(on_click) end
 
 	-- A pointer event of a checked kind ends CapsWord: the hand has left the
 	-- keyboard. The hook reports every press of an observed pointer, every touch

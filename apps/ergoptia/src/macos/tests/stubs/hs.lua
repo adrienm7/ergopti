@@ -873,6 +873,15 @@ M.eventtap = {
 				post = function(self) return self end,
 			}
 		end,
+		newScrollEvent = function(offsets, mods, unit)
+			local properties = {}
+			return {
+				t = 22, offsets = offsets, mods = mods, unit = unit,
+				getProperty = function(_, prop) return properties[prop] or 0 end,
+				setProperty = function(self, prop, value) properties[prop] = value; return self end,
+				post = function(self) return self end,
+			}
+		end,
 	},
 	checkKeyboardModifiers = function() return {} end,
 	-- Like the real call, a table of the buttons held at this instant.
