@@ -914,6 +914,7 @@
 		"test:typing-metrics-partial-live": "node ./tools/test/test-typing-metrics-partial-live.cjs",
 		"test:linux-bundle-archive-publication": "node ./tools/test/test-linux-bundle-archive-publication.cjs",
 		"test:linux-legacy-update-probes": "node ./tools/test/test-linux-legacy-update-probes.cjs",
+		"test:macos-published-update-probes": "node ./tools/test/test-macos-published-update-probes.cjs",
 		"test:linux-layout-bom-gate": "node ./tools/test/test-linux-layout-bom-gate.cjs",
 		"test:linux-layout-python-floor": "node ./tools/test/test-linux-layout-python-floor.cjs",
 		"test:windows-config-timer-custody-bound": "node ./tools/test/test-windows-config-timer-custody-bound.cjs",

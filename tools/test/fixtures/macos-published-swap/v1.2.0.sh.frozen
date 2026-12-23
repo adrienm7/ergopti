@@ -1,0 +1,130 @@
+set -u
+pid=$1; app=$2; staged=$3; previous=$4
+# Stage/destination filesystem admission begins
+parent=${app%/*}; [ -n "$parent" ] || parent=/
+[ -d "$staged" ] && [ ! -L "$staged" ] || { echo "The verified app is not an owned directory."; exit 1; }
+staged_device=$(/usr/bin/stat -f '%d' "$staged") || exit 1
+parent_device=$(/usr/bin/stat -L -f '%d' "$parent") || exit 1
+for device in "$staged_device" "$parent_device"; do
+	case "$device" in ""|*[!0-9]*) echo "The replacement filesystem identity is invalid."; exit 1 ;; esac
+done
+[ "$staged_device" = "$parent_device" ] || { echo "The verified app is not on the installation filesystem: nothing was replaced."; exit 1; }
+if [ -e "$previous" ] || [ -L "$previous" ]; then echo "Move the existing backup at $previous before retrying."; exit 1; fi
+# Stage/destination filesystem admission ends
+rename_flag=--release-rename
+launcher="$app/Contents/MacOS/ErgoptiPlus"
+receipt=$("$launcher" "$rename_flag" probe && printf .) || { echo "The native release rename role is unavailable."; exit 1; }
+[ "$receipt" = "$(printf '%s\n.' "$rename_flag")" ] || { echo "The native release rename receipt is invalid."; exit 1; }
+printf 'ARMED\n' >&3 || exit 1
+exec 3>&- || exit 1
+waited=0
+while /bin/kill -0 "$pid" 2>/dev/null; do
+	waited=$((waited + 1))
+	if [ "$waited" -gt 1200 ]; then echo "ErgoptiPlus did not quit: nothing was replaced."; exit 3; fi
+	/bin/sleep 0.1
+done
+"$launcher" "$rename_flag" move "$app" "$previous" || { echo "The installed app could not be moved aside."; /usr/bin/open -- "$app"; exit 5; }
+launcher="$previous/Contents/MacOS/ErgoptiPlus"
+# Occupied destinations are retained rather than overwritten or nested into
+replacement_path_clear() {
+	if [ -e "$app" ] || [ -L "$app" ]; then
+		echo "The replacement path is occupied: the previous app remains at $previous."
+		return 1
+	fi
+	return 0
+}
+# Occupied destination admission ends
+replacement_path_clear || exit 8
+# Successor boot-ready receiving begins
+stop_successor() {
+	pids=$1
+	[ -n "$pids" ] || pids=$(/bin/ps -axo pid=,command= | /usr/bin/awk -v root="$app/Contents/" '
+		{ pid = $1; $1 = ""; sub(/^ +/, "") }
+		index($0, root) == 1 && index($0, " --release-rename ") == 0 { print pid }')
+	for p in $pids; do /bin/kill -TERM "$p" 2>/dev/null; done
+	stop_ticks=0
+	for p in $pids; do
+		while /bin/kill -0 "$p" 2>/dev/null && [ "$stop_ticks" -lt 50 ]; do stop_ticks=$((stop_ticks + 1)); /bin/sleep 0.1; done
+		/bin/kill -KILL "$p" 2>/dev/null
+	done
+	return 0
+}
+open_until_ready() {
+	ready_dir=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/ergopti-boot-ready.XXXXXX") || { failure="no ready folder"; return 1; }
+	if ! /usr/bin/open --env "ERGOPTI_UPDATER_BOOT_READY=$ready_dir/ready" -- "$app"; then
+		/bin/rm -rf "$ready_dir"
+		failure="the app could not be opened"
+		return 1
+	fi
+	ready_ticks=0
+	while [ ! -s "$ready_dir/ready" ]; do
+		ready_ticks=$((ready_ticks + 1))
+		if [ "$ready_ticks" -gt 600 ]; then /bin/rm -rf "$ready_dir"; failure="no boot report"; return 1; fi
+		/bin/sleep 0.1
+	done
+	successor=$(/bin/cat "$ready_dir/ready")
+	# A Quit is no failed start: the boot writes quit (updater/engine/boot_ready.lua)
+	if [ "$successor" = quit ]; then /bin/rm -rf "$ready_dir"; successor=; kept="before it reported ready"; return 1; fi
+	case "$successor" in ""|*[!0-9]*) /bin/rm -rf "$ready_dir"; successor=; failure="an invalid boot report"; return 1 ;; esac
+	/bin/sleep 0.75
+	if ! /bin/kill -0 "$successor" 2>/dev/null; then
+		[ "$(/bin/cat "$ready_dir/ready" 2>/dev/null)" = quit ] && kept="during its probation"
+		/bin/rm -rf "$ready_dir"
+		[ -n "$kept" ] && return 1
+		failure="it quit during the probation"; return 1
+	fi
+	/bin/rm -rf "$ready_dir"
+	return 0
+}
+# Successor boot-ready receiving ends
+if "$launcher" "$rename_flag" move "$staged" "$app"; then
+	echo "Installed."
+	# A build carrying its boot reporter (updater/engine/boot_ready.lua) is checked; an older one is only opened
+	if [ ! -f "$app/Contents/Resources/static/ergopti_plus/macos/updater/engine/boot_ready.lua" ]; then
+		/usr/bin/open -- "$app" || { echo "The installed app could not be opened."; exit 7; }
+		exit 0
+	fi
+	successor=; failure=; kept=
+	if open_until_ready; then
+		echo "The installed app reported a healthy start."
+		# The previous app is now a superseded download: keep no copy of it, as the
+		# Windows swap deletes its .bak, so the next install finds the backup path free.
+		if /bin/rm -rf -- "$previous"; then echo "The superseded app $previous is removed."
+		else echo "The superseded app $previous could not be removed."; fi
+		exit 0
+	fi
+	if [ -n "$kept" ]; then echo "The installed app was quit $kept: it stays installed and nothing is opened."; exit 0; fi
+	stop_successor "$successor"
+	failed_app="$app.failed-$$"
+	if [ -e "$failed_app" ] || [ -L "$failed_app" ]; then
+		echo "The installed app did not start ($failure) and $failed_app is occupied: the previous app remains at $previous."
+		exit 10
+	fi
+	if ! "$launcher" "$rename_flag" move "$app" "$failed_app"; then
+		echo "The installed app did not start ($failure) and could not be moved aside: the previous app remains at $previous."
+		exit 10
+	fi
+	replacement_path_clear || exit 8
+	if ! "$launcher" "$rename_flag" move "$previous" "$app"; then
+		echo "The previous app could not be restored: it remains at $previous, the new one at $failed_app."
+		exit 8
+	fi
+	# Only the latest build that did not start is kept for diagnosis; earlier ones are superseded downloads.
+	for older in "$app".failed-*; do
+		[ "$older" = "$failed_app" ] && continue
+		[ -e "$older" ] || [ -L "$older" ] || continue
+		if /bin/rm -rf -- "$older"; then echo "The earlier failed build $older is removed."
+		else echo "The earlier failed build $older could not be removed."; fi
+	done
+	echo "The installed app did not start ($failure): the previous one is back and the new one is at $failed_app."
+	/usr/bin/open -- "$app"
+	exit 9
+fi
+replacement_path_clear || exit 8
+if ! "$launcher" "$rename_flag" move "$previous" "$app"; then
+	echo "The previous app could not be restored: it remains at $previous."
+	exit 8
+fi
+echo "The verified app could not be moved in: the previous one is back."
+/usr/bin/open -- "$app"
+exit 6
