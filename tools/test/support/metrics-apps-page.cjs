@@ -185,6 +185,8 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 		cancelAnimationFrame() {},
 		// The theme's and the page's custom properties, as the browser answers
 		// them for the light look.
+		// The page stays in the light appearance its colours are read in.
+		matchMedia: () => ({ matches: false, addEventListener() {} }),
 		getComputedStyle() {
 			return { getPropertyValue: (name) => computedProperty(properties, name) };
 		},

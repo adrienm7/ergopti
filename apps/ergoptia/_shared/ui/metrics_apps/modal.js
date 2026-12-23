@@ -135,11 +135,11 @@ function openAppDrilldown(appName) {
 			plugins: { legend: { display: false } },
 			scales: {
 				x: {
-					ticks: { color: ThemeTokens.color('grey-888'), font: { size: 9 } },
+					ticks: { color: ThemeTokens.color('metrics-text-muted'), font: { size: 9 } },
 					grid: { color: 'rgba(255,255,255,0.04)' }
 				},
 				y: {
-					ticks: { color: ThemeTokens.color('grey-888'), font: { size: 9 } },
+					ticks: { color: ThemeTokens.color('metrics-text-muted'), font: { size: 9 } },
 					grid: { color: 'rgba(255,255,255,0.04)' }
 				}
 			}

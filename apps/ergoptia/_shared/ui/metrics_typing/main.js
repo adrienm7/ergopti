@@ -321,9 +321,14 @@ document.addEventListener('i18n:applied', () => {
 		window.keycode_layout = name_keycode_layout(window.keycode_layout_source, window.driver_meta);
 });
 
-// The remaining record labels are rendered from accepted data rather than
-// data-i18n attributes. Refresh them after a late native locale delivery.
-document.addEventListener('i18n:applied', () => {
+/** Chart.js's own grey for ticks and labels is nearly invisible on a dark page. */
+function set_chart_ink() {
+	if (typeof Chart !== 'undefined') Chart.defaults.color = ThemeTokens.color('metrics-text-muted');
+}
+
+/** Draws every card, chart and table again from the data already accepted. */
+function redraw_views() {
+	set_chart_ink();
 	render_sfb_kpi();
 	render_lexical_kpi();
 	render_rhythm_kpi();
@@ -337,15 +342,14 @@ document.addEventListener('i18n:applied', () => {
 	// (ui_typing.unit_mpm). Draw them again from the data already accepted.
 	if (app_state.did_apply_initial_reset) compute_manifest_metrics();
 	apply_local_filters();
-});
+}
+
+// These labels come from accepted data, not data-i18n: a late locale redraws them.
+document.addEventListener('i18n:applied', redraw_views);
 
 document.addEventListener('DOMContentLoaded', () => {
-	// Set Chart.js default tick/label color based on system color scheme.
-	// The default rgba(0,0,0,0.6) is nearly invisible in dark mode.
-	if (typeof Chart !== 'undefined') {
-		const is_dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-		Chart.defaults.color = is_dark ? 'rgba(220,220,220,0.85)' : 'rgba(0,0,0,0.7)';
-	}
+	set_chart_ink();
+	ThemeTokens.onAppearanceChange(redraw_views);
 
 	// Global keyboard shortcuts
 	document.addEventListener('keydown', (e) => {
