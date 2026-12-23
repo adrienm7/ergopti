@@ -730,11 +730,23 @@ buffered-file flush would then race the successor or not run at all.
 OnExit runs on the thread that answers the hook's `#HotIf` questions. A key struck
 during the teardown waited up to a second for each criterion and came out nowhere,
 and `LLM_NavEventOwner_Stop`, which joins its hook thread, waited behind that key:
-4 s in one Wine trace. The successor then gave up on the mutex after 3 s and left no
-driver (5 hosted machines out of 6, one press every 15 ms, 2026-12-23). Action:
+4 s in one Wine trace. Action:
 nothing slow before `ExitKeyRelease` once the exit is accepted, and code that saves
 during the exit asks `KL_CaptureHeld` or `ExitKeyReleaseHoldsSuspend`, never
 `A_IsSuspended` alone. Measure with `tools/dev/bench-ahk-reload.cjs`.
+
+### project-webview-must-end-before-the-script-does
+
+A WebView2 controller still being created when the driver exits crashes it.
+AutoHotkey destroys the remaining windows after the script's objects; WebView2
+answers `WM_NCDESTROY` by calling the completion handler, which runs into freed
+memory (0xc0000005 in AutoHotkey64.exe under `NtUserDestroyWindow`). Windows Error
+Reporting then keeps the process, all threads suspended, for 2 to 6 s: the mutex
+stays held, the next driver used to give up after 3 s, and no driver was left. The
+warm-up takes seconds on a cold machine, so only a first reload or quit showed it,
+and it passed for an effect of fast typing until the two were run in the other
+order. Action: destroy such a window inside OnExit (`WebViewBrowserWarmup.Retire`),
+and compare two conditions in both orders on fresh machines.
 
 ### project-ahk-restart-closes-the-newest-window-with-the-title
 
