@@ -6219,6 +6219,7 @@
 	"menu.hotstrings.french_magickey.places": "Lugares: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Abreviaturas inglesas",
 	"menu.hotstrings.english_autocorrection.contractions": "Contracciones inglesas con apóstrofo tipográfico: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Faltas de ortografía inglesas frecuentes: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "No disponible: Esta carpeta es un enlace a un directorio o supera la profundidad de búsqueda admitida.",
 	"menu.hotstrings.personal_file_unavailable": "No disponible: Los controles independientes no están disponibles porque esta fuente no se puede leer de forma segura o su propiedad es ambigua.",
 	"menu.hotstrings.personal_source_unavailable": "No disponible: el archivo de origen no tiene un propietario exclusivo actual.",

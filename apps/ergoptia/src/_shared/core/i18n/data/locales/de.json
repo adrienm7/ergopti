@@ -6219,6 +6219,7 @@
 	"menu.hotstrings.french_magickey.places": "Orte: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Englische Abkürzungen",
 	"menu.hotstrings.english_autocorrection.contractions": "Englische Kontraktionen mit typografischem Apostroph: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Häufige englische Rechtschreibfehler: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Nicht verfügbar: Dieser Ordner ist eine Verzeichnisverknüpfung oder überschreitet die unterstützte Suchtiefe.",
 	"menu.hotstrings.personal_file_unavailable": "Nicht verfügbar: Unabhängige Einstellungen sind nicht verfügbar, da diese Quelle nicht sicher gelesen werden kann oder ihr Besitzer nicht eindeutig ist.",
 	"menu.hotstrings.personal_source_unavailable": "Nicht verfügbar: Die Quelldatei hat derzeit keinen eindeutigen exklusiven Besitzer.",

@@ -391,6 +391,34 @@
 			}
 		},
 		{
+			"id": "english_autocorrection.misspellings.recieve",
+			"family": "english_autocorrection",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/autocorrection.toml",
+			"section": "misspellings",
+			"trigger": "recieve",
+			"buffer": "recieve",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "receive",
+				"backspace_count": 7
+			}
+		},
+		{
+			"id": "english_autocorrection.misspellings.teh",
+			"family": "english_autocorrection",
+			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/autocorrection.toml",
+			"section": "misspellings",
+			"trigger": "teh",
+			"buffer": "teh",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "the",
+				"backspace_count": 3
+			}
+		},
+		{
 			"id": "english_magickey.abbreviations.idk★",
 			"family": "english_magickey",
 			"file": "{ergoptia.shared}/hotstrings/data/catalogue/english/magickey.toml",

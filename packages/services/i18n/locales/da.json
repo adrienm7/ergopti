@@ -6219,6 +6219,7 @@
 	"menu.hotstrings.french_magickey.places": "Steder: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Engelske forkortelser",
 	"menu.hotstrings.english_autocorrection.contractions": "Engelske sammentrækninger med typografisk apostrof: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Almindelige engelske stavefejl: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Ikke tilgængelig: Denne mappe er et link til en mappe eller overskrider den understøttede scanningsdybde.",
 	"menu.hotstrings.personal_file_unavailable": "Ikke tilgængelig: Uafhængige indstillinger er ikke tilgængelige, fordi denne kilde ikke kan læses sikkert eller har tvetydigt ejerskab.",
 	"menu.hotstrings.personal_source_unavailable": "Ikke tilgængelig: kildefilen har ingen aktuel eksklusiv ejer.",

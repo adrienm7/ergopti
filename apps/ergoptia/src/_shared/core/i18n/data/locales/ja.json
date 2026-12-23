@@ -6219,6 +6219,7 @@
 	"menu.hotstrings.french_magickey.places": "地名：idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "英語の略語",
 	"menu.hotstrings.english_autocorrection.contractions": "タイポグラフィックアポストロフィ付きの英語の短縮形：i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "よくある英語のつづり間違い：recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "利用不可: このフォルダーはディレクトリへのリンクか、対応する検索深度を超えています。",
 	"menu.hotstrings.personal_file_unavailable": "利用不可: このソースを安全に読み取れないか、所有関係が曖昧なため、個別の設定は利用できません。",
 	"menu.hotstrings.personal_source_unavailable": "利用不可：ソースファイルには現在、排他的な所有者がありません。",

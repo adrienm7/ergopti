@@ -1116,6 +1116,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
 			"repro": "node tools/test/test-tap-dance-fields-single-source.cjs"
+		},
+		{
+			"id": "hotstring-english-misspellings",
+			"ordinal": 968,
+			"name": "common English misspellings are corrected and correct English, French and code are left alone",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-english-misspellings.cjs"],
+			"repro": "npm run test:hotstring-english-misspellings"
 		}
 	]
 }

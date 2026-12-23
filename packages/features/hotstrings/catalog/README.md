@@ -37,6 +37,9 @@ its path below this folder.
   (`personal_files.json`) and the schema of every TOML file (`schema.md`).
 - `languages/french/`, `languages/english/`: each pack's `autocorrection.toml`
   and `magickey.toml`.
+- The English section `misspellings` was written for this project, so it has no
+  licence of its own. The large Debian word lists, Lexique and Norvig's web word
+  counts only served to choose and check its entries; nothing is copied from them.
 - `common/autocorrection/`: the migration of the former common
   autocorrection file. `common/personal_info/`: the personal-info fields,
   their first-boot placeholders and preview vectors.

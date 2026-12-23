@@ -6219,6 +6219,7 @@
 	"menu.hotstrings.french_magickey.places": "Places: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "English abbreviations",
 	"menu.hotstrings.english_autocorrection.contractions": "English contractions with a typographic apostrophe: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Common English misspellings: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Unavailable: This folder is a directory link or exceeds the supported scan depth.",
 	"menu.hotstrings.personal_file_unavailable": "Unavailable: Independent controls are unavailable because this source cannot be read safely or has ambiguous ownership.",
 	"menu.hotstrings.personal_source_unavailable": "Unavailable: the source file has no current exclusive owner.",

@@ -32505,7 +32505,7 @@
 			"question",
 			"colon"
 		],
-		"total": 5634,
+		"total": 8145,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -34589,7 +34589,7 @@
 				"languages": [
 					"en"
 				],
-				"count": 34,
+				"count": 2545,
 				"sections": [
 					{
 						"id": "english_autocorrection.contractions",
@@ -34622,6 +34622,40 @@
 							{
 								"trigger": "i'll",
 								"output": "I’ll"
+							}
+						]
+					},
+					{
+						"id": "english_autocorrection.misspellings",
+						"section": "misspellings",
+						"language": "en",
+						"label": "Common English misspellings: recieve = receive, definately = definitely, …",
+						"priority": 10,
+						"count": 2511,
+						"examples": [
+							{
+								"trigger": "aboout",
+								"output": "about"
+							},
+							{
+								"trigger": "abotu",
+								"output": "about"
+							},
+							{
+								"trigger": "abuot",
+								"output": "about"
+							},
+							{
+								"trigger": "accesories",
+								"output": "accessories"
+							},
+							{
+								"trigger": "accesory",
+								"output": "accessory"
+							},
+							{
+								"trigger": "accessable",
+								"output": "accessible"
 							}
 						]
 					}
@@ -43814,8 +43848,8 @@
 		}
 	],
 	"counts": {
-		"hotstrings": 5634,
-		"hotstring_sections": 79,
+		"hotstrings": 8145,
+		"hotstring_sections": 80,
 		"hotstring_families": 10,
 		"actions": 303,
 		"actions_per_os": {
@@ -43859,10 +43893,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 967,
+			"js_checks": 968,
 			"windows_ahk_files": 2105,
 			"macos_lua_files": 2483,
-			"linux_lua_files": 1138,
+			"linux_lua_files": 1139,
 			"shared_lua_files": 2
 		}
 	},
