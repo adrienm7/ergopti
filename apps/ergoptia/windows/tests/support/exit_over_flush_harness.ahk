@@ -205,6 +205,9 @@ Updater_ShutdownTrayNotifyHandler(*) {
 UiStyle_StopWatchingSystemAccessibility(*) {
 	return true
 }
+WebView_StopWatchingAppearance(*) {
+	return true
+}
 UIASW_ShutdownHandlers(*) {
 	return true
 }

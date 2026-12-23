@@ -1000,6 +1000,7 @@ UiStyle_LoadSharedConst()
 ; A contrast theme or a text size chosen while the driver runs restyles the
 ; next tooltip without a restart.
 UiStyle_WatchSystemAccessibility()
+WebView_WatchAppearance()
 ; Now that UI_AI_LOADING_HEX is loaded, source the llm_prediction hotstring tint
 ; from it (single canonical AI loading colour) — must run after the line above
 ; and before the tray menu build / any HotstringsResolve.

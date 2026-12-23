@@ -13,7 +13,8 @@ Decided by the maintainer on 2026-12-22: the windows that were always dark
 appearance, and so does the first-run window, which was always light too. Action:
 never pin `data-theme` on an app window without a new decision, and give a new
 colour both its values in `web_theme_scale.toml`. On Windows the colour shown
-before the page is drawn comes from `WebView_PageBackground()`.
+before the page is drawn, the title bar and the live change come from
+`WebView_DressWindow()`, which every page window calls before it shows.
 
 ## The WebView floors rise after v1.3 (2026-12-22)
 

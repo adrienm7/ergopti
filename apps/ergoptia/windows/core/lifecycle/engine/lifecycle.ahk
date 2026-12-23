@@ -1706,6 +1706,9 @@ Ergopti_OnShutdown(reason, code) {
 		try UiStyle_StopWatchingSystemAccessibility()
 		catch as Err
 			try LoggerError("Lifecycle", "System style watch teardown failed: {1}.", Err.Message)
+		try WebView_StopWatchingAppearance()
+		catch as Err
+			try LoggerError("Lifecycle", "Page appearance watch teardown failed: {1}.", Err.Message)
 		try UIASW_ShutdownHandlers()
 		catch as Err
 			try LoggerError("Lifecycle", "UIA worker reply hook teardown failed: {1}.", Err.Message)
