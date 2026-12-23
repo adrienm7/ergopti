@@ -773,10 +773,6 @@ local _action_handlers = {}
 -- word-capitalisation delimiter) can be published, once, after the output is certain.
 local _effect_observer = nil
 
--- Gives the chord an action sends to the focused application: a terminal copies
--- with other keys (gestures/engine/terminal_chords.lua).
-local _chord_resolver = nil
-
 local function _execute_action(action_name, go_next, binding)
 	if not action_name or action_name == "none" then return end
 
@@ -897,8 +893,8 @@ local function _execute_action(action_name, go_next, binding)
 	-- The modifier chords used to run their own `xdotool key` in the background,
 	-- which did nothing under Wayland; they take the uinput path below as well.
 	local emit_combo = MODIFIER_ACTION_COMMANDS[action_name] or _EMIT_ROWS[action_name]
-	if emit_combo and _chord_resolver then
-		emit_combo = _chord_resolver(action_name, emit_combo)
+	if emit_combo then
+		emit_combo = require("gestures.engine.terminal_chords").for_focus(action_name, emit_combo)
 		if emit_combo == nil then
 			Logger.info(LOG, "'%s' sent nothing: this terminal has no key for it.", action_name)
 			return false
@@ -2272,14 +2268,6 @@ end
 --- @return string|nil combo X keysym names joined by "+", or nil.
 function M.emit_combo_for(action_name)
 	return MODIFIER_ACTION_COMMANDS[action_name] or _EMIT_ROWS[action_name]
-end
-
---- Installs the resolver of an action's chord. The daemon owns it, as it knows
---- the focused application.
---- @param resolver function fn(action_name, combo) -> string|nil, nil to send nothing.
-function M.set_chord_resolver(resolver)
-	if type(resolver) ~= "function" then error("the chord resolver must be a function", 2) end
-	_chord_resolver = resolver
 end
 
 --- Installs the one observer of acknowledged catalogue key emissions. The

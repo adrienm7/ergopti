@@ -29,6 +29,7 @@ require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a
 const { existsSync, readFileSync, readdirSync } = require('fs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
+const { tapHoldKeyIncludes } = require('./lib/tap-hold-key-includes.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
@@ -2554,20 +2555,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		);
 		assert.deepEqual(
 			target.tap_hold_key_rows,
-			[
-				{ type: 'include', section },
-				{ type: 'include', section: 'tap_hold_key_delay_tail' },
-				{
-					type: 'include',
-					section: 'tap_hold_key_dance_tail',
-					present_when: 'tap_hold_key_takes_dance'
-				},
-				{
-					type: 'include',
-					section: 'tap_hold_key_no_dance_tail',
-					present_when: 'tap_hold_key_lacks_dance'
-				}
-			],
+			tapHoldKeyIncludes(section),
 			'complete root includes unchanged head before the delay tail, then the tap dance or why there is none'
 		);
 		assert.equal(target[section][0].type, 'include', 'head begins with a real declared include');

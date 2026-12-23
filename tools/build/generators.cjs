@@ -46,6 +46,7 @@ const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
 const products = require('../lib/products.cjs');
 const { WEB_GENERATORS } = require('./web-generators.cjs');
+const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
@@ -235,21 +236,7 @@ const GENERATORS = [
 			'{ergoptia.shared}/ui/_generated/hotstring_import_words.js'
 		]
 	},
-	{
-		script: 'codegen/codegen-slot-roles.cjs',
-		outputs: [
-			'{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua',
-			'{ergoptia.windows}/_generated/slot_roles.ahk'
-		]
-	},
-	{
-		script: 'codegen/codegen-shortcut-sequences.cjs',
-		outputs: [
-			'{ergoptia}/_shared/shortcuts/engine/sequences/sequences_data.lua',
-			'{ergoptia}/windows/_generated/shortcut_sequences.ahk',
-			'{ergoptia}/_shared/ui/_generated/shortcut_sequences_data.js'
-		]
-	},
+	...SHORTCUT_GENERATORS,
 	{
 		script: 'codegen/codegen-game-keys.cjs',
 		outputs: [
@@ -556,13 +543,6 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-gesture-emit-actions-linux.cjs',
 		outputs: ['{ergoptia.linux}/_generated/gesture_emit_actions.lua']
-	},
-	{
-		script: 'codegen/codegen-terminal-chords.cjs',
-		outputs: [
-			'{ergoptia}/linux/_generated/terminal_chords.lua',
-			'{ergoptia}/windows/_generated/terminal_chords.ahk'
-		]
 	},
 	{
 		// Also splices the availability table between the README's GENERATED markers.
