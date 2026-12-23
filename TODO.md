@@ -234,21 +234,14 @@ The site's keyboard drawings read a hand-kept JSON that copies the layout badly 
 missing, no diaeresis on AltGr). Start again: the only input that fills a keyboard is a `.keylayout`.
 
 Done: `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace, not published) reads any `.keylayout`, draws it on
-fifteen geometries as an accessible SVG with a table view, and the site's keyboards use it; the hand-kept
-`static/layouts/visualisation` JSON, its display patch and its codegen are retired. Left:
+fifteen geometries as an accessible SVG with a table view, and every keyboard of the site, the Lab and the app windows
+is drawn with it (`test-keyboards-use-keyviz.cjs`); the hand-kept `static/layouts/visualisation` JSON, its display patch
+and its codegen are retired, and the plus variant reads its hotstring layers and tap-hold keys from their data. Left:
 
-- [ ] **The Lab and the app WebViews on `@ergopti/keyviz`.** Serve the package to the shared web UI (a public
-      entry for `packages/layout/keyviz/src`) and ship it in the app bundles, then draw the Lab's and the WebViews'
-      keyboards with it; until then only the site uses it.
-- [ ] **The « Virgule » and « Suffixes (À) » layers of the plus variant.** The retired display patch typed their
-      contents by hand; read them from the hotstring catalogue (`suffixes_a_chaining`, the magic key rolls) and add
-      them back to the layer select as overlays.
 - [ ] **Generate our own AZERTY `.keylayout` (maintainer decision, 2026-12-21).** The AZERTY home row of
       `distance_doigts_touches.svelte` is drawn by keyviz from the eight letters the page gives
       (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Generate one in the repository (no vendored
       third-party file) and read the letters from it.
-- [ ] **Tap-hold legends from their data.** `apps/site/src/web/lib/keyboard/siteKeyboard.js` lists the plus variant's
-      tap-hold keys; derive them from `_shared/tap_hold/data/defaults.toml`.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
       of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
