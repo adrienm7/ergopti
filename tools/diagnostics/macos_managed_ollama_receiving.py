@@ -26,6 +26,7 @@ import sys
 import tempfile
 import threading
 import time
+import traceback
 from urllib.parse import urlsplit
 import urllib.request
 from unittest.mock import patch
@@ -313,7 +314,18 @@ def closed_failure_code(failure):
         return {"family": "cancellation", "code": "interrupted"}
     if kind is SystemExit:
         return {"family": "cancellation", "code": "process_exit"}
-    return {"family": "unknown", "code": "unknown"}
+    # Lines of this public file, and a standard class name: no private text.
+    # Without them the Intel failure of 2026-12-23 left no cause to find.
+    fact = {"family": "unknown", "code": "unknown", "lines": receiver_lines(failure)}
+    if kind.__module__.split(".")[0] in sys.stdlib_module_names:
+        fact["exception_class"] = kind.__name__
+    return fact
+
+
+def receiver_lines(failure):
+    """Return the lines of this file a failure went through, outermost first."""
+    frames = traceback.walk_tb(failure.__traceback__)
+    return [line for frame, line in frames if frame.f_code.co_filename == __file__][-6:]
 
 
 def observe_failure(receipt, field, failure, prepare_owner=None, class_observation=False):

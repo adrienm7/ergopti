@@ -695,10 +695,25 @@ class FatalFailureObservationControls(unittest.TestCase):
             with self.subTest(kind=type(primary).__name__):
                 status, result = self.run_main(primary, step="/private/secret-stage")
                 self.assertEqual(status, 1)
-                self.assertEqual(result["primary_failure"], expected)
+                observed = result["primary_failure"]
+                self.assertEqual({key: observed[key] for key in expected}, expected)
+                self.assertNotIn("exception_class", observed)
+                self.assertEqual("lines" in observed, expected["family"] == "unknown")
                 self.assertEqual(result["prepare_phase"], "unknown")
                 self.assertNotIn("secret", json.dumps(result))
                 self.assertNotIn("private", json.dumps(result))
+
+    def test_an_unlisted_standard_failure_names_its_class_and_its_lines(self):
+        # CI run 51293646805 ended the pull stage with a bare "unknown".
+        failure = RECEIVING.http.client.BadStatusLine("private status line")
+        status, result = self.run_main(failure)
+        self.assertEqual(status, 1)
+        observed = result["primary_failure"]
+        self.assertEqual(observed["family"], "unknown")
+        self.assertEqual(observed["exception_class"], "BadStatusLine")
+        source = Path(RECEIVING.__file__).read_text(encoding="utf-8").splitlines()
+        self.assertEqual([source[line - 1].strip() for line in observed["lines"]], ["owner.run()"])
+        self.assertNotIn("private", json.dumps(result))
 
     def test_wrapped_qualification_and_cancellation_have_closed_facts(self):
         primary = RECEIVING.QUALIFIED.QualificationRefusal(
