@@ -19,7 +19,11 @@
  *    follows the load and the JIT warming up, the fastest the code's own
  *    work. Short chunks are rarely all preempted, so the sum of their
  *    fastest times varies far less than the fastest of whole runs.
- * 3. At least two rounds run, so neither side is judged on its cold run; the
+ * 3. The clock counts the processor time of this process, not the time that
+ *    passes: a chunk of the subject lasts longer than the scheduler's slice, so
+ *    a busy machine interrupts it and never the short reference (the ratio of
+ *    one unchanged analyser read 1100 alone and 3450 beside other suites).
+ * 4. At least two rounds run, so neither side is judged on its cold run; the
  *    rounds stop as soon as the ratio is within the bound, as the retries of
  *    the former budgets did.
  * ==============================================================================
@@ -29,6 +33,17 @@
 
 // Rounds before a ratio counts: the first round of each side warms the JIT.
 const MIN_ROUNDS = 2;
+
+/**
+ * Milliseconds this process has worked. Windows counts processor time in steps
+ * of 15.6 ms, longer than a reference chunk, so it keeps the elapsed time.
+ * @returns {number} A growing number; only differences mean something.
+ */
+function workedMs() {
+	if (process.platform === 'win32') return Number(process.hrtime.bigint()) / 1e6;
+	const { user, system } = process.cpuUsage();
+	return (user + system) / 1000;
+}
 
 /**
  * The reference walk of a prepared table: the table's tokens get integer ids
@@ -98,9 +113,9 @@ function relativeSpeed({ items, chunk, reference, subject, bound, maxRounds }) {
 	const chunks = [];
 	for (let at = 0; at < items.length; at += chunk) chunks.push(items.slice(at, at + chunk));
 	const time = (run, part) => {
-		const start = process.hrtime.bigint();
+		const start = workedMs();
 		run(part);
-		return Number(process.hrtime.bigint() - start) / 1e6;
+		return workedMs() - start;
 	};
 	const referenceBest = chunks.map(() => Infinity);
 	const subjectBest = chunks.map(() => Infinity);
