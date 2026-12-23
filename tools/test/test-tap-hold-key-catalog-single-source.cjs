@@ -40,14 +40,14 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const TOML = require('smol-toml');
 const KeyNames = require('../lib/key-names.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
-const MAC_KEYS = path.join(SP, 'macos', 'keyboard', 'data', 'tap_hold_keys.json');
-const LINUX_ENGINE = path.join(SP, 'linux', 'tap_hold', 'engine', 'engine.lua');
-const WINDOWS_KEYS = path.join(SP, 'windows', 'keyboard', 'engine', 'keys');
+const DEFAULTS = appPath('_shared', 'tap_hold', 'data', 'defaults.toml');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MAC_KEYS = appPath('macos', 'keyboard', 'data', 'tap_hold_keys.json');
+const LINUX_ENGINE = appPath('linux', 'tap_hold', 'engine', 'engine.lua');
+const WINDOWS_KEYS = appPath('windows', 'keyboard', 'engine', 'keys');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 const HANDS = new Set(['left', 'right']);
@@ -287,7 +287,7 @@ const READERS = [
 
 for (const reader of READERS) {
 	const ext = path.extname(reader.file);
-	const src = stripLineComments(read(path.join(SP, reader.file)), ext);
+	const src = stripLineComments(read(appPath(reader.file)), ext);
 	if (src.length < 500) {
 		errors.push(`${reader.file} is unreadable or nearly empty (${src.length} bytes)`);
 		continue;
@@ -308,10 +308,7 @@ for (const reader of READERS) {
 // ================================================
 // ================================================
 
-const macMenu = stripLineComments(
-	read(path.join(SP, 'macos/tap_hold/ui/menu_tap_holds.lua')),
-	'.lua'
-);
+const macMenu = stripLineComments(read(appPath('macos/tap_hold/ui/menu_tap_holds.lua')), '.lua');
 if (
 	!/require\("tap_hold\.engine\.combination_labels"\)/.test(macMenu) ||
 	!macMenu.includes('CombinationLabels.resolve(catalogue, first.id, second.id, i18n.get)')
@@ -327,7 +324,7 @@ if (!/local parts = \{ enabled and "1" or "0", i18n\.get_locale\(\) \}/.test(mac
 	errors.push('the combination picker cache must include the active locale');
 }
 
-const nativeMatrix = JSON.parse(read(path.join(SP, 'macos/keyboard/data/mod_combos.json')));
+const nativeMatrix = JSON.parse(read(appPath('macos/keyboard/data/mod_combos.json')));
 if (nativeMatrix.length !== 182)
 	errors.push('the full ordered macOS physical pair matrix must retain 182 entries');
 const macIds = new Set(columns.hs);
@@ -344,7 +341,7 @@ for (const pair of nativeMatrix) {
 
 // Windows already translates both the family and the pair from this catalogue.
 const windowsCombos = stripLineComments(
-	read(path.join(SP, 'windows/keyboard/engine/keys/combinations.ahk')),
+	read(appPath('windows/keyboard/engine/keys/combinations.ahk')),
 	'.ahk'
 );
 if (
@@ -360,7 +357,7 @@ if (
 // composed through the same tap-hold catalogue. The separately checked
 // simultaneous branch must retain the original source/input/publication owners.
 const manifest = TOML.parse(
-	read(path.join(SP, '_shared/settings/data/features/manifest.toml')).replace(
+	read(appPath('_shared/settings/data/features/manifest.toml')).replace(
 		/^\[\[features\.([^\]]+)\]\]$/gm,
 		(_header, section) => `[[feature_records]]\nsection_path = \"${section}\"`
 	)
@@ -368,32 +365,26 @@ const manifest = TOML.parse(
 // The menu rows live in the tray-menu source, beside the generated manifest.
 manifest.menu = require('../lib/menu-source.cjs').readMenuTables(TOML.parse);
 const combinations = manifest.menu.shortcuts_menu.find((row) => row.id === 'key_combinations');
-const linuxManager = stripLineComments(
-	read(path.join(SP, 'linux/tap_hold/engine/manager.lua')),
-	'.lua'
-);
+const linuxManager = stripLineComments(read(appPath('linux/tap_hold/engine/manager.lua')), '.lua');
 const linuxPairs = stripLineComments(
-	read(path.join(SP, 'linux/keyboard/engine/keys/combination_engine.lua')),
+	read(appPath('linux/keyboard/engine/keys/combination_engine.lua')),
 	'.lua'
 );
 const linuxOwner = stripLineComments(
-	read(path.join(SP, 'linux/shortcuts/engine/key_combinations.lua')),
+	read(appPath('linux/shortcuts/engine/key_combinations.lua')),
 	'.lua'
 );
 const linuxMenu = stripLineComments(
-	read(path.join(SP, 'linux/keyboard/ui/menu_key_combinations.lua')),
+	read(appPath('linux/keyboard/ui/menu_key_combinations.lua')),
 	'.lua'
 );
 
 const linuxHook = stripLineComments(
-	read(path.join(SP, 'linux/platform/input/keyboard_hook.lua')),
+	read(appPath('linux/platform/input/keyboard_hook.lua')),
 	'.lua'
 );
-const linuxDaemon = stripLineComments(read(path.join(SP, 'linux/ergopti_hotstrings.lua')), '.lua');
-const linuxKeystats = stripLineComments(
-	read(path.join(SP, 'linux/metrics/engine/keystats.lua')),
-	'.lua'
-);
+const linuxDaemon = stripLineComments(read(appPath('linux/ergopti_hotstrings.lua')), '.lua');
+const linuxKeystats = stripLineComments(read(appPath('linux/metrics/engine/keystats.lua')), '.lua');
 
 /**
  * Reads a named Lua body between consecutive declarations; absence is never evidence.
@@ -560,11 +551,11 @@ function savedLinuxOneShotClosure(sources) {
  * @returns {boolean} Exact ordered Linux admission, never a chord claim.
  */
 const linuxCombinationScope = stripLineComments(
-	read(path.join(SP, 'linux/keyboard/engine/keys/combinations_scope.lua')),
+	read(appPath('linux/keyboard/engine/keys/combinations_scope.lua')),
 	'.lua'
 );
 const linuxCombinationPolicy = stripLineComments(
-	read(path.join(SP, '_shared/tap_hold/engine/key_combinations.lua')),
+	read(appPath('_shared/tap_hold/engine/key_combinations.lua')),
 	'.lua'
 );
 /** Checks the declared Linux mode only with its original pending-input consumer. */

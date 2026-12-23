@@ -19,7 +19,7 @@ local Catalogue = require("layouts.engine.composer.catalogue")
 local Registry = require("layouts.engine.registry.registry_core")
 
 local VECTORS_PATH = helpers.shared("tests/corpus/layouts/catalogue_vectors.json")
-local REGISTRY_DIR = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 
 --- Reads a whole file.
 --- @param path string

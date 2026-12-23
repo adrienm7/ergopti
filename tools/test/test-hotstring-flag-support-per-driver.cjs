@@ -37,10 +37,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS_DIR = path.join(SP, '_shared', 'hotstrings', 'data', 'catalogue');
+const CORPUS_DIR = appPath('_shared', 'hotstrings', 'data', 'catalogue');
 const DRIVERS = ['windows', 'macos', 'linux'];
 
 const errors = [];
@@ -56,7 +56,7 @@ const UI_PATH = /(^|\/)(ui|bridge_handlers)\//;
 /** Engine-side sources of a driver (tests, generated code and UI excluded). */
 function driverSources(driver) {
 	const out = [];
-	const root = path.join(SP, driver);
+	const root = appPath(driver);
 	(function walk(d) {
 		if (!fs.existsSync(d)) return;
 		for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -69,7 +69,7 @@ function driverSources(driver) {
 				out.push(fs.readFileSync(p, 'utf8'));
 			}
 		}
-	})(path.join(SP, driver));
+	})(appPath(driver));
 	return out;
 }
 

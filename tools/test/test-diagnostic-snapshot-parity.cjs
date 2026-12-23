@@ -25,12 +25,12 @@ require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps/ergoptia');
 
 function read(rel) {
-	return fs.readFileSync(path.join(DRIVERS, rel), 'utf8').replace(/^﻿/, '');
+	return fs.readFileSync(appPath(rel), 'utf8').replace(/^﻿/, '');
 }
 
 const errors = [];

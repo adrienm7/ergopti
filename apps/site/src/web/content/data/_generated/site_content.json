@@ -42944,10 +42944,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 938,
+			"js_checks": 940,
 			"windows_ahk_files": 2092,
-			"macos_lua_files": 2466,
-			"linux_lua_files": 1118,
+			"macos_lua_files": 2467,
+			"linux_lua_files": 1119,
 			"shared_lua_files": 2
 		}
 	},

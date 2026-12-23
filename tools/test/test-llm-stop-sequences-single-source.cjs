@@ -21,9 +21,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const EP = path.join(ROOT, 'apps', 'ergoptia');
 
 const failures = [];
 
@@ -44,7 +44,7 @@ function check(label, filePath, pattern, mustMatch) {
 	}
 }
 
-const INFERENCE_JSON = path.join(EP, '_shared', 'ai', 'data', 'inference.json');
+const INFERENCE_JSON = appPath('_shared', 'ai', 'data', 'inference.json');
 
 // inference.json must contain the stop_sequences section with unified keys
 check('inference.json has stop_sequences', INFERENCE_JSON, /"stop_sequences"\s*:/, true);
@@ -71,7 +71,7 @@ check('inference.json has unified "line" key', INFERENCE_JSON, /"line"\s*:/, tru
 // the distinctive first token "<|eot_id|>" appearing as a literal in this file)
 check(
 	'AHK api_ollama.ahk: no inline stop-token literal',
-	path.join(EP, 'windows', 'ai', 'engine', 'api', 'ollama.ahk'),
+	appPath('windows', 'ai', 'engine', 'api', 'ollama.ahk'),
 	/"<\|eot_id\|>"/,
 	false
 );
@@ -79,7 +79,7 @@ check(
 // macOS api_ollama.lua must NOT contain inline stop-token literals
 check(
 	'macOS api_ollama.lua: no inline stop-token literal',
-	path.join(EP, 'macos', 'ai', 'engine', 'api', 'ollama.lua'),
+	appPath('macos', 'ai', 'engine', 'api', 'ollama.lua'),
 	/"<\|eot_id\|>"/,
 	false
 );
@@ -87,7 +87,7 @@ check(
 // macOS api_mlx_inference.lua must NOT contain inline stop-token literals
 check(
 	'macOS api_mlx_inference.lua: no inline stop-token literal',
-	path.join(EP, 'macos', 'ai', 'engine', 'api', 'mlx_inference.lua'),
+	appPath('macos', 'ai', 'engine', 'api', 'mlx_inference.lua'),
 	/"<\|eot_id\|>"/,
 	false
 );

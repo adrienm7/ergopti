@@ -34,11 +34,11 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CATALOGUE = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const OUT = path.join(SP, 'macos', '_generated', 'gesture_emit_actions.lua');
+const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const OUT = appPath('macos', '_generated', 'gesture_emit_actions.lua');
 
 // Hammerspoon's hs.eventtap.keyStroke takes these modifier names verbatim.
 const ALLOWED_MODS = new Set(['cmd', 'ctrl', 'alt', 'shift', 'fn']);

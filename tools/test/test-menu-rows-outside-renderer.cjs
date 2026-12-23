@@ -41,9 +41,9 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
 const os = require('node:os');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 const MEASURE = process.argv.includes('--measure');
 
@@ -546,7 +546,7 @@ function rowsInText(text, spec) {
 }
 
 /** Counts rows only after complete production source and renderer discovery. */
-function countRows(driver, spec, base = path.join(DRIVERS, driver), counter = rowsInText) {
+function countRows(driver, spec, base = appPath(driver), counter = rowsInText) {
 	assert(
 		fs.existsSync(base) && fs.statSync(base).isDirectory(),
 		`${driver}: production directory unavailable`
@@ -559,7 +559,7 @@ function countRows(driver, spec, base = path.join(DRIVERS, driver), counter = ro
 		);
 	}
 	if (spec.sharedRenderer) {
-		const sharedRenderer = path.join(DRIVERS, '_shared', 'menu', 'engine', 'renderer.lua');
+		const sharedRenderer = appPath('_shared', 'menu', 'engine', 'renderer.lua');
 		assert(
 			fs.existsSync(sharedRenderer) && fs.statSync(sharedRenderer).isFile(),
 			`${driver}: shared renderer unavailable`
@@ -740,8 +740,8 @@ for (const [driver, spec] of Object.entries(DRIVER_SPEC)) {
 // going back into the driver.
 const LIST_PROVIDERS_FLOOR = { linux: 7 };
 
-const MENU_MANIFEST = path.join(DRIVERS, '_shared', 'menu', 'data', 'menu_manifest.json');
-const LINUX_SRC = path.join(DRIVERS, 'linux', 'menu', 'ui', 'builder', 'builder.lua');
+const MENU_MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const LINUX_SRC = appPath('linux', 'menu', 'ui', 'builder', 'builder.lua');
 if (fs.existsSync(LINUX_SRC) && fs.existsSync(MENU_MANIFEST)) {
 	const menuManifest = JSON.parse(fs.readFileSync(MENU_MANIFEST, 'utf8'));
 	const src = readSourceFile(LINUX_SRC);

@@ -41,9 +41,10 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
 const { isDriverMarkerPath } = require('../lib/driver-roots.cjs');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_PREFIX = 'apps/ergoptia/';
+const DRIVER_PREFIX = `${TREES_REL}/`;
 
 // An OS or a vendor product. Anything here in a PATH says "this differs by OS"
 // in a word other than `platform`.

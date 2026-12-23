@@ -22,18 +22,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS = path.join(
-	SP,
-	'_shared',
-	'tests',
-	'corpus',
-	'action_parameters',
-	'wrap_pair_vectors.json'
-);
-const CATALOGUE = path.join(SP, '_shared', 'keyboard', 'data', 'wrap_symbols', 'wrap_symbols.json');
+const CORPUS = appPath('_shared', 'tests', 'corpus', 'action_parameters', 'wrap_pair_vectors.json');
+const CATALOGUE = appPath('_shared', 'keyboard', 'data', 'wrap_symbols', 'wrap_symbols.json');
 
 const errors = [];
 let checks = 0;
@@ -123,16 +116,16 @@ const CONSUMERS = [
 	}
 ];
 for (const consumer of CONSUMERS) {
-	const abs = path.join(SP, consumer.file);
+	const abs = appPath(consumer.file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	check(source.includes(consumer.path), `${consumer.file} must read the shared wrap-pair corpus`);
 }
-const linuxManifest = fs.readFileSync(path.join(SP, 'linux', 'tests', 'test_manifest.lua'), 'utf8');
+const linuxManifest = fs.readFileSync(appPath('linux', 'tests', 'test_manifest.lua'), 'utf8');
 check(
 	linuxManifest.includes('"tests.unit.shortcuts.text_actions.test_wrap_pair_parameter_vectors"'),
 	'the Linux test manifest must list test_wrap_pair_parameter_vectors'
 );
-const ahkRunner = fs.readFileSync(path.join(SP, 'windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
 check(
 	/^#Include unit\/shortcuts\/engine\/test_wrap_selection_action\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include unit/shortcuts/engine/test_wrap_selection_action.ahk'

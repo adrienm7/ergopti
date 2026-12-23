@@ -4860,3 +4860,10 @@ screenshot.
   start. The maintainer chose it over the start alignment that was advised. The reading setting that aligns all text to
   the start keeps WCAG 1.4.8: never remove it.
 - The legal pages are approved. They promise no delay for an answer. Action: add none.
+
+## The shared folder ends as `common`, after v1.3 (2026-12-22)
+
+The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the name `_shared` there. The maintainer
+chose `common`, without an underscore, as its final name, in one atomic rename after v1.3 that covers the packages too
+(`docs/plans/restructure-by-product.md`, section 9.8, and `TODO.md`). Action: never write a resolver that accepts both
+names, and do not rename the checkout's folder alone.

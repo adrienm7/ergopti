@@ -1559,7 +1559,7 @@ _KLDL_Frontend(Root, Kind) {
 	global _DriverDir
 	static RetirementDebt := 0
 	AssertFalse(IsObject(RetirementDebt), "An unresolved frontend child must retain its exact owned input directory")
-	Repo := FSResolveDirectoryPath(_DriverDir . "\..\..\..")
+	Repo := RepoPaths.RepoRoot()
 	Script := Repo . "\tools\test\support\typing-live-inventory.cjs"
 	AssertTrue(FSStrictExists(Script), "The actual frontend fixture must exist")
 	Directory := A_Temp . "\ergopti_live_inventory_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)

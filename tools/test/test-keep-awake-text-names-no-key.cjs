@@ -26,10 +26,10 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES = path.join(PLUS, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 // A floor, so a scan that reads nothing cannot pass.
 const MIN_LOCALES = 21;
@@ -86,7 +86,7 @@ for (const file of files) {
 }
 
 for (const [driver, relative, call] of DRIVERS) {
-	const source = fs.readFileSync(path.join(PLUS, relative), 'utf8');
+	const source = fs.readFileSync(appPath(relative), 'utf8');
 	if (!source.includes(call))
 		errors.push(`${driver}: ${relative} no longer shows ${START_KEY} (${call})`);
 	for (const key of RETIRED_KEYS) {

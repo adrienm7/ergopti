@@ -318,7 +318,7 @@ end
 function M.bundled_dir(driver_root, settings, exists)
 	for _, candidate in ipairs({
 		driver_root .. "/" .. settings.folder,
-		driver_root .. "/../../../" .. settings.folder,
+		driver_root .. "/" .. require("core.text.engine.repo_root").from_tree(settings.folder),
 	}) do
 		if exists(candidate .. "/" .. settings.index_file) then return candidate .. "/" end
 	end

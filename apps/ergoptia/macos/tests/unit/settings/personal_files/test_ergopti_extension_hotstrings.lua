@@ -29,7 +29,7 @@ local REGISTRY = require("core.text.engine.repo_paths").ids["layouts.registry"]
 --- The registry folder, absolute, with a trailing slash.
 --- @return string
 local function registry_dir()
-	return helpers.driver_root() .. "../../../" .. REGISTRY .. "/"
+	return helpers.driver_root() .. require("core.text.engine.repo_root").from_tree(REGISTRY) .. "/"
 end
 
 --- Real-filesystem scanner collaborators: sorted children of one kind.

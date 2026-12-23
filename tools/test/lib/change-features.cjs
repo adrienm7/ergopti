@@ -29,12 +29,10 @@ const path = require('node:path');
 const { manifest, rel: repoRel } = require('#paths');
 const { loadInventory } = require('./js-feature-inventory.cjs');
 
-// The application root, found by the role of its shared anchor so that its
-// product name stays in the paths manifest.
-const APP_ROOT = repoRel(
-	Object.keys(manifest.anchors)
-		.find((id) => id.endsWith('.shared'))
-		.split('.')[0]
+// The folder that holds the application's trees, found by the role of its shared
+// anchor so that its product name stays in the paths manifest.
+const APP_ROOT = path.posix.dirname(
+	repoRel(Object.keys(manifest.anchors).find((id) => id.endsWith('.shared')))
 );
 // The shared tree first, then each driver tree: a domain is a feature when it
 // exists in at least two of them.

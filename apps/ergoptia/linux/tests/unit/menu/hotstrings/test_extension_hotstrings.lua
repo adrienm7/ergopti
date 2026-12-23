@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local manifest_file = assert(io.open(helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergopti/manifest.toml", "r"))
+local manifest_file = assert(io.open(helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti/manifest.toml", "r"))
 local shipped = require("core.text.engine.toml_codec.codec").decode(assert(manifest_file:read("*a"))).extension
 assert(manifest_file:close())
 

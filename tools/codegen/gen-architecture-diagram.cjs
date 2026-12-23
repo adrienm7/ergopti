@@ -23,7 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { REPO_ROOT, shared, appPath } = require('../lib/paths.cjs');
 
 // ==============================================
 // ==============================================
@@ -69,7 +69,7 @@ function discoverDrivers() {
 	return fs
 		.readdirSync(DRIVERS_ROOT, { withFileTypes: true })
 		.filter((e) => e.isDirectory() && !e.name.startsWith('_'))
-		.map((e) => ({ name: e.name, root: path.join(DRIVERS_ROOT, e.name) }))
+		.map((e) => ({ name: e.name, root: appPath(e.name) }))
 		.map((e) => ({ ...e, dirs: adapterDirs(e.root) }))
 		.filter((e) => e.dirs.length > 0)
 		.map((e) => ({

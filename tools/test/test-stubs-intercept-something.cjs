@@ -40,6 +40,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
@@ -62,11 +63,7 @@ const HOST_PROVIDED = [
 const isHostProvided = (mod) => HOST_PROVIDED.some((re) => re.test(mod));
 
 /** Directories a `require` resolves against, for a given driver. */
-const rootsFor = (driver) => [
-	path.join(SP, driver),
-	path.join(SP, driver, 'tests'),
-	path.join(SP, '_shared')
-];
+const rootsFor = (driver) => [appPath(driver), appPath(driver, 'tests'), appPath('_shared')];
 
 /** True when `mod` resolves to a real file for this driver. */
 function resolves(driver, mod) {
@@ -93,7 +90,7 @@ let assignments = 0;
 let filesScanned = 0;
 
 for (const driver of DRIVERS) {
-	for (const abs of walk(path.join(SP, driver, 'tests'))) {
+	for (const abs of walk(appPath(driver, 'tests'))) {
 		filesScanned++;
 		const rel = path.relative(SP, abs).split(path.sep).join('/');
 		const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);

@@ -29,6 +29,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Scan = require('../lib/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const VOCABULARY = 'apps/ergoptia/_shared/core/logger/data/vocabulary.json';
@@ -44,7 +45,8 @@ const MOUNT_OF = new Map(
 
 /** The driver tree a repository path belongs to. */
 function driverOf(file) {
-	const segment = (MOUNT_OF.get(file) || file).split('/')[2];
+	const place = MOUNT_OF.get(file) || file;
+	const segment = path.posix.relative(TREES_REL, place).split('/')[0];
 	if (!DRIVERS.includes(segment)) throw new Error(`${file}: outside the four driver trees`);
 	return segment;
 }

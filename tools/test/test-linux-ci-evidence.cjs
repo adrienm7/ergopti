@@ -2123,7 +2123,7 @@ const xkbHelpers = fs.readFileSync(
 );
 // xkb_helpers.sh reads those folders from the checkout's generated paths.env,
 // so the harness copies it too, and each folder: the installer's lies inside
-// the app folder it copies whole.
+// the folder of the drivers it copies whole.
 assert.ok(
 	firstInstallFixture.includes('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"'),
 	'the first-install harness does not copy the paths.env xkb_helpers.sh reads'
@@ -2146,8 +2146,8 @@ assert.ok(
 	repoPaths
 		.rel('ergopti.linux.xkb_installation')
 		.startsWith(`${path.posix.dirname(repoPaths.rel('ergoptia.linux'))}/`) &&
-		firstInstallFixture.includes('cp -r "${SRC}/${APP_REL}"'),
-	'the first-install harness does not copy the app folder that holds the XKB installer'
+		firstInstallFixture.includes('cp -r "${SRC}/${TREES_REL}"'),
+	'the first-install harness does not copy the folder of the drivers, which holds the XKB installer'
 );
 assert.strictEqual(
 	pipeline.stepField(prepare, 'shell'),

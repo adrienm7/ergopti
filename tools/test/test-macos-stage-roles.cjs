@@ -217,14 +217,34 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		/Closed stage/
 	);
 	assert.throws(() => admit(receiver, integration), /Closed stage/);
-	for (const result of ['failure', 'cancelled', 'skipped'])
+	// One result covers both architectures: GitHub had no Apple silicon Mac in
+	// four runs of a row, and every E2E cell was skipped for it. A cell starts
+	// once the builds are over; the one that receives a build admits it itself.
+	for (const result of ['success', 'failure', 'cancelled'])
+		assert.doesNotThrow(() => admit(receiver, { ...integration, 'e2e-ollama-build': { result } }));
+	for (const result of ['skipped', undefined])
 		assert.throws(
 			() => admit(receiver, { ...integration, 'e2e-ollama-build': { result } }),
+			/has not ended/
+		);
+	for (const result of ['failure', 'cancelled', 'skipped'])
+		assert.throws(
+			() =>
+				admit(receiver, {
+					'integration-hs': { result },
+					'e2e-ollama-build': { result: 'success' }
+				}),
 			/Direct predecessor aggregate/
 		);
-	assert.doesNotThrow(() =>
-		admit(receiver, { ...integration, 'e2e-ollama-build': { result: 'success' } })
-	);
+	// The next stage still refuses while any build is missing.
+	for (const result of ['failure', 'cancelled'])
+		assert.throws(
+			() =>
+				roles.aggregate({ 'e2e-ollama-build': { result }, 'e2e-hs': { result: 'success' } }, [
+					'e2e'
+				]),
+			/Direct predecessor aggregate/
+		);
 	// Build admits every E2E job, the build job included.
 	assert.throws(
 		() => roles.aggregate({ 'e2e-hs': { result: 'success' } }, ['e2e']),
@@ -233,6 +253,11 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 	const workflow = YAML.parse(
 		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
 	);
+	assert.equal(
+		workflow.jobs['e2e-hs'].if,
+		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
+	assert.equal(workflow.jobs['package-macos'].if, undefined, 'Build needs both jobs green');
 	const built = (id) =>
 		workflow.jobs[id].steps.filter((step) =>
 			(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'managed-ollama-build'")

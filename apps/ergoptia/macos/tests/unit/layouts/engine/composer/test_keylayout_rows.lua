@@ -16,7 +16,7 @@ local Json = require("core.text.engine.json")
 local Rows = require("layouts.engine.composer.keylayout_rows")
 local Keylayout = require("layouts.engine.composer.keylayout")
 
-local REGISTRY_DIR = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 
 --- Reads a whole file.
 --- @param path string

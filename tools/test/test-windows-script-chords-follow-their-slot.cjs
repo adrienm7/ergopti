@@ -40,12 +40,12 @@
 require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT =
 	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const WIN = path.join(SP, 'windows');
+const WIN = appPath('windows');
 
 const errors = [];
 let checks = 0;
@@ -165,7 +165,7 @@ if (criteria.some((criterion) => /^Row\["criterion"\]$/.test(criterion))) {
 
 const { parse } = require('smol-toml');
 const manifest = parse(
-	read(path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml')).replace(
+	read(appPath('_shared', 'settings', 'data', 'features', 'manifest.toml')).replace(
 		/^\[\[features\.([^\]]+)\]\]$/gm,
 		(_match, section) => `[[entries]]\nsection = "${section}"`
 	)
@@ -195,7 +195,7 @@ check(
 
 // The key each slot names, through the shared physical-key registry.
 const registry = JSON.parse(
-	read(path.join(SP, '_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json'))
+	read(appPath('_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json'))
 );
 const byName = new Map();
 for (const record of Object.values(registry.keys)) {
@@ -258,7 +258,7 @@ check(
 // The maintainer's first group (2026-09-30): the switch, the restore, the clear,
 // a separator, then the slots; the Shortcuts submenu ticks the group's title
 // from the same getter as the switch, so the tick can always be changed.
-const menu = JSON.parse(read(path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json')));
+const menu = JSON.parse(read(appPath('_shared', 'menu', 'data', 'menu_manifest.json')));
 const group = (menu.script_control_group || []).map((row) => `${row.type}:${row.id || ''}`);
 check(
 	JSON.stringify(group) ===

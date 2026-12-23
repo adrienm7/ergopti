@@ -16,7 +16,7 @@ helpers.describe("native cold cache rollover context", function()
 		assert(type(executable) == "string" and executable ~= "", "actual suite Lua executable required")
 		local driver = helpers.driver_root()
 		local command = "python3 -B " .. quote(driver .. "tests/support/keystats/cold_rollover_context_campaign.py")
-			.. " " .. quote(driver .. "../../..") .. " " .. quote(executable) .. " 2>&1"
+			.. " " .. quote(driver .. require("core.text.engine.repo_root").UP) .. " " .. quote(executable) .. " 2>&1"
 		local pipe = assert(io.popen(command, "r"))
 		local output = assert(pipe:read("*a"))
 		local ok, kind, status = pipe:close()

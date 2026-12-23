@@ -106,7 +106,7 @@ helpers.describe("owned_programs: the private runtime's programs only", function
 	end)
 
 	helpers.it("the package environment exports the prefix the resolver reads (owned-runtimes-programs)", function()
-		local template = read("../../../tools/build/templates/linux-portable-runtime-env.sh")
+		local template = read(require("core.text.engine.repo_root").id_from_tree("tools.build", "templates/linux-portable-runtime-env.sh"))
 		helpers.assert_true(template:find('export ERGOPTI_RUNTIME_PREFIX="$ERGOPTI_PACKAGE_PREFIX"', 1, true) ~= nil)
 		helpers.assert_true(read("install/launch.sh"):find('exec "$ERGOPTI_RUNTIME_PREFIX/bin/luajit"', 1, true) ~= nil)
 	end)

@@ -158,11 +158,12 @@
 					.ranking li,
 					.releases *,
 					nav li,
+					.articles li,
 					.intro *,
 					.opening *,
 					.page-title *,
 					.hero *,
-					figcaption *
+					figure *
 				)
 			) {
 			/* Long words break, or the gaps between short lines' words would be wide. */
@@ -171,9 +172,13 @@
 			text-align: justify;
 		}
 
-		/* A name, a link, a key and a piece of code stay whole; a link laid out as a box, too. */
-		main :where(.ranking, a, code, kbd, samp, strong) {
+		/* A name, a link, a key and a piece of code stay whole. */
+		main :where(a, code, kbd, strong) {
 			hyphens: manual;
+		}
+
+		/* What a list item lays out as a box of its own is no running text. */
+		main :where(.ranking, .contents a, .next a, .expansions samp) {
 			text-align: start;
 		}
 	}

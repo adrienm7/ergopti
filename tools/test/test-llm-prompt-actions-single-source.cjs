@@ -26,16 +26,16 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const PROFILES = path.join(SP, '_shared', 'ai', 'data', 'profiles.json');
-const ACTIONS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const PROFILES = appPath('_shared', 'ai', 'data', 'profiles.json');
+const ACTIONS = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 // The macOS and Linux catalogues load their actions from the shared Lua data.
 const CATALOGUES = [
-	path.join(SP, '_shared', 'shortcuts', 'engine', 'actions', 'catalogue_data.lua'),
-	path.join(SP, 'windows', '_generated', 'action_catalogue.ahk')
+	appPath('_shared', 'shortcuts', 'engine', 'actions', 'catalogue_data.lua'),
+	appPath('windows', '_generated', 'action_catalogue.ahk')
 ];
 
 // The configurable action every preset is a shortcut of, and the preset prefix

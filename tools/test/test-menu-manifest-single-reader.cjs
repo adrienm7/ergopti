@@ -40,9 +40,9 @@ const fs = require('fs');
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const MANIFEST_FILE = 'menu_manifest.json';
 
 // How far from the filename a read call still counts as "this file reads it".
@@ -188,7 +188,7 @@ const summary = [];
 let total = 0;
 
 for (const [driver, spec] of Object.entries(DRIVERS)) {
-	const readers = readersIn(path.join(SP, driver), spec);
+	const readers = readersIn(appPath(driver), spec);
 	total += readers.length;
 	summary.push(`${driver} ${readers.length}/${BASELINE[driver]}`);
 

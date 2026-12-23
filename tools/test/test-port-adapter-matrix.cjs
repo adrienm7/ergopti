@@ -38,10 +38,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps/ergoptia');
-const CONTRACTS = path.join(DRIVERS, '_shared/core/ports/contracts.json');
+const CONTRACTS = appPath('_shared/core/ports/contracts.json');
 
 const EXT = { windows: '.ahk', macos: '.lua', linux: '.lua' };
 
@@ -70,7 +70,7 @@ const DECLARED_ABSENT = {
 // of adapters/ into the feature they serve, often under another name, and
 // these paths follow each move.
 const ADAPTERS = JSON.parse(
-	fs.readFileSync(path.join(DRIVERS, '_shared/core/ports/adapters.json'), 'utf8')
+	fs.readFileSync(appPath('_shared/core/ports/adapters.json'), 'utf8')
 ).adapters;
 
 const errors = [];
@@ -120,7 +120,7 @@ for (const driver of Object.keys(EXT)) {
 	}
 	// A new adapter in the legacy folder counts too, while that folder exists:
 	// an absence recorded above would otherwise go stale unseen.
-	const legacy = path.join(DRIVERS, driver, 'adapters');
+	const legacy = appPath(driver, 'adapters');
 	for (const port of ports)
 		if (fs.existsSync(path.join(legacy, stemOf(port) + EXT[driver]))) present[driver].add(port);
 	if (present[driver].size === 0) {

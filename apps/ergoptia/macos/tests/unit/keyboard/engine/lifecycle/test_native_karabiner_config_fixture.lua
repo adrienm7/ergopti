@@ -5,7 +5,7 @@ local SourceFile = require("tests.support.source_file")
 
 local NONCE = "0123456789abcdef0123456789abcdef"
 local SOURCE = "{\"foreign\":true}\n"
-local FIXTURE = helpers.driver_root() .. "../../../tools/diagnostics/hs_karabiner_config_native.lua"
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs_karabiner_config_native.lua")
 
 local function write(path, content)
 	local file = assert(io.open(path, "wb"))

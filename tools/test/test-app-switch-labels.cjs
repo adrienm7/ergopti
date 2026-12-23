@@ -25,9 +25,9 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const KeyNames = require('../lib/key-names.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
-const SP = path.resolve(__dirname, '../../apps/ergoptia');
-const read = (file) => fs.readFileSync(path.join(SP, file), 'utf8').replace(/^﻿/, '');
+const read = (file) => fs.readFileSync(appPath(file), 'utf8').replace(/^﻿/, '');
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 
 // What each switching action switches and where, in the English label.
@@ -134,7 +134,7 @@ function validate(input) {
 
 const catalogue = toml.parse(read('_shared/shortcuts/data/actions/actions.toml'));
 const locales = {};
-for (const file of fs.readdirSync(path.join(SP, '_shared/core/i18n/data/locales'))) {
+for (const file of fs.readdirSync(appPath('_shared/core/i18n/data/locales'))) {
 	if (file.endsWith('.json')) {
 		locales[file.slice(0, -5)] = fillCatalogue(
 			JSON.parse(read(`_shared/core/i18n/data/locales/${file}`))

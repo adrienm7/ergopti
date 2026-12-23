@@ -49,10 +49,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS_DIR = path.join(SP, '_shared', 'tests', 'corpus');
+const CORPUS_DIR = appPath('_shared', 'tests', 'corpus');
 
 // Structural keys that describe the corpus rather than a vector.
 const CORPUS_META = new Set(['$schema', 'description', 'version', 'field_semantics']);
@@ -87,13 +88,13 @@ const readerFiles = [];
 const importReaderFiles = [];
 const IMPORT_CORPORA = ['hotstring_import', 'remap_import'];
 const readerRoots = [
-	path.join(SP, 'windows', 'tests'),
-	path.join(SP, 'macos', 'tests'),
-	path.join(SP, 'linux', 'tests'),
-	path.join(SP, '_shared', 'tests', 'lua'),
+	appPath('windows', 'tests'),
+	appPath('macos', 'tests'),
+	appPath('linux', 'tests'),
+	appPath('_shared', 'tests', 'lua'),
 	path.join(ROOT, 'tools')
 ];
-const importReaderRoots = IMPORT_CORPORA.map((name) => path.join(SP, '_shared', 'ui', name));
+const importReaderRoots = IMPORT_CORPORA.map((name) => appPath('_shared', 'ui', name));
 for (const base of [...readerRoots, ...importReaderRoots]) {
 	if (!fs.existsSync(base)) continue;
 	const files = importReaderRoots.includes(base) ? importReaderFiles : readerFiles;

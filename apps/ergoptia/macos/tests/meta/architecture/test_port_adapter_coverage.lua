@@ -25,7 +25,7 @@ local CommandLines = require("tests.support.command_lines")
 
 local DRIVER_ROOT = helpers.driver_root()
 -- Climb from macos/ root up to repo root (apps/ergoptia/macos/ -> repo root)
-local REPO_ROOT = DRIVER_ROOT:gsub("[/\\]apps[/\\]ergoptia[/\\]macos[/\\]?$", "")
+local REPO_ROOT = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 -- Single source of truth for the shared tree in this meta test; the ports/
 -- domain dirs below derive from it so a future rename of the _shared/ tree is one edit.
 local SHARED_DIR = REPO_ROOT .. "/apps/ergoptia/_shared"

@@ -42,6 +42,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse: parseToml } = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PLUS = path.join(ROOT, 'apps', 'ergoptia');
@@ -52,7 +53,7 @@ const LUA_SCOPES = [
 	'linux/settings/engine/scope/script_scope.lua'
 ];
 
-const read = (relative) => fs.readFileSync(path.join(PLUS, relative), 'utf8');
+const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 /** The value list of each a11y_prefs.js preference. */
 function scriptValues(source) {
@@ -237,7 +238,7 @@ function windowsSources() {
 			} else if (entry.name.endsWith('.ahk')) files.push([relative, fs.readFileSync(full, 'utf8')]);
 		}
 	};
-	walk(path.join(PLUS, 'windows'));
+	walk(appPath('windows'));
 	return files;
 }
 

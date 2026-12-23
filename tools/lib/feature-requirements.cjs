@@ -35,12 +35,12 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('./repo-paths.cjs');
 const { parse: parseToml } = require('smol-toml');
+const { appPath } = require('./paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps/ergoptia');
-const MANIFEST_PATH = path.join(PLUS, '_shared/settings/data/features/manifest.toml');
-const VOCABULARY_PATH = path.join(PLUS, '_shared/settings/data/features/requirements.toml');
-const GENERATOR_PATH = path.join(PLUS, 'macos/keyboard/engine/runtime/generator.lua');
+const MANIFEST_PATH = appPath('_shared/settings/data/features/manifest.toml');
+const VOCABULARY_PATH = appPath('_shared/settings/data/features/requirements.toml');
+const GENERATOR_PATH = appPath('macos/keyboard/engine/runtime/generator.lua');
 const TABLE_PATH = repoPaths.abs('ergoptia.docs', 'design/feature-requirements.md');
 
 // The manifest names drivers by platform id; `requires` names them by OS, as
@@ -123,7 +123,7 @@ function loadFeatures(raw) {
  * @returns {string[]}
  */
 function listDriverFiles(driver) {
-	const root = path.join(PLUS, driver.root);
+	const root = appPath(driver.root);
 	const out = [];
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -150,7 +150,7 @@ function loadSources() {
 	for (const [os, driver] of Object.entries(vocabulary.drivers || {})) {
 		files[os] = {};
 		for (const rel of listDriverFiles(driver)) {
-			files[os][rel] = fs.readFileSync(path.join(PLUS, driver.root, rel), 'utf8');
+			files[os][rel] = fs.readFileSync(appPath(driver.root, rel), 'utf8');
 		}
 	}
 	return {

@@ -55,11 +55,11 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const toml = require('smol-toml');
 const KeyNames = require('../lib/key-names.cjs');
 const { escapeTableCell: cell } = require('../lib/text-escape.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CATALOGUE = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const ENGLISH_LOCALE = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
+const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const ENGLISH_LOCALE = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
 
 /** The action README whose availability table this generator owns. */
 const README_OUTPUT = 'apps/ergoptia/_shared/shortcuts/data/actions/README.md';

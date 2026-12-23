@@ -23,11 +23,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
 const brands = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'ai', 'data', 'backends.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'ai', 'data', 'backends.json'), 'utf8')
 );
 
 // Log-label sites of the prediction engines: they name the backend in a log
@@ -90,7 +91,7 @@ for (const file of collect(SP, [])) {
 assert.deepEqual(offenders, [], 'a backend brand and emoji are typed outside backends.json');
 
 for (const rel of REVIEWED_LITERAL_SITES) {
-	const source = fs.readFileSync(path.join(SP, rel), 'utf8');
+	const source = fs.readFileSync(appPath(rel), 'utf8');
 	for (const match of source.matchAll(/"(Ollama|MLX|API) ([^"\s]+)"/g)) {
 		const id = Object.keys(brands.backends).find((key) => brands.backends[key].brand === match[1]);
 		assert.equal(
@@ -102,27 +103,27 @@ for (const rel of REVIEWED_LITERAL_SITES) {
 }
 
 for (const [rel, needle] of Object.entries(READERS)) {
-	const source = fs.readFileSync(path.join(SP, rel), 'utf8');
+	const source = fs.readFileSync(appPath(rel), 'utf8');
 	assert.ok(source.includes(needle), `${rel} reads the shared brand file`);
 }
 
 // The three button builders put the emoji first, then one space, then the model:
 // the two Lua drivers through the shared caption, Windows in its own port.
-const shared = fs.readFileSync(path.join(SP, '_shared/ai/engine/selector_caption.lua'), 'utf8');
+const shared = fs.readFileSync(appPath('_shared/ai/engine/selector_caption.lua'), 'utf8');
 assert.match(shared, /return emoji \.\. " " \.\. model_text/, 'shared Lua button: emoji first');
-const mac = fs.readFileSync(path.join(SP, READERS_KEY('macos')), 'utf8');
+const mac = fs.readFileSync(appPath(READERS_KEY('macos')), 'utf8');
 assert.match(
 	mac,
 	/return require\("ai\.engine\.selector_caption"\)\.compose\(emoji, model_text\)/,
 	'macOS button: the shared caption'
 );
-const win = fs.readFileSync(path.join(SP, 'windows/ai/engine/settings/models.ahk'), 'utf8');
+const win = fs.readFileSync(appPath('windows/ai/engine/settings/models.ahk'), 'utf8');
 assert.match(
 	win,
 	/return LLM_BackendEmoji\(BackendId\) \. " " \. ModelText/,
 	'Windows button: emoji first'
 );
-const lin = fs.readFileSync(path.join(SP, 'linux/ai/engine/api/backend_brands.lua'), 'utf8');
+const lin = fs.readFileSync(appPath('linux/ai/engine/api/backend_brands.lua'), 'utf8');
 assert.match(
 	lin,
 	/return require\("ai\.engine\.selector_caption"\)\.compose\(M\.emoji\(backend\), model_text\)/,
@@ -130,7 +131,7 @@ assert.match(
 );
 
 // The page draws what the driver injects; it types no emoji of its own.
-const page = fs.readFileSync(path.join(SP, '_shared/ui/model_browser/script.js'), 'utf8');
+const page = fs.readFileSync(appPath('_shared/ui/model_browser/script.js'), 'utf8');
 for (const id of ids) {
 	assert.ok(!page.includes(brands.backends[id].emoji), `the page hardcodes the ${id} emoji`);
 }

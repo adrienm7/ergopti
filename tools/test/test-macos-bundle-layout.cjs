@@ -35,7 +35,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 // The app folder and its name below the bundle's static root, from the manifest.
 const APP_REL = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
-const APP_TARGET = path.posix.basename(APP_REL);
+const { PACKAGE_TREES: APP_TARGET } = require('../lib/paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

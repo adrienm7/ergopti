@@ -413,6 +413,10 @@ jobs:
       - e2e-ollama-build
     runs-on: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
     timeout-minutes: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}
+    # The builds only have to be over: the cell that receives one refuses a
+    # missing build itself, so an Apple silicon Mac GitHub does not have stops
+    # that cell and no other. Build still needs both jobs green.
+    if: ${{ !cancelled() && needs.integration-hs.result == 'success' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.integration-hs.outputs.e2e_matrix) }}

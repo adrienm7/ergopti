@@ -23,15 +23,15 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
-const SP = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia');
-const ahk = fs.readFileSync(path.join(SP, 'windows', 'ai', 'ui', 'menu', 'settings.ahk'), 'utf8');
+const ahk = fs.readFileSync(appPath('windows', 'ai', 'ui', 'menu', 'settings.ahk'), 'utf8');
 const lua = fs.readFileSync(
-	path.join(SP, '_shared', 'ai', 'engine', 'prediction', 'test_prediction.lua'),
+	appPath('_shared', 'ai', 'engine', 'prediction', 'test_prediction.lua'),
 	'utf8'
 );
 const manifest = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
 
 const errors = [];
@@ -53,7 +53,7 @@ else if (ahkSecond[1] !== luaSecond[1])
 	errors.push(`seconds threshold: Windows ${ahkSecond[1]}, Lua ${luaSecond[1]}`);
 
 const defaults = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'ai', 'data', 'defaults.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'ai', 'data', 'defaults.json'), 'utf8')
 );
 const hot = defaults.llm_test_prediction_temperature;
 if (typeof hot !== 'number' || hot <= defaults.llm_temperature || hot > 1)
@@ -63,24 +63,18 @@ if (!sendBody.includes('LLM_Defaults["llm_test_prediction_temperature"]'))
 	errors.push('Windows must send the temperature of the shared defaults');
 if (/Temperature := _LLM_Engine\["temperature"\]/.test(sendBody.slice(0, 900)))
 	errors.push('Windows must not send the generation temperature');
-const mac = fs.readFileSync(
-	path.join(SP, 'macos', 'ai', 'engine', 'prediction', 'engine.lua'),
-	'utf8'
-);
+const mac = fs.readFileSync(appPath('macos', 'ai', 'engine', 'prediction', 'engine.lua'), 'utf8');
 if (!mac.includes('.test_prediction_temperature()'))
 	errors.push('macOS must send the temperature of the shared defaults');
-const linux = fs.readFileSync(
-	path.join(SP, 'linux', 'ai', 'engine', 'prediction', 'engine.lua'),
-	'utf8'
-);
+const linux = fs.readFileSync(appPath('linux', 'ai', 'engine', 'prediction', 'engine.lua'), 'utf8');
 if (!linux.includes('request.temperature = HttpBridge.TEST_PREDICTION_TEMPERATURE'))
 	errors.push('Linux must send the temperature of the shared defaults');
 
-for (const entry of fs.readdirSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales'))) {
+for (const entry of fs.readdirSync(appPath('_shared', 'core', 'i18n', 'data', 'locales'))) {
 	if (!entry.endsWith('.json')) continue;
 	const strings = fillCatalogue(
 		JSON.parse(
-			fs.readFileSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', entry), 'utf8')
+			fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locales', entry), 'utf8')
 		)
 	);
 	const placeholders = {

@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-wifi-') as tmp:
 print('PASS')
 ]]
   local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
+  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
   local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
   helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS\n')
  end)
@@ -161,7 +161,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-day-settle-') as tmp:
 print('PASS: replay settled one prior-day word')
 ]]
    local lua = os.getenv('LUA') or arg[-1]
-   local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
+   local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' ' .. quote(case) .. ' 2>&1'
    local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
    helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: replay settled one prior-day word\n')
   end)
@@ -188,7 +188,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-recovery-cause-') as tmp:
 print('PASS: recovery refusal names its step')
 ]]
   local lua = os.getenv('LUA') or arg[-1]
-  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. '../../..') .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
+  local command = 'python3 -c ' .. quote(script) .. ' ' .. quote(helpers.driver_root() .. require("core.text.engine.repo_root").UP) .. ' ' .. quote(lua) .. ' ' .. quote(source) .. ' 2>&1'
   local pipe = assert(io.popen(command, 'r')); local output = pipe:read('*a'); local ok = pipe:close()
   helpers.assert_eq(ok, true, output); helpers.assert_eq(output, 'PASS: recovery refusal names its step\n')
  end)

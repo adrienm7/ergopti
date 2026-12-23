@@ -405,6 +405,11 @@
 			"against": "AZERTY : {value}",
 			"kicker": "Mesuré"
 		},
+		"rest": {
+			"title": "Là où vos doigts se reposent",
+			"share": "{value} des frappes",
+			"note": "Huit des lettres les plus fréquentes du français attendent sous vos doigts. Sur l’AZERTY, cette rangée en porte de rares, comme J et K."
+		},
 		"facts": {
 			"title": "Chaque chose à sa place.",
 			"digits": {
@@ -639,31 +644,59 @@
 		"file": "Télécharger pour {system}",
 		"problems": {
 			"kicker": "En cas de souci",
-			"title": "Les problèmes connus, et que faire.",
+			"title": "Les problèmes connus, système par système.",
 			"lead": "Toujours bloqué ? Posez votre question plus bas, en français ou en anglais.",
 			"items": {
-				"absent": {
+				"blocked": {
+					"question": "Windows dit qu’il a protégé mon ordinateur",
+					"answer": "{@app} n’est pas encore signé : Windows ne le connaît donc pas. Cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ». Faites-le seulement avec un fichier téléchargé sur ce site ou sur GitHub."
+				},
+				"missing_windows": {
 					"question": "La disposition n’est pas dans la liste",
-					"answer": "Redémarrez l’ordinateur, ou au moins votre session : chaque système lit ses dispositions au démarrage. Sur Windows, cherchez dans le menu … de votre langue, puis Ajouter un clavier. Sur un Mac, regardez sous Français, puis sous Autres."
+					"answer": "Redémarrez l’ordinateur : Windows lit ses dispositions au démarrage. Ouvrez ensuite le menu … de votre langue, et choisissez « Ajouter un clavier »."
 				},
 				"excel": {
 					"question": "Excel vide la cellule quand je tape +",
-					"answer": "Cela arrive sur Windows quand + est tapé avec AltGr. Laissez {@app} émuler la disposition : Excel reçoit alors le caractère lui-même."
+					"answer": "Cela arrive quand + est tapé avec AltGr. Laissez {@app} émuler la disposition : Excel reçoit alors le caractère lui-même."
+				},
+				"unverified": {
+					"question": "macOS refuse d’ouvrir l’application",
+					"answer": "Apple n’a pas encore vérifié {@app}. Placez l’application dans le dossier Applications, puis lancez cette commande dans le Terminal. Elle lève le blocage pour cette application seulement."
+				},
+				"permissions": {
+					"question": "L’application est ouverte, mais rien ne change quand je tape",
+					"answer": "macOS demande votre accord avant qu’une application lise le clavier. Dans Réglages Système, Confidentialité et sécurité, autorisez {@app} dans Accessibilité, puis dans Surveillance de l’entrée. Rouvrez-la ensuite."
+				},
+				"missing_macos": {
+					"question": "La disposition n’est pas dans la liste",
+					"answer": "Fermez votre session et rouvrez-la : macOS lit ses dispositions à ce moment-là. Regardez ensuite sous Français, puis sous Autres."
 				},
 				"variant": {
 					"question": "Quelle version choisir sur un Mac ?",
 					"answer": "{@layout}, la version standard, ou {@layout_plus} si vous voulez la touche ★. Évitez celle qui porte deux + : ses touches mortes en plus ne fonctionnent pas sur l’écran de verrouillage, où vous pourriez ne plus réussir à taper votre mot de passe."
 				},
+				"appimage": {
+					"question": "L’AppImage ne s’ouvre pas",
+					"answer": "Un fichier téléchargé n’a pas toujours le droit de se lancer. Autorisez-le dans ses propriétés, ou lancez cette commande dans son dossier."
+				},
+				"keyboard": {
+					"question": "L’application ne réagit pas quand je tape",
+					"answer": "Il lui faut le droit de lire le clavier. Les paquets .deb et .rpm s’en chargent. Sinon, lancez cette commande, puis fermez votre session et rouvrez-la. Tous vos programmes reçoivent ce droit, pas seulement {@app}."
+				},
+				"missing_linux": {
+					"question": "La disposition n’est pas dans la liste",
+					"answer": "Fermez votre session et rouvrez-la : votre bureau lit ses dispositions à ce moment-là. Cherchez ensuite {@layout} dans ses réglages de clavier."
+				},
 				"command": {
-					"question": "Y a-t-il plus rapide sur Linux ?",
+					"question": "Y a-t-il plus rapide pour installer la disposition ?",
 					"answer": "Oui, une seule commande. Elle demande la version voulue, l’installe, vérifie qu’elle fonctionne, et s’arrête si ce n’est pas le cas. Elle demande votre mot de passe d’administrateur."
 				},
 				"diagnose": {
-					"question": "La disposition ne fonctionne pas sur Linux",
+					"question": "La disposition ne fonctionne toujours pas",
 					"answer": "Lancez cette commande. Elle ne modifie rien et affiche un rapport sur votre système : joignez-le à votre question."
 				},
 				"deadkeys": {
-					"question": "Les touches mortes ne font rien dans certains programmes sur Linux",
+					"question": "Les touches mortes ne font rien dans certains programmes",
 					"answer": "Sous Wayland, certains programmes ne lisent pas le fichier qui décrit les touches mortes. Visual Studio Code en fait partie. Nous ne connaissons pas de remède complet : les lettres qui ont leur touche, comme é et ê, ne sont pas concernées."
 				}
 			}

@@ -36,6 +36,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const DEFAULT_ROOT = repoPaths.REPO_ROOT;
 const SKILLS_DIR = repoPaths.rel('agents', 'skills');
@@ -71,7 +72,7 @@ const OS_ROOTS = ['ergoptia.windows', 'ergoptia.macos', 'ergoptia.linux'].map((i
 	repoPaths.rel(id)
 );
 const DRIVER_ROOTS = [
-	repoPaths.expand('{ergoptia}'),
+	TREES_REL,
 	...OS_ROOTS,
 	repoPaths.rel('ergoptia.shared'),
 	...OS_ROOTS.map((driver) => `${driver}/tests`)

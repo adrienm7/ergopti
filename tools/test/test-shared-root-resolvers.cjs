@@ -46,10 +46,11 @@ const assert = require('node:assert/strict');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
-const SHARED = path.join(DRIVERS, '_shared');
+const SHARED = appPath('_shared');
 
 // Floors. A guard that inspects nothing passes for free, so each phase declares
 // the minimum it must have seen for its silence to mean anything.
@@ -301,8 +302,8 @@ if (!LUA) {
 	);
 } else {
 	for (const drv of RESOLVER_DRIVERS) {
-		const driverRoot = path.join(DRIVERS, drv.name).split(path.sep).join('/');
-		const resolver = path.join(DRIVERS, drv.name, 'core', 'fs', 'engine', 'paths.lua');
+		const driverRoot = appPath(drv.name).split(path.sep).join('/');
+		const resolver = appPath(drv.name, 'core', 'fs', 'engine', 'paths.lua');
 		if (!fs.existsSync(resolver)) {
 			errors.push(
 				`${drv.name}/infra/paths.lua is missing — the driver has no shared-tree resolver`
@@ -410,8 +411,8 @@ print("${MARK}END")
 const homeProbePath = path.join(tmp, 'home_probe.lua');
 fs.writeFileSync(homeProbePath, HOME_PROBE_LUA, 'utf8');
 
-const LINUX_ROOT = path.join(DRIVERS, 'linux').split(path.sep).join('/');
-const CONFIG_PATHS = path.join(DRIVERS, 'linux', 'settings', 'engine', 'paths.lua');
+const LINUX_ROOT = appPath('linux').split(path.sep).join('/');
+const CONFIG_PATHS = appPath('linux', 'settings', 'engine', 'paths.lua');
 
 // Each scenario names the base the resolver must land on, so "it returned a
 // string" is never enough to pass.

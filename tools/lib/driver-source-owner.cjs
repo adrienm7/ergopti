@@ -25,8 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('./paths.cjs');
 const { gitPaths } = require('./git-paths.cjs');
-
-const DRIVERS_REL = 'apps/ergoptia';
+const repoPaths = require('./repo-paths.cjs');
 
 // Folders under a driver root that hold no hand-written production source.
 const NON_PRODUCTION = new Set(['tests', '_generated', 'vendor', 'build', 'docs']);
@@ -37,7 +36,7 @@ const NON_PRODUCTION = new Set(['tests', '_generated', 'vendor', 'build', 'docs'
  * @returns {string[]} Forward-slash repository paths.
  */
 function driverProductionFiles(driver) {
-	const root = `${DRIVERS_REL}/${driver}/`;
+	const root = `${repoPaths.rel(`ergoptia.${driver}`)}/`;
 	const files = gitPaths(REPO_ROOT, ['ls-files', '--cached', '-z', '--', root])
 		.map((rel) => rel.split(path.sep).join('/'))
 		.filter((rel) => !NON_PRODUCTION.has(rel.slice(root.length).split('/')[0]));

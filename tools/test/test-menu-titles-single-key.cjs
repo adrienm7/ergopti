@@ -31,10 +31,10 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 // Each top-level entry, the key every driver must read for it, and which drivers
 // actually have the entry. A driver that does not have the menu is not required
@@ -68,7 +68,7 @@ function driverSource(driver) {
 				out.push(fs.readFileSync(p, 'utf8'));
 			}
 		}
-	})(path.join(SP, driver));
+	})(appPath(driver));
 	return out.join('\n');
 }
 
@@ -77,11 +77,11 @@ const sources = Object.fromEntries(['windows', 'macos', 'linux'].map((d) => [d, 
 // The manifest names keys on the drivers' behalf: a row declared there is
 // rendered from the declaration, so the driver never spells the key out.
 const manifest = fs.readFileSync(
-	path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml'),
+	appPath('_shared', 'settings', 'data', 'features', 'manifest.toml'),
 	'utf8'
 );
 const menuManifest = fs.readFileSync(
-	path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json'),
+	appPath('_shared', 'menu', 'data', 'menu_manifest.json'),
 	'utf8'
 );
 

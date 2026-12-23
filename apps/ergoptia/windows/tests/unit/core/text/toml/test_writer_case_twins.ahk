@@ -101,7 +101,7 @@ Test("toml writer: a file without a byte order mark reads and publishes as UTF-8
 
 ; The profile the compiled-upgrade check starts from: what an older release left.
 _TTWIN_OlderReleaseProfileStaysWritable() {
-	Source := FileRead(A_ScriptDir . "\..\..\..\..\tools\test\fixtures\windows-upgrade-profile.toml", "UTF-8")
+	Source := FileRead(RepoPaths.Abs("tools.test") . "\fixtures\windows-upgrade-profile.toml", "UTF-8")
 	Document := TOML_ParseDocument(Source)
 	AssertTrue(Document.Count > 0, "the older profile parses")
 	Same := _TTWIN_Build(Source, [])

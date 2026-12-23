@@ -73,7 +73,7 @@ local Registry = require("layouts.engine.registry.registry")
 
 local desktop = os.getenv("XDG_CURRENT_DESKTOP")
 print("=== user-tree layout on " .. tostring(desktop) .. " Wayland (W1 to W3) ===")
-local registry_dir = "../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+local registry_dir = require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local index = require("core.text.engine.json").decode(read(registry_dir .. "index.json"))
 local LAYOUT = "bepo"
 local entry

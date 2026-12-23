@@ -36,17 +36,14 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const SOURCE_REL = '_shared/core/timing/data/constants.toml';
-const OUTPUT_LUA = path.join(SP, 'macos/_generated/registry_limits.lua');
-const OUTPUT_AHK = path.join(SP, 'windows/_generated/registry_limits.ahk');
-const OUTPUT_SWIFT = path.join(
-	SP,
-	'macos/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift'
-);
-const OUTPUT_SHELL = path.join(SP, 'linux/_generated/launch_timings.sh');
+const OUTPUT_LUA = appPath('macos/_generated/registry_limits.lua');
+const OUTPUT_AHK = appPath('windows/_generated/registry_limits.ahk');
+const OUTPUT_SWIFT = appPath('macos/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift');
+const OUTPUT_SHELL = appPath('linux/_generated/launch_timings.sh');
 // usleep takes a 32-bit microsecond count: the longest duration it can carry.
 const MAX_LAUNCHER_MS = Math.floor(0xffffffff / 1000);
 
@@ -56,7 +53,7 @@ function fail(message) {
 	process.exit(1);
 }
 
-const registry = toml.parse(fs.readFileSync(path.join(SP, SOURCE_REL), 'utf8'));
+const registry = toml.parse(fs.readFileSync(appPath(SOURCE_REL), 'utf8'));
 const limits = registry.limits;
 if (limits === null || typeof limits !== 'object' || Object.keys(limits).length === 0)
 	fail('[limits] must be a non-empty section.');
