@@ -445,6 +445,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-checkout-climbs.cjs"],
 			"repro": "npm run test:checkout-climbs"
+		},
+		{
+			"id": "package-tarballs",
+			"ordinal": 945,
+			"name": "every package prepared for npm installs from its tarball outside the repository, runs its README example and type-checks",
+			"cmd": "node",
+			"args": ["tools/test/test-package-tarballs.cjs"],
+			"repro": "npm run test:package-tarballs"
 		}
 	]
 }

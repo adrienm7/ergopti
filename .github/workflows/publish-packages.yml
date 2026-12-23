@@ -8,9 +8,12 @@
 #
 # Trusted publishing (OIDC) authenticates every upload: no token is stored.
 # Before a package's first release, the maintainer:
-#   - npm: creates the @ergopti organisation, then links the package to this
-#     repository and this workflow file (npmjs.com, package settings,
-#     « Trusted publisher »);
+#   - npm: creates the @ergopti organisation, publishes the package's first
+#     version from their own account (npm accepts a trusted publisher only on a
+#     package that exists), then links the package to this repository and this
+#     workflow file (npmjs.com, package settings, « Trusted publisher »). npm
+#     drops a link that has not published within 2 days, so it is made just
+#     before the next version;
 #   - PyPI: adds a pending trusted publisher for the project, this repository,
 #     this workflow file and the « pypi » environment.
 # A package stays private (package.json "private": true, or the PyPI
@@ -72,14 +75,17 @@ jobs:
       - name: Install an npm that publishes through OIDC
         run: npm install --global npm@^11.5.1
 
-      # A module root holds no LICENSE of its own (the module structure gate),
-      # so the repository's is copied in for the tarball only.
+      # The packer needs TypeScript, from the lockfile; no package script runs.
+      - name: Install the pinned tools
+        run: npm ci --ignore-scripts
+
+      # The same tarball the gate test-package-tarballs.cjs installs and runs.
       - name: Publish with provenance
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: |
-          cp LICENSE "$PACKAGE_DIR/LICENSE"
-          npm publish "./$PACKAGE_DIR" --provenance --access public
+          TARBALL="$(node tools/ci/pack-package.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/packages")"
+          npm publish "$TARBALL" --provenance --access public
 
   pypi:
     name: 'PyPI: ${{ matrix.package.name }}==${{ matrix.package.version }}'
@@ -101,6 +107,8 @@ jobs:
         with:
           python-version: '3.12'
 
+      # A module root holds no LICENSE of its own (the module structure gate),
+      # so the repository's is copied in for the distribution only.
       - name: Build the distribution
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}

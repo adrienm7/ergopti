@@ -1,0 +1,4 @@
+{
+	"_comment": "What each prepared package (a package.json with a publishConfig) puts on npm: the exact files of its tarball and the size it may not exceed. tools/test/test-package-tarballs.cjs packs every one and compares, so a file never enters or leaves a published package unnoticed.",
+	"packages": {}
+}
