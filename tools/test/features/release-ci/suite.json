@@ -487,6 +487,14 @@
 			"args": ["tools/test/test-release-changelog.cjs"],
 			"repro": "npm run test:release-changelog",
 			"requires": ["python3"]
+		},
+		{
+			"id": "js-managed-ollama-reuse",
+			"ordinal": 979,
+			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
+			"cmd": "node",
+			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
+			"repro": "npm run test:managed-ollama-reuse"
 		}
 	]
 }

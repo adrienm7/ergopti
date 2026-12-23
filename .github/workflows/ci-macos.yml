@@ -1620,6 +1620,40 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # GitHub often has no Apple silicon Mac for the next run, whose Build would
+      # wait for this very archive: once every check above passed, it is kept under
+      # a digest of its sources, so only a build of the same sources finds it. A
+      # pull request keeps nothing: its commit is a merge GitHub alone made.
+      - name: Name the qualified Apple silicon inputs after their sources
+        env:
+          GOTOOLCHAIN: 'local'
+          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
+          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
+          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
+          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
+          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}
+        id: reusable-inputs
+        run: node tools/ci/managed-ollama-reuse.cjs qualified-name
+      - name: Keep the qualified Apple silicon inputs for later runs
+        env:
+          GOTOOLCHAIN: 'local'
+          ERGOPTI_RELEASE: "${{ inputs.release && 'true' || 'false' }}"
+          ERGOPTI_RELEASE_TAG: '${{ inputs.tag }}'
+          ERGOPTI_RELEASE_VERSION: '${{ inputs.version }}'
+          ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
+          ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.reusable-inputs.outputs.name }}
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true
+          path: |
+            ${{ env.ERGOPTI_OLLAMA_ASSET }}
+            ${{ env.ERGOPTI_OLLAMA_ASSET }}.provenance.json
+
       - name: Observe independent native Apple Shortcuts SDK preflight and discovery
         env:
           GOTOOLCHAIN: 'local'
@@ -2435,17 +2469,20 @@ jobs:
       # and uploaded the qualified native inputs it packages: this wait is
       # satisfied on its first poll. It stays as the explicit proof that both
       # source-qualified inputs of this run and attempt exist before packaging.
+      # Outside a release, the Apple silicon ones may be those an earlier dev run
+      # qualified for the same sources; a release always qualifies its own.
       - name: Await both source-qualified native producer inputs
+        id: qualified-inputs
         if: ${{ steps.stage-admission.outcome == 'success' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/ci/managed-ollama-handoff.cjs await-qualified
+        run: node tools/ci/managed-ollama-reuse.cjs await-qualified
         timeout-minutes: 40
       - name: Receive both source-qualified native producer inputs
         if: ${{ steps.stage-admission.outcome == 'success' }}
         uses: actions/download-artifact@v4
         with:
-          pattern: managed-ollama-inputs-*-${{ github.sha }}-${{ github.run_id }}
+          pattern: ${{ steps.qualified-inputs.outputs.pattern }}
           path: ${{ runner.temp }}/managed-ollama-package/inputs
           merge-multiple: true
       # The build itself is the shared build-macos action, which

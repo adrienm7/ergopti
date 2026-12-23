@@ -387,7 +387,7 @@
 		},
 		{
 			"id": "js-compact-bundle-sources",
-			"ordinal": 981,
+			"ordinal": 982,
 			"name": "bundled scripts, styles and data without comments keep their code and lines",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
