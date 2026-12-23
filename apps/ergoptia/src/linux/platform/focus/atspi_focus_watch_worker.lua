@@ -157,6 +157,8 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local dbus = ffi.load("libdbus-1.so.3")
 	local Focus = require("platform.focus.atspi_focus")
 	local AtspiCaret = require("platform.focus.atspi_caret")
+	local ObjectName = require("platform.focus.atspi_object_name")
+	local MAX_TITLE_BYTES = require("platform.focus.compositor_focus").MAX_TITLE_BYTES
 	local Json = require("core.text.engine.json")
 	local Monotonic = require("core.logger.engine.monotonic")
 	local timeout_ms = require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms")
@@ -198,14 +200,13 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local handles = nil
 	local needs_scan = true
 	local focus_generation, publishing = 0, false
-	-- A window title is one short line. A longer name is not cut, which could lose
-	-- the words that tell a private window: the receipt is withdrawn instead.
-	local MAX_TITLE_BYTES = 2048
-	--- Sends the active window's new title with the field it holds.
+	--- Sends the active window's new title with the field it holds. An oversized
+	--- one is not cut, which could lose the words that tell a private window: the
+	--- receipt is withdrawn instead.
 	--- @param generation number The focus generation the name event came in.
 	--- @return boolean sent
 	local function emit_title(generation)
-		local title = Focus._native_watch_window_title(handles)
+		local title = handles and ObjectName.read(handles.window)
 		if generation ~= focus_generation or not handles or not title or #title > MAX_TITLE_BYTES then return false end
 		emit("title", handles.snapshot, nil, title)
 		return true

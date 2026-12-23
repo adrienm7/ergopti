@@ -42,7 +42,6 @@ function M.new(source)
 			return true
 		end,
 		role = function(node) return node.role end,
-		name = function(node) return node.name end,
 		selection_length = function(node) state.selection_reads = state.selection_reads + 1; return node.selected end,
 		caret_boxes = function(node) state.caret_reads = state.caret_reads + 1; return node.after, node.before end,
 		release = function() state.released = state.released + 1 end,
@@ -57,7 +56,6 @@ function M.new(source)
 		_check_native_watch_focus = Focus._check_native_watch_focus,
 		_release_native_watch_focus = Focus._release_native_watch_focus,
 		_native_watch_selection_length = Focus._native_watch_selection_length,
-		_native_watch_window_title = Focus._native_watch_window_title,
 		_get_native_watch_snapshot = function()
 			state.scans = state.scans + 1
 			local captured = state.current
@@ -76,6 +74,8 @@ function M.new(source)
 	end
 	function ffi.C.write(_, text, count) state.messages[#state.messages + 1] = assert(Json.decode(text)); return count end
 	local env = {
+		ObjectName = { read = function(node) return node.name end },
+		MAX_TITLE_BYTES = require("platform.focus.compositor_focus").MAX_TITLE_BYTES,
 		Focus = focus, AtspiCaret = require("platform.focus.atspi_caret"), Json = Json, Monotonic = { now_ms = function() return state.now end }, ffi = ffi,
 		glib = { g_idle_add = function(callback) state.scheduled, state.idle = true, callback; return 1 end },
 		gobject = { g_boxed_free = function() state.events_freed = state.events_freed + 1 end },

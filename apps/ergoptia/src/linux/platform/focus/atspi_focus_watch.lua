@@ -16,6 +16,7 @@ local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local AtspiFocus = require("platform.focus.atspi_focus")
 local AtspiCaret = require("platform.focus.atspi_caret")
+local Frames = require("platform.focus.atspi_focus_frames")
 local Logger = require("core.logger.engine.shim")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "platform.focus.atspi_focus_watch"
@@ -254,29 +255,9 @@ function M.new(options)
 			or type(message.request) ~= "number" or message.request % 1 ~= 0 or message.request < 0
 			or message.request > request then return false end
 		if last_at and message.at_ms < last_at then return false end
-		local kind, candidate = message.kind, nil
-		if kind == "snapshot" then
-			if not ready or type(message.role) ~= "number" or message.role < 0 or message.role % 1 ~= 0
-				or type(message.active_scope) ~= "boolean" then return false end
-			if message.selected ~= nil and (type(message.selected) ~= "number" or message.selected < 0
-				or message.selected % 1 ~= 0) then return false end
-			if message.active_scope == true and type(message.bus) == "string" and message.bus:match("^:%d+%.%d+$")
-				and type(message.path) == "string" and message.path:match("^/[%w_/]+$") then
-				candidate = { role = message.role, bus = message.bus, path = message.path }
-			end
-		elseif kind == "caret" then
-			-- Geometry of the focused field's caret, never text. Integers in
-			-- screen pixels, a positive height and a non-negative width.
-			for _, field in ipairs({ "x", "y", "w", "h" }) do
-				local value = message[field]
-				if type(value) ~= "number" or value % 1 ~= 0 or math.abs(value) > 1000000 then return false end
-			end
-			if message.h <= 0 or message.w < 0 then return false end
-		elseif kind == "title" then
-			if not ready or type(message.title) ~= "string" then return false end
-		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" and kind ~= "session_left" then return false end
-		if kind == "ready" and message.accessibility ~= nil and message.accessibility ~= "enabled"
-			and message.accessibility ~= "enabled_now" and message.accessibility ~= "unavailable" then return false end
+		local kind = message.kind
+		local valid, candidate = Frames.admit(message, ready)
+		if not valid then return false end
 		sequence, last_at = message.sequence, message.at_ms
 		if kind == "ready" then
 			-- Both ends are open now. Unlink the private names before admitting
