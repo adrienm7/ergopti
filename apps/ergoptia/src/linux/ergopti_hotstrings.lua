@@ -658,7 +658,8 @@ local shutdown = ShutdownCoordinator.new({
 			name = "file watchers",
 			wait_for_ack = true,
 			stop = function()
-				return not (file_watchers and type(file_watchers.stop) == "function") or file_watchers.stop() == true
+				if file_watchers and type(file_watchers.stop) == "function" then return file_watchers.stop() == true end
+				return true
 			end,
 		},
 		{
@@ -706,8 +707,7 @@ local shutdown = ShutdownCoordinator.new({
 			name = "gesture reader",
 			wait_for_ack = true,
 			stop = function()
-				if gestures and type(gestures.stop_reading) == "function" then return gestures.stop_reading() == true end
-				return true
+				return not (gestures and type(gestures.stop_reading) == "function") or gestures.stop_reading() == true
 			end,
 		},
 		{
