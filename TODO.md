@@ -11,6 +11,16 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Blocks every release: updates from the published versions (2026-12-23)
+
+- [ ] **[macOS, release-blocking for v1.3 and for any dev build] A published version finds what it looks for in the new
+      app.** The swap script of v1.2.0 and v1.2.1-dev.7 reads `boot_ready.lua` at its path before the rename of
+      2026-12-20. Without it the new app opens with no health check and no automatic return, and the previous app stays
+      on disk, so the following update is refused. Ship the file at the old path too, run the published scripts against
+      the new layout in a test, and gate every path a published updater looks for on the three systems.
+- [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
+      move to `apps/ergoptia/src/`.
+
 ## Priority: finish the source reorganisation (maintainer, 2026-12-22)
 
 - [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
