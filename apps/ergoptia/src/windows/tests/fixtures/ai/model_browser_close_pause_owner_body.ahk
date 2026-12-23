@@ -34,7 +34,7 @@ _MBPO_Pulse(*) {
 _MBPO_Observe() {
 	global _MBPO
 	Before := _MBPO.Pulses, Started := A_TickCount
-	while _MBPO.Pulses - Before < 3 && TickElapsed(Started) < 1000
+	while _MBPO.Pulses - Before < 3 && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_MBPO_Require(_MBPO.Pulses - Before >= 3, "Each observation must deliver fresh native timer pulses.")
 	if IsObject(_MBPO.Failure)

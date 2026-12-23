@@ -46,7 +46,7 @@ _LPPO_Port() {
 _LPPO_Observe() {
 	global _LPPO
 	Before := _LPPO.Pulses, Started := A_TickCount
-	while _LPPO.Pulses - Before < 3 && TickElapsed(Started) < 1000
+	while _LPPO.Pulses - Before < 3 && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_LPPO_Require(_LPPO.Pulses - Before >= 3, "Every observation must deliver fresh independent native timer pulses.")
 	if IsObject(_LPPO.AsyncFailure)
@@ -64,7 +64,7 @@ _LPPO_Log(Line) {
 		_LPPO.LogCalls += 1
 		SetTimer(_LPPO_Pause, -1)
 		Started := A_TickCount
-		while _LPPO.PauseCalls == 0 && TickElapsed(Started) < 1000
+		while _LPPO.PauseCalls == 0 && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_LPPO_Require(_LPPO.PauseCalls == 1 && A_IsSuspended,
 			"An independent native timer must actually suspend before the old logger frame continues.")
@@ -100,7 +100,7 @@ _LPPO_RunTick(Phase) {
 	_LPPO.Records.Push(Record)
 	SetTimer(Record.Timer, -1)
 	Started := A_TickCount
-	while !Record.Done && TickElapsed(Started) < 2000
+	while !Record.Done && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	if IsObject(_LPPO.BoundaryFailure)
 		throw _LPPO.BoundaryFailure

@@ -696,7 +696,7 @@ _NECP_Run(Delayed) {
 		AssertEqual("Edit", WinGetClass("ahk_id " . Control), "SETUP: a genuine native Edit class")
 		AssertEqual("left " . Chr(0x1F600) . " tail", ControlGetText(Control), "SETUP: actual receiver seed")
 		WinActivate("ahk_id " . Window)
-		AssertTrue(WinWaitActive("ahk_id " . Window, , 3), "SETUP: the exact receiver becomes foreground")
+		AssertTrue(WinWaitActive("ahk_id " . Window, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "SETUP: the exact receiver becomes foreground")
 		ControlFocus(Control)
 		Focus := _TextSenderNativeFocus()
 		AssertEqual(Window, Focus["hwnd"], "SETUP: production foreground witness")

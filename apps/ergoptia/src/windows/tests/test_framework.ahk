@@ -66,6 +66,16 @@ global TEST_NOT_EXECUTED_MARKER := " # SKIP NOT EXECUTED: "
 ; (CI run 45247903986): 330 ms PowerShell children took over 5 s and a 2.7 s
 ; managed request over 30 s, so short per-test literals failed healthy code.
 global TEST_NATIVE_SETTLE_TIMEOUT_MS := 60000
+; A generated child inherits the bound here: it loads neither this file nor a
+; copy of the value, and a child started without it stops at its first wait. It
+; gives up before its parent does, so the report says what the child waited for.
+EnvSet("ERGOPTI_TEST_SETTLE_MS", TEST_NATIVE_SETTLE_TIMEOUT_MS // 2)
+
+; How long a test watches that nothing arrives. The bound above does not serve
+; here, as the wait always lasts to its end. On a busy host this window can miss a
+; defect; it never makes one up.
+global TEST_NATIVE_QUIET_MS := 500
+EnvSet("ERGOPTI_TEST_QUIET_MS", TEST_NATIVE_QUIET_MS)
 
 ; Including assertion helpers does not acquire or reset a runner receipt.
 
@@ -1411,6 +1421,24 @@ _TestReplayCommand(Interpreter, Entry, Arguments) {
 		Command .= " '" . StrReplace(Operand, "'", "''") . "'"
 	}
 	return Command
+}
+
+; Lets every one-shot timer that is due run, even under a scenario's Critical. A
+; timer armed now fires after those armed before it, so its own run says that
+; theirs are done; a pause of some milliseconds only hoped so.
+TestTimerTurn() {
+	State := {Runs: 0}
+	Mark := (*) => State.Runs += 1
+	Previous := Critical("Off")
+	try {
+		; Twice: the first turn may arm a timer of its own.
+		loop 2 {
+			Awaited := A_Index
+			SetTimer(Mark, -1)
+			while State.Runs < Awaited
+				Sleep(1)
+		}
+	} finally Critical(Previous)
 }
 
 ; How many times dearer Work is than Reference, on this machine and at this

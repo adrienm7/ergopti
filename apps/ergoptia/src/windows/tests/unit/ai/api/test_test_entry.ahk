@@ -1032,7 +1032,7 @@ _LATRT_Case(Cancel, AliasMode := "") {
         State.PeerPid := State.Peer.processId()
         AssertTrue(State.PeerPid is Integer && State.PeerPid > 0)
         AssertTrue(_LATRT_Wait(() => FSStrictExists(State.Directory . "\ready.json")
-            || State.PeerCalls > 0, 30000), "the private listener must publish")
+            || State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS), "the private listener must publish")
         AssertTrue(FSStrictExists(State.Directory . "\ready.json"), State.PeerOutput . State.PeerErrors)
         Ready := JsonParse(FSReadUtf8Exact(State.Directory . "\ready.json"))
         AssertEqual(Nonce, Ready["nonce"])
@@ -1060,14 +1060,14 @@ _LATRT_Case(Cancel, AliasMode := "") {
         State.OriginalEntry := _LLM_Remote_Async[State.OriginalId]
         AssertTrue(LLM_AuxIsCurrent(State.Owner))
         AssertEqual(1, _LATRT_Control(State, "release"))
-        AssertTrue(_LATRT_Wait(() => State.AfterCutpoint || IsObject(State.Failure), 30000),
+        AssertTrue(_LATRT_Wait(() => State.AfterCutpoint || IsObject(State.Failure), TEST_NATIVE_SETTLE_TIMEOUT_MS),
             "the genuine HTTP 400 must reach the actual thinking-refusal logger")
         if IsObject(State.Failure)
             throw State.Failure
         AssertTrue(State.Cutpoint && State.OriginalGone && State.OwnerCurrentAtCutpoint)
         _LATRT_HoldRetry(State)
         if AliasMode != "" {
-            AssertTrue(_LATRT_Wait(() => _LATRA_RetryHeld(State), 30000),
+            AssertTrue(_LATRT_Wait(() => _LATRA_RetryHeld(State), TEST_NATIVE_SETTLE_TIMEOUT_MS),
                 "the alias must name an actual managed child while its owned peer withholds response two")
             Waiting := JsonParse(FSReadUtf8Exact(State.Directory . "\retry_waiting.json"))
             AssertEqual(Nonce, Waiting["nonce"])
@@ -1083,7 +1083,7 @@ _LATRT_Case(Cancel, AliasMode := "") {
             } else
                 AssertEqual(1, _LATRT_Control(State, "finish-retry"))
         }
-        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), 30000),
+        AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), TEST_NATIVE_SETTLE_TIMEOUT_MS),
             "every published original/retry must deliver genuine managed completion")
 
         ; Before checking the repaired outcome, obtain independent HTTP evidence.
@@ -1281,7 +1281,7 @@ _LATHTTP_Case(Status) {
         AssertEqual(1, State.Peer.start())
         State.PeerPid := State.Peer.processId()
         AssertTrue(State.PeerPid is Integer && State.PeerPid > 0)
-        AssertTrue(_LATRT_Wait(() => FSStrictExists(State.Directory . "\ready.json") || State.PeerCalls > 0, 30000))
+        AssertTrue(_LATRT_Wait(() => FSStrictExists(State.Directory . "\ready.json") || State.PeerCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS))
         Ready := JsonParse(FSReadUtf8Exact(State.Directory . "\ready.json"))
         AssertEqual(Nonce, Ready["nonce"])
         AssertEqual(Mode, Ready["case"])
@@ -1298,7 +1298,7 @@ _LATHTTP_Case(Status) {
         AssertTrue(_LLM_Remote_Async.Has(Id))
         State.OriginalEntry := _LLM_Remote_Async[Id]
         AssertEqual(1, _LATRT_Control(State, "release"))
-        AssertTrue(_LATRT_Wait(() => Heard.Length > 0, 30000), "genuine terminal must invoke the neutral callback")
+        AssertTrue(_LATRT_Wait(() => Heard.Length > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS), "genuine terminal must invoke the neutral callback")
         AssertTrue(_LATRT_Wait(() => _LATRT_RequestsGone(State), 10000))
         AssertEqual(1, _LATRT_Control(State, "stop"))
         AssertTrue(_LATRT_Wait(() => State.PeerCalls > 0, 10000))

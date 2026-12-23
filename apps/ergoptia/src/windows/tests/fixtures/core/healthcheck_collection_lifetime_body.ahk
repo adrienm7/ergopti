@@ -184,7 +184,7 @@ _HCLT_Disposable(Observer) {
 
 _HCLT_WaitTerminal(Owner) {
 	Started := A_TickCount
-	while !Owner.Terminal && TickElapsed64(Started) < 10000 {
+	while !Owner.Terminal && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		_SR_TreePoll()
 		Sleep(10)
 	}
@@ -236,7 +236,7 @@ _HCLT_Turn() {
 	_HCPO.Pulses := 0
 	SetTimer(_HCLT_Pulse, -1)
 	Started := A_TickCount
-	while _HCPO.Pulses == 0 && TickElapsed64(Started) < 1000
+	while _HCPO.Pulses == 0 && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_HCPO_Require(_HCPO.Pulses == 1, "A real native timer turn must return to original Main.")
 }

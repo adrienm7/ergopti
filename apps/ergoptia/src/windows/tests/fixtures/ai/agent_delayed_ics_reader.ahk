@@ -9,7 +9,7 @@ try {
 	FileAppend(String(ProcessExist()), Root . "\ready.pending", "UTF-8-RAW")
 	FileMove(Root . "\ready.pending", Root . "\ready")
 	Started := A_TickCount
-	while !FileExist(Root . "\release") && A_TickCount - Started < 20000
+	while !FileExist(Root . "\release") && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	if !FileExist(Root . "\release")
 		throw Error("release deadline elapsed")

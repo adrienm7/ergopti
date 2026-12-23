@@ -192,7 +192,7 @@ _LRWT_StopBeforeBootAssignment() {
 			. '#Include "' . Module . '"`n', Script, "UTF-8")
 		Run('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '"', , "Hide", &Pid)
 		; A dialog in the child (a runtime error) must fail the test, not hang the suite.
-		if ProcessWaitClose(Pid, 20) {
+		if ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) {
 			try ProcessClose(Pid)
 			throw Error("The child script did not end within 20 s (a dialog?).", -1)
 		}

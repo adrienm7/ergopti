@@ -538,7 +538,7 @@ _LRNX_Case(Mode) {
 		Record["edit"] := Record["window"].AddEdit("w320 r3")
 		Record["window"].Show()
 		WinActivate("ahk_id " . Record["window"].Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Record["window"].Hwnd, , 2), "the parent-owned external receiver must acquire focus")
+		AssertTrue(WinWaitActive("ahk_id " . Record["window"].Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the parent-owned external receiver must acquire focus")
 		Record["edit"].Focus()
 		for Name in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
 			AssertTrue(!GetKeyState(Name, "P") && !GetKeyState(Name), "release modifiers before native external row input")

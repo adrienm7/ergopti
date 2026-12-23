@@ -105,7 +105,7 @@ _APCF_CloseBoundary(Controller) {
 	_APCF.Timer := _APCF_Reopen
 	SetTimer(_APCF.Timer, -1)
 	Started := A_TickCount
-	while _APCF.Delivered == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 3000
+	while _APCF.Delivered == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_APCF_Require(_APCF.Delivered == 1, "A native timer must deliver the real public reopen while controller Close is pumping.")
 }

@@ -70,7 +70,7 @@ class _PINS_View {
 			} else
 				_PINS_Require(DllCall("User32\PostMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Int"), "real close must be posted to the private HWND")
 			Started := A_TickCount
-			while _PiEdWeb_SessionEpoch == Epoch && TickElapsed64(Started) < 1500
+			while _PiEdWeb_SessionEpoch == Epoch && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(10)
 			_PINS.CloseAcknowledged := _PiEdWeb_SessionEpoch != Epoch
 			_PINS.HwndAtAddReturn := !!DllCall("User32\IsWindow", "Ptr", Hwnd, "Int")
@@ -177,7 +177,7 @@ _PINS_RetryNativeClose(Index, RequireDestroyed) {
 	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 	Started := A_TickCount
 	while (_PiEdWeb_SessionEpoch == Epoch || (RequireDestroyed && DllCall("User32\IsWindow", "Ptr", Hwnd, "Int")))
-		&& TickElapsed64(Started) < 1500
+		&& TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PINS_Require(_PiEdWeb_SessionEpoch != Epoch && (!RequireDestroyed || !DllCall("User32\IsWindow", "Ptr", Hwnd, "Int")),
 		"The genuine native handler must revoke its epoch and complete any requested exact destruction")
@@ -302,7 +302,7 @@ _PINS_Main() {
 			if Mode == "subscription-current" && Ready {
 				DllCall("User32\SendMessageW", "Ptr", _PINS.Hwnds[1], "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 				CloseStart := A_TickCount
-				while DllCall("User32\IsWindow", "Ptr", _PINS.Hwnds[1], "Int") && TickElapsed64(CloseStart) < 1500
+				while DllCall("User32\IsWindow", "Ptr", _PINS.Hwnds[1], "Int") && TickElapsed64(CloseStart) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 					Sleep(10)
 			}
 			HwndAlive := _PINS.Hwnds.Length ? !!DllCall("User32\IsWindow", "Ptr", _PINS.Hwnds[1], "Int") : false
@@ -341,7 +341,7 @@ _PINS_Main() {
 			DllCall("User32\SendMessageW", "Ptr", _PINS.OldHwnd, "UInt", 0x10,
 				"UPtr", 0, "Ptr", 0, "Ptr")
 			Started := A_TickCount
-			while DllCall("User32\IsWindow", "Ptr", _PINS.OldHwnd, "Int") && TickElapsed64(Started) < 1500
+			while DllCall("User32\IsWindow", "Ptr", _PINS.OldHwnd, "Int") && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(10)
 			_PINS.Active := false
 			if IsObject(_PINS.Failure)

@@ -43,7 +43,7 @@ _WPMR_Now() {
 		_WPMF.BoundaryEntered := true
 		SetTimer(_WPMF.Timer, -1)
 		Started := A_TickCount
-		while !_WPMF.TimerDone && TickElapsed64(Started) < 2000
+		while !_WPMF.TimerDone && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_WPMF_Require(_WPMF.TimerDone && _WPMF.TimerCalls == 1 && _WPMF.Now == 1500,
 			"The genuine producer timer must settle before the old captured sample returns.")

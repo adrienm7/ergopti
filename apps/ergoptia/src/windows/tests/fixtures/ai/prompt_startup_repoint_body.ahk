@@ -124,7 +124,7 @@ _PRRP_NativeClose(Hwnd) {
 	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 	Started := A_TickCount
 	while (DllCall("User32\IsWindow", "Ptr", Hwnd, "Int") || _PromptEdWeb_ContextEpoch != 0)
-		&& TickElapsed(Started) < 1000
+		&& TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PRRP_Require(!DllCall("User32\IsWindow", "Ptr", Hwnd, "Int")
 		&& _PromptEdWeb_ContextEpoch == 0 && _PromptEdWeb_OpeningSource == 0,

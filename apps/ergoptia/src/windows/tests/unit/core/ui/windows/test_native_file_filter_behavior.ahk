@@ -464,8 +464,10 @@ _NDT_CheckFileFilterBehaviorPolicy(Index, Spec, Fixture, Artifact, Owner, Owners
  * @returns {object} Canonical per-query, per-transition and process bounds.
  */
 _NDT_FileFilterBudgets() {
-	UiaTimeoutMs := 500
-	ViewWaitMs := 4000
+	; UI Automation answers « timed out » by itself after its own limit: 500 ms was
+	; exceeded on three hosted runs, before the picker's provider had started.
+	UiaTimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS // 4
+	ViewWaitMs := TEST_NATIVE_SETTLE_TIMEOUT_MS
 	ShellSpellings := 2
 	VisibleCalls := ShellSpellings * 3
 	AbsentCalls := ShellSpellings
@@ -473,7 +475,7 @@ _NDT_FileFilterBudgets() {
 	SetupCalls := 2
 	ObserverMs := 3 * ViewWaitMs + (TransitionCalls + AbsentCalls + SetupCalls) * UiaTimeoutMs
 	return {UiaTimeoutMs: UiaTimeoutMs, ViewWaitMs: ViewWaitMs, ObserverMs: ObserverMs,
-		ChildMs: 15000 + 2 * ObserverMs}
+		ChildMs: TEST_NATIVE_SETTLE_TIMEOUT_MS + 2 * ObserverMs}
 }
 
 

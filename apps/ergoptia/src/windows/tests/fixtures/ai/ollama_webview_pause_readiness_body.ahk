@@ -138,9 +138,9 @@ _OPR_Resume(World) {
 		"the real menu resume hook must reach its actual build service")
 }
 
-_OPR_Pump(World, Expected) {
+_OPR_Pump(World, Expected, BoundMs := EnvGet("ERGOPTI_TEST_SETTLE_MS")) {
 	Started := A_TickCount
-	while World.View.Settled < Expected && TickElapsed(Started) < 1000
+	while World.View.Settled < Expected && TickElapsed(Started) < BoundMs
 		Sleep(5)
 	if IsObject(World.AsyncFailure)
 		throw World.AsyncFailure
@@ -195,7 +195,8 @@ _OPR_Run(World, Mode) {
 		_OPR_Require(!_LLM_Menu["bootstrap_pending"], "the actual paused producers must not have requested another bootstrap")
 		_OPR_Resume(World)
 		if Mode == "early-resume" {
-			_OPR_Pump(World, 1)
+			; Nothing may settle before the page is ready
+			_OPR_Pump(World, 1, EnvGet("ERGOPTI_TEST_QUIET_MS"))
 			_OPR_Require(!_OllamaWV_Ready && _OllamaWV_Queue.Length == 1 && World.View.Scripts.Length == 0,
 				"resume before ready or fallback must not prematurely certify or drain a loading document")
 			_OPR_Ready(World)

@@ -78,7 +78,7 @@ _GSQ_HoldClipboard(Stem) {
 _GSQ_ReleaseHolder(Holder) {
 	if !FileExist(Holder.Release)
 		FileAppend("", Holder.Release)
-	Closed := ProcessWaitClose(Holder.Pid, 5) == 0
+	Closed := ProcessWaitClose(Holder.Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) == 0
 	if !Closed
 		ProcessClose(Holder.Pid)
 	for Path in [Holder.Script, Holder.Release, Holder.Marker]

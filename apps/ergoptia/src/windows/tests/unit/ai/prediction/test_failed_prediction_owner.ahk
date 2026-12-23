@@ -920,7 +920,7 @@ _LDP_Native(Mode, Calls, Lines) {
         State.TypedHwnd := AllowedOrigin && !StyleProbe ? BHwnd : AHwnd
         State.TypedControl := AllowedOrigin && !StyleProbe ? BControl : AControl
         WinActivate("ahk_id " . State.TypedHwnd)
-        AssertTrue(WinWaitActive("ahk_id " . State.TypedHwnd, , 2))
+        AssertTrue(WinWaitActive("ahk_id " . State.TypedHwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000))
         ControlFocus(State.TypedControl)
         AssertEqual(State.TypedControl, WIGetFocusedControlToken())
         AssertEqual(!PasswordProbe && Mode != "allowed-stays", _LLM_Engine_ShouldSuppressForDisabledApps(),
@@ -1043,7 +1043,7 @@ _LDP_Native(Mode, Calls, Lines) {
             ; No Send/keys/click: this is an application's ordinary activation.
             AssertTrue(DllCall("User32\SetForegroundWindow", "Ptr", BHwnd, "Int"),
                 "the current foreground owner transfers activation through the real native API")
-            AssertTrue(WinWaitActive("ahk_id " . BHwnd, , 2))
+            AssertTrue(WinWaitActive("ahk_id " . BHwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000))
             AssertEqual(BControl, WIGetFocusedControlToken())
             AssertFalse(_LLM_Engine_ShouldSuppressForDisabledApps(), "the live B app is genuinely allowed")
         }
@@ -1088,7 +1088,7 @@ _LDP_Native(Mode, Calls, Lines) {
             }
             if !_LLM_Engine["timer_active"] && !IsObject(_LLM_Engine_Plan().Pending) && _LLM_Remote_Async.Count == 0
                 break
-            if TickElapsed64(Started) >= 20000
+            if TickElapsed64(Started) >= TEST_NATIVE_SETTLE_TIMEOUT_MS
                 throw Error("The actual debounce/request owner did not settle.")
             _SR_TreePoll()
             Sleep(10)
@@ -1154,9 +1154,10 @@ _LDP_Native(Mode, Calls, Lines) {
         ; A missing request on an allowed context is intermittent on hosted
         ; runners: record the engine and detector state, and every native
         ; character's before/after trace, before the verdict.
+        PeerFailure := FileExist(Receipt . ".failure") ? FileRead(Receipt . ".failure", "UTF-8-RAW") : ""
         if Posts != ExpectedPosts
             _TestPrint("# LLM_DEBOUNCE_MISSING_REQUEST " . KL_JsonEncode(Map("mode", Mode,
-                "expected_posts", ExpectedPosts, "posts", Posts, "native_request_delta", NativeDelta,
+                "expected_posts", ExpectedPosts, "posts", Posts, "native_request_delta", NativeDelta, "peer_failure", PeerFailure,
                 "settled_ms", TickElapsed64(Started), "ttl_ms", SFD_FIELD_CACHE_TTL_MS,
                 "now", _LDP_PrivacyTraceState(), "trace", State.PrivacyTrace)))
         AssertEqual(ExpectedPosts, Posts, "only the genuinely allowed context may produce one HTTP request")

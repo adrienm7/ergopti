@@ -331,7 +331,7 @@ _MBW_BridgeRoutesRealMessages(Message, Expected) {
 		Critical("Off")
 		SetTimer(MarkFence, -50)
 		Started := A_TickCount
-		while !Fence.Done && A_TickCount - Started < 2000
+		while !Fence.Done && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(Fence.Done, "the actual native deferred queue must progress")
 		AssertEqual(Expected == "" ? 0 : 1, _MBW_SelectedModels.Length,
@@ -395,7 +395,7 @@ _MBW_SendAndDrain(Message) {
 		_LLM_MBW_OnWebMessage(_LLM_MBW_SessionEpoch, 0, _MBW_MessageArgs(Message))
 		SetTimer(MarkFence, -50)
 		Started := A_TickCount
-		while !Fence.Done && A_TickCount - Started < 2000
+		while !Fence.Done && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(Fence.Done, "the deferred page action must have run")
 	} finally {

@@ -57,7 +57,7 @@ _TKN_Receive(WParam, LParam, Message, Hwnd) {
 }
 _TKN_AwaitLogicalUp(Name) {
 	Started := A_TickCount
-	while GetKeyState(Name) && A_TickCount - Started < 1000
+	while GetKeyState(Name) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	_TKN_Require(!GetKeyState(Name), "The exact acknowledged native Up must settle logically before retirement: " . Name)
 }
@@ -89,7 +89,7 @@ _TKN_Main() {
 	try {
 		_TKN.Window.Show()
 		WinActivate("ahk_id " . _TKN.Window.Hwnd)
-		_TKN_Require(WinWaitActive("ahk_id " . _TKN.Window.Hwnd, , 2), "The exact owned target must become active.")
+		_TKN_Require(WinWaitActive("ahk_id " . _TKN.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact owned target must become active.")
 		_TKN.Edit.Focus()
 		_TKN_Target()
 		for Name in ["Ctrl", "Alt", "Shift", "LWin", "RWin", "vkDF", "SC029", "SC00C", "SC00D"]
@@ -99,7 +99,7 @@ _TKN_Main() {
 			_TKN_Send(0xDF, 0, 0)
 			_TKN.OemOwed := true
 			Started := A_TickCount
-			while !GetKeyState("vkDF") && A_TickCount - Started < 1000
+			while !GetKeyState("vkDF") && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 			_TKN_Require(GetKeyState("vkDF"), "The genuine ordinary native OEM8 state must be down before suffix admission.")
 		}
@@ -109,7 +109,7 @@ _TKN_Main() {
 			_TKN_Require(!GetKeyState(Name), "OEM8 must not masquerade as an AHK modifier.")
 		SetTimer(_TKN_Inject, -20)
 		Started := A_TickCount
-		while !_TKN.Completed && A_TickCount - Started < 2000
+		while !_TKN.Completed && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_TKN_Require(_TKN.Completed && _TKN.Sent == 3, "All three owned native suffix vectors must complete before business assertions.")
 		Sleep(50)

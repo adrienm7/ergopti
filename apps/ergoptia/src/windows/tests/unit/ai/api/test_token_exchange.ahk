@@ -85,11 +85,9 @@ _LTE_Run(Body) {
 	}
 }
 
-; Lets the one-shot timer that builds the exchange run, even under a scenario's Critical.
+; Lets the one-shot timer that builds the exchange run.
 _LTE_Pump() {
-	Previous := Critical("Off")
-	Sleep(30)
-	Critical(Previous)
+	TestTimerTurn()
 }
 
 _LTE_Key() {
@@ -224,9 +222,14 @@ _LTE_OneExchange() {
 	_Body(Posts, Lines) {
 		Results := []
 		Auth := LLM_API_PROVIDERS[LTE_PROVIDER]["Auth"]
+		; Critical keeps the exchange's timer out: what is posted meanwhile was posted
+		; by the requesting thread itself.
+		Previous := Critical("On")
 		loop 3
 			LLM_TokenExchange_Prepare(LTE_PROVIDER, Auth, _LTE_Key(), (Ok, Failure) => Results.Push(Ok))
-		AssertEqual(0, Posts.Length, "nothing is signed or posted on the requesting thread")
+		PostedByRequest := Posts.Length
+		Critical(Previous)
+		AssertEqual(0, PostedByRequest, "nothing is signed or posted on the requesting thread")
 		_LTE_Pump()
 		AssertEqual(1, Posts.Length, "three waiters share one exchange")
 		AssertEqual(0, Results.Length, "they wait for it")

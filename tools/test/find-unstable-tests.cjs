@@ -42,13 +42,29 @@ const AHK_ELAPSED = String.raw`(?:TickElapsed(?:64)?\([^()]*\)|A_TickCount - [\w
 const waitsForCondition = (line) =>
 	/^\s*(?:while|until|&&|\|\||or\b|and\b)/i.test(line) && /&&|\|\||\band\b|\bor\b/i.test(line);
 
+// A wait of a minute ends only on a real hang.
+const HANG_BOUND_MS = 60000;
+const HANG_BOUND_NS = HANG_BOUND_MS * 1e6;
+
 const SHAPES = {
 	'short-deadline': {
 		instead:
 			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS: it ends as soon as its condition holds',
 		ahk: (line) =>
-			waitsForCondition(line) &&
-			new RegExp(`${AHK_ELAPSED}\\s*<=?\\s*\\d+(?!\\s*\\*)\\b`).test(line)
+			(waitsForCondition(line) &&
+				Number(
+					new RegExp(`${AHK_ELAPSED}\\s*<=?\\s*(\\d+)(?!\\s*\\*)\\b`).exec(line)?.[1] ??
+						HANG_BOUND_MS
+				) < HANG_BOUND_MS) ||
+			// These built-ins take their bound in seconds
+			/\b(?:WinWait\w*|ProcessWait\w*)\(.*,\s*[1-9]\d*(?:\.\d+)?\)/.test(line),
+		// libuv's clock counts nanoseconds; a shorter window observes that nothing happens
+		lua: (line) => {
+			const bound = /\bhrtime\(\)\s*\+\s*(\d+(?:e\d+)?(?:\s*\*\s*1e9)?)(?![\w.])/.exec(line);
+			if (!bound) return false;
+			const [value, unit = 1] = bound[1].split('*').map(Number);
+			return value * unit >= 1e9 && value * unit < HANG_BOUND_NS;
+		}
 	},
 	'wall-clock-budget': {
 		instead:

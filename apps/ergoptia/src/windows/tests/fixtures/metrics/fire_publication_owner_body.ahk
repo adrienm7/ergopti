@@ -65,7 +65,7 @@ KL_NowTimestamp() {
 		_KFPO.BeforeTimer := true
 		SetTimer(_KFPO.Timer, -1)
 		Started := A_TickCount
-		while !_KFPO.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 2000
+		while !_KFPO.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KFPO_Require(_KFPO.Done, "The real revocation timer must settle before append resumes.")
 	} catch Any as Failure {

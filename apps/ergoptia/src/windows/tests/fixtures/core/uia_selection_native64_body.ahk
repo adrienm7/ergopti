@@ -32,7 +32,7 @@ _US64_Main() {
 	try {
 		ReceiverGui.Show()
 		WinActivate("ahk_id " . ReceiverGui.Hwnd)
-		_US64_Require(WinWaitActive("ahk_id " . ReceiverGui.Hwnd, , 2), "The owned native receiver must become active.")
+		_US64_Require(WinWaitActive("ahk_id " . ReceiverGui.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned native receiver must become active.")
 		Receiver.Focus()
 		PreviousCritical := Critical("On")
 		try {

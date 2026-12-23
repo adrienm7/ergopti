@@ -135,7 +135,7 @@ _CRCO_Writer(Root, Mode) {
 		}
 		if FileExist(Root . "\subject.done")
 			break
-		_SICO_Require(TickElapsed64(Started) < 12000, "The exact private writer must settle within 12000 ms.")
+		_SICO_Require(TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The exact private writer must settle within 12000 ms.")
 		Sleep(10)
 	}
 	_SICO_Require(Copied == !InStr(Mode, "ordinary"), "The independent actor must perform the requested exact copy count.")

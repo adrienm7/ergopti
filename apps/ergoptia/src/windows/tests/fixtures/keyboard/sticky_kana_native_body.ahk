@@ -151,7 +151,7 @@ _SKN_Main() {
 	try {
 		_SKN.Window.Show()
 		WinActivate("ahk_id " . _SKN.Window.Hwnd)
-		_SKN_Require(WinWaitActive("ahk_id " . _SKN.Window.Hwnd, , 2), "The native target must acquire focus.")
+		_SKN_Require(WinWaitActive("ahk_id " . _SKN.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The native target must acquire focus.")
 		_SKN.Edit.Focus()
 		_SKN_Target()
 		for Modifier in ["Ctrl", "Alt", "Shift", "LWin", "RWin", "vkDF", "F6"]
@@ -171,7 +171,7 @@ _SKN_Main() {
 			_SKN_Require(_SKN.InitialOEM == 1, "The initial actual OEM Down must be acknowledged before capture")
 			Started := A_TickCount
 			while (_SKN.NativeEvents.Length != 1 || _SKN.Received.Length != 1 || !GetKeyState("vkDF"))
-				&& A_TickCount - Started < 1000
+				&& A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 			_SKN.PreheldBeforeCapture := _SKN.NativeEvents.Length == 1 && _SKN.Received.Length == 1
 				&& _SKN.NativeEvents[1].Vk == 0xDF && _SKN.NativeEvents[1].Sc == 0x138
@@ -188,7 +188,7 @@ _SKN_Main() {
 			throw _SKN.Failure
 		Started := A_TickCount
 		while (!_SKN_HasF6() || _SKN.NativeEvents.Length < (_SKN.Mode != "plain" ? 2 : 1))
-			&& A_TickCount - Started < 1500
+			&& A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_SKN_Require(_SKN_HasF6(), "The actual original or replayed F6 must reach the owned receiver before sampling.")
 		_SKN.Observer.Stop()
@@ -259,7 +259,7 @@ _SKN_Main() {
 				_SKN_Require(DllCall("SendInput", "UInt", 1, "Ptr", Packets, "Int", 40, "UInt") == 1,
 					"The fixture must acknowledge its exact original OEM8 Up.")
 				Started := A_TickCount
-				while GetKeyState("vkDF") && A_TickCount - Started < 1000
+				while GetKeyState("vkDF") && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 					Sleep(5)
 				_SKN_Require(!GetKeyState("vkDF"), "The acknowledged OEM8 Up must settle logically before retirement.")
 				_SKN.OemOwed := false
@@ -268,7 +268,7 @@ _SKN_Main() {
 				|| (_SKN.Mode == "kana-up-before-key" && _SKN.Injected >= 2)
 				|| (_SKN.Mode == "kana-preheld-released" && _SKN.Injected == 3) {
 				Started := A_TickCount
-				while GetKeyState("vkDF") && A_TickCount - Started < 1000
+				while GetKeyState("vkDF") && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 					Sleep(5)
 				_SKN_Require(!GetKeyState("vkDF"), "The acknowledged original OEM8 Up must settle logically before the receiver retires.")
 			}

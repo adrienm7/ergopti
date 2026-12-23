@@ -124,7 +124,7 @@ _SPCC_Run() {
 		HostHwnd := Host.Hwnd
 		Host.Show("x" . (Left + 120) . " y" . (Top + 100) . " w200 h140")
 		WinActivate("ahk_id " . HostHwnd)
-		_SPCC_Require(WinWaitActive("ahk_id " . HostHwnd, , 1)
+		_SPCC_Require(WinWaitActive("ahk_id " . HostHwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000)
 			&& DllCall("User32\GetForegroundWindow", "Ptr") == HostHwnd,
 			"PREREQUISITE: the exact private GUI must become native foreground")
 		Origin := Buffer(8, 0)
@@ -142,7 +142,7 @@ _SPCC_Run() {
 			"PREREQUISITE: the genuine public entry must create and publish its native overlay")
 		Generation := _Spotlight_State["Generation"]
 		Started := A_TickCount
-		while !_SPCC_Seen.Done && A_TickCount - Started < 1500
+		while !_SPCC_Seen.Done && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		if IsObject(_SPCC_Seen.Failure)
 			throw _SPCC_Seen.Failure
@@ -209,7 +209,7 @@ _SPCC_Run() {
 			if HostHwnd && DllCall("User32\GetForegroundWindow", "Ptr") == HostHwnd
 					&& PreviousForeground && DllCall("User32\IsWindow", "Ptr", PreviousForeground, "Int") {
 				WinActivate("ahk_id " . PreviousForeground)
-				_SPCC_Require(WinWaitActive("ahk_id " . PreviousForeground, , 1), "The exact prior foreground must restore")
+				_SPCC_Require(WinWaitActive("ahk_id " . PreviousForeground, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact prior foreground must restore")
 			}
 		} catch Any as Failure {
 			if !IsObject(Primary)

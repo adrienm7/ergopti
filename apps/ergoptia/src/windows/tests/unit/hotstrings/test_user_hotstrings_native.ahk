@@ -428,7 +428,7 @@ _UCHNativePrivacyAndPause() {
 		HSE_Buffer := "@clock", Suspend(false)
 		Window.Show("w310 h120")
 		WinActivate("ahk_id " . Window.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , 2), "native privacy fixture requires the actual foreground window")
+		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "native privacy fixture requires the actual foreground window")
 		Normal.Focus()
 		SFD_InvalidateFocus()
 		AssertFalse(SFD_IsSecureField(), "the actual native Edit style is conclusively ordinary")

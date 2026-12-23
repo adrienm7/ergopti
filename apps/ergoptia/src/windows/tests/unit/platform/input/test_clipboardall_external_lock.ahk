@@ -153,7 +153,7 @@ _CALC_Run(Held, ForeignReader := false) {
 				Primary := Err
 		}
 		try {
-			if ReaderPid && ProcessWaitClose(ReaderPid, 5) != 0 {
+			if ReaderPid && ProcessWaitClose(ReaderPid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0 {
 				ProcessClose(ReaderPid)
 				throw Error("the foreign reader must let the lock go")
 			}

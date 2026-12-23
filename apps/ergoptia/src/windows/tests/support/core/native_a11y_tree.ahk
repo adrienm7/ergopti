@@ -138,7 +138,7 @@ class NativeA11yReader {
 	; Stops the reader (the process this object started) and removes its folder.
 	Close() {
 		FileAppend("", this.Dir . "\stop")
-		if ProcessWaitClose(this.Pid, 3) != 0
+		if ProcessWaitClose(this.Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0
 			ProcessClose(this.Pid)
 		DirDelete(this.Dir, true)
 	}

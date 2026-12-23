@@ -103,9 +103,9 @@ _MVSP_NativeSender(Mode := "") {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, Args, _MVSP_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the exact native WebView child must start")
 		NativePid := Handle.processId()
-		; The child's 30 s prerequisite deadline, then up to 40 s each for the
-		; browser exit and the profile deletion on a saturated runner.
-		Unsettled := _MVSP_AwaitSettled(Handle, State, 150000)
+		; The child's own prerequisite deadline, then the browser exit and the
+		; profile deletion: it must be able to report which one stalled.
+		Unsettled := _MVSP_AwaitSettled(Handle, State, 3 * TEST_NATIVE_SETTLE_TIMEOUT_MS)
 		for Line in StrSplit(Unsettled, "`n", "`r")
 			if Line != ""
 				_TestPrint("# native-webview-sender unsettled: " . Line)

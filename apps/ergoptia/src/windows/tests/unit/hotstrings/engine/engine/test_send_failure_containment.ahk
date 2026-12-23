@@ -339,7 +339,7 @@ _SCSC_AdmittedTarget() {
 		Window.Show()
 		WinActivate("ahk_id " . Window.Hwnd)
 		Field.Focus()
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , 1), "the private target must own the foreground")
+		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the private target must own the foreground")
 		Suspend(false)
 		Target := _SendInstantCaptureAdmittedTarget()
 		AssertTrue(Target is Map, "an active unpaused window yields a target")

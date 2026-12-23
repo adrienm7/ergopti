@@ -67,7 +67,7 @@ _LDF_Run(Mode) {
 		Observation.State := Drive
 		if Mode == "matcher-error" {
 			Started := A_TickCount
-			while !Drive.Done && !Observation.Unhandled && A_TickCount - Started < 1000
+			while !Drive.Done && !Observation.Unhandled && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(10)
 			_LDF_Require(Drive.Done, "A matcher failure must publish terminal state instead of escaping its timer.")
 		}

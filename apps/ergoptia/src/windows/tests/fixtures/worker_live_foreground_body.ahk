@@ -56,7 +56,7 @@ _KLWF_StartCompanion() {
 	State.Handle := ShellRunner_SpawnTreeOwned(Exe, ["/ErrorStdOut=UTF-8", Script, Gate], _KLWF_CompanionDone.Bind(State))
 	_KLWF_Require(State.Handle.start(), "The exact real companion process must start.")
 	State.Pid := State.Handle.processId()
-	State.Hwnd := WinWait("Ergopti owned foreground B ahk_pid " . State.Pid, , 3)
+	State.Hwnd := WinWait("Ergopti owned foreground B ahk_pid " . State.Pid, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000)
 	_KLWF_Require(State.Pid > 0 && State.Hwnd && WinGetPID("ahk_id " . State.Hwnd) == State.Pid
 		&& WinGetProcessName("ahk_id " . State.Hwnd) == "owned_foreground_b.exe",
 		"The actual distinct image must own the exact gated native receiver.")
@@ -94,7 +94,7 @@ _KLWF_RaceSpawn(Executable, Arguments, Done) {
 	Origin := KLHook.app_entered_at
 	if _KLWF.Race == "switch" {
 		WinActivate("ahk_id " . _KLWF.Companion.Hwnd)
-		_KLWF_Require(WinWaitActive("ahk_id " . _KLWF.Companion.Hwnd, , 2), "The owned distinct process must become the real foreground.")
+		_KLWF_Require(WinWaitActive("ahk_id " . _KLWF.Companion.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned distinct process must become the real foreground.")
 		_KLWF_Require(MF_RefreshFocus(true), "The native OS acquisition must publish real receiver B.")
 		B := MF_GetFocusSnapshot()
 		_KLWF_Require(B.valid && B.hwnd == _KLWF.Companion.Hwnd && B.process_name == "owned_foreground_b.exe"
@@ -117,7 +117,7 @@ _KLWF_RaceSpawn(Executable, Arguments, Done) {
 		_KLWF_Require(InStr(Sql, "INSERT OR IGNORE INTO events_app_switch", true),
 			"The actual closing app interval must exist in the durable authoritative SQL before the worker reads it.")
 		WinActivate("ahk_id " . _KLWF_Receiver.Hwnd)
-		_KLWF_Require(WinWaitActive("ahk_id " . _KLWF_Receiver.Hwnd, , 2) && MF_RefreshFocus(true)
+		_KLWF_Require(WinWaitActive("ahk_id " . _KLWF_Receiver.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000) && MF_RefreshFocus(true)
 			&& KL_Hook_RefreshContext(true), "The actual canonical foreground must return to receiver A.")
 		_KLWF_Require(KLHook.prev_app == Job["foreground"].Wire["app"] && KLHook.app_entered_at != Origin,
 			"The same app name must not borrow its preceding interval's origin after a real round trip.")
@@ -171,7 +171,7 @@ _KLWF_Main() {
 		_KLWF_Require(WinGetPID("ahk_id " . ReceiverGui.Hwnd) == ProcessExist(),
 			"Only this exact process may own the private focus receiver.")
 		WinActivate("ahk_id " . ReceiverGui.Hwnd)
-		_KLWF_Require(WinWaitActive("ahk_id " . ReceiverGui.Hwnd, , 2), "The owned native receiver must become active.")
+		_KLWF_Require(WinWaitActive("ahk_id " . ReceiverGui.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned native receiver must become active.")
 		Receiver.Focus()
 		_KLWF_Require(Keystats.initialized, "The admitted real initialization must still own the context producer.")
 		MetricsFilters.secure_field := false
