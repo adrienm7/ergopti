@@ -141,6 +141,22 @@ if ((lifecycle.match(markerAssignment) || []).length !== 0) {
 	const shown = refusal.indexOf('SecondLaunch_ShowRefusal(');
 	if (logged < 0 || shown < logged)
 		errors.push('a refused second launch must log its reason, then show it to the user');
+	// The instance a reload came from has closed its window by then: nobody else is
+	// left to serve the keys or to report anything (reload-leaves-no-driver).
+	if (
+		!/== SECOND_LAUNCH_STILL_OWNED && _DriverAfterReload\)[^]*?SecondLaunch_AwaitExit\(/.test(
+			code.slice(takeover, reject)
+		)
+	)
+		errors.push('a reload successor must wait for the whole exit of the previous instance');
+	if (!/if \(\(!_DriverOnlyWaits \|\| _DriverAfterReload\) &&/.test(refusal))
+		errors.push('a reload that leaves no driver must be shown to the user');
+	if (
+		!/if SecondLaunch_ShowRefusal\([^{}]*, _DriverAfterReload\)\s*SecondLaunch_Relaunch\(\)/.test(
+			refusal
+		)
+	)
+		errors.push('a reload that leaves no driver must offer another try');
 }
 
 if (errors.length) {

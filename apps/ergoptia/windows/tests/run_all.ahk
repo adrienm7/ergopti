@@ -312,10 +312,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/scope.ahk
 #Include ../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include ../hotstrings/engine/catalogue/scope.ahk
-#Include ../hotstrings/engine/expander/caret_word.ahk
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
+#Include ../platform/system/session_end_watch.ahk
 #Include ../hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include ../hotstrings/ui/hotstring_palette.ahk
 #Include ../hotstrings/ui/hotstring_choice.ahk
@@ -409,6 +409,7 @@ InstallHotstringHooks()
 #Include ../platform/system/app_identity.ahk
 #Include ../platform/system/accessibility.ahk
 #Include ../core/ui/engine/font_scale.ahk
+#Include ../core/lifecycle/engine/shutdown/key_release.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_admission.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include ../core/events/timer_scheduler.ahk
@@ -782,6 +783,7 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_check_only_fallback.ahk
 #Include unit/updater/engine/test_check_session_vectors.ahk
 #Include unit/updater/engine/test_offline_update_check.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_key_release.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation.ahk
 ; The About row actions; menu_init.ahk is included with the tray root below.
@@ -1028,6 +1030,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/ui/test_hotstring_palette.ahk
 #Include unit/hotstrings/ui/test_hotstring_editor_shortcut.ahk
 #Include unit/hotstrings/engine/catalogue/test_caret_word.ahk
+#Include unit/hotstrings/engine/catalogue/test_typed_word.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk

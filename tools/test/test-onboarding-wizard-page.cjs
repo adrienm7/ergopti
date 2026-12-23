@@ -853,15 +853,15 @@ function cataloguePaths(driver) {
 		false,
 		'the import question is still asked'
 	);
-	assert.ok(described.groups.length >= 2, 'the neutral categories, then each language pack');
-	assert.equal(described.groups[0].label[0].key, 'onboarding.hotstrings.all_languages');
-	assert.ok(
-		described.groups[1].label[0].text.includes('Français'),
-		'a language pack is named by its locale'
-	);
-	assert.ok(described.groups.every((group) => group.select_all === true && !group.path));
+	// The first group is the typed-English tick (test-onboarding-typed-english.cjs).
+	const groups = described.groups.slice(1);
+	assert.ok(described.groups[0].items[0].member, 'the typed languages open the checklist');
+	assert.ok(groups.length >= 2, 'the neutral categories, then each language pack');
+	assert.equal(groups[0].label[0].key, 'onboarding.hotstrings.all_languages');
+	assert.ok(groups[1].label[0].text.includes('Français'), 'a language pack is named by its locale');
+	assert.ok(groups.every((group) => group.select_all === true && !group.path));
 	// The last group holds the preview bubbles, settings rather than a language.
-	for (const language of described.groups.filter((group) => group.groups)) {
+	for (const language of groups.filter((group) => group.groups)) {
 		for (const file of language.groups) {
 			assert.ok(
 				file.path.startsWith('hotstrings.groups.'),
@@ -873,7 +873,7 @@ function cataloguePaths(driver) {
 	answer(page, true);
 	// A Yes pre-selects the recommended catalogue; the whole-language checkbox
 	// then releases every section of the pack and selects them all again.
-	const french = described.groups[1];
+	const french = groups[1];
 	const frenchRow = () => checkRows(page).find((row) => row.text === french.label[0].text);
 	assert.ok(frenchRow(), 'the language pack has its own checkbox');
 	// The pack holds sections outside the recommendation (ambiguous circumflex,

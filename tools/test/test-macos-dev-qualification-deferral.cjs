@@ -348,7 +348,8 @@ function admitItem36Selector(mac) {
 			'${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}' ||
 		pipeline.field(job, 'timeout-minutes') !==
 			'${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}' ||
-		pipeline.field(job, 'if') !== null ||
+		// It waits for those builds to end, whatever their result.
+		pipeline.field(job, 'if') !== require('./fixtures/macos-stage-source.cjs').E2E_CONDITION ||
 		pipeline.field(job, 'continue-on-error') !== null ||
 		pipeline.field(job, 'secrets') !== null ||
 		pipeline.field(job, 'outputs') !== null

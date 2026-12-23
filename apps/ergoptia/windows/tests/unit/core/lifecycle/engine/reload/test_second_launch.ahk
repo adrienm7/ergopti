@@ -290,5 +290,26 @@ _SL2_ARunningOwnerIsClosedAndReplaced() {
 		try DirDelete(Folder, true)
 	}
 }
+
+_SL2_AReloadWaitsForASlowExit() {
+	; Three seconds were the whole wait: a previous driver Windows held longer, for the
+	; report of its crash, left the user without any.
+	Rig := _SL2_Rig((*) => Map("pid", 7, "handle", 1, "window", 1), "asked", 9000)
+	Rig.AskedAt := 0
+	Result := SecondLaunch_AwaitExit(Rig.Ports(), 14000)
+	AssertEqual(0x80, Result["wait"], "an exit of nine seconds is waited for")
+	AssertEqual("", Result["reason"])
+	AssertEqual(0, Rig.Asked.Length, "the instance a reload came from is asked nothing")
+	AssertEqual(0, Rig.Opened, "nor searched")
+	Stuck := _SL2_Rig((*) => Map("pid", 7, "handle", 1, "window", 1), "asked", -1)
+	Result := SecondLaunch_AwaitExit(Stuck.Ports(), 14000)
+	AssertEqual(SecondLaunchText.REASON_STILL_RUNNING, Result["reason"], "one that never ends is told to the user")
+	Assert(Stuck.Clock >= 14000 && Stuck.Clock < 15000, "after the whole budget, once")
+	AssertEqual('"C:\a b\ahk.exe" "C:\d e\x.ahk"', SecondLaunch_Command(false, "C:\a b\ahk.exe", "C:\d e\x.ahk"),
+		"the try is an ordinary launch, which asks the owner to quit")
+	AssertEqual('"C:\d e\x.exe"', SecondLaunch_Command(true, "", "C:\d e\x.exe"))
+}
+Test("second launch: a reload successor waits for a slow exit and says when it fails (reload-leaves-no-driver)",
+	_SL2_AReloadWaitsForASlowExit)
 Test("second launch: a real owner started elsewhere is closed and replaced (second-launch-real-owner)",
 	_SL2_ARunningOwnerIsClosedAndReplaced)

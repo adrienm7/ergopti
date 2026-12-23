@@ -3525,7 +3525,7 @@ local function accept_candidate(index, complete)
 			local retired_epoch = close_accepted_offer()
 			if _request_epoch == retired_epoch then
 				_buffer_focus = nil
-				if _engine and type(_engine.reset) == "function" then _engine:reset() end
+				if _engine and type(_engine.reset) == "function" then _engine:reset(nil, nil, nil, "gone") end
 			end
 			complete(true)
 		end)
@@ -3573,7 +3573,9 @@ local function accept_candidate(index, complete)
 		-- The field now holds the accepted words, which the typing context keeps
 		-- (macOS appends them too); only the hotstring word buffer is dropped.
 		if _context then _context:replaced(candidate.deletes or 0, candidate.to_type) end
-		if _engine and type(_engine.reset) == "function" then _engine:reset(nil, nil, "keep") end
+		if _engine and type(_engine.reset_after_text) == "function" then
+			_engine:reset_after_text(candidate.deletes or 0, candidate.to_type)
+		end
 	end
 	complete(true)
 	return true

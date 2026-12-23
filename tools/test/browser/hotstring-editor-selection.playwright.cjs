@@ -10,8 +10,8 @@
  * is in the replacement of a new hotstring, as literal text, with the caret in
  * the trigger; a form in progress and a library without a section keep the text
  * as a draft; a text over the limit is refused in words. The word at the caret,
- * which takes its place when nothing was selected, only fills a free form. The limit is the one
- * the drivers read.
+ * or else the last word typed, which takes its place when nothing was selected,
+ * only fills a free form. The limit is the one the drivers read.
  * ==============================================================================
  */
 
@@ -113,19 +113,16 @@ async function checkSelection(page, label) {
 	await page.click('#entry-modal .modal-foot .btn-s');
 }
 
-/** The word at the caret, and what it leaves alone. */
-async function checkWord(page, label) {
-	// The word at the caret: a proposal that one key removes and nothing keeps.
-	const word = { source: 'word', output: 'aujourd’hui' };
+/** The word at the caret or the last one typed, and what it leaves alone. */
+async function checkWord(page, label, source, filled) {
+	// A proposal that one key removes and nothing keeps.
+	const word = { source, output: 'aujourd’hui' };
 	const kept = (await drafts(page)).length;
 	const saves = (await sent(page, 'save')).length;
 	assert.equal(await select(page, word), true);
 	await page.locator('#entry-modal.on').waitFor();
 	assert.equal(await output(page), 'aujourd’hui');
-	assert.equal(
-		await page.locator('#clip-source').textContent(),
-		'Filled with the word at the cursor.'
-	);
+	assert.equal(await page.locator('#clip-source').textContent(), filled);
 	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
 	assert.equal(await focused(page), 'e-trig');
 	await page.keyboard.press('Escape');
@@ -179,14 +176,20 @@ async function checkLimits(page) {
 	assert.equal(await page.evaluate(() => SELECTED_TEXT.MAX_CHARS), limit);
 	const help = await page.locator('#new-entry-text').textContent();
 	assert.match(help, /20,000.*5,000/s);
-	assert.match(await page.locator('#new-entry-word').textContent(), /word at the cursor/);
+	assert.match(
+		await page.locator('#new-entry-word').textContent(),
+		/word at the cursor.*last word typed/
+	);
 }
 
 checkEditor('selected text', async ({ openEditor, label }) => {
 	const page = await openEditor();
 	await answerStore(page, { ok: true, content: '' });
 	await checkSelection(page, label);
-	await checkWord(page, label);
+	await checkWord(page, label, 'word', 'Filled with the word at the cursor.');
+	const typed = await openEditor();
+	await answerStore(typed, { ok: true, content: '' });
+	await checkWord(typed, label, 'typed', 'Filled with the last word typed.');
 	await checkKeptAside(openEditor, label);
 	await checkLimits(page);
 });

@@ -243,11 +243,14 @@ helpers.describe("Linux reviewed unknown-context resets (unknown-context-resets)
 			local first, last, argument = source:find("engine:reset(%b())", position)
 			if not first then break end
 			position = last + 1
-			local inner = argument:sub(2, -2)
+			-- The last argument says what the reset means for the last word typed.
+			local inner = argument:sub(2, -2):gsub(', "%a+"$', function(caret)
+				if caret == ', "gone"' or caret == ', "here"' or caret == ', "elsewhere"' then return "" end
+			end):gsub(", nil, nil$", "")
 			-- A final_result or dynamic expansion drops the word buffer at a boundary
 			-- and tells the engine the AI context already mirrors the produced text.
 			if inner == "" or inner == 'nil, nil, "keep"' then
-				local context = source:sub(math.max(1, first - 600), first)
+				local context = source:sub(math.max(1, first - 900), first)
 				local allowed = false
 				for _, marker in ipairs(BOUNDARY_RESET_CONTEXTS) do
 					if context:find(marker, 1, true) then allowed = true end

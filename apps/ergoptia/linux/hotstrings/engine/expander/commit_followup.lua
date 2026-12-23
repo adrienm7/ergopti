@@ -40,7 +40,7 @@ function M.apply(engine, result, deps)
 	if result.action then
 		-- The edit has landed and the action runs next. It changes the context,
 		-- so nothing chains and no undo restores a trigger it may have acted on.
-		engine:reset(false)
+		engine:reset(false, nil, nil, "gone")
 		local run_action = deps and deps.run_action or ActionRunner.run
 		run_action(result)
 		return true
@@ -49,14 +49,14 @@ function M.apply(engine, result, deps)
 		-- The caret is somewhere the engine never saw (or a template typed what
 		-- its providers returned): neither the word buffer
 		-- nor the AI context can describe the text behind it.
-		engine:reset(false)
+		engine:reset(false, nil, nil, "gone")
 	elseif result.final_result then
 		-- The field holds the replacement whether or not the matcher may chain
 		-- off it: the AI context mirrors it, then only the word buffer is dropped.
 		engine:apply_expansion(result)
 		-- The caret has not moved: a quotation around the hotstring stays open.
 		if not result.is_private then require("hotstrings.engine.dynamic.typography.layer").hold(engine:current_buffer()) end
-		engine:reset(nil, nil, "keep")
+		engine:reset(nil, nil, "keep", "here")
 	else
 		engine:apply_expansion(result)
 	end

@@ -224,6 +224,7 @@
 					"actions": "read"
 				},
 				"needs": ["integration-hs", "e2e-ollama-build"],
+				"if": "${{ !cancelled() && needs.integration-hs.result == 'success' }}",
 				"runs-on": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}",
 				"timeout-minutes": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}",
 				"strategy": {

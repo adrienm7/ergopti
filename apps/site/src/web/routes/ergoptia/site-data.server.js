@@ -19,190 +19,23 @@
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
+import { aiModelCount } from '#lib/server/ai-catalogue.server.js';
+import { readJson, readLocale, repoPaths } from '#lib/server/driver-files.server.js';
+import { HOTSTRINGS_ROOT } from '#lib/server/hotstring-catalogue.server.js';
 
 // Repo-rooted paths (process.cwd() is the repo root at build time).
 const SHARED_ROOT = resolve(process.cwd(), 'apps/ergoptia/_shared');
-const LLM_ROOT = resolve(SHARED_ROOT, 'ai/data');
-const HOTSTRINGS_ROOT = resolve(SHARED_ROOT, 'hotstrings/data/catalogue');
 // The Ergopti layout extension carries the hotstrings written for its key
 // positions (SFB reduction, rolls, repeat corrections), bound to their
 // historical categories by its manifest; every driver ships it installed.
-// Resolved from the repository root's package.json, whose imports declare #paths:
-// this file's own package (apps/site) does not, so a Node script that imports it
-// directly (the video's data step) would fail where the built site succeeds.
-const repoPaths = createRequire(resolve(process.cwd(), 'package.json'))('#paths');
 const ERGOPTI_EXTENSION_ROOT = repoPaths.abs('layouts.registry', 'ergopti');
 const UI_ROOT = resolve(SHARED_ROOT, 'ui');
 const LOCALES_ROOT = resolve(SHARED_ROOT, 'core/i18n/data/locales');
 // Canonical language display order — single source shared with the drivers.
 const LOCALE_ORDER_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_order.json');
 const LOCALE_NAMES_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_names.json');
-// The products manifest's resolver, loaded by Node itself: the driver catalogues
-// name the products through {@app}, {@layout}... placeholders.
-const products = createRequire(import.meta.url)(resolve(process.cwd(), 'tools/lib/products.cjs'));
-
-/**
- * Read and parse a JSON file, failing the build loudly on malformed input.
- * @param {string} path - Absolute path of the JSON file.
- * @returns {any} The parsed document.
- */
-function readJson(path) {
-	return JSON.parse(readFileSync(path, 'utf-8'));
-}
-
-/**
- * Read one driver locale catalogue with its product names filled, as the
- * drivers read it ({@app}, {@layout}... from manifest/products.json).
- * @param {string} code - Locale code.
- * @returns {Record<string, unknown>} The filled catalogue.
- */
-function readLocale(code) {
-	return products.fillCatalogue(readJson(resolve(LOCALES_ROOT, `${code}.json`)));
-}
-
-// =========================================
-// =========================================
-// ======= 1/ LLM — Model Catalog ==========
-// =========================================
-// =========================================
-
-/**
- * Parse a parameter count string like "30.53B", "350M" or "1.2B" into a
- * numeric value expressed in billions. Returns 0 for malformed inputs.
- * @param {unknown} raw
- * @returns {number}
- */
-function parseParams(raw) {
-	if (typeof raw !== 'string' || raw === '') return 0;
-	const m = raw.match(/([\d.]+)\s*([BMK]?)/i);
-	if (!m) return 0;
-	const value = parseFloat(m[1]);
-	const unit = (m[2] || 'B').toUpperCase();
-	if (unit === 'B') return value;
-	if (unit === 'M') return value / 1000;
-	if (unit === 'K') return value / 1_000_000;
-	return value;
-}
-
-/**
- * Format a B-value back to a human-readable label.
- * @param {number} b
- * @returns {string}
- */
-function fmtParams(b) {
-	if (b < 1) return `${Math.round(b * 1000)} M`;
-	if (b >= 10) return `${Math.round(b)} B`;
-	return `${b.toFixed(1).replace('.0', '')} B`;
-}
-
-/**
- * Summarize the local-model catalog (models.json) per provider.
- * @returns {{providers: Array<object>, totals: {providers: number, models: number, families: number}, range: {min: string, max: string}}}
- */
-function loadModelCatalog() {
-	const catalog = readJson(resolve(LLM_ROOT, 'models.json'));
-	let globalMin = Infinity;
-	let globalMax = 0;
-
-	const providers = catalog
-		.map((provider) => {
-			let modelCount = 0;
-			let min = Infinity;
-			let max = 0;
-			const familyLabels = [];
-			for (const family of provider.families ?? []) {
-				familyLabels.push(family.label);
-				for (const model of family.models ?? []) {
-					modelCount++;
-					const v = parseParams(model.parameters?.total);
-					if (v > 0) {
-						if (v < min) min = v;
-						if (v > max) max = v;
-						if (v < globalMin) globalMin = v;
-						if (v > globalMax) globalMax = v;
-					}
-				}
-			}
-			return {
-				name: provider.label,
-				modelCount,
-				familyCount: familyLabels.length,
-				families: familyLabels.join(', '),
-				range: min === Infinity ? null : `${fmtParams(min)} → ${fmtParams(max)}`
-			};
-		})
-		.sort((a, b) => b.modelCount - a.modelCount);
-
-	return {
-		providers,
-		totals: {
-			providers: providers.length,
-			models: providers.reduce((s, p) => s + p.modelCount, 0),
-			families: providers.reduce((s, p) => s + p.familyCount, 0)
-		},
-		range: { min: fmtParams(globalMin), max: fmtParams(globalMax) }
-	};
-}
-
-// ==================================================
-// ==================================================
-// ======= 2/ LLM — Providers and Profiles ==========
-// ==================================================
-// ==================================================
-
-/**
- * Load the remote API provider list, in the driver's canonical order.
- * The drivers load this same file at boot, so the page can never lag.
- * @returns {Array<{id: string, label: string, defaultModel: string}>}
- */
-function loadApiProviders() {
-	const doc = readJson(resolve(LLM_ROOT, 'api_providers.json'));
-	return (doc.provider_order ?? [])
-		.map((id) => {
-			const p = doc.providers?.[id];
-			if (!p) return null;
-			return { id, label: p.label, defaultModel: p.default_model || '' };
-		})
-		.filter(Boolean);
-}
-
-/**
- * Load the prompt profiles joined with their French and English display
- * labels, exactly as the drivers do (profiles.json + locales key
- * "llm.profile.<id>.label").
- * @returns {Array<{id: string, label: string, labelEn: string, batch: boolean}>}
- */
-function loadProfiles() {
-	const profiles = readJson(resolve(LLM_ROOT, 'profiles.json'));
-	const fr = readLocale('fr');
-	const en = readLocale('en');
-	return profiles.map((p) => ({
-		id: p.id,
-		label: fr[`llm.profile.${p.id}.label`] ?? p.id,
-		labelEn: en[`llm.profile.${p.id}.label`] ?? p.id,
-		batch: Boolean(p.batch)
-	}));
-}
-
-/**
- * Load the cross-driver LLM defaults that the page quotes (debounce, number
- * of predictions, context length, local server ports).
- * @returns {object}
- */
-function loadLlmDefaults() {
-	const defaults = readJson(resolve(LLM_ROOT, 'defaults.json'));
-	const mlx = readJson(resolve(LLM_ROOT, 'mlx_server.json'));
-	return {
-		debounceMs: defaults.llm_debounce_ms,
-		numPredictions: defaults.llm_num_predictions,
-		contextLength: defaults.llm_context_length,
-		ollamaPort: defaults.llm_ollama_port,
-		mlxPort: mlx.port
-	};
-}
 
 // ================================================
 // ================================================
@@ -278,48 +111,6 @@ function loadHotstringCategories() {
 	});
 
 	return { categories, total: categories.reduce((s, c) => s + c.count, 0) };
-}
-
-/**
- * List every ★ text replacement, section by section, from the magic key
- * catalogue the drivers load: the language-neutral file, then each language
- * pack _index.toml declares for it. Sections follow each file's
- * sections_order; an order name with no table in the file is bound elsewhere
- * (the Ergopti extension), so it is skipped, while a table the order omits
- * fails the build rather than vanishing from the page.
- * @returns {Array<{id: string, label: string, labelEn: string, lang: string|null, entries: Array<[string, string]>}>}
- */
-function loadTextReplacements() {
-	const index = parseToml(readFileSync(resolve(HOTSTRINGS_ROOT, '_index.toml'), 'utf-8'));
-	const sources = [{ file: 'magickey.toml', lang: null }];
-	for (const pack of index.languages?.order ?? []) {
-		const declared = index.languages[pack];
-		if ((declared?.categories_order ?? []).includes('magickey'))
-			sources.push({ file: `${pack}/magickey.toml`, lang: declared.locale });
-	}
-
-	const sections = [];
-	for (const { file, lang } of sources) {
-		const doc = parseToml(readFileSync(resolve(HOTSTRINGS_ROOT, file), 'utf-8'));
-		const order = (doc._meta?.sections_order ?? []).filter((name) => name !== '-');
-		const unordered = Object.keys(doc).filter((key) => key !== '_meta' && !order.includes(key));
-		if (unordered.length)
-			throw new Error(`${file}: sections missing from sections_order: ${unordered.join(', ')}`);
-		for (const id of order) {
-			if (!Array.isArray(doc[id])) continue;
-			const title = doc._meta.sections?.[id];
-			if (!title?.fr) throw new Error(`${file}: section ${id} has no French title`);
-			const entries = doc[id].flatMap((table) =>
-				Object.entries(table).map(([trigger, entry]) => {
-					if (typeof entry?.output !== 'string')
-						throw new Error(`${file}: ${id} entry ${trigger} has no output`);
-					return /** @type {[string, string]} */ ([trigger, entry.output]);
-				})
-			);
-			sections.push({ id, label: title.fr, labelEn: title.en ?? title.fr, lang, entries });
-		}
-	}
-	return sections;
 }
 
 // ==============================================
@@ -545,46 +336,23 @@ function frames() {
 export function overviewData() {
 	return {
 		hotstringTotal: loadHotstringCategories().total,
-		aiTotalModels: loadModelCatalog().totals.models,
+		aiTotalModels: aiModelCount(),
 		localesCount: loadLocales().length
 	};
 }
 
-/** Hotstrings sub-page: the catalogue categories, the ★ replacements and the editor frames. */
+/** The catalogue's categories and their total, for the promotional film. */
 export function hotstringsData() {
 	const hotstrings = loadHotstringCategories();
 	return {
 		hotstringCategories: hotstrings.categories,
-		hotstringTotal: hotstrings.total,
-		textReplacements: loadTextReplacements(),
-		...frames()
-	};
-}
-
-/** AI sub-page: the model catalogue, providers, profiles and defaults. */
-export function aiData() {
-	const catalog = loadModelCatalog();
-	return {
-		aiProviders: catalog.providers,
-		aiTotalProviders: catalog.totals.providers,
-		aiTotalModels: catalog.totals.models,
-		aiTotalFamilies: catalog.totals.families,
-		aiParamRange: catalog.range,
-		apiProviders: loadApiProviders(),
-		aiProfiles: loadProfiles(),
-		llmDefaults: loadLlmDefaults(),
-		...frames()
+		hotstringTotal: hotstrings.total
 	};
 }
 
 /** Features sub-page: the dispatchable actions and the metrics frames. */
 export function featuresData() {
 	return { actionGroups: loadActionGroups(), ...frames() };
-}
-
-/** Configuration sub-page: the interface languages and the settings frames. */
-export function configurationData() {
-	return { locales: loadLocales(), ...frames() };
 }
 
 /** Installation sub-page: the bundled macOS apps of the platform list. */

@@ -1785,8 +1785,8 @@ visualisation file and its six dead keys, so its text-area behaviour (typing
 at the caret, Tab leaving the field, Backspace, a waiting dead key) moved to
 `layout_try/typing.js`, which reads any library layout; the former page's
 Ergopti+ extras (the ★ text replacements and its replacement list) went with
-the page. The maintainer settled them on 2026-11-22: `/ergopti-plus/hotstrings`
-lists every ★ replacement by section (`TextReplacements.svelte`), read at build
+the page. The maintainer settled them on 2026-11-22: the site lists every ★
+replacement by section (since 2026-12-22 on `/ergoptia/text-expansion`), read at build
 time from the magic key catalogue the drivers load (the neutral
 `magickey.toml` and each language pack `_index.toml` declares), never a copy;
 the site shows ★ as written in the data. The Studio tab stays layout only.
@@ -4832,6 +4832,13 @@ screenshot.
 - The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.
+
+## Website: justified paragraphs, legal pages online (2026-12-23)
+
+- Running text is justified on wide screens, for its look; titles, phones and columns under 28 rem stay aligned to the
+  start. The maintainer chose it over the start alignment that was advised. The reading setting that aligns all text to
+  the start keeps WCAG 1.4.8: never remove it.
+- The legal pages are approved. They promise no delay for an answer. Action: add none.
 
 ## The shared folder ends as `common`, after v1.3 (2026-12-22)
 

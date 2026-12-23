@@ -1060,6 +1060,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-forgotten-accents.cjs"],
 			"repro": "npm run test:hotstring-forgotten-accents"
+		},
+		{
+			"id": "hotstring-english-words",
+			"ordinal": 929,
+			"name": "with English among the typed languages no recommended hotstring changes a common English word, and every rule that would carries the tag that stops it",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-english-words.cjs"],
+			"repro": "npm run test:hotstring-english-words"
 		}
 	]
 }

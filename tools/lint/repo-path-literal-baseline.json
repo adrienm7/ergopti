@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2220,
-		"total": 10502,
-		"slash": 9029,
-		"hop": 965,
+		"files": 2218,
+		"total": 10418,
+		"slash": 8946,
+		"hop": 964,
 		"piecewise": 469,
 		"backslash": 39
 	},
@@ -1954,6 +1954,9 @@
 		"apps/site/src/web/lib/components/Header.svelte": {
 			"slash": 1
 		},
+		"apps/site/src/web/lib/components/LegacyShell.svelte": {
+			"slash": 2
+		},
 		"apps/site/src/web/lib/css/accessibility.css": {
 			"slash": 1
 		},
@@ -1977,9 +1980,6 @@
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"slash": 1
-		},
-		"apps/site/src/web/routes/+layout.svelte": {
-			"slash": 2
 		},
 		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"slash": 1
@@ -2018,7 +2018,7 @@
 			"slash": 1
 		},
 		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
-			"slash": 5
+			"slash": 4
 		},
 		"apps/site/src/web/routes/studio/+page.js": {
 			"slash": 1
@@ -2614,7 +2614,7 @@
 		"tools/audit/structure/edits.cjs": {
 			"hop": 2,
 			"piecewise": 2,
-			"slash": 141
+			"slash": 139
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -4189,9 +4189,6 @@
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
 			"slash": 3
 		},
-		"tools/test/browser/site-structure.playwright.cjs": {
-			"hop": 1
-		},
 		"tools/test/browser/studio-controls.cjs": {
 			"hop": 1,
 			"piecewise": 1,
@@ -4329,9 +4326,6 @@
 		},
 		"tools/test/fixtures/validation-curl/setup_validation_curl.py": {
 			"slash": 1
-		},
-		"tools/test/fixtures/windows-upgrade-prior.json": {
-			"slash": 2
 		},
 		"tools/test/fixtures/windows_dev_interpreter_controls.ps1": {
 			"backslash": 2,
@@ -4629,7 +4623,7 @@
 			"slash": 4
 		},
 		"tools/test/run-compiled-save-upgrade.ps1": {
-			"slash": 3
+			"slash": 1
 		},
 		"tools/test/run-compiled-user-hotstrings.ps1": {
 			"slash": 5
@@ -4743,7 +4737,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 302
+			"slash": 234
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -5767,7 +5761,7 @@
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
 			"hop": 1,
-			"slash": 49
+			"slash": 47
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"hop": 1,
@@ -6862,7 +6856,7 @@
 			"slash": 4
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
-			"slash": 13
+			"slash": 8
 		},
 		"tools/test/test-site-directory-redirect.cjs": {
 			"slash": 3
@@ -6876,7 +6870,7 @@
 		},
 		"tools/test/test-site-languages.cjs": {
 			"hop": 1,
-			"slash": 23
+			"slash": 22
 		},
 		"tools/test/test-site-video-captions.cjs": {
 			"slash": 2

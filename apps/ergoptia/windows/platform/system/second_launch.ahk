@@ -196,6 +196,24 @@ _SecondLaunchLog(Severity, Text) {
 
 ; Tells the user why this copy does not start.
 ; @param Reason {String} One of the SECOND_LAUNCH_* names.
-SecondLaunch_ShowRefusal(Reason) {
-	Ui_MsgBox(SecondLaunchMessage(NativeSystemUiLanguageCode(), Reason), "", "Icon!")
+; @param OfferRetry {Boolean} Whether to offer another try, for a launch that
+;     leaves no driver behind it.
+; @returns {Boolean} Whether the user asked for another try.
+SecondLaunch_ShowRefusal(Reason, OfferRetry := false) {
+	return Ui_MsgBox(SecondLaunchMessage(NativeSystemUiLanguageCode(), Reason), "",
+		OfferRetry ? "RetryCancel Icon!" : "Icon!") == "Retry"
+}
+
+; Launches this copy again, as the user opening it would.
+SecondLaunch_Relaunch() {
+	Run(SecondLaunch_Command(A_IsCompiled, A_AhkPath, A_ScriptFullPath), A_InitialWorkingDir)
+}
+
+; The command line of an ordinary launch of this copy: it asks the owner to quit.
+; @param IsCompiled {Boolean} A_IsCompiled.
+; @param AhkPath {String} The interpreter, unused when compiled.
+; @param ScriptPath {String} The script, or the compiled executable.
+; @returns {String}
+SecondLaunch_Command(IsCompiled, AhkPath, ScriptPath) {
+	return (IsCompiled ? "" : '"' . AhkPath . '" ') . '"' . ScriptPath . '"'
 }

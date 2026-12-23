@@ -1,0 +1,1179 @@
+{
+	"site": {
+		"name": "{@layout}",
+		"skip": "Aller au contenu",
+		"home": "Accueil d’{@layout}",
+		"menu": "Menu",
+		"footer": {
+			"title": "Plan du site",
+			"licence": "Logiciel libre sous licence MIT.",
+			"privacy": "Ce site ne dépose aucun cookie et n’affiche aucune publicité.",
+			"counted": "Il compte les visites avec GoatCounter, sans suivre personne.",
+			"theme": "Thème",
+			"theme_system": "Système",
+			"theme_light": "Clair",
+			"theme_dark": "Sombre"
+		},
+		"copy": {
+			"text": "Version de développement : elle peut être cassée ou en avance sur l’application.",
+			"link": "Aller au site"
+		}
+	},
+	"languages": {
+		"en": "English",
+		"fr": "Français"
+	},
+	"board": {
+		"layer": "Couche",
+		"failed": "Cette couche n’a pas pu être chargée. Vérifiez la connexion, puis choisissez-la à nouveau.",
+		"groups": {
+			"keys": "Touches",
+			"dead": "Touches mortes",
+			"whole": "Tout"
+		},
+		"layers": {
+			"base": {
+				"name": "La touche seule",
+				"caption": "Chaque touche seule, sans rien maintenir. Une touche hachurée est une touche morte : elle attend la lettre suivante."
+			},
+			"shift": {
+				"name": "Maj",
+				"caption": "Ce que donne chaque touche quand Maj est maintenue."
+			},
+			"option": {
+				"name": "AltGr",
+				"caption": "Ce que donne chaque touche quand AltGr est maintenue."
+			},
+			"shift-option": {
+				"name": "AltGr + Maj",
+				"caption": "Ce que donne chaque touche quand AltGr et Maj sont maintenues."
+			},
+			"caps": {
+				"name": "Verr. Maj",
+				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif."
+			},
+			"all": {
+				"name": "Tout sur un dessin",
+				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr. En haut à droite : les deux. Une partie hachurée est une touche morte : elle attend la lettre suivante."
+			},
+			"frequency": {
+				"name": "Les touches les plus utilisées",
+				"caption": "Plus sa couleur est forte, plus une touche sert. En tête : {first}, {second} et {third}. C’est leur part dans un million de phrases de Wikipédia en français, sans les espaces."
+			}
+		},
+		"dead_caption": "Touche morte « {name} » : ce que donne chaque touche après elle, seule en bas et avec Maj en haut. Une touche entourée la déclenche. Une touche en pointillés ne donne rien.",
+		"dead": {
+			"circumflex": "Accent circonflexe",
+			"currency": "Monnaies",
+			"diaeresis": "Tréma",
+			"greek": "Lettres grecques",
+			"superscript": "Exposants",
+			"subscript": "Indices",
+			"rr": "Lettres ajourées"
+		}
+	},
+	"legal": {
+		"updated": "Dernière modification le"
+	},
+	"community": {
+		"title": "Trouver de l’aide, participer.",
+		"lead": "Les deux sont ouverts à tous. Écrivez en français ou en anglais.",
+		"github": {
+			"name": "GitHub",
+			"text": "Lire le code source, signaler un problème, proposer une idée. Une étoile aide à faire connaître le projet.",
+			"note": "Tout le monde peut lire. Pour écrire, il faut un compte GitHub gratuit.",
+			"source": "Ouvrir le projet",
+			"report": "Signaler un problème"
+		},
+		"discord": {
+			"name": "Discord",
+			"text": "Poser une question, discuter avec les autres, ou joindre directement l’auteur.",
+			"note": "Le serveur s’appelle « bépo | ergodis » et réunit plusieurs dispositions. Notre salon est « ergopti ». Il faut un compte Discord.",
+			"join": "Rejoindre le serveur"
+		},
+		"kicker": "Communauté"
+	},
+	"reading": {
+		"title": "Réglages de lecture",
+		"lead": "Ils valent pour tout le site et pour {@lab}, et restent dans ce navigateur.",
+		"font": {
+			"label": "Police",
+			"default": "Celle du site",
+			"hyperlegible": "Atkinson Hyperlegible",
+			"dyslexic": "OpenDyslexic"
+		},
+		"text": {
+			"label": "Taille du texte",
+			"100": "100 %",
+			"125": "125 %",
+			"150": "150 %",
+			"200": "200 %"
+		},
+		"spacing": "Espacer les lettres, les mots et les lignes",
+		"measure": "Lignes plus courtes",
+		"align": "Aligner tout le texte au début",
+		"contrast": "Plus de contraste",
+		"colors": "Couleurs de clavier pour le daltonisme",
+		"motion": "Aucune animation",
+		"close": "Terminé",
+		"reset": "Réinitialiser",
+		"refused": "Ce navigateur refuse de garder les réglages : ils ne valent que pour cette page.",
+		"missing": "Les réglages n’ont pas pu être chargés. Vérifiez la connexion, puis rechargez la page."
+	},
+	"products": {
+		"layout": "{@layout}",
+		"app": "{@app}",
+		"lab": "{@lab}",
+		"trainer": "{@trainer}"
+	},
+	"platforms": {
+		"windows": "Windows",
+		"macos": "macOS",
+		"linux": "Linux"
+	},
+	"nav": {
+		"label": "Principal",
+		"layout": "Disposition",
+		"app": "Application",
+		"lab": "Lab",
+		"trainer": "Entraînement",
+		"learn": "Apprendre",
+		"compare": "Comparer",
+		"developers": "Développeurs",
+		"accessibility": "Accessibilité",
+		"notice": "Mentions légales",
+		"privacy": "Confidentialité",
+		"licences": "Licences",
+		"changelog": "Versions",
+		"download": "Télécharger",
+		"search": "Rechercher",
+		"playground": "Essai en ligne"
+	},
+	"home": {
+		"title": "{@layout} : disposition de clavier ergonomique pour le français",
+		"description": "{@layout} est une disposition de clavier gratuite pour le français, l’anglais et le code. {@app} l’installe et ajoute abréviations, touches à double rôle et IA locale.",
+		"hero": {
+			"title": "Reposez vos doigts.",
+			"lead": "Une disposition de clavier gratuite pour le français, l’anglais et le code, et une application qui accélère toutes les dispositions.",
+			"download": "Télécharger {@app}",
+			"layout": "Voir la disposition",
+			"board": "Les lettres d’{@layout} sur un clavier ISO",
+			"caption": "{@layout} {version}. Les lettres les plus fréquentes sont sous vos doigts au repos."
+		},
+		"tools": {
+			"title": "Quatre outils. Un projet.",
+			"lead": "Chacun fonctionne seul.",
+			"layout": {
+				"kind": "La disposition",
+				"text": "Lettres fréquentes sur la rangée de repos, accents français à portée, symboles de code rangés par famille.",
+				"link": "Découvrir {@layout}"
+			},
+			"app": {
+				"kind": "L’application",
+				"text": "Installe la disposition, puis ajoute abréviations, touches à double rôle, autocorrection et IA locale.",
+				"link": "Découvrir {@app}"
+			},
+			"lab": {
+				"kind": "L’atelier",
+				"text": "Modifiez une disposition touche par touche, mesurez-la sur de vrais textes et exportez-la pour chaque système.",
+				"link": "Ouvrir le {@lab}"
+			},
+			"trainer": {
+				"kind": "L’entraînement",
+				"text": "Apprenez n’importe quelle disposition, installée ou non, avec des exercices tirés de vrais textes.",
+				"link": "S’entraîner avec {@trainer}"
+			},
+			"kicker": "Le projet"
+		},
+		"measure": {
+			"title": "Mesuré, pas promis.",
+			"lead": "Toutes les dispositions notées sur le même texte. QWERTY vaut 100, plus haut est mieux.",
+			"french": "Français",
+			"corpus": "Un million de phrases de Wikipédia",
+			"honest": "{other} fait mieux qu’{@layout} en français sur un point : {theirs} % des paires de lettres y sont tapées par un seul doigt, contre {ours} %. La note pèse {metrics} mesures, et nous avons choisi les poids.",
+			"link": "Comment nous notons une disposition",
+			"kicker": "La disposition",
+			"all": "Toutes les mesures, en français et en anglais"
+		},
+		"learn": {
+			"title": "Comprendre son clavier.",
+			"lead": "Des réponses simples, avec leurs sources.",
+			"link": "Tous les articles",
+			"kicker": "Apprendre"
+		},
+		"expansion": {
+			"kicker": "Abréviations",
+			"title": "Tapez moins. Écrivez autant.",
+			"lead": "Voyez ce que contient {@app}.",
+			"link": "Les {count} entrées"
+		},
+		"figures": {
+			"kicker": "L’application",
+			"title": "Complète, à la carte.",
+			"lead": "Activez ce dont vous avez besoin. Le reste ne se montre pas.",
+			"hotstrings": "abréviations et corrections, prêtes à l’emploi",
+			"settings": "réglages, tous facultatifs",
+			"languages": "langues d’interface"
+		},
+		"limits": {
+			"kicker": "En toute franchise",
+			"title": "Ce qui n’existe pas.",
+			"items": {
+				"phone": {
+					"title": "Pas de version pour téléphone",
+					"text": "{@app} fonctionne sur Windows, macOS et Linux uniquement."
+				},
+				"cloud": {
+					"title": "Ni compte, ni nuage",
+					"text": "Rien n’est synchronisé à votre place. Vos abréviations sont des fichiers texte que vous copiez vous-même."
+				},
+				"signature": {
+					"title": "Pas encore de programme signé sur Windows",
+					"text": "Windows peut vous demander de confirmer le premier démarrage."
+				},
+				"packages": {
+					"title": "Pas encore de paquet sur npm",
+					"text": "Les développeurs utilisent les nôtres depuis le dépôt."
+				}
+			}
+		}
+	},
+	"app": {
+		"title": "{@app} : abréviations, touches à double rôle et IA locale",
+		"description": "{@app} est une application gratuite pour Windows, macOS et Linux : abréviations, corrections, touches à double rôle et suggestions d’une IA locale.",
+		"hero": {
+			"tag": "Tapez moins. Écrivez plus.",
+			"lead": "Une application gratuite qui développe vos abréviations, corrige vos fautes de frappe et donne un second rôle à vos touches. Dans tous les programmes, avec votre disposition actuelle.",
+			"download": "Télécharger",
+			"more": "Voir ce qu’elle fait"
+		},
+		"expansion": {
+			"kicker": "Abréviations",
+			"title": "Quelques lettres. Une phrase entière.",
+			"lead": "Tapez une abréviation puis la touche magique, ★. Le texte est là, dans n’importe quel programme. Les corrections se font sans aucune touche.",
+			"becomes": "devient",
+			"link": "Les {count} entrées",
+			"shown": ["svp★", "rdv★", "gpo★", "coeur"]
+		},
+		"features": {
+			"kicker": "Et aussi",
+			"title": "Le reste de la boîte à outils.",
+			"lead": "Chaque outil s’active dans le menu. Laissez éteint ce qui ne vous sert pas.",
+			"autocorrect": {
+				"title": "Autocorrection",
+				"text": "Accents oubliés, ligatures et majuscules sont corrigés pendant la frappe. Vous choisissez les exceptions.",
+				"link": "Voir les corrections"
+			},
+			"ai": {
+				"title": "IA locale",
+				"text": "Un modèle installé sur votre ordinateur finit votre phrase. Une touche l’accepte.",
+				"link": "Comment fonctionne l’IA locale"
+			},
+			"gestures": {
+				"title": "Raccourcis et gestes",
+				"text": "{count} actions à placer sur une touche ou sur un geste du pavé tactile. Chacune indique les systèmes qui l’ont.",
+				"link": "Ce que vous pouvez changer"
+			},
+			"metrics": {
+				"title": "Statistiques de frappe",
+				"text": "Vitesse, précision et doigts fatigués, sur un tableau de bord privé. Éteint tant que vous ne l’activez pas."
+			}
+		},
+		"taphold": {
+			"title": "Une touche, deux rôles.",
+			"lead": "Un appui bref fait une chose, un appui long en fait une autre. Voici les réglages d’origine sur Windows et Linux : moins de {ms} ms est un appui bref. Appuyez dessus pour essayer.",
+			"tap": "Bref",
+			"hold": "Long",
+			"caps": "Verr. Maj",
+			"caps_tap": "Entrée",
+			"caps_hold": "Ctrl",
+			"alt": "Alt gauche",
+			"alt_tap": "Retour arrière",
+			"alt_hold": "Flèches et navigation",
+			"mac": "Sur un Mac, Verr. Maj maintenue devient Commande, et la touche Commande de gauche fait le travail d’Alt gauche. Chaque touche, action et délai se règle.",
+			"kicker": "Touches à double rôle"
+		},
+		"privacy": {
+			"title": "Ce qu’elle ne fait pas.",
+			"lead": "Ce projet n’a pas de serveur. Rien sur vous ni sur ce que vous tapez n’est envoyé à qui que ce soit.",
+			"none": ["Aucun compte", "Aucune télémétrie", "Aucune publicité", "Aucun abonnement"],
+			"online_title": "Quand elle utilise Internet",
+			"online": [
+				"Pour chercher une mise à jour, une fois par jour. Vous pouvez l’éteindre.",
+				"Pour télécharger les dispositions que vous choisissez.",
+				"Pour télécharger le moteur ou le modèle d’IA que vous choisissez, seulement une fois l’IA activée.",
+				"Pour ouvrir un rapport de bogue déjà rempli dans votre navigateur, seulement si vous le demandez. Vous le lisez avant de l’envoyer."
+			],
+			"kicker": "Confidentialité",
+			"link": "Ce que l’application et ce site font de vos données"
+		},
+		"download": {
+			"title": "Windows, macOS, Linux.",
+			"lead": "Aucun droit d’administrateur nécessaire.",
+			"windows": {
+				"detail": "Un seul programme, sans installateur.",
+				"action": "Télécharger pour Windows",
+				"note": "Pas encore signé : Windows peut vous demander de confirmer le premier démarrage."
+			},
+			"macos": {
+				"detail": "L’application, dans un fichier zip.",
+				"action": "Télécharger pour macOS",
+				"note": "Décompressez-le, puis placez l’application dans le dossier Applications. Si une liste de fichiers s’ouvre, prenez celui qui se termine par .app.zip."
+			},
+			"linux": {
+				"detail": "Une AppImage, pour X11 et Wayland.",
+				"action": "Télécharger pour Linux",
+				"note": "Aussi en .deb, .rpm et Flatpak dans la dernière version."
+			},
+			"gaps": {
+				"one": "{count} différence avec les autres systèmes",
+				"other": "{count} différences avec les autres systèmes"
+			},
+			"all": "Tous les fichiers et toutes les versions",
+			"kicker": "Télécharger"
+		},
+		"subnav": {
+			"label": "{@app}"
+		},
+		"figures": {
+			"kicker": "En chiffres",
+			"title": "Prête quand vous l’êtes."
+		}
+	},
+	"learn": {
+		"name": "Apprendre",
+		"contents": "Dans cet article",
+		"reviewed": "Vérifié dans ses sources le",
+		"reading": {
+			"one": "{count} minute de lecture",
+			"other": "{count} minutes de lecture"
+		},
+		"terms": "Mots utilisés ici",
+		"related": "À lire ensuite",
+		"sources": "Sources",
+		"accessed": "lu le {date}",
+		"pending": "valeur à venir",
+		"table": "Tableau {count}",
+		"title": "Apprendre : dispositions de clavier, frappe et abréviations",
+		"description": "Des réponses simples sur les dispositions de clavier, l’ergonomie de la frappe et les abréviations, vérifiées dans leurs sources, avec un glossaire.",
+		"heading": "Comprendre son clavier.",
+		"lead": "Des réponses simples sur les dispositions, la frappe et les abréviations. Chaque page cite ses sources et le jour où nous les avons vérifiées.",
+		"articles": "Commencez ici.",
+		"posts": "Mesuré, puis écrit.",
+		"glossary": "Glossaire",
+		"blog": "Blog",
+		"all_posts": "Tous les billets",
+		"all_terms": {
+			"one": "{count} mot expliqué",
+			"other": "{count} mots expliqués"
+		},
+		"glossary_lead": "Chacun commence par une phrase simple.",
+		"blog_title": "Blog : les dispositions de clavier, mesurées et comparées",
+		"blog_description": "Des billets sur la recherche, les mesures et les choix derrière {@layout}, datés d’après l’historique du projet et vérifiés dans leurs sources.",
+		"blog_lead": "Comment nous mesurons les dispositions, ce que disent vraiment les études, et pourquoi {@layout} est ainsi.",
+		"published": "Publié le",
+		"aliases": "Autres noms : {names}",
+		"term_title": "{term} : définition",
+		"category": {
+			"metrics": "Mesures",
+			"input": "De la touche à l’ordinateur",
+			"layouts": "Dispositions",
+			"operating-systems": "Systèmes d’exploitation",
+			"hardware": "Claviers",
+			"typing": "Frappe",
+			"ergonomics": "Confort",
+			"text-expansion": "Abréviations"
+		},
+		"start": {
+			"kicker": "Articles",
+			"lead": "Les questions que tout le monde pose d’abord."
+		},
+		"glossary_title": "Chaque mot, expliqué."
+	},
+	"layout": {
+		"title": "{@layout} : la disposition pour le français, l’anglais et le code",
+		"description": "La disposition {@layout} garde vos doigts sur la rangée de repos, les accents français à portée et les symboles groupés. Couches, mesures et limites.",
+		"tag": "Pensée pour le français, l’anglais et le code.",
+		"lead": "Les lettres les plus fréquentes sont là où vos doigts se posent. Les chiffres restent sur la rangée du haut, et Ctrl avec A, C, V, X ou Z reste sur la main gauche.",
+		"download": "Installer la disposition",
+		"try": "L’essayer dans le navigateur",
+		"board": "Le clavier {@layout}",
+		"version": "Version {version}.",
+		"numbers": {
+			"title": "Ce qui change sous vos doigts.",
+			"lead": "Mesuré sur un million de phrases de Wikipédia en français, à côté de l’AZERTY.",
+			"home_row": "des frappes sur la rangée de repos",
+			"sfb": "des paires de lettres tapées par un seul doigt",
+			"distance": "parcourus par caractère",
+			"redirect": "des suites de trois touches zigzaguent sur une main",
+			"against": "AZERTY : {value}",
+			"kicker": "Mesuré"
+		},
+		"rest": {
+			"title": "Là où vos doigts se reposent",
+			"share": "{value} des frappes",
+			"note": "Huit des lettres les plus fréquentes du français attendent sous vos doigts. Sur l’AZERTY, cette rangée en porte de rares, comme J et K."
+		},
+		"facts": {
+			"title": "Chaque chose à sa place.",
+			"digits": {
+				"title": "Les chiffres sans Maj",
+				"text": "La rangée du haut tape directement de 1 à 0, contrairement à l’AZERTY."
+			},
+			"french": {
+				"title": "Le français, comme il faut",
+				"text": "é, è, ê et à ont leur touche. Guillemets, œ et espaces insécables sont sur les couches."
+			},
+			"symbols": {
+				"title": "Les symboles par famille",
+				"text": "Parenthèses, opérateurs et guillemets sont réunis sous AltGr."
+			},
+			"keyboards": {
+				"title": "Votre clavier, tel qu’il est",
+				"text": "Des versions pour les claviers européens (ISO) et américains (ANSI). Rien à acheter."
+			},
+			"kicker": "La disposition"
+		},
+		"honest": {
+			"kicker": "En toute franchise",
+			"title": "Là où d’autres font mieux.",
+			"text": "Aucune disposition n’est la meilleure partout. Sur ces trois mesures, une autre est devant.",
+			"better": "{other} : {value}",
+			"compromises": "Les compromis connus",
+			"not_for": "Ce pour quoi elle n’est pas faite"
+		},
+		"next": {
+			"kicker": "Côte à côte",
+			"title": "À côté des autres.",
+			"text": "Même texte, même analyseur, mêmes poids. QWERTY vaut 100, plus haut est mieux.",
+			"link": "Toutes les mesures, disposition par disposition"
+		}
+	},
+	"compare": {
+		"subnav": {
+			"label": "Comparaisons",
+			"layouts": "Dispositions",
+			"apps": "Applications",
+			"trainers": "Entraînement"
+		},
+		"layouts": {
+			"title": "Dispositions de clavier comparées : bépo, Ergo-L, AZERTY",
+			"description": "{@layout}, bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY et AZERTY mesurés par le même analyseur, sur les mêmes textes français et anglais.",
+			"heading": "Les dispositions, sur le même texte.",
+			"lead": "Chaque nombre est calculé depuis les fichiers des dispositions, par notre analyseur.",
+			"caption": "{corpus}, {language}",
+			"score": "Note (QWERTY = 100)",
+			"layout": "Disposition",
+			"best": "meilleure",
+			"method": "Texte : {title}, licence {licence}.",
+			"how": "Comment nous notons une disposition",
+			"facts": "Ce que chacune fait mieux.",
+			"first": "Première version en {year}",
+			"languages": {
+				"fr": "Français",
+				"en": "Anglais"
+			},
+			"ranking": {
+				"kicker": "La note",
+				"title": "Un nombre pour commencer.",
+				"lead": "QWERTY vaut 100, plus haut est mieux."
+			},
+			"measures": {
+				"kicker": "Les mesures",
+				"title": "Puis celles qui comptent pour vous.",
+				"lead": "Nous avons choisi les poids de la note : lisez aussi les mesures. Le gras marque la meilleure valeur d’une colonne."
+			},
+			"facts_lead": "D’après leurs propres pages, avec le jour où nous les avons lues."
+		},
+		"apps": {
+			"title": "Applications de clavier comparées : Kanata, AutoHotkey, Espanso",
+			"description": "Remappage, abréviations et automatisation comparés : la version lue, sa date, ses sources, et ce que chaque application fait mieux qu’{@app}.",
+			"heading": "Les applications, et ce qu’elles font mieux.",
+			"lead": "D’après les pages de chaque projet, avec la version et le jour."
+		},
+		"trainers": {
+			"title": "Entraînement à la frappe comparé : Monkeytype, Keybr et d’autres",
+			"description": "Dispositions personnalisées, français, leçons adaptées, statistiques et publicité : les sites d’entraînement comparés, avec leurs sources.",
+			"heading": "Les sites d’entraînement, côte à côte.",
+			"lead": "D’après les pages de chaque projet, avec la version et le jour."
+		},
+		"table": {
+			"name": "Nom",
+			"version": "Version lue",
+			"systems": "Systèmes",
+			"price": "Prix",
+			"yes": "Oui",
+			"partial": "En partie",
+			"no": "Non",
+			"unknown": "Non trouvé",
+			"kicker": "Côte à côte",
+			"title": "Qui a quoi.",
+			"lead": "Un tiret signifie que nous n’avons pas trouvé la réponse sur les pages du projet, pas que la fonction manque."
+		},
+		"read_on": "Lu le {date}",
+		"undated": "sans numéro de version",
+		"released": "{version}, {date}",
+		"better": "Ce qu’elle fait mieux",
+		"differ": "Nos différences",
+		"source": "Sources",
+		"website": "Site",
+		"features": {
+			"key_remapping": "Remappe les touches",
+			"layers": "Couches",
+			"tap_hold": "Double rôle",
+			"combos_chords": "Combinaisons",
+			"per_application_rules": "Règles par application",
+			"text_expansion": "Abréviations",
+			"gui_configuration": "Fenêtre de réglages",
+			"keyboard_layout_install": "Installe des dispositions",
+			"ai_features": "IA",
+			"custom_layouts": "Dispositions personnelles",
+			"french_language": "Français",
+			"adaptive_lessons": "Leçons adaptées",
+			"ngram_drills": "Exercices par groupes de lettres",
+			"offline": "Hors ligne",
+			"statistics_history": "Statistiques",
+			"accounts_required": "Compte obligatoire",
+			"ads": "Publicité",
+			"multiplayer": "Courses"
+		},
+		"os": {
+			"windows": "Windows",
+			"macos": "macOS",
+			"linux": "Linux",
+			"web": "Web",
+			"ios": "iOS",
+			"android": "Android",
+			"chromeos": "ChromeOS",
+			"bsd": "BSD",
+			"freebsd": "FreeBSD",
+			"firmware": "Micrologiciel de clavier",
+			"any": "Tous"
+		},
+		"honest": {
+			"kicker": "En toute franchise",
+			"title": "Ce que chaque outil fait mieux.",
+			"lead": "Prenez le bon outil, même si ce n’est pas le nôtre."
+		},
+		"details": "Nos différences, et les sources"
+	},
+	"developers": {
+		"title": "Développeurs : paquets pour claviers et abréviations",
+		"description": "Des paquets pour dessiner des claviers, analyser et optimiser des dispositions et développer des abréviations, documentés depuis leur code.",
+		"heading": "Des pièces à réutiliser.",
+		"lead": "{count} paquets du dépôt {@layout}, documentés depuis leur propre code. Ils sont sous licence MIT.",
+		"groups": {
+			"layout": {
+				"kicker": "Dispositions",
+				"title": "Lire, dessiner et écrire des dispositions."
+			},
+			"analysis": {
+				"kicker": "Analyse",
+				"title": "Mesurer et optimiser."
+			},
+			"features": {
+				"kicker": "Fonctions",
+				"title": "Ce dont l’application est faite."
+			},
+			"services": {
+				"kicker": "Services",
+				"title": "Autour de l’application."
+			}
+		},
+		"api": {
+			"one": "{count} élément documenté",
+			"other": "{count} éléments documentés"
+		},
+		"no_api": "Données seules",
+		"package": {
+			"title": "{name} : référence",
+			"install": "Pas encore publié sur npm",
+			"where": "Où changer quoi",
+			"reference": "Référence",
+			"changelog": "Changements",
+			"source": "Code source",
+			"params": "Paramètres",
+			"returns": "Renvoie",
+			"throws": "Lève",
+			"optional": "facultatif"
+		},
+		"code_title": "Dessiner n’importe quelle disposition en SVG accessible",
+		"start": {
+			"kicker": "Pour commencer",
+			"title": "D’un fichier de disposition à un dessin.",
+			"lead": "Aucun n’est encore sur npm : clonez le dépôt pour les utiliser."
+		}
+	},
+	"changelog": {
+		"title": "Versions d’{@app} et d’{@layout}, avec leurs dates",
+		"description": "Les versions stables d’{@app} et d’{@layout} avec leurs dates, de la plus récente à la plus ancienne, chacune avec ses notes et ses fichiers.",
+		"heading": "Versions",
+		"lead": "Toutes les versions stables, la plus récente d’abord. Les dates sont à l’heure de Paris.",
+		"notes": "Notes et fichiers de la {version}",
+		"prereleases": {
+			"one": "{count} version de test avant elle",
+			"other": "{count} versions de test avant elle"
+		}
+	},
+	"download": {
+		"title": "Télécharger {@app} et la disposition {@layout}",
+		"description": "Téléchargez {@app} pour Windows, macOS et Linux, ou installez seulement la disposition de clavier {@layout}, étape par étape sur chaque système.",
+		"heading": "C’est gratuit.",
+		"lead": "{@app} installe la disposition pour vous. Vous pouvez aussi prendre la disposition seule.",
+		"app": {
+			"kicker": "L’application"
+		},
+		"layout": {
+			"kicker": "La disposition seule",
+			"lead": "Trois étapes sur chaque système. Inutile si vous installez {@app}."
+		},
+		"release": "Version {version}, {date}",
+		"steps": {
+			"windows": [
+				"Téléchargez l’installateur et ouvrez-le.",
+				"Choisissez « Installer », puis redémarrez l’ordinateur.",
+				"Ouvrez Paramètres, Heure et langue, Langue et région. Ajoutez le clavier {@layout} à votre langue."
+			],
+			"macos": [
+				"Téléchargez le fichier zip et décompressez-le.",
+				"Placez le fichier obtenu dans le dossier Bibliothèque/Keyboard Layouts de votre dossier personnel. Aucun droit d’administrateur n’est nécessaire.",
+				"Fermez votre session et rouvrez-la. Ajoutez {@layout} dans Réglages Système, Clavier, Méthodes de saisie."
+			],
+			"linux": [
+				"Téléchargez les fichiers XKB, ou laissez {@app} installer la disposition.",
+				"Redémarrez la session une fois l’installation faite.",
+				"Choisissez {@layout} dans les réglages de clavier de votre bureau."
+			]
+		},
+		"file": "Télécharger pour {system}",
+		"problems": {
+			"kicker": "En cas de souci",
+			"title": "Les problèmes connus, système par système.",
+			"lead": "Toujours bloqué ? Posez votre question plus bas, en français ou en anglais.",
+			"items": {
+				"blocked": {
+					"question": "Windows dit qu’il a protégé mon ordinateur",
+					"answer": "{@app} n’est pas encore signé : Windows ne le connaît donc pas. Cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ». Faites-le seulement avec un fichier téléchargé sur ce site ou sur GitHub."
+				},
+				"missing_windows": {
+					"question": "La disposition n’est pas dans la liste",
+					"answer": "Redémarrez l’ordinateur : Windows lit ses dispositions au démarrage. Ouvrez ensuite le menu … de votre langue, et choisissez « Ajouter un clavier »."
+				},
+				"excel": {
+					"question": "Excel vide la cellule quand je tape +",
+					"answer": "Cela arrive quand + est tapé avec AltGr. Laissez {@app} émuler la disposition : Excel reçoit alors le caractère lui-même."
+				},
+				"unverified": {
+					"question": "macOS refuse d’ouvrir l’application",
+					"answer": "Apple n’a pas encore vérifié {@app}. Placez l’application dans le dossier Applications, puis lancez cette commande dans le Terminal. Elle lève le blocage pour cette application seulement."
+				},
+				"permissions": {
+					"question": "L’application est ouverte, mais rien ne change quand je tape",
+					"answer": "macOS demande votre accord avant qu’une application lise le clavier. Dans Réglages Système, Confidentialité et sécurité, autorisez {@app} dans Accessibilité, puis dans Surveillance de l’entrée. Rouvrez-la ensuite."
+				},
+				"missing_macos": {
+					"question": "La disposition n’est pas dans la liste",
+					"answer": "Fermez votre session et rouvrez-la : macOS lit ses dispositions à ce moment-là. Regardez ensuite sous Français, puis sous Autres."
+				},
+				"variant": {
+					"question": "Quelle version choisir sur un Mac ?",
+					"answer": "{@layout}, la version standard, ou {@layout_plus} si vous voulez la touche ★. Évitez celle qui porte deux + : ses touches mortes en plus ne fonctionnent pas sur l’écran de verrouillage, où vous pourriez ne plus réussir à taper votre mot de passe."
+				},
+				"appimage": {
+					"question": "L’AppImage ne s’ouvre pas",
+					"answer": "Un fichier téléchargé n’a pas toujours le droit de se lancer. Autorisez-le dans ses propriétés, ou lancez cette commande dans son dossier."
+				},
+				"keyboard": {
+					"question": "L’application ne réagit pas quand je tape",
+					"answer": "Il lui faut le droit de lire le clavier. Les paquets .deb et .rpm s’en chargent. Sinon, lancez cette commande, puis fermez votre session et rouvrez-la. Tous vos programmes reçoivent ce droit, pas seulement {@app}."
+				},
+				"missing_linux": {
+					"question": "La disposition n’est pas dans la liste",
+					"answer": "Fermez votre session et rouvrez-la : votre bureau lit ses dispositions à ce moment-là. Cherchez ensuite {@layout} dans ses réglages de clavier."
+				},
+				"command": {
+					"question": "Y a-t-il plus rapide pour installer la disposition ?",
+					"answer": "Oui, une seule commande. Elle demande la version voulue, l’installe, vérifie qu’elle fonctionne, et s’arrête si ce n’est pas le cas. Elle demande votre mot de passe d’administrateur."
+				},
+				"diagnose": {
+					"question": "La disposition ne fonctionne toujours pas",
+					"answer": "Lancez cette commande. Elle ne modifie rien et affiche un rapport sur votre système : joignez-le à votre question."
+				},
+				"deadkeys": {
+					"question": "Les touches mortes ne font rien dans certains programmes",
+					"answer": "Sous Wayland, certains programmes ne lisent pas le fichier qui décrit les touches mortes. Visual Studio Code en fait partie. Nous ne connaissons pas de remède complet : les lettres qui ont leur touche, comme é et ê, ne sont pas concernées."
+				}
+			}
+		}
+	},
+	"accessibility": {
+		"title": "Déclaration d’accessibilité",
+		"description": "Comment le site {@layout}, {@lab} et {@app} visent le niveau AAA des WCAG 2.2, comment c’est vérifié, les manques connus et comment signaler un obstacle.",
+		"heading": "Accessibilité",
+		"lead": "Tout le monde devrait pouvoir utiliser ce site, {@lab} et {@app}. Notre but est le niveau AAA des WCAG 2.2, le plus strict.",
+		"report": "Signaler un obstacle",
+		"report_text": "Dites de quelle page il s’agit, ce que vous vouliez faire et, si possible, votre navigateur et votre outil d’assistance.",
+		"report_link": "Le signaler sur GitHub",
+		"status": {
+			"title": "Où nous en sommes",
+			"text": [
+				"Conformité partielle, d’après nos propres vérifications : personne d’extérieur au projet n’a fait d’audit. Le travail a commencé le 16 novembre 2026. Les manques connus sont listés plus bas."
+			]
+		},
+		"site": {
+			"title": "Ce que fait ce site",
+			"text": [
+				"Les pages fonctionnent sans JavaScript, sans images et au clavier seul.",
+				"Elles suivent le thème, la réduction des animations et les couleurs forcées de votre système, et gardent leur mise en page avec un texte à 200 %.",
+				"Chaque page commence par un lien qui mène à son contenu.",
+				"Les réglages de lecture, en haut de la page, changent la police, la taille du texte, l’espacement, le contraste et les couleurs des claviers. Ils demandent JavaScript."
+			]
+		},
+		"checks": {
+			"title": "Comment c’est vérifié",
+			"text": [
+				"Des vérifications automatiques (axe, avec les règles AAA) lisent les pages en thème clair et en thème sombre. Elles ne trouvent qu’une partie des problèmes : des vérifications à la main les complètent."
+			]
+		},
+		"gaps": {
+			"title": "Manques connus",
+			"text": [
+				"Les dessins de clavier de {@lab} ne nomment pas encore toutes leurs touches pour les lecteurs d’écran.",
+				"Les graphiques de {@lab} n’ont pas encore tous leurs valeurs dans un tableau.",
+				"Les fenêtres d’{@app} n’ont pas encore été vérifiées avec les lecteurs d’écran de Windows, de macOS et de Linux.",
+				"Sur un écran étroit, les touches de l’optimiseur font moins de 44 pixels."
+			]
+		}
+	},
+	"notfound": {
+		"title": "Page introuvable",
+		"heading": "Cette touche ne tape rien.",
+		"lead": "La page demandée n’existe pas, ou elle a changé d’adresse.",
+		"home": "Aller à l’accueil",
+		"learn": "Parcourir les articles"
+	},
+	"search": {
+		"title": "Rechercher sur le site {@layout}",
+		"description": "Cherchez dans toutes les pages en français du site {@layout} : la disposition, l’application, les abréviations et les téléchargements.",
+		"heading": "Rechercher",
+		"label": "Que cherchez-vous ?",
+		"submit": "Rechercher",
+		"more": "Plus de résultats",
+		"none": "Aucune page trouvée. Essayez un autre mot.",
+		"one": "1 page trouvée.",
+		"other": "# pages trouvées.",
+		"failed": "La recherche n’a pas pu être chargée. Vérifiez la connexion, puis réessayez.",
+		"noscript": "La recherche demande JavaScript. Pas ces listes :"
+	},
+	"expansion": {
+		"name": "Abréviations",
+		"title": "Toutes les abréviations et corrections d’{@app}",
+		"description": "{@app} contient {count} abréviations et corrections prêtes à l’emploi, en français et en anglais. Voyez les listes complètes, et ajoutez les vôtres.",
+		"heading": "Toutes les abréviations, à découvert.",
+		"lead": "{@app} contient {count} abréviations et corrections. Essayez-en une.",
+		"families": {
+			"title": "Six familles.",
+			"lead": "Activez-les une par une, ou seulement une partie de chacune.",
+			"see": {
+				"one": "Voir la seule entrée",
+				"other": "Voir les {count} entrées"
+			},
+			"autocorrection": {
+				"name": "Noms et sigles",
+				"text": "Marques, logiciels et sigles prennent leurs majuscules pendant la frappe."
+			},
+			"french-autocorrection": {
+				"name": "Corrections du français",
+				"text": "Accents, ligatures, traits d’union et apostrophes oubliés, corrigés dans le fil de la frappe."
+			},
+			"english-autocorrection": {
+				"name": "Contractions anglaises",
+				"text": "Une apostrophe courbe dans chaque contraction."
+			},
+			"magickey": {
+				"name": "Symboles, marques et Git",
+				"text": "Flèches, symboles mathématiques, marques et commandes Git, avec la touche ★."
+			},
+			"french-magickey": {
+				"name": "Abréviations françaises",
+				"text": "Mots courants, phrases de travail, lieux, nombres ordinaux et émojis, avec la touche ★."
+			},
+			"english-magickey": {
+				"name": "Abréviations anglaises",
+				"text": "Des phrases courantes, avec la touche ★."
+			},
+			"kicker": "Compris"
+		},
+		"find": {
+			"label": "Tapez une abréviation ou un mot",
+			"results": "Entrées trouvées",
+			"none": "Aucune entrée ne contient ces caractères.",
+			"one": "1 entrée trouvée.",
+			"other": "# entrées trouvées.",
+			"first": "# entrées trouvées. Les % premières sont affichées.",
+			"failed": "La liste n’a pas pu être chargée. Vérifiez la connexion, puis tapez à nouveau.",
+			"tries": ["bjr", "réunion", "->"]
+		},
+		"how": {
+			"title": "Rien par accident.",
+			"items": {
+				"correction": {
+					"title": "Les corrections, sans aucune touche",
+					"text": "Vous tapez le mot, il est corrigé. Retour arrière juste après rend ce que vous aviez tapé."
+				},
+				"magic": {
+					"title": "Les longs textes attendent ★",
+					"text": "Rien ne se développe par accident, puisque vous le demandez. Vous choisissez quelle touche est ★."
+				},
+				"preview": {
+					"title": "Vous le voyez venir",
+					"text": "Un petit aperçu peut montrer le texte avant qu’il soit tapé. Il s’active famille par famille."
+				}
+			},
+			"kicker": "À l’usage"
+		},
+		"own": {
+			"kicker": "Les vôtres",
+			"title": "Ajoutez vos abréviations.",
+			"lead": "Votre signature, une adresse, la réponse que vous écrivez dix fois par jour.",
+			"items": {
+				"select": {
+					"title": "Depuis n’importe quel texte",
+					"text": "Sélectionnez-le et ajoutez-le depuis le menu, ou écrivez-le dans l’éditeur."
+				},
+				"files": {
+					"title": "Dans de simples fichiers",
+					"text": "Copiez-les sur un autre ordinateur : vos abréviations suivent."
+				},
+				"variables": {
+					"title": "Avec des parties vivantes",
+					"text": "Une date, votre nom, le presse-papiers : calculés au moment où vous tapez."
+				}
+			},
+			"link": "Les {count} variables et filtres"
+		},
+		"family": {
+			"title": "{name} : la liste complète dans {@app}",
+			"description": "Les {count} entrées de la famille « {name} » d’{@app} : ce que vous tapez, et le texte obtenu.",
+			"lead": "{text} Voici les {count} entrées, lues dans les fichiers que l’application charge.",
+			"typed": "Vous tapez",
+			"written": "Vous obtenez"
+		},
+		"limits": {
+			"kicker": "En toute franchise",
+			"title": "Là où elle n’intervient pas.",
+			"items": {
+				"passwords": {
+					"title": "Les champs de mot de passe",
+					"text": "{@app} n’y touche pas."
+				},
+				"games": {
+					"title": "Certains jeux",
+					"text": "Une protection contre la triche peut bloquer un programme qui tape à votre place."
+				},
+				"dictionary": {
+					"title": "Le dictionnaire est éteint",
+					"text": "Il corrige les fautes de frappe et propose la fin des mots, hors ligne. Activez-le si vous le voulez ; un mot à laisser tel quel va sur votre liste."
+				}
+			}
+		}
+	},
+	"ai": {
+		"name": "IA locale",
+		"title": "Une IA locale qui finit vos phrases dans {@app}",
+		"description": "{@app} peut proposer la suite, corriger la fin d’une phrase, la réécrire ou la traduire, avec un modèle qui tourne sur votre ordinateur.",
+		"heading": "Une aide de plus. Sur votre machine.",
+		"lead": "{@app} peut proposer vos prochains mots ou corriger la phrase que vous venez d’écrire. Le modèle tourne sur votre ordinateur. Il est éteint tant que vous ne l’activez pas.",
+		"does": {
+			"title": "Elle finit, corrige, réécrit.",
+			"items": {
+				"continue": {
+					"title": "Propose la suite",
+					"text": "Après {ms} ms de pause, jusqu’à {suggestions} suggestions apparaissent. Une touche accepte, ou vous continuez à taper."
+				},
+				"correct": {
+					"title": "Corrige ce que vous avez écrit",
+					"text": "Le profil avancé corrige la fin de votre phrase et la continue en une fois."
+				},
+				"rewrite": {
+					"title": "Réécrit et traduit",
+					"text": "Des profils prêts à l’emploi nettoient une phrase, changent son ton ou la traduisent."
+				}
+			},
+			"kicker": "Ce qu’elle fait"
+		},
+		"engines": {
+			"kicker": "Le moteur",
+			"title": "Choisissez où elle tourne.",
+			"lead": "Trois façons de la garder sur votre ordinateur.",
+			"items": {
+				"ollama": {
+					"title": "Ollama",
+					"text": "Windows, macOS et Linux. {@app} peut installer sa propre copie, sans toucher à la vôtre."
+				},
+				"mlx": {
+					"title": "MLX",
+					"text": "Seulement sur les Mac à puce Apple. Il utilise la partie graphique de la puce."
+				},
+				"server": {
+					"title": "Votre propre serveur",
+					"text": "Tout serveur local qui parle le format d’OpenAI."
+				}
+			}
+		},
+		"models": {
+			"kicker": "Le modèle",
+			"title": "Petit ou grand, à vous de choisir.",
+			"lead": "L’application indique la mémoire et la place sur le disque que demande chaque modèle avant de le télécharger.",
+			"count_text": "modèles ouverts au choix",
+			"makers_text": "éditeurs",
+			"range_text": "paramètres, du plus petit au plus grand",
+			"list": "Voir les modèles par éditeur",
+			"caption": "Modèles ouverts par éditeur",
+			"maker": "Éditeur",
+			"families": "Familles",
+			"count": "Modèles",
+			"sizes": "Paramètres"
+		},
+		"profiles": {
+			"kicker": "La consigne",
+			"title": "Prenez un profil, ou écrivez-en un.",
+			"lead": "Un profil est la consigne que reçoit le modèle. Ceux-ci viennent avec l’application."
+		},
+		"privacy": {
+			"kicker": "Confidentialité",
+			"title": "Ce qu’elle ne lit jamais.",
+			"items": {
+				"passwords": {
+					"title": "Vos mots de passe",
+					"text": "Les champs de mot de passe et les gestionnaires de mots de passe sont ignorés. Dans le doute, {@app} considère le champ comme privé."
+				},
+				"excluded": {
+					"title": "Les applications que vous excluez",
+					"text": "Choisissez-les dans le menu, une par une."
+				},
+				"off": {
+					"title": "Quoi que ce soit, tant qu’elle est éteinte",
+					"text": "Elle est éteinte par défaut. Rien n’est lu ni téléchargé avant que vous l’activiez."
+				}
+			}
+		},
+		"remote": {
+			"kicker": "En ligne, si vous le demandez",
+			"title": "Ou apportez votre propre clé.",
+			"lead": "Le texte avant votre curseur, jusqu’à {characters} caractères, part alors chez ce fournisseur. Cela n’arrive que si vous le configurez.",
+			"keys": "Les clés ne sont jamais gardées en clair. Elles vont dans le Trousseau sur macOS, dans DPAPI sur Windows et dans le trousseau du bureau sur Linux.",
+			"list": {
+				"one": "Voir le seul fournisseur",
+				"other": "Voir les {count} fournisseurs"
+			}
+		}
+	},
+	"settings": {
+		"name": "Réglages",
+		"title": "Réglages, langues et mises à jour d’{@app}",
+		"description": "Tous les réglages d’{@app} sont dans son menu : {count}, en {languages} langues. Mettez-la en pause, copiez-la, mettez-la à jour ou retirez-la.",
+		"heading": "Tous les choix sont les vôtres.",
+		"lead": "{count} réglages, tous dans le menu, sans fichier à modifier. Ceux d’origine sont faits pour convenir tels quels.",
+		"areas": {
+			"title": "Ce que vous pouvez changer.",
+			"caption": "Réglages par domaine et par système",
+			"area": "Domaine",
+			"note": "Certains réglages n’existent que sur un système. Le menu dit pourquoi quand l’un d’eux n’est pas disponible.",
+			"names": {
+				"script": "L’application elle-même",
+				"hotstrings": "Abréviations",
+				"llm": "IA locale",
+				"metrics": "Statistiques de frappe",
+				"shortcuts": "Raccourcis et touches à double rôle",
+				"layout": "Disposition de clavier",
+				"gestures": "Gestes du pavé tactile",
+				"other": "Tout le reste"
+			},
+			"kicker": "Par domaine"
+		},
+		"daily": {
+			"title": "Vous gardez la main.",
+			"items": {
+				"pause": {
+					"title": "La mettre en pause",
+					"text": "Un raccourci arrête tout, pour prêter votre clavier à un collègue. Le même raccourci la relance."
+				},
+				"exclude": {
+					"title": "Exclure une application",
+					"text": "Coupez les abréviations, l’IA ou les statistiques dans les programmes de votre choix."
+				},
+				"update": {
+					"title": "La mettre à jour",
+					"text": "L’application cherche une nouvelle version une fois par jour et l’installe quand vous le dites. Cette recherche peut être coupée."
+				},
+				"copy": {
+					"title": "La copier",
+					"text": "Vos réglages sont de simples fichiers texte. Copiez le dossier pour les retrouver sur un autre ordinateur."
+				},
+				"read": {
+					"title": "La lire à votre façon",
+					"text": "Choisissez la police et l’espacement de ses fenêtres. Un lecteur d’écran peut lire les aperçus."
+				},
+				"remove": {
+					"title": "La retirer",
+					"text": "Désinstallez-la depuis le menu. Vous choisissez alors de garder vos données ou de tout effacer."
+				}
+			},
+			"kicker": "Au quotidien"
+		},
+		"languages": {
+			"title": "Elle parle {count} langues.",
+			"lead": "Menus, fenêtres et messages sont traduits. L’application démarre dans la langue de votre système.",
+			"kicker": "Langues"
+		}
+	},
+	"help": {
+		"name": "Questions",
+		"title": "Questions sur {@app} : données, prix, compatibilité",
+		"description": "Des réponses courtes sur {@app} : ce qu’elle envoie, son prix, les dispositions, systèmes et programmes compatibles, et comment la retirer.",
+		"heading": "Vos questions, nos réponses.",
+		"lead": "Les réponses courtes. Chaque page liée ici donne la réponse longue.",
+		"items": {
+			"internet": {
+				"question": "Ce que je tape quitte-t-il mon ordinateur ?",
+				"answer": "Non, par défaut. Abréviations, statistiques et IA locale fonctionnent sur votre ordinateur. Votre texte n’en sort que si vous configurez une IA chez un fournisseur en ligne, et seulement vers celui-ci."
+			},
+			"difference": {
+				"question": "Quelle est la différence entre {@layout} et {@app} ?",
+				"answer": "{@layout} est une disposition de clavier : la place des lettres. {@app} est une application qui développe des abréviations et donne un second rôle aux touches. Prenez l’une, l’autre ou les deux."
+			},
+			"layout": {
+				"question": "Dois-je apprendre une nouvelle disposition ?",
+				"answer": "Non. {@app} fonctionne avec l’AZERTY, le QWERTY, le bépo et toutes les autres dispositions. Quelques abréviations de plus sont faites pour {@layout} seulement."
+			},
+			"speed": {
+				"question": "Va-t-elle ralentir ma frappe ?",
+				"answer": "Elle ne devrait pas. Les abréviations se développent pendant la frappe. Les suggestions de l’IA sont calculées à part et ne retiennent jamais une touche."
+			},
+			"apps": {
+				"question": "Fonctionne-t-elle dans tous les programmes ?",
+				"answer": "Dans presque tous : navigateurs, éditeurs, messageries, bureautique. Les champs de mot de passe sont laissés tranquilles. Certains jeux protégés contre la triche bloquent les programmes qui tapent à votre place."
+			},
+			"systems": {
+				"question": "Sur quels systèmes fonctionne-t-elle ?",
+				"answer": "Windows, macOS et Linux. La plupart des fonctions sont sur les trois. La page de téléchargement liste les différences."
+			},
+			"price": {
+				"question": "Combien coûte-t-elle ?",
+				"answer": "Rien. Il n’y a ni version payante, ni compte, ni publicité. Le code source est public."
+			},
+			"rights": {
+				"question": "Faut-il des droits d’administrateur ?",
+				"answer": "Non. Windows peut tout de même vous demander de confirmer le premier démarrage, car le programme n’est pas encore signé."
+			},
+			"remove": {
+				"question": "Comment la retirer ?",
+				"answer": "Choisissez Désinstaller dans son menu. Elle vous dit où sont vos données, puis demande si vous voulez les garder ou les effacer."
+			}
+		}
+	},
+	"playground": {
+		"name": "Essai en ligne",
+		"title": "Essayer {@app} et la disposition {@layout_plus} en ligne",
+		"description": "Tapez avec {@app} sans l’installer : abréviations, touches à double rôle et dispositions de votre choix, simulées dans la page.",
+		"heading": "Essayez avant d’installer.",
+		"lead": "Cette page tape comme le ferait {@app}. Rien n’est installé, et ce que vous tapez reste dans la page.",
+		"board": "Les lettres de la disposition {@layout}",
+		"caption": "Le dessin suit vos touches. Sur un écran tactile, touchez-les pour taper.",
+		"start": "Commencer à taper",
+		"noscript": "La partie active demande JavaScript. Pas le dessin ni le texte plus bas.",
+		"live": {
+			"layout": "Disposition",
+			"hotstrings": "Abréviations",
+			"taphold": "Touches à double rôle",
+			"repeat": "★ répète une lettre",
+			"field": "Tapez ici",
+			"leave": "Tab quitte le champ. En dehors, votre clavier reste comme il est.",
+			"keys": "touches pressées,",
+			"written": "caractères écrits",
+			"clear": "Effacer",
+			"shortcut": "Raccourci que l’application enverrait :",
+			"action": "Action système que l’application lancerait :",
+			"layer": "Couche de navigation active",
+			"capsword": "Majuscules jusqu’à la fin du mot",
+			"loading": "Chargement…",
+			"failed": "La partie active n’a pas pu être chargée. Vérifiez la connexion, puis réessayez.",
+			"options": "Que voulez-vous essayer ?"
+		},
+		"try": {
+			"title": "À essayer.",
+			"expand": {
+				"title": "Une abréviation",
+				"text": "Tapez bjr, puis ★. Le mot entier apparaît."
+			},
+			"double": {
+				"title": "Une lettre double",
+				"text": "Tapez cof, puis ★, puis ee. La lettre f est tapée une seconde fois, avec un autre doigt."
+			},
+			"capslock": {
+				"title": "Verr. Maj devient Entrée",
+				"text": "Un appui bref sur Verr. Maj passe à la ligne. Maintenue, elle devient Ctrl."
+			},
+			"undo": {
+				"title": "Changer d’avis",
+				"text": "Retour arrière juste après une abréviation rend ce que vous aviez tapé."
+			},
+			"kicker": "Idées"
+		},
+		"limits": {
+			"kicker": "En toute franchise",
+			"title": "Ce qu’une page web ne peut pas faire.",
+			"items": {
+				"system": {
+					"title": "Lancer des actions du système",
+					"text": "Les raccourcis et les actions système sont nommés, pas exécutés."
+				},
+				"browser": {
+					"title": "Prendre toutes les touches",
+					"text": "Le navigateur en garde pour lui, comme Ctrl+W."
+				},
+				"mac": {
+					"title": "Imiter un Mac à l’identique",
+					"text": "Les règles sont ici celles de Windows et de Linux. Un Mac distingue l’appui bref de l’appui long un peu autrement."
+				},
+				"own": {
+					"title": "Connaître vos réglages",
+					"text": "Vos abréviations et l’IA locale ne sont que dans l’application."
+				}
+			},
+			"link": "Voir ce que fait l’application"
+		}
+	},
+	"variables": {
+		"name": "Variables",
+		"title": "Les variables d’{@app} : dates, presse-papiers, coordonnées",
+		"description": "Les {count} variables et filtres qu’une abréviation d’{@app} peut contenir, avec ce que chacun donne et les systèmes qui l’ont, calculés dans la page.",
+		"heading": "Un texte qui s’adapte quand vous le tapez.",
+		"lead": "Une abréviation peut contenir {count} variables et filtres. Les résultats de cette page viennent du code même de l’application.",
+		"note": "Dates, coordonnées et scripts sont éteints tant que vous ne les activez pas.",
+		"own": {
+			"kicker": "Essayez",
+			"title": "Écrivez-en un ici.",
+			"lead": "Les dates et les valeurs aléatoires sont vraies. Le presse-papiers, les noms et les fichiers sont des exemples : la page ne lit rien de vous.",
+			"label": "Votre modèle",
+			"result": "Ce que tape {@app}",
+			"start": "Chère Ada,\nje vous réponds le {date:+3d,dddd DD MMMM}.",
+			"failed": "La partie active n’a pas pu être chargée. Vérifiez la connexion, puis rechargez la page."
+		},
+		"list": {
+			"kicker": "Référence",
+			"title": "La liste complète.",
+			"lead": "Les exemples sont calculés pour le 1er décembre 2026 à 9 h 05."
+		},
+		"table": {
+			"write": "Vous écrivez",
+			"gives": "Ce que cela fait",
+			"example": "Exemple",
+			"systems": "Systèmes",
+			"all": "Tous",
+			"none": "Pas encore disponible",
+			"partly": "{system} en partie"
+		}
+	}
+}

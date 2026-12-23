@@ -22,6 +22,7 @@
 
 import { createHash } from 'node:crypto';
 import { escapeHtml, findAll, parseHtml } from './html.js';
+import { statisticsEndpoint } from './statistics.js';
 
 const META_IGNORED = new Set(['frame-ancestors', 'report-uri', 'report-to', 'sandbox']);
 
@@ -42,10 +43,15 @@ export function hashSource(text) {
  */
 export function buildCsp(config, { scriptHashes = [] } = {}) {
 	const parts = [];
+	const endpoint = statisticsEndpoint(config);
+	const added = {
+		'script-src': scriptHashes,
+		'connect-src': endpoint === null ? [] : [new URL(endpoint).origin]
+	};
 	for (const [directive, sources] of Object.entries(config.csp)) {
 		if (META_IGNORED.has(directive))
 			throw new Error(`site-seo CSP: ${directive} has no effect in a meta policy`);
-		const list = directive === 'script-src' ? [...sources, ...scriptHashes] : sources;
+		const list = [...sources, ...(added[directive] ?? [])];
 		parts.push(list.length ? `${directive} ${[...new Set(list)].join(' ')}` : directive);
 	}
 	return parts.join('; ');

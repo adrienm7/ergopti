@@ -88,7 +88,7 @@ function M.new(options)
 		injector._begin_injection()
 		local delivered, delivery = pcall(injector.inject, Utf8.len(rule.suffix) + 1, result, true, nil, publication)
 		local queued = injector._end_injection()
-		engine:reset()
+		engine:reset(nil, nil, nil, "gone")
 		if not delivered or type(delivery) ~= "table" or delivery.ok ~= true then return false end
 		-- Queue ownership ends before replay, and the replacement cannot chain
 		-- into physical characters that arrived while its output was in flight.

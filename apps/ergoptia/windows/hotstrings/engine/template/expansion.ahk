@@ -365,6 +365,7 @@ _HsTplOpenUrl(Url) {
 ; follow, like an action entry.
 _HsTplResetMatcher() {
 	global HSE_Buffer, HSE_PrivateAncestry, HSE_StartIsWordBoundary
+	TypedWord_Leave("gone")
 	HSE_Buffer := ""
 	HSE_PrivateAncestry := ""
 	HSE_StartIsWordBoundary := false

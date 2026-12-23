@@ -42,6 +42,7 @@ _HSEST_Press(Desktop) {
 		"field", (Answer, Ms) => Desktop.HasOwnProp("Field") ? (Seen.Asked := Ms, Answer.Call(Desktop.Field), true) : false,
 		"capture", Capture,
 		"arm", Arm,
+		"typed", () => Desktop.HasOwnProp("Typed") ? Desktop.Typed : "",
 		"open", (IntentJs) => Seen.Opened.Push(JsonParse(IntentJs))))
 	return Seen
 }
@@ -112,3 +113,23 @@ _HSEST_Limit() {
 	AssertTrue(Seen.Opened[1]["too_long"])
 }
 Test("editor shortcut: a text over the limit is refused in words", _HSEST_Limit)
+
+_HSEST_TypedWord() {
+	Around := Map("selected", false, "before", "the ", "after", " fox", "cut_before", false, "cut_after", false)
+	for Label, Desktop in Map("nothing selected", { Text: "" }, "no answer", { Text: 0 }, "a terminal", { Text: "x", MayCopy: false },
+		"a password field", { Text: "x", Secure: 1000 }, "on no word", { Text: "x", Field: Around }) {
+		Desktop.Typed := "quick"
+		Seen := _HSEST_Press(Desktop)
+		AssertEqual(0, Seen.Toggled, Label)
+		AssertEqual(1, Seen.Opened.Length, Label)
+		AssertEqual("quick", Seen.Opened[1]["output"], Label)
+		AssertEqual("typed", Seen.Opened[1]["source"], Label)
+	}
+	AssertEqual("text", _HSEST_Press({ Text: "text", Typed: "quick" }).Opened[1]["output"], "a selection first")
+	Around["before"] := "the f", Around["after"] := "ox"
+	AssertEqual("word", _HSEST_Press({ Text: "x", Field: Around, Typed: "quick" }).Opened[1]["source"], "then the word at the caret")
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", InEditor: true, Typed: "quick" }), 0, "the editor itself")
+	Long := _HSEST_Press({ Text: Format("{:020001}", 1), Typed: "quick" })
+	AssertTrue(Long.Opened[1]["too_long"], "a text over the limit is still said to be")
+}
+Test("editor shortcut: the last word typed comes after everything else (typed-word)", _HSEST_TypedWord)

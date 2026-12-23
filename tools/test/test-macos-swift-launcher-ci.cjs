@@ -665,6 +665,8 @@ const ALLOWED_JOB_IFS = {
 	'linux-ok': 'always() && inputs.tail',
 	'windows-rows-ok': 'always() && !inputs.tail',
 	'macos-rows-ok': 'always() && !inputs.tail',
+	// Its cells wait for the native builds to end; Build still needs both jobs green.
+	'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
 	'linux-rows-ok': 'always() && !inputs.tail',
 	'integration-ahk': 'inputs.tail',
 	'integration-hs': 'inputs.tail',

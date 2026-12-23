@@ -124,12 +124,12 @@ finger:
   finger, Shift on the index finger.
 
 The widely read guide to home row mods by precondition recommends GACS for
-Windows and Linux and says "CAGS is to MacOS as GACS is to Windows/Linux/BSD",
-because on a Mac the Command key does the work Ctrl does elsewhere, so it
-deserves the strong middle finger. It also discusses GASC, and calls the
-ordinary bottom-row order read as a line (Shift, Ctrl, GUI, Alt) a poor
-choice that overloads the pinky. These are conventions, not rules: pick the
-order that puts the modifiers you use most on the fingers you trust most.
+Windows and Linux and says "CAGS is to MacOS as GACS is to Windows/Linux/BSD".
+On a Mac the Command key does the work Ctrl does elsewhere, so it deserves the
+strong middle finger. The guide also discusses GASC. It calls the ordinary bottom-row
+order read as a line (Shift, Ctrl, GUI, Alt) a poor choice that overloads the
+pinky. These are conventions, not rules: pick the order that puts the modifiers
+you use most on the fingers you trust most.
 
 ## Why do people use home row mods?
 
@@ -165,8 +165,8 @@ That causes three common problems:
 3. **Missed holds.** You meant a shortcut but released too fast, so you get a
    letter instead.
 
-precondition's guide lists more traps: a key tapped and then held again can
-auto-repeat its letter (it gives "camelllll" as an example), and some settings
+precondition's guide lists more traps. A key tapped and then held again can
+auto-repeat its letter (it gives "camelllll" as an example). Some settings
 interact badly with mouse clicks. Everyone who uses home row mods tunes them to
 their own speed.
 
@@ -177,14 +177,14 @@ names used by QMK and ZMK.
 
 ### Tapping term
 
-The [tapping term](term:tapping-term) is the time after which a press counts
-as a hold. QMK calls it `TAPPING_TERM`; ZMK calls it `tapping-term-ms`. Both
-documents give a default of 200 ms. precondition's guide calls it the
-essential setting and notes that most people pick a value between 150 and
-220 ms, lowering it slowly rather than starting too low. A longer term means
-fewer accidental holds but a slower hold; a shorter term means the opposite.
-QMK can also set the term per key (`TAPPING_TERM_PER_KEY`), which helps
-because a pinky is slower than an index finger.
+The [tapping term](term:tapping-term) is the time after which a press counts as
+a hold. QMK calls it `TAPPING_TERM`; ZMK calls it `tapping-term-ms`. Both
+documents give a default of 200 ms. precondition's guide calls it the essential
+setting and notes that most people pick a value between 150 and 220 ms. They
+lower it slowly rather than starting too low. A longer term means fewer
+accidental holds but a slower hold; a shorter term means the opposite. QMK can
+also set the term per key (`TAPPING_TERM_PER_KEY`), which helps because a pinky
+is slower than an index finger.
 
 ### Permissive hold
 
@@ -281,11 +281,11 @@ it works with an ordinary laptop keyboard.
 
 - [kanata](term:kanata) runs on Windows, macOS and Linux and has a whole family
   of tap-hold actions: `tap-hold`, `tap-hold-press`, `tap-hold-release`,
-  `tap-hold-release-keys`, `tap-hold-except-keys` and
-  `tap-hold-opposite-hand`.
+  `tap-hold-release-keys`, `tap-hold-except-keys` and `tap-hold-opposite-hand`.
 - [Karabiner-Elements](term:karabiner-elements) on macOS builds tap-hold keys
-  from two parts of a rule: `to_if_alone` (what to send when the key is
-  pressed alone) and `to_if_held_down` (what to send when it is held).
+  from two parts of a rule. The part `to_if_alone` says what to send when the
+  key is pressed alone. The part `to_if_held_down` says what to send when it is
+  held.
 - [AutoHotkey](term:autohotkey) on Windows can script tap-hold behaviour, but
   you write the timing logic yourself.
 
@@ -299,25 +299,26 @@ add delay. It also only works on computers where you installed it.
 macOS and Linux. It is worth being precise about what it does:
 
 - **It puts tap-holds around the letters, not on them.** Its tap-hold keys are
-  the keys at the edges of the letter block: Caps Lock, Tab, Escape, Shift,
-  Ctrl, Alt, AltGr, Space, Enter, Backspace, Delete and, depending on the
-  system, the Windows, Command, Option or Fn keys. The letter keys are not in
-  its list, so it does not offer classic home row mods. Its shipped defaults
-  turn Caps Lock into Enter when tapped and Ctrl when held (Command on macOS),
-  and make the left Alt key (the left Command key on macOS) Backspace when
-  tapped and a navigation layer when held. Every key, action and delay can be changed from the menu.
+  at the edges of the letter block: Caps Lock, Tab, Escape, Shift, Ctrl, Alt,
+  AltGr, Space, Enter, Backspace and Delete. Depending on the system, the
+  Windows, Command, Option or Fn keys join them. The letter keys are not in its
+  list, so it does not offer classic home row mods. Its shipped defaults turn
+  Caps Lock into Enter when tapped and Ctrl when held (Command on macOS). They
+  make the left Alt key (the left Command key on macOS) Backspace when tapped
+  and a navigation layer when held. Every key, action and delay can be changed
+  from the menu.
 - **One global delay.** Every key follows one tap-or-hold threshold,
-  {{data:tap_hold.ergoptia.default_activation_ms}} ms by default, until you give a
-  key its own.
+  {{data:tap_hold.ergoptia.default_activation_ms}} ms by default, until you give
+  a key its own.
 - **Windows and Linux.** Ergoptia's own engine takes the hold at key-down for
   most keys, so a shortcut or a click works at once. A release counts as a tap
-  only if it comes within the threshold with no other key in between. Keys
-  that sit inside the flow of text, such as Space, Enter or Backspace, are
-  decided by the order of the releases: a tap when the key comes up first or
-  when you are rolling on to a second key, a hold when the key pressed under it
+  only if it comes within the threshold with no other key in between. Keys that
+  sit inside the flow of text, such as Space, Enter or Backspace, are decided by
+  the order of the releases. It is a tap when the key comes up first or when you
+  are rolling on to a second key. It is a hold when the key pressed under it
   comes up first. That is the same idea as permissive hold. On Windows the
-  engine is built on AutoHotkey; on Linux, still in alpha, it reads the
-  keyboard through the kernel's evdev interface and writes through uinput.
+  engine is built on AutoHotkey; on Linux, still in alpha, it reads the keyboard
+  through the kernel's evdev interface and writes through uinput.
 - **macOS.** Ergoptia generates rules for Karabiner-Elements, which handles the
   keys below the level of applications. Karabiner cannot decide from the order
   of releases, so on macOS very fast chords on the typing keys become taps

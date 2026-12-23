@@ -100,7 +100,7 @@ local function load(backend, entry, stored_settings, without_local_model, asynch
 		end,
 		privacy_guard = privacy and privacy.guard,
 		privacy_context = privacy and privacy.context,
-		engine = { reset = function() calls.resets = calls.resets + 1 end },
+		engine = { reset = function() calls.resets = calls.resets + 1 end, reset_after_text = function() calls.resets = calls.resets + 1 end },
 		context = { text = function() return calls.buffer or "Bonjour à tous" end, replaced = function() end },
 		apply_prediction = function(candidate, context)
 			calls.applied = calls.applied + 1

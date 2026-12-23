@@ -1,0 +1,202 @@
+/* apps/site/src/web/lib/design/board.css */
+
+@import '@ergopti/keyviz/keyviz.css' layer(vendor);
+
+@layer components {
+	.board {
+		--hatch-strength: 0.25;
+		isolation: isolate;
+		position: relative;
+	}
+
+	/* The fingers' colours, diffused behind the board; the light theme's halo is 0. */
+	.board::before {
+		background: linear-gradient(
+			90deg,
+			var(--glow-1),
+			var(--glow-2),
+			var(--glow-3),
+			var(--glow-4),
+			var(--glow-5),
+			var(--glow-6),
+			var(--glow-7),
+			var(--glow-8)
+		);
+		content: '';
+		inset: -18% calc(-1 * var(--gutter));
+		-webkit-mask: radial-gradient(closest-side, black, transparent);
+		mask: radial-gradient(closest-side, black, transparent);
+		opacity: var(--halo);
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
+
+	.board .keyviz-root {
+		--keyviz-key-bg: var(--raised);
+		--keyviz-key-border: var(--edge);
+		--keyviz-key-top: transparent;
+		--keyviz-key-top-border: transparent;
+		--keyviz-shadow: var(--edge);
+		--keyviz-text: var(--ink);
+		--keyviz-text-secondary: var(--ink);
+		--keyviz-text-option: var(--ink);
+		--keyviz-dead: var(--ink);
+		--keyviz-dead-bg: var(--raised);
+		--keyviz-function-bg: var(--surface);
+		--keyviz-font: var(--sans);
+		overflow: clip;
+	}
+
+	.board .keyviz {
+		inline-size: 100%;
+		max-inline-size: none;
+		min-inline-size: 0;
+	}
+
+	.board :where(.keyviz-hand-left.keyviz-finger-pinky) {
+		--face: var(--finger-1);
+		--glow: var(--glow-1);
+	}
+	.board :where(.keyviz-hand-left.keyviz-finger-ring) {
+		--face: var(--finger-2);
+		--glow: var(--glow-2);
+	}
+	.board :where(.keyviz-hand-left.keyviz-finger-middle) {
+		--face: var(--finger-3);
+		--glow: var(--glow-3);
+	}
+	.board :where(.keyviz-hand-left.keyviz-finger-index) {
+		--face: var(--finger-4);
+		--glow: var(--glow-4);
+	}
+	.board :where(.keyviz-hand-right.keyviz-finger-index) {
+		--face: var(--finger-5);
+		--glow: var(--glow-5);
+	}
+	.board :where(.keyviz-hand-right.keyviz-finger-middle) {
+		--face: var(--finger-6);
+		--glow: var(--glow-6);
+	}
+	.board :where(.keyviz-hand-right.keyviz-finger-ring) {
+		--face: var(--finger-7);
+		--glow: var(--glow-7);
+	}
+	.board :where(.keyviz-hand-right.keyviz-finger-pinky) {
+		--face: var(--finger-8);
+		--glow: var(--glow-8);
+	}
+
+	.board .keyviz-key:where(:not(.keyviz-function)) :where(.keyviz-cap) {
+		fill: var(--face, var(--raised));
+	}
+
+	.board .keyviz-key:where(:not(.keyviz-function)) :where(.keyviz-shadow) {
+		fill: var(--glow, var(--edge));
+	}
+
+	/* A key that gives nothing here is an outline; the one that starts the shown dead key stands out. */
+	.board .keyviz-blank:where(.keyviz-key) :where(.keyviz-cap) {
+		fill: transparent;
+	}
+
+	.board .keyviz-dead-open :where(.keyviz-cap) {
+		stroke: var(--accent);
+		stroke-width: 0.1875rem;
+	}
+
+	/* Two drawings, one per width; the chosen one takes the place of both. */
+	.layered :where(.on-narrow),
+	.layered[data-drawn] :where([data-layer]),
+	.layered[data-chosen] :where(figcaption .on-wide, figcaption .on-narrow) {
+		display: none;
+	}
+
+	.layer-choice {
+		align-items: center;
+		display: none;
+		font-weight: 600;
+		gap: 0.75rem;
+		justify-content: center;
+		margin-block-start: 1.25rem;
+	}
+
+	[data-script] .layer-choice {
+		display: flex;
+	}
+
+	/* A dark line in both themes: a light one under light type takes it below 7:1. */
+	.board .keyviz-dead-hatch {
+		stroke: var(--hatch);
+		stroke-opacity: var(--hatch-strength);
+	}
+
+	/* The playground's layers lie on each other: each is painted once, and a key only composites another. */
+	.board .layers {
+		display: grid;
+	}
+
+	.board .layer {
+		grid-area: 1 / 1;
+		opacity: 0;
+		will-change: opacity;
+	}
+
+	.board .is-shown {
+		/* On top, it takes the touches; an inherited property would restyle every key. */
+		opacity: 1;
+		z-index: 1;
+	}
+
+	.board .keyviz-legend {
+		font-weight: 550;
+	}
+
+	/* A key held down on the playground. */
+	.board .is-down:where(.keyviz-key) :where(.keyviz-cap) {
+		fill: var(--action);
+	}
+
+	.board .is-down:where(.keyviz-key) :where(.keyviz-legend) {
+		fill: var(--on-action);
+	}
+
+	/* Ink, not muted: the halo reaches under it and would take muted text below 7:1. */
+	.board figcaption {
+		color: var(--ink);
+		font-size: var(--text-small);
+		margin: 1.25rem auto 0;
+		max-inline-size: 32rem;
+		text-align: center;
+		text-wrap: pretty;
+	}
+
+	@media (max-width: 47.99rem) {
+		/* A drawing takes the screen's whole width, every key and character on it. */
+		.board {
+			margin-inline: calc(-1 * var(--gutter));
+		}
+
+		.layered :where(.on-narrow) {
+			display: block;
+		}
+
+		.layered :where(.on-wide) {
+			display: none;
+		}
+
+		/* Keys to tap are 2.75 rem wide: the board scrolls inside its box, uncut. */
+		.board.tappable :where(.keyviz-root) {
+			inline-size: 46.5rem;
+			overflow: visible;
+		}
+
+		.board::before {
+			inset-inline: 0;
+		}
+
+		.board figcaption {
+			padding-inline: var(--gutter);
+		}
+	}
+}

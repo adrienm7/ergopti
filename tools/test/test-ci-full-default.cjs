@@ -288,7 +288,10 @@ check('raw loader and full view retain every exact source byte', () => {
 	assert.deepEqual(view.calls(), Raw.calls());
 	assert.equal(Raw.field(Raw.job('core'), 'if'), null);
 	assert.equal(Raw.field(Raw.job('shared-validation'), 'if'), null);
-	assert.equal(Raw.field(Raw.job('e2e-hs'), 'if'), null);
+	assert.equal(
+		Raw.field(Raw.job('e2e-hs'), 'if'),
+		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
 });
 check('every scoped full body remains owned; all other product scripts remain exact', () => {
 	let jobs = 0,
@@ -438,7 +441,10 @@ check('native custody scope preserves the complete original full block', () => {
 check('mandatory default predicates are the actual workflow predicates', () => {
 	assert.equal(Full.field(Full.job('core'), 'if'), null);
 	assert.equal(Full.field(Full.job('shared-validation'), 'if'), null);
-	assert.equal(Full.field(Full.job('e2e-hs'), 'if'), null);
+	assert.equal(
+		Full.field(Full.job('e2e-hs'), 'if'),
+		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
 	assert.equal(
 		Full.field(Full.job('release'), 'if'),
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"

@@ -18,6 +18,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { rel, expand } = require('#paths');
+const { TREES_REL } = require('../lib/paths.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const PartPlan = require('../ci/part-plan.cjs');
 const CommonLots = require('../ci/common-lots.cjs');
@@ -122,7 +123,7 @@ const lotsRun = ({ common }) =>
 // ======= 1/ What each everyday change runs ========
 // ==================================================
 
-const APP = expand('{ergoptia}');
+const APP = TREES_REL;
 const HOTSTRINGS = first(Classes.HOTSTRING_DATA);
 
 // A packaged hotstring: no OS lane. Common checks its format and data, once.

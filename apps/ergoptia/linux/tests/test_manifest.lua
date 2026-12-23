@@ -424,6 +424,8 @@ local MODULES = {
 	"tests.unit.hotstrings.ui.test_hotstring_palette_bridge",
 	"tests.unit.hotstrings.ui.test_selected_text_opening",
 	"tests.unit.hotstrings.engine.catalogue.test_caret_word",
+	"tests.unit.hotstrings.engine.catalogue.test_typed_word",
+	"tests.unit.platform.system.test_session_signals",
 	"tests.unit.metrics.engine.perf.test_phase_stats",
 	"tests.unit.metrics.engine.test_init_spawns_nothing",
 	"tests.unit.platform.focus.atspi.test_x11_focus",

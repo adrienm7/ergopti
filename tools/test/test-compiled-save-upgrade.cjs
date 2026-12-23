@@ -56,18 +56,22 @@ function healthyUpgrade(sha = 'a'.repeat(40), digest = 'b'.repeat(64)) {
 				preserved_records: 5,
 				schema_version: 20
 			},
+			// The payload v1.0.9 installs, at its own paths: a folder move of this
+			// repository moves nothing in a published release.
+			// move-folder: history-begin
 			extracted_assets: [
 				{
-					path: 'apps/ergoptia/_shared/core/config_schema/migrations.toml',
+					path: 'static/ergopti_plus/_shared/core/config_schema/migrations.toml',
 					bytes: 74264,
 					sha256: '37a89fb1add8e022aee1440147687017c6280023313945c0c9affc3b07f09402'
 				},
 				{
-					path: 'apps/ergoptia/_shared/data/locales/en.json',
+					path: 'static/ergopti_plus/_shared/data/locales/en.json',
 					bytes: 299858,
 					sha256: '86baa730998670f61b51712f2ded7f03983697f3452b9e64ea60f597a0028af7'
 				}
 			]
+			// move-folder: history-end
 		},
 		launches: [0, 1].map((index) => {
 			const nonce = (index ? 'e' : 'd').repeat(32);
@@ -592,6 +596,14 @@ module.exports = { healthyUpgrade, runContractCases, runBoundaryCases };
 
 if (require.main === module) {
 	const { verifyWindowsStartup } = require('./desktop-ci-evidence.cjs');
+	// The move of the app's folder rewrote these paths and the launch failed on a
+	// file v1.0.9 never installed: the runner reads them from the pinned record.
+	const runner = fs.readFileSync(path.join(__dirname, 'run-compiled-save-upgrade.ps1'), 'utf8');
+	assert.deepEqual(
+		[...runner.matchAll(/\$bundleRoot '([^']+)'/g)].map((match) => match[1]),
+		['.bundle-version'],
+		'the runner spells no path inside the released bundle'
+	);
 	console.log(
 		`Compiled upgrade admission: ${runContractCases(verifyWindowsStartup)} refusal controls passed (Win32 unexecuted).`
 	);

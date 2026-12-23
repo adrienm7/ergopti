@@ -126,6 +126,11 @@ try {
         }
         $assets += [ordered]@{ path = $asset.path; bytes = [int]$asset.bytes; sha256 = $digest }
     }
+    # The old release keeps its registry where it shipped it, not where this
+    # checkout keeps its own: only the pinned record names that path.
+    $registries = @($contract.extracted_assets | Where-Object { $_.path -clike '*/config_schema/migrations.toml' })
+    if ($registries.Count -ne 1) { throw 'The pinned prior release does not name one migration registry.' }
+    $priorRegistry = Join-Path $bundleRoot $registries[0].path
     # Observe the genuine old output first. Its historical serializer may strip
     # comments; an explicit offline user edit introduces the upgrade input only
     # after its real process tree, logs, bundle marker and assets were admitted.
@@ -138,11 +143,11 @@ try {
     $nativeProfileFile = Join-Path $EvidenceDirectory 'prior.native-profile.json'
     $editReceiptFile = Join-Path $EvidenceDirectory 'installed-user-edit.json'
     & node (Join-Path $PSScriptRoot 'compiled-upgrade-contract.cjs') prepare-installed-user-profile $configFile `
-        (Join-Path $bundleRoot 'apps/ergoptia/_shared/core/config_schema/migrations.toml') $nativeProfileFile $editReceiptFile
+        $priorRegistry $nativeProfileFile $editReceiptFile
     if ($LASTEXITCODE -ne 0) { throw 'The explicit offline installed-user edit was refused.' }
     $priorProfileFile = Join-Path $sandbox 'prior.saved-profile.json'
     & node (Join-Path $PSScriptRoot 'compiled-upgrade-contract.cjs') inspect-profile $configFile `
-        (Join-Path $bundleRoot 'apps/ergoptia/_shared/core/config_schema/migrations.toml') $priorProfileFile
+        $priorRegistry $priorProfileFile
     if ($LASTEXITCODE -ne 0) { throw 'The edited installed upgrade input did not retain all five source records.' }
     $priorInstall = [ordered]@{ package_sha256 = $priorDigest; asset_id = [long]$contract.asset_id;
         version = $contract.version; commit = $contract.commit; bundle_identity = $priorMarker;

@@ -107,7 +107,10 @@ assert.equal(
 	pipeline.field(canvasStage, 'runs-on'),
 	'${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}'
 );
-assert.equal(pipeline.field(canvasStage, 'if'), null);
+assert.equal(
+	pipeline.field(canvasStage, 'if'),
+	require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+);
 assert.equal(pipeline.field(canvasStage, 'continue-on-error'), null);
 assert.equal(
 	pipeline.field(canvasStage, 'timeout-minutes'),

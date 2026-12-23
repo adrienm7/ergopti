@@ -145,7 +145,7 @@ KL_LogHotstring(trigger, replacement, h_type := "unknown", app_name := "", categ
 	; On a suspended shutdown the durable rows above are terminalized under the
 	; shutdown lease, but live ROI/WPM state must remain inert: no UI or session
 	; accumulator is allowed to mutate while the user sees the driver as paused.
-	if A_IsSuspended
+	if KL_CaptureHeld()
 		return true
 	; The ROI accumulator gets the REDACTED trigger and is told why. It does not
 	; "only need net_saved": KL_Roi_OnHotstring stores the trigger as a key of

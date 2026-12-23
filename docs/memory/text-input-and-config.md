@@ -1037,8 +1037,18 @@ does not name the owner, so an unconfirmed text there is no selection.
 With nothing selected the word at the caret takes its place (`source: "word"`),
 read only through accessibility, never with keys. The rule is
 `hotstrings/engine/catalogue/caret_word.lua`, mirrored by `caret_word.ahk`, with
-one corpus for the three. The typed-text buffer is no second source: a shortcut
-resets it by default, this one included.
+one corpus for the three.
+
+Failing that, the last word typed (`source: "typed"`,
+`hotstrings/engine/catalogue/typed_word.lua`, mirrored by `typed_word.ahk`). It is
+read from the matcher's buffer, which a shortcut or a click empties: every place
+that empties it says what that means for the word (`here`, `elsewhere`,
+`unsure`, `word_deleted`, `gone`). Action: a new reset passes that argument, and
+one whose buffer still holds an erased trigger passes `gone`, or the trigger is
+proposed as a word. A text typed in a field nobody classified is withheld. On
+Windows the matcher's buffer also holds what is typed in a password field (only
+the expansion is withheld there), so never read `HSE_Buffer` for anything shown
+or kept without the field's verdict (`SFD_SetVerdictListener`).
 
 VS Code and its forks copy the whole line when nothing is selected, and show an
 empty field to accessibility until a screen reader runs. So a field that says

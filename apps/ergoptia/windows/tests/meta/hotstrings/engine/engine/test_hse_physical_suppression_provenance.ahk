@@ -24,8 +24,8 @@ _HPSP_PhysicalInputBypassesSyntheticSuppress() {
     Assert(InStr(Reset, "IsPhysical := false") > 0 && InStr(Reset, "HSE_Suppressed and !IsPhysical") > 0,
         "HSE_FeedReset must preserve physical navigation resets during synthetic suppression")
 	Assert(InStr(KeyDownHook, "_PrefixInvalidateInputContext(") > 0
-		and InStr(ResetPair, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart)") > 0
-		and InStr(ResetCommit, "HSE_FeedReset(KnownBoundary, true, AtLineStart)") > 0,
+		and InStr(ResetPair, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart, WordCaret)") > 0
+		and InStr(ResetCommit, "HSE_FeedReset(KnownBoundary, true, AtLineStart, WordCaret)") > 0,
 		"InputHook navigation resets must use the paired helper with physical provenance")
 }
 Test("HSE: physical input bypasses synthetic suppression by provenance", _HPSP_PhysicalInputBypassesSyntheticSuppress)

@@ -824,16 +824,6 @@ const PUBLISHED_RECORDS = [
 		why: 'the released payload the compiled upgrade pins'
 	},
 	{
-		file: 'tools/test/test-release-packaging-workflow.cjs',
-		region: /extracted_assets: \[[\s\S]*?\n\t+\]/g,
-		why: 'the released payload the packaging workflow pins'
-	},
-	{
-		file: 'tools/test/run-compiled-save-upgrade.ps1',
-		region: /^.*\$bundleRoot 'apps\/ergoptia\/[^'\n]*'.*$/gm,
-		why: 'reads of the prior release bundle, at the paths it ships'
-	},
-	{
 		file: 'tools/build/add-linux-legacy-update-probes.sh',
 		why: 'the paths the Linux updaters released before the structure move probe'
 	},

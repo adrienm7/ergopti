@@ -2705,7 +2705,10 @@ function commonSiteProblems(source) {
 			same(
 				job.steps.slice(0, 3),
 				[
-					{ uses: 'actions/checkout@v4' },
+					// Only the job that builds needs the history the pages are dated from.
+					job === build
+						? { uses: 'actions/checkout@v4', with: { 'fetch-depth': 0 } }
+						: { uses: 'actions/checkout@v4' },
 					{
 						uses: 'actions/setup-node@v4',
 						with: { 'node-version-file': '.node-version', cache: 'npm' }
@@ -4270,7 +4273,7 @@ function graphProblems(files) {
 			if (job && pipeline.field(job.body, 'continue-on-error') !== null) {
 				problems.push(`${rel} ${id} must remain a mandatory phase`);
 			}
-			const expectedCondition = STAGE_CONDITIONS[stage] ?? null;
+			const expectedCondition = macRole.admission(id, STAGE_CONDITIONS[stage]);
 			if (job && pipeline.field(job.body, 'if') !== expectedCondition) {
 				problems.push(`${rel} ${id} must retain its exact mandatory admission`);
 			}
@@ -6675,7 +6678,7 @@ function reporterLifecycleProblems(files) {
 			if (
 				JSON.stringify(pipeline.needsOf(job.body)) !==
 					JSON.stringify(['integration-hs', 'e2e-ollama-build']) ||
-				pipeline.field(job.body, 'if') !== null ||
+				pipeline.field(job.body, 'if') !== macRole.E2E_CONDITION ||
 				pipeline.field(job.body, 'continue-on-error') !== null ||
 				admissions.length !== 1 ||
 				steps.filter((step) => step.name === 'Admit complete successful predecessor stage')
@@ -7719,7 +7722,7 @@ function distroUnitProblems(
 			problems.push('the distro helper must give the ordinary user a private copy: ' + line);
 	}
 	if (
-		code.indexOf('cd "$unit_root/apps/ergoptia/linux"') > code.indexOf('unit_driver="$(pwd -P)"') ||
+		code.indexOf('cd "$unit_root/') > code.indexOf('unit_driver="$(pwd -P)"') ||
 		code.indexOf('test "$(id -u ergopti-ci)" -ge 1000') >
 			code.indexOf('chown -R ergopti-ci:ergopti-ci "$unit_root"')
 	) {

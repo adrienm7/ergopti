@@ -1,0 +1,349 @@
+/* apps/site/src/web/lib/design/reading.css */
+
+/* Learn and the blog: serif headings, a narrow column, the contents in the margin. */
+
+@font-face {
+	font-display: optional;
+	font-family: 'Instrument Serif';
+	font-weight: 400;
+	src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2')
+		format('woff2');
+}
+
+@layer components {
+	.reading,
+	.opening,
+	.shelf {
+		--serif: 'Instrument Serif', 'Iowan Old Style', Charter, Georgia, serif;
+		--measure: 35.5rem;
+	}
+
+	.reading {
+		display: grid;
+		gap: 2.5rem var(--gap-large);
+		padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--band);
+	}
+
+	.reading :is(h1, h2, h3),
+	.opening h1,
+	.shelf :is(h2, h3) {
+		font-family: var(--serif);
+		font-weight: 400;
+		letter-spacing: -0.01em;
+	}
+
+	.reading > header {
+		max-inline-size: 54rem;
+	}
+
+	.crumb {
+		font-weight: 600;
+	}
+
+	.crumb a {
+		align-items: center;
+		display: inline-flex;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		text-decoration: none;
+	}
+
+	.crumb a:hover {
+		text-decoration: underline;
+	}
+
+	.reading h1,
+	.opening h1 {
+		font-size: clamp(2.875rem, 1.6rem + 5vw, 5.5rem);
+		line-height: 1;
+	}
+
+	.summary {
+		font-size: var(--text-lead);
+		line-height: 1.5;
+		margin-block-start: 1.5rem;
+		max-inline-size: 44rem;
+	}
+
+	.aliases {
+		color: var(--muted);
+		margin-block-start: 0.75rem;
+	}
+
+	.opening {
+		padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) 2rem;
+		text-align: center;
+	}
+
+	.opening .lead {
+		margin: 1.25rem auto 0;
+		max-inline-size: 42rem;
+	}
+
+	.shelf {
+		padding-block: 1.75rem 2.5rem;
+	}
+
+	.shelf > h2 {
+		font-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+		margin-block-end: 1.25rem;
+	}
+
+	.stories {
+		display: grid;
+		gap: 0 3rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+	}
+
+	.band .stories {
+		margin-block-start: var(--gap-large);
+	}
+
+	.stories li {
+		border-block-start: var(--hairline) solid var(--line);
+		padding-block: 1.25rem 1.5rem;
+	}
+
+	.stories :is(h2, h3) {
+		font-size: 1.75rem;
+		line-height: 1.15;
+	}
+
+	.stories :is(h2, h3) a {
+		color: var(--ink);
+		text-decoration-color: var(--line);
+	}
+
+	.stories :where(h2, h3) a:hover {
+		color: var(--accent);
+	}
+
+	.stories time {
+		color: var(--muted);
+		display: block;
+		font-size: var(--text-small);
+		margin-block-start: 0.375rem;
+	}
+
+	.stories p {
+		color: var(--muted);
+		margin-block-start: 0.5rem;
+	}
+
+	.meta {
+		color: var(--muted);
+		font-size: var(--text-small);
+		margin-block-start: 1.25rem;
+	}
+
+	.contents {
+		border-block: var(--hairline) solid var(--line);
+		font-size: var(--text-small);
+		max-inline-size: var(--measure);
+		padding-block: 0.75rem;
+	}
+
+	.contents summary {
+		cursor: pointer;
+		font-weight: 600;
+		padding-block: 0.625rem;
+	}
+
+	.contents a {
+		align-items: center;
+		color: var(--muted);
+		display: flex;
+		min-block-size: var(--target);
+		padding-block: 0.25rem;
+		text-decoration: none;
+	}
+
+	.contents a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+
+	.prose {
+		line-height: 1.75;
+		max-inline-size: var(--measure, 35.5rem);
+	}
+
+	.prose > * + * {
+		margin-block-start: 1.25em;
+	}
+
+	.prose h2 {
+		font-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+		margin-block-start: 1.6em;
+	}
+
+	.prose h3 {
+		font-size: 1.625rem;
+		margin-block-start: 1.75em;
+	}
+
+	.prose h2 + *,
+	.prose h3 + * {
+		margin-block-start: 0.75em;
+	}
+
+	.prose ul,
+	.prose ol {
+		padding-inline-start: 1.375em;
+	}
+
+	.prose ul {
+		list-style: disc;
+	}
+
+	.prose ol,
+	.sources {
+		list-style: decimal;
+	}
+
+	.prose li + li {
+		margin-block-start: 0.5em;
+	}
+
+	.prose li::marker {
+		color: var(--accent);
+	}
+
+	.prose code {
+		background: var(--surface);
+		border: var(--hairline) solid var(--line);
+		border-radius: 0.3125rem;
+		overflow-wrap: anywhere;
+		padding: 0.0625rem 0.3125rem;
+	}
+
+	.prose pre {
+		background: var(--surface);
+		border: var(--hairline) solid var(--line);
+		border-radius: var(--radius-small);
+		overflow-wrap: anywhere;
+		padding: 1.25rem;
+		white-space: pre-wrap;
+	}
+
+	.prose pre code {
+		background: none;
+		border: 0;
+		padding: 0;
+	}
+
+	.prose blockquote {
+		border-inline-start: 0.1875rem solid var(--accent);
+		padding-inline-start: 1.25rem;
+	}
+
+	/* A name alone on its line is a target of its own, not a link in a sentence. */
+	.legal :where(li > a:only-child) {
+		align-items: center;
+		display: inline-flex;
+		max-inline-size: 100%;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		overflow-wrap: anywhere;
+	}
+
+	.prose table {
+		border-collapse: collapse;
+		font-size: var(--text-small);
+		inline-size: 100%;
+	}
+
+	.prose th,
+	.prose td {
+		border-block-end: var(--hairline) solid var(--line);
+		padding: 0.625rem 1rem 0.625rem 0;
+		text-align: start;
+		vertical-align: top;
+	}
+
+	.reading > footer {
+		display: grid;
+		gap: 2.5rem;
+		max-inline-size: var(--measure);
+	}
+
+	.reading > footer h2 {
+		border-block-start: var(--hairline) solid var(--ink);
+		font-size: 1.75rem;
+		padding-block-start: 0.875rem;
+	}
+
+	.terms {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block-start: 1rem;
+	}
+
+	.terms a {
+		align-items: center;
+		border: var(--hairline) solid var(--edge);
+		border-radius: var(--round);
+		color: var(--ink);
+		display: flex;
+		font-size: var(--text-small);
+		min-block-size: var(--target);
+		padding-inline: 1rem;
+		text-decoration: none;
+	}
+
+	.terms a:hover {
+		background: var(--ink);
+		color: var(--bg);
+	}
+
+	.next a {
+		color: var(--ink);
+		display: block;
+		font-family: var(--serif);
+		font-size: 1.5rem;
+		line-height: 1.25;
+		padding-block: 0.625rem;
+	}
+
+	.sources {
+		color: var(--muted);
+		font-size: var(--text-small);
+		margin-block-start: 1rem;
+		max-inline-size: 34rem;
+		padding-inline-start: 1.5rem;
+	}
+
+	.sources li {
+		padding-block: 0.375rem;
+	}
+
+	@media (min-width: 64rem) {
+		.reading {
+			grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
+		}
+
+		.reading > header {
+			grid-column: 1 / -1;
+			margin-block-end: 1.5rem;
+		}
+
+		.contents {
+			align-self: start;
+			border-block-end: 0;
+			inset-block-start: 1.5rem;
+			max-block-size: calc(100vh - 3rem);
+			overflow-y: auto;
+			position: sticky;
+		}
+
+		.prose,
+		.reading > footer {
+			grid-column: 2;
+		}
+
+		.prose > h2:first-child {
+			margin-block-start: 0;
+		}
+	}
+}
