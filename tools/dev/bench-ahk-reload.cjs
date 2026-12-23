@@ -59,6 +59,9 @@ const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
 const FLAGS = ['--prepared', '--wine'];
 const LAST_KEYS = 5;
+// Longer than a reload's boot, shorter than the time the last driver stays.
+const HOLD_MS = 3000;
+const HOLD_SETTLE_MS = 300;
 // A press is lost until its character comes.
 const LOST_BY = { p: 1, c: -1 };
 // A press still without its character after this is lost, not late.
@@ -132,9 +135,12 @@ _ReloadBenchTick() {
  * receives, with the system tick. It stops with the driver's last boot.
  * @param {number} reloads How many reloads it lives through.
  * @param {number} every The pause between two presses, in ms.
+ * @param {string} held A key held down from the reload's request until the next driver
+ *   serves, « sc02a »; "" for none. The modifiers still down after its release are
+ *   written on a line « m tick names ».
  * @returns {string}
  */
-function typistScript(reloads, every) {
+function typistScript(reloads, every, held) {
 	return `\uFEFF#Requires AutoHotkey v2.0+
 #SingleInstance Off
 ; Above the input level of every hotkey of the driver, whose hook then sees the
@@ -160,6 +166,16 @@ while !FileExist(End) {
 	if FileExist(Ledger) && FileGetSize(Ledger) > Asked {
 		Asked := FileGetSize(Ledger)
 		Lines.Push("r " . A_TickCount)
+		if "${held}" != "" {
+			SendEvent("{${held} down}")
+			Sleep(${HOLD_MS})
+			SendEvent("{${held} up}")
+			Sleep(${HOLD_SETTLE_MS})
+			Down := ""
+			for Name in ["LShift", "RShift", "LCtrl", "RCtrl", "LAlt", "RAlt", "LWin", "RWin"]
+				Down .= GetKeyState(Name) ? Name . "," : ""
+			Lines.Push("m " . A_TickCount . " " . Down)
+		}
 	}
 	if Lines.Length > 500
 		Flush()
@@ -383,13 +399,13 @@ function ended(child) {
 
 /**
  * Runs the driver through its reloads while the typist presses the key.
- * @param {{reloads: number, every: number, prepared: boolean, wine: boolean}} options
- *   What the command line gives.
+ * @param {{reloads: number, every: number, prepared: boolean, wine: boolean, held?: string}} options
+ *   What the command line gives, and the key typistScript holds.
  * @param {(windows: string) => void} [alter] Changes the private copy of the driver
  *   before it starts.
- * @returns {Promise<{gaps: object[], phases: object[], log: string, served: boolean}>}
+ * @returns {Promise<{gaps: object[], phases: object[], log: string, typed: string, served: boolean}>}
  */
-async function runReloads({ reloads, every, prepared, wine }, alter = () => {}) {
+async function runReloads({ reloads, every, prepared, wine, held = '' }, alter = () => {}) {
 	if (!wine && process.platform !== 'win32')
 		throw new Error('This benchmark requires Windows, or Wine with --wine.');
 	const ahk = process.env.ERGOPTI_AHK_EXE || DEFAULT_AHK;
@@ -401,7 +417,7 @@ async function runReloads({ reloads, every, prepared, wine }, alter = () => {}) 
 		const driver = path.join(code.windows, '.ergopti_reload_benchmark.ahk');
 		const typist = path.join(scratch, 'typist.ahk');
 		fs.writeFileSync(driver, driverScript(app.ahk, reloads));
-		fs.writeFileSync(typist, typistScript(reloads, every));
+		fs.writeFileSync(typist, typistScript(reloads, every, held));
 		const ledger = path.join(scratch, 'ledger');
 		const report = path.join(scratch, 'report.txt');
 		const variables = {
@@ -443,7 +459,7 @@ async function runReloads({ reloads, every, prepared, wine }, alter = () => {}) 
 			throw new Error(
 				`${reloads} reloads left ${gaps.length} gaps and ${phases.length} log pairs.`
 			);
-		return { gaps, phases, log, served: servesAtTheEnd(typed) };
+		return { gaps, phases, log, typed, served: servesAtTheEnd(typed) };
 	} finally {
 		code.close();
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.

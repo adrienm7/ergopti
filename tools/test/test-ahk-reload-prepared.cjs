@@ -30,6 +30,9 @@ const HANDOVER = 'core/lifecycle/engine/reload/handover.ahk';
 const CACHE = '_SharedDir . "\\hotstrings\\data\\catalogue\\generated_hotstrings.tsv"';
 const EVERY_MS = 15;
 const RELOADS = 6;
+const ONE_RELOAD = { reloads: 1, every: EVERY_MS, prepared: true, wine: true };
+// Left Shift, and Caps Lock, which the shipped tap-holds turn into another key.
+const HELD_KEYS = ['sc02a', 'sc03a'];
 const RELEASED = 'Keys released to the prepared driver (signaled=true)';
 const FALLBACK = 'The prepared reload started again as an ordinary one: ';
 
@@ -105,6 +108,14 @@ async function main() {
 		assert(late.served, 'the driver after the reload must serve the keys');
 		assertLogged(late.log, /asks for the keys: a write to .*generated_hotstrings/);
 
+		// A key held down through the switch, then released: the previous driver may have
+		// turned it into another one, and only the next driver sees its release.
+		for (const held of HELD_KEYS) {
+			const { typed, ...after } = await runReloads({ ...ONE_RELOAD, held });
+			assert.match(typed, /^m \d+\s*$/m, `no modifier may stay down after ${held}`);
+			assert(after.served, `the driver must serve the keys after ${held} was held`);
+		}
+
 		// The previous driver ends without a word.
 		const silent = await run(1, (windows) =>
 			insert(
@@ -116,7 +127,9 @@ async function main() {
 		assert(silent.served, 'the driver after the reload must serve the keys');
 		assertLogged(silent.log, /The previous driver ended after \d+ ms\./);
 		assert.equal(count(silent.log, FALLBACK), 0, 'an ended driver has released everything');
-		console.log(`[OK] ${LABEL}: ${RELOADS} hand-overs while typing, 3 mishaps end with a driver.`);
+		console.log(
+			`[OK] ${LABEL}: ${RELOADS} hand-overs while typing, 2 held keys and 3 mishaps end with a driver.`
+		);
 	} finally {
 		session.dispose();
 	}
