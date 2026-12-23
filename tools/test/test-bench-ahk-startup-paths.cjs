@@ -249,6 +249,11 @@ assert.deepEqual(
 		{ unserved_ms: 15, raw: 0, lost: 0, unfocused: 1, asked: false }
 	]
 );
+assert.equal(
+	Report.describeReload('p 0\nc 1 113\nr 10\np 11\nc 12 232\np 20\nc 90 113\nc 91 232\n', 0),
+	'p1 C2 p10 c80 C81',
+	'one press that gave two characters is read from the times'
+);
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
 assert.deepEqual(
 	Report.readPhases(

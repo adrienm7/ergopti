@@ -297,7 +297,7 @@ for Backend in ["SendEvent", "SendInput"] {
 			SendInput("{vk41sc01E}")
 		TraceWrite('{"type":"emission","case_id":"' . TraceCurrentCase
 			. '","backend":"' . Backend . '","phase":"after","qpc":"' . TraceQpc() . '"}')
-		Deadline := A_TickCount + 3000
+		Deadline := A_TickCount + 3000  ; host-bound: a person watches this run on their own keyboard
 		while TraceEditor.Value != "a" && A_TickCount < Deadline {
 			TraceCheck()
 			Sleep(1)

@@ -357,6 +357,9 @@ global _TH_LastTapHoldCancelReason := ""
 TapHoldTrackKeyDownByScancode(vk, sc) {
 	global _TH_TapHoldTrackState, _TH_TapHoldScToKeyId, _TH_TapHoldVkToKeyId
 	keyId := TapHoldResolveKeyIdFromVkSc(vk, sc)
+	; A key-down, never a key-up: letting go of a letter is not using a key.
+	if IsSet(TapDanceOnActivity)
+		TapDanceOnActivity(keyId)
 	if (keyId == "")
 		return
 	now := A_TickCount
@@ -409,7 +412,10 @@ global TAPHOLD_CANCEL_BY_OTHER_KEY := "another key during hold"
 ; Ctrl+V, Ctrl+wheel, and mouse activity must all prevent Ctrl's tap action
 ; from firing when Ctrl is released.
 TapHoldTrackActivityCancel(ExceptKeyId := "", Reason := "other input") {
-	global _TH_TapHoldTrackState
+	global _TH_TapHoldTrackState, TAPHOLD_CANCEL_BY_OTHER_KEY
+	; A key is told at its key-down (TapHoldTrackKeyDownByScancode).
+	if (Reason != TAPHOLD_CANCEL_BY_OTHER_KEY && IsSet(TapDanceOnActivity))
+		TapDanceOnActivity()
 	for keyId, state in _TH_TapHoldTrackState {
 		if (state.Has("down") and state["down"] and keyId != ExceptKeyId) {
 			state["canceled_by_activity"] := true
@@ -485,6 +491,8 @@ _TH_RestartOneShotOnTap(KeyId, State) {
 TapHoldTrackScrollCancel() {
 	global _TH_TapHoldTrackState, _TH_LastTapHoldWheelCancelTick
 	_TH_LastTapHoldWheelCancelTick := A_TickCount
+	if IsSet(TapDanceOnActivity)
+		TapDanceOnActivity()
 	active := 0
 	activeList := ""
 	for keyId, state in _TH_TapHoldTrackState {
@@ -663,6 +671,10 @@ TapHoldPressIsOwned(KeyId) {
 ; Claim KeyId's physical press for one owner, before its first wait.
 _TapHoldClaimPress(KeyId) {
 	global _TH_OwnedPresses
+	; The tracker never sees a suppressed key: a tap dance under way is told here,
+	; and what it types goes before this key's hold.
+	if IsSet(TapDanceOnSuppressedKey)
+		TapDanceOnSuppressedKey(KeyId)
 	_TH_OwnedPresses[KeyId] := _TH_OwnedPresses.Get(KeyId, 0) + 1
 }
 
@@ -1340,6 +1352,9 @@ TapHoldReleaseSyntheticKeys() {
 	; Deferred copy retries are synthetic input owners too: revoke them before
 	; the first yielding key-release operation of suspend or shutdown.
 	TapCopyCheckStop()
+	; The dances forget their presses; the ledger below releases them.
+	if IsSet(TapDanceReleaseAll)
+		TapDanceReleaseAll()
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys
 	global _TH_SyntheticEpoch, _TH_OwnedModifiers, _TH_ModifierOwners, _TH_AltGrLCtrlOwners
 	global LayerEnabled, _TH_LayerOwner, NumberOfRepetitions, _TH_TabAltOwner
@@ -1719,8 +1734,10 @@ TapHoldTapProvenance() {
 ; must use this helper too; otherwise only GESTURE_ACTIONS-based taps are safe.
 ; @param KeyId {String} Canonical tap-hold key id.
 ; @param TapFn {Func} Zero-argument callback that emits the tap output.
+; @param Proven {Boolean} True when the caller has already decided the press is
+;        a tap (a tap dance): the activity guard is not asked again.
 ; @return {Boolean} True when TapFn ran, false when the tap was suppressed.
-TapHoldDispatchTap(KeyId, TapFn) {
+TapHoldDispatchTap(KeyId, TapFn, Proven := false) {
 	global TapHold, _TapHoldTapInDispatch
 	Owner := TapHoldNewOwner()
 	try {
@@ -1731,7 +1748,7 @@ TapHoldDispatchTap(KeyId, TapFn) {
 		LimitMs := TapHoldDuration(TapHold, KeyId) * 1100
 		if (LimitMs < 250)
 			LimitMs := 250
-		CancelReason := TapHoldShouldCancelTap(KeyId, LimitMs)
+		CancelReason := Proven ? "" : TapHoldShouldCancelTap(KeyId, LimitMs)
 		if !TapHoldOwnerCurrent(Owner) || A_IsSuspended
 			return false
 		; The keys struck around the tap of a typing key are text, not a chord:
@@ -1742,7 +1759,7 @@ TapHoldDispatchTap(KeyId, TapFn) {
 			try LoggerDebug("TapHoldDispatch", "Dispatch blocked for '{1}' ({2}, guard={3}ms).", KeyId, CancelReason, LimitMs)
 			return false
 		}
-		; CapsWord ends on a word terminator, and capsword.ahk arms its own
+		; CapsWord ends on a tap that does not continue the word, and capsword.ahk arms its own
 		; `#HotIf CapsWordEnabled` Space/Enter hotkeys to do it. Those lose:
 		; both variants' criteria are true at once, and this repo's own pinned
 		; precedence is that the most-recently-DEFINED variant wins —
@@ -1848,47 +1865,32 @@ _TH_HoldMakesShortcuts(ModKey) {
 	return false
 }
 
-; Whether a tap-hold key's tap ends CapsWord: its id names a word delimiter of
-; the hotstring catalogue ("space", "enter", "tab") that the CapsWord auto-off
-; settings check. The tap is sent at level 0, which the auto-off InputHook
-; never sees, so the dispatcher asks here. Any other key (Backspace, Escape,
-; Delete, CapsLock…) leaves CapsWord latched, which is what makes it usable for
-; a whole word.
+; Whether a tap-hold key's tap ends CapsWord, by what the tap does and not by
+; the key it is on: a tap set to Backspace keeps it, one set to paste ends it.
+; The tap is sent at level 0, which the auto-off InputHook never sees, so the
+; dispatcher asks here.
 _TapHoldTapEndsCapsWord(KeyId) {
+	global TapHold
 	; IsSet-guarded: the tap-hold layer is reachable in contexts where
 	; shortcuts/capsword.ahk is not loaded (standalone tests, tools).
 	if !IsSet(CapsWordEnabled) or !CapsWordEnabled or !IsSet(DisableCapsWord)
 		return false
-	Emitted := _TapHoldTapEmittedKey(KeyId)
-	return CapsWordAutoOffIsTerminatorKey(Emitted) and CapsWordAutoOffEndsOnNativeKey(Emitted)
-}
-
-; The key a tap actually types, which is what CapsWord's delimiters judge: the
-; physical carrier is only where the tap came from (Tab remapped to Backspace
-; types no Tab, CapsLock remapped to Enter types one). A tap without a
-; configured action passes the physical key through; a command, or a keystroke
-; under held modifiers, is no delimiter keystroke.
-; @param KeyId {String} Canonical tap-hold key id.
-; @returns {String} The emitted key's id, "" when the tap types no plain key.
-_TapHoldTapEmittedKey(KeyId) {
-	global GESTURE_ACTIONS, TapHold
-	ActionId := TapHoldTapAction(TapHold, KeyId)
-	if (ActionId == "")
-		return KeyId
-	if !GESTURE_ACTIONS.Has(ActionId)
-		return ""
-	Action := GESTURE_ACTIONS[ActionId]
-	if !Action.HasOwnProp("Key") || (Action.HasOwnProp("Mods") && Action.Mods.Length > 0)
-		return ""
-	return ActionId
+	return CapsWordAutoOffEndsOnTap(KeyId, TapHoldTapAction(TapHold, KeyId))
 }
 
 ; Invoke the configured GESTURE_ACTIONS callback without applying guards. This
 ; is deliberately separate so special native wrappers (CapsLock, etc.) can run
 ; their complete output atomically inside TapHoldDispatchTap().
 _TapHoldInvokeConfiguredAction(KeyId) {
-	global GESTURE_ACTIONS, TapHold
-	ActionId := TapHoldTapAction(TapHold, KeyId)
+	global TapHold
+	TapHoldInvokeAction(KeyId, TapHoldTapAction(TapHold, KeyId))
+}
+
+; Runs one catalogue action as the tap of KeyId: the configured tap, or a tap
+; dance's slot (tap_hold/engine/tap_dance.ahk). "" is the key's native tap,
+; which its own hotkey types.
+TapHoldInvokeAction(KeyId, ActionId) {
+	global GESTURE_ACTIONS
 	if (ActionId == "") {
 		try LoggerDebug("TapHoldDispatch", "No tap action configured for '{1}' (native pass-through).", KeyId)
 		return
@@ -1905,10 +1907,19 @@ _TapHoldInvokeConfiguredAction(KeyId) {
 	if Action.HasOwnProp("Key") {
 		; Keep key metadata and the tap's Blind/provenance path, while sharing
 		; the catalogue paste's admission before any temporary payload is read.
+		Chord := TerminalChordFor(ActionId, Action)
+		if Chord.Terminal {
+			; Sent once: a tap with nothing selected must not strike a terminal's
+			; copy key twice. Not Blind: a Shift held elsewhere would make Paste
+			; of Ctrl+Insert.
+			TapCopyCheckStop()
+			Press := TextPressKey.Bind(Chord.Key, Chord.Mods)
+			return ActionId == "paste" ? _GestureWithPasteAdmission(Press) : Press.Call()
+		}
 		if ActionId == "paste"
 			return _GestureWithPasteAdmission(TapHoldEmitKeyTap.Bind(Action.Key, Action.Mods))
 		if ActionId == "copy"
-			return TapCopySend(KeyId, TapHoldEmitKeyTap.Bind(Action.Key, Action.Mods))
+			return TapCopySend(KeyId, TapHoldEmitKeyTap.Bind(Chord.Key, Chord.Mods))
 		TapHoldEmitKeyTap(Action.Key, Action.Mods)
 		return
 	}
@@ -2415,6 +2426,11 @@ TapHoldAltGrTakesItsLCtrl(AsAltGr) {
 		if !TapHoldOwnerCurrent(Companion) || A_IsSuspended
 			return true
 		_TH_AltGrPresses["left_ctrl"] := true
+	} finally Critical(PreviousCritical)
+	if IsSet(TapDanceLendLCtrlToAltGr) && TapDanceLendLCtrlToAltGr(AsAltGr)
+		return true
+	PreviousCritical := Critical("On")
+	try {
 		if !_TH_OwnedModifiers.Has("left_ctrl") || !_TH_ModifierOwners.Has("left_ctrl")
 			return true
 		Parent := _TH_ModifierOwners["left_ctrl"]

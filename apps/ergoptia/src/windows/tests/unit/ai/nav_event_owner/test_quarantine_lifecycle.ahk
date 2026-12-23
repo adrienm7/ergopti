@@ -98,7 +98,7 @@ _LNEO_TooltipHideContainsOwnerQuarantine() {
 				CommitMode . ": the exact failed commit must own its throttle entry")
 			StartedWait := A_TickCount
 			while _LNEO_StopDiagnosticCount(Captured, "ERROR", ExpectedDetail) = 0
-					&& !TickExpired(StartedWait, 5000)
+					&& !TickExpired(StartedWait, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 				Sleep(10)
 			AssertEqual(1, _LNEO_StopDiagnosticCount(Captured, "ERROR", ExpectedDetail),
 				CommitMode . ": deferred delivery must emit the exact commit diagnostic once")

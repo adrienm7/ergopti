@@ -83,6 +83,7 @@ const INTERNAL_MODULES = Object.freeze({
 	'tap-hold':
 		'The tap-hold decisions of the drivers and the browser; {ergoptia} compares with the remappers.',
 	'ergotype-engine': 'The engine of the typing trainer; {ergotype} compares.',
+	'layout-optimot': "Another author's layout, published as data; the layouts module compares.",
 	video: 'The promotional video sources; no user installs them.'
 });
 

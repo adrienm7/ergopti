@@ -83,7 +83,7 @@ _OllamaNativeEnable_Body(Status, Counter, CancelDuringDebt, State) {
 		PeerPid := 0
 		_LLM_CurlArtifactRun(Command, Directory, "Hide", &PeerPid, &PeerOwner)
 		Started := A_TickCount
-		while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < 5000
+		while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(FileExist(ReadyPath), "the actual native service must publish its ephemeral listener")
 		Ready := FileRead(ReadyPath, "UTF-8-RAW")
@@ -111,7 +111,7 @@ _OllamaNativeEnable_Body(Status, Counter, CancelDuringDebt, State) {
 		if CancelDuringDebt {
 			Started := A_TickCount
 			while !_OllamaNativeEnable_LockedDebt(NativeState["locked_path"]) && !NativeState["read_failed"]
-					&& TickElapsed(Started) < 10000
+					&& TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertFalse(NativeState["read_failed"], "the genuine native lock observation must succeed: " . NativeState["read_error"])
 			AssertTrue(IsObject(NativeState["lock"]), "the actual private response must remain exclusively open")
@@ -133,7 +133,7 @@ _OllamaNativeEnable_Body(Status, Counter, CancelDuringDebt, State) {
 			AssertFalse(FileExist(NativeState["locked_path"]), "the original private response artifact must physically retire")
 		}
 		Started := A_TickCount
-		while (_LLM_Menu_EnableAdmission is Map || !_LLM_CurlProcessExited(PeerOwner)) && TickElapsed(Started) < 10000
+		while (_LLM_Menu_EnableAdmission is Map || !_LLM_CurlProcessExited(PeerOwner)) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(_LLM_CurlProcessExited(PeerOwner), "the genuine service must complete its health exchange")
 		PeerExit := 0, Diagnostic := ""
@@ -186,7 +186,7 @@ _OllamaNativeEnable_Body(Status, Counter, CancelDuringDebt, State) {
 				if !(NativeOwner is Map)
 					continue
 				Released := _LLM_CurlReleaseProcess(NativeOwner, true), Started := A_TickCount
-				while !Released && TickElapsed(Started) < 5000 {
+				while !Released && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 					Sleep(10)
 					Released := _LLM_CurlReleaseProcess(NativeOwner, true)
 				}

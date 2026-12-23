@@ -93,7 +93,7 @@ _UHLC_Run(Observer, Retain) {
 	Started := A_TickCount
 	; The factory's FileAppend creates the marker before it writes it: wait for
 	; its complete content, not its existence, or an empty marker reads as foreign.
-	while (!IsObject(Worker.task) || !FSUtf8ExactMatches(_UHLC.Ready, "factory-entered")) && TickElapsed64(Started) < 5000 {
+	while (!IsObject(Worker.task) || !FSUtf8ExactMatches(_UHLC.Ready, "factory-entered")) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		_UHLC_Healthy()
 		Sleep(10)
 	}
@@ -119,7 +119,7 @@ _UHLC_Run(Observer, Retain) {
 	Observer.GateReleased := 1
 	Started := A_TickCount
 	while (IsObject(_UserHotstringsLoader) || !_UserHotstringsOwner.ready || _UserHotstringsJobs.Has(Worker))
-		&& TickElapsed64(Started) < 10000 {
+		&& TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		_UHLC_Healthy()
 		Sleep(10)
 	}
@@ -153,7 +153,7 @@ _UHLC_Turn() {
 	global _UHLC
 	SetTimer(_UHLC_Pulse, -1)
 	Started := A_TickCount
-	while _UHLC.NativeTurns == 0 && TickElapsed64(Started) < 1000
+	while _UHLC.NativeTurns == 0 && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_UHLC_Require(_UHLC.NativeTurns == 1, "A real native timer turn must return to original Main.")
 }

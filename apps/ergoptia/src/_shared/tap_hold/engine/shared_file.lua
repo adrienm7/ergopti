@@ -40,6 +40,7 @@
 local M = {}
 
 local ConfigKeys = require("settings.engine.keys")
+local TapDanceFields = require("tap_hold.engine.tap_dance_fields")
 local KeyCombinations = require("tap_hold.engine.key_combinations")
 
 local LEAF = ConfigKeys.LEAF
@@ -67,7 +68,7 @@ local SAME_TAP_HOLD_LEAVES = { "enabled", LEAF.STICKY_TIMEOUT_MS, LEAF.LONE_MODI
 local SAME_COMBO_LEAVES = { "enabled", LEAF.SIMULTANEOUS_THRESHOLD_MS, "symmetric" }
 local COMBO_SLOTS = { "combo", "tap", "hold" }
 local HOLD_FIELDS = { "hold_modifier", "hold_layer", "hold_action" }
-local NONE = "none"
+local NONE = TapDanceFields.NONE
 
 -- Every field of a shared key entry this translation owns.
 local KEY_FIELDS = { tap_action = true, hold_modifier = true, hold_layer = true, hold_action = true,
@@ -137,7 +138,8 @@ function M.parse_spec(decoded)
 		placed[to] = true
 	end
 	return { order = modifiers.order, rank = rank, hs_names = modifiers.hs_names,
-		hs_hold_actions = modifiers.hs_hold_actions, thumb_positions = positions }
+		hs_hold_actions = modifiers.hs_hold_actions, thumb_positions = positions,
+		tap_dance = TapDanceFields.parse(decoded.tap_dance) }
 end
 
 --- The positional key a Mac thumb key id names (spec [thumb_positions]), or
@@ -294,16 +296,51 @@ local function to_ms(seconds)
 	return ms
 end
 
+--- Whether a field is a tap-dance slot, or has the form of one.
+local function is_dance_field(ctx, field)
+	return TapDanceFields.classify(ctx.spec.tap_dance, field) ~= nil
+end
+
+--- The macOS hold of a tap-dance slot: a modifier, a layer, else an action id.
+--- @return string|nil action_id Nil when macOS has no such hold.
+local function dance_hold_to_model(ctx, value)
+	local canonical = M.canonical_modifier(ctx.spec, value, ctx.aliases)
+	if canonical then return ctx.action_of_modifier[canonical] end
+	return ctx.action_of_layer[value] or action_to_model(ctx, value)
+end
+
+--- The tap-dance slots of one shared key entry, under their own field names
+--- with macOS action ids. One no dance counts is refused; the note names it.
+local function dance_to_model(model, entry, ctx, where, notes)
+	for field, value in pairs(entry) do
+		local kind, count = TapDanceFields.classify(ctx.spec.tap_dance, field)
+		if kind and not count then
+			notes[#notes + 1] = { path = where .. "." .. field, dance_limit = field,
+				detail = string.format("a tap dance counts at most %d taps; this slot is refused", ctx.spec.tap_dance.max_count) }
+		elseif kind and type(value) ~= "string" then
+			notes[#notes + 1] = { path = where .. "." .. field, detail = "a tap-dance slot is an action id" }
+		elseif kind and value ~= "" then
+			model[field] = kind == "tap" and action_to_model(ctx, value) or dance_hold_to_model(ctx, value)
+			if model[field] == nil then
+				notes[#notes + 1] = { path = where .. "." .. field, detail = "macOS has no hold for '" .. value .. "'" }
+			end
+		end
+	end
+end
+
 --- The model binding of one shared key entry.
 --- @return table entry, table notes
 local function key_to_model(entry, ctx, where, notes)
 	local model = {}
 	-- A field no driver owns rides along, so the model keeps it as it did.
 	for field, value in pairs(entry) do
-		if not KEY_FIELDS[field] and not MODEL_KEY_FIELDS[field] then model[field] = value end
+		if not KEY_FIELDS[field] and not MODEL_KEY_FIELDS[field] and not is_dance_field(ctx, field) then
+			model[field] = value
+		end
 	end
 	-- A key switched off on another driver binds nothing here either.
 	if entry.enabled == false then return model end
+	dance_to_model(model, entry, ctx, where, notes)
 	local tap = entry.tap_action
 	if type(tap) == "string" then
 		if tap ~= "" then model.tap = action_to_model(ctx, tap) end
@@ -401,6 +438,18 @@ end
 -- =================================
 -- =================================
 
+--- The tap-dance slots of one model key, as leaves of the file.
+local function dance_to_leaves(leaves, base, entry, ctx)
+	local fields = ctx.spec.tap_dance
+	for _, field in ipairs(fields.all) do
+		local value = entry[field]
+		if value ~= nil and value ~= NONE then
+			local held = TapDanceFields.classify(fields, field) == "hold" and ctx.hold_of_action[value] or nil
+			leaves[base .. "." .. field] = held and held.value or action_to_file(ctx, value)
+		end
+	end
+end
+
 --- Flattens a model into shared leaf paths. A hold is one group: changing it
 --- rewrites all three hold fields. A scalar or array where a table belongs is
 --- one opaque leaf at that path.
@@ -444,7 +493,10 @@ local function flatten(model, ctx, is_table, with_config)
 				if not is_table(entry) then
 					opaque(base, entry)
 				else
-					carry(base, entry, MODEL_KEY_FIELDS, KEY_FIELDS)
+					carry(base, entry, setmetatable({}, { __index = function(_, field)
+						return MODEL_KEY_FIELDS[field] or is_dance_field(ctx, field)
+					end }), KEY_FIELDS)
+					dance_to_leaves(leaves, base, entry, ctx)
 					leaves[base .. ".tap_action"] = entry.tap ~= NONE and action_to_file(ctx, entry.tap) or nil
 					if entry.timeout_ms ~= nil then
 						leaves[base .. ".time_activation_seconds"] = type(entry.timeout_ms) == "number"

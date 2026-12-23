@@ -28,6 +28,7 @@ var LayoutLuaRunner = (function () {
 		'core.text.engine.json',
 		'core.text.engine.table_util',
 		'layouts.engine.composer.keylayout',
+		'layouts.engine.composer.dead_key_chains',
 		'layouts.engine.composer.xkb_converter',
 		'layouts.engine.composer.source_export'
 	];

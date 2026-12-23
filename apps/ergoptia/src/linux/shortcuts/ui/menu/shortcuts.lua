@@ -777,6 +777,15 @@ local function _build_shortcuts(ctx)
 		cw_ctx.state_getters[require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS] = function()
 			return settings.idle_timeout_seconds
 		end
+		providers_cw["caps_word_key_kinds"] = function()
+			local rows = {}
+			for _, entry in ipairs(AutoOff.key_kind_rows()) do
+				local kind = entry.kind
+				rows[#rows + 1] = { label = i18n_safe(entry.label_key), checked = settings.key_kinds[kind] == true,
+					action = function() return changed(AutoOff.set_key_kind(kind, not settings.key_kinds[kind])) end }
+			end
+			return rows
+		end
 		-- One checkbox per kind the manifest declares, in its order; a kind
 		-- this driver cannot see is drawn greyed with its own reason.
 		providers_cw["caps_word_pointer_kinds"] = function()
@@ -806,6 +815,14 @@ local function _build_shortcuts(ctx)
 		}, {
 			shortcut_wrap_symbols_linux = function() return wrap_items end,
 		})
+	end
+
+	-- The system switches the layout with the keys of a bound release shortcut.
+	providers["shortcut_sequences_notices"] = function()
+		local bound = require("shortcuts.engine.sequences").release_pairs()
+		if not require("shortcuts.engine.layout_switch").meets(bound) then return {} end
+		return assert(ManifestMenu.template_rows("shortcut_sequences_layout_switch_rows", {}, {}, {}),
+			"the layout switch rows are not declared")
 	end
 
 	providers["selection_operations"] = function()
@@ -895,6 +912,10 @@ local function _build_shortcuts(ctx)
 	-- The user's workflows open in their shared window (ui/user_workflows_bridge).
 	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("shortcuts.ui.user_workflows_bridge").open()
+	end
+	-- The double taps and sequences open in their shared window.
+	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
+		return require("shortcuts.ui.sequences_editor").open()
 	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return enabled end
 	sc_ctx.state_getters["key_combinations_enabled"] = function()

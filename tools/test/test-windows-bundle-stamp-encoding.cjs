@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -106,7 +107,7 @@ if (process.platform !== 'win32') {
 			cwd: root,
 			encoding: 'utf8',
 			windowsHide: true,
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		});
 		assert.ifError(child.error);
 		assert.equal(child.status, 0, child.stdout + child.stderr);

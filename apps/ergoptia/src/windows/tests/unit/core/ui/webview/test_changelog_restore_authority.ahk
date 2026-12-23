@@ -120,7 +120,7 @@ _CRAW_AssertLoggerLevel(Path, ExpectedLevel) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, ExpectedLevel], _CRAW_LoggerDone.Bind(State))
 		AssertTrue(Handle.start(), "the actual isolated logger component starts")
 		Started := A_TickCount
-		while State.calls == 0 && TickElapsed64(Started) < 15000 {
+		while State.calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -173,7 +173,7 @@ _CRAW_LifecycleComponent() {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script], _CRAW_LoggerDone.Bind(State))
 		AssertTrue(Handle.start(), "the genuine reload lifecycle component starts")
 		Started := A_TickCount
-		while State.calls == 0 && TickElapsed64(Started) < 15000 {
+		while State.calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

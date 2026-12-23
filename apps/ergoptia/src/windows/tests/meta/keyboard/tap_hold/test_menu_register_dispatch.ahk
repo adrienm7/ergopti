@@ -102,10 +102,12 @@ _THRD_KeyRowsReturnData() {
 			"_TH_KeyRows must bind " . Fn . " to its declared command " . Id . " (HIGH-07)")
 	}
 	Complete := _MR_GetMenuDef("tap_hold_key_rows")
-	Assert(Complete.Length == 2 && Complete[1]["type"] == "include"
+	Assert(Complete.Length == 4 && Complete[1]["type"] == "include"
 		&& Complete[1]["section"] == "tap_hold_key_head"
-		&& Complete[2]["type"] == "include" && Complete[2]["section"] == "tap_hold_key_delay_tail",
-		"the complete template must retain the actual head before its delay tail")
+		&& Complete[2]["type"] == "include" && Complete[2]["section"] == "tap_hold_key_delay_tail"
+		&& Complete[3]["type"] == "include" && Complete[3]["section"] == "tap_hold_key_dance_tail"
+		&& Complete[4]["type"] == "include" && Complete[4]["section"] == "tap_hold_key_no_dance_tail",
+		"the complete template must retain the actual head before its delay tail, then the tap dance or why there is none")
 	Head := _MR_GetMenuDef("tap_hold_key_head")
 	Assert(Head.Length > 0 && Head[1]["type"] == "include"
 		&& Head[1]["section"] == "tap_hold_key_native_commands",
@@ -186,8 +188,11 @@ _THRD_KeyRowsPolicy(Owners) {
 		. '\s*"tap_hold_key_delay_caption"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*DelayCaption\s*\)\s*,'
 		. '\s*"tap_hold_key_global_delay_caption"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*GlobalCaption\s*\)\s*,'
 		. '\s*"tap_hold_key_delay_is_global"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*!HasOwnDelay\s*\)\s*,'
-		. '\s*"tap_hold_key_delay_has_override"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*HasOwnDelay\s*\)\s*\)\s*,'
-		. '\s*Map\(\s*\)\s*\)'
+		. '\s*"tap_hold_key_delay_has_override"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*HasOwnDelay\s*\)\s*,'
+		. '\s*"tap_hold_key_takes_dance"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*TapDanceSupports\(\s*KeyId\s*\)\s*\)\s*,'
+		. '\s*"tap_hold_key_lacks_dance"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*!TapDanceSupports\(\s*KeyId\s*\)\s*\)\s*,'
+		. '\s*"tap_hold_key_dance_is_risky"\s*,\s*\(\(Value\)\s*=>\s*Value\)\.Bind\(\s*TapDanceIsRisky\(\s*KeyId\s*\)\s*\)\s*\)\s*,'
+		. '\s*Map\(\s*"tap_hold_key_dance_slots"\s*,\s*_TH_DanceSlotRows\.Bind\(\s*KeyId\s*,\s*KeyLabel\s*\)\s*\)\s*\)'
 	Assert(_THRD_ExecutablePattern(Body, NativePattern, "MenuRenderer_TemplateRows"),
 		"native and tap callbacks plus configured state must reach the child template")
 	Template := Owners["MenuRenderer_TemplateRows"]

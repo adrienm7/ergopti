@@ -166,7 +166,7 @@ TapKeyFire(Id, WaitFn := "") {
 		WaitFn := KeyWait
 	Action := TapKeyAssignments.Get(Id, "none")
 	LoggerDebug("TapKeys", "Tap key '{1}' fired → '{2}'.", Id, Action)
-	GestureInvokeAction(Action, TapKeyBindingId(Id))
+	CapsWordAutoOffRunAction(Action, () => GestureInvokeAction(Action, TapKeyBindingId(Id)))
 	WaitFn.Call(Format("SC{:03X}", TAP_KEY_SCANCODES[Id]))
 }
 

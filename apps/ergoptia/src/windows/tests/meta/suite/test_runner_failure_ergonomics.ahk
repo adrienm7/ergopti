@@ -1081,3 +1081,10 @@ for _TRFC_AssertionVector in [
 ]
 	Test("runner assertions: actual " . _TRFC_AssertionVector[1] . " throw is accepted (runner-assert-throws-values)",
 		_TRFC_AssertThrowsValue.Bind(_TRFC_AssertionVector*))
+
+; A source scan of this folder may meet another process's copy of the runner.
+_TRFE_PrivateRunnerIsNoSource() {
+	AssertTrue(_DriverIsPrivateRunner(".ergopti_native_retirement_child_12_34.ahk"), "a private copy is no source")
+	AssertFalse(_DriverIsPrivateRunner("ordinary source.ahk"), "a file with an ordinary name is one")
+}
+Test("driver sources: a private runner of another process is not read (private-runner-scan)", _TRFE_PrivateRunnerIsNoSource)

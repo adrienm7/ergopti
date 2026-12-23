@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -66,7 +67,7 @@ function runVerifier(resolved) {
 	const run = spawnSync(bashExecutable(), [VERIFIER, resolved, ''], {
 		encoding: 'utf8',
 		env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` },
-		timeout: 10000
+		timeout: HANG_BOUND_MS
 	});
 	const after = listFiles(home).sort();
 	fs.rmSync(home, { recursive: true, force: true });

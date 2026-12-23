@@ -4,10 +4,11 @@
  * ==============================================================================
  * MODULE: Host Prerequisite Probes
  * DESCRIPTION:
- * Answers, for the prerequisites a JS check declares in its suite.json entry
- * ("requires"), whether this host has them. verify-change asks only about a
- * check that failed, and reports one whose prerequisite is missing as not run
- * here instead of as a regression of the change.
+ * Answers, for the prerequisites a JS check declares in its suite.json entry or
+ * a gate in verify-change's table ("requires"), whether this host has them.
+ * verify-change asks about a JS check that failed, and about a gate before it
+ * runs: what lacks a prerequisite is reported as not run here, with the reason,
+ * and never as a regression of the change.
  *
  * FEATURES & RATIONALE:
  * 1. Each prerequisite has one explicit probe of the capability itself, never
@@ -20,9 +21,10 @@
 
 'use strict';
 
+const fs = require('node:fs');
 const os = require('node:os');
+const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { HOST_PREREQUISITES } = require('./js-feature-inventory.cjs');
 const { canCreateSymlinks } = require('./host-capabilities.cjs');
 
 // A probe answers in well under this; a hung interpreter shim counts as absent.
@@ -44,6 +46,23 @@ function runs(command, args) {
 	return !result.error && result.status === 0;
 }
 
+// OWNED_PROGRAMS of stage-linux-network-runtime.py.
+const PACKAGED_PROGRAMS = ['luajit', 'curl', 'sqlite3', 'openssl', 'zstd'];
+const ELF_MAGIC = Buffer.from([0x7f, 0x45, 0x4c, 0x46]);
+
+/**
+ * Whether the first program of that name on PATH is a compiled one.
+ * @param {string} name Program name.
+ * @returns {boolean}
+ */
+function isNativeProgram(name) {
+	const file = (process.env.PATH || '')
+		.split(path.delimiter)
+		.map((folder) => path.join(folder, name))
+		.find((candidate) => fs.existsSync(candidate));
+	return Boolean(file) && fs.readFileSync(file).subarray(0, 4).equals(ELF_MAGIC);
+}
+
 /** The probes, each returning null when present or why it is missing. */
 const PROBES = {
 	// Windows ships a python3 alias that opens the Store instead of running.
@@ -63,7 +82,51 @@ const PROBES = {
 		return result.status === 0 && result.stdout.trim() === 'true'
 			? null
 			: 'git core.longpaths is not true, so git refuses paths over 260 characters';
+	},
+	zstd: () => (runs('zstd', ['--version']) ? null : 'no zstd on PATH (install-cloud-host.sh)'),
+	// What stage-linux-network-runtime.py copies into the package: real programs,
+	// where a cloud image may put a shell script named curl first on PATH.
+	'linux-packaging-host': () => {
+		const foreign = PACKAGED_PROGRAMS.filter((name) => !isNativeProgram(name));
+		if (foreign.length > 0) return `PATH gives no native program for ${foreign.join(', ')}`;
+		return runs('pkg-config', ['--exists', 'libcrypto', 'gobject-introspection-1.0'])
+			? null
+			: 'pkg-config finds no libcrypto and gobject-introspection-1.0';
+	},
+	meson: () =>
+		runs('python3', ['-c', 'import mesonbuild'])
+			? null
+			: 'python3 has no mesonbuild module, which builds the native Lua 5.4 provider',
+	// CI builds this curl from pinned sources; no host has it by default.
+	'managed-curl': () =>
+		fs.existsSync(process.env.ERGOPTI_MANAGED_NATIVE_MODERN_CURL || '')
+			? null
+			: 'ERGOPTI_MANAGED_NATIVE_MODERN_CURL names no curl built by setup_validation_curl.py',
+	'nix-single-user': () => {
+		if (!fs.existsSync('/usr/bin/nix')) return 'no /usr/bin/nix';
+		try {
+			for (const folder of ['/nix/store', '/nix/var/nix'])
+				if (fs.statSync(folder).uid !== process.getuid())
+					return `${folder} belongs to another user, and the gate never adopts a shared store`;
+		} catch (error) {
+			return `no single-user Nix store: ${error.message}`;
+		}
+		return null;
 	}
+};
+
+/**
+ * What the native gates of verify-change cannot make themselves. A host without
+ * it defers the gate and says why; they used to be red on every cloud host,
+ * whatever the change.
+ */
+const GATE_REQUIRES = {
+	'linux-nix-native': ['nix-single-user'],
+	'linux-updater-temp-native': ['zstd', 'meson'],
+	'linux-updater-archive-native': ['zstd', 'linux-packaging-host', 'managed-curl'],
+	'linux-managed-http-native': ['managed-curl'],
+	'linux-runtime-native': ['zstd'],
+	'linux-portable-network-native': ['zstd', 'linux-packaging-host']
 };
 
 const cache = new Map();
@@ -80,7 +143,7 @@ function missingPrerequisites(names, options = {}) {
 	if (hostedCi) return [];
 	const missing = [];
 	for (const name of names) {
-		if (!HOST_PREREQUISITES.includes(name)) throw new Error(`unknown host prerequisite ${name}`);
+		if (!Object.hasOwn(probes, name)) throw new Error(`unknown host prerequisite ${name}`);
 		const key = options.probes ? null : name;
 		let why;
 		if (key && cache.has(key)) why = cache.get(key);
@@ -93,4 +156,4 @@ function missingPrerequisites(names, options = {}) {
 	return missing;
 }
 
-module.exports = { PROBES, missingPrerequisites };
+module.exports = { PROBES, GATE_REQUIRES, missingPrerequisites };

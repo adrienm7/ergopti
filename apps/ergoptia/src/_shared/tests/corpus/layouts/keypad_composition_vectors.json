@@ -1,0 +1,23 @@
+{
+	"description": "How a pending dead key is completed by a character the OS layout types, when the .keylayout gives the keypad and the main keys different actions typing that character, as Optimot does (keylayout_model.js buildCompositions, keylayout_emulation.lua build_compositions, emulation.ahk _KLE_BuildCompositions). The emulation leaves every keypad key to the OS without composing it, so the action of a key it knows is the character's rule. 'layout' is a small .keylayout: key 18 types 1 by its own action, the keypad's 83 by another, and only the keypad types 9. Each vector presses the dead key SC01A, then the key SC002 left to the OS, whose layout types 'native', and gives the text typed. 'refused' gives two main keys different actions typing 1: no rule can choose, so loading it fails.",
+	"convention": "iso",
+	"layout": "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<keyboard group=\"126\" id=\"-9\" name=\"Keypad\" maxout=\"1\"><layouts><layout first=\"0\" last=\"207\" mapSet=\"set\" modifiers=\"mods\"/></layouts><modifierMap id=\"mods\" defaultIndex=\"0\"><keyMapSelect mapIndex=\"0\"><modifier keys=\"\"/></keyMapSelect></modifierMap><keyMapSet id=\"set\"><keyMap index=\"0\"><key code=\"18\" action=\"one\"/><key code=\"33\" action=\"dead\"/><key code=\"83\" action=\"keypad_one\"/><key code=\"92\" action=\"keypad_nine\"/></keyMap></keyMapSet><actions><action id=\"a_keypad_one\"><when state=\"none\" output=\"1\"/><when state=\"accent\" output=\"X\"/></action><action id=\"keypad_one\"><when state=\"none\" output=\"1\"/><when state=\"accent\" output=\"K\"/></action><action id=\"keypad_nine\"><when state=\"none\" output=\"9\"/><when state=\"accent\" output=\"N\"/></action><action id=\"one\"><when state=\"none\" output=\"1\"/><when state=\"accent\" output=\"M\"/></action><action id=\"dead\"><when state=\"none\" next=\"accent\"/></action></actions><terminators><when state=\"accent\" output=\"´\"/></terminators></keyboard>",
+	"vectors": [
+		{
+			"id": "main_key_rule_wins_over_the_keypad",
+			"native": "1",
+			"text": "M"
+		},
+		{
+			"id": "a_character_only_the_keypad_types_keeps_its_rule",
+			"native": "9",
+			"text": "N"
+		},
+		{
+			"id": "a_character_without_a_rule_follows_the_dead_key",
+			"native": "8",
+			"text": "´8"
+		}
+	],
+	"refused": "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<keyboard group=\"126\" id=\"-9\" name=\"Keypad\" maxout=\"1\"><layouts><layout first=\"0\" last=\"207\" mapSet=\"set\" modifiers=\"mods\"/></layouts><modifierMap id=\"mods\" defaultIndex=\"0\"><keyMapSelect mapIndex=\"0\"><modifier keys=\"\"/></keyMapSelect></modifierMap><keyMapSet id=\"set\"><keyMap index=\"0\"><key code=\"18\" action=\"one\"/><key code=\"33\" action=\"dead\"/><key code=\"19\" action=\"other_one\"/><key code=\"83\" action=\"keypad_one\"/><key code=\"92\" action=\"keypad_nine\"/></keyMap></keyMapSet><actions><action id=\"a_keypad_one\"><when state=\"none\" output=\"1\"/><when state=\"accent\" output=\"X\"/></action><action id=\"keypad_one\"><when state=\"none\" output=\"1\"/><when state=\"accent\" output=\"K\"/></action><action id=\"keypad_nine\"><when state=\"none\" output=\"9\"/><when state=\"accent\" output=\"N\"/></action><action id=\"one\"><when state=\"none\" output=\"1\"/><when state=\"accent\" output=\"M\"/></action><action id=\"other_one\"><when state=\"none\" output=\"1\"/><when state=\"accent\" output=\"O\"/></action><action id=\"dead\"><when state=\"none\" next=\"accent\"/></action></actions><terminators><when state=\"accent\" output=\"´\"/></terminators></keyboard>"
+}

@@ -33,7 +33,7 @@ _MSUC_Case(Editor, Mode) {
 			_MESC_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine editor child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -66,6 +66,16 @@ global TEST_NOT_EXECUTED_MARKER := " # SKIP NOT EXECUTED: "
 ; (CI run 45247903986): 330 ms PowerShell children took over 5 s and a 2.7 s
 ; managed request over 30 s, so short per-test literals failed healthy code.
 global TEST_NATIVE_SETTLE_TIMEOUT_MS := 60000
+; A generated child inherits the bound here: it loads neither this file nor a
+; copy of the value, and a child started without it stops at its first wait. It
+; gives up before its parent does, so the report says what the child waited for.
+EnvSet("ERGOPTI_TEST_SETTLE_MS", TEST_NATIVE_SETTLE_TIMEOUT_MS // 2)
+
+; How long a test watches that nothing arrives. The bound above does not serve
+; here, as the wait always lasts to its end. On a busy host this window can miss a
+; defect; it never makes one up.
+global TEST_NATIVE_QUIET_MS := 500
+EnvSet("ERGOPTI_TEST_QUIET_MS", TEST_NATIVE_QUIET_MS)
 
 ; Including assertion helpers does not acquire or reset a runner receipt.
 
@@ -83,7 +93,8 @@ if !IsSet(_AHK_QUALIFICATION_PROFILE)
 	global _AHK_QUALIFICATION_PROFILE := ""
 
 ; Optional selection flags (run_all sets them): --module=<group>,
-; --list=<file>, --files=<file>, --dump-plan=<file> and --reverse. Empty means unused.
+; --list=<file>, --files=<file>, --dump-plan=<file>, --reverse and --shuffle=<seed>.
+; Empty or 0 means unused.
 if !IsSet(_AHK_MODULE)
 	global _AHK_MODULE := ""
 if !IsSet(_AHK_LIST_FILE)
@@ -94,6 +105,8 @@ if !IsSet(_AHK_DUMP_PLAN)
 	global _AHK_DUMP_PLAN := ""
 if !IsSet(_AHK_REVERSE)
 	global _AHK_REVERSE := false
+if !IsSet(_AHK_SHUFFLE)
+	global _AHK_SHUFFLE := 0
 
 ; Only the principal runner owns parser registration. Including assertion
 ; helpers alone must not create an undeclared function dependency at load time.
@@ -698,6 +711,10 @@ _DriverExtractDefinedBody(&Src, Definition) {
 	return _StripFullLineComments(Body)
 }
 
+; Whether a file is a test's private runner: a dot file, there for seconds while
+; it runs in another process. Read, it would double whatever a scan counts.
+_DriverIsPrivateRunner(FileName) => SubStr(FileName, 1, 1) == "."
+
 ; Reads every .ahk under a windows/-relative directory (recursive), concatenated
 ; into one string. Use for source-introspection tests that scan a specific
 ; module's files (e.g. "core/ui/ui/tooltip") regardless of how that module is internally
@@ -713,8 +730,10 @@ _DriverDirConcat(RelDir) {
 	SplitPath(A_ScriptDir, , &Root)   ; A_ScriptDir = windows/tests  ->  Root = windows
 	Dir := Root . "\" . StrReplace(RelDir, "/", "\")
 	Combined := ""
-	Loop Files, Dir . "\*.ahk", "FR"
-		Combined .= "`n" . _DriverResolveConstants(FileRead(A_LoopFileFullPath, "UTF-8"))
+	Loop Files, Dir . "\*.ahk", "FR" {
+		if !_DriverIsPrivateRunner(A_LoopFileName)
+			Combined .= "`n" . _DriverResolveConstants(FileRead(A_LoopFileFullPath, "UTF-8"))
+	}
 	if (Combined == "")
 		throw Error("_DriverDirConcat: '" . RelDir . "' holds no readable .ahk file — the directory was renamed, moved or emptied. Update the test's directory name; do not let it scan nothing.")
 	return Combined
@@ -903,6 +922,22 @@ _SelectReversed(Tests, Reverse) {
 	loop Tests.Length
 		Reversed.Push(Tests[Tests.Length - A_Index + 1])
 	return Reversed
+}
+
+; Runs the selection in the order of a seed, so an order that turns a test red
+; can be replayed. The Park-Miller generator of the Lua runners (runner_files.lua).
+_SelectShuffled(Tests, Seed) {
+	if !Seed
+		return Tests
+	Shuffled := Tests.Clone()
+	State := Seed
+	loop Shuffled.Length - 1 {
+		Index := Shuffled.Length - A_Index + 1
+		State := Mod(State * 16807, 2147483647)
+		Other := Mod(State, Index) + 1
+		Held := Shuffled[Index], Shuffled[Index] := Shuffled[Other], Shuffled[Other] := Held
+	}
+	return Shuffled
 }
 
 ; Keeps the tests of one module group; an empty name keeps every test.
@@ -1240,7 +1275,7 @@ RunTests(PlanModuleOf := 0) {
 	global TEST_REGISTRY, TEST_PASS_COUNT, TEST_FAIL_COUNT, _AHK_DRY_RUN, _AHK_ONLY_FILTER
 	global TEST_NOT_EXECUTED_COUNT, TEST_NOT_EXECUTED_MARKER
 	global TEST_RESULTS_FILE, TEST_RESULTS_CANONICAL
-	global _AHK_INTERACTIVE, _AHK_MODULE, _AHK_LIST_FILE, _AHK_FILES_LIST, _AHK_DUMP_PLAN, _AHK_REVERSE
+	global _AHK_INTERACTIVE, _AHK_MODULE, _AHK_LIST_FILE, _AHK_FILES_LIST, _AHK_DUMP_PLAN, _AHK_REVERSE, _AHK_SHUFFLE
 	global _TEST_RUN_STARTED
 	if _TEST_RUN_STARTED
 		throw Error("The test runner has already started.")
@@ -1261,7 +1296,7 @@ RunTests(PlanModuleOf := 0) {
 	; replay of a single failing test.
 	ActiveTests := _SelectRunTests(TEST_REGISTRY, _AHK_ONLY_FILTER, _AHK_MODULE, _AHK_LIST_FILE,
 		_AHK_INTERACTIVE, _AHK_REVERSE, &Excluded, &UnmodularCount)
-	ActiveTests := _SelectFiles(ActiveTests, _AHK_FILES_LIST)
+	ActiveTests := _SelectShuffled(_SelectFiles(ActiveTests, _AHK_FILES_LIST), _AHK_SHUFFLE)
 	if _AHK_DUMP_PLAN != "" {
 		Plan := _TestBuildPlan(ActiveTests, PlanClassifier)
 		FileAppend(Plan, _AHK_DUMP_PLAN, "UTF-8")
@@ -1287,6 +1322,8 @@ RunTests(PlanModuleOf := 0) {
 		_TestPrint("# --files - " . ActiveTests.Length . " of " . TEST_REGISTRY.Length . " test(s) selected.")
 	if _AHK_REVERSE
 		_TestPrint("# --reverse - the selected tests run in reverse registry order.")
+	if _AHK_SHUFFLE
+		_TestPrint("# --shuffle=" . _AHK_SHUFFLE . " - the selected tests run in the order of this seed.")
 	if (_AHK_DRY_RUN) {
 		_TestPrint("# dry-run - skipping execution.")
 		_TestResultsPublishOrExit()
@@ -1384,6 +1421,50 @@ _TestReplayCommand(Interpreter, Entry, Arguments) {
 		Command .= " '" . StrReplace(Operand, "'", "''") . "'"
 	}
 	return Command
+}
+
+; Lets every one-shot timer that is due run, even under a scenario's Critical. A
+; timer armed now fires after those armed before it, so its own run says that
+; theirs are done; a pause of some milliseconds only hoped so.
+TestTimerTurn() {
+	State := {Runs: 0}
+	Mark := (*) => State.Runs += 1
+	Previous := Critical("Off")
+	try {
+		; Twice: the first turn may arm a timer of its own.
+		loop 2 {
+			Awaited := A_Index
+			SetTimer(Mark, -1)
+			while State.Runs < Awaited
+				Sleep(1)
+		}
+	} finally Critical(Previous)
+}
+
+; How many times dearer Work is than Reference, on this machine and at this
+; moment. The two run in turn and only the fastest run of each counts: another
+; process can slow a run down, never speed it up, so the answer depends neither on
+; the load nor on the speed of the host. A test compares two costs with this
+; instead of holding one against a number of milliseconds.
+; @param Work, Reference {Func} Called without arguments.
+; @param Rounds {Integer} Runs of each.
+; @returns {Float}
+TestCostRatio(Work, Reference, Rounds := 30) {
+	FastestWork := FastestReference := ""
+	loop Rounds {
+		for IsWork, Subject in [Reference, Work] {
+			Started := _TestClockMs()
+			Subject.Call()
+			Taken := _TestClockMs() - Started
+			if IsWork == 2
+				FastestWork := FastestWork == "" ? Taken : Min(FastestWork, Taken)
+			else
+				FastestReference := FastestReference == "" ? Taken : Min(FastestReference, Taken)
+		}
+	}
+	if FastestReference <= 0
+		throw Error("The reference is too short for the clock: give it more work.")
+	return FastestWork / FastestReference
 }
 
 ; Measure callback wall time without including TAP output or error formatting.

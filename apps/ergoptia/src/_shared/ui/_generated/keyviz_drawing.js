@@ -1956,7 +1956,7 @@ var KEYVIZ = (function(exports) {
 			return `<text class="${legendClasses.join(" ")}" x="${n(tx)}" y="${n(ty)}" font-size="${n(fit.size)}" text-anchor="middle" dominant-baseline="central"${length}${upright}>${legendContent(entry.text)}</text>`;
 		});
 		const badge = key.badge ? `<g class="keyviz-badge" aria-hidden="true"><circle cx="${n(BADGE.inset * unit)}" cy="${n(BADGE.inset * unit)}" r="${n(BADGE.radius * unit)}"/><text x="${n(BADGE.inset * unit)}" y="${n(BADGE.inset * unit)}" font-size="${n(BADGE.size * unit)}" text-anchor="middle" dominant-baseline="central">${escapeXml(key.badge)}</text></g>` : "";
-		const tooltip = key.tooltip ? `<title>${escapeXml(key.tooltip)}</title>` : "";
+		const tooltip = key.tooltip && !key.figure ? `<title>${escapeXml(key.tooltip)}</title>` : "";
 		return `<g ${attributes.join(" ")}><g ${button.join(" ")}>${tooltip}${shape}${top}${mark}</g><g class="keyviz-legends" aria-hidden="true">${texts.join("")}</g>${badge}</g>`;
 	}
 	const KEY_ROLES = Object.freeze(["button", "img"]);

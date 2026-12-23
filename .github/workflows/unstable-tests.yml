@@ -1,0 +1,120 @@
+# .github/workflows/unstable-tests.yml
+#
+# Names the tests whose answer depends on the host. Every night each suite runs
+# several times on dev, each round in another order and under two conditions of a
+# poor host (busy processor, full memory, slow disk, another time zone or
+# language, no IPv6, no network). A test red in some rounds only is a defect of
+# the test, or a race of the product that the test found: the job goes red, its
+# summary names the test, and the printed seed replays the same rounds
+# (skill verify-change, references/unstable-tests.md).
+#
+# It blocks no push: the change that runs beside it did not cause what it finds.
+
+name: Unstable tests
+
+on:
+  schedule:
+    # 22:20 UTC, 23:20 or 00:20 in Paris, before the nightly full CI.
+    - cron: '20 22 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Seed of the rounds to replay (empty: a new one)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unstable-tests
+  cancel-in-progress: false
+
+jobs:
+  stress:
+    name: 'Stress (${{ matrix.suite }})'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: linux, rounds: 8 }
+          - { suite: macos, rounds: 8 }
+          - { suite: windows, rounds: 2 }
+          - { suite: js, rounds: 3 }
+    steps:
+      # A scheduled run starts from the default branch's workflow; it tests dev.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+          # Some JS checks read the history and the base branch.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+
+      - name: Install the interpreters of the driver suites
+        timeout-minutes: 10
+        run: |
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 zstd
+          sudo ln -sf "$(command -v lua5.4)" /usr/local/bin/lua
+
+      - name: Install Wine and the pinned AutoHotkey
+        id: wine
+        if: matrix.suite == 'windows'
+        uses: ./.github/actions/install-wine
+        with:
+          deadline_seconds: '900'
+
+      - name: Require Wine
+        if: matrix.suite == 'windows' && steps.wine.outputs.installed != 'true'
+        run: |
+          echo "::error::Wine could not be installed in time."
+          exit 1
+
+      - name: Run the suite in random order on a poor host
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+          ROUNDS: ${{ matrix.rounds }}
+          SEED: ${{ inputs.seed || github.run_number }}
+        run: |
+          set -o pipefail
+          node tools/test/stress-tests.cjs --suite="$SUITE" --rounds="$ROUNDS" --seed="$SEED" \
+            --report="$RUNNER_TEMP/unstable-$SUITE.json" 2>&1 | tee "$RUNNER_TEMP/unstable-$SUITE.log"
+
+      - name: Name the unstable tests
+        if: always()
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          log="$RUNNER_TEMP/unstable-$SUITE.log"
+          [ -f "$log" ] || exit 0
+          {
+            echo "### $SUITE"
+            echo '```'
+            grep -E '^(Stress of|round |Every test gave)' "$log" || true
+            sed -n '/^UNSTABLE,/,$p' "$log" | head -c 60000
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unstable-tests-${{ matrix.suite }}
+          path: |
+            ${{ runner.temp }}/unstable-${{ matrix.suite }}.json
+            ${{ runner.temp }}/unstable-${{ matrix.suite }}.log
+          if-no-files-found: ignore
+          retention-days: 30

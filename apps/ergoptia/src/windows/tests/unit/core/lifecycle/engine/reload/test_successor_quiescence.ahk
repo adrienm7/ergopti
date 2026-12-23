@@ -62,7 +62,7 @@ _RQS_RealRefusalWaitsForNativeExit() {
 		ReloadTerminalHandoffRefuse(Record, "native regression")
 		Started := A_TickCount
 		while State.Callbacks == 0 || State.Closes == 0 {
-			AssertTrue(A_TickCount - Started < 5000, "The actual owned stop must complete through timer polling.")
+			AssertTrue(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "The actual owned stop must complete through timer polling.")
 			Sleep(10)
 		}
 		AssertEqual(0, State.Wait, "The real refusal callback sees WAIT_OBJECT_0 on its still-owned process handle.")
@@ -78,7 +78,7 @@ _RQS_RealRefusalWaitsForNativeExit() {
 			if Record is Map && !Record["stop_requested"]
 				ReloadTerminalHandoffRefuse(Record, "native regression cleanup")
 			Started := A_TickCount
-			while State.Successor["handle"] && A_TickCount - Started < 5000
+			while State.Successor["handle"] && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(0, State.Successor["handle"], "Native cleanup must retain the case until actual physical retirement.")
 		}
@@ -389,7 +389,7 @@ _RQS_ExhaustedBudget(Mode) {
 		AssertTrue(State.Task.start(), "The child must acquire its actual tree owner.")
 		Started := A_TickCount
 		while !State.Done {
-			if TickExpired(Started, 5000) {
+			if TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 				State.TimedOut := true
 				State.StopRequested := true
 				State.FirstFailure := Error("The exact budget child exceeded its bound; native retirement remains owned until actual completion.")

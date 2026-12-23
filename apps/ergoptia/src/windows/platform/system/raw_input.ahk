@@ -33,6 +33,7 @@ global RAW_INPUT_RIDEV_INPUTSINK := 0x00000100
 global RAW_INPUT_RIDEV_DEVNOTIFY := 0x00002000
 global RAW_INPUT_RID_INPUT := 0x10000003
 global RAW_INPUT_RIDI_PREPARSEDDATA := 0x20000005
+global RAW_INPUT_RIDI_DEVICEINFO := 0x2000000B
 global RAW_INPUT_RIM_TYPEHID := 2
 global RAW_INPUT_GIDC_REMOVAL := 2
 global RAW_INPUT_HIDP_INPUT := 0
@@ -145,6 +146,25 @@ RawInput_PreparsedData(Device) {
 	return Data
 }
 
+; The digitizer collection a raw input device is.
+; @param Device {Integer} The raw input device handle.
+; @returns {Integer} Its usage on the digitizer page, 0 for any other device.
+; @throws {OSError} When Windows cannot describe it.
+RawInput_DigitizerUsage(Device) {
+	global RAW_INPUT_RIDI_DEVICEINFO, RAW_INPUT_RIM_TYPEHID, TOUCHPAD_HID
+	; RID_DEVICE_INFO is 32 bytes: cbSize, dwType, then for a HID its vendor,
+	; product and version, its usage page and its usage.
+	Info := Buffer(32, 0)
+	NumPut("UInt", Info.Size, Info, 0)
+	Size := Info.Size
+	if (DllCall("User32\GetRawInputDeviceInfoW", "Ptr", Device, "UInt", RAW_INPUT_RIDI_DEVICEINFO,
+		"Ptr", Info, "UInt*", &Size, "UInt") = 0xFFFFFFFF)
+		throw OSError(A_LastError, -1, "GetRawInputDeviceInfoW info")
+	if (NumGet(Info, 4, "UInt") != RAW_INPUT_RIM_TYPEHID || NumGet(Info, 20, "UShort") != TOUCHPAD_HID.page_digitizer)
+		return 0
+	return NumGet(Info, 22, "UShort")
+}
+
 ; The top-level collection and input sizes of a preparsed descriptor.
 ; @param Preparsed {Buffer}
 ; @returns {Map} usage_page, usage, input_report_length, input_value_caps.
@@ -230,6 +250,18 @@ class RawInputHidReader {
 
 	; @returns {Boolean} Whether the finger collection's tip switch is down.
 	Tip(Link) {
+		global TOUCHPAD_HID
+		return this._Pressed(Link, TOUCHPAD_HID.tip_switch)
+	}
+
+	; @returns {Boolean} Whether the device takes the contact for a finger, not a palm.
+	Confident(Link) {
+		global TOUCHPAD_HID
+		return this._Pressed(Link, TOUCHPAD_HID.confidence)
+	}
+
+	; @returns {Boolean} Whether a digitizer button of the finger collection is down.
+	_Pressed(Link, Button) {
 		global RAW_INPUT_HIDP_INPUT, RAW_INPUT_HIDP_STATUS_SUCCESS, RAW_INPUT_HIDP_STATUS_USAGE_NOT_FOUND
 		global TOUCHPAD_HID
 		Count := this._usage_slots
@@ -241,7 +273,7 @@ class RawInputHidReader {
 		if (Status != RAW_INPUT_HIDP_STATUS_SUCCESS)
 			throw Error(Format("HidP_GetUsages({1}) failed: 0x{2:08X}.", Link, Status))
 		loop Count {
-			if (NumGet(this._usages, (A_Index - 1) * 2, "UShort") = TOUCHPAD_HID.tip_switch)
+			if (NumGet(this._usages, (A_Index - 1) * 2, "UShort") = Button)
 				return true
 		}
 		return false

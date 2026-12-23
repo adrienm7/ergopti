@@ -96,7 +96,7 @@ end))
 
 --- Settles all request handles while retaining only the owned HTTP listener.
 local function await(done)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if done() then return true end
@@ -177,7 +177,7 @@ local function reap_adopted(receipt)
 end
 
 local function settle(done, adoption)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		reap_adopted(adoption)

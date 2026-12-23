@@ -1,4 +1,5 @@
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -29,7 +30,11 @@ try {
 			ERGOPTI_LINUX_BUILD_DIR: build
 		};
 		const launch = (args) =>
-			spawnSync(bashExecutable(), [PACKAGER, ...args], { encoding: 'utf8', timeout: 10000, env });
+			spawnSync(bashExecutable(), [PACKAGER, ...args], {
+				encoding: 'utf8',
+				timeout: HANG_BOUND_MS,
+				env
+			});
 		const refused = launch([]);
 		assert.equal(refused.status, 69, refused.stderr);
 		assert.match(refused.stderr, new RegExp(program));
@@ -76,7 +81,7 @@ try {
 		const checked = spawnSync(bashExecutable(), ['-c', stepScript], {
 			cwd: path.join(scratch, 'payload-root'),
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`);
 	}
@@ -95,7 +100,7 @@ try {
 		],
 		{
 			encoding: 'utf8',
-			timeout: 10000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...process.env,
 				BUILD_DIR: build,
@@ -124,7 +129,7 @@ try {
 		],
 		{
 			encoding: 'utf8',
-			timeout: 10000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...process.env,
 				BUILD_DIR: build,

@@ -82,6 +82,10 @@ _OTO_RefusalKeepsGestureHookLive() {
 		"no hook may take a key once the exit has begun (exit-key-release)")
 	Assert(InStr(ShutdownBody, "ExitKeysLetThrough()", true, -1) > InStr(ShutdownBody, "MenuDispatcher_Shutdown()", true),
 		"the hooks the teardown installed again must go before AutoHotkey ends them")
+	WindowsPos := InStr(ShutdownBody, "Gui_DestroyAll()", true)
+	Assert(WindowsPos > InStr(ShutdownBody, "MenuDispatcher_Shutdown()", true)
+			&& WindowsPos > InStr(ShutdownBody, "WebView_StopBrowserWarmup()", true),
+		"the windows left go once each owner has closed its own (exit-window-left)")
 	WaitPos := InStr(ShutdownBody, "ExitKeysMustServeFirst()", true)
 	Assert(WaitPos > ClaimPos && WaitPos < FullSavePos, "a key already taken is looked for before any durable gate")
 	IrreversibleTail := SubStr(ShutdownBody, FirstIrreversiblePos)

@@ -76,7 +76,7 @@ _TFR_Report() {
 }
 
 ; Waits up to TimeoutMs for a condition, letting the session's timers run.
-_TFR_WaitUntil(Condition, TimeoutMs := 3000) {
+_TFR_WaitUntil(Condition, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	Started := A_TickCount
 	while !Condition.Call() && (A_TickCount - Started < TimeoutMs)
 		Sleep(20)

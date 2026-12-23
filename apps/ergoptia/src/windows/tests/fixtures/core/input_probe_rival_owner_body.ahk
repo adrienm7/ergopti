@@ -55,7 +55,7 @@ _IP_Now() {
 		_IPR.AdmittedTarget := true
 		SetTimer(_IPR.PauseTimer, -1)
 		Started := A_TickCount
-		while !_IPR.PauseDone && TickElapsed(Started) < 2000
+		while !_IPR.PauseDone && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_IPR_Require(_IPR.PauseDone && _IPR.TimerCalls == 1 && _IPR.PauseObserved && A_IsSuspended,
 			"The actual native pause timer must complete before returning the delegated clock value.")
@@ -146,7 +146,7 @@ _IPR_Exercise() {
 	_IPR.Target := Map("gui", Window, "edit", Window.AddEdit("w560 r6"))
 	Window.Show("w600")
 	WinActivate("ahk_id " . Window.Hwnd)
-	_IPR_Require(WinWaitActive("ahk_id " . Window.Hwnd, , 2), "The private native GUI must actually become foreground.")
+	_IPR_Require(WinWaitActive("ahk_id " . Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The private native GUI must actually become foreground.")
 	_IPR.Target["edit"].Focus()
 	_IPR_Require(_IP_TargetReady(_IPR.Target), "The true production readiness predicate must admit the owned Edit.")
 	Spec := 0

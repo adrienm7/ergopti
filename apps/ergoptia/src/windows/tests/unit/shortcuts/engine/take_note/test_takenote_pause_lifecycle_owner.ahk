@@ -61,7 +61,7 @@ _TNLC_Case(Mode) {
    ["/ErrorStdOut=UTF-8", Script, Mode, Directory, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
   AssertTrue(Handle.start())
   Start := A_TickCount
-  while !State.Calls && TickElapsed64(Start) < 15000 {
+  while !State.Calls && TickElapsed64(Start) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
    _SR_TreePoll()
    Sleep(10)
   }

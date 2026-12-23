@@ -11,6 +11,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const root = path.resolve(__dirname, '../..');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const args = process.argv.slice(2);
 assert.ok(
 	args.length === 0 || (args.length === 2 && ['--workflow', '--producer'].includes(args[0])),
@@ -72,7 +73,7 @@ const run = (file, env, cwd = root) => {
 		cwd,
 		env,
 		encoding: 'utf8',
-		timeout: 20000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 8192
 	});
 	if (result.error || result.status === null || result.signal !== null) childrenTerminal = false;

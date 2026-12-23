@@ -102,7 +102,7 @@ helpers.describe("file watchers native backend", function()
 					on_reload = function() fired = fired + 1 end })
 				helpers.assert_true(fw.has_inotify(), "use the installed native backend")
 				helpers.assert_true(write_file(dir .. "/native.toml"), "create a real watched file")
-				local deadline = native_luv.hrtime() + 2000000000
+				local deadline = native_luv.hrtime() + 60e9
 				repeat
 					native_luv.run("nowait")
 					now = now + 10000

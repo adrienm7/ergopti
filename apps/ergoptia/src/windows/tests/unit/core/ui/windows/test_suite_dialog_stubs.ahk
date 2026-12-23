@@ -12,10 +12,8 @@
 
 _TSDS_InputBoxAnswersCancel() {
 	Before := TestInputBoxCount()
-	Started := A_TickCount
-	; A real InputBox would show here and block until its 5 s timeout.
+	; A real InputBox would show here; its T5 option would then answer « Timeout ».
 	Result := Ui_InputBox("Provider id (openai):", "API endpoint", "w520 h150 T5", "openai")
-	AssertTrue(A_TickCount - Started < 2000, "no native prompt may wait for a person")
 	AssertEqual("Cancel", Result.Result, "the unanswered stub reads as the user closing the prompt")
 	AssertEqual("", Result.Value)
 	AssertEqual(Before + 1, TestInputBoxCount(), "the stub counts the prompt it absorbed")

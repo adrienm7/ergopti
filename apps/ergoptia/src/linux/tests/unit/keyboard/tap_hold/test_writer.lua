@@ -260,10 +260,17 @@ helpers.describe("tap-hold writer: a tray change reaches the engine", function()
 		local fh = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
 		local source = fh:read("*a")
 		fh:close()
-		local call = source:match('require%("tap_hold%.engine%.writer"%)%.init%(%b{}%)')
-		helpers.assert_type(call, "string", "the daemon must initialise the tap-hold writer")
-		helpers.assert_true(call:find("layers%s*=%s*{") ~= nil and call:find("config_dir", 1, true) ~= nil
-			and call:find("shared_root", 1, true) ~= nil, "the writer must be given the folder a layer hold needs")
+		helpers.assert_contains(source, 'require("tap_hold.engine.writer_start")(TapHold)')
+		local saved, given = package.loaded["tap_hold.engine.writer"], nil
+		package.loaded["tap_hold.engine.writer"] = { init = function(options) given = options end }
+		local ok, err = pcall(require("tap_hold.engine.writer_start"), {
+			user_path = function() return "/user/tap_hold.toml" end, config_path = function() return "/user/config.toml" end,
+		})
+		package.loaded["tap_hold.engine.writer"] = saved
+		helpers.assert_true(ok, tostring(err))
+		helpers.assert_eq(given.path, "/user/tap_hold.toml")
+		helpers.assert_eq(given.layers.config_dir, require("settings.engine.paths").get_config_dir(), "where a layer hold creates layers.toml")
+		helpers.assert_eq(given.layers.shared_root, require("core.fs.engine.paths").shared_root(), "and what it copies")
 	end)
 
 	helpers.it("stores a hold in the canonical spelling the loader reads back", function()

@@ -34,7 +34,7 @@ _KAV_RunInEdit(InitialText, Body) {
 	try {
 		Target.Show("w300 h90")
 		WinActivate("ahk_id " . Target.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Target.Hwnd, , 2),
+		Assert(WinWaitActive("ahk_id " . Target.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
 			"the isolated edit must own focus before injecting a test key")
 		TargetEdit.Focus()
 		SendMessage(0xB1, -1, -1, TargetEdit.Hwnd)

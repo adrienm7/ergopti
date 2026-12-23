@@ -201,10 +201,12 @@ function redNames(file, failures) {
  * @param {string[]} options.files Files relative to the driver.
  * @param {boolean} [options.receipt] Ask for the red-module receipt; a base
  *   older than the receipt answers with its exit status alone.
+ * @param {number|null} [options.shuffle] Seed of the module order; null keeps the suite's.
+ * @param {{env: object, wrap: string[]}|null} [options.host] Conditions of a stress run.
  * @returns {Promise<{files: string[], red: string[], names: Record<string, string[]>, status: number|null, signal: string|null, output: string, seconds: number}>}
  *   names holds what is red in each red file.
  */
-function runShard({ runtime, driverRoot, files, receipt = true }) {
+function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, host = null }) {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-lua-shard-'));
 	const list = path.join(folder, 'files.txt');
 	const redFile = path.join(folder, 'red.txt');
@@ -213,16 +215,19 @@ function runShard({ runtime, driverRoot, files, receipt = true }) {
 	const inside = (name) => (runtime.wsl ? `${seen}/${name}` : path.join(seen, name));
 	const args = [RUNNER, `--files=${inside('files.txt')}`];
 	if (receipt) args.push(`--red-file=${inside('red.txt')}`);
-	const [command, argv] = runtime.wsl
+	if (shuffle !== null) args.push(`--shuffle=${shuffle}`);
+	const [command, ...argv] = runtime.wsl
 		? [
 				'wsl.exe',
-				['--cd', driverRoot, '--exec', 'env', `PATH=${WSL_LINUX_PATH}`, runtime.command, ...args]
+				...['--cd', driverRoot, '--exec', 'env', `PATH=${WSL_LINUX_PATH}`, runtime.command],
+				...args
 			]
-		: [runtime.command, args];
+		: [...(host?.wrap || []), runtime.command, ...args];
 	const started = Date.now();
 	return new Promise((resolve) => {
 		const child = spawn(command, argv, {
 			cwd: driverRoot,
+			env: host?.env || process.env,
 			stdio: ['ignore', 'pipe', 'pipe'],
 			windowsHide: true
 		});
@@ -262,6 +267,8 @@ function runShard({ runtime, driverRoot, files, receipt = true }) {
  * @param {string[]} [options.files] Files to plan shards of.
  * @param {number} options.jobs Shards at once.
  * @param {boolean} [options.receipt] See runShard.
+ * @param {number|null} [options.shuffle] See runShard.
+ * @param {{env: object, wrap: string[]}|null} [options.host] See runShard.
  * @param {(shard: object) => void} [options.onShard] Called with each finished shard.
  * @returns {Promise<{skipped: string}|{shards: object[]}>}
  */
@@ -272,6 +279,8 @@ async function runLuaShards({
 	files = [],
 	jobs,
 	receipt = true,
+	shuffle = null,
+	host = null,
 	onShard = () => {}
 }) {
 	const runtime = luaRuntime(driver);
@@ -287,7 +296,14 @@ async function runLuaShards({
 		planned.map((shard) => ({
 			seconds: shard.seconds,
 			run: async () => {
-				const result = await runShard({ runtime, driverRoot, files: shard.files, receipt });
+				const result = await runShard({
+					runtime,
+					driverRoot,
+					files: shard.files,
+					receipt,
+					shuffle,
+					host
+				});
 				onShard(result);
 				return result;
 			}

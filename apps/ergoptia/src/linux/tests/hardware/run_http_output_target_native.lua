@@ -30,7 +30,7 @@ local function expect(ok, name)
 	else failed = failed + 1; io.stderr:write("FAIL " .. name .. "\n") end
 end
 local function await(predicate)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return true end

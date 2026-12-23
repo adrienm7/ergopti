@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2211,
-		"total": 10401,
-		"slash": 8940,
+		"files": 2209,
+		"total": 10398,
+		"slash": 8938,
 		"hop": 954,
-		"piecewise": 468,
+		"piecewise": 467,
 		"backslash": 39
 	},
 	"files": {
@@ -1618,9 +1618,6 @@
 		},
 		"apps/ergoptia/src/windows/shortcuts/adapters/mouse_control.ahk": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/capsword_auto_off.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/native/ergopti_lua_export.c": {
 			"slash": 3
@@ -3269,7 +3266,7 @@
 			"slash": 2
 		},
 		"tools/codegen/codegen-onboarding-catalogue.cjs": {
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/codegen/codegen-owned-runtimes.cjs": {
@@ -5377,9 +5374,6 @@
 		"tools/test/test-healthcheck-page.cjs": {
 			"hop": 1,
 			"piecewise": 2
-		},
-		"tools/test/test-heat-key-label-contrast.cjs": {
-			"slash": 1
 		},
 		"tools/test/test-hex-colours.cjs": {
 			"hop": 1,

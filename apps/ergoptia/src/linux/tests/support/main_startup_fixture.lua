@@ -275,6 +275,15 @@ function M.run(options)
 		elseif name == "shortcuts.engine.personal_shortcuts" then
 			-- The user's personal source runs once, at the end of the services.
 			return { load = function() record("personal_shortcuts"); return true end }
+		elseif name == "shortcuts.engine.sequences" then
+			-- The double taps and chord sequences start with the keyboard slots
+			-- (their own cases: tests/unit/shortcuts/sequences).
+			return { start = noop, stop = noop, on_physical = noop, on_key = function() return false end }
+		elseif name == "shortcuts.engine.sequences_start" then
+			return { start = noop }
+		elseif name == "shortcuts.engine.timed_pause_owner" then
+			-- The hotstring search's timed pause binds to the script actions.
+			return { install = noop, changed = noop }
 		elseif name == "gestures.adapters.workspace_switcher" then
 			-- No X11 desktop in the fixture: the Wayland workspace reader is asked,
 			-- and this session has none (its own cases: test_workspace_switcher).

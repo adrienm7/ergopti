@@ -511,7 +511,7 @@ _SRCL_RemoveUntilOutcome(Capture, Expected) {
 		Refusal := _SR_CaptureRemove(Capture)
 		if (Refusal == Expected)
 			return Refusal
-		Assert(TickElapsed(Started) < SR_CAPTURE_LOCK_BUDGET_MS,
+		Assert(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS,
 			"native capture removal must settle its bounded transient refusal")
 		Sleep(SRTOW_PID_POLL_MS)
 	}

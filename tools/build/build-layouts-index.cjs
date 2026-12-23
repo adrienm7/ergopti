@@ -95,7 +95,19 @@ const REQUIRED_KEYS = [
 // geometry: the physical board a layout is made for, when its family ships one
 // layout per board (Ergopti and Ergopti ANSI); the Comparer ticks the variant of
 // the chosen keyboard's geometry by default.
-const OPTIONAL_KEYS = ['licence_file', 'source_sha256', 'xkb', 'extension_source', 'geometry'];
+// distribution: "download" for a layout no installer and no npm package of ours
+// holds; the app downloads it when the user asks. A licence that refuses
+// commercial use requires it, so that what we ship stays free for everyone.
+const OPTIONAL_KEYS = [
+	'licence_file',
+	'source_sha256',
+	'xkb',
+	'extension_source',
+	'geometry',
+	'distribution'
+];
+const DOWNLOAD_ONLY = 'download';
+const NON_COMMERCIAL_RE = /(^|-)NC(-|$)/;
 const GEOMETRIES = ['iso', 'ansi'];
 const XKB_KEYS = ['keysym_overrides', 'base_level_only'];
 
@@ -209,6 +221,14 @@ function validateMeta(id, meta, fileExists) {
 	}
 	if ('geometry' in meta && !GEOMETRIES.includes(meta.geometry)) {
 		errors.push(`${id}: geometry must be one of ${GEOMETRIES.join(', ')}`);
+	}
+	if ('distribution' in meta && meta.distribution !== DOWNLOAD_ONLY) {
+		errors.push(`${id}: distribution can only be "${DOWNLOAD_ONLY}"`);
+	}
+	if (NON_COMMERCIAL_RE.test(String(meta.licence)) && meta.distribution !== DOWNLOAD_ONLY) {
+		errors.push(
+			`${id}: ${meta.licence} refuses commercial use, so it needs distribution = "${DOWNLOAD_ONLY}"`
+		);
 	}
 	if ('keycode_convention' in meta && !KEYCODE_CONVENTIONS.includes(meta.keycode_convention)) {
 		errors.push(`${id}: keycode_convention must be one of ${KEYCODE_CONVENTIONS.join(', ')}`);
@@ -575,6 +595,7 @@ function buildIndex(registryDir) {
 		if (meta.geometry) entry.geometry = meta.geometry;
 		if (meta.source_sha256) entry.source_sha256 = meta.source_sha256;
 		if (meta.licence_file) entry.licence_file = meta.licence_file;
+		if (meta.distribution) entry.distribution = meta.distribution;
 		if (meta.xkb) {
 			entry.xkb = {};
 			if (meta.xkb.keysym_overrides)

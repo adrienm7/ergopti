@@ -8,6 +8,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -86,7 +87,7 @@ if (process.platform === 'win32' && fs.existsSync(nativeCalls[0].command)) {
 					...call.options,
 					stdio: 'pipe',
 					encoding: 'utf8',
-					timeout: 5000
+					timeout: HANG_BOUND_MS
 				});
 				assert.equal(
 					result.error,

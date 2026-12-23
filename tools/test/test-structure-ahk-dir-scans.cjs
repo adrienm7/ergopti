@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const Plan = require('../audit/structure/plan.cjs');
@@ -79,7 +80,7 @@ function run() {
 			`const Plan = require(${JSON.stringify(require.resolve('../audit/structure/plan.cjs'))});` +
 				`Plan.scanFile(${JSON.stringify(FILE)}, ${JSON.stringify(unclosed)}, Plan.referenceContext(new Map()));`
 		],
-		{ encoding: 'utf8', timeout: 10000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(scan.error, undefined, 'an unclosed folder scan is read in linear time');
 	assert.equal(scan.status, 0, scan.stderr);

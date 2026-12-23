@@ -32,6 +32,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const os = require('node:os');
@@ -704,7 +705,7 @@ build_launcher
 			'fixture',
 			bashPath(temporaryBuild)
 		],
-		{ encoding: 'utf8', timeout: 10000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	check(
 		!buildSelection.error &&
@@ -734,7 +735,7 @@ ${mainBody}
 main --native-helper-only
 `
 	],
-	{ encoding: 'utf8', timeout: 10000 }
+	{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(
 	!helperDispatch.error &&
@@ -746,7 +747,7 @@ check(
 const artifactVerification = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
 	['tools/diagnostics/hs274_helper_environment_test.py'],
-	{ cwd: ROOT, encoding: 'utf8', timeout: 10000 }
+	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(
 	!artifactVerification.error && artifactVerification.status === 0,
@@ -756,7 +757,7 @@ check(
 const registrationJudge = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
 	['tools/diagnostics/macos_helper_registration_test.py'],
-	{ cwd: ROOT, encoding: 'utf8', timeout: 10000 }
+	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(
 	!registrationJudge.error && registrationJudge.status === 0,

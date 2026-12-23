@@ -894,6 +894,13 @@ local function _execute_action(action_name, go_next, binding)
 	-- which did nothing under Wayland; they take the uinput path below as well.
 	local emit_combo = MODIFIER_ACTION_COMMANDS[action_name] or _EMIT_ROWS[action_name]
 	if emit_combo then
+		emit_combo = require("gestures.engine.terminal_chords").for_focus(action_name, emit_combo)
+		if emit_combo == nil then
+			Logger.info(LOG, "'%s' sent nothing: this terminal has no key for it.", action_name)
+			return false
+		end
+	end
+	if emit_combo then
 		if _press_combo(emit_combo) == true and _effect_observer then
 			local observed, detail = pcall(_effect_observer, action_name, emit_combo, binding)
 			if not observed then
@@ -2281,15 +2288,14 @@ end
 --- "select the word", drifting from this one the first time either is touched.
 --- @param action_name string From M.get_action_names().
 --- @param binding string|nil What asked for it, for the logs and the parameters.
---- @return boolean True when a name was given at all.
+--- @return boolean True when a name was given and the focused terminal, if any, has a key for it.
 function M.execute_action(action_name, binding)
 	if (_parameter_configuration_owner ~= nil or _gesture_click_fence ~= nil) and M.DEFAULT_GESTURES[binding] ~= nil
 		and (action_name == "left_click_toggle" or action_name == "right_click_toggle") then return false end
 	if type(action_name) ~= "string" or action_name == "" or action_name == "none" then
 		return false
 	end
-	_execute_action(action_name, nil, binding)
-	return true
+	return _execute_action(action_name, nil, binding) ~= false
 end
 
 --- The mode of a swipe slot: "x1" fires once per swipe, "incremental" once per

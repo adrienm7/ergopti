@@ -122,6 +122,19 @@ helpers.describe("configured Linux ordered pair ownership", function()
 		end
 		local _,action,_,frame = process(state,15,0,100); helpers.assert_eq(action,nil); helpers.assert_true(frame.ack(true))
 	end)
+	-- The Mac turned CapsWord on whatever its pair with Caps Lock said.
+	helpers.it("runs nothing for a pair set to none (capsword-pair-none)", function()
+		for _, tap in ipairs({ "copy", "none" }) do
+			local state = make('[shortcuts.key_combination_taps]\nleft_alt_then_caps_lock = "' .. tap .. '"\n',
+				{ caps_lock = { tap_action = "enter", hold_modifier = "ctrl", time_activation_seconds = .3 } })
+			process(state, 56, 1, 0)
+			local _, action = process(state, 58, 1, 10)
+			helpers.assert_eq(action, tap == "copy" and "copy" or nil, "the pair set to " .. tap)
+			local out, own = process(state, 58, 0, 50)
+			helpers.assert_eq(own, nil, "the release of Caps Lock runs no action")
+			helpers.assert_eq(rows(out), tap == "none" and "29:0 28:1 28:0" or "", "Caps Lock keeps its own tap only without the pair")
+		end
+	end)
 	helpers.it("leaves a tap-only AI pair to the keys while the AI is off and takes it once on (ai-off-pair)", function()
 		local previous = package.loaded["ai.engine.prediction.engine"]
 		local switch = { enabled = false }

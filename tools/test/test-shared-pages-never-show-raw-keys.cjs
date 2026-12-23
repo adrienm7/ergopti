@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
@@ -261,7 +262,11 @@ function assertLinuxBootDelivery(html, fixture) {
 	// Any "</script" in any case ends the element in HTML, whatever follows it.
 	assert.equal((html.match(/<\/script/gi) || []).length, 1, 'data must not end the script');
 	const window = {};
-	vm.runInNewContext(html.slice(open.length, -close.length), { window }, { timeout: 1000 });
+	vm.runInNewContext(
+		html.slice(open.length, -close.length),
+		{ window },
+		{ timeout: HANG_BOUND_MS }
+	);
 	assert.equal(window._i18n_locale, fixture.locale, 'Linux boot locale must reach the page');
 	assert.equal(window.__i18n_base, fixture.base, 'Linux boot base URL must preserve the path');
 	assert.equal(typeof window._i18n_strings, 'object', 'Linux boot catalogue must reach the page');
@@ -294,7 +299,7 @@ io.write(Json.encode(scripts))
 			cwd: appPath('linux'),
 			input: source,
 			encoding: 'utf8',
-			timeout: 20000
+			timeout: HANG_BOUND_MS
 		});
 		assert.ifError(produced.error);
 		assert.equal(produced.status, 0, `${lua} boot producer failed: ${produced.stderr}`);

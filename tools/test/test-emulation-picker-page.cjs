@@ -268,7 +268,8 @@ const keys = new Set([
 ]);
 assert.ok(keys.size >= 7, 'the page names its strings');
 // The reasons the hosts grey a saved layout with (menu.lua SAVED_REASONS and
-// layout.ahk _LAY_SavedReasons), the same keys on every driver.
+// layout.ahk _LAY_SavedReasons), and the one of a layout to download first: the
+// same keys on every driver.
 const menuLua = fs.readFileSync(path.join(shared, 'layouts/engine/emulation/menu.lua'), 'utf8');
 const layoutAhk = fs.readFileSync(
 	repoPaths.abs('ergoptia.windows', 'layouts', 'ui', 'menu', 'layout.ahk'),
@@ -276,7 +277,7 @@ const layoutAhk = fs.readFileSync(
 );
 const reasonKeys = (text) =>
 	Array.from(text.matchAll(/"(emulation_picker\.reason\.[a-z_]+)"/g), (match) => match[1]).sort();
-assert.equal(reasonKeys(menuLua).length, 3, 'macOS and Linux name three reasons');
+assert.equal(reasonKeys(menuLua).length, 4, 'macOS and Linux name four reasons');
 assert.deepEqual(reasonKeys(layoutAhk), reasonKeys(menuLua), 'Windows names the same reasons');
 for (const name of reasonKeys(menuLua)) keys.add(name);
 for (const file of fs.readdirSync(LOCALES).filter((name) => name.endsWith('.json'))) {

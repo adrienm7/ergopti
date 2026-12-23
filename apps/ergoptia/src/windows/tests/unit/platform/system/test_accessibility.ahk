@@ -505,7 +505,7 @@ _A11yT_SpotlightIsAnnounced() {
 	Text := _SpotlightAnnounce(Receipt, () => true, AnnounceFn)
 	AssertEqual(t("accessibility.spotlight_shown"), Text)
 	AssertTrue(Text != "accessibility.spotlight_shown" && Text != "", "the notice is translated")
-	Deadline := A_TickCount + 2000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while (Heard.Length == 0 && A_TickCount < Deadline)
 		Sleep(10)
 	AssertEqual(1, Heard.Length, "the notice goes out on a timer turn")

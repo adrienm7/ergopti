@@ -876,7 +876,7 @@ _G4B_RealCaptureHoldsStderr() {
 			"[Console]::Error.WriteLine('Error: digest mismatch, file must be downloaded again'); exit 7"],
 		OnDone, , , LLM_OLLAMA_PULL_CAPTURE_BYTES, true, true)
 	AssertTrue(Task.start(), "the real child must start")
-	Deadline := A_TickCount + 20000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !Done && A_TickCount < Deadline
 		Sleep(20)
 	AssertTrue(Done, "the real child must finish")
@@ -1507,7 +1507,7 @@ _G4LG_Case(Mode) {
 		; Let that independent native reference finish before testing collection.
 		Critical("Off")
 		Started := A_TickCount
-		while Counter.Deleted == 0 && TickElapsed64(Started) < 1000
+		while Counter.Deleted == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		_TestPrint("# MANAGED_BOOTSTRAP_GRAPH mode=" . Mode . " owner_deleted=" . Counter.Deleted)
 		AssertEqual(1, Counter.Deleted, "no terminal production observer may retain the canceled bootstrap")

@@ -10,10 +10,9 @@
 --- settings) and deploying the result to the KE config directory.
 ---
 --- FEATURES & RATIONALE:
---- 1. CapsWord Priority: keyboard/data/capsword.json is loaded first so CapsWord
----    activation always takes precedence over any tap/hold or combo rule that shares
----    the same key — without this ordering, RCmd+CapsLock combos could steal the
----    event before CapsWord’s simultaneous matcher fires.
+--- 1. CapsWord Follows the Pairs: a key pair's own setting decides whether it
+---    starts CapsWord, so capsword.json's fixed starts are not deployed and its
+---    exits come right behind the pairs, ahead of the layer and the tap-holds.
 --- 2. Physical State Tracking: every tap/hold rule sets ke_held_<key_code>=1
 ---    on key_down and clears it on key_up, letting combo and sentinel rules
 ---    distinguish real physical presses from emulated tap outputs.
@@ -54,9 +53,13 @@ local LoneTap = require("tap_hold.engine.lone_tap")
 local NavLayer = require("keyboard.engine.layers.nav_layer")
 local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
 local Defaults = require("keyboard.engine.runtime.defaults")
+local TapDanceBuilder = require("keyboard.engine.runtime.tap_dance_builder")
+local ReleasePartner = require("keyboard.engine.runtime.release_partner")
+local RuntimeVariables = require("keyboard.engine.runtime.runtime_variables")
 local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
+local CapsWordRule = require("keyboard.engine.runtime.capsword_rule")
 
 local LOG = "karabiner"
 
@@ -111,6 +114,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	script_chords             = { "shortcuts.script_control.*" },
 	virtual_keyboard_type     = { "layout.virtual_keyboard" }, -- config-key-literal-ok: a manifest feature selector
 	virtual_keyboard_product  = { "layout.virtual_keyboard" }, -- config-key-literal-ok: a manifest feature selector
+	release_pairs             = { why = "a release shortcut runs in Hammerspoon without Karabiner; the pair only keeps the tap-hold taps tap_holds.enabled owns from running with it" },
 	nav_layer                 = { why = "layers.toml is deployed whenever the integration is on; it has no manifest switch, and the features that enter it reach Karabiner on their own" },
 	game_apps                 = { why = "the games of layout.game_keys_apps only narrow the tap-hold rules tap_holds.enabled owns (frontmost_application_unless); game mode itself runs in Hammerspoon and needs no Karabiner" },
 	caps_lock_level           = { why = "an emulated layout's level on Caps Lock only adds a relay rule while the integration is on; the emulation runs in Hammerspoon without Karabiner, degraded on Caps Lock (platform_reason.caps_lock_level_needs_karabiner_on_macos)" },
@@ -296,96 +300,6 @@ function M.revoked_variable_name(token)
 	return LeaseContract.revoked_variable_name(token)
 end
 
-local VARIABLE_CONDITION_TYPES = {
-	variable_if = true,
-	variable_unless = true,
-}
-
---- Visits every Karabiner runtime-variable producer and consumer in a rule graph.
---- Nested delayed actions are included; unrelated `name` fields are ignored.
---- Shared action tables are visited once and cyclic input cannot recurse forever.
---- @param value any Rule graph node.
---- @param visitor function Callback fn(holder, name, path) -> boolean, error.
---- @param path string|nil Diagnostic path.
---- @param seen table|nil Already-visited table identities.
---- @return boolean valid Whether every visited reference was accepted.
---- @return string|nil error_message Visitor rejection.
-local function walk_runtime_variable_references(value, visitor, path, seen)
-	if type(value) ~= "table" then return true end
-	seen = seen or {}
-	if seen[value] then return true end
-	seen[value] = true
-	path = path or "rules"
-
-	if type(value.set_variable) == "table" and type(value.set_variable.name) == "string" then
-		local ok, err = visitor(value.set_variable, value.set_variable.name, path .. ".set_variable")
-		if ok == false then return false, err end
-	end
-	if VARIABLE_CONDITION_TYPES[value.type] and type(value.name) == "string" then
-		local ok, err = visitor(value, value.name, path .. ".condition")
-		if ok == false then return false, err end
-	end
-
-	for key, nested in pairs(value) do
-		if type(nested) == "table" then
-			local ok, err = walk_runtime_variable_references(
-				nested,
-				visitor,
-				path .. "." .. tostring(key),
-				seen
-			)
-			if not ok then return false, err end
-		end
-	end
-	return true
-end
-
---- Rewrites every driver-owned bare runtime name to one exact generation.
---- Stock Karabiner variables are deliberately left untouched.
---- @param rules table Validated raw managed rule graph.
---- @param token string Canonical generation token.
---- @return boolean scoped Whether every owned reference was scoped.
---- @return string|nil error_message Validation failure.
-local function scope_runtime_variable_references(rules, token)
-	return walk_runtime_variable_references(rules, function(holder, name, path)
-		if LeaseContract.is_managed_variable_name(name) then
-			return false, string.format(
-				"%s already claims reserved generation variable '%s'",
-				path,
-				name
-			)
-		end
-		if not LeaseContract.is_runtime_logical_name(name) then return true end
-		local scoped_name, scope_err = LeaseContract.runtime_variable_name(name, token)
-		if not scoped_name then return false, path .. ": " .. tostring(scope_err) end
-		holder.name = scoped_name
-		return true
-	end)
-end
-
---- Proves that no bare or foreign Ergopti runtime reference can be deployed.
---- @param rule table One centrally gated managed rule.
---- @param token string Token declared by the rule tag.
---- @return boolean valid Whether every runtime reference uses the exact token.
---- @return string|nil error_message Validation failure.
-local function validate_scoped_runtime_references(rule, token)
-	return walk_runtime_variable_references(rule, function(_holder, name, path)
-		if LeaseContract.is_runtime_logical_name(name) then
-			return false, string.format("%s retains bare Ergopti runtime variable '%s'", path, name)
-		end
-		if not LeaseContract.is_runtime_variable_namespace_name(name) then return true end
-		local _logical_name, runtime_token = LeaseContract.parse_runtime_variable_name(name)
-		if runtime_token ~= token then
-			return false, string.format(
-				"%s contains foreign or malformed Ergopti runtime variable '%s'",
-				path,
-				name
-			)
-		end
-		return true
-	end)
-end
-
 --- Adds one exact atomic mode and tombstone condition to every manipulator.
 --- Validation completes before mutation so malformed generated data cannot
 --- leave a partially gated configuration in the caller's table. A rule,
@@ -475,7 +389,7 @@ local function gate_managed_rules(rules, token, mode)
 	end
 	local valid, validation_err = validate_managed_rule_graph(rules)
 	if not valid then return nil, validation_err end
-	local scoped, scope_err = scope_runtime_variable_references(rules, token)
+	local scoped, scope_err = RuntimeVariables.scope(rules, token)
 	if not scoped then return nil, scope_err end
 
 	local variables = LeaseContract.variables(token)
@@ -732,7 +646,7 @@ local function detach_runtime_variable_actions(available_actions)
 	local prepared = {}
 	for index, action in ipairs(available_actions or {}) do
 		local requires_copy = false
-		walk_runtime_variable_references(action, function(_holder, name)
+		RuntimeVariables.walk(action, function(_holder, name)
 			if LeaseContract.is_runtime_logical_name(name)
 				or LeaseContract.is_managed_variable_name(name) then
 				requires_copy = true
@@ -822,6 +736,10 @@ end
 -- thumb Backspace variants): their exact-modifier split keeps those flags in
 -- its last variant, which would otherwise match with none of them held.
 local KEEPS_OWN_FLAGS = setmetatable({}, { __mode = "k" })
+
+-- The manipulators of a tap-hold rule that only stand down under another held
+-- key or on the navigation layer: no press they take counts in a tap dance.
+local STANDS_DOWN = setmetatable({}, { __mode = "k" })
 
 --- Reports whether any given action is told apart from another only by its
 --- modifiers (actions.json `exact_modifiers`): Hammerspoon binds its trigger
@@ -1036,6 +954,9 @@ local HELD_SHIFT_ONE_SHOT_BLOCKERS = { "right_option", "caps_lock", "left_shift"
 
 -- The tap timeout of each key in the last build (M.last_tap_timeouts).
 local _last_tap_timeouts = nil
+
+-- How long after its key-down each tap-dance key may still run a tap (M.last_tap_waits).
+local _last_tap_waits = {}
 
 -- The taps that are no lone modifier tap: a one-shot Shift armed by a long
 -- press would shift the next letter of a Shift held and let go unused.
@@ -1358,9 +1279,13 @@ end
 --- @param typing_priority boolean|nil False only when reconstructing historical rules.
 --- @param one_shot_key_taps_shift boolean|nil Whether right_option taps the one-shot
 ---   Shift, which the thumb Backspace variants read (thumb_backspace_variants).
+--- @param dance_press table|nil { waits = boolean } for one press of a tap dance
+---   (tap_dance_rules.lua): a typing key keeps its hold for the term whatever it
+---   taps, and a press with no hold that waits for the next one carries its tap in
+---   to_if_alone, for the dance to run.
 --- @return table Karabiner rule object.
 local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout_ms, typing_priority,
-	one_shot_key_taps_shift)
+	one_shot_key_taps_shift, dance_press)
 	hold_action = native_tap_only_hold(key_def.from.key_code, tap_action, hold_action)
 	local tap_to   = tap_action.karabiner_to  or {}
 	local hold_to  = hold_action.karabiner_to or {}
@@ -1373,7 +1298,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 	local to_events         = { set_var_event(var_name, 1) }
 	local after_key_up_tail = { set_var_event(var_name, 0) }
 
-	if #tap_to == 0 and #hold_to == 0 then
+	if #tap_to == 0 and #hold_to == 0 and not dance_press then
 		-- Both slots "none" — still track the variable, re-emit the original key
 		-- so the physical press is not consumed. No shell_command needed: HS will
 		-- see the original keycode directly and log it through the normal path.
@@ -1415,7 +1340,15 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 	local held_shift_one_shot = false
 	-- Where a tap typed at key_down sits in `to`, for the thumb Backspace variants.
 	local tap_in_to_from, tap_in_to_until
-	if #hold_to == 0 and typing_priority ~= false and HOLD_PAST_THRESHOLD_TAPS[key_def.id] == tap_action.id then
+	if dance_press and #hold_to == 0 then
+		local tap = (#tap_to > 0) and tap_to or { { key_code = key_code } }
+		if dance_press.waits then
+			manipulator.to_if_alone = marked_tap(tap, marked)
+		else
+			key_down_action = tap_action
+			for _, ev in ipairs(marked_tap(tap, marked)) do to_events[#to_events + 1] = ev end
+		end
+	elseif #hold_to == 0 and typing_priority ~= false and HOLD_PAST_THRESHOLD_TAPS[key_def.id] == tap_action.id then
 		-- rctrl.ahk 7.3: the one-shot waits for a quick release, and a long press
 		-- holds Shift from the threshold on (apply_managed_timing_parameters
 		-- times it with the key's tap threshold).
@@ -1434,18 +1367,20 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 			held_shift_one_shot = true
 		end
 	elseif typing_priority ~= false and Defaults.rollover_keys[key_def.id] and
-		same_output((#tap_to > 0) and tap_to or { { key_code = key_code } }, { { key_code = key_code } })
-		and not same_output(tap_to, hold_to) then
+		(dance_press or (same_output((#tap_to > 0) and tap_to or { { key_code = key_code } }, { { key_code = key_code } })
+		and not same_output(tap_to, hold_to))) then
 		-- Karabiner cancels both timers at the next key-down. The canceled
 		-- branch emits the native tap first; a slow isolated hold still works.
 		rollover_hold_var = var_name .. "_rollover_hold"
 		to_events[#to_events + 1] = set_var_event(rollover_hold_var, 0)
-		local native_tap = { { key_code = key_code } }
+		local native_tap = dance_press and #tap_to > 0 and marked_tap(tap_to, marked) or { { key_code = key_code } }
 		manipulator.to_if_alone = native_tap
 		-- The cancel outlives the key's own release (to_delayed_action.hpp), and
 		-- the release already typed the tap: only a key still down types here.
 		local rolled_tap = deep_copy(native_tap)
-		rolled_tap[1].conditions = { { type = "variable_if", name = var_name, value = 1 } }
+		for _, event in ipairs(rolled_tap) do
+			event.conditions = { { type = "variable_if", name = var_name, value = 1 } }
+		end
 		manipulator.to_delayed_action = { to_if_canceled = rolled_tap }
 		manipulator.to_if_held_down = { set_var_event(rollover_hold_var, 1) }
 		for _, ev in ipairs(marked_hold(key_code, hold_to, marked)) do
@@ -1556,6 +1491,7 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 			for _, variant in ipairs(manipulators) do
 				local copy = deep_copy(variant)
 				copy.to_if_alone = nil
+				STANDS_DOWN[copy] = true
 				copy.conditions = copy.conditions or {}
 				copy.conditions[#copy.conditions + 1] = {
 					type = "variable_if", name = held_var_name(blocker), value = 1,
@@ -1581,7 +1517,10 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 		for _, variant in ipairs(manipulators) do blocked[#blocked + 1] = variant end
 		manipulators = blocked
 	end
-	if swallower then table.insert(manipulators, 1, swallower) end
+	if swallower then
+		STANDS_DOWN[swallower] = true
+		table.insert(manipulators, 1, swallower)
+	end
 
 	return {
 		description  = string.format(
@@ -1591,6 +1530,13 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 		manipulators = manipulators,
 	}
 end
+
+-- What tap_dance_builder.lua builds each press of a dance with.
+local TAP_HOLD_PORTS = {
+	build_rule = build_tap_hold_rule, same_output = same_output, marked_tap = marked_tap,
+	held_var_name = held_var_name, flag_keys = FLAG_KEY_CODES,
+	stands_down = function(manipulator) return STANDS_DOWN[manipulator] == true end,
+}
 
 
 
@@ -2322,52 +2268,10 @@ function M.chords_enabled(state)
 	return state_switch(state.mod_combos_enabled, "mod_combos_enabled")
 end
 
--- The CapsWord exits [shortcuts.caps_word] now decides: the word delimiters a
--- key types (Space, Enter, Tab, and Ergopti's "." and "," keys g and v, which
--- typed letters on any other layout) and the left and right clicks.
--- keyboard/engine/runtime/watchers.lua ends CapsWord on the typed character and the
--- pointer kind the user checked; a Karabiner exit would end it on the key
--- whatever they chose. Escape, Delete, the arrows, Page Up/Down, Home, End,
--- F1-F12 and CapsLock stay Karabiner's fixed exits. capsword.json keeps every
--- exit: it is the historical anchor each released graph was built from.
-local CAPSWORD_SETTING_EXIT_KEYS = { spacebar = true, return_or_enter = true, tab = true, g = true, v = true }
-
---- Whether one CapsWord manipulator is an exit the settings now own.
---- @param manipulator table Karabiner manipulator.
---- @return boolean
-local function is_capsword_setting_exit(manipulator)
-	local from = type(manipulator) == "table" and manipulator.from or nil
-	if type(from) ~= "table" then return false end
-	local active_only = false
-	for _, condition in ipairs(manipulator.conditions or {}) do
-		if condition.name == "capsword" and condition.type == "variable_if" and condition.value == 1 then
-			active_only = true
-		end
-	end
-	if not active_only then return false end
-	return from.pointing_button ~= nil or CAPSWORD_SETTING_EXIT_KEYS[from.key_code] == true
-end
-
---- The deployed CapsWord rule: capsword.json without the exits the settings own.
---- The kept manipulators are the decoded tables themselves, so the build's
---- shared-table refusal still sees what the JSON codec returned.
---- @param rule table Decoded capsword.json (the anchor keeps its own copy).
---- @return table rule Deployable rule.
-local function capsword_without_setting_exits(rule)
-	local deployed = {}
-	for field, value in pairs(rule) do deployed[field] = value end
-	local kept = {}
-	for _, manipulator in ipairs(rule.manipulators or {}) do
-		if not is_capsword_setting_exit(manipulator) then kept[#kept + 1] = manipulator end
-	end
-	deployed.manipulators = kept
-	return deployed
-end
-
 --- Assembles the full Karabiner JSON structure from current state.
 ---
 --- Rule priority order (highest → lowest):
----   1. CapsWord (must win against any combo or tap/hold sharing its keys)
+---   1. CapsWord exits (built first, deployed right behind the key pairs)
 ---   2. Dynamic modifier combo rules (before the navigation layer)
 ---   3. Script-control sentinel rules
 ---   4. The navigation layer (state.nav_layer), then the always-on combos
@@ -2487,13 +2391,13 @@ function M.build_karabiner_json(
 	local tap_hold_rule_of = {}
 
 
-	-- CapsWord must be first — it must match before any modifier combo or
-	-- tap/hold rule so that RCmd+CapsLock activates CapsWord regardless of
-	-- whatever else is mapped to those keys.
+	-- CapsWord is built first, where every older release deployed it, for the
+	-- historical graph captured below; CapsWordRule.place_behind_pairs then moves it.
 	local capsword_rule = load_json_file(shared_dir .. "capsword.json")
+	local deployed_capsword = nil
 	if capsword_rule then
 		legacy_static_anchors.capsword = deep_copy(capsword_rule)
-		local deployed_capsword = capsword_without_setting_exits(capsword_rule)
+		deployed_capsword = CapsWordRule.deployable(capsword_rule)
 		legacy_static_rule_of[deployed_capsword] = capsword_rule
 		all_rules[#all_rules + 1] = deployed_capsword
 	else
@@ -2645,6 +2549,8 @@ function M.build_karabiner_json(
 		return nil, err
 	end
 	local deployed_tap_timeouts = {}
+	local tap_dance_rules, deployed_tap_waits = {}, {}
+	local release_partners = ReleasePartner.partners(state.release_pairs)
 	for _, key_def in ipairs(tap_hold_keys) do
 		local cfg         = state.tap_hold_config[key_def.id] or {}
 		local tap_id      = cfg.tap  or "none"
@@ -2688,8 +2594,18 @@ function M.build_karabiner_json(
 		local one_shot_cfg = state.tap_hold_config[THUMB_BACKSPACE_ONE_SHOT_KEY.key_code]
 		local rule = build_tap_hold_rule(key_def, tap_action, hold_action, deployed_ms, nil,
 			type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap)
+		local dance = TapDanceBuilder.of(key_def, cfg, action_index)
+		if dance then
+			local term_ms = per_key_ms or state.tap_hold_timeout_ms
+			rule = TapDanceBuilder.build(TAP_HOLD_PORTS, key_def, dance, { tap = tap_action, hold = hold_action,
+				term_ms = term_ms, first_tap_max_ms = deployed_tap_timeouts[key_def.id],
+				one_shot_key_taps_shift = type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap })
+			tap_dance_rules[rule] = true
+			deployed_tap_waits[key_def.id] = TapDanceBuilder.wait_ms(term_ms)
+		end
 		if rule then
-			apply_tap_minimum(rule, Defaults.tap_min_duration_ms)
+			if not dance then apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
+			ReleasePartner.apply(rule, key_def, release_partners, held_var_name)
 			all_rules[#all_rules + 1] = rule
 			-- Historical ownership evidence must retain the pre-timer graph.
 			legacy_tap_hold_rules[rule] = build_tap_hold_rule(key_def, tap_action, hold_action, per_key_ms, false)
@@ -2728,7 +2644,9 @@ function M.build_karabiner_json(
 	-- deployed these rules without it (the tap-hold rules' historical graph is
 	-- built apart, by build_tap_hold_rule's historical reconstruction).
 	for rule in pairs(key_combination_rules) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
+	CapsWordRule.place_behind_pairs(all_rules, deployed_capsword, key_combination_rules)
 	apply_pair_press_order(all_rules, key_combination_rules)
+	all_rules = TapDanceBuilder.first(all_rules, tap_dance_rules, legacy_tap_hold_rules)
 
 	-- Only a script chord that runs an action keeps its sentinel rule: an
 	-- unassigned slot, or every slot while the chords' switch is off, leaves
@@ -2815,9 +2733,9 @@ function M.build_karabiner_json(
 	end
 
 	-- The emulated layout's custom modifier on Caps Lock (caps_lock_level_rule),
-	-- after the capture above: no older release deployed it. CapsWord comes
-	-- first and keeps its own Caps Lock triggers (AltGr or the layer with Caps
-	-- Lock turns it on, Caps Lock ends an active one); a tap or hold the user
+	-- after the capture above: no older release deployed it. CapsWord's rule and
+	-- the key pairs come first (Caps Lock ends an active CapsWord, a pair with
+	-- Caps Lock second runs its own action); a tap or hold the user
 	-- assigned to Caps Lock wins over the level, which is then not generated.
 	-- Otherwise the rule takes the place of Caps Lock's passthrough rule.
 	if state.caps_lock_level == true then
@@ -2908,8 +2826,16 @@ function M.build_karabiner_json(
 		script_control_slots = deep_copy(SCRIPT_CONTROL_SENTINEL_SLOTS),
 		physical_log_path = KE_PHYSICAL_KC_LOG,
 	}
-	_last_tap_timeouts = deployed_tap_timeouts
+	_last_tap_timeouts, _last_tap_waits = deployed_tap_timeouts, deployed_tap_waits
 	return config, nil, legacy_rules, legacy_context
+end
+
+--- How long after its key-down a key's single tap may still run, by key id: only
+--- a key with a tap dance waits for the next press; the others are absent. The
+--- copy watch reads it (hotstrings/engine/expander/tap_copy.lua).
+--- @return table waits A fresh copy, in milliseconds.
+function M.last_tap_waits()
+	return deep_copy(_last_tap_waits)
 end
 
 --- The tap timeout each tap-hold key was given by the last build, by key id:
@@ -3049,7 +2975,7 @@ local function validate_incoming_managed_rules(rules)
 					end
 				end
 			end
-			local runtime_ok, runtime_err = validate_scoped_runtime_references(
+			local runtime_ok, runtime_err = RuntimeVariables.validate_scoped(
 				manipulator,
 				token
 			)
@@ -3113,7 +3039,7 @@ local function validate_legacy_rule_fingerprints(rules)
 				rule_index
 			)
 		end
-		local references_ok, references_err = walk_runtime_variable_references(
+		local references_ok, references_err = RuntimeVariables.walk(
 			rule,
 			function(_holder, name, path)
 				if LeaseContract.is_managed_variable_name(name) then

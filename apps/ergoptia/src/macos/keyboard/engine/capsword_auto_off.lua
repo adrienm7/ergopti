@@ -9,8 +9,8 @@
 --- for every keystroke and pointer event while CapsWord is on.
 ---
 --- FEATURES & RATIONALE:
---- 1. No Local Lists: the pointer kinds are the macOS entries of the manifest
----    section shortcuts.caps_word.pointer, held as one table keyed by kind; the
+--- 1. No Local Lists: the pointer kinds and the key kinds are the macOS entries of
+---    their manifest sections, each held as one table keyed by kind; the
 ---    delimiters are the hotstring catalogue's keys (through the policy); the
 ---    defaults are the manifest's.
 --- 2. Live Apply: apply_state() recompiles from the menu state, so a menu change
@@ -32,6 +32,7 @@ local LOG = "capsword"
 local PLATFORM = "hs"
 local SECTION = ConfigKeys.KEY.SHORTCUTS_CAPS_WORD
 local POINTER_SECTION = "shortcuts.caps_word.pointer"
+local KEYS_SECTION = SECTION .. ".keys"
 
 --- Menu-state key of the inactivity delay.
 M.IDLE_KEY = "caps_word_idle_timeout_seconds"
@@ -39,6 +40,8 @@ M.IDLE_KEY = "caps_word_idle_timeout_seconds"
 M.TERMINATORS_KEY = "caps_word_terminators"
 --- Menu-state key of the pointer table (kind -> boolean).
 M.POINTER_KEY = "caps_word_pointer"
+--- Menu-state key of the key-kind table (kind -> boolean).
+M.KEYS_KEY = KEYS_SECTION:gsub("^shortcuts%.", ""):gsub("%.", "_")
 
 --- Whether a declaration exists on this driver.
 --- @param entry table Manifest declaration.
@@ -50,12 +53,20 @@ local function on_this_platform(entry)
 	return false
 end
 
--- The pointer kinds this driver declares, in manifest order.
-local POINTER_KINDS = {}
-for _, entry in ipairs(Manifest.declared_section_entries(POINTER_SECTION)) do
-	if on_this_platform(entry) then POINTER_KINDS[#POINTER_KINDS + 1] = entry.id end
+--- The kinds this driver declares in one section, in manifest order.
+--- @param section string Dotted manifest section.
+--- @return table kinds
+local function declared_kinds(section)
+	local kinds = {}
+	for _, entry in ipairs(Manifest.declared_section_entries(section)) do
+		if on_this_platform(entry) then kinds[#kinds + 1] = entry.id end
+	end
+	assert(#kinds > 0, "the manifest declares no macOS kind in " .. section)
+	return kinds
 end
-assert(#POINTER_KINDS > 0, "the manifest declares no macOS CapsWord pointer kind")
+
+local POINTER_KINDS = declared_kinds(POINTER_SECTION)
+local KEY_KINDS = declared_kinds(KEYS_SECTION)
 
 --- The declared pointer kinds, in manifest order (a detached copy).
 --- @return table kinds
@@ -79,20 +90,23 @@ local function owned_values(state)
 		[M.IDLE_KEY] = copy_value(state[M.IDLE_KEY]),
 		[M.TERMINATORS_KEY] = copy_value(state[M.TERMINATORS_KEY]),
 		[M.POINTER_KEY] = copy_value(state[M.POINTER_KEY]),
+		[M.KEYS_KEY] = copy_value(state[M.KEYS_KEY]),
 	}
 end
 
 --- Detached manifest defaults, keyed by menu-state key (Preferences folds every
 --- core module's DEFAULT_STATE into the boot state).
 local function manifest_defaults()
-	local pointer = {}
+	local pointer, keys = {}, {}
 	for _, kind in ipairs(POINTER_KINDS) do
 		pointer[kind] = Manifest.default_for(POINTER_SECTION .. "." .. kind)
 	end
+	for _, kind in ipairs(KEY_KINDS) do keys[kind] = Manifest.default_for(KEYS_SECTION .. "." .. kind) end
 	return {
 		[M.IDLE_KEY] = Manifest.default_for(SECTION .. ".idle_timeout_seconds"),
 		[M.TERMINATORS_KEY] = Manifest.default_for(SECTION .. ".terminators"),
 		[M.POINTER_KEY] = pointer,
+		[M.KEYS_KEY] = keys,
 	}
 end
 
@@ -118,6 +132,7 @@ local function compile_state(state)
 		idle_timeout_seconds = state[M.IDLE_KEY],
 		terminators = state[M.TERMINATORS_KEY],
 		pointer = state[M.POINTER_KEY],
+		key_kinds = state[M.KEYS_KEY],
 	}, POINTER_KINDS)
 end
 
@@ -156,9 +171,13 @@ function M.apply_state(state)
 	for _, kind in ipairs(POINTER_KINDS) do
 		if policy.pointer[kind] then enabled[#enabled + 1] = kind end
 	end
-	Logger.debug(LOG, "CapsWord auto-off: delay=%ss, delimiters=[%s], pointer=[%s].",
+	local enabled_keys = {}
+	for _, kind in ipairs(KEY_KINDS) do
+		if policy.key_kinds[kind] then enabled_keys[#enabled_keys + 1] = kind end
+	end
+	Logger.debug(LOG, "CapsWord auto-off: delay=%ss, delimiters=[%s], keys=[%s], pointer=[%s].",
 		tostring(state[M.IDLE_KEY]), table.concat(state[M.TERMINATORS_KEY], ","),
-		table.concat(enabled, ","))
+		table.concat(enabled_keys, ","), table.concat(enabled, ","))
 	if _observer then
 		local ok, err = pcall(_observer)
 		if not ok then Logger.error(LOG, "CapsWord policy observer raised: %s.", tostring(err)) end

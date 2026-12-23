@@ -146,7 +146,7 @@ _HICE_Field(Keys, Host := "chrome.exe", ControlClass := "Chrome_WidgetWin_1", Re
 			_OnPrefixChar(0, A_LoopField, NoPrefeed, (*) => true)
 			if (_HSE_TerminalOwner is Map) {
 				Started := A_TickCount
-				while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 1000
+				while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 					Sleep(-1)
 			}
 		}

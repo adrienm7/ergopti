@@ -23,7 +23,7 @@ local function close(handle)
 end
 
 local function wait_for(predicate)
-	local deadline = uv.hrtime() + 3000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return end

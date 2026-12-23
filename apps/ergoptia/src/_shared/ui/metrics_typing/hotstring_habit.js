@@ -78,7 +78,7 @@ function hotstring_range(days) {
 
 /** Formats a fraction as a percentage in the interface language. */
 function hotstring_percent(fraction, signed) {
-	return new Intl.NumberFormat(number_locale(), {
+	return locale_formatter(Intl.NumberFormat, {
 		style: 'percent',
 		maximumFractionDigits: 0,
 		signDisplay: signed ? 'exceptZero' : 'auto'
@@ -104,11 +104,9 @@ function render_hotstring_habit_kpi() {
 		`${rate}<span class="stat-unit">${_t('ui_typing.unit_per_1000_chars')}</span>`;
 	document.getElementById('hs_habit_uses').innerHTML = format_number(uses);
 	document.getElementById('hs_habit_time').textContent =
-		per_char > 0 ? format_saved_duration(sum('saved_chars') * per_char) : '—';
+		per_char > 0 ? duration_text(sum('saved_chars') * per_char) : '—';
 	document.getElementById('hs_habit_change').textContent =
 		habit && habit.change !== null ? hotstring_percent(habit.change, true) : '—';
-	document.getElementById('hs_habit_info').innerHTML =
-		`${INFO_SVG}<small class="tooltiptext">${_t('ui_typing.tooltip_hs_habit')}</small>`;
 	show_card_state('hs_habit', uses > 0);
 	_hotstring_ms_per_char = per_char;
 	update_hotstring_usage(uses);
@@ -152,7 +150,7 @@ function hotstring_ranking_table(name_key, rows) {
 			(row) =>
 				`<tr><td role="rowheader">${escape_html(row.name)}</td>` +
 				`<td class="num">${format_number(row.uses)}</td>` +
-				`<td class="num">${escape_html(format_saved_duration(row.saved_ms))}</td>` +
+				`<td class="num">${escape_html(duration_text(row.saved_ms))}</td>` +
 				`<td class="num">${hotstring_percent(row.share, false)}</td></tr>`
 		)
 		.join('');

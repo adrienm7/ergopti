@@ -195,7 +195,7 @@ _OSPC_Main() {
 	try {
 		_OSPC.Window.Show()
 		WinActivate("ahk_id " . _OSPC.Window.Hwnd)
-		_OSPC_Require(WinWaitActive("ahk_id " . _OSPC.Window.Hwnd, , 2), "The owned receiver window must become active before original control injection.")
+		_OSPC_Require(WinWaitActive("ahk_id " . _OSPC.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned receiver window must become active before original control injection.")
 		_OSPC.A.Focus()
 		DllCall("SendMessageW", "Ptr", _OSPC.A.Hwnd, "UInt", 0xB1, "Ptr", -1, "Ptr", -1)
 		_OSPC_Target()
@@ -213,7 +213,14 @@ _OSPC_Main() {
 		SetTimer(_OSPC_Control, -1)
 		OneShotShift()
 		Started := A_TickCount
-		while (!_OSPC.Backspaces.Length || !_OSPC.ControlSent) && !IsObject(_OSPC.Failure) && A_TickCount - Started < 1500
+		while !_OSPC.ControlSent && !IsObject(_OSPC.Failure) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
+			Sleep(5)
+		; A refused control, or a restoration that threw, sends no key
+		Silent := _OSPC.Mode == "kana-control-refuse" || _OSPC.Mode == "kana-control-throw"
+			|| _OSPC.Mode == "kana-down-delivered-throw"
+		KeyMs := EnvGet(Silent ? "ERGOPTI_TEST_QUIET_MS" : "ERGOPTI_TEST_SETTLE_MS")
+		Started := A_TickCount
+		while !_OSPC.Backspaces.Length && !IsObject(_OSPC.Failure) && A_TickCount - Started < KeyMs
 			Sleep(5)
 		if IsObject(_OSPC.Failure)
 			throw _OSPC.Failure
@@ -313,7 +320,7 @@ _OSPC_KanaCheck() {
 	Expected := _OSPC.Mode != "kana-plain"
 	Count := Expected ? 2 : 1
 	Started := A_TickCount
-	while _OSPC.KanaKeys.Length < Count && A_TickCount - Started < 1000
+	while _OSPC.KanaKeys.Length < Count && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	_OSPC.KanaObserver.Stop()
 	_OSPC_Require(!_OSPC.KanaObserver.InProgress, "The exact passive ABI observer must retire before sampling its receipt")
@@ -352,7 +359,7 @@ _OSPC_FailedDownCheck() {
 	Pending := _TH_SyntheticReleasePendingKeys.Has("vkDF")
 	_OSPC_Require(TapHoldReleaseSyntheticKeys(), "The genuine lifecycle release must acknowledge its retained debt")
 	Started := A_TickCount
-	while GetKeyState("vkDF") && A_TickCount - Started < 1000
+	while GetKeyState("vkDF") && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	FileAppend("OBSERVATION failed-down delivered=" . _OSPC.FailedDownObserved . " down_before_lifecycle=" . WasDown
 		. " pending_before_lifecycle=" . Pending . " ups=" . _OSPC.RestoreUps
@@ -382,7 +389,7 @@ _OSPC_BalanceCheck() {
 			"The refusal or exception must follow actual Down without emitting the control")
 	}
 	Started := A_TickCount
-	while GetKeyState("vkDF") && A_TickCount - Started < 1000
+	while GetKeyState("vkDF") && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	_OSPC_Require(_OSPC.RestoreUps == 1 && !GetKeyState("vkDF") && !_OSPC.RestoredOwed
 		&& !(DllCall("User32\GetAsyncKeyState", "Int", 0xDF, "Short") & 0x8000)
@@ -412,7 +419,7 @@ _OSPC_KanaCleanup() {
 	}
 	if InStr(_OSPC.Mode, "kana-") == 1 {
 		Started := A_TickCount
-		while (GetKeyState("vkDF") || GetKeyState("Backspace")) && A_TickCount - Started < 1000
+		while (GetKeyState("vkDF") || GetKeyState("Backspace")) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_OSPC_Require(!GetKeyState("vkDF") && !GetKeyState("Backspace"), "Acknowledged original Ups must settle logically before native window destruction")
 	}

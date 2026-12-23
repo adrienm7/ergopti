@@ -18,7 +18,7 @@ _PPCO_Publish(Path, Text) {
 
 _PPCO_Wait(Path) {
 	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < 3000
+	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PPCO_Require(FileExist(Path), "The exact independent clipboard writer did not acknowledge its phase.")
 	return FileRead(Path, "UTF-8")
@@ -122,7 +122,7 @@ _PPCO_Writer(Root, Mode) {
 		}
 		if FileExist(Root . "\subject.done")
 			break
-		_PPCO_Require(TickElapsed(Started) < 12000, "The independent writer must retire within its private protocol deadline.")
+		_PPCO_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The independent writer must retire within its private protocol deadline.")
 		Sleep(10)
 	}
 	_PPCO_Require(Copied == (Mode != "current"), "The independent writer must perform exactly the requested copy count.")
@@ -176,7 +176,7 @@ _PPCO_Settle(CheckFailure := true) {
 	global _PPCO
 	Started := A_TickCount
 	while (CBClipboardOwner.active.Count || CBClipboardOwner.restore_debt is Map
-			|| CBClipboardOwner.paste_transaction) && TickElapsed(Started) < 3000 {
+			|| CBClipboardOwner.paste_transaction) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		if CheckFailure && IsObject(_PPCO.Failure)
 			throw _PPCO.Failure
 		if CBClipboardOwner.restore_debt is Map
@@ -341,7 +341,7 @@ _PPCO_Subject(Root, Mode) {
 		_PPCO.Gui.Show()
 		WinActivate("ahk_id " . _PPCO.Gui.Hwnd)
 		_PPCO.Edit.Focus()
-		_PPCO_Require(WinWaitActive("ahk_id " . _PPCO.Gui.Hwnd, , 1), "The exact private GUI must own foreground focus.")
+		_PPCO_Require(WinWaitActive("ahk_id " . _PPCO.Gui.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact private GUI must own foreground focus.")
 		Focus := _TextSenderNativeFocus()
 		_PPCO_Require(Focus["hwnd"] == _PPCO.Gui.Hwnd && Focus["control"] == _PPCO.Edit.Hwnd,
 			"The exact private Edit must own focus before the real public client runs.")

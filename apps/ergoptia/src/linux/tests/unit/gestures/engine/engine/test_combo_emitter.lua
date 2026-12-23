@@ -61,9 +61,9 @@ helpers.describe("combo emitter: the parse", function()
 	end)
 
 	helpers.it("names an unmapped key instead of swallowing it", function()
-		local parsed, unknown = Emitter.parse("ctrl+Insert")
+		local parsed, unknown = Emitter.parse("ctrl+Pause")
 		helpers.assert_nil(parsed, "an unmapped name must not half-parse")
-		helpers.assert_eq(unknown, "Insert",
+		helpers.assert_eq(unknown, "Pause",
 			"the failure has to NAME the key: the symptom of a missing entry is one "
 				.. "gesture that quietly does nothing, and a generic error would send "
 				.. "the reader looking at the gesture rather than at the table")

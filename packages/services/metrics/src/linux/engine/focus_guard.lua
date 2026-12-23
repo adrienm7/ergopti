@@ -28,11 +28,17 @@
 ---    close. Metrics and every other blocks_text() reader stay closed outside
 ---    "field" (decided 2026-11-25, see TODO.md).
 --- 7. A physical key's check never waits for the focus worker: it reads the
----    last receipt the worker sent, which its own focus, activation, frame
----    name and focused-role events keep current. Only a caller passing a
+---    last receipt the worker sent, which its own focus, activation, window
+---    title and focused-role events keep current. Only a caller passing a
 ---    budget (an output boundary), the AI text target and the off-key refresh
 ---    wait on a barrier (decided 2026-11-25). A key's text destination is
 ---    captured from that same receipt (capture_text_owner, claim_admitted).
+--- 8. A new title of the focused window is not a focus change: the field, the
+---    typed text and a prediction on its way are kept while the private-window
+---    rule answers the same for both titles. An editor marks its document
+---    modified at the first key; withdrawing the field there lost that letter
+---    and, on a slow computer, the prediction of the whole word. A title that
+---    changes the answer withdraws the field at once.
 --- ==============================================================================
 
 local M = {}
@@ -180,6 +186,28 @@ function M.new(opts)
 		reset_text()
 	end
 
+	--- Judges a new title of the focused window in RAM (INVARIANTS 8).
+	--- @param snapshot table The unchanged native receipt.
+	--- @param title string The window's new title.
+	local function adopt_title(snapshot, title)
+		if context_pending or not joined_context or identity(snapshot) ~= observed then
+			-- The capture under way may have read the old title: it starts again.
+			revoke_context(true)
+			return
+		end
+		local generation, context = context_generation, joined_context
+		local judged, before, after = pcall(function()
+			return keystats.is_context_protected(context.app_id, context.title),
+				keystats.is_context_protected(context.app_id, title)
+		end)
+		if not judged or type(before) ~= "boolean" or before ~= after then revoke_context(true); return end
+		local published, accepted = pcall(options.publish_context,
+			{ app_id = context.app_id, title = title, native_identity = context.native_identity })
+		if context_generation ~= generation then return end
+		if not published or accepted ~= true then revoke_context(true); return end
+		context.title = title
+	end
+
 	--- Enters a new unknown epoch before the target application can accept text.
 	--- @return number|nil epoch
 	function guard.invalidate()
@@ -307,9 +335,16 @@ function M.new(opts)
 		return true
 	end
 	if watch then
-		watch.on_change(function(snapshot)
+		watch.on_change(function(snapshot, title)
 			if suppress_watch then return false end
-			if not contextual then return accept_watch(snapshot) end
+			if not contextual then return title == nil and accept_watch(snapshot) or false end
+			if title ~= nil then
+				local was_notifying = notifying_context
+				notifying_context = true
+				adopt_title(snapshot, title)
+				notifying_context = was_notifying
+				return false
+			end
 			local previous_notifying = notifying_context
 			notifying_context = true
 			if snapshot then password_latched = snapshot.role == 40 end
@@ -667,18 +702,19 @@ function M.new(opts)
 			or not ports_current() or not joined_field or not joined_context then return nil end
 		local field, context, generation = joined_field, joined_context, context_generation
 		local bus, path, role, field_epoch = field.bus, field.path, field.role, field.epoch
-		local app, title, native = context.app_id, context.title, context.native_identity
+		local app, native = context.app_id, context.native_identity
 		local function retained()
 			return ports_current() and not stopped and not context_pending and not joining_context
 				and rawequal(joined_field, field) and rawequal(joined_context, context) and context_generation == generation
 				and field.bus == bus and field.path == path and field.role == role and field.epoch == field_epoch and field.generation == generation
-				and context.app_id == app and context.title == title and context.native_identity == native
+				and context.app_id == app and context.native_identity == native
 				and epoch() == field_epoch
 		end
 		local owner = {}
 		function owner.cached()
 			local checked, current = pcall(function()
-				if not retained() or policy(app, title) ~= false or not retained() or verdict() ~= "insecure" then return false end
+				-- The title of now, which the window may have changed since (INVARIANTS 8).
+				if not retained() or policy(app, context.title) ~= false or not retained() or verdict() ~= "insecure" then return false end
 				local observed = snapshot()
 				return retained() and type(observed) == "table" and getmetatable(observed) == nil and observed.bus == bus and observed.path == path
 					and observed.role == role and role ~= 40

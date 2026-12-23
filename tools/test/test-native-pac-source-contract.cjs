@@ -2,6 +2,7 @@
 'use strict';
 
 /** Portable source/binding/evidence controls; native URLSession/SSPI remain separate. */
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -59,11 +60,11 @@ const bind = (script, url, host) =>
 		.join('');
 const execute = (script, url, host, rawURL) => {
 	const context = {};
-	vm.runInNewContext(bind(script, url, host), context, { timeout: 1000 });
+	vm.runInNewContext(bind(script, url, host), context, { timeout: HANG_BOUND_MS });
 	return vm.runInNewContext(
 		`FindProxyForURL(${JSON.stringify(rawURL)},${JSON.stringify(host)})`,
 		context,
-		{ timeout: 1000 }
+		{ timeout: HANG_BOUND_MS }
 	);
 };
 
@@ -101,7 +102,7 @@ check('existing-native-helpers-stay-in-the-same-context', () => {
 			'same.example'
 		),
 		context,
-		{ timeout: 1000 }
+		{ timeout: HANG_BOUND_MS }
 	);
 	assert.equal(vm.runInNewContext('FindProxyForURL("wrong","wrong")', context), 'DIRECT');
 });
@@ -325,7 +326,7 @@ print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 `,
 			root
 		],
-		{ cwd: root, encoding: 'utf8', timeout: 10000 }
+		{ cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(recipe.status, 0, recipe.stderr || recipe.stdout);
 	assert.equal(recipe.signal, null);
@@ -365,7 +366,7 @@ print('LINUX_POLICY original=3 extended=3 unchanged=true')
 				'apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py'
 			)
 		],
-		{ encoding: 'utf8', timeout: 10000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(result.error, undefined);
 	assert.equal(result.status, 0, result.stderr);
@@ -696,7 +697,7 @@ if (process.platform === 'win32') {
 		const result = spawnSync(
 			path.join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe'),
 			['-NoProfile', '-NonInteractive', '-Command', command],
-			{ encoding: 'utf8', timeout: 10000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(result.error, undefined);
 		assert.equal(result.signal, null);
@@ -747,7 +748,7 @@ if (process.platform !== 'win32') {
 		{
 			cwd: root,
 			encoding: 'utf8',
-			timeout: 60000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assertPortablePACFixtureResult(result);

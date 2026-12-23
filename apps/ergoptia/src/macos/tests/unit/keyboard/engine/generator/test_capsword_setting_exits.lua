@@ -3,12 +3,12 @@
 --- ==============================================================================
 --- MODULE: Generator CapsWord Setting Exits Tests
 --- DESCRIPTION:
---- The deployed CapsWord rule leaves the exits [shortcuts.caps_word] decides
---- (Space, Enter, Tab, Ergopti's "." and "," keys, the left and right clicks) to
---- the Hammerspoon watcher, which matches the typed character and the checked
---- pointer kind. Karabiner used to end CapsWord on those keys whatever the user
---- chose, and on the letters g and v of any non-Ergopti layout. The fixed exits
---- stay, and capsword.json stays whole as the historical anchor.
+--- The deployed CapsWord rule leaves every exit but Caps Lock to the Hammerspoon
+--- watcher, which reads the character typed, the key that comes out and the
+--- pointer kind against [shortcuts.caps_word]. Karabiner used to end CapsWord on
+--- the physical key whatever the user chose, on the letters g and v of any
+--- non-Ergopti layout, and never on the arrow a layer key sends. capsword.json
+--- stays whole as the historical anchor.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -46,17 +46,16 @@ local function exits(rule)
 end
 
 helpers.describe("Generator: CapsWord exits the settings own are not deployed", function()
-	helpers.it("drops the delimiter keys and the clicks, keeps the fixed exits", function()
+	helpers.it("keeps Caps Lock alone", function()
 		local config = build()
 		local rule = config.profiles[1].complex_modifications.rules[1]
 		helpers.assert_contains(rule.description, "CapsWord")
 		local deployed = exits(rule)
-		for _, owned in ipairs({ "spacebar", "return_or_enter", "tab", "g", "v", "button1", "button2" }) do
+		for _, owned in ipairs({ "spacebar", "return_or_enter", "tab", "g", "v", "button1", "button2",
+			"escape", "delete_forward", "up_arrow", "page_down", "home", "f1" }) do
 			helpers.assert_nil(deployed[owned], owned .. " must be left to the CapsWord settings")
 		end
-		for _, fixed in ipairs({ "caps_lock", "escape", "delete_forward", "up_arrow", "page_down", "home", "f1" }) do
-			helpers.assert_true(deployed[fixed], fixed .. " stays a Karabiner CapsWord exit")
-		end
+		helpers.assert_true(deployed.caps_lock, "Caps Lock stays a Karabiner CapsWord exit")
 	end)
 
 	helpers.it("keeps capsword.json whole as the historical anchor", function()

@@ -999,7 +999,7 @@ _KFCD_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1126,7 +1126,7 @@ _KMD_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1230,7 +1230,7 @@ _KTAC_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1350,7 +1350,7 @@ _KCTR_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -1574,7 +1574,7 @@ _KLDL_Frontend(Root, Kind) {
 		Handle := ShellRunner_SpawnTreeOwned("node.exe", [Script, Directory, Kind], Complete)
 		AssertTrue(Handle.start(), "The real Node frontend process must start")
 		Started := A_TickCount
-		while State.Calls = 0 && TickElapsed64(Started) < 15000 {
+		while State.Calls = 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

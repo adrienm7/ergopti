@@ -119,11 +119,18 @@ _CMG_CaseContext(CaseInfo) {
 	Companions := Map()
 	for Step in CaseInfo["registry"]["steps"] {
 		for Op in Step["ops"] {
-			if !(Op["op"] == "import_companion") || Companions.Has(Op["file"])
-				continue
-			Path := CaseInfo["dir"] . "\companion_" . Op["file"]
-			Companions[Op["file"]] := FileExist(Path) ? Map("status", "ok", "content", _CMG_Read(Path))
-				: Map("status", "absent")
+			Named := Op.Has("file") ? [Op["file"]] : []
+			for Condition in Op.Get("when", []) {
+				if Condition.Has("file")
+					Named.Push(Condition["file"])
+			}
+			for FileName in Named {
+				if Companions.Has(FileName)
+					continue
+				Path := CaseInfo["dir"] . "\companion_" . FileName
+				Companions[FileName] := FileExist(Path) ? Map("status", "ok", "content", _CMG_Read(Path))
+					: Map("status", "absent")
+			}
 		}
 	}
 	Context["companions"] := Companions
@@ -293,6 +300,19 @@ _CMG_ImportRequiresCompanion() {
 	AssertEqual(Input, _CMG_Read(Dir . "\input.toml"), "the source remains unchanged")
 }
 Test("config migrate: an import without its companion refuses (config-migrate-import-companion)", _CMG_ImportRequiresCompanion)
+
+; A condition reads a malformed companion as holding nothing, and refuses one
+; the driver did not hand, as the Lua engine does.
+_CMG_ConditionCompanion() {
+	Op := Map("op", "set_if_absent_when", "section", "out", "key", "k", "value", "v",
+		"when", [Map("file", "tap_hold.toml", "section", "keys.a", "key", "hold", "absent", TOML_Bool(true))])
+	Model := Map()
+	_ConfigMigrateApplyOp(Model, Op, Map("companions",
+		Map("tap_hold.toml", Map("status", "ok", "content", '[keys.a]`nhold = "nav"`nlist = [1,'))))
+	AssertEqual("v", Model["out"]["k"], "a malformed companion holds nothing")
+	AssertThrows(() => _ConfigMigrateApplyOp(Map(), Op, Map()), "a companion never handed must refuse")
+}
+Test("config migrate: a condition reads a malformed companion as empty (config-migrate-condition)", _CMG_ConditionCompanion)
 
 _CMG_StampOnlyPreservesExactRecords() {
 	Dir := _CMG_CorpusDir() . "\copy_preserves_occupied_namespaces"

@@ -106,7 +106,7 @@ _APRC_CloseBoundary(Controller) {
 	_APRC.Timer := _APRC_Reopen
 	SetTimer(_APRC.Timer, -1)
 	Started := A_TickCount
-	while _APRC.Delivered == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 3000
+	while _APRC.Delivered == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_APRC_Require(_APRC.Delivered == 1, "A native timer must deliver the real public reopen while controller Close is pumping.")
 }
@@ -160,7 +160,7 @@ _APRC_Main() {
 		_APRC_Require(_APRC.Controllers.Length == 1 && _ActPickWeb_Gui == _APRC.Windows[1], "The positive original must actually publish its whole public editor.")
 		DllCall("User32\PostMessageW", "Ptr", _APRC.Hwnds[1], "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Int")
 		Started := A_TickCount
-		while DllCall("User32\IsWindow", "Ptr", _APRC.Hwnds[1], "Int") && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+		while DllCall("User32\IsWindow", "Ptr", _APRC.Hwnds[1], "Int") && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		if IsObject(_APRC.Failure)
 			throw _APRC.Failure

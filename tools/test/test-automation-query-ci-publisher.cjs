@@ -1,6 +1,7 @@
 // tools/test/test-automation-query-ci-publisher.cjs
 // Portable provenance controls; SDK compilation/signing/service evidence is CI-only.
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -105,7 +106,7 @@ codesign_native_runtime
 			'controlled',
 			bashPath(fixture)
 		],
-		{ encoding: 'utf8', timeout: 10000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert(
 		!replay.error && replay.status === 0,
@@ -137,7 +138,7 @@ const result = spawnSync(
 	{
 		cwd: ROOT,
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 	}
 );
@@ -166,7 +167,7 @@ const diagnostic = spawnSync(
 	{
 		cwd: path.join(ROOT, 'tools/diagnostics/program_actions'),
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 	}
 );
@@ -190,7 +191,7 @@ const enrollment = spawnSync(
 	{
 		cwd: ROOT,
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 	}
 );
@@ -216,7 +217,7 @@ const admission = spawnSync(
 	{
 		cwd: path.join(ROOT, 'tools/diagnostics/program_actions'),
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 	}
 );

@@ -564,6 +564,9 @@ _TextSenderSendBatch(Keys, Operation := "batch send", LogFailure := true, ViaEve
 			and IsSet(HS_RunSyntheticInputTransaction)) {
 			_TextSenderAtSendLevel(
 				() => HS_RunSyntheticInputTransaction(Keys, _AHK_SendBatch.Bind(Keys)))
+			; The same filter hides the keystroke from CapsWord's own watcher.
+			if IsSet(CapsWordAutoOffObserveKeystroke)
+				CapsWordAutoOffObserveKeystroke(Keys)
 		} else if ViaEvent {
 			_TextSenderAtSendLevel(_AHK_SendEvent.Bind(Keys))
 		} else {

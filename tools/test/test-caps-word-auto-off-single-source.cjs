@@ -8,7 +8,8 @@
  * shortcuts.caps_word.idle_timeout_seconds preset_values; the delimiters are
  * the hotstring delimiter catalogue (_shared/core/text/data/domain/Terminators.spec.js),
  * whose built-in keys are the only valid shortcuts.caps_word.terminators
- * values; the pointer kinds are the [shortcuts.caps_word.pointer] features.
+ * values; the kinds of key and of pointer are the [shortcuts.caps_word.keys]
+ * and [shortcuts.caps_word.pointer] features.
  * This gate pins the defaults, the shared corpus and the menu rows to those
  * declarations and refuses a driver CapsWord source that spells a delimiter
  * list or the delay presets itself.
@@ -148,34 +149,43 @@ for (const field of ['default', 'recommended']) {
 	);
 }
 
-// 3. Pointer kinds: one boolean feature each, mirrored by the shared corpus; a
-// platform that cannot see a kind says why in its own language.
-const kinds = (flattened.entries || []).filter(
-	(entry) => entry.path_prefix === 'shortcuts.caps_word.pointer'
-);
-const kindIds = kinds.map((entry) => entry.id);
-check(kinds.length > 0, '[shortcuts.caps_word.pointer] must declare the pointer kinds');
-check(
-	same(corpus.pointer_kinds, kindIds),
-	'the corpus pointer_kinds must be the manifest kinds in order'
-);
-for (const entry of kinds) {
-	// Windows labels a kind its platforms leave out from this spelling: the
-	// generated unavailable entries carry no description_key.
+// 3. Kinds of key and of pointer: one boolean feature each on every platform,
+// mirrored by the shared corpus.
+for (const [name, corpusKinds] of [
+	['pointer', corpus.pointer_kinds],
+	['keys', Object.keys(corpus.key_kinds)]
+]) {
+	const section = `shortcuts.caps_word.${name}`;
+	const kinds = (flattened.entries || []).filter((entry) => entry.path_prefix === section);
+	check(kinds.length > 0, `[${section}] must declare its kinds`);
 	check(
-		entry.description_key === `menu.caps_word.pointer.${entry.id}`,
-		`pointer kind ${entry.id}: its description_key must be menu.caps_word.pointer.${entry.id}`
+		same(
+			corpusKinds,
+			kinds.map((entry) => entry.id)
+		),
+		`the corpus kinds of [${section}] must be the manifest's in order`
 	);
-	check(entry.type === 'boolean', `pointer kind ${entry.id} must be a boolean feature`);
-	check(
-		typeof en[entry.description_key] === 'string',
-		`pointer kind ${entry.id}: en.json lacks ${entry.description_key}`
-	);
-	if ((entry.platforms || PLATFORMS).length < PLATFORMS.length) {
+	for (const entry of kinds) {
+		const label = `[${section}] ${entry.id}`;
 		check(
-			typeof entry.reason_key === 'string' && typeof en[entry.reason_key] === 'string',
-			`pointer kind ${entry.id}: a platform without it needs a translated reason_key`
+			entry.description_key === `menu.caps_word.${name}.${entry.id}`,
+			`${label}: its description_key must be menu.caps_word.${name}.${entry.id}`
 		);
+		check(entry.type === 'boolean', `${label} must be a boolean feature`);
+		check(
+			typeof en[entry.description_key] === 'string',
+			`${label}: en.json lacks ${entry.description_key}`
+		);
+		check(
+			(entry.platforms || PLATFORMS).length === PLATFORMS.length,
+			`${label} must exist on every platform`
+		);
+		if (name === 'keys')
+			for (const field of ['default', 'recommended'])
+				check(
+					entry[field] === corpus.key_kinds[entry.id],
+					`${label}: ${field} must be the corpus's shipped setting`
+				);
 	}
 }
 
@@ -214,6 +224,10 @@ check(
 	group.some((row) => row.type === 'list' && row.id === 'caps_word_pointer_kinds') &&
 		!group.some((row) => row.type === 'check'),
 	'the pointer rows must come from the caps_word_pointer_kinds provider, one per declared kind'
+);
+check(
+	group.some((row) => row.type === 'list' && row.id === 'caps_word_key_kinds'),
+	'the rows of the kinds of key must come from the caps_word_key_kinds provider'
 );
 
 // 5. No driver CapsWord source spells a delimiter list or the delay presets.

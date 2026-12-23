@@ -51,6 +51,20 @@ function M.run(helpers)
 			os.remove(list)
 			helpers.assert_eq(ok, false, "an empty list must not run zero tests")
 		end)
+		helpers.it("(runner-shuffle) one seed gives one order, of the same modules", function()
+			local names = { "a", "b", "c", "d", "e" }
+			-- The AutoHotkey runner pins the same order for the same seed.
+			helpers.assert_eq(RunnerFiles.shuffle(names, "7"), { "c", "b", "a", "d", "e" })
+			helpers.assert_eq(names, { "a", "b", "c", "d", "e" }, "the inventory keeps its order")
+			local sorted = RunnerFiles.shuffle(names, "8")
+			table.sort(sorted)
+			helpers.assert_eq(sorted, names, "no module is lost or run twice")
+		end)
+		helpers.it("(runner-shuffle) refuses a seed it could not replay", function()
+			for _, seed in ipairs({ "", "0", "-3", "1.5", "x", "2147483647" }) do
+				helpers.assert_eq(pcall(RunnerFiles.shuffle, { "a" }, seed), false, "seed " .. seed)
+			end
+		end)
 	end)
 end
 

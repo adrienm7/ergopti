@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -105,7 +106,7 @@ printf '%s' "$(cd "$(dirname "$0")/../.." && pwd)" > "$app/Contents/Info.plist"\
 function run(paths, args = [], environment = {}) {
 	return spawnSync(bashExecutable(), [path.join(paths.clone, SCRIPT), ...args], {
 		encoding: 'utf8',
-		timeout: 20000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			...process.env,
 			PATH: `${paths.bin}${path.delimiter}${process.env.PATH}`,

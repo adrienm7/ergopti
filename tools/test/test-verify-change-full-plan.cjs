@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
 const assert = require('node:assert/strict');
@@ -28,7 +29,7 @@ function plan(args) {
 	const result = spawnSync(process.execPath, [cli, '--plan', '--range=HEAD..HEAD', ...args], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000
+		timeout: HANG_BOUND_MS
 	});
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
@@ -204,12 +205,12 @@ assert.deepEqual(
 );
 assert.deepEqual(
 	[...selectGates(['apps/ergoptia/src/macos/tests/unit/test_probe.lua']).keys()],
-	['hs', 'cross-cutting'],
+	['hs', 'cross-cutting', 'feature-js'],
 	'a focused Hammerspoon test change must not select unrelated platform suites'
 );
 assert.deepEqual(
 	[...selectGates(['docs/audits/performance/ahk/2026_09_13/probe/report.md']).keys()],
-	['format', 'report-style', 'cross-cutting'],
+	['format', 'report-style', 'cross-cutting', 'feature-js'],
 	'a historical performance report must not rebuild every driver or run the complete JS suite'
 );
 assert.deepEqual(

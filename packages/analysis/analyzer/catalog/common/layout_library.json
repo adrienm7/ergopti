@@ -1,134 +1,200 @@
 {
 	"_description": "Layout library of the layout analysis, by KeyboardEvent.code. An entry with « keys » is an alphabetic block (3 rows, base characters only), imported on 2026-11-14 from the Oxeylyzer layout set (Apache-2.0 repository) and, for the classics it lacks or holds without a letter of their own (Morgenstern's b, re-read on 2026-11-22), from the cmini collection (GPL-3.0 repository), and on 2026-11-17 from genkey's layouts (GPL-3.0 repository) by tools/build/import-genkey-layouts.cjs; the codegen completes it with the US number row and the US Shift pairs (letters: upper case). An entry with « rows » may state « dead_keys » (a character of its rows → a standard accent of layout_formats.js): a KLA file cannot say that a key is dead, so each is stated where the layout types that accent's letters nowhere else (Optimot, BvoFRak and the Spanish QWERTY: ê, á or ü only through ^, ´ or ¨), and the codegen composes it by Unicode normalisation as the Studio's importers do. An entry with « rows » is a whole layout (base, Shift, AltGr, Shift+AltGr of every key its file states), imported on 2026-11-17 from Keyboard Layout Analyzer's built-in layouts (MIT repository) by tools/build/import-kla-layouts.cjs; the codegen takes it as it is. Only the arrangements are re-encoded, never a file, on the basis given in packages/analysis/analyzer/docs/layout-analysers/report.md, section « Layout library ». « source » and « source_path » name the file each layout comes from; « not_imported » lists the files of these collections left out, with the reason and, for a duplicate, the library layout with the same keys (« same_as »). An entry re-encoded from the layout's official files (« source » optimot, xkeyboard_config, neo_layout or engram, imported on 2026-11-18) states its dead keys as cells ({\"dead\": state}) and their compositions as « dead_rules » (the second key's character, or « dead:<state> » for a dead key, → the output, taken from the layout's XCompose over the libX11 en_US.UTF-8 Compose table, or from its README); a standard accent's state composes by normalisation what its rules leave out, and sequences of three keys or more are left out. The Neo family's four levels are Neo's levels 1, 2, 3 and 5 (Mod3 stands for AltGr), without level 4, which needs Mod4. The registry layouts (packages/layout/layouts/catalog/common) and the reference QWERTY and AZERTY (layout_composer/reference_layouts.js) join the library at codegen with all their layers and dead keys, so they are not repeated here. A layout with a letter on a thumb key (re-read on 2026-11-19 from the Hands Down, KLAnext and cyanophage files left out for it) types its thumbs on the thumb keys of analysis_model.json (NonConvert, Convert, KanaMode), its space too, never on Space; such a file is taken even when symbols of its ErgoDox outer keys have no code (they count as unsupported). A block may state its space key (the space on a thumb key); the codegen then adds no space bar.",
 	"schema_version": 1,
+	"licences": {
+		"Apache-2.0": {
+			"name": "Apache 2.0",
+			"url": "https://www.apache.org/licenses/LICENSE-2.0"
+		},
+		"CC-BY-NC-SA-4.0": {
+			"name": "CC BY-NC-SA 4.0",
+			"url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode"
+		},
+		"CC-BY-SA-3.0": {
+			"name": "CC BY-SA 3.0",
+			"url": "https://creativecommons.org/licenses/by-sa/3.0/legalcode"
+		},
+		"GPL-3.0": {
+			"name": "GPL 3.0",
+			"url": "https://www.gnu.org/licenses/gpl-3.0.html"
+		},
+		"MIT": {
+			"name": "MIT",
+			"url": "https://opensource.org/license/mit"
+		},
+		"WTFPL": {
+			"name": "WTFPL",
+			"url": "https://www.wtfpl.net/txt/copying/"
+		}
+	},
 	"sources": {
 		"oxeylyzer": {
 			"name": "Oxeylyzer",
 			"url": "https://github.com/O-X-E-Y/oxeylyzer/tree/data-files",
 			"commit": "9cd336c",
-			"licence": "Apache-2.0 (repository); arrangements re-encoded"
+			"licence": "Apache-2.0 (repository); arrangements re-encoded",
+			"licence_id": "Apache-2.0",
+			"reencoded": true
 		},
 		"cmini": {
 			"name": "cmini",
 			"url": "https://github.com/Apsu/cmini",
 			"commit": "0db088e",
-			"licence": "GPL-3.0 (repository); user-submitted arrangements, re-encoded"
+			"licence": "GPL-3.0 (repository); user-submitted arrangements, re-encoded",
+			"licence_id": "GPL-3.0",
+			"reencoded": true
 		},
 		"kla": {
 			"name": "Keyboard Layout Analyzer",
 			"url": "https://github.com/patorjk/keyboard-layout-analyzer/tree/c4f2f9bb43ca8de98c8cb0cd28a78043602c7dcb/layouts",
 			"commit": "c4f2f9bb43",
-			"licence": "MIT (repository, « Copyright (C) 2015-present Patrick Gillespie and other contributors »); arrangements re-encoded"
+			"licence": "MIT (repository, « Copyright (C) 2015-present Patrick Gillespie and other contributors »); arrangements re-encoded",
+			"licence_id": "MIT",
+			"reencoded": true
 		},
 		"genkey": {
 			"name": "genkey",
 			"url": "https://github.com/semilin/genkey/tree/f1f41733931c2339d4ed161a5ace5f03412b282e/layouts",
 			"commit": "f1f4173393",
-			"licence": "GPL-3.0 (repository); arrangements re-encoded"
+			"licence": "GPL-3.0 (repository); arrangements re-encoded",
+			"licence_id": "GPL-3.0",
+			"reencoded": true
 		},
 		"ergopti": {
 			"name": "Ergopti",
-			"licence": "the repository's own layout files; arrangements re-encoded"
+			"licence": "the repository's own layout files; arrangements re-encoded",
+			"licence_id": "MIT",
+			"reencoded": true
 		},
 		"optimot": {
 			"name": "Optimot (optimot.fr)",
 			"url": "https://optimot.fr/linux.html",
 			"version": "1.8.0",
-			"licence": "CC BY-NC-SA 4.0 (« Optimot », Patrick Jamet, https://optimot.fr/); arrangement and XCompose sequences (its chained accents included) re-encoded by tools/build/import-xkb-layouts.cjs over the libX11 Compose table, no file redistributed"
+			"licence": "CC BY-NC-SA 4.0 (« Optimot », Patrick Jamet, https://optimot.fr/); arrangement and XCompose sequences (its chained accents included) re-encoded by tools/build/import-xkb-layouts.cjs over the libX11 Compose table, no file redistributed",
+			"licence_id": "CC-BY-NC-SA-4.0",
+			"reencoded": true
 		},
 		"xkeyboard_config": {
 			"name": "xkeyboard-config",
 			"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/tree/f4d3ed8bb830e4b695408fe1df5b3cb038b97926/symbols",
 			"commit": "f4d3ed8b",
-			"licence": "MIT (repository, its symbols/de, it, latin, level3, level5 and shift files); arrangements re-encoded with every level (the Neo family's Mod3 and Mod4) by tools/build/import-xkb-layouts.cjs, with the libX11 en_US.UTF-8 Compose table (commit bf893321, MIT/X11 notices), for the Neo family https://dl.neo-layout.org/XCompose (sequences of any length), and xorgproto-2024.1's keysymdef.h (MIT/X11 notices) for the keysyms; no file redistributed"
+			"licence": "MIT (repository, its symbols/de, it, latin, level3, level5 and shift files); arrangements re-encoded with every level (the Neo family's Mod3 and Mod4) by tools/build/import-xkb-layouts.cjs, with the libX11 en_US.UTF-8 Compose table (commit bf893321, MIT/X11 notices), for the Neo family https://dl.neo-layout.org/XCompose (sequences of any length), and xorgproto-2024.1's keysymdef.h (MIT/X11 notices) for the keysyms; no file redistributed",
+			"licence_id": "MIT",
+			"reencoded": true
 		},
 		"neo_layout": {
 			"name": "neo-layout.org",
 			"url": "https://dl.neo-layout.org/mine_2.39",
 			"version": "2.39",
-			"licence": "neo-layout.org downloads; arrangement re-encoded with every level by tools/build/import-xkb-layouts.cjs, with xkeyboard-config's symbols/de (its neo_base), the libX11 Compose table and https://dl.neo-layout.org/XCompose; no file redistributed"
+			"licence": "neo-layout.org downloads; arrangement re-encoded with every level by tools/build/import-xkb-layouts.cjs, with xkeyboard-config's symbols/de (its neo_base), the libX11 Compose table and https://dl.neo-layout.org/XCompose; no file redistributed",
+			"licence_id": null,
+			"reencoded": true
 		},
 		"engram": {
 			"name": "Engram",
 			"url": "https://github.com/binarybottle/engram/tree/259fae79c3d8956b473ef18a1935390d607d7fea/engram-es",
 			"commit": "259fae79c3",
-			"licence": "MIT (repository); arrangement re-encoded from its README"
+			"licence": "MIT (repository); arrangement re-encoded from its README",
+			"licence_id": "MIT",
+			"reencoded": true
 		},
 		"handsdown": {
 			"name": "Hands Down (Alan Reiser)",
 			"url": "https://github.com/moutis/HandsDown/tree/e8f532f62cf8e0537138aad3c75703cf705703dc",
 			"commit": "e8f532f62c",
 			"date": "2026-09-24",
-			"licence": "GPL-3.0 (repository); arrangements re-encoded"
+			"licence": "GPL-3.0 (repository); arrangements re-encoded",
+			"licence_id": "GPL-3.0",
+			"reencoded": true
 		},
 		"klanext": {
 			"name": "KLAnext",
 			"url": "https://klanext.keyboard-design.com/",
 			"version": "0.06",
 			"date": "2026-11-19",
-			"licence": "no licence published (closed-source site by Ian Douglas; user-submitted layout files, listed in its db.js); arrangements re-encoded, no file or corpus redistributed"
+			"licence": "no licence published (closed-source site by Ian Douglas; user-submitted layout files, listed in its db.js); arrangements re-encoded, no file or corpus redistributed",
+			"licence_id": null,
+			"reencoded": true
 		},
 		"ergol_repo": {
 			"name": "Ergo-L repository (keymaps)",
 			"url": "https://github.com/Nuclear-Squid/ergol/tree/03c6c7c8b329d53dcf9c8a5b40a82f75e80b64c1/keymaps",
 			"commit": "03c6c7c8b3",
 			"date": "2026-09-22",
-			"licence": "WTFPL 2 (repository, « Copyright © 2024 Léo Cazenave »); arrangements re-encoded; an earlier version names its commit in its source_path (« commit:path »)"
+			"licence": "WTFPL 2 (repository, « Copyright © 2024 Léo Cazenave »); arrangements re-encoded; an earlier version names its commit in its source_path (« commit:path »)",
+			"licence_id": "WTFPL",
+			"reencoded": true
 		},
 		"cyanophage": {
 			"name": "cyanophage",
 			"url": "https://github.com/cyanophage/cyanophage.github.io/tree/b02780b39d871cf9cad7306ec9b89c60ed4eaa30",
 			"commit": "b02780b39d",
 			"date": "2026-06-12",
-			"licence": "no licence published (repository); arrangements re-encoded, no file redistributed"
+			"licence": "no licence published (repository); arrangements re-encoded, no file redistributed",
+			"licence_id": null,
+			"reencoded": true
 		},
 		"erglace_cmoinard": {
 			"name": "Erglace (cmoinard)",
 			"url": "https://github.com/cmoinard/Erglace/tree/5ec95161ace6f3757222050c6ef99ce5a8be3fdd",
 			"commit": "5ec95161ac",
 			"date": "2026-05-28",
-			"licence": "no licence published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40"
+			"licence": "no licence published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
+			"licence_id": null,
+			"reencoded": true
 		},
 		"erglace_lysquid": {
 			"name": "Erglace (Lysquid)",
 			"url": "https://github.com/Lysquid/Erglace/tree/v0.1.0",
 			"commit": "285a77409d",
 			"date": "2024-02-17",
-			"licence": "no licence published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40"
+			"licence": "no licence published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
+			"licence_id": null,
+			"reencoded": true
 		},
 		"ergaie_macdamien": {
 			"name": "Ergaie (MacDamien)",
 			"url": "https://github.com/MacDamien/Ergaie/tree/4bb64d98eb7b9b5f1478810e03934e14908d77bb/layouts",
 			"commit": "4bb64d98eb",
 			"date": "2024-12-08",
-			"licence": "no licence published; arrangement re-encoded"
+			"licence": "no licence published; arrangement re-encoded",
+			"licence_id": null,
+			"reencoded": true
 		},
 		"colemak_french_touch": {
 			"name": "Colemak French Touch (Cédric Rossi)",
 			"url": "https://codeberg.org/cedricr/colemak-french-touch/src/commit/e3bfbd43853a1584ec9a24c619e22df8b36a4b33",
 			"commit": "e3bfbd4385",
 			"date": "2024-06-02",
-			"licence": "MIT (repository, « Copyright (c) 2024 Cédric Rossi »); arrangement re-encoded"
+			"licence": "MIT (repository, « Copyright (c) 2024 Cédric Rossi »); arrangement re-encoded",
+			"licence_id": "MIT",
+			"reencoded": true
 		},
 		"x_keyboard": {
 			"name": "x-keyboard (OneDeadKey)",
 			"url": "https://github.com/OneDeadKey/x-keyboard/tree/554fa347b5150aa8a1eff64517a76616db5cb25a/layouts",
 			"commit": "554fa347b5",
 			"date": "2019-06-05",
-			"licence": "MIT (repository, « Copyright (c) 2019 Fabien Cazenave »); its layouts/ JSON, generated from xkeyboard-config by its make_layouts.sh; arrangements re-encoded"
+			"licence": "MIT (repository, « Copyright (c) 2019 Fabien Cazenave »); its layouts/ JSON, generated from xkeyboard-config by its make_layouts.sh; arrangements re-encoded",
+			"licence_id": "MIT",
+			"reencoded": true
 		},
 		"ergopti_kalamine": {
 			"name": "Ergopti (Kalamine files)",
 			"commit": "98b663bfa3",
 			"date": "2026-11-25",
-			"licence": "the repository's own Kalamine builds of earlier Ergopti versions (apps/ergoptia/old/kalamine); arrangements re-encoded"
+			"licence": "the repository's own Kalamine builds of earlier Ergopti versions (apps/ergoptia/old/kalamine); arrangements re-encoded",
+			"licence_id": "MIT",
+			"reencoded": true
 		},
 		"erglace_ng_cyxae": {
 			"name": "Erglace-ng (cyxae)",
 			"url": "https://github.com/cyxae/erglace-ng/tree/cda815539f8a8872b8a51bbbf437dd2808b52061",
 			"commit": "cda815539f",
 			"date": "2025-11-04",
-			"licence": "no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40"
+			"licence": "no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
+			"licence_id": null,
+			"reencoded": true
 		}
 	},
 	"layouts": [

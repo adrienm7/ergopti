@@ -40,7 +40,7 @@ local function read(path)
 end
 
 local function pump_until(predicate)
-	local deadline = uv.hrtime() + 2000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat uv.run("nowait"); uv.sleep(1) until predicate() or uv.hrtime() >= deadline
 	assert(predicate(), "owned native process did not acknowledge its transition")
 end

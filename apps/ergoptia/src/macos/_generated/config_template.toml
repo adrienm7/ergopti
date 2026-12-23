@@ -711,6 +711,21 @@ secondary_star = "open_hotstrings_editor"
 
 
 
+[shortcuts.sequences]
+release-left_ctrl-left_shift = "hotstring_palette"
+
+
+
+[shortcuts.sequence_settings]
+double_tap_window_ms = 300
+next_key_timeout_ms = 1500
+leader = ""
+unknown_continuation = "pass"
+show_hints = true
+hint_delay_ms = 400
+
+
+
 [shortcuts.tap_keys]
 number_row_left = "none"
 number_row_right_1 = "none"
@@ -721,6 +736,15 @@ number_row_right_2 = "none"
 [shortcuts.caps_word]
 idle_timeout_seconds = 10
 terminators = ["space", "nbsp", "nnbsp", "tab", "enter", "comma", "semicolon", "period"]
+
+
+
+[shortcuts.caps_word.keys]
+navigation = true
+shortcut = true
+tap_action = true
+other_key = true
+deletion = false
 
 
 

@@ -56,9 +56,15 @@ const NOT_SUITE_ENTRIES = new Set([
 	// The pre-push hook's verdict store (npm run verdict), a tool rather than a
 	// check; the suite runs its own test, test-push-verdict.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'push-verdict.cjs'),
+	// Observes which folders the checks read (npm run record:check-scans), a tool;
+	// the suite runs its own test, test-check-scans.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'record-check-scans.cjs'),
 	// The Windows layout-matrix shard's summary table: the CI step runs it after
 	// the AHK matrix, it reports results and checks nothing on its own.
 	path.posix.join(repoPaths.rel('tools.test'), 'layout-matrix-summary.cjs'),
+	// The stress runner repeats whole suites for hours at will; its plan has its
+	// own test, test-stress-plan.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'stress-tests.cjs'),
 	'tools/test/test-properties.cjs', // property + mutation pass, run under --full
 	// Python suites: verify-change's xkb-python gate and linux-layout.yml run
 	// them; the JS suite stays free of a Python dependency.
@@ -182,6 +188,13 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium checks multiline values in the personal information editor;
 	// the shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/personal-info-editor.playwright.cjs',
+	// Real Chromium records and composes shortcuts in the sequence editor; the
+	// shared UI browser lane of Core / js runs it as its own step.
+	path.posix.join(
+		repoPaths.rel('tools.test'),
+		'browser',
+		'shortcut-sequences-editor.playwright.cjs'
+	),
 	// Real Chromium drives the field report window's progress, end of run and
 	// actions; the shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/field-report-window.playwright.cjs',

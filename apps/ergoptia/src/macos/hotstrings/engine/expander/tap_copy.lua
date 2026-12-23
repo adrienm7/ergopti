@@ -24,7 +24,11 @@
 ---    when it still did not.
 --- 3. Nothing is logged on the event taps: every log line, the configuration
 ---    lookup and the check start run after the callback returned.
---- 4. One log line per watched tap, so a field report decides why a copy was
+--- 4. A key with a tap dance sends its copy once no further tap can count:
+---    the window then lasts as long as that wait, read after the callback, and
+---    a second press of the same key within it ends the watch without a word,
+---    since the dance then runs another action, also when the copy already ran.
+--- 5. One log line per watched tap, so a field report decides why a copy was
 ---    missing: held past the threshold, cancelled, or sent and lost.
 --- ==============================================================================
 
@@ -50,7 +54,8 @@ local KEY_FLAGS = {
 local COPY_COMMAND_KEYCODE = 55
 
 -- Karabiner posts a tap's output at the release itself; a Cmd+C stamped later
--- than this after the release was typed by the hand, not by the tap.
+-- than this after the release was typed by the hand, not by the tap. A tap
+-- dance adds the wait of its key (the tap_wait_ms port).
 M.ATTRIBUTION_WINDOW_MS = 100
 
 -- The tap action whose output is watched.
@@ -67,6 +72,8 @@ Owner.__index = Owner
 ---   event_flags = function(event) -> table, the event's modifier flags,
 ---   event_chars = function(event) -> string, its characters ignoring modifiers,
 ---   key_config = function(key_id) -> tap_action|nil, threshold_ms|nil,
+---   tap_wait_ms = function(key_id) -> number, how long after its key-down the
+---     key's tap may still run, 0 for a key with no tap dance,
 ---   log = function(level, fmt, ...), the central logger,
 ---   checker = table, a tap_hold.copy_check checker,
 --- }
@@ -74,7 +81,7 @@ Owner.__index = Owner
 function M.new(ports)
 	assert(type(ports) == "table", "tap_copy.new: ports must be a table")
 	for _, name in ipairs({ "change_count", "duration_ms", "defer", "event_flags", "event_chars",
-		"key_config", "log" }) do
+		"key_config", "tap_wait_ms", "log" }) do
 		assert(type(ports[name]) == "function", "tap_copy.new: port '" .. name .. "' must be a function")
 	end
 	assert(type(ports.checker) == "table" and type(ports.checker.start) == "function",
@@ -175,6 +182,16 @@ function Owner:modifier_edge(keycode, flags, stamp)
 	if self.retry_token and not (keycode == COPY_COMMAND_KEYCODE and self.down[keycode]
 		and type(flags) == "table" and flags.cmd ~= true) then self.retry_token = nil end
 	if not self.down[keycode] and type(flags) == "table" and flags[flag] == true then
+		-- The next tap of a dance whose copy ran at its release (Copy, then Cut).
+		local copied = self.copied
+		self.copied = nil
+		if copied and copied.key_id == M.KEY_IDS[keycode] then
+			local since = self.ports.duration_ms(copied.stamp, stamp)
+			if type(since) == "number" and since >= 0 and since <= copied.wait_ms then
+				self.down[keycode] = true
+				return
+			end
+		end
 		if self.released ~= nil then
 			if keycode == COPY_COMMAND_KEYCODE and next(self.down) == nil then
 				self.down[keycode] = true
@@ -182,6 +199,10 @@ function Owner:modifier_edge(keycode, flags, stamp)
 			end
 			local released = self.released
 			self.released = nil
+			if released.wait_ms > 0 and released.key_id == M.KEY_IDS[keycode] then
+				self.down[keycode] = true
+				return
+			end
 			self:report_missing(released, "another modifier came first")
 		end
 		if self.candidate == nil and next(self.down) == nil then
@@ -201,7 +222,12 @@ function Owner:modifier_edge(keycode, flags, stamp)
 		key_id = M.KEY_IDS[keycode],
 		held_ms = self.ports.duration_ms(candidate.stamp, stamp),
 		stamp = stamp,
+		wait_ms = 0,
 	}
+	local released, generation = self.released, self.generation
+	self.ports.defer("tap copy wait", function()
+		if self.generation == generation then released.wait_ms = self.ports.tap_wait_ms(released.key_id) end
+	end)
 end
 
 --- Observes a click: whatever modifier is down is used with it.
@@ -238,10 +264,12 @@ function Owner:key_down(event, stamp, lateness_ms)
 	local copy = type(flags) == "table" and flags.cmd == true and not flags.ctrl and not flags.alt
 		and not flags.shift and ports.event_chars(event) == "c"
 	local gap_ms = ports.duration_ms(released.stamp, stamp)
-	if not copy or type(gap_ms) ~= "number" or gap_ms < 0 or gap_ms > M.ATTRIBUTION_WINDOW_MS then
+	if not copy or type(gap_ms) ~= "number" or gap_ms < 0
+		or gap_ms > M.ATTRIBUTION_WINDOW_MS + released.wait_ms then
 		self:report_missing(released, copy and "the Cmd+C timing did not match the tap" or "the next key was not Cmd+C")
 		return
 	end
+	self.copied = released
 	-- Read now: the application has not received this Cmd+C yet.
 	local baseline = ports.change_count()
 	local target = nil
@@ -273,7 +301,7 @@ end
 --- Forgets every press in flight and abandons a pending check.
 function Owner:stop()
 	self.generation = self.generation + 1
-	self.down, self.candidate, self.released, self.retry_token = {}, nil, nil, nil
+	self.down, self.candidate, self.released, self.copied, self.retry_token = {}, nil, nil, nil, nil
 	self.ports.checker:stop()
 end
 

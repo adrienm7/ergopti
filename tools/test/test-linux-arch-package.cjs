@@ -12,6 +12,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -131,7 +132,7 @@ try {
 				'printf "%s\\0" "${arch[@]}" > "$4/architectures"\n' +
 				'printf "%s\\0" "${source[@]}" > "$4/sources"\npackage\n',
 			encoding: 'utf8',
-			timeout: 120000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assert.equal(staged.status, 0, staged.stderr || staged.stdout || staged.error?.message);
@@ -230,7 +231,7 @@ try {
 		return spawnSync(bashExecutable(), [wrapper, ...args], {
 			env: { ...env, ...extra },
 			encoding: 'utf8',
-			timeout: 15000
+			timeout: HANG_BOUND_MS
 		});
 	};
 	const launch = (...args) => launchWithEnvironment({}, ...args);
@@ -392,7 +393,7 @@ try {
 			spawnSync(bashExecutable(), [wrapper, '--help'], {
 				env: probeEnv,
 				encoding: 'utf8',
-				timeout: 15000
+				timeout: HANG_BOUND_MS
 			});
 		const resolved = readData();
 		assert.equal(resolved.status, 0, resolved.stderr);
@@ -476,7 +477,7 @@ try {
 			return spawnSync(
 				bashExecutable(),
 				['-c', 'set -euo pipefail; source "$1"; "$2"', 'arch-hook', relocatedHook, action],
-				{ env, encoding: 'utf8', timeout: 15000 }
+				{ env, encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 		};
 		const ownedScratchEntries = fs.readdirSync(scratch).sort();

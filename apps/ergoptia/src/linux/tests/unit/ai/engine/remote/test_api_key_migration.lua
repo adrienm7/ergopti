@@ -252,10 +252,8 @@ helpers.describe("api_key_migration: a locked keyring never delays input readine
 		with_migration(function(migration, _, store, scheduler, log)
 			blocking_tool()
 			probe("")
-			local before = uv.hrtime()
 			helpers.assert_eq(migration.start(), true)
-			local elapsed_ms = (uv.hrtime() - before) / 1e6
-			helpers.assert_true(elapsed_ms < 100, "start() returns at once, not after the store: " .. elapsed_ms .. " ms")
+			helpers.assert_nil(read(DIR .. "/blocked.pid"), "start() returns before the store's tool runs")
 			helpers.assert_eq(scheduler.pending()[1].delay_s, 0, "the first attempt waits for the next loop turn")
 			scheduler.fire()
 			helpers.assert_eq(migration.status(), "running")

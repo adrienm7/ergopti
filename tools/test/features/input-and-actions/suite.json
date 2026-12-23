@@ -798,7 +798,7 @@
 		{
 			"id": "capsword-fixed-exits-single-source",
 			"ordinal": 594,
-			"name": "CapsWord fixed exits are one list: the shared policy, the macOS Karabiner anchor, Windows virtual keys and Linux hook names",
+			"name": "CapsWord's lists of keys are one: the shared policy, its AutoHotkey port and the names Windows and Linux report",
 			"cmd": "node",
 			"args": ["tools/test/test-capsword-fixed-exits-single-source.cjs"],
 			"repro": "npm run test:capsword-fixed-exits-single-source"
@@ -1070,8 +1070,32 @@
 			"repro": "npm run test:hotstring-english-words"
 		},
 		{
+			"id": "terminal-copy-never-interrupts",
+			"ordinal": 930,
+			"name": "Copy never sends Ctrl+C to a terminal, and every terminal a driver knows has its own keys",
+			"cmd": "node",
+			"args": ["tools/test/test-terminal-copy-never-interrupts.cjs"],
+			"repro": "node tools/test/test-terminal-copy-never-interrupts.cjs"
+		},
+		{
+			"id": "shortcut-sequences-corpus",
+			"ordinal": 931,
+			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
+			"repro": "npm run test:shortcut-sequences-corpus"
+		},
+		{
+			"id": "shortcut-sequences-recorder",
+			"ordinal": 933,
+			"name": "the trigger recorder writes a double tap, a chord sequence or a leader sequence the way it is pressed, on each platform",
+			"cmd": "node",
+			"args": ["tools/test/test-shortcut-sequences-recorder.cjs"],
+			"repro": "npm run test:shortcut-sequences-recorder"
+		},
+		{
 			"id": "recommended-settings-agree",
-			"ordinal": 944,
+			"ordinal": 950,
 			"name": "no recommended setting hides another one: pairs, script chords, the CapsWord rule and the navigation layer agree on every OS",
 			"cmd": "node",
 			"args": ["tools/test/test-recommended-settings-agree.cjs"],
@@ -1079,11 +1103,19 @@
 		},
 		{
 			"id": "layer-key-words",
-			"ordinal": 947,
+			"ordinal": 952,
 			"name": "every layer action reads on a drawn key, on two lines and uncut, in every language",
 			"cmd": "node",
 			"args": ["tools/test/test-layer-key-words.cjs"],
 			"repro": "npm run test:layer-key-words"
+		},
+		{
+			"id": "tap-dance-fields-single-source",
+			"ordinal": 966,
+			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
+			"cmd": "node",
+			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
+			"repro": "node tools/test/test-tap-dance-fields-single-source.cjs"
 		}
 	]
 }

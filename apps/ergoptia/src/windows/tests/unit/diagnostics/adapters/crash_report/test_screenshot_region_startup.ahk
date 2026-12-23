@@ -276,7 +276,7 @@ _GRS_SequenceErrorDebt(State, Ports) {
 	State["timers"].Push(Timer)
 	SetTimer(Timer, -1)
 	Started := A_TickCount
-	while CBClipboardOwner.restore_debt && !IsObject(State["timer_error"]) && A_TickCount - Started < 2000
+	while CBClipboardOwner.restore_debt && !IsObject(State["timer_error"]) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	if IsObject(State["timer_error"])
 		throw State["timer_error"]

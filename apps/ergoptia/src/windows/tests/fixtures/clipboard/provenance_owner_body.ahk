@@ -69,7 +69,7 @@ KL_FocusedHostHwnd() {
 			"The clipboard filter must first capture the genuine public A snapshot.")
 		SetTimer(_KPCO.TransitionTimer, -1)
 		Started := A_TickCount
-		while !_KPCO.TransitionDone && TickElapsed(Started) < 2000
+		while !_KPCO.TransitionDone && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KPCO_Require(_KPCO.TransitionDone && _KPCO.TransitionCalls == 1,
 			"The real B focus timer must settle before the original probe returns.")
@@ -224,7 +224,7 @@ _KPCO_Exercise() {
 		CopyTick := KLClip.last_copy_tick
 		SetTimer(_KPCO.PauseTimer, -1)
 		Started := A_TickCount
-		while !_KPCO.ResumeDone && TickElapsed(Started) < 2000
+		while !_KPCO.ResumeDone && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		if IsObject(_KPCO.Failure)
 			throw _KPCO.Failure

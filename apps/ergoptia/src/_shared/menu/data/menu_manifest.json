@@ -1841,6 +1841,20 @@
 			]
 		},
 		{
+			"type": "command",
+			"id": "shortcut_sequences_open",
+			"i18n": "menu.shortcuts.sequences.open"
+		},
+		{
+			"type": "list",
+			"id": "shortcut_sequences_notices",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"reason_key": "platform_reason.macos_switches_input_sources_with_a_key"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -1939,6 +1953,26 @@
 			"disabled_when": [
 				"selection_caps_word_ready"
 			],
+			"platforms": [
+				"linux"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"shortcut_sequences_layout_switch_rows": [
+		{
+			"type": "label",
+			"id": "shortcut_sequences_layout_switch_stopped",
+			"i18n": "shortcut_sequences.editor.layout_switch.stopped",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "label",
+			"id": "shortcut_sequences_layout_switch_both",
+			"i18n": "shortcut_sequences.editor.layout_switch.both",
 			"platforms": [
 				"linux"
 			],
@@ -2242,6 +2276,88 @@
 		{
 			"type": "include",
 			"section": "tap_hold_key_delay_tail"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_dance_tail",
+			"present_when": "tap_hold_key_takes_dance"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_no_dance_tail",
+			"present_when": "tap_hold_key_lacks_dance"
+		}
+	],
+	"tap_hold_key_dance_tail": [
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.tapholds.key_dance_header"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_dance_risk_rows",
+			"present_when": "tap_hold_key_dance_is_risky"
+		},
+		{
+			"type": "list",
+			"id": "tap_hold_key_dance_slots"
+		}
+	],
+	"tap_hold_key_dance_risk_rows": [
+		{
+			"type": "label",
+			"id": "tap_hold_key_dance_risk",
+			"i18n": "menu.tapholds.key_dance_risk"
+		}
+	],
+	"tap_hold_key_no_dance_tail": [
+		{
+			"type": "---",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "section_header",
+			"id": "tap_hold_key_no_dance_header",
+			"i18n": "menu.tapholds.key_dance_header",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "label",
+			"id": "tap_hold_key_no_dance_reason",
+			"i18n": "menu.tapholds.key_dance_several_keys",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"tap_hold_dance_slot_rows": [
+		{
+			"type": "command",
+			"id": "tap_hold_dance_tap",
+			"i18n": "menu.tapholds.key_dance_tap",
+			"caption_getters": [
+				"tap_hold_dance_taps",
+				"tap_hold_dance_slot_caption"
+			]
+		},
+		{
+			"type": "command",
+			"id": "tap_hold_dance_hold",
+			"i18n": "menu.tapholds.key_dance_hold",
+			"caption_getters": [
+				"tap_hold_dance_taps",
+				"tap_hold_dance_slot_caption"
+			]
 		}
 	],
 	"tap_hold_key_delay_tail": [
@@ -2600,6 +2716,17 @@
 		{
 			"type": "list",
 			"id": "caps_word_terminators"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.caps_word.keys_header"
+		},
+		{
+			"type": "list",
+			"id": "caps_word_key_kinds"
 		},
 		{
 			"type": "---"

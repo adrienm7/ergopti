@@ -286,7 +286,7 @@ _TCF_HookDeliversTheCaret() {
 		DllCall("User32\NotifyWinEvent", "UInt", EVENT_OBJECT_LOCATIONCHANGE, "Ptr", A_ScriptHwnd,
 			"Int", OBJID_CARET - 0x100000000, "Int", 0)
 		Started := A_TickCount
-		while !UIASWFollowState.armed && A_TickCount - Started < 2000
+		while !UIASWFollowState.armed && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(UIASWFollowState.armed, "the announced caret move arms one read")
 	} finally {

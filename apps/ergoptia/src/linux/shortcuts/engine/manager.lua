@@ -50,6 +50,7 @@ local EvdevCodes = require("platform.input.evdev_codes")
 local Monotonic = require("core.logger.engine.monotonic")
 local CapsWordPolicy = require("keyboard.engine.caps_word_auto_off")
 local CapsWordAutoOff = require("shortcuts.engine.caps_word_auto_off")
+local CapsWordContacts = require("shortcuts.engine.caps_word_contacts")
 local ConfigKeys = require("settings.engine.keys")
 local LOG = "shortcuts.engine.manager"
 local _configuration_owner = nil
@@ -535,6 +536,7 @@ local function start_caps_word()
 	end
 	_caps_word_session = session
 	_caps_word_active = true
+	CapsWordContacts.reset()
 	_caps_word_policy, _caps_word_last_ms = policy, Monotonic.now_ms()
 	local delay = CapsWordPolicy.idle_delay_ms(policy)
 	if delay then schedule_idle_check(_caps_word_session, delay) end
@@ -599,24 +601,39 @@ function M.caps_word_observe_text(ch)
 	return false
 end
 
---- Ends CapsWord on a control key that is a checked delimiter (a modified Tab
---- or Enter reaches the control callback, not the text one).
---- @param key_name string The hook's control-key name.
+--- Ends CapsWord on a key that types nothing, or on a shortcut, as its checkbox
+--- says. The hook reports the key that comes out: a tap-hold's, a layer's or a
+--- remap's as the physical one.
+--- @param key_name string The hook's control-key name; "shortcut" for a chord on
+---   a key that types.
+--- @param detail table|nil `{ mods, repeated }` as the hook reports them.
 --- @return boolean ended
-function M.caps_word_observe_control(key_name)
+function M.caps_word_observe_control(key_name, detail)
 	if not observe_caps_word_keystroke() then return false end
-	-- Escape, Delete, the arrows, Home/End, Page Up/Down and F1-F12 always end it,
-	-- as macOS's fixed exits do; the hook spells two of them without the underscore.
-	local neutral = CAPS_WORD_HOOK_KEY_NAMES[key_name] or key_name
-	if CapsWordPolicy.is_fixed_exit_key(neutral) then
-		end_caps_word("editing key " .. key_name)
-		return true
+	-- A held key decides once: the chord that started CapsWord, still down, must
+	-- not end it with its own repeat.
+	if detail and detail.repeated then return false end
+	local mods = detail and detail.mods or {}
+	local ends
+	if key_name == "shortcut" then ends = CapsWordPolicy.ends_on_chord(_caps_word_policy, mods)
+	else
+		local neutral = CAPS_WORD_HOOK_KEY_NAMES[key_name] or key_name
+		ends = CapsWordPolicy.ends_on_keystroke(_caps_word_policy, neutral, mods)
 	end
-	if CapsWordPolicy.is_terminator_key(key_name) and CapsWordPolicy.ends_on_key(_caps_word_policy, key_name) then
-		end_caps_word("delimiter key " .. key_name)
-		return true
-	end
-	return false
+	if ends then end_caps_word("key " .. key_name) end
+	return ends
+end
+
+--- Ends CapsWord on the catalogue action a tap-hold or a key pair runs, as its
+--- checkbox says. Asked before the action runs: one that starts CapsWord finds
+--- it off.
+--- @param action string Catalogue action id.
+--- @return boolean ended
+function M.caps_word_observe_action(action)
+	if not _caps_word_active or not _caps_word_policy then return false end
+	local ends = CapsWordPolicy.ends_on_action(_caps_word_policy, action)
+	if ends then end_caps_word("action " .. action) end
+	return ends
 end
 
 --- Ends CapsWord on a pointer event of a checked kind.
@@ -631,17 +648,33 @@ function M.caps_word_observe_pointer(kind)
 	return false
 end
 
+--- Ends CapsWord when a touch report closes on a finger or a pen that landed.
+--- Anything but a touch report is ignored: caps_word_observe_pointer_event reads it.
+--- @param kind_of_event string "contact", "frame", "reset" or "dropped".
+--- @param code integer|nil The event's evdev code.
+--- @param value integer|nil
+--- @param source string|nil The pointer's reader slot.
+--- @return boolean ended
+function M.caps_word_observe_touch(kind_of_event, code, value, source)
+	if not _caps_word_active or not CapsWordContacts.landed(kind_of_event, code, value, source) then return false end
+	return M.caps_word_observe_pointer(CapsWordAutoOff.pointer_kind_of_contact())
+end
+
 --- Ends CapsWord on a native pointer event of a checked kind, named here so
 --- the daemon's main() captures no pointer-kind table of its own (it sits at
 --- LuaJIT's 60-upvalue limit).
 --- @param kind_of_event string "press" (a button), "motion" (an EV_REL report) or
 --- "absolute_motion" (a changed EV_ABS coordinate).
---- @param code integer The button's evdev code for a press.
+--- @param code integer|nil The button's evdev code for a press.
 --- @return boolean ended
 function M.caps_word_observe_pointer_event(kind_of_event, code)
 	if not _caps_word_active then return false end
 	local kind
-	if kind_of_event == "press" then kind = CapsWordAutoOff.pointer_kind_of_button(code)
+	if kind_of_event == "press" then
+		kind = CapsWordAutoOff.pointer_kind_of_button(code)
+		-- The hook reports a landing as a press too, before its report says
+		-- whether it is a palm: the report decides.
+		if kind == CapsWordAutoOff.pointer_kind_of_contact() then return false end
 	else kind = CapsWordAutoOff.pointer_kind_of_motion() end
 	return M.caps_word_observe_pointer(kind)
 end

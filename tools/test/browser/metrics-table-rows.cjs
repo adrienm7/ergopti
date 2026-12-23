@@ -74,6 +74,7 @@ function tableState() {
 async function exerciseTableRows(page) {
 	// A window reads its first range once: it opens again on this one.
 	await page.reload();
+	await page.evaluate(() => window.show_typing_view('tables'));
 	await page.evaluate(publish, [SEQUENCES, FEW]);
 	await page.waitForFunction(
 		(few) => document.querySelectorAll('#metrics_table tbody .row-num').length === few,

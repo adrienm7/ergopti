@@ -112,13 +112,19 @@ def keysym_to_text(keysym: str, names: dict) -> str:
     return names.get(keysym, "")
 
 
+# The XKB keys written only for a layout that types on them (macOS 93, 94 and 95).
+EXTRA_KEYS = {"AE13", "AB11", "KPPT"}
+
+
 class RegistryConversionTests(unittest.TestCase):
     def test_every_registry_layout_converts(self):
         entries = registry_entries()
         self.assertGreaterEqual(len(entries), 5)
         for entry in entries:
             result = convert_registry_layout(entry["id"])
-            self.assertEqual(len(result.key_symbols), 49, entry["id"])
+            # The 49 keys of every board, and the JIS, ABNT and keypad ones a layout types on.
+            extra = len(EXTRA_KEYS & result.key_symbols.keys())
+            self.assertEqual(len(result.key_symbols) - extra, 49, entry["id"])
             self.assertIn('xkb_symbols "%s"' % entry["id"], result.symbols_text)
             self.assertTrue(result.compose_text.startswith('include "%L"'), entry["id"])
             self.assertEqual(result.conflicts, [], entry["id"])
@@ -200,7 +206,9 @@ class RegistryConversionTests(unittest.TestCase):
                     if keysym == keylayout_to_xkb.NO_SYMBOL:
                         continue
                     for state, (output, _next) in layout.actions[key[1]].whens.items():
-                        if state == "none" or not output:
+                        # A control output (Optimot's Return in a locked mode) is no
+                        # character, so no sequence types it, as on the base levels.
+                        if state == "none" or not printable(output):
                             continue
                         for prefix in result.dead_sequences.get(state, []):
                             checked += 1

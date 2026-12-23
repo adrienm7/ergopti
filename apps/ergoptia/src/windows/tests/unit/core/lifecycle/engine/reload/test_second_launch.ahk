@@ -266,7 +266,7 @@ _SL2_ARunningOwnerIsClosedAndReplaced() {
 		. "Persistent()`nSetTimer(() => ExitApp(9), -60000)`n", Script, "UTF-8")
 	try {
 		Run(Quote . A_AhkPath . Quote . " /ErrorStdOut " . Quote . Script . Quote, Folder, "Hide", &OwnerPid)
-		Deadline := A_TickCount + 20000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !FileExist(Session) && A_TickCount < Deadline
 			Sleep(50)
 		Assert(FileExist(Session) != "", "the owner fixture must start and publish its session")
@@ -290,6 +290,32 @@ _SL2_ARunningOwnerIsClosedAndReplaced() {
 		try DirDelete(Folder, true)
 	}
 }
+
+_SL2_AWaitServesTheKeys() {
+	Never := DllCall("Kernel32\CreateEventW", "Ptr", 0, "Int", true, "Int", false, "Ptr", 0, "Ptr")
+	Later := DllCall("Kernel32\CreateEventW", "Ptr", 0, "Int", true, "Int", false, "Ptr", 0, "Ptr")
+	Heard := []
+	Note(*) {
+		Heard.Push(A_TickCount - Started)
+	}
+	try {
+		; A timer stands for the keyboard hook's question: both need this thread's messages.
+		SetTimer(Note, -30)
+		Started := A_TickCount
+		AssertEqual(0x102, _SecondLaunchWait(Never, 400), "nothing ended it")
+		Assert(A_TickCount - Started >= 390, "the whole time was waited")
+		AssertEqual(1, Heard.Length, "the thread answered during the wait, not after it")
+		Assert(Heard[1] < 300, "and at once: " . Heard[1] . " ms")
+		SetTimer(() => DllCall("Kernel32\SetEvent", "Ptr", Later), -30)
+		AssertEqual(1, PLC_WaitServing([Never, Later], 5000), "the second handle ended it, not the time")
+	} finally {
+		SetTimer(Note, 0)
+		DllCall("Kernel32\CloseHandle", "Ptr", Never)
+		DllCall("Kernel32\CloseHandle", "Ptr", Later)
+	}
+}
+Test("second launch: waiting for the previous driver leaves no key waiting (reload-handover-served-wait)",
+	_SL2_AWaitServesTheKeys)
 
 _SL2_AReloadWaitsForASlowExit() {
 	; Three seconds were the whole wait: a previous driver Windows held longer, for the

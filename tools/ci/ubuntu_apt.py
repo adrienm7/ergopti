@@ -8,6 +8,7 @@ import json
 import os
 import re
 from pathlib import Path
+import signal
 import stat
 import subprocess
 import sys
@@ -338,6 +339,11 @@ APT_DOWNLOAD_ATTEMPTS = 3
 APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS = 600
 APT_DOWNLOAD_BACKOFF_SECONDS = (15, 30)
 
+# A caller that something waits for bounds the whole acquisition itself. Stopping
+# from inside keeps the archives already fetched for the cache, which a runner
+# that kills the step does not, so the next run resumes them.
+DEADLINE_ARGUMENT = re.compile(r"--deadline-seconds=([1-9][0-9]{0,4})")
+
 
 def command_prefix(directory):
     """Use the same isolated indexes and signature policy for both operations."""
@@ -635,6 +641,31 @@ def acquire(
                 primary.add_note("Ubuntu private authority cleanup reporting unavailable")
 
 
+class DeadlineReached(Exception):
+    """The caller's own bound: unlike a stalled download, it is never retried."""
+
+
+def within_deadline(arguments, action):
+    """Run the action on the package arguments, inside the deadline they may name."""
+    named = DEADLINE_ARGUMENT.fullmatch(arguments[0]) if arguments else None
+    if named is None:
+        return action(arguments)
+    seconds = int(named[1])
+
+    def stop(_signal, _frame):
+        raise DeadlineReached(
+            f"Ubuntu archives not ready in {seconds} s; the fetched ones are kept"
+        )
+
+    previous = signal.signal(signal.SIGALRM, stop)
+    signal.alarm(seconds)
+    try:
+        return action(arguments[1:])
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
 def apt_source_layout(directory=SOURCES_DIR, listing=SOURCES_LIST):
     """Name every APT source file and its size, never a body, for a refusal note.
 
@@ -677,9 +708,12 @@ def main(arguments):
 
 if __name__ == "__main__":
     try:
-        main(sys.argv[1:])
+        within_deadline(sys.argv[1:], main)
     except subprocess.CalledProcessError as failure:
         sys.exit(failure.returncode or 1)
     except subprocess.TimeoutExpired as failure:
         print(f"APT command exceeded {failure.timeout} s and was stopped", file=sys.stderr)
+        sys.exit(1)
+    except DeadlineReached as failure:
+        print(failure, file=sys.stderr)
         sys.exit(1)

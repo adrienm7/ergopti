@@ -175,6 +175,27 @@ function M.register(helpers, shared)
 			helpers.assert_true(Emulation.legend(session("ergopti"), "KeyQ") ~= "", "the top row is emulated")
 		end)
 
+		helpers.it("completes a dead key by the main key's rule, never the keypad's (keypad-composition)", function()
+			local doc = Json.decode(read_all(shared("tests/corpus/layouts/keypad_composition_vectors.json")))
+			local live = Emulation.new_session(Emulation.load(doc.layout, keycodes, doc.convention), rows)
+			Emulation.configure(live, { base = true, alt_gr = true, number_row = "native", edges = false,
+				layout = { emulate_number_row = false, emulate_top_row = true, emulate_home_row = true,
+					emulate_bottom_row = true } })
+			helpers.assert_true(#doc.vectors >= 3, "the corpus holds its vectors")
+			for _, vector in ipairs(doc.vectors) do
+				local _, pending = Emulation.decide(live, by_scan.SC01A, false, false, false, false, false, false)
+				helpers.assert_eq(pending, "", vector.id .. ": the dead key waits")
+				local decision, text = Emulation.decide(live, by_scan.SC002, false, false, false, false, false, false,
+					vector.native)
+				helpers.assert_eq(decision, Emulation.TYPE, vector.id)
+				helpers.assert_eq(text, vector.text, vector.id)
+			end
+			local ok, message = pcall(Emulation.load, doc.refused, keycodes, doc.convention)
+			helpers.assert_true(not ok, "two main keys with different rules are refused")
+			helpers.assert_true(tostring(message):find("ambiguous native composition of '1'", 1, true) ~= nil,
+				"the refusal names the character: " .. tostring(message))
+		end)
+
 		helpers.it("refuses an unknown convention and an uncompiled session", function()
 			local ok = pcall(Emulation.mac_codes, keycodes, "jis")
 			helpers.assert_true(not ok, "an unknown convention raises")

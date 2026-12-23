@@ -35,6 +35,7 @@ const Edits = require('../audit/structure/edits.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
+const { costRatio } = require('./lib/cost-ratio.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
@@ -833,10 +834,12 @@ function run() {
 	// A generated table is one long run of path characters with no file
 	// name in it; the scan stays linear (the first S01 apply spent three
 	// minutes on a 400 KB table, retrying the token at every position).
-	const run = 'a-b_c%d'.repeat(30000);
-	const started = Date.now();
-	Plan.scanFile('tools/z.cjs', `const t = '${run}';`, Plan.referenceContext(MAP));
-	assert.ok(Date.now() - started < 5000, 'a long run of path characters scans in linear time');
+	const context = Plan.referenceContext(MAP);
+	const scan = (repeats) => () =>
+		Plan.scanFile('tools/z.cjs', `const t = '${'a-b_c%d'.repeat(repeats)}';`, context);
+	// Eight times the characters: 8 when linear, 64 when each position rescans.
+	const growth = costRatio(scan(30000), scan(3750), 5);
+	assert.ok(growth < 30, `the scan stays linear, 8 times the characters cost ${growth}`);
 	// Every listed edit still matches the file it names, so the step that
 	// empties its folder rewrites it instead of refusing.
 	const full = Plan.moveMap().map;

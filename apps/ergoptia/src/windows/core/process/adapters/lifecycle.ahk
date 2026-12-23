@@ -443,6 +443,35 @@ PLC_WaitHandle(Handle, TimeoutMs := 0) {
 		return -1
 }
 
+/**
+ * Waits for the first of several handles and answers this thread's messages meanwhile.
+ * A plain wait answers none: the keyboard hook's question waited with it, past the time
+ * Windows gives a hook, so a key was let through and then served as well.
+ * @param {Array} Handles One to 63 handles, none of them 0.
+ * @param {Integer} TimeoutMs
+ * @returns {Integer} What WaitForSingleObject returns for the handle that ended the
+ *   wait, plus its place from 0; 0x102 after the time, 0xFFFFFFFF when it failed.
+ */
+PLC_WaitServing(Handles, TimeoutMs) {
+	; Whatever the process is doing: this runs before the constants of this file are set.
+	static QS_ALLINPUT := 0x4FF, WAIT_TIMEOUT := 0x102
+	List := Buffer(Handles.Length * A_PtrSize)
+	for Handle in Handles
+		NumPut("Ptr", Handle, List, (A_Index - 1) * A_PtrSize)
+	Started := A_TickCount
+	loop {
+		Sleep(-1)
+		Left := Max(TimeoutMs - (A_TickCount - Started), 0)
+		Result := DllCall("User32\MsgWaitForMultipleObjects", "UInt", Handles.Length, "Ptr", List,
+			"Int", false, "UInt", Left, "UInt", QS_ALLINPUT, "UInt")
+		; The place after the last handle is a message.
+		if Result != Handles.Length
+			return Result
+		if Left == 0
+			return WAIT_TIMEOUT
+	}
+}
+
 PLC_SetEventHandle(Handle) {
 	if !Handle
 		return false

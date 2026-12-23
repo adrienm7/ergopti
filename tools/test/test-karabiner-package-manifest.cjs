@@ -3,6 +3,7 @@
 /** Runs package identity and cache rejection behavior on every build host. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
@@ -11,7 +12,7 @@ const python = candidates.find(
 	(command) =>
 		spawnSync(command, ['--version'], {
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		}).status === 0
 );
 if (!python) throw new Error('Python is required to verify Karabiner package identity');
@@ -21,7 +22,7 @@ const result = spawnSync(
 	{
 		cwd: root,
 		stdio: 'inherit',
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	}
 );
 if (result.error) throw result.error;

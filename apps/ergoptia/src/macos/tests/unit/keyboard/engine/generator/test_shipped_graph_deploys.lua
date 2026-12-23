@@ -274,9 +274,17 @@ helpers.describe("the shipped rule graph deploys (json-shared-tables)", function
 	end)
 
 	helpers.it("a graph whose manipulators share a table is refused where it is built (json-shared-tables)", function()
-		-- The codec as it was: hs.json.decode's graph passed through unchanged.
+		-- A codec whose graph shares a table: two of capsword.json's Caps Lock exits.
 		local sharing_codec = {
-			decode = function(raw) return hs.json.decode(raw), nil end,
+			decode = function(raw)
+				local graph = hs.json.decode(raw)
+				local exit = nil
+				for _, manipulator in ipairs(type(graph) == "table" and graph.manipulators or {}) do
+					if manipulator.from.key_code == "caps_lock" then exit = manipulator end
+				end
+				if exit then table.insert(graph.manipulators, exit) end
+				return graph, nil
+			end,
 			encode = function(value) return hs.json.encode(value), nil end,
 		}
 		with_generator(nil, sharing_codec, function(env)

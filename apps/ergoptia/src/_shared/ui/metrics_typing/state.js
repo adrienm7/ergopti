@@ -72,6 +72,16 @@ const app_state = {
 		kc_physical: {}
 	},
 	time_series: {},
+	// The selection's words per minute, as the speed card writes it.
+	average_wpm: 0,
+	// The share of pairs typed with one finger, as the SFB card writes it, or null.
+	sfb_share: null,
+	// The view on screen (main.js), or null while the page has none: all is drawn.
+	shown_view: null,
+	// Whether the heatmaps draw Escape and F1 to F12.
+	function_row: false,
+	// Told after each render, so that the answer block follows (main.js).
+	on_render: null,
 	hourly_series: {},
 	minute5_series: {},
 	available_apps: [],
@@ -218,8 +228,12 @@ const CONTROL_KEY_LABELS = new Set([
 // confused with a dead-key character the user actually typed (e.g. ⌫ could be
 // a dead key output, "BackSpace" is unambiguous).
 const CONTROL_KEY_SYMBOLS = {
-	'[bs]': 'BackSpace',
-	backspace: 'BackSpace',
+	get '[bs]'() {
+		return _t('key_name.backspace');
+	},
+	get backspace() {
+		return _t('key_name.backspace');
+	},
 	escape: 'Escape',
 	'[esc]': 'Escape',
 	return: 'Return',
@@ -248,9 +262,16 @@ const CONTROL_KEY_SYMBOLS = {
 	'[pagedown]': 'PageDown',
 	capslock: 'CapsLock',
 	'[caps]': 'CapsLock',
-	space: 'Space',
-	' ': 'Space',
-	'[space]': 'Space',
+	// Named in the interface language, which lands after this file runs.
+	get space() {
+		return _t('key_name.space');
+	},
+	get ' '() {
+		return _t('key_name.space');
+	},
+	get '[space]'() {
+		return _t('key_name.space');
+	},
 	'\u00A0': 'NBSP',
 	'\u202F': 'NNBSP',
 	'[f1]': 'F1',
@@ -482,38 +503,27 @@ function _finger_label(key) {
 	return (window._i18n_strings && window._i18n_strings['ui_typing.finger.' + key]) || key;
 }
 
-const FINGER_LABELS_FR = {
-	get l_pinky() {
-		return _finger_label('l_pinky');
-	},
-	get l_ring() {
-		return _finger_label('l_ring');
-	},
-	get l_mid() {
-		return _finger_label('l_mid');
-	},
-	get l_idx() {
-		return _finger_label('l_idx');
-	},
-	get l_thumb() {
-		return _finger_label('l_thumb');
-	},
-	get r_idx() {
-		return _finger_label('r_idx');
-	},
-	get r_mid() {
-		return _finger_label('r_mid');
-	},
-	get r_ring() {
-		return _finger_label('r_ring');
-	},
-	get r_pinky() {
-		return _finger_label('r_pinky');
-	},
-	get r_thumb() {
-		return _finger_label('r_thumb');
-	}
-};
+/**
+ * The hand that owns a finger identifier. The identifiers are mirrored
+ * (variante-en-A above): `l_*` types the physical right columns.
+ * @param {string} finger - A KEYCODE_DATA finger, e.g. "l_idx".
+ * @returns {'left'|'right'}
+ */
+function finger_hand(finger) {
+	return finger.startsWith('l') ? 'right' : 'left';
+}
+
+/** The hand's letter in the interface language: G or D in French, L or R in English. */
+function finger_hand_letter(finger) {
+	return _finger_label(finger_hand(finger) === 'left' ? 'hand_l' : 'hand_r');
+}
+
+/** The finger's name without its hand, for the tables that give the hand its own column. */
+function finger_bare_name(finger) {
+	const name = _finger_label(finger);
+	const letter = finger_hand_letter(finger);
+	return name.endsWith(letter) ? name.slice(0, -letter.length).trim() : name;
+}
 
 // Pause-threshold buckets emitted by the keystats as cumulative cache fields.
 // MUST stay in sync with UI_PAUSE_BUCKETS_MS in metrics/engine/journal/log_manager.lua

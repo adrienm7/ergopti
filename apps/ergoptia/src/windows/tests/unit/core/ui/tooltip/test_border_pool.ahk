@@ -4,9 +4,10 @@
 ; MODULE: Tooltip Border Pool Regression Tests
 ; DESCRIPTION:
 ; Proves ordinary tooltip updates reuse one immutable layered-border surface
-; instead of rebuilding its Gui, DIB, DC and pen. The test measures 100 real
+; instead of rebuilding its Gui, DIB, DC and pen. The test makes 100 real
 ; updates, tracks exact pool ownership, bounds GDI growth and exercises terminal
-; cleanup plus pool-cap eviction.
+; cleanup plus pool-cap eviction. The cost is held as work, windows and GDI objects
+; made: bench-ahk-keystroke.cjs reports the times.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -17,68 +18,9 @@
 
 ; ==================================
 ; ==================================
-; ======= 1/ Measurement helpers ===
+; ======= 1/ Native helpers ========
 ; ==================================
 ; ==================================
-
-_TBP_Qpc() {
-	Counter := 0
-	DllCall("Kernel32\QueryPerformanceCounter", "Int64*", &Counter)
-	return Counter
-}
-
-_TBP_Percentile(Values, Fraction) {
-	Sorted := []
-	for , Value in Values {
-		Inserted := false
-		Loop Sorted.Length {
-			if (Value < Sorted[A_Index]) {
-				Sorted.InsertAt(A_Index, Value)
-				Inserted := true
-				break
-			}
-		}
-		if !Inserted
-			Sorted.Push(Value)
-	}
-	return Sorted[Max(1, Min(Sorted.Length, Ceil(Sorted.Length * Fraction)))]
-}
-
-_TBP_LatencyDetail(Samples, Segments) {
-	if !(Samples is Array) || !Samples.Length || !(Segments is Map)
-		throw ValueError("Latency diagnostics require nonempty samples and named segments")
-	for Value in Samples {
-		if !(Value is Number) || Value < 0
-			throw ValueError("Latency samples must be nonnegative numbers")
-	}
-	for Name, Values in Segments {
-		if !(Values is Array) || Values.Length != Samples.Length
-			throw ValueError("Latency segment length must match the total samples: " . Name)
-		for Value in Values {
-			if !(Value is Number) || Value < 0
-				throw ValueError("Latency segments must be nonnegative numbers: " . Name)
-		}
-	}
-	P95 := _TBP_Percentile(Samples, 0.95)
-	P95Index := 0
-	MaxIndex := 1
-	for SampleIndex, Value in Samples {
-		; First original occurrence makes equal-latency ties deterministic.
-		if !P95Index && Value = P95
-			P95Index := SampleIndex
-		if Value > Samples[MaxIndex]
-			MaxIndex := SampleIndex
-	}
-	return "p95 " . _TBP_LatencySampleDetail(Samples, Segments, P95Index)
-		. "; max " . _TBP_LatencySampleDetail(Samples, Segments, MaxIndex)
-}
-
-_TBP_LatencySampleDetail(Samples, Segments, SampleIndex) {
-	Detail := "sample=" . SampleIndex . ", actual=" . Round(Samples[SampleIndex], 3) . " ms"
-	for Name, Values in Segments
-		Detail .= ", " . Name . "=" . Round(Values[SampleIndex], 3)
-	return Detail
-}
 
 _TBP_AssertNativeRect(Hwnd, X, Y, W, H) {
 	Rect := Buffer(16, 0)
@@ -104,7 +46,7 @@ _TBP_GdiCount() {
 
 ; =========================================================
 ; =========================================================
-; ======= 2/ Reuse, latency and exact cleanup =============
+; ======= 2/ Reuse, bounded work and exact cleanup ========
 ; =========================================================
 ; =========================================================
 
@@ -126,35 +68,15 @@ _TBP_OrdinaryUpdatesReuseOneBorder() {
 		AssertTrue(_TooltipRecycleBorder(First),
 			"the detached border must enter the bounded pool")
 
-		Frequency := 0
-		DllCall("Kernel32\QueryPerformanceFrequency", "Int64*", &Frequency)
-		Samples := []
-		BuildSamples := [], IdentitySamples := [], RecycleSamples := [], ReceiptSamples := []
 		Loop 100 {
-			Started := _TBP_Qpc()
 			Border := _TooltipBuildBorder(10 + A_Index, 20, 260, 48)
-			AfterBuild := _TBP_Qpc()
 			AssertEqual(FirstHwnd, Border.Hwnd,
 				"ordinary same-size updates must reuse the exact layered window")
-			AfterIdentity := _TBP_Qpc()
-			Recycled := _TooltipRecycleBorder(Border)
-			AfterRecycle := _TBP_Qpc()
-			AssertTrue(Recycled)
-			Ended := _TBP_Qpc()
-			Samples.Push((Ended - Started) * 1000 / Frequency)
-			BuildSamples.Push((AfterBuild - Started) * 1000 / Frequency)
-			IdentitySamples.Push((AfterIdentity - AfterBuild) * 1000 / Frequency)
-			RecycleSamples.Push((AfterRecycle - AfterIdentity) * 1000 / Frequency)
-			ReceiptSamples.Push((Ended - AfterRecycle) * 1000 / Frequency)
-			; Check the real HWND outside timing: identity alone accepts a missing move.
+			AssertTrue(_TooltipRecycleBorder(Border))
+			; Check the real HWND: identity alone accepts a missing move.
 			_TBP_AssertNativeRect(FirstHwnd, 10 + A_Index, 20, 260, 48)
 		}
 
-		P95 := _TBP_Percentile(Samples, 0.95)
-		Assert(P95 < 5,
-			"pooled border update p95 must stay below the 5 ms input-safe budget; "
-			. _TBP_LatencyDetail(Samples, Map("build", BuildSamples, "identity", IdentitySamples,
-				"recycle", RecycleSamples, "receipt", ReceiptSamples)))
 		AssertEqual(1, TooltipBorderPoolStats.created - CreatedBefore,
 			"100 same-size updates must allocate exactly one layered border")
 		AssertEqual(100, TooltipBorderPoolStats.reused - ReusedBefore,
@@ -182,16 +104,11 @@ _TBP_OrdinaryUpdatesReuseOneBorder() {
 Test("tooltip border: 100 ordinary updates reuse one bounded GDI owner (tooltip-present-layered-reallocation)",
 	_TBP_OrdinaryUpdatesReuseOneBorder)
 
-_TBP_CompletePresentPreparationMeetsBudget() {
+_TBP_CompletePresentPreparationReusesItsBorder() {
 	TooltipReleaseRenderResources()
 	ReusedBefore := TooltipBorderPoolStats.reused
-	Frequency := 0
-	DllCall("Kernel32\QueryPerformanceFrequency", "Int64*", &Frequency)
-	Samples := []
-	ClampSamples := []
-	ShowSamples := []
-	CornerSamples := []
-	BorderSamples := []
+	CreatedBefore := TooltipBorderPoolStats.created
+	GdiWarm := 0
 	try {
 		Loop 100 {
 			Row := _TooltipBuildGui([{
@@ -200,42 +117,30 @@ _TBP_CompletePresentPreparationMeetsBudget() {
 				DurationSec: 1.0
 			}])
 			Surface := _TooltipCreateDetachedSurface(Row, A_Index)
-			Started := _TBP_Qpc()
 			Pos := _TooltipClampToScreen(120, 120, Row.W, Row.H)
-			AfterClamp := _TBP_Qpc()
 			_TooltipPositionPreparedContent(Row, Pos.X, Pos.Y)
-			AfterShow := _TBP_Qpc()
 			_TooltipApplyStackedCorners(Row)
-			AfterCorners := _TBP_Qpc()
 			Surface.Border := _TooltipBuildBorder(
 				Pos.X, Pos.Y, Row.W, Row.H)
-			AfterBorder := _TBP_Qpc()
 			if Surface.Border
 				Surface.BorderHwnds := [Surface.Border.Hwnd]
-			Samples.Push((AfterBorder - Started) * 1000 / Frequency)
-			ClampSamples.Push((AfterClamp - Started) * 1000 / Frequency)
-			ShowSamples.Push((AfterShow - AfterClamp) * 1000 / Frequency)
-			CornerSamples.Push((AfterCorners - AfterShow) * 1000 / Frequency)
-			BorderSamples.Push((AfterBorder - AfterCorners) * 1000 / Frequency)
 			_TooltipDisposeRetired(Surface)
+			if A_Index == 1
+				GdiWarm := _TBP_GdiCount()
 		}
-		P95 := _TBP_Percentile(Samples, 0.95)
-		; Fixed 100-sample runs measured p95 2.27-7.28 ms in isolation and 19.04 ms
-		; in the full suite (performance/ahk/2026_09_27). Allow native scheduling
-		; margin; this regression budget is not an input-latency guarantee.
-		Assert(P95 < 25,
-			"complete ordinary Present preparation p95 must stay below 25 ms; "
-			. _TBP_LatencyDetail(Samples, Map("clamp", ClampSamples, "show", ShowSamples,
-				"corners", CornerSamples, "border", BorderSamples)))
-		Assert(TooltipBorderPoolStats.reused - ReusedBefore >= 99,
+		AssertEqual(1, TooltipBorderPoolStats.created - CreatedBefore,
+			"100 complete preparations must draw the border once")
+		AssertEqual(99, TooltipBorderPoolStats.reused - ReusedBefore,
 			"the complete preparation path must consume the border pool")
+		Assert(_TBP_GdiCount() <= GdiWarm + 2,
+			"99 more preparations must not accumulate GDI handles")
 	} finally {
 		TooltipReleaseRenderResources()
 	}
 }
 
-Test("tooltip present: 100 complete ordinary preparations meet the native budget (tooltip-present-layered-reallocation)",
-	_TBP_CompletePresentPreparationMeetsBudget)
+Test("tooltip present: 100 complete ordinary preparations draw one border (tooltip-present-layered-reallocation)",
+	_TBP_CompletePresentPreparationReusesItsBorder)
 
 _TBP_PoolCapEvictsAndCleanupReapsAll() {
 	global TOOLTIP_BORDER_POOL_MAX

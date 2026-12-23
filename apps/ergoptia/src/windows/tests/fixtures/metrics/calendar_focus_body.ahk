@@ -47,7 +47,7 @@ _KMCD_Main() {
 		ReceiverGui.Show()
 		_KMCD_Require(WinGetPID("ahk_id " . ReceiverGui.Hwnd) == ProcessExist(), "The native receiver must belong to this exact child.")
 		WinActivate("ahk_id " . ReceiverGui.Hwnd)
-		_KMCD_Require(WinWaitActive("ahk_id " . ReceiverGui.Hwnd, , 2), "The owned foreground receiver must activate.")
+		_KMCD_Require(WinWaitActive("ahk_id " . ReceiverGui.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned foreground receiver must activate.")
 		Receiver.Focus()
 		MetricsFilters.secure_field := false
 		_KMCD_Require(MF_RefreshFocus(true), "Real native focus acquisition must succeed.")

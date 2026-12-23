@@ -37,7 +37,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { gitPaths } = require('../lib/git-paths.cjs');
 const Codegen = require('../codegen/codegen-config-keys.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 
@@ -136,9 +136,7 @@ function countLiterals(text, words) {
  */
 function scan(words) {
 	const generated = new Set(allOutputs());
-	const files = execFileSync('git', ['ls-files', '-z', ...SCANNED_ROOTS], { cwd: ROOT })
-		.toString('utf8')
-		.split('\0')
+	const files = gitPaths(ROOT, ['ls-files', '-z', ...SCANNED_ROOTS])
 		.filter((f) => SCANNED_EXTENSIONS.test(f) && !EXCLUDED.test(f) && !generated.has(f))
 		.sort();
 	const counts = {};
@@ -196,6 +194,7 @@ function readBaseline() {
 
 function writeBaseline(previous, files) {
 	const out = { ...previous, files };
+	// host-bound: the maintenance flag rewrites the tracked ledger on request, never in a run.
 	fs.writeFileSync(path.join(ROOT, BASELINE), JSON.stringify(out, null, '\t') + '\n', 'utf8');
 }
 

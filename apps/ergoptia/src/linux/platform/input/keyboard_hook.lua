@@ -2112,7 +2112,8 @@ local function _dispatch_post_remap(ev, source)
 			-- `tap_hold` says a held Ctrl, Alt or Super (or the key) came from a
 			-- tap-hold, which decides the option that owns the word reset.
 			_call_callback("control-key callback", _on_key, control,
-				{ mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev) })
+				{ mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev),
+					repeated = ev.value == InputEvent.VALUE_REPEAT or nil })
 		end
 		return
 	end
@@ -2134,7 +2135,8 @@ local function _dispatch_post_remap(ev, source)
 		-- without any of them changing.
 		if _on_key then
 			_call_callback("shortcut callback", _on_key,
-				"shortcut", { key = identity or char, mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev) })
+				"shortcut", { key = identity or char, mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev),
+					repeated = ev.value == InputEvent.VALUE_REPEAT or nil })
 		end
 		return
 	end
@@ -2613,6 +2615,17 @@ local function _dispatch_event(ev, source)
 				_armed_input.delivery_batch = input_batch
 			end
 			for index, remapped in ipairs(out) do
+				-- An action in its place among the keys (a tap dance's): it runs
+				-- before the key that follows it is sent.
+				if remapped.tap ~= nil then
+					if _on_tap then _call_callback("tap action callback", _on_tap, remapped.tap, remapped.binding) end
+					if input_batch then input_batch.next_index = index + 1 end
+					if not _running or _remapper ~= exact or _remapper_generation ~= original_generation then
+						if delivery then exact:end_delivery(delivery) end
+						return
+					end
+					goto next_row
+				end
 				if _armed_input and (_remapper ~= exact or _remapper_generation ~= original_generation
 					or _broker ~= original_output or remapped.value ~= InputEvent.VALUE_UP and not _input_guard_current(_armed_input)) then
 					if delivery then
@@ -2638,6 +2651,7 @@ local function _dispatch_event(ev, source)
 					if delivery then exact:end_delivery(delivery) end
 					return
 				end
+				::next_row::
 			end
 			if delivery and exact:end_delivery(delivery) ~= true then return end
 			if consuming and _armed_input == consuming and _input_ports.input_owner_state(consuming.issuer) == nil then
@@ -2677,6 +2691,13 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 			or row.value ~= InputEvent.VALUE_UP and not _input_guard_current(armed)) then
 			_withdraw_input_arm(armed); return false
 		end
+		-- A tap dance's action a pair interrupted: it runs in its place, before
+		-- the pair's own rows and action.
+		if row.tap ~= nil then
+			if _on_tap then _call_callback("tap action callback", _on_tap, row.tap, row.binding) end
+			if not _running or _remapper ~= exact or _remapper_generation ~= generation or not buffered_current() then return false end
+			goto next_row
+		end
 		local prior = _owned_row_receipt
 		local receipt = { code = row.code, value = row.value, count = 0, accepted = false }
 		_owned_row_receipt = receipt
@@ -2688,6 +2709,7 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 			or not fresh() or not buffered_current() then return false end
 		if armed and (_remapper ~= exact or _remapper_generation ~= generation or _broker ~= output
 			or not _input_guard_current(armed)) then _withdraw_input_arm(armed); return false end
+		::next_row::
 	end
 	return true
 end

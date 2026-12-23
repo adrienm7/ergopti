@@ -70,6 +70,7 @@
 		{
 			"id": "js-0025",
 			"ordinal": 37,
+			"always": true,
 			"name": "AHK suite manifest rejects early completion before the slow tail",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-suite-manifest.cjs"],
@@ -385,6 +386,7 @@
 		{
 			"id": "js-0414",
 			"ordinal": 412,
+			"always": true,
 			"name": "tests that cannot fail (tautologies, vacuous absence assertions, dead tests, pcall-only — ratchet against a growing false green)",
 			"cmd": "node",
 			"args": ["tools/test/find-false-greens.cjs"],
@@ -788,7 +790,7 @@
 		},
 		{
 			"id": "ahk-reload-while-typing",
-			"ordinal": 931,
+			"ordinal": 934,
 			"name": "typing through a Windows reload loses no key and always leaves a driver (real driver, under Wine)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-while-typing.cjs"],
@@ -796,7 +798,7 @@
 		},
 		{
 			"id": "ahk-reload-prepared-boot",
-			"ordinal": 937,
+			"ordinal": 940,
 			"name": "a Windows boot that has not taken over yet writes nothing and owns nothing",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-prepared-boot.cjs"],
@@ -804,11 +806,36 @@
 		},
 		{
 			"id": "ahk-reload-prepared",
-			"ordinal": 943,
+			"ordinal": 946,
 			"name": "a prepared Windows reload hands the keys over while typing, and every fallback ends with a driver",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-prepared.cjs"],
 			"repro": "npm run test:ahk-reload-prepared"
+		},
+		{
+			"id": "js-stress-plan",
+			"ordinal": 947,
+			"name": "a stress run is replayable from its seed, runs every file and names the tests that give two answers",
+			"cmd": "node",
+			"args": ["tools/test/test-stress-plan.cjs"],
+			"repro": "npm run test:stress-plan"
+		},
+		{
+			"id": "js-unstable-tests",
+			"ordinal": 948,
+			"name": "no test gains a wait, a budget or a sleep that answers for the host instead of the code (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/find-unstable-tests.cjs"],
+			"repro": "npm run test:unstable-tests",
+			"always": true
+		},
+		{
+			"id": "js-unstable-tests-detector",
+			"ordinal": 949,
+			"name": "the unstable-test detector finds each shape that failed a correct driver and leaves its replacement alone",
+			"cmd": "node",
+			"args": ["tools/test/test-find-unstable-tests.cjs"],
+			"repro": "npm run test:unstable-tests:detector"
 		}
 	]
 }

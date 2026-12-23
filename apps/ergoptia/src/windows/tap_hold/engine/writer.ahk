@@ -401,6 +401,59 @@ WriteTapHoldTap(KeyId, ActionId, WriterFn := 0, ReplaceFn := 0,
 }
 
 /**
+ * Persists one tap-dance slot of a key (TapDanceTapFields, TapDanceHoldFields):
+ * a tap action, or for a hold slot a hold-picker id or an action. "" removes
+ * the slot, so the key no longer waits for that count.
+ * @param {String} KeyId Shared physical-key identifier.
+ * @param {String} Field One of the tap-dance fields.
+ * @param {String} Value What the slot does, "" for nothing.
+ * @returns {Integer|Boolean} Strict1 after publication, or false after refusal.
+ */
+WriteTapDanceSlot(KeyId, Field, Value, WriterFn := 0, ReplaceFn := 0,
+		DeleteFn := 0, AuthorizeFn := 0) {
+	InheritedCritical := A_IsCritical
+	if InheritedCritical {
+		Critical("Off")
+		try return WriteTapDanceSlot(KeyId, Field, Value, WriterFn, ReplaceFn, DeleteFn, AuthorizeFn)
+		finally Critical(InheritedCritical)
+	}
+	Known := false, IsHold := false
+	for _, Name in TapDanceTapFields()
+		Known := Known || Name == Field
+	for _, Name in TapDanceHoldFields()
+		IsHold := IsHold || Name == Field
+	if !(KeyId is String) || KeyId == "" || !(Value is String) || !(Known || IsHold) {
+		try LoggerError("TapHoldWriter", "Refusing an invalid tap-dance slot update.")
+		return false
+	}
+	IsHoldChoice := false
+	if (IsHold && Value != "") {
+		_TapHoldHoldModifierParts(Value, &Invalid)
+		IsHoldChoice := Invalid.Length == 0 || Value == "nav"
+	}
+	if (Value != "" && !IsHoldChoice && !GestureActionIsAssignable(Value, true)) {
+		try LoggerError("TapHoldWriter", "Refusing unknown tap-dance action '{1}' for key '{2}'.", Value, KeyId)
+		return false
+	}
+	return _TH_CommitTapHoldMutation("tap-dance",
+		_TH_BuildTapDanceCandidate.Bind(KeyId, Field, Value),
+		WriterFn, ReplaceFn, DeleteFn, AuthorizeFn)
+}
+
+_TH_BuildTapDanceCandidate(KeyId, Field, Value, Candidate) {
+	if !_TH_CandidateEntry(Candidate, KeyId, &Entry)
+		return false
+	; An empty slot is absent, except over inherited defaults: absent, the shipped
+	; slot would come back.
+	if (Value != "" || Candidate.Get("inherit_defaults", false))
+		Entry[Field] := Value
+	else if Entry.Has(Field)
+		Entry.Delete(Field)
+	_TH_RebindEnables(Entry)
+	return 1
+}
+
+/**
  * Persists a known physical key's threshold through the existing transaction owner.
  * @param {String} KeyId Shared physical-key identifier.
  * @param {Number} Seconds Positive finite threshold within the runtime limit.

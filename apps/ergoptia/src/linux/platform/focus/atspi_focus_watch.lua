@@ -16,6 +16,7 @@ local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local AtspiFocus = require("platform.focus.atspi_focus")
 local AtspiCaret = require("platform.focus.atspi_caret")
+local Frames = require("platform.focus.atspi.frames")
 local Logger = require("core.logger.engine.shim")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "platform.focus.atspi_focus_watch"
@@ -170,6 +171,14 @@ function M.new(options)
 		end
 		if callback and changed then callback(snapshot) end
 	end
+	--- Passes the active window's new title on with the live receipt it belongs
+	--- to. A title of another field than the receipt's means the focus moved: the
+	--- receipt is withdrawn, as for any focus change.
+	local function publish_title(message)
+		if not receipt then return end
+		if message.bus ~= receipt.bus or message.path ~= receipt.path then publish(nil); return end
+		if callback then callback({ role = receipt.role, bus = receipt.bus, path = receipt.path }, message.title) end
+	end
 	local function cleanup()
 		if operation and not operation:is_settled() then return false end
 		if transport then
@@ -199,7 +208,8 @@ function M.new(options)
 	end
 
 	--- Registers the single privacy owner before starting the native listener.
-	--- @param listener function Receives a detached native receipt or nil.
+	--- @param listener function Receives a detached native receipt or nil; with a
+	---   second argument, the receipt is unchanged and its window took that title.
 	function watcher.on_change(listener)
 		assert(callback == nil and not active and type(listener) == "function", "focus watcher listener already initialized")
 		callback = listener
@@ -245,27 +255,9 @@ function M.new(options)
 			or type(message.request) ~= "number" or message.request % 1 ~= 0 or message.request < 0
 			or message.request > request then return false end
 		if last_at and message.at_ms < last_at then return false end
-		local kind, candidate = message.kind, nil
-		if kind == "snapshot" then
-			if not ready or type(message.role) ~= "number" or message.role < 0 or message.role % 1 ~= 0
-				or type(message.active_scope) ~= "boolean" then return false end
-			if message.selected ~= nil and (type(message.selected) ~= "number" or message.selected < 0
-				or message.selected % 1 ~= 0) then return false end
-			if message.active_scope == true and type(message.bus) == "string" and message.bus:match("^:%d+%.%d+$")
-				and type(message.path) == "string" and message.path:match("^/[%w_/]+$") then
-				candidate = { role = message.role, bus = message.bus, path = message.path }
-			end
-		elseif kind == "caret" then
-			-- Geometry of the focused field's caret, never text. Integers in
-			-- screen pixels, a positive height and a non-negative width.
-			for _, field in ipairs({ "x", "y", "w", "h" }) do
-				local value = message[field]
-				if type(value) ~= "number" or value % 1 ~= 0 or math.abs(value) > 1000000 then return false end
-			end
-			if message.h <= 0 or message.w < 0 then return false end
-		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" and kind ~= "session_left" then return false end
-		if kind == "ready" and message.accessibility ~= nil and message.accessibility ~= "enabled"
-			and message.accessibility ~= "enabled_now" and message.accessibility ~= "unavailable" then return false end
+		local kind = message.kind
+		local valid, candidate = Frames.admit(message, ready)
+		if not valid then return false end
 		sequence, last_at = message.sequence, message.at_ms
 		if kind == "ready" then
 			-- Both ends are open now. Unlink the private names before admitting
@@ -297,6 +289,7 @@ function M.new(options)
 			caret_moved = receipt ~= nil
 			return true
 		end
+		if kind == "title" then publish_title(message); return true end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
 		answered_request, answered_at, answered_kind = request, message.at_ms, kind
 		answered_selected = kind == "snapshot" and message.selected or nil

@@ -18,7 +18,7 @@ _PPSN_Publish(Path, Text) {
 
 _PPSN_Wait(Path) {
 	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < 3000
+	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PPSN_Require(FileExist(Path), "The independent process must actually acknowledge its bounded native phase.")
 	return FileRead(Path, "UTF-8")
@@ -246,7 +246,7 @@ _PPSN_Writer(Root, Client) {
 		}
 		if FileExist(Root . "\subject.done")
 			break
-		_PPSN_Require(TickElapsed(Started) < 12000, "The independent writer must retire within its private deadline.")
+		_PPSN_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The independent writer must retire within its private deadline.")
 		Sleep(10)
 	}
 	_PPSN_Require(Copied, "The independent writer must actually perform its requested native mutation.")
@@ -285,7 +285,7 @@ _PPSN_Settle(CheckFailure := true) {
 	global _PPSN
 	Started := A_TickCount
 	while (CBClipboardOwner.active.Count || CBClipboardOwner.restore_debt is Map
-			|| CBClipboardOwner.paste_transaction) && TickElapsed(Started) < 3000 {
+			|| CBClipboardOwner.paste_transaction) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		if CheckFailure && IsObject(_PPSN.Failure)
 			throw _PPSN.Failure
 		if CBClipboardOwner.restore_debt is Map
@@ -347,7 +347,7 @@ _PPSN_Subject(Root, Client) {
 		_PPSN.Gui.Show()
 		WinActivate("ahk_id " . _PPSN.Gui.Hwnd)
 		_PPSN.Edit.Focus()
-		_PPSN_Require(WinWaitActive("ahk_id " . _PPSN.Gui.Hwnd, , 1) && !WinActive("ahk_exe EXCEL.EXE"),
+		_PPSN_Require(WinWaitActive("ahk_id " . _PPSN.Gui.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000) && !WinActive("ahk_exe EXCEL.EXE"),
 			"The actual private non-Excel GUI must own foreground focus before the public call.")
 		_PPSN.CallerCritical := A_IsCritical
 		_PPSN.Invoking := true

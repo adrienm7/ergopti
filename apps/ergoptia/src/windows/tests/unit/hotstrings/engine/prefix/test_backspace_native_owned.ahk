@@ -59,7 +59,7 @@ _SFBX_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, "--allow-owned-native-backspace-gap"], _SFBX_Complete.Bind(State))
 		AssertTrue(Handle.start())
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 10000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

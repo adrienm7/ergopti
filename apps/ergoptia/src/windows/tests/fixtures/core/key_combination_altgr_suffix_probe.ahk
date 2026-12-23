@@ -38,7 +38,7 @@ global ProbeFailed := false
 global ProbeDiagnosticError := ""
 OnError(ProbeFailure)
 OnExit(ProbeRelease)
-SetTimer(ProbeDeadline, -5000)
+SetTimer(ProbeDeadline, -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 try {
 	ProbeDiagnostic("started")
 	ProbeRun()
@@ -88,7 +88,7 @@ ProbeRun() {
 	ProbeWindow := Gui("+ToolWindow", "Owned key-combination hook probe")
 	ProbeWindow.AddEdit("w180 h30")
 	ProbeWindow.Show("w200 h70")
-	if !WinWaitActive("ahk_id " . ProbeWindow.Hwnd, , 1) || !ProbeAdmission()
+	if !WinWaitActive("ahk_id " . ProbeWindow.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000) || !ProbeAdmission()
 		throw Error("The controlled hook probe could not admit its exact owned foreground.")
 	ProbeDiagnostic("foreground-admitted")
 	ProbeReceipt := A_Args[2] . "|" . ProbePid . "|" . ProbeThread . "|" . ProbeWindow.Hwnd

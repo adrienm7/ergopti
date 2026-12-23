@@ -68,7 +68,7 @@ _GSQ_HoldClipboard(Stem) {
 	Run('"' . A_AhkPath . '" "' . Script . '" "' . Release . '" "' . Marker . '"', , "Hide", &Pid)
 	Holder.Pid := Pid
 	Started := A_TickCount
-	while !FileExist(Marker) && ProcessExist(Pid) && TickElapsed(Started) < 10000
+	while !FileExist(Marker) && ProcessExist(Pid) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	AssertTrue(FileExist(Marker) != "", "the external holder must own the clipboard before the capture starts")
 	return Holder
@@ -78,7 +78,7 @@ _GSQ_HoldClipboard(Stem) {
 _GSQ_ReleaseHolder(Holder) {
 	if !FileExist(Holder.Release)
 		FileAppend("", Holder.Release)
-	Closed := ProcessWaitClose(Holder.Pid, 5) == 0
+	Closed := ProcessWaitClose(Holder.Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) == 0
 	if !Closed
 		ProcessClose(Holder.Pid)
 	for Path in [Holder.Script, Holder.Release, Holder.Marker]
@@ -276,7 +276,7 @@ _GSQ_Receive(Mode) {
 		Handle := _GestureScreenshotSpawnNative(Capture, _GSQ_Done.Bind(State))
 		AssertTrue(Handle.start(), "the actual native worker must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 20000
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(1, State.Calls, "the exact worker must settle once")
 		if Probe.OwnedSequence
@@ -324,7 +324,7 @@ _GSQ_Receive(Mode) {
 				if OwnedSequence {
 					CB_RestoreOwnedAllEventually(Snapshot, OwnedSequence, Token, "test_region_image_sequence", true)
 					RestoreStarted := A_TickCount
-					while CB_HasRestoreDebtForOwner(Token) && TickElapsed(RestoreStarted) < 5000 {
+					while CB_HasRestoreDebtForOwner(Token) && TickElapsed(RestoreStarted) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 						CB_RetryRestoreDebt()
 						Sleep(10)
 					}

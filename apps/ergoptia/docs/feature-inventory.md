@@ -6,7 +6,7 @@ These are complete projections of the shared configuration and action catalogues
 
 Each unchecked row is a triage item, not a confirmed missing feature. To update this queue and the website data, edit the manifest and run `node tools/codegen/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.
 
-## windows — 116 paths not declared
+## windows — 115 paths not declared
 
 - [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `hotstrings.enabled` (feature; declared: macos; reason: `platform_reason.hotstrings_master_is_macos_engine`)
@@ -36,7 +36,6 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `shortcuts.keyboard.secondary_period` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.secondary_quote` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.primary_g` (feature; declared: linux; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
-- [ ] `shortcuts.caps_word.pointer.gesture` (setting; declared: macos, linux; reason: `platform_reason.caps_word_gestures_stay_with_windows`)
 - [ ] `gestures.swipe_2_left` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
 - [ ] `gestures.swipe_5_up` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
 - [ ] `gestures.swipe_5_down` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
@@ -545,6 +544,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `debug_tests_menu.hook_probe` (hide): These checks measure Ergoptia's SendInput and its keyboard hook, which only the Windows driver has.
 - [ ] `shortcuts_menu.edit_chatgpt_url` (hide): Linux only as a separate row: macOS embeds the same editor below its Ctrl+G shortcut, while Windows uses its separate GPT shortcut setting, so this row does not describe the same control there.
 - [ ] `shortcuts_menu.selection_operations` (hide): Linux only: this driver groups its selection operations — CapsWord, the case transforms, select word or line, paste without formatting — into one block. macOS reaches the same operations through its Ctrl shortcuts and Windows through its own key combinations, so a shared row would list them twice there.
+- [ ] `shortcuts_menu.shortcut_sequences_notices` (hide): Windows and Linux only: macOS switches the input source with a key of its own, never with two modifiers alone, so this shortcut meets nothing there.
 - [ ] `selection_caps_word_control.selection_caps_word` (hide): Linux only: this driver groups its selection operations — CapsWord, the case transforms, select word or line, paste without formatting — into one block. macOS reaches the same operations through its Ctrl shortcuts and Windows through its own key combinations, so a shared row would list them twice there.
 - [ ] `tap_hold_runtime_reload_rows.tap_hold_runtime_reload` (hide): Each driver remaps the keyboard with a different engine — Windows with its own tap-hold layer, macOS with Karabiner-Elements, Linux with the tap-hold engine in its own daemon — so each carries the menu for the engine it runs, and none of them can configure another's.
 - [ ] `metrics_menu.metrics_availability` (hide): Linux only: under Wayland an application gets no cursor position, and the current desktop only from sway, Hyprland or KDE Plasma, so this list names the metrics that session cannot measure, each with its reason. Windows and macOS measure both on every session and have nothing to list.

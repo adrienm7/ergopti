@@ -16,17 +16,26 @@ _LDPP_Error(Operation) {
 	return Error(Operation . " failed (Winsock " . DllCall("Ws2_32\WSAGetLastError", "Int") . ").")
 }
 
-_LDPP_Request(Peer) {
+; Reads one request. A client that hangs up, or the stop file, ends the wait.
+; @returns {Map|Integer} The request, or 0 when there is none to answer.
+_LDPP_Request(Peer, StopPath) {
+	WSAETIMEDOUT := 10060
 	MAX_REQUEST_BYTES := 1048576
 	MAX_HEADER_BYTES := 65536
 	Raw := Buffer(0), HeaderEnd := 0, Expected := 0
 	loop {
 		Chunk := Buffer(4096)
 		Count := DllCall("Ws2_32\recv", "Ptr", Peer, "Ptr", Chunk, "Int", Chunk.Size, "Int", 0, "Int")
-		if Count < 0
-			throw _LDPP_Error("Receiving the private HTTP request")
+		if Count < 0 {
+			if DllCall("Ws2_32\WSAGetLastError", "Int") != WSAETIMEDOUT
+				throw _LDPP_Error("Receiving the private HTTP request")
+			if FileExist(StopPath)
+				return 0
+			continue
+		}
+		; The product cancels a request by closing its connection
 		if Count == 0
-			throw Error("The peer closed before its complete HTTP request.")
+			return 0
 		Before := Raw.Size
 		if Before + Count > MAX_REQUEST_BYTES
 			throw Error("The private HTTP request exceeded its fixture bound.")
@@ -85,7 +94,8 @@ _LDPP_Reply(Peer, Status, Body) {
 }
 
 _LDPP_Main() {
-	SERVER_TIMEOUT_MS := 45000
+	; Only an orphan reaches the first bound: the stop file ends the service
+	SERVER_TIMEOUT_MS := 20 * EnvGet("ERGOPTI_TEST_SETTLE_MS"), RECEIVE_POLL_MS := 100
 	if A_Args.Length != 5
 		throw Error("The private service requires ready path, transcript path, status, body kind and private stop path.")
 	ReadyPath := A_Args[1], Transcript := A_Args[2], ChatStatus := Integer(A_Args[3])
@@ -148,11 +158,12 @@ _LDPP_Main() {
 				if DllCall("Ws2_32\ioctlsocket", "Ptr", Peer, "UInt", 0x8004667E, "UInt*", &Blocking, "Int") != 0
 					throw _LDPP_Error("Owning the accepted peer's blocking mode")
 				Timeout := Buffer(4)
-				NumPut("UInt", SERVER_TIMEOUT_MS, Timeout)
-				for Option in [0x1005, 0x1006]
-					if DllCall("Ws2_32\setsockopt", "Ptr", Peer, "Int", 0xFFFF, "Int", Option, "Ptr", Timeout, "Int", Timeout.Size, "Int") != 0
+				for Option, BoundMs in Map(0x1005, SERVER_TIMEOUT_MS, 0x1006, RECEIVE_POLL_MS)
+					if !NumPut("UInt", BoundMs, Timeout) || DllCall("Ws2_32\setsockopt", "Ptr", Peer, "Int", 0xFFFF, "Int", Option, "Ptr", Timeout, "Int", Timeout.Size, "Int") != 0
 						throw _LDPP_Error("Bounding the accepted peer's native I/O")
-				Request := _LDPP_Request(Peer)
+				Request := _LDPP_Request(Peer, StopPath)
+				if !IsObject(Request)
+					continue
 				Requests += 1
 				if Requests > 2
 					throw Error("The private service received more than tags and one chat.")
@@ -196,7 +207,10 @@ _LDPP_Main() {
 
 try _LDPP_ExitCode := _LDPP_Main()
 catch as _LDPP_Failure {
-	FileAppend("Private HTTP fixture failed: " . _LDPP_Failure.Message . "`n", "**")
+	; The parent gives this process no console: a write to it raises again, in a
+	; dialog nobody closes. The reason goes beside the evidence.
+	if A_Args.Length > 1
+		try FileAppend("Private HTTP fixture failed: " . _LDPP_Failure.Message, A_Args[2] . ".failure", "UTF-8-RAW")
 	_LDPP_ExitCode := 1
 }
 ExitApp(_LDPP_ExitCode)

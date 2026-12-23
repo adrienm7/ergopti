@@ -11,6 +11,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const generator = require('../codegen/codegen-linux-native-runtime.cjs');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const root = path.resolve(__dirname, '../..');
 const driver = path.join(root, 'apps/ergoptia/src/linux');
 const installer = fs.readFileSync(process.argv[2] || path.join(driver, 'install.sh'), 'utf8');
@@ -35,7 +36,10 @@ const scratchParent = fs.realpathSync(os.tmpdir());
 const scratch = fs.mkdtempSync(path.join(scratchParent, 'ergopti-source-toolchain-'));
 let childrenTerminal = true;
 function run(script) {
-	const result = spawnSync(bashExecutable(), ['-c', script], { encoding: 'utf8', timeout: 10000 });
+	const result = spawnSync(bashExecutable(), ['-c', script], {
+		encoding: 'utf8',
+		timeout: HANG_BOUND_MS
+	});
 	if (result.error || result.status === null || result.signal !== null) childrenTerminal = false;
 	assert.ifError(result.error);
 	assert.notEqual(result.status, null);
@@ -67,7 +71,7 @@ try {
 				'--output-directory',
 				bashPath(unusualOutput)
 			],
-			{ encoding: 'utf8', timeout: 30000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(built.status, 0, built.stderr || built.error?.message);
 		assert.ok(fs.existsSync(path.join(unusualOutput, 'libergopti_archive_publication.so')));
@@ -112,7 +116,7 @@ try {
 				],
 				{
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, CC: fakeCompiler, BAD_OUTPUT: kind, FOREIGN_FILE: foreign }
 				}
 			);
@@ -192,7 +196,7 @@ ${acquisition}`;
 		const lifecycle = spawnSync(
 			'python3',
 			[path.join(root, 'tools/test/test-linux-archive-native-lifecycle.py')],
-			{ encoding: 'utf8', timeout: 30000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(lifecycle.status, 0, lifecycle.stderr || lifecycle.error?.message);
 		assert.match(

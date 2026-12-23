@@ -10,8 +10,8 @@
 ; gestures/engine/init.ahk); this owner decides which path acts.
 ;
 ; FEATURES & RATIONALE:
-; 1. One owner: RawTouchpadStart registers the collection for the script's
-;    window and RawTouchpadStop removes it, with paired lifecycle logs; a
+; 1. One owner: RawTouchpadStart subscribes to the collection through the Raw
+;    Input hub and RawTouchpadStop leaves it, with paired lifecycle logs; a
 ;    second start is refused. Its state lives in one RawTouchpadOwner whose
 ;    natives (registration, clock, scheduling, dispatch) are injected, so the
 ;    whole chain runs on synthetic reports in the tests.
@@ -38,8 +38,6 @@
 ; The running owner, "" until RawTouchpadStart.
 global _RawTouchpadOwner := ""
 
-; The WM_INPUT receive buffer of the running owner.
-global _RawTouchpadReceiver := ""
 
 ; The sensitivity choices, in millimetres: the copy of
 ; _shared/gestures/engine/sensitivity.lua's OPTIONS that
@@ -374,14 +372,11 @@ _RawTouchpadModeOf(Slot) {
 	return GestureSystemSlotAvailable(Slot) ? GestureSlotMode(Slot) : ""
 }
 
-; Starts the reader for the script's window.
-; @param Hwnd {Integer} The window that receives WM_INPUT.
+; Starts the reader.
 ; @returns {Boolean} Whether the touchpad collection is registered.
 ; @throws {Error} On a second start.
-RawTouchpadStart(Hwnd := A_ScriptHwnd) {
-	global _RawTouchpadOwner, _RawTouchpadReceiver, RAW_INPUT_WM_INPUT, RAW_INPUT_WM_INPUT_DEVICE_CHANGE
-	global RAW_INPUT_RIDEV_INPUTSINK, RAW_INPUT_RIDEV_DEVNOTIFY
-	global TOUCHPAD_HID
+RawTouchpadStart() {
+	global _RawTouchpadOwner, TOUCHPAD_HID
 	if IsObject(_RawTouchpadOwner)
 		throw Error("The raw touchpad reader is already started.")
 	LoggerStart("gestures.incremental", "Registering the touchpad's raw HID reports…")
@@ -395,17 +390,14 @@ RawTouchpadStart(Hwnd := A_ScriptHwnd) {
 		"dispatch", GestureRunSlotAction,
 		"schedule", (Callback) => TimerArmOneShotMs(Callback, 1)))
 	try {
-		RawInput_Register(TOUCHPAD_HID.page_digitizer, TOUCHPAD_HID.touch_pad,
-			RAW_INPUT_RIDEV_INPUTSINK | RAW_INPUT_RIDEV_DEVNOTIFY, Hwnd)
+		RawInputHub.Subscribe(TOUCHPAD_HID.touch_pad, RawTouchpadOwner,
+			_RawTouchpadOnInput, _RawTouchpadOnRemoved)
 	} catch as Err {
 		LoggerError("gestures.incremental", "The touchpad's raw reports could not be registered ({1}); incremental swipes fire once.",
 			Err.Message)
 		return false
 	}
 	_RawTouchpadOwner := Owner
-	_RawTouchpadReceiver := RawInputReceiver()
-	OnMessage(RAW_INPUT_WM_INPUT, _RawTouchpadOnInput)
-	OnMessage(RAW_INPUT_WM_INPUT_DEVICE_CHANGE, _RawTouchpadOnDeviceChange)
 	LoggerSuccess("gestures.incremental", "Touchpad raw reports registered; incremental swipes follow the fingers.")
 	return true
 }
@@ -413,22 +405,14 @@ RawTouchpadStart(Hwnd := A_ScriptHwnd) {
 ; Stops the reader; a no-op when it never started.
 ; @returns {Boolean} Whether the registration was removed (true when none).
 RawTouchpadStop() {
-	global _RawTouchpadOwner, _RawTouchpadReceiver, RAW_INPUT_WM_INPUT, RAW_INPUT_WM_INPUT_DEVICE_CHANGE, RAW_INPUT_RIDEV_REMOVE
-	global TOUCHPAD_HID
+	global _RawTouchpadOwner, TOUCHPAD_HID
 	if !IsObject(_RawTouchpadOwner)
 		return true
 	LoggerStart("gestures.incremental", "Removing the touchpad's raw HID reports…")
-	OnMessage(RAW_INPUT_WM_INPUT, _RawTouchpadOnInput, 0)
-	OnMessage(RAW_INPUT_WM_INPUT_DEVICE_CHANGE, _RawTouchpadOnDeviceChange, 0)
 	TimerSetCallback(_RawTouchpadWatchdog, 0)
 	_RawTouchpadOwner := ""
-	_RawTouchpadReceiver := ""
-	try {
-		RawInput_Register(TOUCHPAD_HID.page_digitizer, TOUCHPAD_HID.touch_pad, RAW_INPUT_RIDEV_REMOVE, 0)
-	} catch as Err {
-		LoggerError("gestures.incremental", "The touchpad's raw reports could not be removed: {1}.", Err.Message)
+	if !RawInputHub.Unsubscribe(TOUCHPAD_HID.touch_pad, RawTouchpadOwner)
 		return false
-	}
 	LoggerSuccess("gestures.incremental", "Touchpad raw reports removed.")
 	return true
 }
@@ -471,30 +455,23 @@ _RawTouchpadWatchdog() {
 		TimerSetCallback(_RawTouchpadWatchdog, 0)
 }
 
-; WM_INPUT: parses each report of the payload. Raw input keeps arriving while
-; the driver is paused (OnMessage bypasses Suspend), so a paused driver reads
-; nothing.
-_RawTouchpadOnInput(WParam, LParam, Msg, Hwnd) {
-	global _RawTouchpadOwner, _RawTouchpadReceiver
-	if A_IsSuspended || !IsObject(_RawTouchpadOwner)
+; Parses each report of one payload of the hub, which delivers none while the
+; driver is paused.
+; @param Payload {Object} {device, ptr, size, count}.
+_RawTouchpadOnInput(Payload) {
+	global _RawTouchpadOwner
+	Owner := _RawTouchpadOwner
+	if !IsObject(Owner)
 		return
-	try {
-		Payload := _RawTouchpadReceiver.Read(LParam)
-		if !IsObject(Payload)
-			return
-		Owner := _RawTouchpadOwner
-		if !Owner.HasDevice(Payload.device)
-			_RawTouchpadLearnDevice(Owner, Payload.device)
-		Device := Owner.Device(Payload.device)
-		if !IsObject(Device)
-			return
-		Now := A_TickCount
-		loop Payload.count {
-			Device.reader.Point(Payload.ptr + (A_Index - 1) * Payload.size, Payload.size)
-			Owner.FeedReport(Payload.device, Now)
-		}
-	} catch as Err {
-		_RawTouchpadReportFailure(Err)
+	if !Owner.HasDevice(Payload.device)
+		_RawTouchpadLearnDevice(Owner, Payload.device)
+	Device := Owner.Device(Payload.device)
+	if !IsObject(Device)
+		return
+	Now := A_TickCount
+	loop Payload.count {
+		Device.reader.Point(Payload.ptr + (A_Index - 1) * Payload.size, Payload.size)
+		Owner.FeedReport(Payload.device, Now)
 	}
 }
 
@@ -514,18 +491,9 @@ _RawTouchpadLearnDevice(Owner, Handle) {
 	}
 }
 
-; A failing report is logged once per message, not once per frame.
-_RawTouchpadReportFailure(Err) {
-	static Last := ""
-	if (Err.Message == Last)
-		return
-	Last := Err.Message
-	LoggerError("gestures.incremental", "Touchpad report refused: {1}.", Err.Message)
-}
-
-; WM_INPUT_DEVICE_CHANGE: a removed touchpad's descriptor is forgotten.
-_RawTouchpadOnDeviceChange(WParam, LParam, Msg, Hwnd) {
-	global _RawTouchpadOwner, RAW_INPUT_GIDC_REMOVAL
-	if (WParam = RAW_INPUT_GIDC_REMOVAL && IsObject(_RawTouchpadOwner))
-		_RawTouchpadOwner.RemoveDevice(LParam, A_TickCount)
+; A removed touchpad's descriptor is forgotten.
+_RawTouchpadOnRemoved(Handle) {
+	global _RawTouchpadOwner
+	if IsObject(_RawTouchpadOwner)
+		_RawTouchpadOwner.RemoveDevice(Handle, A_TickCount)
 }

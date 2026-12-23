@@ -907,8 +907,10 @@ function probeInk({ hide, paint, id, attribute, ownerAttribute, done, kinds = {}
 		// gradient, may differ from what lies behind it.
 		// The glyphs go by their fill, not their colour: a border or a shadow in
 		// currentColor stays, or it would read as ink beside them.
+		// A stroke goes by its opacity: without a stroke, the box of an outlined SVG
+		// text shrinks, and the page would read as moving under the shots.
 		const others =
-			'svg text, svg tspan { fill-opacity: 0 !important; stroke: none !important; transition: none !important; }' +
+			'svg text, svg tspan { fill-opacity: 0 !important; stroke-opacity: 0 !important; transition: none !important; }' +
 			'\n' +
 			of('color') +
 			' { -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }' +

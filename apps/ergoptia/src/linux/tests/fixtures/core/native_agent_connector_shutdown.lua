@@ -43,7 +43,7 @@ local function absent(pid)
 	return accepted == nil and errno == "ESRCH"
 end
 local function await(predicate, pump)
-	local limit = uv.hrtime() + 1000000000
+	local limit = uv.hrtime() + 60e9
 	repeat
 		if predicate() then return true end
 		if pump then uv.run("nowait") end

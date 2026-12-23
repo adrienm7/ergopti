@@ -67,6 +67,44 @@ async function showsSelected(page, group, which) {
 	);
 }
 
+// The typing dashboard's views, under the tab that leads to each: the first of a
+// tab opens with it. The filled state shows the first of all.
+const TYPING_VIEWS = {
+	summary: ['overview', 'records'],
+	typing: ['speed', 'errors', 'rhythm', 'sessions'],
+	fingers: ['keyboard', 'load', 'sequences', 'health'],
+	shortcuts: ['gains', 'hotstrings', 'ai'],
+	data: ['tables', 'words', 'store']
+};
+
+/**
+ * Reaches a view of the typing dashboard from the keyboard: its tab, then its
+ * own button. It alone is on screen, its buttons read as current, and its
+ * answer block says something.
+ * @param {string} view - One of TYPING_VIEWS.
+ */
+async function showsTypingView(page, view) {
+	const [tab] = Object.entries(TYPING_VIEWS).find(([, views]) => views.includes(view));
+	await page.focus(`.page-tabs [data-tab-of="${tab}"]`);
+	await page.keyboard.press('Enter');
+	await page.focus(`.page-steps [data-view="${view}"]`);
+	await page.keyboard.press('Enter');
+	const state = await page.evaluate(() => ({
+		shown: [...document.querySelectorAll('[id^="view_"]')]
+			.filter((v) => !v.hidden)
+			.map((v) => v.id),
+		current: [...document.querySelectorAll('[aria-current="page"]')].map(
+			(button) => button.dataset.tabOf || button.dataset.view
+		),
+		answer: document.getElementById('answer_title').textContent.trim() !== ''
+	}));
+	assert.deepEqual(
+		state,
+		{ shown: ['view_' + view], current: [tab, view], answer: true },
+		'the view is alone on screen, under its answer'
+	);
+}
+
 /**
  * Moves through the apps dashboard's tabs with the keyboard, as a user does:
  * the focus on the selected tab, ArrowRight as many times as the target's
@@ -236,11 +274,21 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 					),
 				[appsManifest.toString(), typingRange.toString()]
 			),
-		ready: '#metrics_table tbody tr',
+		ready: '.page-leads button',
 		states: [
+			...Object.values(TYPING_VIEWS)
+				.flat()
+				.slice(1)
+				.map((view) => ({
+					name: 'view-' + view,
+					enter: (page) => showsTypingView(page, view)
+				})),
 			...['kc', 'bg', 'w', 'sc'].map((tab) => ({
 				name: 'tab-' + tab,
-				enter: (page) => showsSelected(page, '.tabs .tab-btn', '[data-tab="' + tab + '"]')
+				enter: async (page) => {
+					await showsTypingView(page, 'tables');
+					await showsSelected(page, '.tabs .tab-btn', '[data-tab="' + tab + '"]');
+				}
 			})),
 			{
 				// A heatmap key's popup opens on keyboard focus too: the drawing is
@@ -248,7 +296,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 				// hides the open popup (WCAG 2.1.1, 1.4.13).
 				name: 'heatmap-key',
 				enter: async (page) => {
-					await showsSelected(page, '.tabs .tab-btn', '[data-tab="kc"]');
+					await showsTypingView(page, 'keyboard');
 					const keys = page.locator('#kc_heatmap_container svg.keyviz .keyviz-button');
 					assert.ok((await keys.count()) > 40, 'keyviz draws the key heatmap');
 					// The popup of the focused key: hm_kc_<code> for its key kc<code>.
@@ -287,6 +335,9 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 				// page behind it is inert, Escape closes it and gives the focus back.
 				name: 'app-filter',
 				enter: async (page, speech) => {
+					// A narrow window folds the filters behind their button.
+					const folded = page.locator('#page_filters_toggle');
+					if (await folded.isVisible()) await folded.press('Enter');
 					const opener = page.locator('#app_filter_btn');
 					await opener.focus();
 					await page.keyboard.press('Enter');

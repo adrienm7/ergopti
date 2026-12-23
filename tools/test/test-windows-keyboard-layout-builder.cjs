@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -85,7 +86,7 @@ try {
 			vcvars,
 			scratch
 		],
-		{ encoding: 'utf8', timeout: 60000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(run.error, undefined, String(run.error));
 	assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);

@@ -89,7 +89,7 @@ _BWS_LiveOwnerWorkspaceIsKept() {
 		Assert(DirExist(Own), "this process's own workspace is kept unless it was retired")
 		AssertEqual(2, Result["kept"], "both live owners are reported as kept")
 		ProcessClose(OwnerPid)
-		ProcessWaitClose(OwnerPid, 5)
+		ProcessWaitClose(OwnerPid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 		_Bundle_SweepStaleWorkspaces(Root . "\bundle", PLC_CurrentProcessIdStrict(), [Own])
 		AssertFalse(DirExist(Live), "once its owner exits, the workspace is reclaimed")
 		AssertFalse(DirExist(Own), "a retired workspace of this process is reclaimed on retry")

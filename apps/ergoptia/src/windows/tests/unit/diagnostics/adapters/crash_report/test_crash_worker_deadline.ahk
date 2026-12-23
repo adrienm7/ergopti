@@ -63,14 +63,14 @@ _CWDL_PrimaryDeadline(Mode := "fallback") {
 				_CrashReportWorkerDeadlineTick(Owner, 1)
 				AssertFalse(Owner["deadline_arm_failed"], "an explicit retry must restore scheduling")
 			} else
-				AssertTrue(_CRWT_WaitUntil(() => State.Tasks[1].StopCalls > 0, 2000))
+				AssertTrue(_CRWT_WaitUntil(() => State.Tasks[1].StopCalls > 0, TEST_NATIVE_SETTLE_TIMEOUT_MS))
 			AssertEqual(1, State.Tasks.Length, "a refused stop must prevent a concurrent successor")
 			AssertEqual(0, State.Results.Length)
 			AssertFalse(Owner["mapping"]["closed"])
 			AssertEqual(ObjPtr(State.Tasks[1]), ObjPtr(Owner["task"]))
 			State.Tasks[1].StopResult := true
 		}
-		AssertTrue(_CRWT_WaitUntil(() => State.Tasks.Length = 2, 2000),
+		AssertTrue(_CRWT_WaitUntil(() => State.Tasks.Length = 2, TEST_NATIVE_SETTLE_TIMEOUT_MS),
 			"an unresponsive primary must reach the isolated fallback within its budget")
 		AssertTrue(State.Tasks[1].StopCalls > 0, "the primary must be stopped before its successor")
 		if Mode = "fallback"

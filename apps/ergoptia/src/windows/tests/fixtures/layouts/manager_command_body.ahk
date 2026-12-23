@@ -217,7 +217,7 @@ _LMCS_CommandRecord() {
 _LMCS_Pump(Command) {
 	global _LMCS
 	Started := A_TickCount
-	while !IsObject(_LMCS.Failure) && Command.Settled == 0 && Command.Cancels == 0 && TickElapsed(Started) < 3000
+	while !IsObject(_LMCS.Failure) && Command.Settled == 0 && Command.Cancels == 0 && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	if IsObject(_LMCS.Failure)
 		throw _LMCS.Failure
@@ -235,7 +235,7 @@ _LMCS_Opportunity() {
 	Record := {Calls: 0}, Pulse := _LMCS_Pulse.Bind(Record), Started := A_TickCount
 	try {
 		SetTimer(Pulse, -1)
-		while (Record.Calls == 0 || TickElapsed(Started) < 100) && TickElapsed(Started) < 1000
+		while (Record.Calls == 0 || TickElapsed(Started) < 100) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_LMCS_Require(Record.Calls == 1, "A real native timer opportunity must precede the no-replay oracle.")
 		if IsObject(_LMCS.Failure)
@@ -259,7 +259,7 @@ _LMCS_Ready(Record) {
 	_LMCS_Send(Record, "ready")
 	Started := A_TickCount
 	while !IsObject(_LMCS.Failure) && (Record.View.Init.Length != 1 || Record.View.States.Length == 0)
-		&& TickElapsed(Started) < 3000
+		&& TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	if IsObject(_LMCS.Failure)
 		throw _LMCS.Failure

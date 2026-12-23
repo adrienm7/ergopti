@@ -16,79 +16,15 @@
 
 local helpers = require("tests.helpers")
 
-local MODULES = { "keyboard.engine.runtime.config", "tap_hold.engine.file", "core.fs.adapters.file_system", "core.logger.engine.logger",
-	"core.logger.engine.shim", "core.text.engine.toml_codec", "core.text.engine.toml.codec" }
 local CORPUS = helpers.shared() .. "/tests/corpus/tap_hold_shared_file/"
 -- The pairs of the corpus, each <name>.toml and <name>.config.toml.
 local PAIRS = { "macos_written", "linux_written", "windows_written" }
-local STAMP = "20990101-000000"
 
 require("tests.lua.keyboard.tap_hold_shared_file_contract").register(helpers, { driver = "macos", shared_root = helpers.shared() })
 
---- Reads a whole file, nil when it is absent.
---- @param path string
---- @return string|nil
-local function read(path)
-	local fh = io.open(path, "rb")
-	if not fh then return nil end
-	local text = fh:read("*a")
-	fh:close()
-	return text
-end
-
---- Writes a whole file.
-local function write(path, text)
-	local fh = assert(io.open(path, "wb")); assert(fh:write(text)); assert(fh:close())
-end
-
---- A Lua value as a JSON-free comparable copy (expected.toml is TOML).
-local function decode(text)
-	return require("core.text.engine.toml_codec").decode(text)
-end
-
---- Runs body against a private folder holding the driver's tap_hold.toml.
---- @param body function Receives the fixture.
-local function with_folder(body)
-	helpers.with_stub_scope(MODULES, function()
-		local warnings, errors = {}, {}
-		local logger = helpers.make_logger_stub()
-		logger.warn = function(_, fmt, ...) warnings[#warnings + 1] = string.format(fmt, ...) end
-		logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end
-		package.loaded["core.logger.engine.logger"], package.loaded["core.logger.engine.shim"] = logger, logger
-		require("settings.engine.migration.outdated").reset_for_tests()
-		local config = helpers.load_with_stubs("keyboard.engine.runtime.config")
-		local dir = os.tmpname()
-		os.remove(dir)
-		assert(os.execute('mkdir "' .. dir .. '"'))
-		local path = dir .. "/tap_hold.toml"
-		local files = require("core.fs.adapters.file_system")
-		local native_write = files.write_if_unchanged
-		-- The source fence is the writer's own; the fixture publishes the
-		-- candidate over the unchanged source it was given.
-		files.write_if_unchanged = function(destination, content, expected)
-			local current = read(destination)
-			helpers.assert_eq(expected.status, current and "ok" or "absent")
-			if current then helpers.assert_eq(expected.content, current) end
-			write(destination, content)
-			return true
-		end
-		local Json = require("core.fs.adapters.json_codec")
-		local data = helpers.driver_root() .. "/keyboard/data/"
-		local keys = Json.decode(read(data .. "tap_hold_keys.json"))
-		local combos = Json.decode(read(data .. "mod_combos.json"))
-		local ok, err = pcall(body, { config = config, dir = dir, path = path, config_path = dir .. "/config.toml",
-			keys = keys, combos = combos,
-			warnings = warnings, errors = errors, files = files, native_write = native_write,
-			load = function() return config.load_user_config(keys, combos, path) end })
-		files.write_if_unchanged = native_write
-		for _, name in ipairs({ "tap_hold.toml", "config.toml", "config_karabiner.toml",
-			"config_karabiner.toml.migrated", "config.pre-v22-" .. STAMP .. ".toml", "tap_hold.pre-v22-" .. STAMP .. ".toml" }) do
-			os.remove(dir .. "/" .. name)
-		end
-		os.execute('rmdir "' .. dir .. '"')
-		if not ok then error(err, 0) end
-	end)
-end
+local Fixture = require("tests.support.keyboard.engine.tap_hold_file_fixture")
+local read, write, decode, with_folder = Fixture.read, Fixture.write, Fixture.decode, Fixture.with_folder
+local STAMP = Fixture.STAMP
 
 --- The state the corpus's macOS writer case saves.
 local function corpus_state(f)

@@ -2,7 +2,9 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -352,7 +354,7 @@ if (ahkIndex >= 0) {
 				].join('\n');
 				const probe = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', command], {
 					encoding: 'utf8',
-					timeout: 30000
+					timeout: HANG_BOUND_MS
 				});
 				assert.equal(
 					probe.status,
@@ -382,7 +384,7 @@ if (ahkIndex >= 0) {
 				].join('\n');
 				const probe = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', command], {
 					encoding: 'utf8',
-					timeout: 30000
+					timeout: HANG_BOUND_MS
 				});
 				assert.equal(
 					probe.status,
@@ -701,7 +703,7 @@ try {
 		const failedContract = spawnSync(process.execPath, ['--require', preload, __filename], {
 			encoding: 'utf8',
 			env: { ...process.env, GITHUB_ACTIONS: 'true' },
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(failedContract.status, 1, 'a native source contract must still fail the gate');
 		assert.ok(
@@ -759,7 +761,7 @@ const streamProgram = [
 try {
 	// Causal predecessor: the actual default pipe transport refuses this output.
 	const buffered = spawnSync(process.execPath, ['-e', streamProgram], {
-		timeout: 10000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(buffered.error && buffered.error.code, 'ENOBUFS');
 
@@ -767,7 +769,7 @@ try {
 	const results = path.join(directory, 'results.txt');
 	const captured = runFileBackedNative(process.execPath, ['-e', streamProgram], directory, {
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			...process.env,
 			ERGOPTI_AHK_RESULTS_FILE: results,
@@ -802,7 +804,7 @@ try {
 	const failedResults = path.join(failedDirectory, 'results.txt');
 	const failed = runFileBackedNative(process.execPath, ['-e', streamProgram], failedDirectory, {
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			...process.env,
 			ERGOPTI_AHK_RESULTS_FILE: failedResults,
@@ -1060,8 +1062,18 @@ const SNAPSHOT16_TEST =
 	'apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk';
 const SNAPSHOT16_FIXED_IMAGES = {
 	[SNAPSHOT16_OWNER]: '624b5eb2956eda1e622785c8c1e6175a6fbc6e2bf027ec6b13197314226d9b1a',
-	[SNAPSHOT16_TEST]: '65918f1e4eba105ec48e10d8e757f0729c8276bf28fd6a490d532e54fd48d73b'
+	[SNAPSHOT16_TEST]: '8fc2aa5a8fcf0c76843aa4b86dc2327099ad276f39cf83598d9d8f062db07dbe'
 };
+// Only the native run compared these, so a changed source turned the fifteen Windows
+// unit jobs red at once (2026-12-23). The comparison itself needs no Windows.
+for (const [file, reviewed] of Object.entries(SNAPSHOT16_FIXED_IMAGES))
+	assert.equal(
+		createHash('sha256')
+			.update(fs.readFileSync(path.resolve(__dirname, '../..', file)))
+			.digest('hex'),
+		reviewed,
+		`${file} changed: review its cases, then pin the reviewed source in SNAPSHOT16_FIXED_IMAGES`
+	);
 const SNAPSHOT16_NAMES = [
 	'windows91 snapshots: source prototype stays image data (snapshot-base-data)',
 	'windows91 snapshots: original scalar comparison refuses clones while unchanged composite source remains current',
@@ -1829,7 +1841,7 @@ if (ahkIndex !== -1) {
 	const runner = path.join(root, SNAPSHOT16_RUNNER);
 	const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 	function snapshot16Git(args) {
-		const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 30000 });
+		const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS });
 		assert.ifError(result.error);
 		assert.equal(result.signal, null);
 		assert.equal(result.status, 0, 'snapshot16 native source query refused');
@@ -1929,7 +1941,7 @@ if (ahkIndex !== -1) {
 				if (mode === 'dry') args.push('--dry-run');
 				const packet = runFileBackedNative(ahk, args, directory, {
 					cwd: root,
-					timeout: 30000,
+					timeout: HANG_BOUND_MS,
 					windowsHide: true,
 					env: { ...process.env, ERGOPTI_AHK_RESULTS_FILE: tap }
 				});

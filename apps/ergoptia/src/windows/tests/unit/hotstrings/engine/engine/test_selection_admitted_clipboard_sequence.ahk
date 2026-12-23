@@ -239,7 +239,7 @@ _SCAS_Ready(Mode, State, Ports) {
 		State["extra_timers"].Push(RecoveryTimer)
 		SetTimer(RecoveryTimer, -1)
 		Started := A_TickCount
-		while CBClipboardOwner.restore_debt && A_TickCount - Started < 2000
+		while CBClipboardOwner.restore_debt && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertFalse(CBClipboardOwner.restore_debt, "the real central retry timer must settle")
 	}
@@ -369,7 +369,7 @@ _SCAS_CancelFromNativeTimer(State, Ports) {
 	State["extra_timers"].Push(Timer)
 	SetTimer(Timer, -1)
 	Started := A_TickCount
-	while !State["timer_ran"] && !IsObject(State["timer_error"]) && A_TickCount - Started < 2000
+	while !State["timer_ran"] && !IsObject(State["timer_error"]) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	if IsObject(State["timer_error"])
 		throw State["timer_error"]

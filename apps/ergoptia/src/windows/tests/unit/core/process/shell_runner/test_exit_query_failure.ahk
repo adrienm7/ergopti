@@ -22,7 +22,7 @@ _SREQ_RestrictedHandle(Original) {
 
 _SREQ_NativeFailure(Mode) {
 	global _SR_ActiveTasks, _SR_TreeOwnedTasks, _SR_PendingCallbacks, _SR_TreePollRunning
-	static TimeoutMs := 5000, PollMs := 10
+	static TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS, PollMs := 10
 	AssertEqual(0, _SR_ActiveTasks.Count, "global polling fixture requires no foreign legacy tasks")
 	AssertEqual(0, _SR_TreeOwnedTasks.Count, "global polling fixture requires no foreign tree tasks")
 	AssertEqual(0, _SR_PendingCallbacks.Count, "global polling fixture requires no foreign deliveries")

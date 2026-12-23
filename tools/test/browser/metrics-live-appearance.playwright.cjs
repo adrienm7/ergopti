@@ -45,6 +45,13 @@ function paintedColours() {
 	return JSON.stringify({ charts, drawings });
 }
 
+/** Opens every view in turn: a drawing waits for its view (metrics_typing). */
+function showEveryView() {
+	document
+		.querySelectorAll('.page-steps [data-view]')
+		.forEach((button) => window.show_typing_view(button.dataset.view));
+}
+
 /** Opens a filled dashboard in one appearance. */
 const open = (browser, origin, id, colorScheme) =>
 	openMetricsWindow(browser, origin, id, {
@@ -64,17 +71,20 @@ async function main() {
 			const opened = {};
 			for (const scheme of SCHEMES) {
 				const { context, page } = await open(browser, origin, id, scheme);
+				await page.evaluate(showEveryView);
 				opened[scheme] = await page.evaluate(paintedColours);
 				await context.close();
 			}
 			assert.notEqual(opened.light, opened.dark, `${id}: the two appearances paint alike`);
 
 			const { context, page, errors } = await open(browser, origin, id, SCHEMES[0]);
+			await page.evaluate(showEveryView);
 			for (const scheme of [...SCHEMES].reverse()) {
 				await page.emulateMedia({ colorScheme: scheme });
-				// The change reaches the page on its next frame.
+				// The change reaches the page on a later frame, and a hidden view is
+				// drawn again when it opens.
 				const repainted = page.waitForFunction(
-					`(${paintedColours})() === ${JSON.stringify(opened[scheme])}`
+					`(${showEveryView})(), (${paintedColours})() === ${JSON.stringify(opened[scheme])}`
 				);
 				await assert.doesNotReject(
 					repainted,

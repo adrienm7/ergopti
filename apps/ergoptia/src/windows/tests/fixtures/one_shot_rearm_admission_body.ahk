@@ -84,7 +84,7 @@ ActivateHotstrings() {
 		"activation must run after actual original capture settlement")
 	SetTimer(_OSRA_ActivationTimer, -1)
 	Started := A_TickCount
-	while !_OSRA.ActivationDone && A_TickCount - Started < 3000
+	while !_OSRA.ActivationDone && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	_OSRA_Require(_OSRA.ActivationDone, "the activation port must pump an independent native lifecycle timer")
 	if IsObject(_OSRA.Failure)
@@ -171,7 +171,7 @@ class _OSRA_Hook {
 		if InStr(_OSRA.Mode, "incumbent-") == 1 {
 			SetTimer(_OSRA_SecondTimer, -1)
 			Started := A_TickCount
-			while !_OSRA.Done && A_TickCount - Started < 3000
+			while !_OSRA.Done && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 			_OSRA_Require(_OSRA.Done, "the first capture must pump the independent second-route timer")
 			if IsObject(_OSRA.Failure)

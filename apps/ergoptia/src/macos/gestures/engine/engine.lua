@@ -982,9 +982,7 @@ function M.process_frame(touches, frame_stamp)
 		_G.ERGOPTI_GESTURES_RECEIVED_FIRST_FRAME = true
 	end
 
-	if #touches > 0 and _any_touch_hook then
-		Logger.callback(LOG, "Gesture any-touch hook", _any_touch_hook)
-	end
+	if _any_touch_hook then Logger.callback(LOG, "Gesture any-touch hook", _any_touch_hook, touches) end
 
 	local n   = #touches
 	-- Gesture windows measure awake duration, independent of civil-clock
@@ -1577,9 +1575,15 @@ function M.stop()
 	return true
 end
 
---- Registers a callback fired on every frame where at least one finger touches
---- the trackpad. Pass nil to unregister.
---- @param hook fun()|nil
+--- Whether touch frames reach this engine now: Gestures is on and not paused.
+--- @return boolean
+function M.receives_touches()
+	return _state ~= nil and _state.enabled == true and _state.suspended ~= true
+end
+
+--- Registers a callback fired with the touches of every trackpad frame, even none.
+--- Pass nil to unregister.
+--- @param hook fun(touches: table)|nil
 function M.set_any_touch_hook(hook)
 	_any_touch_hook = hook
 end

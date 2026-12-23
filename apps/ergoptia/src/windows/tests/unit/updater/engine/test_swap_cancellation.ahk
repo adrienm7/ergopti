@@ -112,7 +112,7 @@ _USTX_AbortReservationBeforePublish(State, TransactionId, Owner, ProcessId) {
 	State.ClaimedExact := Current is Map and Current == Owner
 	State.CancelResult := _Updater_CancelSelfUpdateForSuspend()
 	State.TerminatedInsideCallback := State.ObservationHandle
-		and _USTX_WaitForEvent(State.ObservationHandle, 2000)
+		and _USTX_WaitForEvent(State.ObservationHandle, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 }
 
 _USTX_CreateProcessCancellationCannotOrphanSuspendedChild(BeforeCleanupFn := unset) {

@@ -232,9 +232,9 @@ function readLook({ selector, probeText }) {
  * starts. The page lays it out on two rows; a wider font must not add one.
  */
 function toolbarRows() {
-	const controls = [...document.querySelectorAll('.filters-bar :is(button, select, input)')].filter(
-		(control) => control.checkVisibility()
-	);
+	const controls = [
+		...document.querySelectorAll('.page-filters :is(button, select, input)')
+	].filter((control) => control.checkVisibility());
 	const tops = [];
 	for (const control of controls) {
 		const box = control.getBoundingClientRect();

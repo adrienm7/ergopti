@@ -81,7 +81,7 @@ _GPSE_Wait(Task, State, Stage) {
 	AssertTrue(Task.start(), "the exact private native task must start")
 	Pid := Task.processId()
 	Started := A_TickCount
-	while State.Calls == 0 && TickElapsed(Started) < 15000 {
+	while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		_SR_TreePoll()
 		Sleep(10)
 	}

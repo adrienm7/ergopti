@@ -132,13 +132,18 @@ end
 
 helpers.describe("tap-holds end to end: the shipped defaults", function()
 
+	-- Copy runs at its release, since a Cut after it leaves no trace of it. Paste
+	-- waits for a second tap until the key's delay has passed.
 	helpers.it("copies on a Shift tap and pastes on a left Ctrl tap", function()
 		with_session(nil, function(s)
 			local down, up = tap(LSHIFT, 0)
 			s.drive({ down, up })
 			assert_balanced(s.last)
+			helpers.assert_eq(table.concat(s.actions, ","), "copy", "at the release, with no wait")
 			local cdown, cup = tap(LCTRL, 1000)
 			s.drive({ cdown, cup })
+			helpers.assert_eq(table.concat(s.actions, ","), "copy", "a second paste may still come")
+			s.drive({ tap(KEY_A, 2000) })
 			helpers.assert_eq(table.concat(s.actions, ","), "copy,paste")
 		end)
 	end)
@@ -347,7 +352,8 @@ helpers.describe("tap-holds end to end: a tray change is live", function()
 	helpers.it("uses a key's own delay", function()
 		-- With the lone tap window off: by default a Shift pressed alone taps up
 		-- to 500 ms whatever its own delay (test_tap_hold_lone_tap_window).
-		with_session("[tap_hold]\nlone_modifier_tap_max_ms = 0\n", function(s)
+		with_session("[tap_hold]\nlone_modifier_tap_max_ms = 0\n"
+			.. '[tap_hold.keys.left_shift]\ntap_action_2 = ""\nhold_after_taps_1 = ""\n', function(s)
 			s.drive({ { LSHIFT, DOWN, 0 }, { LSHIFT, UP, 500 } })
 			helpers.assert_eq(#s.actions, 0, "500 ms is a hold at the default 350 ms")
 			helpers.assert_true(s.writer.set_threshold("left_shift", 0.6))
@@ -374,7 +380,8 @@ helpers.describe("tap-holds end to end: a tray change is live", function()
 			helpers.assert_eq(#s.actions, 0)
 			scope("recommended", { tap_holds = { enabled = true } })
 			s.drive({ tap(LSHIFT, 1000) })
-			helpers.assert_eq(s.actions[1], "copy")
+			s.drive({ tap(LSHIFT, 1180) })
+			helpers.assert_eq(s.actions[2], "cut", "the restored preset holds the double tap")
 		end)
 	end)
 

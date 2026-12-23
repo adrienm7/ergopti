@@ -27,7 +27,7 @@ _PNCO_Publish(Name, Value := "ack") {
 _PNCO_Wait(Name) {
 	global _PNCO
 	Started := A_TickCount
-	while !FileExist(_PNCO.Root . "\" . Name) && TickElapsed(Started) < 3000
+	while !FileExist(_PNCO.Root . "\" . Name) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PNCO_Require(FileExist(_PNCO.Root . "\" . Name), "The actual owned role must acknowledge: " . Name)
 	return FileRead(_PNCO.Root . "\" . Name, "UTF-8")
@@ -169,7 +169,7 @@ _PNCO_Writer() {
 			}
 			if FileExist(_PNCO.Root . "\subject.done")
 				break
-			_PNCO_Require(TickElapsed(Started) < 12000, "The independent native role must retire within its private deadline.")
+			_PNCO_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The independent native role must retire within its private deadline.")
 			Sleep(10)
 		}
 	} catch Any as Failure {
@@ -191,7 +191,7 @@ _PNCO_Writer() {
 _PNCO_AwaitSettlement() {
 	global _PNCO
 	Started := A_TickCount
-	while !_PNCO.HookCalls && CBClipboardOwner.restore_debt is Map && TickElapsed(Started) < 3000 {
+	while !_PNCO.HookCalls && CBClipboardOwner.restore_debt is Map && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		CB_RetryRestoreDebt()
 		Sleep(10)
 	}
@@ -199,7 +199,7 @@ _PNCO_AwaitSettlement() {
 
 _PNCO_Drain() {
 	Started := A_TickCount
-	while CBClipboardOwner.restore_debt is Map && TickElapsed(Started) < 3000 {
+	while CBClipboardOwner.restore_debt is Map && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 		CB_RetryRestoreDebt()
 		Sleep(10)
 	}
@@ -269,7 +269,8 @@ _PNCO_Subject() {
 			_PNCO_Publish("probe-after.request")
 			_PNCO_Wait("probe-after.receipt")
 		} else if _PNCO.Mode == "foreign-wins" || _PNCO.Mode == "foreign-wins-held" {
-			_PNCO_Require(!IsObject(Caught) && !Published && !OwnedSequence, "A newer native copy must refuse the old publication.")
+			_PNCO_Require(!IsObject(Caught) && !Published && !OwnedSequence, "A newer native copy must refuse the old publication."
+				. (IsObject(Caught) ? " " . Caught.Message : ""))
 			if _PNCO.Mode == "foreign-wins-held" {
 				_PNCO_Require(_PNCO.HookCalls == 0 && CBClipboardOwner.restore_debt == Record && Record["restoration_right"]
 					&& CBClipboardOwner.active.Has(Token), "A lease held at authentication defers settlement; it never guesses the owner.")

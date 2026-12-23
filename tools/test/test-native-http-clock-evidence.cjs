@@ -10,6 +10,7 @@ if (process.platform === 'win32') {
 }
 // Independently authored protocol values. No compiler, codesign, Darwin or
 // authenticated GitHub API operation is executed by these portable controls.
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -488,7 +489,7 @@ exit "$CLOCK_MODEL_CAPTURE_STATUS"
 	const result = require('node:child_process').spawnSync(bashExecutable(), ['-c', expanded], {
 		cwd: repository,
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			...process.env,
 			PATH: bin + path.delimiter + process.env.PATH,

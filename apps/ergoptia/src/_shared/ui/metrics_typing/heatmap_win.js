@@ -305,7 +305,7 @@ function translate_win_today(payload) {
  * Build the unnamed keycode_layout map (kc_str → display label) appropriate
  * for the active driver; name_keycode_layout then names its special keys.
  *
- *   macOS payloads return KEYCODE_NAMES untouched.
+ *   macOS payloads lay the labels they carry over KEYCODE_NAMES.
  *   Windows payloads merge three layers, in increasing priority:
  *     1. KEYCODE_NAMES                     — static QWERTY fallback
  *     2. AHK-provided sc → char (translated via SC_TO_KC) — reflects
@@ -318,7 +318,8 @@ function translate_win_today(payload) {
  */
 function build_keycode_layout_for_driver(driver_meta, ahk_layout) {
 	const base = typeof KEYCODE_NAMES === 'object' && KEYCODE_NAMES ? KEYCODE_NAMES : {};
-	if (!is_pc_scancode_driver(driver_meta)) return { ...base };
+	// A Mac's labels are already named by its key codes.
+	if (!is_pc_scancode_driver(driver_meta)) return { ...base, ...ahk_layout };
 	const out = { ...base };
 	if (ahk_layout && typeof ahk_layout === 'object') {
 		Object.entries(ahk_layout).forEach(([sc_str, ch]) => {

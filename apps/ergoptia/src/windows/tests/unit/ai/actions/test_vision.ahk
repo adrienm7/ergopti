@@ -1382,7 +1382,7 @@ _LVS_PublicLocalRequester(Action, Withdraw) {
 			if HasMethod(State["timer"], "Call")
 				State["timer"].Call()
 			Started := A_TickCount
-			while State["runs"] == 0 && _LLM_Ollama_Async.Count > 0 && TickElapsed64(Started) < 1000
+			while State["runs"] == 0 && _LLM_Ollama_Async.Count > 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(State["seen"], "the genuine original local origin capture must execute")
 			AssertEqual(Withdraw ? 0 : 1, State["runs"], "the original public action cannot adopt a fresh source after withdrawal")

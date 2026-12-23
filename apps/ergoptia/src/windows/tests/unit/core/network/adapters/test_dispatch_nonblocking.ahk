@@ -12,7 +12,7 @@ _NDB_Delete(Path) {
 	try FileDelete(Path)
 }
 
-_NDB_WaitForReadyPort(Path, &Port, TimeoutMs := 5000) {
+_NDB_WaitForReadyPort(Path, &Port, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	Started := A_TickCount
 	loop {
 		ReadyText := ""
@@ -41,7 +41,7 @@ _NDB_ReadyPortWaitsForPublishedContent() {
 		AssertTrue(FSWrite(Path, ""),
 			"the readiness-race fixture must start as an existing empty file")
 		SetTimer(PublishPort, -50)
-		AssertTrue(_NDB_WaitForReadyPort(Path, &Port, 1000),
+		AssertTrue(_NDB_WaitForReadyPort(Path, &Port, TEST_NATIVE_SETTLE_TIMEOUT_MS),
 			"readiness must wait for valid port content, not mere file existence")
 		AssertEqual(54321, Port,
 			"the readiness helper must publish the fully parsed port")

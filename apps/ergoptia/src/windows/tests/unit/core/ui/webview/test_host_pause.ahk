@@ -29,7 +29,7 @@ _WHP_Message(Text) {
 	return {TryGetWebMessageAsString: (*) => Text}
 }
 
-_WHP_Await(Calls, Count, TimeoutMs := 2000) {
+_WHP_Await(Calls, Count, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	Started := A_TickCount
 	while Calls.Length < Count && A_TickCount - Started < TimeoutMs
 		Sleep(10)

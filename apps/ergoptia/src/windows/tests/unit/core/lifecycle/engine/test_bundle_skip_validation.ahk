@@ -440,3 +440,35 @@ _BundleMarker_ExactPublication(Mode) {
 for _BundleMarker_Mode in ["fresh", "replace", "scanner-release", "writer-denied", "missing-parent"]
 	Test("bundle marker: " . _BundleMarker_Mode . " publishes one exact identity (bundle-marker-publication)",
 		_BundleMarker_ExactPublication.Bind(_BundleMarker_Mode))
+
+; The line and the dialog of one failed installation, and how the process ends.
+_BundleFail_Run(Detail, Err) {
+	Seen := { log: "", shown: "", code: "" }
+	_Bundle_Fail("workspace", Detail, Err, Map(
+		"log", (Severity, Source, Text) => Seen.log := _LoggerBootstrapMessage(Severity, Source, Text),
+		"show", (Text) => Seen.shown := Text,
+		"exit", (Code) => Seen.code := Code))
+	return Seen
+}
+
+_BundleFail_LeavesATrace() {
+	; Before the privacy rules exist: only closed texts may reach the disk then.
+	_LoggerPrivacyConfig.DefineProp("Call", { Call: (*) => 0 })
+	try {
+		Seen := _BundleFail_Run("C:\Users\PRIVATE\bundle is locked", OSError(32))
+		Bare := _BundleFail_Run("staging verification.", 0)
+	} finally _LoggerPrivacyConfig.DeleteProp("Call")
+	AssertEqual("The files of this build could not be installed (stage=workspace, error=32); terminating without registering any hook.",
+		Seen.log, "the dialog is gone once closed: the disk keeps the stage and Windows' number, and no path")
+	AssertContains(Seen.shown, "PRIVATE\bundle is locked", "the user reads the whole reason")
+	AssertEqual(1, Seen.code)
+	AssertContains(Bare.log, "error=0", "a failure without a number is logged too")
+	Silent := { shown: false }
+	_Bundle_Fail("folder", "no folder.", 0, Map("log", (*) => _BundleFail_RefuseLog(),
+		"show", (*) => Silent.shown := true, "exit", (*) => 0))
+	AssertTrue(Silent.shown, "a log that cannot be written never hides the dialog")
+}
+_BundleFail_RefuseLog() {
+	throw Error("no folder to log in")
+}
+Test("bundle: a failed installation is written down before its dialog (bundle-failure-trace)", _BundleFail_LeavesATrace)

@@ -13,166 +13,13 @@
 
 local helpers = require("tests.helpers")
 
-local TOKEN = "0123456789abcdef0123456789abcdef"
+local Harness = require("tests.support.capsword_watcher_harness")
+
 local NBSP = "\xC2\xA0"
-local TYPES = {
-	mouseMoved = 1, scrollWheel = 2, gesture = 3,
-	leftMouseDown = 4, rightMouseDown = 5, otherMouseDown = 6, keyDown = 7,
-}
+local TOKEN, TYPES = Harness.TOKEN, Harness.TYPES
+local fresh_harness, activate, pointer, key = Harness.fresh, Harness.activate, Harness.pointer, Harness.key
+local assert_logged, timers_at = Harness.assert_logged, Harness.timers_at
 
-
-
-
--- =========================================
--- =========================================
--- ======= 1/ Controllable Harness =========
--- =========================================
--- =========================================
-
---- Builds a running watcher over the real settings owner and policy.
---- @param overrides table|nil Menu-state values replacing the manifest defaults.
---- @return table harness
-local function fresh_harness(overrides)
-	package.loaded["keyboard.engine.runtime.watchers"] = nil
-	package.loaded["keyboard.engine.capsword_auto_off"] = nil
-	package.loaded["hotstrings.engine.expander.control_sentinels"] = nil
-	package.loaded["platform.input.synthetic_input"] = {
-		defer_after_callback = function(_label, callback) callback(); return true end,
-	}
-	package.loaded["core.process.adapters.shell_runner"] = nil
-
-	local h = {
-		clock = 1000, writers = {}, supersede_calls = 0, timers = {}, capslock = {},
-		active = false, revision = 0, logged_info = {}, logged_errors = {},
-	}
-	local logger = helpers.make_logger_stub()
-	logger.info = function(_module, format_string, ...)
-		h.logged_info[#h.logged_info + 1] = string.format(format_string, ...)
-	end
-	logger.error = function(_module, format_string, ...)
-		h.logged_errors[#h.logged_errors + 1] = string.format(format_string, ...)
-	end
-	logger.pcall = function(module, fn, ...)
-		local results = table.pack(pcall(fn, ...))
-		if not results[1] then logger.error(module, "Exception: %s", tostring(results[2])) end
-		return table.unpack(results, 1, results.n)
-	end
-	package.loaded["core.logger.engine.logger"] = logger
-	package.loaded["core.events.timer_scheduler"] = {
-		now_ns = function() return h.clock * 1000000000 end,
-		after = function(delay, callback)
-			local handle = { delay = delay, callback = callback, cancelled = false }
-			h.timers[#h.timers + 1] = handle
-			return handle, true
-		end,
-		cancel = function(handle)
-			if handle then handle.cancelled = true end
-			return true
-		end,
-	}
-	package.loaded["platform.input.key_state"] = {
-		set_capslock = function(value) h.capslock[#h.capslock + 1] = value end,
-	}
-	package.loaded["keyboard.adapters.karabiner.ke_variables"] = {
-		capsword_revision = function() return h.revision end,
-		capsword_known_active = function() return h.active end,
-		observe_capsword_state = function(value, token)
-			if token ~= TOKEN then return false, h.revision end
-			h.revision = h.revision + 1
-			h.active = value == 1
-			return true, h.revision
-		end,
-		supersede_capsword_activation = function(callback)
-			h.supersede_calls = h.supersede_calls + 1
-			if not h.active then return false, h.revision end
-			h.active = false
-			h.revision = h.revision + 1
-			h.writers[#h.writers + 1] = { callback = callback, revision = h.revision }
-			return true, h.revision
-		end,
-	}
-	h.gestures = {
-		set_any_touch_hook = function(callback) h.touch = callback end,
-	}
-
-	h.settings = require("keyboard.engine.capsword_auto_off")
-	local state = {}
-	for key, value in pairs(h.settings.DEFAULT_STATE) do state[key] = value end
-	-- Each case names its settings: these pin a known base, "shipped" keeps
-	-- the manifest defaults themselves.
-	if not (overrides and overrides.shipped) then
-		state.caps_word_idle_timeout_seconds = 0
-		state.caps_word_terminators = { "space", "tab", "enter" }
-	end
-	local pointer = {}
-	for kind, enabled in pairs(state.caps_word_pointer) do pointer[kind] = enabled end
-	state.caps_word_pointer = pointer
-	for key, value in pairs(overrides or {}) do
-		-- caps_word_pointer_<kind> overrides one kind of the pointer table.
-		local kind = key:match("^caps_word_pointer_(.+)$")
-		if kind then pointer[kind] = value elseif key ~= "shipped" then state[key] = value end
-	end
-	helpers.assert_true(h.settings.apply_state(state), "the test settings must compile")
-
-	h.sentinels = require("hotstrings.engine.expander.control_sentinels")
-	h.watchers = helpers.load_with_stubs("keyboard.engine.runtime.watchers", {
-		eventtap = {
-			new = function(types, callback)
-				h.types = types
-				h.callback = callback
-				return { start = function() return true end, stop = function() end }
-			end,
-			event = { types = TYPES, properties = { mouseEventButtonNumber = 3 } },
-		},
-		timer = { secondsSinceEpoch = function() return h.clock end },
-	})
-	h.watcher = h.watchers.start_gesture_watcher(h.gestures, TOKEN)
-	helpers.assert_true(h.watcher ~= nil, "the watcher must start")
-	return h
-end
-
---- Switches CapsWord on through its Karabiner control signal.
-local function activate(h)
-	h.sentinels.claim_key(90, true, { ctrl = true, alt = true, shift = true })
-	helpers.assert_true(h.active, "the activation signal must be observed")
-end
-
---- One pointer event of a type, past the pointer throttle.
-local function pointer(h, event_type, button)
-	h.clock = h.clock + 1
-	h.callback({
-		getType = function() return event_type end,
-		getProperty = function(_self, property)
-			helpers.assert_eq(property, 3, "the button number is read from its event property")
-			return button
-		end,
-	})
-end
-
---- One keystroke typing `text`.
-local function key(h, text)
-	h.callback({
-		getType = function() return TYPES.keyDown end,
-		getCharacters = function() return text end,
-	})
-end
-
---- Asserts one INFO line names the deactivation cause.
-local function assert_logged(h, text)
-	for _, line in ipairs(h.logged_info) do
-		if line:find(text, 1, true) then return end
-	end
-	error("no INFO line contains " .. text .. ": " .. table.concat(h.logged_info, " | "), 2)
-end
-
---- The pending timers at an exact delay.
-local function timers_at(h, delay)
-	local found = {}
-	for _, handle in ipairs(h.timers) do
-		if handle.delay == delay and not handle.cancelled then found[#found + 1] = handle end
-	end
-	return found
-end
 
 
 
@@ -249,14 +96,70 @@ helpers.describe("CapsWord watcher: pointer kinds follow the settings", function
 		local h = fresh_harness({ caps_word_pointer_gesture = false })
 		activate(h)
 		h.clock = h.clock + 1
-		h.touch()
+		h.touch({ { pathIndex = 1 } })
 		pointer(h, TYPES.gesture)
 		helpers.assert_eq(h.supersede_calls, 0, "an unchecked gesture must leave CapsWord on")
 		local checked = fresh_harness()
 		activate(checked)
 		checked.clock = checked.clock + 1
-		checked.touch()
+		checked.touch({ { pathIndex = 1 } })
 		helpers.assert_eq(#checked.writers, 1, "a checked gesture ends it")
+		helpers.assert_eq(#checked.pads, 0, "the gestures engine already reads the trackpad")
+	end)
+
+	-- Gestures is off by default: the gestures engine then reads no trackpad, and
+	-- a finger that neither clicked nor moved left CapsWord on (field, 2026-12-23).
+	helpers.it("a finger laid on the trackpad ends CapsWord at once with Gestures off (capsword-touch-gestures-off)", function()
+		local h = fresh_harness({ gestures_off = true })
+		helpers.assert_eq(#h.pads, 0, "nothing is read while CapsWord is off")
+		activate(h)
+		helpers.assert_eq(#h.pads, 1, "the trackpad is read while it is on")
+		helpers.assert_eq(h.pads[1].running, true)
+		h.clock = h.clock + 1
+		h.pads[1].frame({ { pathIndex = 3 } })
+		helpers.assert_eq(h.active, false, "the landing ends it")
+		helpers.assert_eq(h.capslock[#h.capslock], false, "Caps Lock goes off at once")
+		helpers.assert_eq(h.pads[1].running, true, "a watcher is never stopped inside its own frame")
+		for _, handle in ipairs(timers_at(h, 0)) do handle.callback() end
+		helpers.assert_eq(h.pads[1].running, false, "the trackpad is released once it is over")
+		h.pads[1].frame({ { pathIndex = 4 } })
+		helpers.assert_eq(#h.writers, 1, "a late frame does nothing")
+	end)
+
+	helpers.it("a finger already resting ends nothing until it lands again; a second one does (capsword-resting-finger)", function()
+		for _, second in ipairs({ "again", "beside" }) do
+			local h = fresh_harness({ gestures_off = true })
+			activate(h)
+			h.clock = h.clock + 0.01
+			h.pads[1].frame({ { pathIndex = 1 } })
+			h.clock = h.clock + 5
+			h.pads[1].frame({ { pathIndex = 1 } })
+			helpers.assert_eq(h.active, true, "the resting finger is not a touch")
+			if second == "again" then
+				h.pads[1].frame({})
+				h.pads[1].frame({ { pathIndex = 1 } })
+			else
+				h.pads[1].frame({ { pathIndex = 1 }, { pathIndex = 2 } })
+			end
+			helpers.assert_eq(h.active, false, second)
+		end
+	end)
+
+	helpers.it("every other end releases the trackpad, and an unchecked touch leaves CapsWord on", function()
+		local h = fresh_harness({ gestures_off = true })
+		activate(h)
+		key(h, " ", { code = 49 })
+		for _, handle in ipairs(timers_at(h, 0)) do handle.callback() end
+		helpers.assert_eq(h.pads[1].running, false, "a delimiter")
+		activate(h)
+		h.watchers.stop_gesture_watcher(h.watcher)
+		for _, handle in ipairs(timers_at(h, 0)) do handle.callback() end
+		helpers.assert_eq(h.pads[2].running, false, "the watcher's stop")
+		local off = fresh_harness({ gestures_off = true, caps_word_pointer_gesture = false })
+		activate(off)
+		off.clock = off.clock + 1
+		off.pads[1].frame({ { pathIndex = 1 } })
+		helpers.assert_eq(off.active, true)
 	end)
 
 	helpers.it("watches keystrokes too, so a delimiter needs no Karabiner exit", function()

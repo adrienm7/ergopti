@@ -25,7 +25,7 @@
 
 ; AutoHotkey registers its tray icon with uID AHK_NOTIFYICON (WM_USER + 4).
 global _WTIH_AHK_NOTIFYICON_ID := 1028
-global _WTIH_READY_TIMEOUT_MS := 30000
+global _WTIH_READY_TIMEOUT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 
 ; Returns true when the shell reports a notification icon for (Hwnd, uID).
 _WTIH_ShellHasIcon(Hwnd) {
@@ -125,7 +125,7 @@ _WTIH_ControlProbeSeesAnOrdinaryIcon() {
 		Assert(Hwnd != 0, "the control script must create its main window")
 		Seen := false
 		Started := A_TickCount
-		while !Seen && (A_TickCount - Started) < 5000 {
+		while !Seen && (A_TickCount - Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			Seen := _WTIH_ShellHasIcon(Hwnd)
 			if !Seen
 				Sleep(50)
@@ -228,7 +228,7 @@ _WTIH_ShortWorkerNeverShowsDriverIdentity() {
 		try {
 			Hwnd := 0
 			Started := A_TickCount
-			while !Probe.Receipt.Calls && (A_TickCount - Started) < 30000 {
+			while !Probe.Receipt.Calls && (A_TickCount - Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				_SR_TreePoll()
 				if !Hwnd
 					Hwnd := WinExist("ahk_class AutoHotkey ahk_pid " . Pid)

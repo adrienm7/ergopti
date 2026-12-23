@@ -90,7 +90,8 @@ _HBWS_Play(Step, NoPrefeed) {
 
 ; Runs Steps in a text field of Host, then types Probe (a trigger ending in
 ; ★) and reports whether the magic key was offered and would fire.
-; @returns {Object} { Offered, Fired, Trigger }
+; @returns {Object} { Typed, Offered, Fired, Trigger }; Typed lists the
+;          engine's buffer and whether it starts a word, after each step.
 _HBWS_Field(Steps, Probe, Host := "test.exe") {
 	global CategoryEnabled, Features, ScriptInformation, _PrefixFocusedControlToken
 	global _PrefixModifierIsDown, _PrefixVisibleFireDecisions, _KLLastShownSuggestion
@@ -119,15 +120,19 @@ _HBWS_Field(Steps, Probe, Host := "test.exe") {
 		_PrefixModifierIsDown := (*) => false
 		_PrefixSetBuffer("")
 		_HBWS_Register()
-		for _, Step in Steps
+		Typed := ""
+		for _, Step in Steps {
 			_HBWS_Play(Step, NoPrefeed)
+			Typed .= Step . " → « " . HSE_Buffer . " » " . HSE_StartIsWordBoundary . ", "
+		}
 		Body := SubStr(Probe, 1, StrLen(Probe) - 1)
 		Magic := SubStr(Probe, -1)
 		loop parse Body
 			_HBWS_Play(A_LoopField, NoPrefeed)
+		Typed .= Body . " → « " . HSE_Buffer . " » " . HSE_StartIsWordBoundary
 		Offered := IsObject(HSE_PreviewNextDecision(HSE_Buffer, Magic))
 		Match := HSE_FeedChar(Magic, true)
-		return { Offered: Offered, Fired: IsObject(Match), Trigger: IsObject(Match) ? Match.Trigger : "" }
+		return { Typed: Typed, Offered: Offered, Fired: IsObject(Match), Trigger: IsObject(Match) ? Match.Trigger : "" }
 	} finally {
 		_PrefixInvalidateDeferredEffects()
 		CategoryEnabled := Saved.Categories, Features := Saved.Features
@@ -145,7 +150,7 @@ _HBWS_Field(Steps, Probe, Host := "test.exe") {
 ; Asserts that Probe is both offered and fired after Steps.
 _HBWS_Expands(Name, Steps, Probe, Host := "test.exe") {
 	Result := _HBWS_Field(Steps, Probe, Host)
-	AssertTrue(Result.Offered, Name . ": « " . Probe . " » must be offered")
+	AssertTrue(Result.Offered, Name . ": « " . Probe . " » must be offered (" . Result.Typed . ")")
 	AssertTrue(Result.Fired, Name . ": « " . Probe . " » must expand")
 }
 
@@ -335,7 +340,7 @@ _HBWS_Terminal(Steps) {
 				_OnPrefixChar(0, "★", NoPrefeed, (*) => true)
 				if (_HSE_TerminalOwner is Map) {
 					Started := A_TickCount
-					while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 1000
+					while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 						Sleep(-1)
 				}
 				continue

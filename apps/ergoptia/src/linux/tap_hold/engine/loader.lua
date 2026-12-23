@@ -55,6 +55,10 @@ local Migration = require("tap_hold.engine.migration")
 local ConfigKeys = require("settings.engine.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local ValueCheck = require("settings.engine.value_check")
+local DanceConfig = require("tap_hold.engine.dance_config")
+
+-- Loaded when a notice needs it: most files earn none.
+local function translate(key) return require("core.i18n.engine.i18n").get(key) end
 
 -- The shared value schema declarations of the global and per-key delays.
 local GLOBAL_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS
@@ -95,7 +99,8 @@ local STRING_FIELDS = { "tap_action", "hold_modifier", "hold_layer" }
 -- delay of the key's own is checked apart: the global delay is no key's setting.
 local BEHAVIOUR_FIELDS = { "tap_action", "hold_modifier", "hold_layer" }
 
--- Every field a tap-hold key has (the writer's OWNED_KEY_FIELDS).
+-- Every field a tap-hold key has (the writer's OWNED_KEY_FIELDS); the tap-dance
+-- fields join them in M.tap_dance_fields().
 local KEY_FIELDS = {
 	tap_action = true, hold_modifier = true, hold_layer = true, enabled = true, time_activation_seconds = true,
 }
@@ -124,6 +129,25 @@ local function shared_file_spec()
 	return shared_spec
 end
 
+-- The tap-dance field lists, read once from the shared spec.
+local dance_fields = nil
+
+--- The tap-dance fields of a key, derived from the shared maximum
+--- (tap_dance_fields.lua): `taps[n]` and `holds[n]` name the fields of count n,
+--- `all` lists them. The first call also admits them as key fields and
+--- behaviour fields.
+--- @return table See tap_hold.engine.tap_dance_fields M.parse.
+function M.tap_dance_fields()
+	if dance_fields == nil then
+		dance_fields = shared_file_spec().tap_dance
+		for _, field in ipairs(dance_fields.all) do
+			KEY_FIELDS[field] = true
+			BEHAVIOUR_FIELDS[#BEHAVIOUR_FIELDS + 1] = field
+		end
+	end
+	return dance_fields
+end
+
 --- Tells the user that a hold_modifier of their file names no modifier. The
 --- outdated-entry warning reached only the log: a tester who wrote the menu's
 --- French label ("Maj") for AltGr's hold saw it do nothing and no reason
@@ -137,29 +161,6 @@ end
 
 -- The key and value pairs already told, so a reload does not tell them again.
 local told_unknown_holds = {}
-
---- Whether a refused hold_modifier holds a macOS modifier (cmd, fn): a file
---- carried from a Mac is right, this keyboard has no such key, and the
---- outdated-entry warning is enough, as the Windows loader decides
---- (_TapHoldHoldModifierIsMacOnly).
---- @param value string
---- @param hold_picker table|nil The shared `[tap_hold.hold_picker]` catalogue.
---- @return boolean
-local function holds_mac_modifier(value, hold_picker)
-	local aliases = {}
-	for _, field in ipairs({ "modifier_aliases", "left_modifier_aliases" }) do
-		local table_of = type(hold_picker) == "table" and hold_picker[field] or nil
-		if type(table_of) == "table" then
-			for alias, id in pairs(table_of) do aliases[alias:lower()] = id end
-		end
-	end
-	local canonical = require("tap_hold.engine.shared_file").canonical_modifier(shared_file_spec(), value, aliases)
-	if not canonical then return false end
-	for part in canonical:gmatch("[^+]+") do
-		if part == "cmd" or part == "fn" then return true end
-	end
-	return false
-end
 
 --- Reads and decodes one TOML file.
 --- @param path string
@@ -234,7 +235,7 @@ local function validated(key_id, fields, hold_picker, origin, global_seconds)
 				local _, from_user = origin(field)
 				local told = key_id .. "|" .. key[field]
 				if field == "hold_modifier" and from_user and not told_unknown_holds[told]
-						and not holds_mac_modifier(key[field], hold_picker) then
+						and not HoldOptions.holds_mac_modifier(shared_file_spec(), key[field], hold_picker) then
 					told_unknown_holds[told] = true
 					M.notify_unknown_hold(key_id, key[field])
 				end
@@ -242,6 +243,7 @@ local function validated(key_id, fields, hold_picker, origin, global_seconds)
 			end
 		end
 	end
+	DanceConfig.validate(key, M.tap_dance_fields(), hold_picker, outdated)
 	if key.enabled ~= nil and type(key.enabled) ~= "boolean" then
 		outdated("enabled", "it must be true or false; the key is disabled")
 		key.enabled = false
@@ -349,6 +351,7 @@ end
 --- @return table Same shape as M.load(), plus `user_fields`: key id -> the
 ---   fields the user file sets.
 function M.load_document(defaults_path, user, user_err, user_path, shapes, config, config_path)
+	M.tap_dance_fields()
 	assert(shapes == nil or (type(shapes) == "table" and type(shapes.arrays) == "table"
 		and shapes.document == user), "tap-hold shape receipt belongs to another document")
 	local defaults = read_defaults(defaults_path)
@@ -486,6 +489,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 			user_fields[key_id] = {}
 			-- A modifier hold and a layer hold exclude each other: the user's
 			-- choice of one drops the default's other.
+			DanceConfig.drop_inherited(merged, override, M.tap_dance_fields(), STRING_FIELDS)
 			if override.hold_modifier ~= nil then merged.hold_layer = nil end
 			if override.hold_layer ~= nil then merged.hold_modifier = nil end
 			for field, value in pairs(override) do
@@ -496,6 +500,8 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 					-- The shared file's macOS-only hold (_shared/tap_hold/data/SCHEMA.md).
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, field },
 						"a macOS hold action; the key keeps its tap and holds nothing here")
+				elseif DanceConfig.refuses(user_file, key_id, field, M.tap_dance_fields(), translate) then
+					-- Told: a count no dance has.
 				else
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, tostring(field) },
 						"no tap-hold key has this field")
@@ -524,6 +530,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 			if set_by_user[field] then return user_file, true end
 			return defaults_path, false
 		end, global_seconds)
+		DanceConfig.warn_if_risky(user_file, key_id, keys[key_id], M.tap_dance_fields(), translate)
 	end
 
 	return {
@@ -539,6 +546,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 		hold_picker = hold_picker,
 		roll_keys = roll_keys,
 		catalog = catalog,
+		tap_dance_fields = M.tap_dance_fields(),
 	}
 end
 

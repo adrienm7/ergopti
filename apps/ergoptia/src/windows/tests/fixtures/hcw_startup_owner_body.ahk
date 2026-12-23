@@ -109,7 +109,7 @@ _HCWS_NativeClose(Hwnd) {
 	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 	Started := A_TickCount
 	while (DllCall("User32\IsWindow", "Ptr", Hwnd, "Int") || _HCWWeb_SessionEpoch <= Epoch)
-		&& ((A_TickCount - Started) & 0xFFFFFFFF) < 1000
+		&& ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_HCWS_Require(!DllCall("User32\IsWindow", "Ptr", Hwnd, "Int") && _HCWWeb_SessionEpoch > Epoch,
 		"The actual Close event must destroy the window and revoke its session.")

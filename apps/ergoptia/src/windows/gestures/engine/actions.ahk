@@ -352,7 +352,7 @@ for _EmitId, _Emit in GestureEmitActionsData() {
 				; Raw send sequence — no portable key/modifier form exists for it.
 				GESTURE_ACTIONS[_EmitId] := { Fn: _GestureMakeSeqEmitter(_Emit.Seq, GESTURE_CARET_MOVING_EMITS.Has(_EmitId)) }
 		} else {
-				GESTURE_ACTIONS[_EmitId] := { Fn: _GestureMakeKeyEmitter(_Emit.Key, _Emit.Mods, _EmitId == "paste"),
+				GESTURE_ACTIONS[_EmitId] := { Fn: _GestureMakeKeyEmitter(_Emit.Key, _Emit.Mods, _EmitId),
 						Key: _Emit.Key, Mods: _Emit.Mods }
 		}
 }
@@ -400,9 +400,12 @@ GestureActionIsAssignable(ActionName, AllowNative := false) {
 ; captures the LOOP VARIABLE, so every handler would end up emitting whatever
 ; the last iteration happened to leave there. Passing the values as parameters
 ; gives each closure its own copy.
-_GestureMakeKeyEmitter(Key, Mods, OwnClipboard := false) {
-		if OwnClipboard
-				return (*) => _GestureWithPasteAdmission(TextPressKey.Bind(Key, Mods))
+_GestureMakeKeyEmitter(Key, Mods, ActionId) {
+		; A terminal takes Copy, Cut and Paste by other keys (terminal_chords.ahk).
+		if ActionId == "paste"
+				return (*) => _GestureWithPasteAdmission(TerminalChordPress.Bind(ActionId, Key, Mods))
+		if ActionId == "copy" || ActionId == "cut"
+				return (*) => TerminalChordPress(ActionId, Key, Mods)
 		return (*) => TextPressKey(Key, Mods)
 }
 

@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_retired_hotstring_switches_hand_edited_on_lua/expected.toml
 
 [_meta]
-schema_version = 30
+schema_version = 31
 
 [hotstrings.modules.autocorrection]
 brands_dev = false
@@ -28,3 +28,6 @@ text_expansion_git = false
 
 [hotstrings.modules.english_magickey]
 abbreviations = false
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

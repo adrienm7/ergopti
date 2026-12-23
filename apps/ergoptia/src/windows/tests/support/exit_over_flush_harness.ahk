@@ -196,6 +196,9 @@ WPMTrayReadout_Shutdown(*) {
 RawTouchpadStop(*) {
 	return true
 }
+Gui_DestroyAll(*) {
+	return 0
+}
 MenuDispatcher_Shutdown(*) {
 	return true
 }

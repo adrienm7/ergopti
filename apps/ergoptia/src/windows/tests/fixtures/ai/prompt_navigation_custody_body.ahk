@@ -114,7 +114,7 @@ _PNAV_Deliver(View) {
 	try {
 		SetTimer(Timer, -1)
 		Started := A_TickCount
-		while _PNAV.Delivered == Before && TickElapsed(Started) < 3000
+		while _PNAV.Delivered == Before && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_PNAV_Require(_PNAV.Delivered == Before + 1, "The native timer must deliver the exact browser callback once.")
 		if IsObject(_PNAV.Failure)

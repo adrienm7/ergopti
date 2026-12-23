@@ -2,6 +2,7 @@
 
 /** Executes distro preparation through its actual first package-manager boundary. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -70,7 +71,7 @@ function runControls(scratch) {
 		const invoke = (distro, suite) =>
 			spawnSync(bashExecutable(), [bashPath(helper), distro, bashPath(ROOT), suite], {
 				encoding: 'utf8',
-				timeout: 5000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					PATH: `${bashPath(bin)}:/usr/bin:/bin`,
@@ -149,7 +150,7 @@ function runControls(scratch) {
 		const reader = path.join(ROOT, 'tools/build/read-native-source-pin.py');
 		const pins = JSON.parse(fs.readFileSync(pinFile, 'utf8'));
 		const readPin = (script, section, field) =>
-			spawnSync('python3', [script, section, field], { encoding: 'utf8', timeout: 5000 });
+			spawnSync('python3', [script, section, field], { encoding: 'utf8', timeout: HANG_BOUND_MS });
 		for (const [section, fields] of Object.entries(pins)) {
 			for (const [field, value] of Object.entries(fields)) {
 				const result = readPin(reader, section, field);
@@ -306,7 +307,7 @@ function runControls(scratch) {
 				const result = spawnSync(
 					bashExecutable(),
 					[bashPath(script), bashPath(destination), bashPath(marker)],
-					{ encoding: 'utf8', timeout: 5000 }
+					{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 				);
 				assert.equal(result.error, undefined, `${variable}/${mode}: actual guard must finish`);
 				if (mode === 'absent') {

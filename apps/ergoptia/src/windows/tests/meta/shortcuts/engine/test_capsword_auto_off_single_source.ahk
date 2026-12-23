@@ -18,15 +18,18 @@
 
 
 ; The CapsWord sources: the shortcut modules and the tap-hold dispatcher rule.
-; Take note shares the shortcut engine folder but never touches CapsWord, and
-; its job record names a notepad "tab": it leaves the scan.
+; Take note and the program actions share the shortcut engine folder but never
+; touch CapsWord; one names a notepad "tab", the other the "gesture" a program
+; action is bound to: they leave the scan.
 _CWSS_Source() {
 	Rule := _DriverFuncBody("_TapHoldTapEndsCapsWord")
 	Assert(Rule != "", "_TapHoldTapEndsCapsWord must exist")
 	Engine := _DriverDirConcat("shortcuts/engine")
 	TakeNote := _DriverSymbolFileSource("_TakeNoteBindWindow")
 	Assert(InStr(Engine, TakeNote, true) > 0, "the Take note source must be read with the shortcut engine")
-	Src := StrReplace(Engine, TakeNote, "",, , 1) . "`n" . Rule
+	Programs := _DriverSymbolFileSource("ProgramActions_Available")
+	Assert(InStr(Engine, Programs, true) > 0, "the program actions source must be read with the shortcut engine")
+	Src := StrReplace(StrReplace(Engine, TakeNote, "",, , 1), Programs, "",, , 1) . "`n" . Rule
 	for Name in ["CapsWordEndCallback", "CapsWordHandleAutoOff", "CapsWordActivationToggle", "CapsWordDeactivate",
 			"CapsWordSyncLed"]
 		Src .= "`n" . _DriverFuncBody(Name)
@@ -71,7 +74,8 @@ _CWSS_PointerKindsOnlyInTheMapping() {
 	Src := _CWSS_Source()
 	; The adapter's own half of the list: native event -> kind, and the click
 	; kinds that release a gesture click-hold.
-	for Name in ["CapsWordAutoOffPointerEvents", "CapsWordAutoOffPolledKind", "CapsWordHandleAutoOff"] {
+	for Name in ["CapsWordAutoOffPointerEvents", "CapsWordAutoOffPolledKind", "CapsWordAutoOffTouchKind",
+			"CapsWordHandleAutoOff"] {
 		Body := _DriverFuncBody(Name)
 		Assert(Body != "", Name . " must exist")
 		Src := StrReplace(Src, _StripFullLineComments(Body), "")

@@ -8,7 +8,7 @@
  * browser, which reads no TOML, no Lua and no classic script:
  *   _generated/web/keyboard_data.js  the hotstring delimiter catalogue, the
  *       [shortcuts.caps_word] defaults and pointer kinds, the delay's value
- *       declaration, CapsWord's fixed exit keys, the magic key's layout
+ *       declaration, CapsWord's lists of keys, the magic key's layout
  *       families and the manifest defaults of the magic and repeat keys;
  *   _generated/web/text_rules.js  the hotstring word-character rule and the
  *       magic key's layout default, taken from the analyzer's JavaScript twin
@@ -16,7 +16,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One source each: Terminators.spec.js, manifest.toml, value_schema.json,
- *    caps_word_auto_off.lua (FIXED_EXIT_KEYS), magic_key.json and
+ *    caps_word_auto_off.lua (its key lists), magic_key.json and
  *    shortcut_typing.js. Nothing is copied by hand.
  * 2. Reuse, not rewrite: the two functions are the analyzer's own source text,
  *    so the browser and the Studio cannot drift apart; a character set a
@@ -65,6 +65,13 @@ const TYPING_PATH = repoPaths.abs(
 
 const CAPS_WORD_SECTION = KEY.SHORTCUTS_CAPS_WORD;
 const POINTER_SECTION = 'shortcuts.caps_word.pointer';
+const KEYS_SECTION = 'shortcuts.caps_word.keys';
+// Lists of the shared policy -> their name in the projection.
+const KEY_LISTS = {
+	DELETION_KEYS: 'deletion_keys',
+	NAVIGATION_KEYS: 'navigation_keys',
+	WAITING_KEYS: 'waiting_keys'
+};
 const IDLE_KEY = `${CAPS_WORD_SECTION}.idle_timeout_seconds`;
 const TRIGGER_CHAR_KEY = KEY.HOTSTRINGS_TRIGGER_CHAR;
 const REPEAT_KEY = KEY.HOTSTRINGS_REPEAT_KEY_ENABLED;
@@ -139,42 +146,63 @@ function feature(features, key) {
 }
 
 /**
+ * The switches of one manifest section: kind -> default, in manifest order.
+ * @returns {Record<string, boolean>}
+ */
+function readSwitches(features, section) {
+	const switches = {};
+	for (const [key, entry] of features) {
+		if (entry.path_prefix !== section) continue;
+		if (entry.type !== 'boolean' || typeof entry.default !== 'boolean')
+			throw new Error(`${key} must be a boolean feature with a default`);
+		switches[entry.id] = entry.default;
+	}
+	if (Object.keys(switches).length === 0) throw new Error(`the manifest declares no ${section}`);
+	return switches;
+}
+
+/**
+ * The shared policy's lists of keys, by their name in the projection.
+ * @returns {Record<string, string[]>}
+ */
+function readKeyLists() {
+	const source = fs.readFileSync(POLICY_PATH, 'utf8');
+	const lists = {};
+	for (const [table, name] of Object.entries(KEY_LISTS)) {
+		const keys = readLuaTable(source, table);
+		if (!Array.isArray(keys) || keys.length === 0)
+			throw new Error(`caps_word_auto_off.lua has no ${table} list`);
+		lists[name] = keys;
+	}
+	return lists;
+}
+
+/**
  * The CapsWord settings: defaults, the pointer kinds in manifest order, the
- * delay's value declaration and the fixed exit keys.
+ * delay's value declaration and the lists of keys.
  * @returns {object}
  */
 function readCapsWord(features) {
-	const pointerKinds = [];
-	const pointer = {};
-	for (const [key, entry] of features) {
-		if (entry.path_prefix !== POINTER_SECTION) continue;
-		if (entry.type !== 'boolean' || typeof entry.default !== 'boolean')
-			throw new Error(`${key} must be a boolean feature with a default`);
-		pointerKinds.push(entry.id);
-		pointer[entry.id] = entry.default;
-	}
-	if (pointerKinds.length === 0) throw new Error(`the manifest declares no ${POINTER_SECTION}`);
+	const pointer = readSwitches(features, POINTER_SECTION);
 	const schema = JSON.parse(fs.readFileSync(VALUE_SCHEMA_PATH, 'utf8'));
 	const declaration = schema.settings && schema.settings[IDLE_KEY];
 	if (!declaration || typeof declaration.min !== 'number' || typeof declaration.max !== 'number')
 		throw new Error(`value_schema.json declares no bounded ${IDLE_KEY}`);
-	const fixedExitKeys = readLuaTable(fs.readFileSync(POLICY_PATH, 'utf8'), 'FIXED_EXIT_KEYS');
-	if (!Array.isArray(fixedExitKeys) || fixedExitKeys.length === 0)
-		throw new Error('caps_word_auto_off.lua has no FIXED_EXIT_KEYS list');
 	return {
 		defaults: {
 			idle_timeout_seconds: feature(features, IDLE_KEY).default,
 			terminators: feature(features, `${CAPS_WORD_SECTION}.terminators`).default,
+			key_kinds: readSwitches(features, KEYS_SECTION),
 			pointer
 		},
-		pointer_kinds: pointerKinds,
+		pointer_kinds: Object.keys(pointer),
 		idle_declaration: {
 			type: declaration.type,
 			min: declaration.min,
 			max: declaration.max,
 			special: (declaration.special || []).map((item) => item.value)
 		},
-		fixed_exit_keys: fixedExitKeys
+		...readKeyLists()
 	};
 }
 
@@ -269,7 +297,7 @@ function build() {
 		'// groups), as Terminators.spec.js declares it.\n' +
 		`export const TERMINATORS = ${JSON.stringify(readTerminators(), null, '\t')};\n\n` +
 		'// [shortcuts.caps_word]: defaults, pointer kinds in manifest order, the\n' +
-		'// delay declaration of value_schema.json and the fixed exit keys.\n' +
+		'// delay declaration of value_schema.json and the policy lists of keys.\n' +
 		`export const CAPS_WORD = ${JSON.stringify(readCapsWord(features), null, '\t')};\n\n` +
 		'// magic_key.json and the manifest defaults of hotstrings.trigger_char and\n' +
 		'// hotstrings.repeat_key_enabled.\n' +

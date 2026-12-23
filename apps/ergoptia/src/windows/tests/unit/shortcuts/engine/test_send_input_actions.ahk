@@ -192,7 +192,7 @@ _SNK_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-edit-send-key", Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native scalar child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

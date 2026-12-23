@@ -195,6 +195,15 @@ var LayoutEditorWorkspace = (function () {
 		});
 	}
 
+	/** The end of an IndexedDB transaction as a promise. */
+	function committed(transaction) {
+		return new Promise((resolve, reject) => {
+			transaction.oncomplete = () => resolve();
+			transaction.onabort = transaction.onerror = () =>
+				reject(new WorkspaceError('workspace_store_failed', String(transaction.error)));
+		});
+	}
+
 	/**
 	 * The website's store: the workspace text in the browser's IndexedDB, on
 	 * this device only, with persistent storage asked for once.
@@ -227,7 +236,15 @@ var LayoutEditorWorkspace = (function () {
 				run('readonly', (store) => store.get(DB_KEY)).then((value) =>
 					typeof value === 'string' ? value : null
 				),
-			save: (text) => run('readwrite', (store) => store.put(text, DB_KEY)).then(() => undefined),
+			// The write is kept once its transaction ends, not when its request
+			// succeeds: a reload in between dropped it although the page said « saved ».
+			save: (text) =>
+				database().then((db) => {
+					const transaction = db.transaction(DB_STORE, 'readwrite');
+					const kept = committed(transaction);
+					transaction.objectStore(DB_STORE).put(text, DB_KEY);
+					return kept;
+				}),
 			// Whether the browser keeps the layouts under storage pressure.
 			persist: () =>
 				win.navigator.storage && typeof win.navigator.storage.persist === 'function'

@@ -7,6 +7,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -67,7 +68,7 @@ try {
 		const result = spawnSync(ahk, ['/ErrorStdOut', probe, ...args], {
 			encoding: 'utf8',
 			windowsHide: true,
-			timeout: 5000
+			timeout: HANG_BOUND_MS
 		});
 		assert.ifError(result.error);
 		assert.notEqual(result.status, null, 'native exit receipt is required');

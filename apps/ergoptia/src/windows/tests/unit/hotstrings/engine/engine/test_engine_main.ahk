@@ -24,6 +24,7 @@
 
 HSE_TestReset() {
     global HSE_Suppressed, _PrefixWatcherSuppressed, _PrefixLastKeyTick
+    global HSE_Undoable, _PrefixIdleForgotten
     HSE_RegistryClear()
     HSE_Suppressed := 0
     ; Cancel any pending deferred PrefixWatcherSuppress(false) or HSE_Suppress(false)
@@ -44,7 +45,22 @@ HSE_TestReset() {
     ; A keystroke stamp left by an earlier test would read as a pause and
     ; start a new word in the middle of this one (hotstrings.idle_reset_seconds).
     _PrefixLastKeyTick := ""
+    ; An expansion of an earlier test would be undone by this one's first
+    ; Backspace, and a word it forgot would come back.
+    HSE_Undoable := ""
+    _PrefixIdleForgotten := 0
 }
+
+TestHSE_ResetForgetsEarlierExpansion() {
+    global HSE_Undoable, _PrefixIdleForgotten, HSE_Buffer
+    HSE_Undoable := {Trigger: "an earlier test"}
+    _PrefixIdleForgotten := {Buffer: "an earlier test"}
+    HSE_TestReset()
+    AssertEqual("", HSE_Undoable, "the first Backspace of a test must not undo another test's expansion")
+    AssertEqual(0, _PrefixIdleForgotten, "nor bring back its word")
+    AssertEqual("", HSE_Buffer)
+}
+Test("HSE test reset: nothing of an earlier test survives (hse-test-reset-undo)", TestHSE_ResetForgetsEarlierExpansion)
 
 
 

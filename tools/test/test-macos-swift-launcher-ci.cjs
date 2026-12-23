@@ -702,9 +702,13 @@ for (const [id, condition] of Object.entries(ALLOWED_JOB_IFS)) {
 	);
 }
 // The same holds one level down: a gating step with continue-on-error turns its
-// own failure green, and its job then gates nothing. Only the report-only AHK
-// annotator may set it; the step before it remains the gate.
-const ALLOWED_STEP_CONTINUE_ON_ERROR = { 'Annotate AHK results': 'true' };
+// own failure green, and its job then gates nothing. The report-only AHK annotator
+// may set it, the step before it remains the gate; and Wine's install, which gates
+// nothing: without Wine the Windows lane loads the driver itself.
+const ALLOWED_STEP_CONTINUE_ON_ERROR = {
+	'Annotate AHK results': 'true',
+	'Install the Wine archives and AutoHotkey': 'true'
+};
 for (const entry of pipeline.files()) {
 	for (const pipelineJob of pipeline.jobs(entry.rel)) {
 		for (const pipelineStep of pipeline.steps(pipelineJob.body)) {
@@ -712,7 +716,7 @@ for (const entry of pipeline.files()) {
 			check(
 				value === null || ALLOWED_STEP_CONTINUE_ON_ERROR[pipelineStep.name] === value,
 				`${entry.rel}: step "${pipelineStep.name}" of job \`${pipelineJob.id}\` sets continue-on-error: ${value}; ` +
-					'only the report-only "Annotate AHK results" may'
+					`only ${Object.keys(ALLOWED_STEP_CONTINUE_ON_ERROR).join(' and ')} may`
 			);
 		}
 	}

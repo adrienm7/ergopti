@@ -13,7 +13,7 @@
 ; loaded hosted runner: one wait expired at 5.5 s in run 39713353269 where
 ; the whole test usually takes 0.7 s. Every wait ends as soon as its
 ; condition holds, so the generous bound costs nothing on success.
-global _CLP_CHILD_WAIT_MS := 30000
+global _CLP_CHILD_WAIT_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 
 _CLP_RunOwnedCommand(Command) {
 	global _CLP_CHILD_WAIT_MS

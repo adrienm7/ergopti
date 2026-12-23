@@ -5,4 +5,4 @@ description = "v30 rebuilds layout.game_chat_vision, which the macOS save of 1.1
 drivers = ["hs"]
 outcome = "migrated"
 from_version = 29
-to_version = 30
+to_version = 31

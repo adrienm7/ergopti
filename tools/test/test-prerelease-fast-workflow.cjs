@@ -38,6 +38,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -113,7 +114,8 @@ check('both workflows run the same build and publication actions', () => {
 			.actions()
 			.map((entry) => entry.rel)
 			.sort(),
-		Object.values(ACTIONS)
+		// Wine loads the driver for a test; no package comes from it.
+		[...Object.values(ACTIONS), ACTIONS.linux.replace('build-linux', 'install-wine')]
 			.map((action) => `${action.slice(2)}/action.yml`)
 			.sort()
 	);
@@ -450,7 +452,7 @@ function plan(work, inputs) {
 		{
 			cwd: work,
 			encoding: 'utf8',
-			timeout: 60000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...GIT_ENV,
 				FAST_REF: 'dev',

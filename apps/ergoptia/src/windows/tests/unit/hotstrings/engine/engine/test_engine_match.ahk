@@ -930,6 +930,31 @@ TestHSE_DeferredSliceRefusesAFinishedJob() {
 Test("HSE a slice entered after the last one finishes refuses the finished job (hotstring-deferred-rank)",
     TestHSE_DeferredSliceRefusesAFinishedJob)
 
+; A rebuild on another timer could clear the registry after the slice had checked
+; its block and before it held Critical. The slice then stopped on « Invalid
+; index » or opened a dropped block. Every read of the job must be protected.
+TestHSE_DeferredSliceReadsItsJobUnderCritical() {
+    global HSE_DeferredRegistration
+    HSE_TestReset()
+    try {
+        HSE_DeferRegistration("Guard probe", [_HSE_DeferredRankStep([["guarded", "deferred.guarded"]])])
+        Segment := HSE_DeferredRegistration.Segments[1]
+        Reservation := Segment.Reservation
+        Reads := []
+        Segment.DefineProp("Reservation", { Get: (*) => (Reads.Push(A_IsCritical), Reservation) })
+        AssertTrue(HSE_DeferredRegistrationSlice(1000), "the slice registers the job")
+        AssertTrue(Reads.Length >= 3, "the slice checks, opens and closes its block, read " . Reads.Length . " time(s)")
+        for Held in Reads
+            AssertTrue(Held != 0, "read " . A_Index . " of the job could be interrupted by a rebuild")
+        AssertEqual(0, A_IsCritical, "the slice gives Critical back")
+    } finally {
+        HSE_DeferredRegistrationCancel()
+        HSE_TestReset()
+    }
+}
+Test("HSE a slice reads its job where no rebuild can interrupt it (hotstring-deferred-rank)",
+    TestHSE_DeferredSliceReadsItsJobUnderCritical)
+
 TestHSE_DeferredRowsRegisterInSlices() {
     global HSE_RegistryByGroup, HSE_SeqReservations
     HSE_TestReset()

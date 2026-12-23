@@ -83,7 +83,7 @@ _LRNX_Inject() {
 				"The native Shift-down must be accepted.")
 			_LRNX.ShiftOwned := true
 			Acknowledged := A_TickCount
-			while !(DllCall("GetAsyncKeyState", "Int", 0x10, "Short") & 0x8000) && A_TickCount - Acknowledged < 500
+			while !(DllCall("GetAsyncKeyState", "Int", 0x10, "Short") & 0x8000) && A_TickCount - Acknowledged < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 			_LRNX_Require(DllCall("GetAsyncKeyState", "Int", 0x10, "Short") & 0x8000,
 				"The system must acknowledge the native Shift-down before the row key.")
@@ -140,13 +140,13 @@ _LRNX_Main() {
 		_LRNX_Require(RegisterLayoutRowPassthrough(_LRNX_Register, HotIf) == 48 * LAYOUT_ROW_PASSTHROUGH_PREFIXES.Length, "The real native registrar must install every original row variant.")
 		SetTimer(_LRNX_Inject, -1)
 		Started := A_TickCount
-		while !_LRNX_ObserveReceipt() && !IsObject(_LRNX.Failure) && A_TickCount - Started < 2500
+		while !_LRNX_ObserveReceipt() && !IsObject(_LRNX.Failure) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(_LRNX.Failure)
 			throw _LRNX.Failure
 		_LRNX_ReleaseShift()
 		ObservedAt := A_TickCount
-		while (_LRNX.ObservedKeys == 0 || _LRNX.ObservedText == "") && A_TickCount - ObservedAt < 500
+		while (_LRNX.ObservedKeys == 0 || _LRNX.ObservedText == "") && A_TickCount - ObservedAt < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		Sleep(25)
 		FileAppend("OBSERVATION row-native-feed mode=" . _LRNX.Mode . " observer_level=" . _LRNX.Observer.MinSendLevel

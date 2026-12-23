@@ -70,6 +70,7 @@ function switch_tab(tab_name) {
 	if (search_input) search_input.value = '';
 
 	render_current_tab();
+	app_state.on_render?.();
 }
 
 /**
@@ -97,6 +98,9 @@ document.addEventListener('DOMContentLoaded', () => {
 	document
 		.querySelector('.tabs-group[role="tablist"]')
 		?.addEventListener('keydown', handle_tab_keydown);
+	document.querySelectorAll('.tabs .tab-btn').forEach((button) => {
+		button.addEventListener('click', () => switch_tab(button.dataset.tab));
+	});
 });
 
 /**
@@ -277,19 +281,6 @@ function derive_modifier_usage(sc_dict) {
 }
 
 /**
- * Returns true if a key string is a pure repetition (all code points identical).
- * Used to hide/show entries like "aaa" or "bb" via the repetitions toggle.
- * @param {string} key - The raw sequence key.
- * @returns {boolean} Whether all characters in the sequence are the same.
- */
-function is_repetition(key) {
-	// A [BS] marker takes no part in the repetition check
-	const chars = key_tokens(key).filter((token) => token.toUpperCase() !== '[BS]');
-	if (chars.length <= 1) return false;
-	return chars.every((c) => c === chars[0]);
-}
-
-/**
  * Counts the effective number of key tokens in a raw key string.
  * Bracket markers such as [BS] or [LEFT] count as one token each;
  * every other Unicode code point counts as one token.
@@ -385,6 +376,9 @@ function build_char_km_map() {
 		// Round-trip distance (home → key → home) in km
 		const km = (Math.sqrt(dx * dx + dy * dy) * 2 * KEY_UNIT_MM) / 1_000_000;
 
+		// A named key also under its id: its name is in the interface language.
+		const id = KEYCODE_NAMES[kc_str];
+		if (id?.length > 1) km_map[id.toLowerCase()] = km;
 		const char_name = kc_name_map[kc_str];
 		if (!char_name) return;
 		km_map[char_name.toLowerCase()] = km;
@@ -440,15 +434,16 @@ function build_char_km_map() {
  * @param {Object}  char_km_map  - Map from build_char_km_map().
  * @param {boolean} is_kc_tab    - Whether the current tab is "kc".
  * @param {boolean} is_sc_tab    - Whether the current tab is "sc" or "mods".
- * @returns {number} Km per single occurrence.
+ * @returns {number|null} Km per single occurrence, 0 for a key at rest, null when
+ *     no key of the sequence has a known place.
  */
 function compute_key_km_per_stroke(key, char_km_map, is_kc_tab, is_sc_tab) {
 	if (is_kc_tab) {
 		const pos = KEY_POSITIONS[key];
 		const finger = KEY_FINGER[key];
-		if (!pos || !finger) return 0;
+		if (!pos || !finger) return null;
 		const home = FINGER_HOME[finger];
-		if (!home) return 0;
+		if (!home) return null;
 		const dx = pos.x - home.x;
 		const dy = pos.y - home.y;
 		return (Math.sqrt(dx * dx + dy * dy) * 2 * KEY_UNIT_MM) / 1_000_000;
@@ -462,7 +457,10 @@ function compute_key_km_per_stroke(key, char_km_map, is_kc_tab, is_sc_tab) {
 				.filter((p) => p.length > 0)
 		: key_tokens(key);
 
-	return tokens.reduce((sum, t) => sum + (char_km_map[t.toLowerCase()] ?? char_km_map[t] ?? 0), 0);
+	const known = tokens
+		.map((t) => char_km_map[t.toLowerCase()] ?? char_km_map[t])
+		.filter((km) => km !== undefined);
+	return known.length ? known.reduce((sum, km) => sum + km, 0) : null;
 }
 
 /**
@@ -774,7 +772,7 @@ function render_current_tab() {
 				is_kc_tab_flag,
 				is_sc_tab_flag
 			);
-			item.km = km_per_stroke * item.count;
+			item.km = km_per_stroke === null ? null : km_per_stroke * item.count;
 		});
 	}
 	// ─────────────────────────────────────────────────────────────────────────
@@ -844,11 +842,12 @@ function render_current_tab() {
 		}
 	}
 
-	// Always refresh the heatmap regardless of active tab
-	render_kc_heatmap(physical_heatmap_presses());
-	render_media_keys();
-
-	render_table();
+	// The heatmap shows the same presses whatever table is chosen.
+	draw_in_view('keyboard', 'presses', () => {
+		render_kc_heatmap(physical_heatmap_presses());
+		render_media_keys();
+	});
+	draw_in_view('tables', 'table', render_table);
 }
 
 // =============================================
@@ -856,82 +855,45 @@ function render_current_tab() {
 // ======= 2.2) Keyboard Heatmap Render =======
 // =============================================
 
-// Contrast of a key's label on its heat colour: WCAG 1.4.6 (enhanced), 7:1.
-const HEAT_KEY_LABEL_RATIO = 7;
-// How much of the black or white a fill is mixed with per step while it moves out of the band no ink reads on.
-const HEAT_KEY_FILL_STEP = 0.02;
+// The tints a key of a heatmap may wear (_generated/subject_hues.css), each held
+// to 7:1 under the page's text by its generator (WCAG 1.4.6).
+const HEAT_KEY_TINTS = ['heat-1', 'heat-3', 'heat-5'];
+// The share is raised to this power: a few keys take most presses, and a plain
+// scale would leave every other one in the palest tint.
+const HEAT_KEY_POWER = 0.4;
 
 /**
- * Reads a theme token or a rgb() colour as bytes.
- * @param {string} css - '#rrggbb' (a theme token) or 'rgb(r,g,b)' (a heat colour).
- * @returns {number[]} [red, green, blue].
- */
-function heat_key_bytes(css) {
-	const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(css);
-	if (hex) return [1, 2, 3].map((at) => parseInt(hex[at], 16));
-	const rgb = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(css);
-	if (!rgb) throw new Error('heat key colour not readable: ' + css);
-	return [1, 2, 3].map((at) => Number(rgb[at]));
-}
-
-/**
- * The WCAG relative luminance of a colour.
- * @param {number[]} bytes - [red, green, blue].
- * @returns {number} 0 (black) to 1 (white).
- */
-function heat_key_luminance(bytes) {
-	const [red, green, blue] = bytes.map((value) => {
-		const unit = value / 255;
-		return unit <= 0.03928 ? unit / 12.92 : Math.pow((unit + 0.055) / 1.055, 2.4);
-	});
-	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-}
-
-/**
- * The contrast ratio of two colours.
- * @param {number[]} first - [red, green, blue].
- * @param {number[]} second - [red, green, blue].
- * @returns {number} 1 to 21.
- */
-function heat_key_ratio(first, second) {
-	const [light, dark] = [heat_key_luminance(first), heat_key_luminance(second)].sort(
-		(a, b) => b - a
-	);
-	return (light + 0.05) / (dark + 0.05);
-}
-
-/**
- * Paints a heat-map key so that its label reads at 7:1 (WCAG 1.4.6): the
- * label is white or black, whichever reads on the fill. The heat scale
- * crosses a band of mid tones neither reads on; a fill in it is moved to the
- * nearer edge of the band, mixed with black or with white, so the ordering of
- * the scale stays and only the tone at the band changes. A key with no
- * presses keeps its muted ink when that reads, white otherwise.
- * @param {string} fill - The heat colour, 'rgb(r,g,b)' or a theme token.
- * @param {string|null} muted_ink - The ink of an empty key, or null.
+ * The paint of a key: the page's ground without a press, else a tint of the
+ * view's hue, deeper with the count.
+ * @param {number} count
+ * @param {number} most - The largest count of the board.
  * @returns {{fill: string, ink: string}} CSS colours of the key and its label.
  */
-function readable_key_paint(fill, muted_ink) {
-	const white = heat_key_bytes(ThemeTokens.color('white'));
-	const black = heat_key_bytes(ThemeTokens.color('black'));
-	const reads = (bytes, ink) => heat_key_ratio(bytes, ink) >= HEAT_KEY_LABEL_RATIO;
-	let bytes = heat_key_bytes(fill);
-	if (muted_ink !== null && reads(bytes, heat_key_bytes(muted_ink)))
-		return { fill, ink: muted_ink };
-	if (!reads(bytes, white) && !reads(bytes, black)) {
-		// The band lies between the brightest fill white reads on and the darkest black reads on.
-		const white_edge = (heat_key_luminance(white) + 0.05) / HEAT_KEY_LABEL_RATIO - 0.05;
-		const black_edge = HEAT_KEY_LABEL_RATIO * (heat_key_luminance(black) + 0.05) - 0.05;
-		const darken = heat_key_luminance(bytes) < (white_edge + black_edge) / 2;
-		const toward = darken ? black : white;
-		const start = bytes;
-		for (let share = HEAT_KEY_FILL_STEP; share <= 1; share += HEAT_KEY_FILL_STEP) {
-			bytes = start.map((value, at) => Math.round(value + (toward[at] - value) * share));
-			if (reads(bytes, darken ? white : black)) break;
-		}
-	}
-	const ink = reads(bytes, white) ? white : black;
-	return { fill: 'rgb(' + bytes.join(',') + ')', ink: 'rgb(' + ink.join(',') + ')' };
+function heat_key_paint(count, most) {
+	if (!count) return { fill: 'var(--scale-card)', ink: 'var(--scale-muted)' };
+	const step = Math.ceil((count / most) ** HEAT_KEY_POWER * (HEAT_KEY_TINTS.length + 1));
+	// The most pressed keys take the hue itself, on which the card's ground reads.
+	if (step > HEAT_KEY_TINTS.length)
+		return { fill: 'var(--subject-accent)', ink: 'var(--scale-card)' };
+	return { fill: `var(--subject-${HEAT_KEY_TINTS[step - 1]})`, ink: 'var(--scale-text)' };
+}
+
+/** The keys the heatmaps draw: all, or all but the row of Escape and F1 to F12. */
+function heat_keys() {
+	const top = Math.max(...Object.values(KEY_POSITIONS).map((pos) => pos.y));
+	return Object.keys(KEY_POSITIONS).filter(
+		(kc) => app_state.function_row || KEY_POSITIONS[kc].y < top
+	);
+}
+
+/** Shows or hides the row of Escape and F1 to F12 on both heatmaps. */
+function toggle_function_row(button) {
+	app_state.function_row = !app_state.function_row;
+	button.classList.toggle('active', app_state.function_row);
+	button.setAttribute('aria-pressed', app_state.function_row);
+	heatmap_board = null;
+	render_kc_heatmap(physical_heatmap_presses());
+	_render_sfb_heatmap_with_toggle();
 }
 
 /**
@@ -965,10 +927,9 @@ function render_kc_heatmap(kc_data_arr) {
 
 	if (!kc_data_arr.some((item) => (item.count || 0) > 0)) {
 		container.innerHTML =
-			`<figure style="display:inline-block;position:relative;margin:0;">` +
-			`<figcaption id="kc_heatmap_caption" style="font-size:17px;font-weight:bold;color:var(--heatmap-keys-caption);margin-bottom:6px;text-align:start;">` +
-			`${_t('ui_typing.heatmap_keys_title')}</figcaption>` +
-			`<p id="kc_heatmap_unavailable" role="status" style="margin:0;max-width:640px;text-align:start;">` +
+			`<figure class="hm-figure">` +
+			`<figcaption id="kc_heatmap_caption">${_t('ui_typing.heatmap_keys_title')}</figcaption>` +
+			`<p id="kc_heatmap_unavailable" role="status">` +
 			`${escape_html(_t('ui_typing.heatmap_keys_unavailable'))}</p>` +
 			`</figure>`;
 		return;
@@ -992,24 +953,6 @@ function render_kc_heatmap(kc_data_arr) {
 		window.keycode_layout && Object.keys(window.keycode_layout).length > 0
 			? window.keycode_layout
 			: KEYCODE_NAMES;
-
-	// Heat colour: dark blue (cold) → orange (mid) → bright red (hot)
-	const heat_color = (count) => {
-		if (count === 0) return ThemeTokens.color('hue-1e1e2e');
-		const t = Math.pow(count / max_count, 0.4);
-		if (t < 0.5) {
-			const tt = t * 2;
-			const r = Math.round(30 + tt * (220 - 30));
-			const g = Math.round(50 + tt * (130 - 50));
-			const b = Math.round(130 + tt * (20 - 130));
-			return `rgb(${r},${g},${b})`;
-		}
-		const tt = (t - 0.5) * 2;
-		const r = Math.round(220 + tt * (255 - 220));
-		const g = Math.round(130 + tt * (20 - 130));
-		const b = Math.round(20 + tt * (0 - 20));
-		return `rgb(${r},${g},${b})`;
-	};
 
 	// Compute total presses for frequency percentage
 	const grand_total = kc_data_arr.reduce((s, i) => s + (i.count || 0), 0);
@@ -1079,7 +1022,7 @@ function render_kc_heatmap(kc_data_arr) {
 	});
 
 	const keys = new Map();
-	Object.keys(KEY_POSITIONS).forEach((kc_str) => {
+	heat_keys().forEach((kc_str) => {
 		const count = count_map[kc_str] || 0;
 		const { label_raw, label_disp } = heatmap_key_label(kc_str, kc_name_map);
 		// The key's popup, shown on hover and on keyboard focus (heatmap_keyboard_wire).
@@ -1144,10 +1087,7 @@ function render_kc_heatmap(kc_data_arr) {
 		}
 
 		keys.set(kc_str, {
-			paint: readable_key_paint(
-				heat_color(count),
-				count === 0 ? ThemeTokens.color('grey-ccc') : null
-			),
+			paint: heat_key_paint(count, max_count),
 			label: label_disp,
 			name: label_raw || label_disp || kc_str,
 			tip_html: tip_lines.join('<br>')
@@ -1158,10 +1098,6 @@ function render_kc_heatmap(kc_data_arr) {
 		id: 'hm_kc',
 		caption_id: 'kc_heatmap_caption',
 		caption: _t('ui_typing.heatmap_keys_title'),
-		caption_colour: 'var(--heatmap-keys-caption)',
-		edge: ThemeTokens.color('hue-0d0d1a'),
-		board_background: ThemeTokens.color('hue-12121e'),
-		tip_background: ThemeTokens.color('hue-1a1a2e'),
 		tip_width: 220,
 		keys
 	});
@@ -1208,7 +1144,7 @@ const HEATMAP_SHORT_LABELS_MAC = Object.freeze({
 	56: '⇧', // left shift
 	60: '⇧', // right shift
 	57: '⇪', // caps lock
-	49: '', // spacebar — no label needed
+	49: '␣', // without a label keyviz draws a key that types nothing
 	59: '⌃', // left ctrl
 	55: '⌘', // left cmd
 	54: '⌘', // right cmd
@@ -1233,7 +1169,7 @@ function heatmap_short_labels_win() {
 		56: _t('ui_typing.key_shift'),
 		60: _t('ui_typing.key_shift'),
 		57: _t('ui_typing.key_caps'),
-		49: '',
+		49: '␣',
 		// Windows thumb row: Ctrl(kc63) | Fn(kc59) | Win(kc58) | Alt(kc55) | Space | AltGr(kc54) | Menu(kc61)
 		63: 'Ctrl',
 		59: 'Fn',
@@ -1269,7 +1205,7 @@ function heatmap_key_label(kc_str, kc_name_map) {
 	return { label_raw, label_disp };
 }
 
-// The heatmaps' keyviz geometry, built once from KEY_POSITIONS.
+// The heatmaps' keyviz geometry, built once per set of rows from KEY_POSITIONS.
 let heatmap_board = null;
 
 /**
@@ -1282,7 +1218,7 @@ let heatmap_board = null;
  */
 function heatmap_geometry() {
 	if (heatmap_board) return heatmap_board;
-	const rows = [...new Set(Object.values(KEY_POSITIONS).map((pos) => pos.y))].sort((a, b) => b - a);
+	const rows = [...new Set(heat_keys().map((kc) => KEY_POSITIONS[kc].y))].sort((a, b) => b - a);
 	const width = (kc) => HEATMAP_WIDE_KEYS[kc] ?? 1;
 	const left = (kc, pos) => {
 		const anchor = HEATMAP_ANCHORS[kc];
@@ -1291,7 +1227,8 @@ function heatmap_geometry() {
 		if (anchor === 'stretch') return KEY_POSITIONS[HEATMAP_SPACE_BETWEEN[0]].x + 0.5;
 		return pos.x - width(kc) / 2;
 	};
-	const places = Object.entries(KEY_POSITIONS).map(([kc, pos]) => {
+	const places = heat_keys().map((kc) => {
+		const pos = KEY_POSITIONS[kc];
 		const place = { code: `kc${kc}`, x: left(kc, pos), y: rows.indexOf(pos.y), w: width(kc) };
 		if (HEATMAP_ANCHORS[kc] === 'stretch')
 			place.w = KEY_POSITIONS[HEATMAP_SPACE_BETWEEN[1]].x - 0.5 - place.x;
@@ -1336,12 +1273,11 @@ function heatmap_tip_text(html) {
 
 /**
  * A heatmap as markup: its caption, a keyviz board whose keys wear their heat
- * colour with a label read at 7:1 (readable_key_paint), each named by what it
+ * (heat_key_paint), each named by what it
  * types and described by its popup's words, and the popups shown on hover and
  * focus (heatmap_keyboard_wire). The keys are images a reader focuses to read,
  * not buttons: the board shows, it does nothing; keyviz makes it one Tab stop.
- * @param {{id: string, caption_id: string, caption: string, caption_colour: string,
- *   edge: string, board_background: string, tip_background: string, tip_width: number,
+ * @param {{id: string, caption_id: string, caption: string, tip_width: number,
  *   keys: Map<string, {paint: {fill: string, ink: string}, label: string, name: string,
  *   tip_html: string}>, tip_style?: string}} spec
  * @returns {string}
@@ -1364,13 +1300,13 @@ function heatmap_keyboard_html(spec) {
 				'--keyviz-text': key.paint.ink,
 				'--keyviz-key-top': 'transparent',
 				'--keyviz-key-hover': 'transparent',
-				'--keyviz-key-border': spec.edge
+				'--keyviz-key-border': 'var(--scale-border)'
 			}
 		};
 		// Hover popup, hidden from assistive technology: the key's description says it.
 		tooltips +=
 			`<div id="${spec.id}_${kc}" class="hm-tooltip" role="tooltip" aria-hidden="true" style="display:none;position:fixed;z-index:9999;` +
-			`background:${spec.tip_background};border:1px solid ${ThemeTokens.color('grey-444')};border-radius:6px;padding:7px 10px;` +
+			`background:var(--tooltip-bg);border:1px solid ${ThemeTokens.color('grey-444')};border-radius:6px;padding:7px 10px;` +
 			`font-size:12px;line-height:1.5;color:${ThemeTokens.color('grey-ddd')};pointer-events:none;max-width:${spec.tip_width}px;white-space:nowrap;text-align:start;">` +
 			(spec.tip_style || '') +
 			key.tip_html +
@@ -1385,9 +1321,8 @@ function heatmap_keyboard_html(spec) {
 	});
 	heatmap_views.set(spec.id, view);
 	return (
-		`<figure class="hm-figure keyviz-root" data-theme="dark" style="--keyviz-board-bg:${spec.board_background};">` +
-		`<figcaption id="${spec.caption_id}" style="font-size:17px;font-weight:bold;color:${spec.caption_colour};margin-bottom:6px;text-align:start;">` +
-		`${spec.caption}</figcaption>` +
+		`<figure class="hm-figure keyviz-root">` +
+		`<figcaption id="${spec.caption_id}">${spec.caption}</figcaption>` +
 		`<div class="hm-drawing keyviz-board">` +
 		KEYVIZ_API.renderSvg(view, { id: `${spec.id}_board`, keyRole: 'img' }) +
 		`</div>` +
@@ -1483,8 +1418,7 @@ function heatmap_keyboard_wire(container, id) {
 
 /**
  * Renders the Same-Finger Bigram heatmap keyboard SVG into #sfb_heatmap_container.
- * Uses the same layout geometry as render_kc_heatmap() but with a green→red gradient
- * (cold = no SFBs, hot = many SFBs). Tooltip lists the top SFB pairs per key.
+ * Uses the same board and tints as render_kc_heatmap(). Tooltip lists the top SFB pairs per key.
  * @param {Object} sfb_by_kc       - Map of kc_str → total SFB count for that key.
  * @param {Object} sfb_pairs_by_kc - Map of kc_str → [{partner_kc, pair_label, count}].
  * @param {Object} kc_raw          - Raw keycode data map (kc_str → {count, …}).
@@ -1503,24 +1437,6 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 			? window.keycode_layout
 			: KEYCODE_NAMES;
 
-	// Green (cold, 0 SFBs) → red (hot, many SFBs)
-	const heat_color = (count) => {
-		if (count === 0) return ThemeTokens.color('hue-1e2e1e');
-		const t = Math.pow(count / max_count, 0.4);
-		if (t < 0.5) {
-			const tt = t * 2;
-			const r = Math.round(52 + tt * (220 - 52));
-			const g = Math.round(199 + tt * (140 - 199));
-			const b = Math.round(89 + tt * (20 - 89));
-			return `rgb(${r},${g},${b})`;
-		}
-		const tt = (t - 0.5) * 2;
-		const r = Math.round(220 + tt * (255 - 220));
-		const g = Math.round(140 + tt * (59 - 140));
-		const b = Math.round(20 + tt * (48 - 20));
-		return `rgb(${r},${g},${b})`;
-	};
-
 	// A pair between distinct keys appears once for each key, whereas a
 	// self-pair appears once. Recover the number of distinct pair occurrences.
 	const key_total = Object.values(sfb_by_kc).reduce((s, c) => s + c, 0);
@@ -1530,7 +1446,7 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 	);
 	const grand_total = (key_total + self_total) / 2;
 	const keys = new Map();
-	Object.keys(KEY_POSITIONS).forEach((kc_str) => {
+	heat_keys().forEach((kc_str) => {
 		const count = sfb_by_kc[kc_str] || 0;
 		const { label_raw, label_disp } = heatmap_key_label(kc_str, kc_name_map);
 
@@ -1631,10 +1547,7 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 		}
 
 		keys.set(kc_str, {
-			paint: readable_key_paint(
-				heat_color(count),
-				count === 0 ? ThemeTokens.color('grey-ccc') : null
-			),
+			paint: heat_key_paint(count, max_count),
 			label: label_disp,
 			name: label_raw || label_disp || kc_str,
 			tip_html: tip_lines.join('')
@@ -1645,10 +1558,6 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 		id: 'hm_sfb',
 		caption_id: 'sfb_heatmap_caption',
 		caption: _t('ui_typing.heatmap_sfb_title'),
-		caption_colour: 'var(--heatmap-sfb-caption)',
-		edge: ThemeTokens.color('hue-0d1a0d'),
-		board_background: ThemeTokens.color('hue-1e1608'),
-		tip_background: ThemeTokens.color('hue-1a2e1a'),
 		tip_width: 280,
 		tip_style: `<style scoped>.hm-tooltip hr{margin:4px 0;border-color:${ThemeTokens.color('grey-555')};}</style>`,
 		keys
@@ -1880,9 +1789,10 @@ function render_table() {
 
 			const synth_parts = [];
 			if (item.synth_hs > 0) synth_parts.push(`${format_number(item.synth_hs)} HS`);
-			if (item.synth_llm > 0) synth_parts.push(`${format_number(item.synth_llm)} IA`);
+			if (item.synth_llm > 0)
+				synth_parts.push(`${format_number(item.synth_llm)} ${_t('ui_typing.btn_toggle_llm')}`);
 			const synth_str = synth_parts.length
-				? `<br><small style="font-size:10px;color:var(--text-muted);">(dont ${synth_parts.join(', ')})</small>`
+				? `<br><small class="count-parts">(${synth_parts.join(', ')})</small>`
 				: '';
 
 			const avg_str = item.avg > 0 ? `${format_number(item.avg.toFixed(1))} ms` : '-';
@@ -1910,17 +1820,17 @@ function render_table() {
 						: item.rep_rate >= 10
 							? gradient_ink(ThemeTokens.color('yellow'))
 							: 'inherit';
-				const rate_str = format_number(item.rep_rate.toFixed(1)) + ' %';
+				const rate_str = percent_text(item.rep_rate, 1);
 				rep_html = `<span style="color:${rep_color}">${format_number(item.rep)} (${rate_str})</span>`;
 			}
 
 			// Km cell: total finger distance for all occurrences of this sequence.
-			// "—" for home-row keys and sequences whose geometry can't be resolved.
+			// 0 for keys at rest, « — » when no key of the sequence has a known place.
 			let km_html;
-			if (item.km <= 0) {
+			if (item.km === null || item.km === undefined) {
 				km_html = `<span style="color:var(--text-muted);">—</span>`;
 			} else {
-				km_html = `${format_number(item.km.toFixed(4))} km`;
+				km_html = `${format_number(item.km.toFixed(item.km < 1 ? 3 : 2))} km`;
 			}
 
 			return `<tr aria-rowindex="${header_rows + row_idx + 1}">
@@ -1934,10 +1844,10 @@ function render_table() {
 				<td>${format_number(item.count)}${synth_str}</td>
 				<td class="col-rep">${rep_html}</td>
 				<td>${km_html}</td>
-				<td>${format_number(item.freq.toFixed(2))} %</td>
+				<td>${percent_text(item.freq, 2)}</td>
 				<td>${avg_str}</td>
 				<td><strong style="color:${wpm_color}">${wpm_str}</strong></td>
-				<td><strong style="color:${acc_color}">${format_number(item.acc.toFixed(1))} %</strong></td>
+				<td><strong style="color:${acc_color}">${percent_text(item.acc, 1)}</strong></td>
 			</tr>`;
 		};
 

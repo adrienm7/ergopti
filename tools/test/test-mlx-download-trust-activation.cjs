@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -38,7 +39,7 @@ function emittedPacket() {
 	const result = spawnSync(lua, ['-e', program], {
 		cwd: MACOS,
 		encoding: 'utf8',
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(result.error, undefined, 'actual Lua production generator must start');
 	assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -107,7 +108,7 @@ try {
 	const result = spawnSync(python, [RECEIVER, emitted, CORPUS], {
 		cwd: ROOT,
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONDONTWRITEBYTECODE: '1' }
 	});
 	assert.equal(result.error, undefined, 'actual CPython receiving must start');

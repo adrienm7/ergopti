@@ -6,14 +6,14 @@
  * DESCRIPTION:
  * CapsWord for the site's emulator: the next word is typed in capitals and
  * CapsWord ends on its own on what [shortcuts.caps_word] names, a delay
- * without a keystroke, a checked word delimiter, a checked pointer kind, or
- * one of the editing keys that always end it. The policy is the browser port
+ * without a keystroke, a checked word delimiter, a checked kind of key or a
+ * checked pointer kind. The policy is the browser port
  * of _shared/keyboard/engine/caps_word_auto_off.lua (macOS, Linux) and of its
  * AutoHotkey twin; caps_word_session.js runs a session with it.
  *
  * FEATURES & RATIONALE:
  * 1. One catalogue: delimiters, defaults, pointer kinds, the delay's bounds
- *    and the fixed exit keys come from the generated projection of the shared
+ *    and the lists of keys come from the generated projection of the shared
  *    files (_generated/web/keyboard_data.js), never from a list kept here.
  * 2. Same answers: the policy replays the drivers' corpus
  *    caps_word/auto_off_vectors.json (test-keyboard-web-corpora.cjs).
@@ -23,7 +23,7 @@
  *    a missing clock reading throws.
  * 5. The browser's own names: KeyboardEvent.key and pointer events map to the
  *    neutral names the policy speaks, and the map must cover exactly the
- *    declared kinds and fixed exit keys or the module refuses to load.
+ *    declared kinds and listed keys or the module refuses to load.
  * ==============================================================================
  */
 
@@ -43,21 +43,30 @@ const SMALLEST_DELAY_MS = 0.5;
 export const CAPS_WORD_DEFAULTS = deepFreeze(structuredClone(CAPS_WORD.defaults));
 /** The declared pointer kinds, in manifest order. */
 export const POINTER_KINDS = deepFreeze([...CAPS_WORD.pointer_kinds]);
-/** The editing and navigation keys that always end CapsWord (neutral names). */
-export const FIXED_EXIT_KEYS = deepFreeze([...CAPS_WORD.fixed_exit_keys]);
+/** The kinds of key a setting ends CapsWord on, in manifest order. */
+export const KEY_KINDS = deepFreeze(Object.keys(CAPS_WORD.defaults.key_kinds));
 
 // Built-in delimiter key -> its characters, from the catalogue only.
 const CHARS_BY_KEY = new Map(
 	TERMINATORS.filter((def) => !def.separator).map((def) => [def.key, def.chars])
 );
-const FIXED_EXIT_SET = new Set(FIXED_EXIT_KEYS);
+// Neutral key name -> its kind; null for a key that waits for the next one.
+const KIND_OF_KEY = new Map([
+	...CAPS_WORD.deletion_keys.map((key) => [key, 'deletion']),
+	...CAPS_WORD.navigation_keys.map((key) => [key, 'navigation']),
+	...CAPS_WORD.waiting_keys.map((key) => [key, null])
+]);
+// Whether a held modifier makes a shortcut: Shift and AltGr choose the character.
+const MAKES_SHORTCUT = new Map(
+	Object.entries({ shift: false, altgr: false, ctrl: true, alt: true, meta: true })
+);
 const IDLE = CAPS_WORD.idle_declaration;
 
 /** The neutral name of the CapsLock key. */
 export const CAPS_LOCK_KEY = 'caps_lock';
 
 // The neutral name of each KeyboardEvent.key this module listens to: the
-// browser's twin of the Linux hook's key names. Backspace keeps CapsWord.
+// browser's twin of the Linux hook's key names.
 const BROWSER_KEY_NAMES = Object.freeze({
 	Escape: 'escape',
 	Delete: 'delete',
@@ -98,7 +107,7 @@ const GESTURE_EVENTS = new Set(['gesturestart', 'gesturechange', 'touchstart']);
 	for (const kind of declared)
 		if (!mapped.has(kind)) throw new Error(`caps_word: no browser event maps to ${kind}`);
 	const names = new Set(Object.values(BROWSER_KEY_NAMES));
-	for (const key of FIXED_EXIT_KEYS)
+	for (const key of [...CAPS_WORD.deletion_keys, ...CAPS_WORD.navigation_keys])
 		if (!names.has(key)) throw new Error(`caps_word: no browser key maps to ${key}`);
 })();
 
@@ -115,15 +124,6 @@ const POLICIES = new WeakSet();
  */
 export function isTerminatorKey(key) {
 	return typeof key === 'string' && CHARS_BY_KEY.has(key);
-}
-
-/**
- * Whether `key` is one of the editing keys that always end CapsWord.
- * @param {unknown} key Neutral key name (FIXED_EXIT_KEYS spelling).
- * @returns {boolean}
- */
-export function isFixedExitKey(key) {
-	return typeof key === 'string' && FIXED_EXIT_SET.has(key);
 }
 
 /**
@@ -177,8 +177,24 @@ function compilePointer(pointer, pointerKinds) {
 }
 
 /**
+ * Reads the choice of each kind of key.
+ * @param {unknown} value Kind of key -> whether it ends CapsWord.
+ * @returns {{ok: true, kinds: Map<string, boolean>} | {ok: false, reason: string}}
+ */
+function compileKeyKinds(value) {
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return { ok: false, reason: 'invalid_key_kinds' };
+	for (const kind of KEY_KINDS)
+		if (typeof value[kind] !== 'boolean') return { ok: false, reason: 'invalid_key_kinds' };
+	if (Object.keys(value).length !== KEY_KINDS.length)
+		return { ok: false, reason: 'unknown_key_kind' };
+	return { ok: true, kinds: new Map(KEY_KINDS.map((kind) => [kind, value[kind]])) };
+}
+
+/**
  * Compiles CapsWord settings into an immutable policy.
- * @param {{idle_timeout_seconds: number, terminators: string[], pointer: Record<string, boolean>}} values
+ * @param {{idle_timeout_seconds: number, terminators: string[],
+ *   pointer: Record<string, boolean>, key_kinds: Record<string, boolean>}} values
  * @param {readonly string[]} [pointerKinds] Declared pointer kinds (default: the manifest's).
  * @returns {{ok: true, policy: object} | {ok: false, reason: string}}
  */
@@ -193,6 +209,8 @@ export function compilePolicy(values, pointerKinds = POINTER_KINDS) {
 	if (!list.ok) return list;
 	const pointer = compilePointer(values.pointer, pointerKinds);
 	if (!pointer.ok) return pointer;
+	const keyKinds = compileKeyKinds(values.key_kinds);
+	if (!keyKinds.ok) return keyKinds;
 	const chars = new Set();
 	for (const key of values.terminators) for (const char of CHARS_BY_KEY.get(key)) chars.add(char);
 	const seconds = values.idle_timeout_seconds;
@@ -200,7 +218,8 @@ export function compilePolicy(values, pointerKinds = POINTER_KINDS) {
 		idleMs: seconds > 0 ? Math.floor(seconds * MS_PER_SECOND + 0.5) : null,
 		keys: new Set(values.terminators),
 		chars,
-		pointer: pointer.kinds
+		pointer: pointer.kinds,
+		keyKinds: keyKinds.kinds
 	});
 	POLICIES.add(policy);
 	return { ok: true, policy };
@@ -240,6 +259,47 @@ export function endsOnKey(policy, key) {
 	requirePolicy(policy);
 	if (!isTerminatorKey(key)) throw new Error(`caps_word: unknown delimiter key ${String(key)}`);
 	return policy.keys.has(key);
+}
+
+/** Whether held modifiers make a shortcut of the key they are held with. */
+function makesShortcut(mods) {
+	if (!Array.isArray(mods)) throw new TypeError('caps_word: the held modifiers are required');
+	for (const name of mods)
+		if (!MAKES_SHORTCUT.has(name)) throw new Error(`caps_word: unknown modifier ${String(name)}`);
+	return mods.some((name) => MAKES_SHORTCUT.get(name));
+}
+
+/**
+ * Whether a character key ends CapsWord by the modifiers held with it.
+ * @param {object} policy Compiled policy.
+ * @param {string[]} mods Neutral modifier names.
+ * @returns {boolean}
+ */
+export function endsOnChord(policy, mods) {
+	requirePolicy(policy);
+	return makesShortcut(mods) && policy.keyKinds.get('shortcut');
+}
+
+/**
+ * Whether a key that types no letter ends CapsWord. A deletion stays one under
+ * any modifier; another key under Ctrl, Alt or Meta is a shortcut; a bare
+ * delimiter key follows its own box.
+ * @param {object} policy Compiled policy.
+ * @param {string} key Neutral key name.
+ * @param {string[]} mods Neutral modifier names held with it.
+ * @returns {boolean}
+ */
+export function endsOnKeystroke(policy, key, mods) {
+	requirePolicy(policy);
+	if (typeof key !== 'string' || key === '')
+		throw new TypeError('caps_word: a named key is required');
+	const shortcut = makesShortcut(mods);
+	const kind = KIND_OF_KEY.has(key) ? KIND_OF_KEY.get(key) : 'other_key';
+	if (kind === null) return false;
+	if (kind === 'deletion') return policy.keyKinds.get(kind);
+	if (shortcut) return policy.keyKinds.get('shortcut');
+	if (isTerminatorKey(key)) return endsOnKey(policy, key);
+	return policy.keyKinds.get(kind);
 }
 
 /**

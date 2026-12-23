@@ -7,6 +7,9 @@
 # it still can. One Mac builds the application, then one Mac per published
 # release starts from it: the oldest supported one, the last stable one and
 # the last prerelease.
+# On Intel Macs: GitHub had no Apple silicon one for about half of the jobs of
+# December 2026, never for these. The published and the new application are both
+# universal, and Sparkle's work does not depend on the processor.
 # Nightly on dev, on every dev push that changes the updater, the launcher or
 # the bundle, and before every release: ci-release.yml calls it, and Publish
 # waits for it.
@@ -44,8 +47,8 @@ permissions:
 jobs:
   build:
     name: 'Build the application to update to'
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: macos-15-intel
+    timeout-minutes: 75
     outputs:
       releases: ${{ steps.releases.outputs.releases }}
     steps:
@@ -98,7 +101,7 @@ jobs:
   update:
     name: 'Update a published application'
     needs: build
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 25
     strategy:
       fail-fast: false

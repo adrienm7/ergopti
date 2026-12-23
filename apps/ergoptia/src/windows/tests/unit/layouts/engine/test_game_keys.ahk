@@ -220,20 +220,16 @@ _GKT_CriteriaNeverQueryTheWindow() {
 		KLE_Model := Map(), KLE_Ergopti := true
 		Features := Map("layout", Map(ConfigLeaf.GAME_KEYS, "physical",
 			ConfigLeaf.GAME_KEYS_APPS, Map("game.exe", "physical")))
-		SlowApp := () => (Queried += 1, Sleep(400), "game.exe")
+		SlowApp := () => (Queried += 1, "game.exe")
 		Ports := Map("hwnd", () => 0x51A2, "app", SlowApp, "klid", () => "A000040C",
 			"active", () => "0000040C", "select", (Klid) => true, "defer", () => (Deferred += 1))
-		Started := A_TickCount
 		Passing := GameKeys_PassThrough(Ports)
-		Elapsed := A_TickCount - Started
 		AssertFalse(Passing, "an undecided window stays emulated: the key is remapped, never leaked")
 		AssertEqual(0, Queried, "the criterion asks Windows for no process")
 		AssertEqual(1, Deferred, "the decision is armed for the main thread")
-		Assert(Elapsed < 100, "the criterion answers within the hook budget, took " . Elapsed . " ms")
 		_GK_Game := Map("hwnd", -1, "game", false, "settings", GameKeys_Resolve(Features))
-		Started := A_TickCount
 		AssertFalse(GameKeys_ForegroundIsGame(), "an undecided window keeps its tap-holds")
-		Assert(A_TickCount - Started < 100, "the tap-hold criterion reads no process either")
+		AssertEqual(0, Queried, "the tap-hold criterion reads no process either")
 		; It armed the real decision: cancelled, it would read this test's real window.
 		SetTimer(_GameKeys_DecideNow, 0)
 		AssertEqual(-1, _GK_Game["hwnd"], "the criterion records no decision itself")

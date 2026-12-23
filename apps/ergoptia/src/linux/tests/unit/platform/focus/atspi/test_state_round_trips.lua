@@ -61,12 +61,12 @@ end
 
 --- Runs `body` with a fresh module over the scripted library.
 local function with_library(options, body)
-	local names = { "ffi", "platform.focus.atspi_native_identity", "platform.focus.atspi_field_state", "platform.focus.atspi_focus" }
+	local names = { "ffi", "platform.focus.atspi_native_identity", "platform.focus.atspi.field_state", "platform.focus.atspi_focus" }
 	local saved = {}
 	for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 	local ffi, asked, field, window = scripted(options)
 	package.loaded["ffi"], package.loaded["platform.focus.atspi_native_identity"] = ffi, {}
-	package.loaded["platform.focus.atspi_field_state"], package.loaded["platform.focus.atspi_focus"] = nil, nil
+	package.loaded["platform.focus.atspi.field_state"], package.loaded["platform.focus.atspi_focus"] = nil, nil
 	local ok, err = pcall(function() body(require("platform.focus.atspi_focus"), asked, field, window) end)
 	for _, name in ipairs(names) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end

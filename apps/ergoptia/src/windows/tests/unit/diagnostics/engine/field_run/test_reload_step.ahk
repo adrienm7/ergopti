@@ -34,7 +34,7 @@ _FRR_Declaration(Folder, &Spec, &Steps, Runners) {
 }
 
 ; Waits up to TimeoutMs for a file, letting the sessions' timers run.
-_FRR_WaitFor(Path, TimeoutMs := 3000) {
+_FRR_WaitFor(Path, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	Started := A_TickCount
 	while !FileExist(Path) && (A_TickCount - Started < TimeoutMs)
 		Sleep(20)

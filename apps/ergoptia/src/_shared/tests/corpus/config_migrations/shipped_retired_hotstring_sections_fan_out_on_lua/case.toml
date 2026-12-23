@@ -5,4 +5,4 @@ description = "v27 hands each retired [hotstrings.modules.<group>] section switc
 drivers = ["hs", "linux"]
 outcome = "migrated"
 from_version = 26
-to_version = 30
+to_version = 31

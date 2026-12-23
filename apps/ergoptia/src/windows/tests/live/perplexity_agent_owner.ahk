@@ -64,7 +64,7 @@ _AgentOwnerSend(Method, Url, Token, Body) {
 	Http.SetManagedRouting(() => Settings, () => true)
 	Http.SetDeadline(A_TickCount, 45000)
 	Started := Http.Send(Body)
-	Deadline := A_TickCount + 50000
+	Deadline := A_TickCount + 50000  ; host-bound: the service answers over the network, and the owner reports a late answer
 	while Started && !Http.WaitForResponse(0) && A_TickCount < Deadline
 		Sleep(20)
 	return Map("status", Http.Status, "text", Http.ResponseText)

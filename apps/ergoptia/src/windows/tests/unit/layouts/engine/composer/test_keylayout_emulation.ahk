@@ -299,6 +299,32 @@ _KLT_OptionsVectorsCase() {
 	AssertEqual(0, Failures.Length, _KLT_Join(Failures))
 }
 
+; The main keys' action completes a dead key with the OS layout's character, never
+; the keypad's (Optimot gives them different results); two main keys that
+; disagree are still refused.
+_KLT_KeypadCompositionCase() {
+	Doc := JsonParse(FileRead(_SharedDir . "\tests\corpus\layouts\keypad_composition_vectors.json", "UTF-8"))
+	Assert(Doc["vectors"].Length >= 3, "the corpus holds its vectors")
+	KeylayoutEmulation_Load("keypad", Doc["layout"], Doc["convention"], LayoutRegistry_Keycodes())
+	for Vector in Doc["vectors"] {
+		KeylayoutEmulation_ResetDeadKey()
+		AssertEqual("", KeylayoutEmulation_Press("SC01A", false, false, false), Vector["id"] . ": the dead key waits")
+		Step := KeylayoutEmulation_ComposeNative({Count: 1, Text: Vector["native"]})
+		AssertEqual(Vector["text"], Step["Output"], Vector["id"])
+		AssertFalse(Step["Native"], Vector["id"] . ": the key is consumed")
+	}
+	for Read in [KeylayoutEmulation_Load, KeylayoutEmulation_Check] {
+		Message := ""
+		try Read.Call("refused", Doc["refused"], Doc["convention"], LayoutRegistry_Keycodes())
+		catch ValueError as Err
+			Message := Err.Message
+		Assert(InStr(Message, "ambiguous native character composition") > 0,
+			"two main keys with different rules are refused by " . Read.Name . ": " . Message)
+	}
+}
+Test("keylayout emulation: a dead key is completed by the main key's rule, never the keypad's (keypad-composition)",
+	() => _KLT_WithEmulation(_KLT_KeypadCompositionCase))
+
 Test("keylayout emulation: captured routes retain layout and modifiers after unload (todo49-captured-kle)",
 	() => _KLT_WithEmulation(_KLT_CapturedReplayVectorsCase))
 

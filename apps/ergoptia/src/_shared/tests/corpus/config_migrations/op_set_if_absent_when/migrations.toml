@@ -1,0 +1,23 @@
+# _shared/tests/corpus/config_migrations/op_set_if_absent_when/migrations.toml
+
+[registry]
+current_version = 2
+unstamped_version = 1
+
+[steps.v1_to_v2]
+from = 1
+to = 2
+drivers = ["ahk", "hs", "linux"]
+reason = "Corpus: write a value only under conditions."
+ops = [
+	{ op = "set_if_absent_when", section = "out", key = "both", value = "yes", when = [{ section = "switches", key = "on", value = true }, { file = "tap_hold.toml", section = "keys.a", key = "hold", value = "nav" }] },
+	{ op = "set_if_absent_when", section = "out", key = "absent", value = "yes", when = [{ file = "tap_hold.toml", section = "keys.b", key = "hold", absent = true }] },
+	{ op = "set_if_absent_when", section = "out", key = "one_fails", value = "yes", when = [{ section = "switches", key = "on", value = true }, { file = "tap_hold.toml", section = "keys.a", key = "hold", value = "other" }] },
+	{ op = "set_if_absent_when", section = "out", key = "other_type", value = "yes", when = [{ file = "tap_hold.toml", section = "keys.a", key = "delay", value = "1" }] },
+	{ op = "set_if_absent_when", section = "out", key = "present", value = "yes", when = [{ section = "switches", key = "on", absent = true }] },
+	{ op = "set_if_absent_when", section = "out", key = "alternative", value = "first", when = [{ section = "switches", key = "off", value = true }] },
+	{ op = "set_if_absent_when", section = "out", key = "alternative", value = "second", when = [{ section = "switches", key = "on", value = true }] },
+	{ op = "set_if_absent_when", section = "out", key = "alternative", value = "third", when = [{ section = "switches", key = "on", value = true }] },
+	{ op = "set_if_absent_when", section = "held", key = "key", value = "yes", when = [{ section = "switches", key = "on", value = true }] },
+	{ op = "set_if_absent_when", section = "above.child", key = "key", value = "yes", when = [{ section = "switches", key = "on", value = true }] },
+]

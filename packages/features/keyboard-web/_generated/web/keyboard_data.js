@@ -254,7 +254,7 @@ export const TERMINATORS = [
 ];
 
 // [shortcuts.caps_word]: defaults, pointer kinds in manifest order, the
-// delay declaration of value_schema.json and the fixed exit keys.
+// delay declaration of value_schema.json and the policy lists of keys.
 export const CAPS_WORD = {
 	"defaults": {
 		"idle_timeout_seconds": 10,
@@ -268,6 +268,13 @@ export const CAPS_WORD = {
 			"semicolon",
 			"period"
 		],
+		"key_kinds": {
+			"navigation": true,
+			"shortcut": true,
+			"tap_action": true,
+			"other_key": true,
+			"deletion": false
+		},
 		"pointer": {
 			"gesture": true,
 			"pointer_motion": true,
@@ -293,9 +300,11 @@ export const CAPS_WORD = {
 			0
 		]
 	},
-	"fixed_exit_keys": [
-		"escape",
-		"delete",
+	"deletion_keys": [
+		"backspace",
+		"delete"
+	],
+	"navigation_keys": [
 		"up",
 		"down",
 		"left",
@@ -303,19 +312,15 @@ export const CAPS_WORD = {
 		"home",
 		"end",
 		"page_up",
-		"page_down",
-		"f1",
-		"f2",
-		"f3",
-		"f4",
-		"f5",
-		"f6",
-		"f7",
-		"f8",
-		"f9",
-		"f10",
-		"f11",
-		"f12"
+		"page_down"
+	],
+	"waiting_keys": [
+		"shift",
+		"ctrl",
+		"alt",
+		"meta",
+		"altgr",
+		"caps_lock"
 	]
 };
 

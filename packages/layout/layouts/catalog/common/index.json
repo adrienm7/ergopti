@@ -556,6 +556,62 @@
 					"★"
 				]
 			}
+		},
+		{
+			"id": "optimot",
+			"name": "Optimot",
+			"family": "optimot",
+			"keyboard_name": "Optimot",
+			"version": "1.8.1",
+			"file": "optimot/optimot.keylayout",
+			"sha256": "fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c",
+			"size": 279075,
+			"licence": "CC-BY-NC-SA-4.0",
+			"homepage": "https://optimot.fr",
+			"author": "Patrick Jamet",
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
+			"keycode_convention": "iso",
+			"source_url": "https://optimot.fr/downloads/Optimot_1.8/mac/Optimot_181_Mac.zip",
+			"extension": {
+				"id": "optimot",
+				"name": "Optimot",
+				"version": "1.8.1",
+				"description": {},
+				"sha256": "bf07a08b506feb126b894aa4a715671d9a9f7701e2276aafcf7ea696c88f7708",
+				"files": [
+					{
+						"path": "LICENSE",
+						"file": "optimot/LICENSE",
+						"size": 21087,
+						"sha256": "bf27d534bb34adc4b6ac7e9ea0e899b15c91c9d0f65bcb104ec8d47911f36a12"
+					},
+					{
+						"path": "manifest.toml",
+						"file": "optimot/manifest.toml",
+						"size": 151,
+						"sha256": "d5c7ba3ce3abe066e0c3929114878b952ecf5f95f797eda49985b93dc92781a4"
+					},
+					{
+						"path": "optimot.keylayout",
+						"file": "optimot/optimot.keylayout",
+						"size": 279075,
+						"sha256": "fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c"
+					}
+				]
+			},
+			"geometry": "iso",
+			"source_sha256": "fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c",
+			"licence_file": "LICENSE",
+			"distribution": "download"
 		}
 	]
 }

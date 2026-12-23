@@ -142,11 +142,11 @@ _KATO_Exercise() {
 		_KATO_Require(_KATO.Mode == "current-session", "the child mode must be exact")
 		_KATO.B := _KATO.A
 	}
-	_KATO_Require(TickElapsed(Started) < 5000, "native Start must settle within the acquisition prerequisite bound")
+	_KATO_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "native Start must settle within the acquisition prerequisite bound")
 	_KATO_Observe("before-release")
 	Critical("Off")
 	Started := A_TickCount
-	while !_KATO.Subject.Settled && !_KATO.Subject.Cancelled && TickElapsed(Started) < 3000
+	while !_KATO.Subject.Settled && !_KATO.Subject.Cancelled && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	if IsObject(_KATO.Failure)
 		throw _KATO.Failure

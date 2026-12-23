@@ -40,7 +40,7 @@ _KTAC_ObserveAccepted(Stage, BeforeRows) {
 	_KTAC.Fired := true
 	SetTimer(_KTAC_Boundary, -1)
 	Started := A_TickCount
-	while !_KTAC.Done && TickElapsed(Started) < 2000
+	while !_KTAC.Done && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	if IsObject(_KTAC.Failure)
 		throw _KTAC.Failure

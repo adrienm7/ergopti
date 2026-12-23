@@ -24,7 +24,7 @@ i18n.init()
 local Manager = require("gestures.engine.manager")
 local Background = require("gestures.engine.background_commands")
 local ran = Manager.execute_action("take_note", "desktop_proof")
-local deadline = uv.hrtime() + 10e9
+local deadline = uv.hrtime() + 60e9
 while Background.pending_count() > 0 and uv.hrtime() < deadline do
 	uv.run("nowait")
 	-- The daemon's loop runs the collector timer; this runner has no such loop.

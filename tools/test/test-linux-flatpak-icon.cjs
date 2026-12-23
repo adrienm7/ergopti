@@ -7,6 +7,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -26,7 +27,7 @@ function bash(file, args = []) {
 		cwd: ROOT,
 		env,
 		encoding: 'utf8',
-		timeout: 120000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 4 * 1024 * 1024
 	});
 	assert.equal(result.status, 0, result.stderr || result.stdout || result.error?.message);
@@ -108,7 +109,7 @@ try {
 		cwd: payload,
 		env: installEnv,
 		encoding: 'utf8',
-		timeout: 15000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(deployed.status, 0, deployed.stderr || deployed.error?.message);
 	assert.deepEqual(fs.readFileSync(path.join(scratch, 'app', relative)), canonical);
@@ -117,7 +118,7 @@ try {
 		cwd: payload,
 		env: installEnv,
 		encoding: 'utf8',
-		timeout: 15000
+		timeout: HANG_BOUND_MS
 	});
 	fs.writeFileSync(path.join(payload, relative), canonical);
 	assert.notEqual(
@@ -141,7 +142,7 @@ try {
 				cwd: ROOT,
 				env,
 				encoding: 'utf8',
-				timeout: 120000,
+				timeout: HANG_BOUND_MS,
 				maxBuffer: 4 * 1024 * 1024
 			}
 		);

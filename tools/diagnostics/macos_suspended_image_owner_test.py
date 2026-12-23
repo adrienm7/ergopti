@@ -13,6 +13,10 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+# The owners under test refuse files their group can write, which an ordinary
+# Ubuntu account creates by default (umask 002). A Mac account does not.
+os.umask(0o022)
+
 PACKET = Path(__file__).resolve().parents[2]
 
 

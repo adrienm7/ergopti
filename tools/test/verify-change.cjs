@@ -46,11 +46,13 @@ const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
+const { checksScanning } = require('./lib/check-scans.cjs');
+const { checkSources, checkSourceText } = require('./lib/check-sources.cjs');
 const Features = require('./lib/change-features.cjs');
 const { createNameSearch } = require('./lib/file-naming.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
-const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
+const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
@@ -1281,10 +1283,6 @@ function driverTestScope(files, changedText) {
 	return { tests, unscoped };
 }
 
-// How many relative-require levels below a check script still count as the
-// check reading a file. Deeper levels reach shared build libraries that name
-// most data files, and would select most of the suite for any data edit.
-const CHECK_REQUIRE_DEPTH = 1;
 let runnableCache = null;
 const featureTestCache = new Map();
 /**
@@ -1309,39 +1307,8 @@ function featureTestsWithSupport(driver, domain, area) {
 	featureTestCache.set(key, result);
 	return result;
 }
-const checkTextCache = new Map();
 // One name search per inventory, over the source of its selectable checks.
 const checkSearches = new WeakMap();
-/**
- * Collects the local source a JS check executes: its file arguments and the
- * relative modules they require, transitively.
- * @param {object} check Inventory check.
- * @returns {string} Concatenated source text.
- */
-function checkSourceText(check) {
-	if (checkTextCache.has(check.id)) return checkTextCache.get(check.id);
-	const seen = new Set();
-	const queue = check.args
-		.filter((argument) => /\.(c?js|mjs|py|sh|ps1)$/.test(argument))
-		.map((file) => ({ file, depth: 0 }));
-	let text = '';
-	while (queue.length > 0) {
-		const { file: raw, depth } = queue.shift();
-		const file = path.posix.normalize(raw);
-		if (seen.has(file)) continue;
-		seen.add(file);
-		const source = readTracked(file);
-		text += `\n${file}\n${source}`;
-		if (depth >= CHECK_REQUIRE_DEPTH) continue;
-		for (const match of source.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) {
-			const target = path.posix.join(path.posix.dirname(file), match[1]);
-			queue.push({ file: /\.[a-z]+$/.test(target) ? target : `${target}.js`, depth: depth + 1 });
-		}
-	}
-	checkTextCache.set(check.id, text);
-	return text;
-}
-
 /**
  * Selects the JS checks that read a changed file: a check whose own source, or
  * a local module it requires, names the file. A changed check script selects
@@ -1395,17 +1362,28 @@ function selectGates(files, options = {}) {
 		sample: [`${always.length} "always" checks of the JS feature inventory`]
 	});
 	const features = changedFeatures(files, options.changedText);
+	const scanning = checksScanning(
+		inventory.checks.filter((check) => check.always !== true),
+		files,
+		checkSources
+	);
+	if (scanning.length > 0)
+		selected.set('feature-js', {
+			why: 'the JS checks that scan the folder of a changed file',
+			sample: scanning.slice(0, 3),
+			checks: scanning
+		});
 	if (features.length > 0) {
 		const why = `feature ${features.join(', ')} changed; its tests run on every OS`;
 		for (const gate of FEATURE_DRIVER_GATES)
 			if (!selected.has(gate)) selected.set(gate, { why, sample: features });
-		const ids = new Set();
+		const ids = new Set(scanning);
 		for (const domain of features)
 			for (const check of Features.featureJsChecks(inventory, domain))
 				if (check.always !== true) ids.add(check.id);
 		if (ids.size > 0)
 			selected.set('feature-js', {
-				why: `the JS checks of feature ${features.join(', ')}`,
+				why: `the JS checks of feature ${features.join(', ')} and those that scan the folder of a changed file`,
 				sample: [...ids].slice(0, 3),
 				checks: [...ids]
 			});
@@ -1689,6 +1667,11 @@ function runGate(gate, info = {}) {
 	if (spec.platform && spec.platform !== process.platform)
 		return {
 			skipped: `${gate} requires ${spec.platform}; mandatory native CI remains unexecuted here`
+		};
+	const absent = missingPrerequisites(GATE_REQUIRES[gate] || []);
+	if (absent.length > 0)
+		return {
+			skipped: `${gate} runs in CI only, this host lacks ${absent.map(({ name, why }) => `${name} (${why})`).join(', ')}`
 		};
 	if (spec.wine && process.platform !== 'win32')
 		return WineGate.run(gate, spec.wine, info.files, gateRoot);

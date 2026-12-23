@@ -22,7 +22,13 @@
  *    module, their scripts joined in the order a page loads them. Their data
  *    keeps only what "publishConfig.classicScripts.data.keep" names, so what
  *    may not be redistributed stays out unless someone writes its name there.
- * 5. A package is prepared when its package.json has a publishConfig. It stays
+ * 5. A package that hands out a file another module owns names it in
+ *    "publishConfig.include", so the repository keeps one copy; an included
+ *    LICENSE replaces the repository's, for a package under another licence.
+ * 6. "gitHead" names the commit a tarball was packed from, so any published
+ *    version is compared with its sources; the command line refuses a checkout
+ *    with changes, whose tarball no commit would reproduce.
+ * 7. A package is prepared when its package.json has a publishConfig. It stays
  *    "private" until the maintainer releases it; packing never changes that.
  *
  * USAGE:
@@ -87,6 +93,15 @@ function npmCli() {
 	const found = candidates.find((file) => fs.existsSync(file));
 	if (!found) throw new Error(`no npm beside Node: looked for ${candidates.join(' and ')}`);
 	return found;
+}
+
+/**
+ * Runs Git in the repository.
+ * @param {...string} args Its arguments.
+ * @returns {Promise<string>} Its standard output, trimmed.
+ */
+async function git(...args) {
+	return (await execFileAsync('git', args, { cwd: repoPaths.REPO_ROOT })).stdout.trim();
 }
 
 /**
@@ -203,7 +218,7 @@ async function compile(stage, entries) {
  * @returns {object} The published one.
  */
 function publishedManifest(pkg) {
-	const { exports: publicExports, classicScripts, ...publishConfig } = pkg.publishConfig;
+	const { exports: publicExports, classicScripts, include, ...publishConfig } = pkg.publishConfig;
 	const published = { ...pkg, exports: publicExports, publishConfig };
 	// The repository's entry is one of the scripts the module was joined from.
 	if (classicScripts) {
@@ -240,11 +255,13 @@ async function packPackage(
 			filter: (source) => !LEFT_OUT.has(path.relative(dir, source))
 		});
 		fs.copyFileSync(license, path.join(stage, 'LICENSE'));
+		for (const [target, owned] of Object.entries(pkg.publishConfig.include ?? {}))
+			fs.copyFileSync(path.join(dir, owned), path.join(stage, target));
 		const entries = classicScripts
 			? [joinClassicScripts(stage, classicScripts)]
 			: sources.map((source) => source.replace(/^\.\//, ''));
 		await compile(stage, entries);
-		const published = publishedManifest(pkg);
+		const published = { ...publishedManifest(pkg), gitHead: await git('rev-parse', 'HEAD') };
 		fs.writeFileSync(
 			path.join(stage, 'package.json'),
 			`${JSON.stringify(published, null, '\t')}\n`
@@ -273,8 +290,13 @@ if (require.main === module) {
 		process.stderr.write('usage: pack-package.cjs <package folder> <output folder>\n');
 		process.exit(2);
 	}
-	fs.mkdirSync(outDir, { recursive: true });
-	packPackage(path.resolve(dir), outDir).then(
+	const pack = async () => {
+		const changes = await git('status', '--porcelain');
+		if (changes) throw new Error(`commit or discard these changes first:\n${changes}`);
+		fs.mkdirSync(outDir, { recursive: true });
+		return packPackage(path.resolve(dir), outDir);
+	};
+	pack().then(
 		({ file }) => process.stdout.write(`${file}\n`),
 		(error) => {
 			process.stderr.write(`pack-package: ${error.message}\n`);

@@ -244,7 +244,7 @@ _FeatureStateBootRunCaptured(Fixture) {
 	try {
 		AssertTrue(Handle.start(), "the actual native script chord child must start")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed64(Started, A_TickCount) < 15000 {
+		while !Receipt.Calls && TickElapsed64(Started, A_TickCount) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
