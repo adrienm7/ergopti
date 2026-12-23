@@ -4893,3 +4893,18 @@ The maintainer weighed one repository per package against the single one, and ke
 changes on three systems and the site in one tested commit, and the stars, issues and security alerts stay in one
 place. Being found is the packages' job: the useful ones go to npm from here, `keyviz` first, after v1.3. Action: do not
 propose a split again unless a package has contributors or users of its own who do not know Ergopti.
+
+## The first packages on npm (2026-12-23)
+
+- keyviz, tap-hold, hotstrings-web, layouts and analyzer are prepared; the order of release stays the maintainer's,
+  keyviz first. A package is prepared when its `package.json` has a
+  `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
+- npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
+  their own account; the workflow publishes every later one.
+- The analyzer goes without the layout library: most of its layouts belong to others, many with no licence stated.
+  Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its licence.
+- `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the licence field and the README.
+- The maintainer states that they write the correction lists by hand. Some sections were built since with
+  the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
+  dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
+  before `@ergopti/hotstrings-catalog` is prepared.
