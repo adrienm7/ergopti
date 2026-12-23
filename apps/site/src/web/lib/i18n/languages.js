@@ -16,8 +16,8 @@ export const DEFAULT_LANGUAGE = 'en';
 export const TRANSLATIONS = Object.freeze(['fr']);
 export const LANGUAGES = Object.freeze([DEFAULT_LANGUAGE, ...TRANSLATIONS]);
 
-/** The sections in English only, and the one error page, which speaks every language itself. */
-const ENGLISH_ONLY = Object.freeze(['/developers', '/404']);
+/** The one page every unknown address answers with: it speaks every language itself. */
+const ENGLISH_ONLY = Object.freeze(['/404']);
 /** The tools, whose pages choose their language themselves. */
 const TOOLS = Object.freeze(['/lab']);
 

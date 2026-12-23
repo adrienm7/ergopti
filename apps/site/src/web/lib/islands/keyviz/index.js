@@ -12,6 +12,8 @@ import keylayout from '#layouts-registry/ergopti/ergopti.keylayout?raw';
  */
 export function start(target, name) {
 	target.replaceChildren();
+	// The package's own words, whatever the language of the page.
+	target.lang = 'en';
 	mountKeyviz(target, {
 		model: parseKeylayout(keylayout, { convention: 'iso' }),
 		geometry: getGeometry(SITE_GEOMETRY),

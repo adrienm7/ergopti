@@ -1,4 +1,4 @@
-<!-- apps/site/src/web/routes/(site)/developers/[package]/+page.svelte -->
+<!-- apps/site/src/web/routes/(site)/[[lang=language]]/developers/[package]/+page.svelte -->
 
 <script>
 	import '#lib/design/reading.css';
@@ -7,7 +7,9 @@
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t, link } = pageTranslator();
+	/** The language of the code's own comments and of the commits. */
+	const CODE_LANGUAGE = 'en';
+	const { t, link, language } = pageTranslator();
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -35,10 +37,11 @@
 	{#if data.items.length}
 		<section>
 			<h2>{t('developers.package.reference')}</h2>
+			{#if language !== CODE_LANGUAGE}<p>{t('developers.package.from_code')}</p>{/if}
 			{#each data.items as item, i (i)}
 				<details name={item.name}>
 					<summary><code>{item.signature ?? item.name}</code></summary>
-					{#if item.description}<p>{item.description}</p>{/if}
+					{#if item.description}<p lang={CODE_LANGUAGE}>{item.description}</p>{/if}
 					{#if item.params?.length}
 						<h3>{t('developers.package.params')}</h3>
 						<dl>
@@ -47,17 +50,20 @@
 									<code>{param.name}</code>
 									{param.type ?? ''}{param.optional ? ` (${t('developers.package.optional')})` : ''}
 								</dt>
-								<dd>{param.description ?? ''}</dd>
+								<dd lang={CODE_LANGUAGE}>{param.description ?? ''}</dd>
 							{/each}
 						</dl>
 					{/if}
 					{#if item.returns}
 						<h3>{t('developers.package.returns')}</h3>
-						<p><code>{item.returns.type ?? ''}</code> {item.returns.description ?? ''}</p>
+						<p lang={CODE_LANGUAGE}>
+							<code>{item.returns.type ?? ''}</code>
+							{item.returns.description ?? ''}
+						</p>
 					{/if}
 					{#if item.throws?.length}
 						<h3>{t('developers.package.throws')}</h3>
-						<ul>
+						<ul lang={CODE_LANGUAGE}>
 							{#each item.throws as line, j (j)}<li>{line}</li>{/each}
 						</ul>
 					{/if}
@@ -70,9 +76,10 @@
 	{#if data.changes.length}
 		<section>
 			<h2>{t('developers.package.changelog')}</h2>
+			{#if language !== CODE_LANGUAGE}<p>{t('developers.package.from_commits')}</p>{/if}
 			{#each data.changes as { version, lines } (version)}
 				<h3>{version}</h3>
-				<ul class="changes">
+				<ul class="changes" lang={CODE_LANGUAGE}>
 					{#each lines as html, i (i)}<li>{@html html}</li>{/each}
 				</ul>
 			{/each}
