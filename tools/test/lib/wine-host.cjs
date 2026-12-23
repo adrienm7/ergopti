@@ -227,7 +227,9 @@ function desktopEnv(prefix, display) {
 		WINEPREFIX: prefix,
 		WINEDEBUG: '-all',
 		// No Mono or Gecko installer dialog: neither is used, and nobody answers it.
-		WINEDLLOVERRIDES: `mscoree=;mshtml=;${OVERRIDE}`,
+		// No menu builder either: Wine starts one for every shortcut a test creates,
+		// and it holds the file open while the test deletes it.
+		WINEDLLOVERRIDES: `mscoree=;mshtml=;winemenubuilder.exe=;${OVERRIDE}`,
 		DISPLAY: display,
 		LC_ALL: 'C.UTF-8'
 	};
