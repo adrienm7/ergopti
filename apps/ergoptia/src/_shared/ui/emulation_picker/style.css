@@ -4,10 +4,6 @@
    the configuration clean-up window does: both are small lists over one
    decision, and should read as the same application. */
 
-:root {
-	color-scheme: light dark;
-}
-
 html,
 body {
 	height: 100%;

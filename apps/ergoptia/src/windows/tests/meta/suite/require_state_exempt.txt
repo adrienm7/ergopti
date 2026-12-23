@@ -48,3 +48,7 @@ shortcuts/engine/timed_pause.ahk
 # and the next save that adds a workflow empties it; a newer request replaces
 # it by design, so there is no init for a guard to wait on.
 shortcuts/engine/workflows/editor_host.ahk
+# _WebView_DressedWindows — the page windows open now, by handle. It starts
+# empty at its declaration, each window adds itself before it shows and a change
+# of appearance forgets the closed ones; empty means no page window is open.
+core/ui/adapters/page_background.ahk

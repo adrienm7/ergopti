@@ -342,7 +342,8 @@ const GENERATORS = [
 		script: 'codegen/codegen-web-theme-scale.cjs',
 		outputs: [
 			'{ergoptia.shared}/ui/_generated/theme_scale.css',
-			'{ergoptia.windows}/_generated/page_background.ahk'
+			'{ergoptia.windows}/_generated/page_background.ahk',
+			'{ergoptia.linux}/_generated/page_canvas.lua'
 		]
 	},
 	{

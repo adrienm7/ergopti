@@ -1268,6 +1268,18 @@ hotstring_palette_history_search_length = 200
 timed_pause_min_minutes = 1
 timed_pause_max_minutes = 1440
 
+# macOS: a dark window stays transparent until its page has loaded, or it opens
+# with a white flash: how often the page is asked, and the longest wait.
+# HS: core/ui/adapters/first_paint.lua.
+first_paint_poll_ms = 30
+first_paint_limit_ms = 1000
+
+# Linux: how often the desktop's first answer on its light or dark appearance is
+# looked for at the boot, and the most events one look takes, so a flood on the
+# bus never holds the keyboard. LX: core/ui/adapters/system_appearance.lua.
+system_appearance_poll_ms = 100
+system_appearance_events_per_poll = 16
+
 # macOS: how often the permissions assistant reads every privacy grant while it
 # guides one; each read of Input Monitoring and Screen Recording is a launcher
 # process, so a second keeps the poll light and the status live.

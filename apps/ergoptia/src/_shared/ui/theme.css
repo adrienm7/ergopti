@@ -25,6 +25,10 @@
 /* ========================= */
 
 :root {
+	/* Every page has both appearances: the browser draws its scrollbars, form
+	   controls and blank canvas in the system's one. */
+	color-scheme: light dark;
+
 	/* Apple system colours, light and dark appearance. */
 	--theme-blue: #007aff;
 	--theme-blue-dark: #0a84ff;
@@ -365,6 +369,14 @@
 
 :where(button) {
 	overflow-wrap: break-word;
+}
+
+/* A field's example text. The browsers' own grey was 4.6:1 on a light field and
+   2.4:1 on a dark one, and Firefox thins it; axe does not measure it. Zero
+   specificity on the field: a page's own rule wins. */
+:where(input, textarea)::placeholder {
+	color: var(--theme-dialog-muted);
+	opacity: 1;
 }
 
 /* The smallest side of a pointer target, 44 px (WCAG 2.5.5). */

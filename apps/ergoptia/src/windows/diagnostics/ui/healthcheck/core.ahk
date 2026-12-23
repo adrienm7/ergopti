@@ -753,6 +753,7 @@ HealthCheck_ShowWindow() {
 			G.Show()
 		} else {
 			G := _HC_NewWindow()
+			WebView_DressWindow(G)
 			G.MarginX := 0
 			G.MarginY := 0
 			ContentCtl := G.Add("Text", "x0 y0 w" . HC_WIDTH . " h" . HC_HEIGHT, "")
