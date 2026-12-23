@@ -21,7 +21,7 @@
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ISLANDS = Object.freeze(['playground']);
+const ISLANDS = Object.freeze(['playground', 'keyviz']);
 const OUTPUT = path.join(repoPaths.REPO_ROOT, 'build', 'js');
 
 /** The names the islands import their data and the packages outside the workspaces by. */

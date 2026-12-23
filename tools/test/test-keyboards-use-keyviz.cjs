@@ -190,6 +190,13 @@ const DISPLAYS = Object.freeze([
 		page: []
 	},
 	{
+		id: 'site-keyviz-page',
+		file: `${SITE}/lib/islands/keyviz/index.js`,
+		mounts: /import \{[^}]*\bmountKeyviz\b[^}]*\} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,
+		pages: [],
+		page: []
+	},
+	{
 		id: 'video-board',
 		file: `${VIDEO}/src/common/components/KeyvizBoard.tsx`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,

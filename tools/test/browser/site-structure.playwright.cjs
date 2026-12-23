@@ -692,7 +692,7 @@ async function assertDeadKeyOutput(board, outputs, id) {
 /**
  * (keylayout-keyboard) The drawing renders the layout's .keylayout through
  * @ergopti/keyviz: a named group of keys, each a button named by its
- * characters, the base layer showing the file's characters, every dead key of
+ * characters (the two half-height arrows are pictures), the base layer showing the file's characters, every dead key of
  * the Shift AltGr layer marked and named, and a dead key showing what it gives.
  */
 async function exerciseGeneratedKeyboard(page, origin, basePath) {
@@ -706,14 +706,20 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	assert.ok(await svg.getAttribute('aria-label'), 'The keyboard drawing is named');
 	const keys = await board.locator('.keyviz-button').evaluateAll((nodes) =>
 		nodes.map((node) => ({
+			id: node.closest('[data-key-id]').dataset.keyId,
 			role: node.getAttribute('role'),
 			label: node.getAttribute('aria-label')
 		}))
 	);
 	assert.ok(keys.length >= 60, 'The ISO drawing shows its keys');
 	assert.ok(
-		keys.every((key) => key.role === 'button' && key.label),
-		'Each key is a named button'
+		keys.every((key) => key.label),
+		'Each key is named'
+	);
+	assert.deepEqual(
+		keys.filter((key) => key.role !== 'button').map((key) => key.id),
+		['ArrowUp', 'ArrowDown'],
+		'Each key is a button, but the half-height arrows, too small to aim at'
 	);
 	assert.ok(
 		await board.locator('table.keyviz-table').count(),
@@ -953,6 +959,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseHome(page, origin, basePath);
 	await newPages.exerciseNewPages(page, origin, basePath);
 	await newPages.exercisePlayground(page, origin, basePath);
+	await newPages.exerciseKeyboardPackage(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
