@@ -1061,7 +1061,7 @@ const SNAPSHOT16_TEST =
 	'apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk';
 const SNAPSHOT16_FIXED_IMAGES = {
 	[SNAPSHOT16_OWNER]: '624b5eb2956eda1e622785c8c1e6175a6fbc6e2bf027ec6b13197314226d9b1a',
-	[SNAPSHOT16_TEST]: '65918f1e4eba105ec48e10d8e757f0729c8276bf28fd6a490d532e54fd48d73b'
+	[SNAPSHOT16_TEST]: '8fc2aa5a8fcf0c76843aa4b86dc2327099ad276f39cf83598d9d8f062db07dbe'
 };
 const SNAPSHOT16_NAMES = [
 	'windows91 snapshots: source prototype stays image data (snapshot-base-data)',
