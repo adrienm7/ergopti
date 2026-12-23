@@ -2682,7 +2682,6 @@ shift_tap = eventtap.new(
 			local kc = e:getKeyCode()
 			local f  = e:getFlags()
 			M.observe_modifier_edge(f)
-			-- A modifier pressed and released alone is a step of the shortcut sequences.
 			local sequences = package.loaded["shortcuts.engine.sequences"]
 			if sequences then pcall(sequences.on_flags_changed, kc, f) end
 			-- Its own pcall: a watch failure must never pass for a shift-side one.
@@ -3181,7 +3180,6 @@ end
 local function build_tap_copy()
 	local TapCopy = require("hotstrings.engine.expander.tap_copy")
 	local CopyCheck = require("tap_hold.engine.copy_check")
-	local deployed_tap = require("tap_hold.engine.deployed_tap")
 	local Clipboard = require("clipboard.adapters.clipboard")
 	local log_name = "keymap.tap_copy"
 	local function log(level, fmt, ...) Logger[level](log_name, fmt, ...) end
@@ -3217,7 +3215,7 @@ local function build_tap_copy()
 		defer = SyntheticInput.defer_after_callback,
 		event_flags = function(event) return event:getFlags() end,
 		event_chars = function(event) return event:getCharacters(true) end,
-		key_config = function(key_id) return deployed_tap(require("keyboard.engine"), require("keyboard.engine.runtime.generator"), key_id) end,
+		key_config = require("tap_hold.engine.deployed_tap")(function() return require("keyboard.engine"), require("keyboard.engine.runtime.generator") end),
 		tap_wait_ms = function(key_id) return require("keyboard.engine.runtime.generator").last_tap_waits()[key_id] or 0 end,
 		log = log,
 		checker = checker,
