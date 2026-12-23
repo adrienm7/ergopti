@@ -50,7 +50,7 @@ const Features = require('./lib/change-features.cjs');
 const { createNameSearch } = require('./lib/file-naming.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
-const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
+const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
@@ -1574,36 +1574,14 @@ const GATE_COMMANDS = {
 	'windows-proxy-relay-e2e': { npm: 'test:windows-proxy-relay-e2e', platform: 'win32' },
 	'windows-proxy-override-e2e': { npm: 'test:windows-proxy-override-e2e', platform: 'win32' },
 	'perplexity-agent-e2e': { npm: 'test:perplexity-agent-e2e', platform: 'win32' },
-	// "requires" names what these native gates cannot make themselves
-	// (host-prerequisites.cjs). A host without it defers them, with the reason;
-	// they used to be red on every cloud host, whatever the change.
-	'linux-nix-native': {
-		npm: 'test:linux:nix-native',
-		platform: 'linux',
-		requires: ['nix-single-user']
-	},
-	'linux-updater-temp-native': {
-		npm: 'test:linux:updater-temp-native',
-		platform: 'linux',
-		requires: ['zstd', 'meson']
-	},
-	'linux-updater-archive-native': {
-		npm: 'test:linux:updater-archive-native',
-		platform: 'linux',
-		requires: ['zstd', 'linux-packaging-host', 'managed-curl']
-	},
+	'linux-nix-native': { npm: 'test:linux:nix-native', platform: 'linux' },
+	'linux-updater-temp-native': { npm: 'test:linux:updater-temp-native', platform: 'linux' },
+	'linux-updater-archive-native': { npm: 'test:linux:updater-archive-native', platform: 'linux' },
 	'linux-archive-source-controls': { npm: 'test:linux:archive-source-controls', platform: 'linux' },
-	'linux-managed-http-native': {
-		npm: 'test:linux:managed-http-native',
-		platform: 'linux',
-		requires: ['managed-curl']
-	},
+	'linux-managed-http-native': { npm: 'test:linux:managed-http-native', platform: 'linux' },
 	'linux-window-switch': { npm: 'test:linux:window-switch', platform: 'linux' },
-	'linux-runtime-native': { npm: 'test:linux:runtime-native', requires: ['zstd'] },
-	'linux-portable-network-native': {
-		npm: 'test:linux:portable-network-native',
-		requires: ['zstd', 'linux-packaging-host']
-	},
+	'linux-runtime-native': { npm: 'test:linux:runtime-native' },
+	'linux-portable-network-native': { npm: 'test:linux:portable-network-native' },
 	'linux-fd-sha256-native': { npm: 'test:linux:fd-sha256-native' },
 	'ahk-parse': { npm: 'test:ahk-parse', wine: 'load-check' },
 	// Both run a subset of test:js, so a selected js gate makes them duplicates.
@@ -1712,7 +1690,7 @@ function runGate(gate, info = {}) {
 		return {
 			skipped: `${gate} requires ${spec.platform}; mandatory native CI remains unexecuted here`
 		};
-	const absent = missingPrerequisites(spec.requires || []);
+	const absent = missingPrerequisites(GATE_REQUIRES[gate] || []);
 	if (absent.length > 0)
 		return {
 			skipped: `${gate} runs in CI only, this host lacks ${absent.map(({ name, why }) => `${name} (${why})`).join(', ')}`

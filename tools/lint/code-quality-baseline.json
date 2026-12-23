@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4204,
-		"total": 18590,
-		"complex_function": 3182,
+		"files": 4202,
+		"total": 18586,
+		"complex_function": 3181,
 		"long_function": 4965,
-		"dead_export": 894,
-		"duplicate_block": 3402,
+		"dead_export": 893,
+		"duplicate_block": 3400,
 		"long_file": 5829,
 		"import_cycle": 318
 	},
@@ -3669,7 +3669,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_tcp_probe.lua": {
-			"duplicate_block": 4
+			"duplicate_block": 2
 		},
 		"apps/ergoptia/src/linux/tests/unit/core/network/engine/test_cancelled_boolean_successor.lua": {
 			"long_function": 2
@@ -5323,9 +5323,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/updater/engine/install/test_origin.lua": {
 			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/updater/engine/install/test_owned_smoke_deadline.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/updater/engine/install/test_production_dispatch_refusal.lua": {
 			"duplicate_block": 1,
@@ -7295,9 +7292,6 @@
 		},
 		"apps/ergoptia/src/macos/tests/support/module_groups.lua": {
 			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/macos/tests/support/module_isolation.lua": {
-			"complex_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/support/onboarding/delivery_fixture.lua": {
 			"long_function": 3

@@ -2,7 +2,6 @@
 
 /** Source capability probes, closed package projections and genuine Linux clone receiving. */
 'use strict';
-const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,6 +11,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const generator = require('../codegen/codegen-linux-native-runtime.cjs');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const root = path.resolve(__dirname, '../..');
 const driver = path.join(root, 'apps/ergoptia/src/linux');
 const installer = fs.readFileSync(process.argv[2] || path.join(driver, 'install.sh'), 'utf8');

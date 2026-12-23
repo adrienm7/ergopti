@@ -115,6 +115,20 @@ const PROBES = {
 	}
 };
 
+/**
+ * What the native gates of verify-change cannot make themselves. A host without
+ * it defers the gate and says why; they used to be red on every cloud host,
+ * whatever the change.
+ */
+const GATE_REQUIRES = {
+	'linux-nix-native': ['nix-single-user'],
+	'linux-updater-temp-native': ['zstd', 'meson'],
+	'linux-updater-archive-native': ['zstd', 'linux-packaging-host', 'managed-curl'],
+	'linux-managed-http-native': ['managed-curl'],
+	'linux-runtime-native': ['zstd'],
+	'linux-portable-network-native': ['zstd', 'linux-packaging-host']
+};
+
 const cache = new Map();
 
 /**
@@ -142,4 +156,4 @@ function missingPrerequisites(names, options = {}) {
 	return missing;
 }
 
-module.exports = { PROBES, missingPrerequisites };
+module.exports = { PROBES, GATE_REQUIRES, missingPrerequisites };
