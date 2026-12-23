@@ -49,19 +49,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const REGISTRY = path.join(SP, '_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
-const HID_USAGES = path.join(SP, '_shared', 'layouts', 'data', 'keycodes', 'hid_usages.json');
-const KEYBOARD_FORMS = path.join(
-	SP,
-	'_shared',
-	'layouts',
-	'data',
-	'keycodes',
-	'keyboard_forms.json'
-);
+const REGISTRY = appPath('_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
+const HID_USAGES = appPath('_shared', 'layouts', 'data', 'keycodes', 'hid_usages.json');
+const KEYBOARD_FORMS = appPath('_shared', 'layouts', 'data', 'keycodes', 'keyboard_forms.json');
 
 // The keys only JIS and ABNT keyboards have (W3C UI Events code values §3.1).
 const JIS_ABNT_KEYS = ['IntlYen', 'IntlRo', 'NonConvert', 'Convert', 'KanaMode', 'NumpadComma'];
@@ -387,7 +380,7 @@ for (const form of registry.forms.concat(Object.keys(keyboardForms.forms || {}))
 // =====================================
 // =====================================
 
-const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
+const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 const find = (pred) => codes.filter((c) => pred(keys[c]));
 
 // --- 4.1 evdev.json: evdev code -> US character.

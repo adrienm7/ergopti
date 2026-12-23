@@ -39,9 +39,10 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const Plan = require('./plan.cjs');
 const Edits = require('./edits.cjs');
+const { TREES_REL } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const PREFIX = 'apps/ergoptia/';
+const PREFIX = `${TREES_REL}/`;
 
 function git(...args) {
 	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -170,7 +171,7 @@ function rewriteOwnIncludes(text, oldRepo, newRepo, finalRepo) {
 			// it on core/lifecycle/build/, so the compiled exe had no asset
 			// inventory and refused its own bundle.
 			const optional = /\*i\s+$/.test(head);
-			const driver = oldRepo.split('/').slice(0, 3).join('/');
+			const driver = PREFIX + oldRepo.slice(PREFIX.length).split('/')[0];
 			if (
 				optional &&
 				!fs.existsSync(path.join(ROOT, resolvedOld)) &&

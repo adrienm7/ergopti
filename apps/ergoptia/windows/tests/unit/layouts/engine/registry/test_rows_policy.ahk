@@ -440,6 +440,11 @@ _LRCC_ChildSource(BodyName := "fixtures\layouts\row_control_body.ahk", Additiona
 	for Item in Plan
 		Items .= (Items == "" ? "" : ",") . Item
 	Extra .= "_LRCC_Plan() => [" . Items . "]`n"
+	; The remap asks this owner before it sends a chord: the whole file, so the
+	; chord it compares with is the driver's own.
+	ReportOwner := _DriverProductionFileForSymbol("ReportShortcut_Claims")
+	AssertTrue(ReportOwner != "", "the bug report shortcut must have one production owner")
+	Extra .= "#Include " . ReportOwner . "`n"
 	for Name in ["_RemapEmit", "LayoutRowIsEmulatedHotkey"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the actual control-layer dependency must exist: " . Name)

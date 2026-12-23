@@ -26,6 +26,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PLUS = path.join(ROOT, 'apps', 'ergoptia');
@@ -73,7 +74,7 @@ function windowsSources() {
 			} else if (entry.name.endsWith('.ahk')) files.push([relative, fs.readFileSync(full, 'utf8')]);
 		}
 	};
-	walk(path.join(PLUS, 'windows'));
+	walk(appPath('windows'));
 	return files;
 }
 

@@ -45,9 +45,9 @@ const {
 	RELAY_GENERATE,
 	RELAY_BUILDER
 } = require('./generated-linux-native-artifacts.cjs');
+const { PACKAGE_TREES } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const BUILD_DIR = path.join(ROOT, 'tools', 'build');
 
 // Floors: five build scripts today, naming dozens of source paths between them.
@@ -142,6 +142,7 @@ assert.deepEqual(
 // linux/xkb_system/. A path under one of them must exist at its source folder,
 // named by the paths manifest.
 const pathsManifest = require('../lib/repo-paths.cjs');
+const { appPath } = require('../lib/paths.cjs');
 const FROM_LAYOUT_FOLDERS = [
 	['linux/xkb_generation/', pathsManifest.abs('ergopti.linux.xkb_generation')],
 	['linux/xkb_installation/', pathsManifest.abs('ergopti.linux.xkb_installation')],
@@ -235,24 +236,22 @@ assert.notEqual(
 // Generated native files are admitted separately from tracked copied assets.
 // Every negative modifies one real recipe input and must fail source admission.
 const generated = generatedNativeRecipe(ROOT);
-// A package target starts with the app folder's name, as the clone does.
-const APP_FOLDER = path.posix.basename(require('../lib/repo-paths.cjs').rel('ergoptia'));
 assert.ok(
 	generated.artifacts.has(OUTPUT),
 	'the current bundle must admit its complete native recipe'
 );
 assert.equal(
 	isGeneratedLinuxAsset(
-		`${APP_FOLDER}/linux/bin/libergopti_archive_publication.so`,
+		`${PACKAGE_TREES}/linux/bin/libergopti_archive_publication.so`,
 		generated.artifacts
 	),
 	true,
 	'actual resolved Linux asset matches its bundle-relative generated key'
 );
 for (const target of [
-	`${APP_FOLDER}/macos/bin/libergopti_archive_publication.so`,
-	`${APP_FOLDER}/linux/bin/foreign.so`,
-	`${APP_FOLDER}/linux/cache/libergopti_archive_publication.so`
+	`${PACKAGE_TREES}/macos/bin/libergopti_archive_publication.so`,
+	`${PACKAGE_TREES}/linux/bin/foreign.so`,
+	`${PACKAGE_TREES}/linux/cache/libergopti_archive_publication.so`
 ])
 	assert.equal(
 		isGeneratedLinuxAsset(target, generated.artifacts),
@@ -416,7 +415,7 @@ for (const name of scripts) {
 			const fromLayout = layoutSource(rel);
 			const full = repositoryStatic
 				? path.join(ROOT, rel.slice('linux/'.length))
-				: (fromLayout ?? path.join(SP, rel));
+				: (fromLayout ?? appPath(rel));
 			if (!fs.existsSync(full)) {
 				errors.push(
 					`tools/build/${name}:${i + 1}: copies "${rel}", which does not exist at ` +

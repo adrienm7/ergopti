@@ -30,15 +30,14 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared', 'updater', 'data', 'channels.json');
-const MATCHER = path.join(SP, '_shared', 'ui', 'update_channels.js');
-const PAGE_OUTPUT = path.join(SP, '_shared', 'ui', '_generated', 'update_channel_registry.js');
-const AHK_OUTPUT = path.join(SP, 'windows', '_generated', 'update_channels.ahk');
-const SWIFT_OUTPUT = path.join(
-	SP,
+const SOURCE = appPath('_shared', 'updater', 'data', 'channels.json');
+const MATCHER = appPath('_shared', 'ui', 'update_channels.js');
+const PAGE_OUTPUT = appPath('_shared', 'ui', '_generated', 'update_channel_registry.js');
+const AHK_OUTPUT = appPath('windows', '_generated', 'update_channels.ahk');
+const SWIFT_OUTPUT = appPath(
 	'macos',
 	'launcher',
 	'Sources',

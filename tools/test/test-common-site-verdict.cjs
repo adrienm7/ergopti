@@ -35,6 +35,11 @@ const base = {
 	CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
 	CI_PLAN_UNIT_ROWS_MACOS: 'full',
 	CI_PLAN_UNIT_ROWS_LINUX: 'full',
+	CI_PLAN_TAIL_WINDOWS: 'false',
+	CI_PLAN_TAIL_MACOS: 'false',
+	CI_PLAN_TAIL_LINUX: 'false',
+	CI_PLAN_COMMON_CHECKS: 'full',
+	CI_PLAN_CARRIED_REDS: '',
 	CI_PLAN_COMMON_SITE: 'true'
 };
 const skippedPlan = create({
@@ -44,6 +49,7 @@ const skippedPlan = create({
 	CI_PLAN_SITE_SOURCE_SHA: 'b'.repeat(40)
 });
 const ranPlan = create(base);
+const FULL_SCOPE = { mode: 'full', lots: {} };
 const needs = (result) => ({
 	'common-integration': { result: 'success' },
 	...Object.fromEntries(SITE_CHAIN_JOBS.map((job) => [job, { result }]))
@@ -52,6 +58,7 @@ const env = (site, results) => ({
 	GITHUB_SHA: base.GITHUB_SHA,
 	GITHUB_RUN_ID: base.GITHUB_RUN_ID,
 	CI_SITE: site,
+	COMMON_SCOPE: JSON.stringify(FULL_SCOPE),
 	NEEDS: JSON.stringify(results)
 });
 
@@ -74,6 +81,14 @@ for (const [record, environment] of [
 	[skippedPlan, env('false', { ...needs('skipped'), 'common-integration': { result: 'failure' } })],
 	[skippedPlan, { ...env('false', needs('skipped')), GITHUB_RUN_ID: '43' }],
 	[skippedPlan, { ...env('false', needs('skipped')), GITHUB_SHA: 'c'.repeat(40) }],
+	// Common ran other checks than the plan selected.
+	[
+		ranPlan,
+		{
+			...env('true', needs('success')),
+			COMMON_SCOPE: JSON.stringify({ mode: 'scoped', lots: { menus: [] } })
+		}
+	],
 	// A missing site job.
 	[ranPlan, env('true', { 'common-integration': { result: 'success' } })]
 ]) {

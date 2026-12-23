@@ -33,10 +33,10 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const WIN = path.join(SP, 'windows');
+const WIN = appPath('windows');
 
 const errors = [];
 
@@ -56,7 +56,7 @@ function check(condition, message) {
 	if (!condition) errors.push(message);
 }
 
-const registry = toml.parse(read(path.join(SP, '_shared/core/timing/data/constants.toml')));
+const registry = toml.parse(read(appPath('_shared/core/timing/data/constants.toml')));
 const interval = registry.adapters.keyboard_hook_reinstall_interval_ms;
 const idle = registry.adapters.keyboard_hook_reinstall_idle_ms;
 check(

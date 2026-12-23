@@ -43,12 +43,10 @@
 ; ==================================================
 
 
-; Reads a _shared/-relative source file (the TOML tree lives beside windows/).
-_ISRMM_ReadSharedSource(RelPath) {
-	SplitPath(A_ScriptDir, , &WindowsDir)   ; ...\windows
-	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergoptia
-	Path := StrReplace(DriversDir, "\", "/") . "/_shared/" . RelPath
-	return FileRead(Path)
+; Reads the hotstrings file of the Ergopti layout, whose magickey section names
+; the driver must match.
+_ISRMM_ReadRepeatCorrections() {
+	return FileRead(RepoPaths.Abs("layouts.registry") . "\ergopti\hotstrings\repeatcorrections.toml")
 }
 
 
@@ -86,7 +84,7 @@ Test("toml loader: LoadHotstringsSection omits IsRepeat, matching the cache (isr
 _ISRMM_RealHeaderHasUnderscore() {
 	; The repeat corrections moved into the Ergopti layout extension, which binds
 	; them to the magic key category under this same section name.
-	Toml := _ISRMM_ReadSharedSource("../../../" . RepoPaths.Ids["layouts.registry"] . "/ergopti/hotstrings/repeatcorrections.toml")
+	Toml := _ISRMM_ReadRepeatCorrections()
 	; The real section header carries the underscore the old cache literal lacked.
 	Assert(InStr(Toml, "[[repeat_corrections]]") > 0,
 		"repeatcorrections.toml must declare the [[repeat_corrections]] header - proving the old 'repeatcorrections' literal could never have matched")

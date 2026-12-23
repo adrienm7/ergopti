@@ -29,15 +29,15 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { appPath } = require('../lib/paths.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
 
 // The three test trees. Windows is AHK, macOS and Linux are Lua.
 const TREES = [
-	{ name: 'windows', dir: path.join(DRIVERS_ROOT, 'windows', 'tests'), ext: '.ahk' },
-	{ name: 'macos', dir: path.join(DRIVERS_ROOT, 'macos', 'tests'), ext: '.lua' },
-	{ name: 'linux', dir: path.join(DRIVERS_ROOT, 'linux', 'tests'), ext: '.lua' }
+	{ name: 'windows', dir: appPath('windows', 'tests'), ext: '.ahk' },
+	{ name: 'macos', dir: appPath('macos', 'tests'), ext: '.lua' },
+	{ name: 'linux', dir: appPath('linux', 'tests'), ext: '.lua' }
 ];
 
 // Baseline: the highest count each pattern is allowed to reach. Regenerate with

@@ -109,23 +109,40 @@ function expand(template) {
 	return template.replace(/\{([\w.]+)\}/g, (_, id) => rel(id));
 }
 
-/** Every former path of the manifest with the id it belongs to, longest first. */
-const FORMERS = Object.entries(manifest.former || {})
-	.flatMap(([id, olds]) => [].concat(olds).map((old) => ({ id, old })))
-	.sort((a, b) => b.old.length - a.old.length);
+/**
+ * Every former path of a manifest with the current place of its id, longest first.
+ * @param {object} source A paths manifest.
+ * @param {Object<string, string>} places Its resolved ids.
+ * @returns {Array<{old: string, now: string}>}
+ */
+function formerPaths(source, places) {
+	return Object.entries(source.former || {})
+		.flatMap(([id, olds]) => [].concat(olds).map((old) => ({ old, now: places[id] })))
+		.sort((a, b) => b.old.length - a.old.length);
+}
+const FORMERS = formerPaths(manifest, ids);
 
 /**
  * Where a path recorded before a folder move sits now: a path below a former
  * value of a root or anchor (manifest `former`, the longest match) is carried
- * to that id's current value; any other path is returned as it is. History
- * files keep the paths of their day (the structure plan's move map), and their
- * readers locate the files through this, never through a spelled former root.
+ * to that id's current value, and again when that place moved too; any other
+ * path is returned as it is. History files keep the paths of their day (the
+ * structure plan's move map), and their readers locate the files through this,
+ * never through a spelled former root.
  * @param {string} file Repository-relative POSIX path, as recorded.
+ * @param {Array<{old: string, now: string}>} [formers] The moves to follow.
  * @returns {string} The path in the current tree.
  */
-function currentPath(file) {
-	const hit = FORMERS.find(({ old }) => file === old || file.startsWith(`${old}/`));
-	return hit ? rel(hit.id) + file.slice(hit.old.length) : file;
+function currentPath(file, formers = FORMERS) {
+	const seen = new Set();
+	let at = file;
+	while (!seen.has(at)) {
+		seen.add(at);
+		const from = at;
+		const hit = formers.find(({ old }) => from === old || from.startsWith(`${old}/`));
+		if (hit) at = hit.now + from.slice(hit.old.length);
+	}
+	return at;
 }
 
 module.exports = Object.freeze({
@@ -137,6 +154,7 @@ module.exports = Object.freeze({
 	abs,
 	expand,
 	currentPath,
+	formerPaths,
 	findRepoRoot,
 	resolveIds
 });

@@ -125,6 +125,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium and WebKit export hotstrings and read the file back in
 	// their own step of Core / js.
 	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-export.playwright.cjs'),
+	// Real Chromium and WebKit ask for a backup and read every refusal in their
+	// own step of Core / js.
+	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-backup.playwright.cjs'),
 	// Real Chromium and WebKit keep drafts and earlier versions and move through
 	// the library in their own step of Core / js.
 	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-store.playwright.cjs'),

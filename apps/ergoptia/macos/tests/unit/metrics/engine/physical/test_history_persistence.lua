@@ -693,7 +693,7 @@ h.describe("physical history persistence through actual source writers", functio
 	h.it("retains accepted history and rebuilds real SQLite after whole-hold cancellation and bounded recovery", function()
 		local driver=h.driver_root()
 		local source=assert(debug.getinfo(1,"S").source):gsub("^@", "")
-		local root=driver.."../../.."
+		local root=driver..require("core.text.engine.repo_root").UP
 		local script = [[
 import importlib.util,json,os,sys,tempfile
 from pathlib import Path
@@ -738,7 +738,7 @@ end)
 h.describe("semantic media persistence through the explicit managed factory", function()
 	h.it("commits actual media FIFO rows atomically and rebuilds without numeric aliases", function()
 		local driver=h.driver_root()
-		local root=driver.."../../.."
+		local root=driver..require("core.text.engine.repo_root").UP
 		local source=assert(debug.getinfo(1,"S").source):gsub("^@", "")
 		local script=[[
 import importlib.util,os,sys,tempfile

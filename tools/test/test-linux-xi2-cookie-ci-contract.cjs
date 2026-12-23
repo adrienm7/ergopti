@@ -113,7 +113,7 @@ function verify(subject) {
 		null,
 		'a failed E2E admits no package on any event, manual dispatch included'
 	);
-	assert.strictEqual(pipeline.field(gate.body, 'if'), 'always()');
+	assert.strictEqual(pipeline.field(gate.body, 'if'), 'always() && inputs.tail');
 	assert.deepStrictEqual(
 		pipeline.needsOf(gate.body),
 		['install-linux'],
@@ -419,7 +419,11 @@ function verifyLuaJitEnrollment(value) {
 		'driver/LuaJIT/retention/evidence-record order'
 	);
 	assert.strictEqual(evidence, native + 1, 'native failure evidence is immediately retained');
-	assert.strictEqual(pipeline.field(owner.body, 'if'), null, 'integration owner admission');
+	assert.strictEqual(
+		pipeline.field(owner.body, 'if'),
+		'inputs.tail',
+		'integration owner admission: the change impact plan runs the later stages'
+	);
 	assert.strictEqual(
 		pipeline.field(owner.body, 'continue-on-error'),
 		null,
@@ -674,7 +678,11 @@ for (const [name, before, replacement] of [
 		'    needs: [e2e-linux]\n',
 		'    needs: [e2e-linux]\n    if: always()\n'
 	],
-	['unit prerequisite omitted', '    needs: [test-linux]\n', ''],
+	[
+		'unit prerequisite omitted',
+		'    needs: [test-linux]\n    if: inputs.tail\n',
+		'    if: inputs.tail\n'
+	],
 	['integration prerequisite omitted', '    needs: [integration-linux]\n', ''],
 	[
 		'verdict omits unit',

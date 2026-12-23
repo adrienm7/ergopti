@@ -14,9 +14,10 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const repoPaths = require('./repo-paths.cjs');
 
 const SYSTEMS = ['windows', 'macos', 'linux'];
-const CATALOGUE = 'apps/ergoptia/_shared/settings/data/features/behaviors.json';
+const CATALOGUE = repoPaths.rel('ergoptia.shared', 'settings/data/features/behaviors.json');
 
 /** Reject unrecognized fields instead of silently dropping declaration mistakes. */
 function keys(value, expected, label) {
@@ -59,7 +60,7 @@ function projectBehaviors(catalogue, root, locales) {
 			typeof owner.file !== 'string' ||
 			owner.file.includes('\\') ||
 			owner.file.split('/').some((part) => part === '..' || part === '.') ||
-			!owner.file.startsWith(`apps/ergoptia/${owner.platform}/`) ||
+			!owner.file.startsWith(`${repoPaths.rel(`ergoptia.${owner.platform}`)}/`) ||
 			typeof owner.symbol !== 'string' ||
 			!owner.symbol ||
 			!/^[a-f0-9]{64}$/.test(owner.sha256)

@@ -1413,9 +1413,9 @@ try {
 {
 	const corpus = JSON.parse(
 		fs.readFileSync(
-			path.join(
-				repository,
-				'apps/ergoptia/macos/tests/fixtures/layouts/keyboard_slot_selection_original_presentation.json'
+			repoPaths.abs(
+				'ergoptia.macos',
+				'tests/fixtures/layouts/keyboard_slot_selection_original_presentation.json'
 			),
 			'utf8'
 		)
@@ -1495,10 +1495,7 @@ try {
 {
 	const original = JSON.parse(
 		fs.readFileSync(
-			path.join(
-				repository,
-				'apps/ergoptia/macos/tests/fixtures/hf_window_title_original_presentation.json'
-			),
+			repoPaths.abs('ergoptia.macos', 'tests/fixtures/hf_window_title_original_presentation.json'),
 			'utf8'
 		)
 	);
@@ -1574,7 +1571,7 @@ try {
 	// Metadata additions preserve the actual geometry/title-key ports of all three hosts.
 	const before = JSON.parse(
 		fs.readFileSync(
-			path.join(repository, 'apps/ergoptia/macos/tests/fixtures/hf_window_title_original_app.json'),
+			repoPaths.abs('ergoptia.macos', 'tests/fixtures/hf_window_title_original_app.json'),
 			'utf8'
 		)
 	);
@@ -1591,9 +1588,9 @@ try {
 {
 	const original = JSON.parse(
 		fs.readFileSync(
-			path.join(
-				repository,
-				'apps/ergoptia/macos/tests/fixtures/core/contextual_picker_original_prefixes.json'
+			repoPaths.abs(
+				'ergoptia.macos',
+				'tests/fixtures/core/contextual_picker_original_prefixes.json'
 			),
 			'utf8'
 		)
@@ -1715,10 +1712,7 @@ try {
 {
 	const original = JSON.parse(
 		fs.readFileSync(
-			path.join(
-				repository,
-				'apps/ergoptia/_shared/tests/corpus/native_presentations/original_captions.json'
-			),
+			repoPaths.abs('ergoptia.shared', 'tests/corpus/native_presentations/original_captions.json'),
 			'utf8'
 		)
 	);

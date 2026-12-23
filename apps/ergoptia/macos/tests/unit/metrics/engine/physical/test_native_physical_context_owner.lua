@@ -35,7 +35,7 @@ local function scope(callback)
 				return observer, "watch refused", not state.watch_refused
 			end,
 		}
-		local factory = assert(loadfile(helpers.driver_root() .. "../../../tools/diagnostics/hs274-context.lua"))()
+		local factory = assert(loadfile(helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274-context.lua")))()
 		local owner = factory.new(8, observations, function(reason) errors[#errors + 1] = reason end)
 		callback(owner, state, callbacks, observers, observations, errors)
 	end)

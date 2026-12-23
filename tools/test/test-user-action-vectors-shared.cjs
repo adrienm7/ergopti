@@ -24,18 +24,17 @@
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS = path.join(
-	SP,
+const CORPUS = appPath(
 	'_shared',
 	'tests',
 	'corpus',
 	'action_parameters',
 	'user_action_vectors.json'
 );
-const ACTIONS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const ACTIONS = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
 
 const errors = [];
 let checks = 0;
@@ -159,7 +158,7 @@ const CONSUMERS = {
 	ahk: 'windows/tests/unit/gestures/engine/test_user_actions.ahk'
 };
 for (const [platform, file] of Object.entries(CONSUMERS)) {
-	const abs = path.join(SP, file);
+	const abs = appPath(file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	const corpusPath =
 		platform === 'ahk'
@@ -173,12 +172,12 @@ for (const [platform, file] of Object.entries(CONSUMERS)) {
 		`${file} must replay it through the gesture validator`
 	);
 }
-const ahkRunner = fs.readFileSync(path.join(SP, 'windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
 check(
 	ahkRunner.includes('unit/gestures/engine/test_user_actions.ahk'),
 	'the AHK runner must include test_user_actions.ahk'
 );
-const linuxManifest = fs.readFileSync(path.join(SP, 'linux', 'tests', 'test_manifest.lua'), 'utf8');
+const linuxManifest = fs.readFileSync(appPath('linux', 'tests', 'test_manifest.lua'), 'utf8');
 check(
 	linuxManifest.includes('"tests.unit.gestures.engine.actions.test_user_actions"'),
 	'the Linux test manifest must list test_user_actions'

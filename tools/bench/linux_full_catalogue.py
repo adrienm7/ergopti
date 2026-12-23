@@ -25,8 +25,11 @@ CODES = dict(
         + (17, 45, 21, 44, KEY_SPACE),
     )
 )
-# Prefixes of many shipped triggers, so previews are offered while it is typed.
-TEXT = "the quick brown fox jumps over the lazy dog "
+# Prefixes of many shipped triggers, so previews are offered while it is typed,
+# and no trigger itself: an expansion waits for the application, and pastes a
+# character the layout lacks, which says nothing of a plain key. « the » left
+# this text on 2026-12-22, when the French accent rules made it « thé ».
+TEXT = "this quick brown fox jumps over that lazy dog "
 # Seconds between two key frames of one person's typing; seeded, so two trees
 # are compared on the same rhythm.
 PACE = (0.03, 0.12)
@@ -148,7 +151,8 @@ def run(session, bench, keys):
     session.tap(bench.KEYBOARD, KEY_SPACE)
     time.sleep(1.0)
     presses, releases = _type(session, bench, keys)
-    first, last = _expand(session, bench, max(10, keys // 10))
+    triggers = max(10, keys // 10)
+    first, last = _expand(session, bench, triggers)
     report = {
         "spawn_to_ready_ms": round(ready, 1),
         "press_to_output_ms": bench.summarize(presses),
@@ -159,5 +163,8 @@ def run(session, bench, keys):
         "idle": _idle(session, 8),
     }
     bench.stop_daemon(session)
-    report["daemon_spans"] = bench.daemon_spans(session.log_text())
+    spans = report["daemon_spans"] = bench.daemon_spans(session.log_text())
+    # What the prose itself expanded: none, or the character callback is judged
+    # on a transaction with the application instead of on plain keys.
+    report["prose_expansions"] = spans.get("hotstring.expand", {}).get("n", 0) - triggers
     return report

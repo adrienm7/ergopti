@@ -12,8 +12,8 @@
 
 local helpers = require("tests.helpers")
 
-local BUNDLE = helpers.driver_root() .. "/../../../"
-	.. require("core.text.engine.repo_paths").ids["layouts.macos_bundles"] .. "/Ergopti_v2.2.2.bundle"
+local BUNDLE = helpers.driver_root() .. "/"
+	.. require("core.text.engine.repo_root").id_from_tree("layouts.macos_bundles") .. "/Ergopti_v2.2.2.bundle"
 
 --- Writes one file, creating nothing but the file.
 --- @param path string

@@ -455,8 +455,8 @@ function tracked(prefixes) {
 
 /**
  * The bundle path a tracked file would have: the compiled driver resolves
- * _VendorDir to <bundle>\vendor and _AppDir to the app folder's repository path
- * below <bundle>, and a source run resolves them to windows\vendor and the
+ * _VendorDir to <bundle>\vendor and _AppDir to the repository path of the folder
+ * holding the driver below <bundle>, and a source run resolves them to windows\vendor and the
  * checkout's app folder.
  * @param {string} rel - Repo-relative path.
  * @returns {string} Path inside the bundle.
@@ -468,7 +468,6 @@ function arcnameOf(rel) {
 const entry = read(ENTRY_REL);
 for (const [label, pattern] of [
 	['source-run _AppDir', /SplitPath\(A_ScriptDir, , &_AppDir\)/],
-	['_StaticDir from _AppDir', /SplitPath\(_AppDir, , &_StaticDir\)/],
 	[
 		'compiled _ImgDir',
 		/_ImgDir := _BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["site_img"\], "\/", "\\"\)/
@@ -481,22 +480,26 @@ for (const [label, pattern] of [
 		errors.push(`${ENTRY_REL} no longer assigns the ${label} this gate maps bundle paths with.`);
 	}
 }
-// The compiled _AppDir is the app folder's repository path below the bundle,
-// named by a path id that must resolve to the app folder this gate maps.
+// The compiled _AppDir is the folder that holds the driver and the shared tree,
+// at its repository path below the bundle: the parent of a path id that must
+// sit in the folder this gate maps.
 {
 	const compiled = entry.match(
-		/_AppDir := _BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["([\w.]+)"\], "\/", "\\"\)/
+		/SplitPath\(_BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["([\w.]+)"\], "\/", "\\"\), , &_AppDir\)/
 	);
-	if (
-		!compiled ||
-		!Object.hasOwn(repoPaths.ids, compiled[1]) ||
-		repoPaths.rel(compiled[1]) !== APP_REL
-	)
+	if (path.posix.dirname(repoPaths.ids[compiled?.[1]] ?? '') !== APP_REL)
 		errors.push(
 			`${ENTRY_REL} no longer assigns the compiled _AppDir this gate maps bundle paths with.`
 		);
 }
 
+// _StaticDir holds the whole application: both runs name it by the same path id.
+const appIds = [
+	/SplitPath\(_BundleDir \. "\\" \. StrReplace\(RepoPaths\.Ids\["([\w.]+)"\], "\/", "\\"\), , &_StaticDir\)/,
+	/SplitPath\(RepoPaths\.Abs\("([\w.]+)", A_ScriptDir\), , &_StaticDir\)/
+].map((pattern) => (entry.match(pattern) || [])[1]);
+if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]]}/`))
+	errors.push(`${ENTRY_REL} no longer assigns the _StaticDir this gate maps bundle paths with.`);
 // Every tree a runtime root global reaches: _SharedDir, _ExtensionsDir, the
 // registry folder, _ImgDir (tray icons, flags, the onboarding assets host), _VendorDir, and _DriverDir's PowerShell workers, field
 // run steps, field report coverage and generated files. Chains that reach anywhere else are reported
@@ -633,7 +636,7 @@ function ahkReferences() {
 	const roots = new Map([
 		['_BundleDir', ''],
 		['_AppDir', APP_REL],
-		['_StaticDir', path.posix.dirname(APP_REL)],
+		['_StaticDir', path.posix.dirname(repoPaths.rel(appIds[0]))],
 		['_ImgDir', IMG_REL],
 		['_VendorDir', 'vendor']
 	]);

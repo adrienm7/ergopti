@@ -203,11 +203,17 @@ async function receiveUnit(inventory, env, readApi, readJournals, pause = WRITER
 	if (env.COMMON_PREDECESSOR_RESULT !== 'success')
 		throw new Error('Common Unit matrix did not succeed');
 	const { admitPlan } = require('./js-feature-matrix.cjs');
+	const CommonScope = require('./common-scope.cjs');
 	const { collect, readCurrentRun } = require('./site-deploy-admission.cjs');
 	const plan = admitPlan(
 		inventory,
 		{ source: env.GITHUB_SHA, ref: env.GITHUB_REF },
 		env.COMMON_PLAN
+	);
+	const scope = CommonScope.readScope(
+		env.COMMON_SCOPE || '',
+		inventory,
+		Object.values(plan.metadata).map(({ feature }) => feature)
 	);
 	const first = await readCurrentRun(env, readApi);
 	let selected = null;
@@ -230,7 +236,13 @@ async function receiveUnit(inventory, env, readApi, readJournals, pause = WRITER
 			platform: 'linux',
 			source: env.GITHUB_SHA,
 			run_id: env.GITHUB_RUN_ID,
-			run_attempt: env.GITHUB_RUN_ATTEMPT
+			run_attempt: env.GITHUB_RUN_ATTEMPT,
+			selected: Object.fromEntries(
+				inventory.features.map((feature) => [
+					feature,
+					CommonScope.decisionOf(scope, feature).checks
+				])
+			)
 		});
 		for (const feature of result.features)
 			if (feature.producer_run_attempt !== selected[feature.feature].run_attempt)

@@ -32,28 +32,28 @@ const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SPEC = path.join(SP, '_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const SPEC = appPath('_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATED = {
-	ahk: path.join(SP, 'windows', '_generated', 'terminators.ahk'),
-	lua: path.join(SP, '_shared', 'layouts', 'engine', 'layers', 'terminators_catalogue.lua')
+	ahk: appPath('windows', '_generated', 'terminators.ahk'),
+	lua: appPath('_shared', 'layouts', 'engine', 'layers', 'terminators_catalogue.lua')
 };
 const RENDERERS = [
 	{
-		file: path.join(SP, 'windows', 'hotstrings', 'ui', 'menu', 'hotstrings.ahk'),
+		file: appPath('windows', 'hotstrings', 'ui', 'menu', 'hotstrings.ahk'),
 		resolves: 't(D["label_key"])',
 		forbidden: ['D["label"]']
 	},
 	{
-		file: path.join(SP, 'macos', 'hotstrings', 'ui', 'menu', 'management.lua'),
+		file: appPath('macos', 'hotstrings', 'ui', 'menu', 'management.lua'),
 		resolves: 'i18n.get(def.label_key)',
 		forbidden: ['def.label or ""', 'Guillemets fermants', 'Tiret bas']
 	},
 	{
-		file: path.join(SP, 'linux', 'menu', 'ui', 'builder', 'builder.lua'),
+		file: appPath('linux', 'menu', 'ui', 'builder', 'builder.lua'),
 		resolves: 'i18n_safe(def.label_key)',
 		forbidden: ['(def.label or key)']
 	}

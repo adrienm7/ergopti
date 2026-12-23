@@ -221,7 +221,7 @@ helpers.describe("installation origin launchers", function()
 	helpers.it("(install-origin-launchers) names the launchers the packagers install", function()
 		-- A packager that moved its launcher would leave every Reload of that
 		-- origin refused: the restart runs exactly the identifiers' path.
-		local repository = require("core.fs.engine.paths").driver_root() .. "/../../.."
+		local repository = require("core.fs.engine.paths").driver_root() .. "/" .. require("core.text.engine.repo_root").UP
 		local function read(relative)
 			local file = assert(io.open(repository .. "/" .. relative, "rb"), relative)
 			local text = assert(file:read("*a")); assert(file:close())

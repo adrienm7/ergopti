@@ -40,11 +40,11 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CATALOGUE = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const OUT = path.join(SP, 'windows', '_generated', 'gesture_emit_actions.ahk');
+const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const OUT = appPath('windows', '_generated', 'gesture_emit_actions.ahk');
 
 // Portable modifier token -> the name TextPressKey expects on Windows.
 const MOD_TO_AHK = { ctrl: 'Ctrl', alt: 'Alt', shift: 'Shift', super: 'Win' };

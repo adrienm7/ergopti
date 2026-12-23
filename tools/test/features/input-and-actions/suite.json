@@ -510,7 +510,7 @@
 		{
 			"id": "js-0432",
 			"ordinal": 517,
-			"name": "installed Shortcuts target keeps 34 filesystem controls separate from native admission",
+			"name": "installed Shortcuts target keeps 36 filesystem controls separate from native admission",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-apple-shortcuts-installed-target.cjs"],
 			"repro": "npm run test:apple-shortcuts-installed-target"

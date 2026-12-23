@@ -38,15 +38,16 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LEDGER = path.join(SP, '_shared', 'tests', 'conformance', 'manifest.json');
+const LEDGER = appPath('_shared', 'tests', 'conformance', 'manifest.json');
 
 const SUITES = [
-	{ driver: 'windows', dir: path.join(SP, 'windows', 'tests'), ext: '.ahk' },
-	{ driver: 'macos', dir: path.join(SP, 'macos', 'tests'), ext: '.lua' },
-	{ driver: 'linux', dir: path.join(SP, 'linux', 'tests'), ext: '.lua' }
+	{ driver: 'windows', dir: appPath('windows', 'tests'), ext: '.ahk' },
+	{ driver: 'macos', dir: appPath('macos', 'tests'), ext: '.lua' },
+	{ driver: 'linux', dir: appPath('linux', 'tests'), ext: '.lua' }
 ];
 
 const REQUIRED_FIELDS = ['id', 'driver', 'subject', 'status', 'reason', 'tracked'];

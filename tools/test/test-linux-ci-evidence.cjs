@@ -1348,7 +1348,8 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 
 // A narrowed run scopes the Unit group rows (change-impact.cjs): a row the
 // persisted plan left out records a scoped-out envelope; verify admits it only
-// against that plan, never for a row the plan runs or a distribution row.
+// against that plan, never for a row the plan runs. A distribution row follows
+// the same rule: it is left out when no source changed since its proof.
 {
 	const { create } = require('../ci/publication-plan.cjs');
 	// A persisted plan binds a full commit SHA; the rows here carry it too.
@@ -1376,6 +1377,11 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 			CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
 			CI_PLAN_UNIT_ROWS_MACOS: 'full',
 			CI_PLAN_UNIT_ROWS_LINUX: rows,
+			CI_PLAN_TAIL_WINDOWS: 'false',
+			CI_PLAN_TAIL_MACOS: 'false',
+			CI_PLAN_TAIL_LINUX: 'true',
+			CI_PLAN_COMMON_CHECKS: 'full',
+			CI_PLAN_CARRIED_REDS: '',
 			CI_PLAN_COMMON_SITE: 'true'
 		});
 	const scopedOut = (state, shard) => {
@@ -1397,20 +1403,20 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 	};
 	const verifyWith = (state, record) =>
 		verifyAggregate({ manifest: MANIFEST, ...state, expectedSha: PLAN_SHA, plan: record });
-	// Every module-group row of the coverage manifest but the one the plan runs:
-	// unit groups, not source trees, so the list derives from the manifest.
+	// Every row of the coverage manifest but the ones the plan runs: unit groups
+	// and distributions, not source trees, so the list derives from the manifest.
 	const leftOutRows = MANIFEST.jobs['test-linux'].shards.filter(
-		(shard) => shard !== 'input' && !INTEGRATION_DISTROS.includes(shard)
+		(shard) => shard !== 'input' && shard !== 'debian'
 	);
 	assert.ok(leftOutRows.length > 0, 'the coverage manifest declares module-group rows');
 	const allowed = planFixtures();
 	for (const shard of leftOutRows) scopedOut(allowed, shard);
-	assert.deepEqual(verifyWith(allowed, plan('scoped:input')).scoped_out, leftOutRows);
+	assert.deepEqual(verifyWith(allowed, plan('scoped:input,debian')).scoped_out, leftOutRows);
 	for (const [label, shard, record] of [
 		['without a plan', 'meta', null],
 		['a row the plan runs', 'input', plan('scoped:input')],
 		['a full plan', 'meta', plan('full')],
-		['a distribution row', 'debian', plan('scoped:input')]
+		['a distribution row the plan runs', 'debian', plan('scoped:input,debian')]
 	]) {
 		const state = planFixtures();
 		scopedOut(state, shard);
@@ -1576,8 +1582,8 @@ assert.match(GATE.body, /pattern:\s*linux-ci-evidence-\*/);
 assert.match(GATE.body, /NEEDS:\s*\$\{\{\s*toJSON\(needs\)\s*\}\}/);
 assert.strictEqual(
 	pipeline.field(GATE.body, 'if'),
-	'always()',
-	'linux-ok must run after a failed or skipped lane to name it'
+	'always() && inputs.tail',
+	'linux-ok must run after a failed or skipped lane to name it, unless the plan left the later stages out'
 );
 // The immediate Testbuild dependency forwards the genuine complete scheduler
 // chain; the unchanged evidence verifier still requires every manifest job.
@@ -1818,7 +1824,15 @@ assert.deepStrictEqual(
 		.jobs(LINUX_BOX)
 		.map((job) => job.id)
 		.sort(),
-	['e2e-linux', 'install-linux', 'integration-linux', 'linux-ok', 'package-linux', 'test-linux']
+	[
+		'e2e-linux',
+		'install-linux',
+		'integration-linux',
+		'linux-ok',
+		'linux-rows-ok',
+		'package-linux',
+		'test-linux'
+	]
 );
 for (const [id] of INSTALL_ROWS) {
 	rejects(({ evidence }) => {
@@ -2109,7 +2123,7 @@ const xkbHelpers = fs.readFileSync(
 );
 // xkb_helpers.sh reads those folders from the checkout's generated paths.env,
 // so the harness copies it too, and each folder: the installer's lies inside
-// the app folder it copies whole.
+// the folder of the drivers it copies whole.
 assert.ok(
 	firstInstallFixture.includes('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"'),
 	'the first-install harness does not copy the paths.env xkb_helpers.sh reads'
@@ -2132,8 +2146,8 @@ assert.ok(
 	repoPaths
 		.rel('ergopti.linux.xkb_installation')
 		.startsWith(`${path.posix.dirname(repoPaths.rel('ergoptia.linux'))}/`) &&
-		firstInstallFixture.includes('cp -r "${SRC}/${APP_REL}"'),
-	'the first-install harness does not copy the app folder that holds the XKB installer'
+		firstInstallFixture.includes('cp -r "${SRC}/${TREES_REL}"'),
+	'the first-install harness does not copy the folder of the drivers, which holds the XKB installer'
 );
 assert.strictEqual(
 	pipeline.stepField(prepare, 'shell'),
@@ -2191,7 +2205,7 @@ assert.ok(
 );
 assert.deepStrictEqual(pipeline.needsOf(pipeline.job('e2e-linux')), ['integration-linux']);
 assert.deepStrictEqual(pipeline.needsOf(pipeline.job('integration-linux')), ['test-linux']);
-assert.strictEqual(pipeline.field(pipeline.job('integration-linux'), 'if'), null);
+assert.strictEqual(pipeline.field(pipeline.job('integration-linux'), 'if'), 'inputs.tail');
 assert.strictEqual(pipeline.field(pipeline.job('e2e-linux'), 'if'), null);
 assert.strictEqual(
 	pipeline.field(manualPackageJob, 'if'),
@@ -3000,7 +3014,9 @@ function distroUnitEvidenceProblems(job) {
 	} catch {
 		return [...found, 'the distribution record step is missing'];
 	}
-	if (pipeline.stepField(record, 'if') !== 'matrix.distro')
+	if (
+		pipeline.stepField(record, 'if') !== "matrix.distro && steps.unit-scope.outputs.run == 'true'"
+	)
 		found.push('only a distribution row records distribution evidence');
 	for (const line of [
 		'          DISTRO_UNIT_PASSED: ${{ steps.distro_unit.outputs.passed }}\n',
@@ -3038,8 +3054,13 @@ assert.deepStrictEqual(distroUnitEvidenceProblems(testLinux), []);
 	const record = pipeline.step(testLinux, 'Record mandatory distro unit evidence');
 	const upload = pipeline.step(testLinux, 'Upload mandatory unit evidence');
 	for (const [what, step, from, to] of [
-		['an every-row record', record, '        if: matrix.distro\n', ''],
-		['a host-row record', record, 'if: matrix.distro', 'if: matrix.group'],
+		[
+			'an every-row record',
+			record,
+			"        if: matrix.distro && steps.unit-scope.outputs.run == 'true'\n",
+			''
+		],
+		['a host-row record', record, 'if: matrix.distro &&', 'if: matrix.group &&'],
 		['a literal count', record, '=$DISTRO_UNIT_PASSED"', '=1"'],
 		[
 			'a count from another step',

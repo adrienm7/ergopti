@@ -166,7 +166,7 @@ setenv("HOME", scratch .. "/home")
 
 local root = SCRIPT:match("^(.*)/tests/hardware/[^/]+$")
 assert(root and root:sub(1, 1) == "/", "run this file by its absolute path")
-local tool = root .. "/../../../tools/control/request_driver_reload.sh"
+local tool = root .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools", "control/request_driver_reload.sh")
 local launcher = scratch .. "/launcher"
 local handle = assert(io.open(launcher, "wb"))
 handle:write("#!/bin/sh\n", "exec luajit ", quote(SCRIPT), " daemon ", quote(scratch),

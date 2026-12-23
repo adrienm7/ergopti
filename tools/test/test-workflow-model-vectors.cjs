@@ -25,10 +25,10 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const TOML = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const errors = [];
 let checks = 0;
@@ -145,7 +145,7 @@ for (const [driver, relative] of [
 	['linux', 'tests/unit/shortcuts/test_workflow_model.lua'],
 	['macos', 'tests/unit/shortcuts/engine/test_workflow_model.lua']
 ]) {
-	const file = path.join(SP, driver, ...relative.split('/'));
+	const file = appPath(driver, ...relative.split('/'));
 	const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 	for (const contract of [
 		'workflow_model_contract',
@@ -162,19 +162,19 @@ for (const [driver, relative] of [
 }
 check(
 	fs
-		.readFileSync(path.join(SP, 'linux', 'tests', 'test_manifest.lua'), 'utf8')
+		.readFileSync(appPath('linux', 'tests', 'test_manifest.lua'), 'utf8')
 		.includes('"tests.unit.shortcuts.test_workflow_model"'),
 	'the Linux manifest does not list the workflow model test'
 );
 // The AutoHotkey port cannot run the Lua contracts: its suite replays both
 // corpora itself, and only a test run_all.ahk includes ever runs.
-const ahkRunAll = fs.readFileSync(path.join(SP, 'windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunAll = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
 for (const [corpusName, test] of [
 	['validation_vectors.json', 'test_model.ahk'],
 	['interpreter_vectors.json', 'test_interpreter.ahk']
 ]) {
 	const relative = `unit/shortcuts/engine/workflows/${test}`;
-	const file = path.join(SP, 'windows', 'tests', ...relative.split('/'));
+	const file = appPath('windows', 'tests', ...relative.split('/'));
 	const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 	check(text.includes(corpusName), `the Windows suite does not replay ${corpusName}`);
 	check(ahkRunAll.includes(`#Include ${relative}`), `run_all.ahk does not include ${relative}`);

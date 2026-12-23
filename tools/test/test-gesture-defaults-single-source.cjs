@@ -40,10 +40,10 @@
 const fs = require('fs');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
+const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 
 const MACOS_FILE = 'macos/gestures/engine/init.lua';
 const WINDOWS_FILE = 'windows/gestures/engine/actions.ahk';
@@ -387,9 +387,9 @@ for (const [key, value] of Object.entries(SWIPE_MINIMUMS))
 const MINIMUM_LITERAL =
 	/\b(SWIPE_MIN\w*|DIAG_MIN\w*|\w*_MINIMUM_MM|PAIR_SCROLL_TRAVEL\w*|\w*SWIPE_THRESHOLD|\w*UNITS_PER_MM)\s*(?:=|:=)\s*-?\d/;
 const gestureSources = (dir) =>
-	fs.existsSync(path.join(SP, dir))
+	fs.existsSync(appPath(dir))
 		? fs
-				.readdirSync(path.join(SP, dir), { recursive: true })
+				.readdirSync(appPath(dir), { recursive: true })
 				.filter((name) => /\.(lua|ahk)$/.test(name))
 				.map((name) => path.join(dir, name))
 		: [];

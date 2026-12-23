@@ -52,10 +52,11 @@ const os = require('node:os');
 const { parse: parseToml } = require('smol-toml');
 const { normalizeScopes } = require('../lib/configuration-scopes.cjs');
 const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(DRIVERS_DIR, '_shared', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
 
 // Known debt — config surfaces a driver touches that the manifest does not
 // declare for it, each with the reason it is still there. The ledger may only
@@ -510,7 +511,7 @@ function isCanonicalParameterWrite(
 // leaves and macOS now keeps any `[__global__]` table as foreign bytes, so no
 // exemption exists: a macOS source that writes the row again must be declared.
 const secondarySource = fs.readFileSync(
-	path.join(DRIVERS_DIR, 'macos', 'hotstrings/engine/catalogue/config.lua'),
+	appPath('macos', 'hotstrings/engine/catalogue/config.lua'),
 	'utf8'
 );
 assert.equal(
@@ -620,7 +621,7 @@ function literalWriteSurfaces(source) {
 
 // The production bootstrap binds this owner to its secondary TOML file.
 // Redirecting that owner to config.toml must fail the gate too.
-const secondaryBootstrap = fs.readFileSync(path.join(DRIVERS_DIR, 'macos', 'init.lua'), 'utf8');
+const secondaryBootstrap = fs.readFileSync(appPath('macos', 'init.lua'), 'utf8');
 const secondaryDestination =
 	/override_path = require\("core.fs.engine.native_path"\)\.with_trailing_separator\(override_path\) \.\. "hotstrings_config\.toml"\s+local hotstring_config_ready = hotstrings_config\.init\(\{\s+override_path = override_path,/;
 assert.equal(
@@ -680,7 +681,7 @@ try {
 	const helperPath = '_shared/hotstrings/engine/publication_recovery.lua';
 	const target = path.join(recoveryFixture, helperPath);
 	fs.mkdirSync(path.dirname(target), { recursive: true });
-	const helperSource = fs.readFileSync(path.join(DRIVERS_DIR, helperPath), 'utf8');
+	const helperSource = fs.readFileSync(appPath(helperPath), 'utf8');
 	fs.writeFileSync(target, helperSource);
 	assert.equal(
 		hasSecondaryPublicationOwner(secondarySource, recoveryFixture),
@@ -730,7 +731,7 @@ for (const [section, key, expected] of [
  */
 function surfaceOf(driver) {
 	const out = new Set();
-	const root = path.join(DRIVERS_DIR, driver);
+	const root = appPath(driver);
 	(function walk(dir) {
 		if (!fs.existsSync(dir)) return;
 		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -788,12 +789,9 @@ const scopes = normalizeScopes(parseToml(fs.readFileSync(MANIFEST, 'utf8')).scop
 const dynamic = Object.values(scopes).flatMap((scope) => scope.dynamic_defaults || []);
 assert.ok(dynamic.length > 0, 'the scope registry must declare dynamic defaults');
 const actions = parseToml(
-	fs.readFileSync(path.join(DRIVERS_DIR, '_shared/shortcuts/data/actions/actions.toml'), 'utf8')
+	fs.readFileSync(appPath('_shared/shortcuts/data/actions/actions.toml'), 'utf8')
 ).sg_actions;
-const parameterStorageOwner = fs.readFileSync(
-	path.join(DRIVERS_DIR, 'linux/gestures/engine/manager.lua'),
-	'utf8'
-);
+const parameterStorageOwner = fs.readFileSync(appPath('linux/gestures/engine/manager.lua'), 'utf8');
 const parameterWriterPath = 'settings/engine/preferences/program_binding_transaction.lua';
 // Retain the genuine e525 producer as literal historical morphology, not current authority.
 // Its original assertion/mutation block below remains byte-exact and meaningful.
@@ -1036,10 +1034,7 @@ function M.owns(owner) return owner ~= nil and _current == owner and _current.cl
 
 return M
 `;
-const currentParameterWriter = fs.readFileSync(
-	path.join(DRIVERS_DIR, 'linux', parameterWriterPath),
-	'utf8'
-);
+const currentParameterWriter = fs.readFileSync(appPath('linux', parameterWriterPath), 'utf8');
 const parameterRow = /section\s*=\s*"gesture_parameters"\s*,\s*key\s*=\s*binding/.exec(
 	parameterWriter
 );

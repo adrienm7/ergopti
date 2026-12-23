@@ -656,10 +656,19 @@ const BOX_FILES = {
 	windows: `${repoPaths.rel('github.workflows')}/ci-windows.yml`,
 	linux: `${repoPaths.rel('github.workflows')}/ci-linux.yml`
 };
+// The stages after Unit run unless the persisted change impact plan left them
+// out. Exactly one of a lane's two verdicts then runs, whatever failed: the one
+// of the whole chain, or the one of the Unit rows, which admits that plan.
 const ALLOWED_JOB_IFS = {
-	'windows-ok': 'always()',
-	'macos-ok': 'always()',
-	'linux-ok': 'always()'
+	'windows-ok': 'always() && inputs.tail',
+	'macos-ok': 'always() && inputs.tail',
+	'linux-ok': 'always() && inputs.tail',
+	'windows-rows-ok': 'always() && !inputs.tail',
+	'macos-rows-ok': 'always() && !inputs.tail',
+	'linux-rows-ok': 'always() && !inputs.tail',
+	'integration-ahk': 'inputs.tail',
+	'integration-hs': 'inputs.tail',
+	'integration-linux': 'inputs.tail'
 };
 for (const rel of Object.values(BOX_FILES)) {
 	for (const boxJob of pipeline.jobs(rel)) {

@@ -22,6 +22,7 @@ const macRoles = require('../ci/macos-stage-roles.cjs');
 const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
 const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 /** Mac launch/verdict jobs remain dependency-free; only Windows loads TOML. */
 function verifyUpgrade(...args) {
@@ -260,7 +261,7 @@ function verifyColdBootstrap(report, sha) {
 	for (const relative of COLD_SOURCE_PATHS)
 		assert.equal(
 			report.sources[relative],
-			fingerprint('apps/ergoptia/' + relative),
+			fingerprint(`${TREES_REL}/${relative}`),
 			'Stale cold bundled source: ' + relative
 		);
 	assert.deepEqual(

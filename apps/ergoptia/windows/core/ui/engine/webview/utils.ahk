@@ -255,7 +255,7 @@ class WebViewHost {
 		CloseRequested := false
 		Epoch      := 0      ; invalidates deferred callbacks after close/reset
 		SafetyTimer := 0      ; BoundFunc for the safety flush; cancelled on teardown
-		Opts       := unset
+		Opts       := Map()  ; the caller's options; none until it gives them, so every read may ask
 
 		; --------------------------------------------------------------------------
 		; Factory: opens (or reuses) a WebView2 window for AppId.
@@ -770,8 +770,6 @@ class WebViewHost {
 		_PauseFenced() {
 				if !A_IsSuspended
 						return false
-				if !this.HasOwnProp("Opts") || !(this.Opts is Map)
-						return true
 				return this.Opts.Get("RunsWhilePaused", false) != true
 		}
 

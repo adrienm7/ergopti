@@ -37,9 +37,10 @@ const fs = require('fs');
 const path = require('path');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { isDriverMarkerPath } = require('../lib/driver-roots.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_PREFIX = 'apps/ergoptia/';
+const DRIVER_PREFIX = `${TREES_REL}/`;
 const REQUIRED_DRIVERS = ['linux', 'macos', 'windows'];
 
 // The top-level trees that hold managed driver source scanned symmetrically.

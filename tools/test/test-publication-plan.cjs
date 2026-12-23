@@ -34,6 +34,11 @@ const env = {
 	CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
 	CI_PLAN_UNIT_ROWS_MACOS: 'full',
 	CI_PLAN_UNIT_ROWS_LINUX: 'full',
+	CI_PLAN_TAIL_WINDOWS: 'true',
+	CI_PLAN_TAIL_MACOS: 'true',
+	CI_PLAN_TAIL_LINUX: 'true',
+	CI_PLAN_COMMON_CHECKS: 'full',
+	CI_PLAN_CARRIED_REDS: '',
 	CI_PLAN_COMMON_SITE: 'true',
 	CI_PLAN_SITE_SOURCE_RUN: '',
 	CI_PLAN_SITE_SOURCE_SHA: ''
@@ -122,7 +127,9 @@ const manual = {
 	CI_PLAN_TITLE: '',
 	CI_PLAN_PRERELEASE: '',
 	CI_PLAN_LANE_WINDOWS: 'false',
-	CI_PLAN_LANE_MACOS: 'false'
+	CI_PLAN_LANE_MACOS: 'false',
+	CI_PLAN_TAIL_WINDOWS: 'false',
+	CI_PLAN_TAIL_MACOS: 'false'
 };
 const subset = { ...jobs, windows: { result: 'skipped' }, macos: { result: 'skipped' } };
 assert.equal(receive(create(manual), manual, subset).release, 'false');
@@ -139,7 +146,10 @@ const docsOnly = {
 	CI_PLAN_PRERELEASE: '',
 	CI_PLAN_LANE_WINDOWS: 'false',
 	CI_PLAN_LANE_MACOS: 'false',
-	CI_PLAN_LANE_LINUX: 'false'
+	CI_PLAN_LANE_LINUX: 'false',
+	CI_PLAN_TAIL_WINDOWS: 'false',
+	CI_PLAN_TAIL_MACOS: 'false',
+	CI_PLAN_TAIL_LINUX: 'false'
 };
 const coreOnly = {
 	core: { result: 'success' },
@@ -319,6 +329,11 @@ function validateWorkflow(workflow) {
 		unit_rows_windows: 'scope',
 		unit_rows_macos: 'scope',
 		unit_rows_linux: 'scope',
+		tail_windows: 'scope',
+		tail_macos: 'scope',
+		tail_linux: 'scope',
+		common_checks: 'scope',
+		carried_reds: 'scope',
 		common_site: 'scope',
 		site_source_run: 'scope',
 		site_source_sha: 'scope'

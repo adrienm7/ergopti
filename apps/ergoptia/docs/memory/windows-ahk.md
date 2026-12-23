@@ -161,16 +161,30 @@ the script exits silently. Two runs must never share a prefix (#SingleInstance
 Force kills the first) nor a display (clipboard and focus belong to it).
 On 2026-12-22 (4 cores, Wine 9.0) the load check took 9 s, the end-to-end corpus
 31 s and the whole suite about half an hour. `tools/test/ahk-wine-ledger.json`
-gives the cause of each test Wine cannot pass. It fell from 855 to 416 entries
+gives the cause of each test Wine cannot pass. It fell from 855 to 412 entries
 that day, mostly through the prefix rather than the tests:
 
 - Windows' own `curl.exe`, which Wine lacks, turned 55 tests green;
+- the official `node.exe` turned 4 green and showed what the other tests that
+  start it really lack: PowerShell, or a Wine dialog that answers as Windows';
 - two time-zone exports kernel32 has on Windows and not in Wine 9 or 10 turned 340
   green. `tools/test/lib/wine-kernel32.cjs` forwards them to Wine's functions
   without the « Ex » suffix. Wine declares the « Ex » names in kernelbase too, but
   as stubs that abort: finding a name in a DLL does not prove it is implemented.
   The forward applies this year's daylight rules to every year, so a test of
   another year's rules still needs Windows.
+
+The reader of `run_all.ahk` first missed the 233 test files another test file
+includes. Measured the same day, they added 38 entries (450): tests that had
+always been red under Wine, seen by a change's own run and not by `--all`.
+
+On 2026-12-23 one more shared cause fell. Wine waits 2 s for a window manager when
+it hides or closes a window, the virtual display has none, and the whole script
+stands still meanwhile: no timer fires. The prefix now has Wine place windows
+itself (registry value `Managed` = `N`). The suite, those 233 files included, takes
+20 minutes instead of about 45, the end-to-end corpus 18 s instead of 34 s, and the
+ledger is at 406 entries. A Wine test whose steps last 2.0 s waits for a program
+the prefix lacks.
 
 Look for such a shared cause before listing tests one by one. What is left needs
 PowerShell, national layouts, mandatory file locks or UI Automation, hence a
@@ -302,8 +316,8 @@ runs of the job differ by up to a factor of two.
 ### project-wine-times-that-are-not-the-driver
 
 Three waits in a Wine measurement belong to the harness (2026-12-22):
-`ShowWindow(SW_HIDE)` waits 2 s for a window manager the bare X server lacks,
-so hiding a preview takes 4 s; the startup smoke pumps for 650 ms in place of
+`ShowWindow(SW_HIDE)` waited 2 s for a window manager the bare X server lacks,
+so hiding a preview took 4 s (gone from the suite's own prefix since 2026-12-23); the startup smoke pumps for 650 ms in place of
 the onboarding, inside « Tray reset + onboarding »; `SendInput` costs about
 7 ms a character in a five-line script too. To time an expansion, stand in for
 `_AHK_SendBatch` and measure up to its call. A thread that polls for a preview

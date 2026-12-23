@@ -30,6 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 // The shared build and publication actions the Linux lane and the release call.
 const ACTION = (name) => `${repoPaths.rel('github')}/actions/${name}/action.yml`;
 
@@ -823,7 +824,7 @@ let installedFilesChecked = 0;
 for (const rel of PATH_NAMERS) {
 	for (const [, installed] of read(rel).matchAll(INSTALLED_FILE)) {
 		const source = installed.startsWith('_shared/')
-			? `apps/ergoptia/${installed}`
+			? `${TREES_REL}/${installed}`
 			: `apps/ergoptia/linux/${installed.replace(/^linux\//, '')}`;
 		installedFilesChecked += 1;
 		if (!fs.existsSync(path.join(ROOT, source))) {

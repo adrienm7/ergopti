@@ -38,7 +38,7 @@ local ERGOPTI_PACKS = { ["rolls.toml"] = true, ["sfbsreduction.toml"] = true }
 local function pack(name)
 	local Paths = require("core.fs.engine.paths")
 	if ERGOPTI_PACKS[name] then
-		return Paths.shared_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergopti/hotstrings/" .. name
+		return Paths.shared_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti/hotstrings/" .. name
 	end
 	return Paths.shared("hotstrings/data/catalogue/" .. name)
 end

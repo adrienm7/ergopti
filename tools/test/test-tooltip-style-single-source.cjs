@@ -26,18 +26,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const TOML = fs.readFileSync(
-	path.join(SP, '_shared', 'core', 'ui', 'data', 'tooltip', 'constants.toml'),
+	appPath('_shared', 'core', 'ui', 'data', 'tooltip', 'constants.toml'),
 	'utf8'
 );
-const AHK = fs.readFileSync(path.join(SP, 'windows', 'core', 'ui', 'engine', 'style.ahk'), 'utf8');
-const LUA = fs.readFileSync(
-	path.join(SP, 'macos', 'core', 'ui', 'ui', 'tooltip', 'config.lua'),
-	'utf8'
-);
+const AHK = fs.readFileSync(appPath('windows', 'core', 'ui', 'engine', 'style.ahk'), 'utf8');
+const LUA = fs.readFileSync(appPath('macos', 'core', 'ui', 'ui', 'tooltip', 'config.lua'), 'utf8');
 
 const errors = [];
 
@@ -124,7 +121,7 @@ function declared(section, key) {
 }
 
 const LINUX = fs.readFileSync(
-	path.join(SP, 'linux', 'core', 'ui', 'ui', 'tooltip', 'config.lua'),
+	appPath('linux', 'core', 'ui', 'ui', 'tooltip', 'config.lua'),
 	'utf8'
 );
 // The timing keys every driver reads, Linux included (TWD-1), and the glyph
@@ -319,13 +316,10 @@ for (const name of STYLE_GLOBALS) {
 
 // The Windows renderers must not carry their own margin or colour literals.
 const HELPERS = fs.readFileSync(
-	path.join(SP, 'windows', 'core', 'ui', 'ui', 'tooltip', 'helpers.ahk'),
+	appPath('windows', 'core', 'ui', 'ui', 'tooltip', 'helpers.ahk'),
 	'utf8'
 );
-const LLM = fs.readFileSync(
-	path.join(SP, 'windows', 'core', 'ui', 'ui', 'tooltip', 'llm.ahk'),
-	'utf8'
-);
+const LLM = fs.readFileSync(appPath('windows', 'core', 'ui', 'ui', 'tooltip', 'llm.ahk'), 'utf8');
 if (/static\s+MARGIN\s*:=/.test(HELPERS)) {
 	errors.push(
 		'core/ui/ui/tooltip/helpers.ahk declares its own MARGIN; read [layout].screen_margin'

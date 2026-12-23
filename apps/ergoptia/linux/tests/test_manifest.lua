@@ -521,6 +521,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.menu.test_list_providers_cover_manifest",
 	"tests.unit.ai.engine.prediction.test_linux_bridge",
 	"tests.unit.settings.test_json_unicode_round_trip",
+	"tests.unit.core.text.test_repo_root",
 	"tests.unit.core.text.test_utils_byte_prefix",
 	"tests.unit.ai.engine.prediction.test_engine_integration",
 	"tests.unit.ai.engine.prediction.test_thinking_filter",

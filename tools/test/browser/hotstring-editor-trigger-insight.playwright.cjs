@@ -25,6 +25,9 @@ const {
 	FORM_FOCUS_SETTLE_MS
 } = require('../lib/hotstring-editor-browser.cjs');
 
+/** How long the form waits before it says a change (entry_form.js). */
+const SPEECH_MS = 300;
+
 /** Opens the add form of the first section and types a trigger. */
 async function typeTrigger(page, trigger, output) {
 	await page.click('.btn-add');
@@ -89,6 +92,23 @@ checkEditor('trigger insight', async ({ openEditor, label }) => {
 	assert.equal(await page.getAttribute('#conflicts-filter', 'aria-pressed'), 'true');
 	await page.click('#conflicts-filter');
 	assert.equal(await page.locator('.entry-row').count(), total + 1);
+
+	// A reader hears the verdict of a typed trigger, from a region that was there
+	// empty; a form that opens says nothing and describes its field instead.
+	page = await openEditor();
+	const said = () => page.textContent('#form-status');
+	await page.locator('.trig-lbl').first().click();
+	await page.locator('#entry-modal.on').waitFor();
+	assert.equal(await said(), '', `${label}: the region is empty as the form opens`);
+	await page.waitForTimeout(2 * SPEECH_MS);
+	assert.equal(await said(), '', `${label}: opening says nothing`);
+	assert.notEqual(await page.textContent('#trig-verdict'), '');
+	assert.equal(await page.getAttribute('#e-trig', 'aria-describedby'), 'trig-verdict');
+	assert.equal(await page.getAttribute('#trig-verdict', 'role'), null);
+	await page.keyboard.type('zz');
+	await page.waitForTimeout(2 * SPEECH_MS);
+	assert.equal(await said(), await page.textContent('#trig-verdict'));
+	assert.notEqual(await said(), '', `${label}: a typed trigger is judged aloud`);
 
 	// Suggestions from the replacement while the trigger is empty.
 	page = await openEditor();

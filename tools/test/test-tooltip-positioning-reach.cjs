@@ -37,10 +37,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const TOML = path.join(SP, '_shared', 'core', 'ui', 'data', 'tooltip', 'constants.toml');
+const TOML = appPath('_shared', 'core', 'ui', 'data', 'tooltip', 'constants.toml');
 
 const errors = [];
 const src = fs.readFileSync(TOML, 'utf8');
@@ -69,7 +69,7 @@ function sources(driver, ext) {
 				out.push(fs.readFileSync(p, 'utf8'));
 			}
 		}
-	})(path.join(SP, driver));
+	})(appPath(driver));
 	return out;
 }
 

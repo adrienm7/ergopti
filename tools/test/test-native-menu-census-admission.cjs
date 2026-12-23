@@ -27,6 +27,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['windows', 'macos', 'linux'];
@@ -101,7 +102,7 @@ function reset() {
 			if (RETIRED_SOURCES.has(rel)) continue;
 			// Independent path coverage metadata supplies stand-ins only for the
 			// traversal precondition; the real child still reads every actual file.
-			write(`apps/ergoptia/${rel}`, driver === 'windows' ? 'Anchor() {\n}\n' : 'return {}\n');
+			write(`${TREES_REL}/${rel}`, driver === 'windows' ? 'Anchor() {\n}\n' : 'return {}\n');
 		}
 	}
 	write(TOOL, tool);
@@ -456,7 +457,7 @@ try {
 	refusesBoth(/independent b06 legacy oracle must remain unchanged/);
 
 	reset();
-	write('apps/ergoptia/' + RETIRED, 'return {}\n');
+	write(`${TREES_REL}/${RETIRED}`, 'return {}\n');
 	refusesBoth(/retired production source must remain absent/);
 	reset();
 	fs.rmSync(path.join(sourceRoot, 'macos/ai/ui/menu/init.lua'));

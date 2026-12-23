@@ -323,7 +323,7 @@
 		},
 		{
 			"id": "js-recompress-zip",
-			"ordinal": 925,
+			"ordinal": 926,
 			"name": "the recompressed Windows bundle keeps every member and byte",
 			"cmd": "node",
 			"args": ["tools/test/test-recompress-zip.cjs"],
@@ -331,7 +331,7 @@
 		},
 		{
 			"id": "js-package-size-budgets",
-			"ordinal": 926,
+			"ordinal": 927,
 			"name": "each package is weighed against its size budget before upload",
 			"cmd": "node",
 			"args": ["tools/test/test-package-size-budgets.cjs"],
@@ -339,7 +339,7 @@
 		},
 		{
 			"id": "js-corpus-table-pack",
-			"ordinal": 927,
+			"ordinal": 928,
 			"name": "packed corpus tables read back unchanged and hold no scanned word",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-table-pack.cjs"],

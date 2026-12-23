@@ -71,6 +71,10 @@ on:
         description: Unit scope JSON from the change impact plan (mode, rows, files)
         required: true
         type: string
+      tail:
+        description: True when the change impact plan runs the stages after Unit (always outside a narrowed run)
+        required: true
+        type: boolean
     secrets:
       UPDATE_SIGNING_KEY:
         description: Update asset signing key, PEM; passed on release runs only
@@ -106,8 +110,9 @@ jobs:
   # On a narrowed run the change impact plan (unit_scope, tools/ci/unit-scope.cjs)
   # may scope the group rows: a row holding the changed features' tests runs
   # them alone (run.lua --files), any other group row records a scoped-out
-  # envelope that linux-ok admits only against the persisted plan. The
-  # distribution rows always run the whole suite.
+  # envelope that linux-ok admits only against the persisted plan. A
+  # distribution row runs the whole suite, or records itself left out when no
+  # source changed since the run that proved it.
   test-linux:
     name: 'Unit tests'
     runs-on: ubuntu-latest
@@ -134,11 +139,10 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Select this row's tests from the change impact plan
-        if: matrix.group
         id: unit-scope
         env:
           UNIT_SCOPE: ${{ inputs.unit_scope }}
-        run: node tools/ci/unit-scope.cjs row linux "$LINUX_UNIT_GROUP" "$RUNNER_TEMP/linux-unit-files.txt" >> "$GITHUB_OUTPUT"
+        run: node tools/ci/unit-scope.cjs row linux "${LINUX_UNIT_GROUP:-$LINUX_UNIT_DISTRO}" "$RUNNER_TEMP/linux-unit-files.txt" >> "$GITHUB_OUTPUT"
 
       - name: Install LuaJIT and native event dependencies
         if: matrix.group && steps.unit-scope.outputs.run == 'true'
@@ -207,8 +211,8 @@ jobs:
 
       # linux-ok admits it only against the persisted plan that left the row out.
       - name: Record a Unit row the change impact plan left out
-        if: matrix.group && steps.unit-scope.outputs.run == 'false'
-        run: node tools/test/linux-ci-evidence.cjs record-scoped-out --job test-linux --shard "$LINUX_UNIT_GROUP" --output "$RUNNER_TEMP/linux-ci-evidence/test-linux-$LINUX_UNIT_GROUP.json" --sha "$GITHUB_SHA" --architecture "$RUNNER_ARCH"
+        if: steps.unit-scope.outputs.run == 'false'
+        run: node tools/test/linux-ci-evidence.cjs record-scoped-out --job test-linux --shard "${LINUX_UNIT_GROUP:-$LINUX_UNIT_DISTRO}" --output "$RUNNER_TEMP/linux-ci-evidence/test-linux-${LINUX_UNIT_GROUP:-$LINUX_UNIT_DISTRO}.json" --sha "$GITHUB_SHA" --architecture "$RUNNER_ARCH"
 
       - name: Record mandatory unit evidence
         if: matrix.group && steps.unit-scope.outputs.run == 'true'
@@ -251,14 +255,13 @@ jobs:
       # interpreter and runs every module group but integration (which the
       # Integration stage's distribution rows run in the same containers) as an
       # ordinary user on a private copy of the checkout. No dated suite
-      # qualification covers these rows: they always run, and their counts are
-      # their own evidence. linux_distro_suite_diagnostic.py reads the log of
+      # qualification covers these rows: their counts are their own evidence. linux_distro_suite_diagnostic.py reads the log of
       # both stages' rows and hands the record step its count.
       #
       # LuaJIT is the production interpreter. A distribution row without it is
       # not evidence about the driver and therefore cannot satisfy this gate.
       - name: The unit suite on this distribution's LuaJIT
-        if: matrix.distro
+        if: matrix.distro && steps.unit-scope.outputs.run == 'true'
         id: distro_unit
         shell: bash
         run: |
@@ -282,7 +285,7 @@ jobs:
         timeout-minutes: 20
 
       - name: Upload the native distro unit log
-        if: ${{ !cancelled() && matrix.distro }}
+        if: ${{ !cancelled() && matrix.distro && steps.unit-scope.outputs.run == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: linux-distro-unit-log-${{ matrix.distro }}
@@ -291,7 +294,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Record mandatory distro unit evidence
-        if: matrix.distro
+        if: matrix.distro && steps.unit-scope.outputs.run == 'true'
         shell: bash
         env:
           DISTRO_UNIT_PASSED: ${{ steps.distro_unit.outputs.passed }}
@@ -344,6 +347,7 @@ jobs:
   integration-linux:
     name: 'Integration tests'
     needs: [test-linux]
+    if: inputs.tail
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -6076,7 +6080,7 @@ jobs:
     name: 'Verdict (All mandatory results)'
     runs-on: ubuntu-latest
     needs: [install-linux]
-    if: always()
+    if: always() && inputs.tail
 
     steps:
       - uses: actions/checkout@v4
@@ -6117,3 +6121,29 @@ jobs:
               --plan "$RUNNER_TEMP/publication-plan/ci-publication-plan.json" \
               --sha "$GITHUB_SHA"
           echo "Linux mandatory evidence verified; deferred qualifications, if any, remain unqualified."
+
+  # The verdict of a run whose changes reach this lane's unit tests alone: the
+  # persisted plan must leave the later stages out, and the Unit stage pass. It
+  # proves the rows it ran, never those stages, which keep their older proof.
+  linux-rows-ok:
+    name: 'Verdict (Unit tests only)'
+    needs: [test-linux]
+    if: always() && !inputs.tail
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Download the original validated plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-publication-plan-${{ github.sha }}-${{ github.run_id }}
+          path: publication-plan
+
+      - name: Require the Unit stage the plan decided
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/ci/unit-verdict.cjs linux publication-plan/ci-publication-plan.json

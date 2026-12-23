@@ -19,7 +19,7 @@
 
 const ctx = require('./context.cjs');
 
-const ROOT = 'apps/ergoptia/';
+const ROOT = `${ctx.TREES_REL}/`;
 const ACTIONS_TOML = ROOT + '_shared/shortcuts/data/actions/actions.toml';
 const MENU_TOML = ROOT + '_shared/menu/data/menu.toml';
 const HOTSTRING_INDEX = ROOT + '_shared/hotstrings/data/catalogue/_index.toml';

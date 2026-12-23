@@ -25,9 +25,10 @@
 
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { TREES_REL } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const BASE = 'apps/ergoptia';
+const BASE = TREES_REL;
 const DRIVERS = ['windows', 'macos', 'linux'];
 const TREES = [...DRIVERS, '_shared'];
 

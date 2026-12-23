@@ -19,7 +19,7 @@
  * A narrowed run (change-impact.cjs) may scope the Unit stage to the rows that
  * hold the changed features' tests; a group row left out records a scoped-out
  * envelope, which verify admits only when the persisted plan names that run's
- * scope and leaves the row out. The distribution rows always run.
+ * scope and leaves the row out.
  * ============================================================================
  */
 
@@ -166,7 +166,7 @@ function scopedOutRows(plan, expectedSha) {
 	const UnitScope = require('../ci/unit-scope.cjs');
 	validate(plan);
 	if (plan.context.source_sha !== expectedSha) fail('the persisted plan belongs to another source');
-	const known = UnitScope.allRows('linux');
+	const known = UnitScope.everyRow('linux');
 	const scope = UnitScope.parseSummary(plan.plan.unit_rows_linux, known);
 	return new Set(known.filter((row) => !scope.rows.includes(row)));
 }
@@ -207,7 +207,7 @@ function verifyAggregate({
 				document.job !== SCOPED_JOB ||
 				Object.keys(document.subjects).length ||
 				!leftOut.has(document.shard) ||
-				!contract?.deferrable_shards?.includes(document.shard)
+				!contract?.shards?.includes(document.shard)
 			)
 				fail(
 					`${document.job} shard ${document.shard} is scoped out without the persisted plan leaving it out`

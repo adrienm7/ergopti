@@ -33,10 +33,11 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { startFakeAgentApi } = require('./lib/fake-network.cjs');
 const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps/ergoptia');
-const OWNER = path.join(DRIVERS, 'windows/tests/live/perplexity_agent_owner.ahk');
+const OWNER = appPath('windows/tests/live/perplexity_agent_owner.ahk');
 const LUA_CLIENT = path.join(__dirname, 'fixtures/perplexity-agent-client.lua');
 const AUTOHOTKEY = process.env.ERGOPTI_AHK_EXE || 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';
 const LUA_NAMES = ['lua', 'lua5.4', 'luajit'];
@@ -116,8 +117,8 @@ async function main() {
 				fs.writeFileSync(
 					planPath,
 					JSON.stringify({
-						shared: path.join(DRIVERS, '_shared'),
-						vendor: path.join(DRIVERS, 'windows/vendor'),
+						shared: appPath('_shared'),
+						vendor: appPath('windows/vendor'),
 						base: fake.baseUrl,
 						token: TOKEN,
 						text: 'ping "quoted"',

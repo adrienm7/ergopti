@@ -40,14 +40,14 @@ const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const RENDERERS = [
-	path.join(SP, '_shared', 'menu', 'engine', 'renderer.lua'),
-	path.join(SP, 'windows', 'menu', 'engine', 'manifest_menu.ahk')
+	appPath('_shared', 'menu', 'engine', 'renderer.lua'),
+	appPath('windows', 'menu', 'engine', 'manifest_menu.ahk')
 ];
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
@@ -976,10 +976,10 @@ console.log(
 	// not a removed capability. Strip comments and require each actual owner to
 	// exist before checking prompt, setting and persistence routes.
 	const numericPaths = {
-		linux: path.join(SP, 'linux/menu/ui/builder/builder.lua'),
-		mac: path.join(SP, 'macos/ai/ui/menu/settings_manager.lua'),
-		windows: path.join(SP, 'windows/ai/ui/menu/settings.ahk'),
-		persist: path.join(SP, 'windows/ai/ui/menu/persist.ahk')
+		linux: appPath('linux/menu/ui/builder/builder.lua'),
+		mac: appPath('macos/ai/ui/menu/settings_manager.lua'),
+		windows: appPath('windows/ai/ui/menu/settings.ahk'),
+		persist: appPath('windows/ai/ui/menu/persist.ahk')
 	};
 	const numeric = Object.fromEntries(
 		Object.entries(numericPaths).map(([driver, file]) => [

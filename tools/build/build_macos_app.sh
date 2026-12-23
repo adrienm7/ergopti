@@ -634,7 +634,8 @@ assemble_app() {
 	. "$REPO_ROOT/tools/lib/_generated/paths.env"
 	# The static root is the folder that holds the app folder, as in the clone.
 	local static_root="$res/${P_ERGOPTIA%/*}"
-	local app_root="$res/$P_ERGOPTIA"
+	# The folder that holds the driver and the shared tree side by side.
+	local app_root="$res/${P_ERGOPTIA_SHARED%/*}"
 	mkdir -p "$static_root"
 
 	# The driver, the shared tree and the images the runtime opens, from the one

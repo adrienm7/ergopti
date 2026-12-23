@@ -18,9 +18,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 
 // The Karabiner spelling of the one-shot Shift; Windows and Linux name it one_shot_shift.
 const MACOS_ONLY_IDS = new Set(['sticky_shift']);
@@ -31,7 +31,7 @@ const MACOS_ONLY_IDS = new Set(['sticky_shift']);
  * @returns {string}
  */
 function read(rel) {
-	return fs.readFileSync(path.join(PLUS, rel), 'utf8').replace(/^﻿/, '');
+	return fs.readFileSync(appPath(rel), 'utf8').replace(/^﻿/, '');
 }
 
 /**

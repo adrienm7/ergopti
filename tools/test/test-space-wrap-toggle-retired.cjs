@@ -38,11 +38,11 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
-const MIGRATIONS = path.join(SP, '_shared', 'settings', 'data', 'config_schema', 'migrations.toml');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MIGRATIONS = appPath('_shared', 'settings', 'data', 'config_schema', 'migrations.toml');
 
 // Identifiers that existed only for the toggle. "space_wrap" also matches the
 // state key gesture_space_wrap and the getter/setter get_/set_space_wrap.
@@ -54,18 +54,18 @@ const RETIRED_KEY = 'menu.gestures.circular_spaces';
 // (_shared/tests/lua) are the deliberate exception: they must name the old key
 // to prove its preservation until explicit cleanup.
 const SCANNED = [
-	{ dir: path.join(SP, 'macos'), exts: ['.lua', '.toml', '.json'] },
-	{ dir: path.join(SP, 'windows'), exts: ['.ahk', '.toml', '.json'] },
-	{ dir: path.join(SP, 'linux'), exts: ['.lua', '.toml', '.json'] },
-	{ dir: path.join(SP, '_shared'), exts: ['.toml', '.json', '.lua'], skip: ['tests', 'settings'] },
-	{ dir: path.join(SP, '_shared', 'settings'), exts: ['.toml', '.json', '.lua'], skip: ['data'] },
+	{ dir: appPath('macos'), exts: ['.lua', '.toml', '.json'] },
+	{ dir: appPath('windows'), exts: ['.ahk', '.toml', '.json'] },
+	{ dir: appPath('linux'), exts: ['.lua', '.toml', '.json'] },
+	{ dir: appPath('_shared'), exts: ['.toml', '.json', '.lua'], skip: ['tests', 'settings'] },
+	{ dir: appPath('_shared', 'settings'), exts: ['.toml', '.json', '.lua'], skip: ['data'] },
 	{
-		dir: path.join(SP, '_shared', 'settings', 'data'),
+		dir: appPath('_shared', 'settings', 'data'),
 		exts: ['.toml', '.json', '.lua'],
 		skip: ['config_schema']
 	},
 	{
-		dir: path.join(SP, '_shared', 'settings', 'data', 'config_schema', 'examples'),
+		dir: appPath('_shared', 'settings', 'data', 'config_schema', 'examples'),
 		exts: ['.toml']
 	}
 ];

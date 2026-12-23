@@ -25,15 +25,15 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS = path.join(SP, '_shared', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');
-const LUA = path.join(SP, '_shared', 'shortcuts', 'engine', 'open_target.lua');
-const AHK = path.join(SP, 'windows', 'shortcuts', 'engine', 'open_target.ahk');
-const MANIFEST = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
-const ACTIONS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const CORPUS = appPath('_shared', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');
+const LUA = appPath('_shared', 'shortcuts', 'engine', 'open_target.lua');
+const AHK = appPath('windows', 'shortcuts', 'engine', 'open_target.ahk');
+const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
+const ACTIONS = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 const KINDS = ['url', 'path', 'registry', 'search', 'file_name', 'unsupported', 'empty'];
 const REPORT_KEYS = [
@@ -204,7 +204,7 @@ check(
 	luaSearch === manifestSearch,
 	`the macOS/Linux search fallback ${luaSearch} must be the Windows default ${manifestSearch}`
 );
-const macApps = read(path.join(SP, 'macos', 'shortcuts', 'engine', 'actions', 'apps.lua'));
+const macApps = read(appPath('macos', 'shortcuts', 'engine', 'actions', 'apps.lua'));
 check(
 	!macApps.includes('google.com/search'),
 	'macOS must search through OpenTarget.DEFAULT_SEARCH_URL, not its own copy of the URL'
@@ -246,16 +246,16 @@ const CONSUMERS = [
 	}
 ];
 for (const consumer of CONSUMERS) {
-	const abs = path.join(SP, consumer.file);
+	const abs = appPath(consumer.file);
 	const source = fs.existsSync(abs) ? read(abs) : '';
 	check(source.includes(consumer.path), `${consumer.file} must read the shared open-target corpus`);
 }
-const linuxManifest = read(path.join(SP, 'linux', 'tests', 'test_manifest.lua'));
+const linuxManifest = read(appPath('linux', 'tests', 'test_manifest.lua'));
 check(
 	linuxManifest.includes('"tests.unit.shortcuts.actions.test_open_selection"'),
 	'the Linux test manifest must list test_open_selection'
 );
-const ahkRunner = read(path.join(SP, 'windows', 'tests', 'run_all.ahk'));
+const ahkRunner = read(appPath('windows', 'tests', 'run_all.ahk'));
 check(
 	/^#Include unit\/shortcuts\/engine\/test_open_target_vectors\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include unit/shortcuts/engine/test_open_target_vectors.ahk'
@@ -264,7 +264,7 @@ check(
 	/^#Include \.\.\/shortcuts\/engine\/open_target\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include ../shortcuts/engine/open_target.ahk'
 );
-const ahkEntry = read(path.join(SP, 'windows', 'Ergoptia.ahk'));
+const ahkEntry = read(appPath('windows', 'Ergoptia.ahk'));
 check(
 	/^#Include shortcuts\/engine\/open_target\.ahk$/m.test(ahkEntry),
 	'Ergoptia.ahk must #Include shortcuts/engine/open_target.ahk'

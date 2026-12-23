@@ -42,7 +42,7 @@ const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
-const SHARED_TESTS = repoExpand('{ergoptia}/_shared/tests/');
+const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
@@ -139,7 +139,7 @@ function parseChangedPaths(output, status) {
  * @returns {string[]} Human-readable problems.
  */
 function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
-	const runner = path.join(repoRoot, repoExpand('{ergoptia}/windows/tests/run_all.ahk'));
+	const runner = path.join(repoRoot, repoExpand('{ergoptia.windows}/tests/run_all.ahk'));
 	if (!fs.existsSync(runner)) return [];
 	const closure = [...includeClosure(runner)];
 	const reachable = new Set(closure.map((file) => file.toLowerCase()));
@@ -365,13 +365,13 @@ function checkScannedSymbolsExist(files) {
  */
 function isCrossDriverContract(f) {
 	return (
-		f === repoExpand('{ergoptia}/_shared/core/features.json') ||
-		f.startsWith(repoExpand('{ergoptia}/_shared/core/ports/')) ||
-		f.startsWith(repoExpand('{ergoptia}/_shared/core/text/data/domain/')) ||
-		f.startsWith(repoExpand('{ergoptia}/_shared/settings/data/config_schema/')) ||
+		f === repoExpand('{ergoptia.shared}/core/features.json') ||
+		f.startsWith(repoExpand('{ergoptia.shared}/core/ports/')) ||
+		f.startsWith(repoExpand('{ergoptia.shared}/core/text/data/domain/')) ||
+		f.startsWith(repoExpand('{ergoptia.shared}/settings/data/config_schema/')) ||
 		f.startsWith(SHARED_TESTS) ||
-		f.startsWith(repoExpand('{ergoptia}/_shared/layouts/data/')) ||
-		f === repoExpand('{ergoptia}/_shared/layouts/data/keycodes/physical_keys.json')
+		f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/')) ||
+		f === repoExpand('{ergoptia.shared}/layouts/data/keycodes/physical_keys.json')
 	);
 }
 
@@ -381,7 +381,7 @@ function isCrossDriverContract(f) {
  * @returns {boolean} Whether both Lua consumers require verification.
  */
 function isSharedLuaSource(f) {
-	return f.startsWith(repoExpand('{ergoptia}/_shared/')) && f.endsWith('.lua');
+	return f.startsWith(repoExpand('{ergoptia.shared}/')) && f.endsWith('.lua');
 }
 
 /**
@@ -410,7 +410,7 @@ function isPerformanceReport(f) {
  */
 /** Identifies portable AHK policy parsed and executed by the Windows driver. */
 function isSharedAhkSource(f) {
-	return f.startsWith(repoExpand('{ergoptia}/_shared/')) && f.endsWith('.ahk');
+	return f.startsWith(repoExpand('{ergoptia.shared}/')) && f.endsWith('.ahk');
 }
 
 const RULES = [
@@ -433,7 +433,7 @@ const RULES = [
 		gate: 'ahk-suite',
 		why: 'the AHK unit + meta suite covers the Windows driver — and replays the shared corpora and port contracts',
 		match: (f) =>
-			(f.startsWith(repoExpand('{ergoptia}/windows/')) && f.endsWith('.ahk')) ||
+			(f.startsWith(repoExpand('{ergoptia.windows}/')) && f.endsWith('.ahk')) ||
 			isSharedAhkSource(f) ||
 			isCrossDriverContract(f)
 	},
@@ -446,7 +446,7 @@ const RULES = [
 		// nothing at all catches the rest.
 		why: 'a compile parses the WHOLE #Include graph, including the files run_all.ahk cannot include',
 		match: (f) =>
-			((f.startsWith(repoExpand('{ergoptia}/windows/')) && f.endsWith('.ahk')) ||
+			((f.startsWith(repoExpand('{ergoptia.windows}/')) && f.endsWith('.ahk')) ||
 				isSharedAhkSource(f)) &&
 			!f.includes('/tests/')
 	},
@@ -454,7 +454,7 @@ const RULES = [
 		gate: 'ahk-e2e',
 		why: 'driver behaviour changed, and the e2e runner exercises the expansion pipeline end to end',
 		match: (f) =>
-			((f.startsWith(repoExpand('{ergoptia}/windows/')) && f.endsWith('.ahk')) ||
+			((f.startsWith(repoExpand('{ergoptia.windows}/')) && f.endsWith('.ahk')) ||
 				isSharedAhkSource(f)) &&
 			!f.includes('/tests/')
 	},
@@ -483,7 +483,7 @@ const RULES = [
 			(f.startsWith(repoExpand('{github}/workflows/')) ||
 				f.includes('/adapters/') ||
 				f.includes('_shared/') ||
-				f.startsWith(repoExpand('{ergoptia}/macos/launcher/')) ||
+				f.startsWith(repoExpand('{ergoptia.macos}/launcher/')) ||
 				// A .keylayout edit alone changes the registry checksums the drivers verify.
 				f.startsWith(repoExpand('{layouts.registry}/')) ||
 				f.startsWith(repoExpand('{tools}/')) ||
@@ -507,8 +507,8 @@ const RULES = [
 			f.startsWith(repoExpand('{tools}/diagnostics/macos_metrics_apps_page')) ||
 			// macos_metrics_apps_page.py pins this page's ordered script census and
 			// its caller's readiness query; a new script tag must re-run its controls.
-			f === repoExpand('{ergoptia}/_shared/ui/metrics_apps/index.html') ||
-			f === repoExpand('{ergoptia}/macos/metrics/ui/metrics_apps/init.lua') ||
+			f === repoExpand('{ergoptia.shared}/ui/metrics_apps/index.html') ||
+			f === repoExpand('{ergoptia.macos}/metrics/ui/metrics_apps/init.lua') ||
 			f.startsWith(repoExpand('{tools}/diagnostics/macos_webview_raw_delete')) ||
 			f === repoExpand('{tools}/diagnostics/macos_owned_process.py') ||
 			f === repoExpand('{tools}/test/run-macos-tooltip-canvas-tests.cjs')
@@ -523,12 +523,12 @@ const RULES = [
 			f.startsWith(repoExpand('{ergopti.linux.xkb_generation}/')) ||
 			f.startsWith(repoExpand('{ergopti.linux.xkb_installation}/')) ||
 			f.startsWith(repoExpand('{layouts.registry}/')) ||
-			f.startsWith(repoExpand('{ergoptia}/_shared/layouts/data/'))
+			f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
 	},
 	{
 		gate: 'swift-launcher',
 		why: 'native launcher code must compile and its process-level XCTest must run on macOS; other hosts report the CI deferral explicitly',
-		match: (f) => f.startsWith(repoExpand('{ergoptia}/macos/launcher/'))
+		match: (f) => f.startsWith(repoExpand('{ergoptia.macos}/launcher/'))
 	},
 	{
 		gate: 'hs-e2e',
@@ -540,7 +540,7 @@ const RULES = [
 		why: 'driver behaviour changed, and the e2e runner exercises the expansion pipeline end to end',
 		match: (f) =>
 			isSharedLuaRuntime(f) ||
-			(f.startsWith(repoExpand('{ergoptia}/macos/')) &&
+			(f.startsWith(repoExpand('{ergoptia.macos}/')) &&
 				f.endsWith('.lua') &&
 				!f.includes('/tests/'))
 	},
@@ -552,7 +552,7 @@ const RULES = [
 		// ignore the tool's answer.
 		match: (f) =>
 			f === repoExpand('{tools}/diagnostics/macos_action_picker_pool_observer.lua') ||
-			(f.startsWith(repoExpand('{ergoptia}/macos/')) && !f.endsWith('.md')) ||
+			(f.startsWith(repoExpand('{ergoptia.macos}/')) && !f.endsWith('.md')) ||
 			isCrossDriverContract(f) ||
 			isSharedLuaSource(f)
 	},
@@ -565,7 +565,7 @@ const RULES = [
 		why: 'driver behaviour changed, and the e2e runner exercises the expansion pipeline end to end',
 		match: (f) =>
 			isSharedLuaRuntime(f) ||
-			(f.startsWith(repoExpand('{ergoptia}/linux/')) &&
+			(f.startsWith(repoExpand('{ergoptia.linux}/')) &&
 				f.endsWith('.lua') &&
 				!f.includes('/tests/'))
 	},
@@ -574,45 +574,45 @@ const RULES = [
 		why: 'physical contextual shortcuts require actual X11 group/keymap receipts; the owned native fixture also guards honest Wayland refusal',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/linux/layouts/adapters/xkb_capture.lua'),
-				repoExpand('{ergoptia}/linux/layouts/adapters/xkb_source_probe.lua'),
-				repoExpand('{ergoptia}/linux/platform/input/keyboard_hook.lua'),
-				repoExpand('{ergoptia}/linux/hotstrings/engine/device_finder.lua'),
-				repoExpand('{ergoptia}/linux/hotstrings/engine/magic_key_source.lua'),
-				repoExpand('{ergoptia}/linux/shortcuts/engine/keyboard_shortcuts.lua'),
-				repoExpand('{ergoptia}/linux/ergopti_hotstrings.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/layouts/run_xkb_source_qualification.lua'),
-				repoExpand('{ergoptia}/_shared/shortcuts/engine/magic_editor_core.lua'),
+				repoExpand('{ergoptia.linux}/layouts/adapters/xkb_capture.lua'),
+				repoExpand('{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua'),
+				repoExpand('{ergoptia.linux}/platform/input/keyboard_hook.lua'),
+				repoExpand('{ergoptia.linux}/hotstrings/engine/device_finder.lua'),
+				repoExpand('{ergoptia.linux}/hotstrings/engine/magic_key_source.lua'),
+				repoExpand('{ergoptia.linux}/shortcuts/engine/keyboard_shortcuts.lua'),
+				repoExpand('{ergoptia.linux}/ergopti_hotstrings.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/layouts/run_xkb_source_qualification.lua'),
+				repoExpand('{ergoptia.shared}/shortcuts/engine/magic_editor_core.lua'),
 				repoExpand('{tools}/test/run-linux-xkb-source.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml')
-			].includes(f) || f.startsWith(repoExpand('{ergoptia}/_shared/layouts/data/'))
+			].includes(f) || f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
 	},
 	{
 		gate: 'linux-window-switch',
 		why: 'scoped window switching requires actual owned X11/RandR, input-focus, source-fence and cleanup receipts through the real dispatcher',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/linux/shortcuts/adapters/window_switch.lua'),
-				repoExpand('{ergoptia}/linux/shortcuts/adapters/window_switch_worker.lua'),
-				repoExpand('{ergoptia}/linux/core/process/adapters/program_runner.lua'),
-				repoExpand('{ergoptia}/linux/core/lifecycle/engine/libuv_process_group.lua'),
-				repoExpand('{ergoptia}/linux/core/lifecycle/engine/shutdown/libuv_exit.lua'),
-				repoExpand('{ergoptia}/linux/gestures/engine/manager.lua'),
-				repoExpand('{ergoptia}/linux/ergopti_hotstrings.lua'),
-				repoExpand('{ergoptia}/_shared/core/lifecycle/engine/native_worker_owner.lua'),
-				repoExpand('{ergoptia}/_shared/core/ui/engine/cursor_window_policy.lua'),
-				repoExpand('{ergoptia}/_shared/shortcuts/data/actions/actions.toml'),
-				repoExpand('{ergoptia}/linux/_generated/action_catalogue.lua'),
-				repoExpand('{ergoptia}/_shared/shortcuts/engine/actions/catalogue.lua'),
-				repoExpand('{ergoptia}/_shared/shortcuts/engine/actions/catalogue_data.lua'),
-				repoExpand('{ergoptia}/linux/_generated/action_emit.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_window_switch_receipts.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_window_switch_operation.lua'),
+				repoExpand('{ergoptia.linux}/shortcuts/adapters/window_switch.lua'),
+				repoExpand('{ergoptia.linux}/shortcuts/adapters/window_switch_worker.lua'),
+				repoExpand('{ergoptia.linux}/core/process/adapters/program_runner.lua'),
+				repoExpand('{ergoptia.linux}/core/lifecycle/engine/libuv_process_group.lua'),
+				repoExpand('{ergoptia.linux}/core/lifecycle/engine/shutdown/libuv_exit.lua'),
+				repoExpand('{ergoptia.linux}/gestures/engine/manager.lua'),
+				repoExpand('{ergoptia.linux}/ergopti_hotstrings.lua'),
+				repoExpand('{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua'),
+				repoExpand('{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua'),
+				repoExpand('{ergoptia.shared}/shortcuts/data/actions/actions.toml'),
+				repoExpand('{ergoptia.linux}/_generated/action_catalogue.lua'),
+				repoExpand('{ergoptia.shared}/shortcuts/engine/actions/catalogue.lua'),
+				repoExpand('{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua'),
+				repoExpand('{ergoptia.linux}/_generated/action_emit.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_window_switch_receipts.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_window_switch_operation.lua'),
 				repoExpand('{tools}/test/run-linux-window-switch-receipts.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/native_fixture_family.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_fixture_family_receipts.py')
+				repoExpand('{ergoptia.linux}/tests/hardware/core/native_fixture_family.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_fixture_family_receipts.py')
 			].includes(f)
 	},
 	{
@@ -620,47 +620,47 @@ const RULES = [
 		why: 'streaming HTTP receipts require actual libuv/curl status, complete error bodies and native owner settlement',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/_shared/core/network/engine/proxy_policy_core.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/data/proxy_policy.json'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/curl_http_client.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/system_proxy.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/curl_identity.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_body_pipe.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http_deadline.lua'),
-				repoExpand('{ergoptia}/linux/core/timing/engine/native_timer.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/proxy_policy.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/system_proxy_probe.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/native_proxy_runtime.lua'),
-				repoExpand('{ergoptia}/linux/_generated/native_runtime.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/http_client.lua'),
-				repoExpand('{ergoptia}/linux/ai/engine/api/api_ollama.lua'),
-				repoExpand('{ergoptia}/linux/ai/engine/ollama/local_model_probe.lua'),
-				repoExpand('{ergoptia}/linux/ai/engine/ollama/local_model_offer.lua'),
-				repoExpand('{ergoptia}/linux/tests/support/core/network/http_client_curl_fixture.lua'),
+				repoExpand('{ergoptia.shared}/core/network/engine/proxy_policy_core.lua'),
+				repoExpand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/curl_http_client.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/system_proxy.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/curl_identity.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_body_pipe.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
+				repoExpand('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/proxy_policy.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/system_proxy_probe.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
+				repoExpand('{ergoptia.linux}/_generated/native_runtime.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/http_client.lua'),
+				repoExpand('{ergoptia.linux}/ai/engine/api/api_ollama.lua'),
+				repoExpand('{ergoptia.linux}/ai/engine/ollama/local_model_probe.lua'),
+				repoExpand('{ergoptia.linux}/ai/engine/ollama/local_model_offer.lua'),
+				repoExpand('{ergoptia.linux}/tests/support/core/network/http_client_curl_fixture.lua'),
 				repoExpand(
-					'{ergoptia}/linux/tests/unit/core/network/adapters/test_http_client_curl_captured_owned_source.lua'
+					'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_captured_owned_source.lua'
 				),
 				repoExpand(
-					'{ergoptia}/linux/tests/unit/core/network/adapters/test_http_client_curl_file_digest_asynchronous.lua'
+					'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_file_digest_asynchronous.lua'
 				),
 				repoExpand(
-					'{ergoptia}/linux/tests/unit/core/network/adapters/test_http_client_curl_native_post_redirect.lua'
+					'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_native_post_redirect.lua'
 				),
 				repoExpand(
-					'{ergoptia}/linux/tests/unit/core/network/adapters/test_http_client_curl_native_private_managed.lua'
+					'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_native_private_managed.lua'
 				),
 				repoExpand(
-					'{ergoptia}/linux/tests/unit/core/network/adapters/test_http_client_curl_asynchronous_ownership.lua'
+					'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_asynchronous_ownership.lua'
 				),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_http_stream_receipts.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_local_api_auth.lua'),
-				repoExpand('{ergoptia}/linux/ai/engine/api/api_remote.lua'),
-				repoExpand('{ergoptia}/linux/ai/engine/settings/api_entries.lua'),
-				repoExpand('{ergoptia}/linux/ai/engine/local_servers/catalogue.lua'),
-				repoExpand('{ergoptia}/_shared/ai/engine/local_servers/auth.lua'),
-				repoExpand('{ergoptia}/_shared/ai/data/local_servers.json'),
-				repoExpand('{ergoptia}/_shared/ai/engine/ollama/local_model_policy.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_http_stream_receipts.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_local_api_auth.lua'),
+				repoExpand('{ergoptia.linux}/ai/engine/api/api_remote.lua'),
+				repoExpand('{ergoptia.linux}/ai/engine/settings/api_entries.lua'),
+				repoExpand('{ergoptia.linux}/ai/engine/local_servers/catalogue.lua'),
+				repoExpand('{ergoptia.shared}/ai/engine/local_servers/auth.lua'),
+				repoExpand('{ergoptia.shared}/ai/data/local_servers.json'),
+				repoExpand('{ergoptia.shared}/ai/engine/ollama/local_model_policy.lua'),
 				repoExpand('{tools}/test/run-linux-http-stream-receipts.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json')
@@ -685,35 +685,35 @@ const RULES = [
 				repoExpand('{tools}/lib/git-bash.cjs'),
 				repoExpand('{tools}/lib/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http_deadline.lua'),
-				repoExpand('{ergoptia}/linux/core/timing/engine/native_timer.lua'),
-				repoExpand('{ergoptia}/linux/core/logger/engine/monotonic.lua'),
-				repoExpand('{ergoptia}/linux/core/fs/engine/paths.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_artifact_capture_completion.c'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_openssl_byte_input_native.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/openssl_digest.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
+				repoExpand('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
+				repoExpand('{ergoptia.linux}/core/logger/engine/monotonic.lua'),
+				repoExpand('{ergoptia.linux}/core/fs/engine/paths.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_artifact_cleanup_retry.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_artifact_capture_completion.c'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_openssl_byte_input_native.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/openssl_digest.lua'),
 				repoExpand(
-					'{ergoptia}/linux/tests/hardware/updater/run_updater_temp_ownership_receipts.py'
+					'{ergoptia.linux}/tests/hardware/updater/run_updater_temp_ownership_receipts.py'
 				),
 				repoExpand(
-					'{ergoptia}/linux/tests/hardware/updater/run_updater_temp_allocation_receipts.py'
+					'{ergoptia.linux}/tests/hardware/updater/run_updater_temp_allocation_receipts.py'
 				),
-				repoExpand('{ergoptia}/linux/updater/engine/manager.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_transfer.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_output.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_tar_feeder.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/fd_sha256.lua'),
-				repoExpand('{ergoptia}/linux/shortcuts/engine/script_actions.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_output_target.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/curl_http_client.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/http_client.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http.lua'),
-				repoExpand('{ergoptia}/linux/updater/native/archive_publication.c'),
-				repoExpand('{ergoptia}/linux/updater/native/archive_publication.h'),
-				repoExpand('{ergoptia}/_shared/updater/engine/transfer_budget.lua'),
-				repoExpand('{ergoptia}/_shared/updater/data/defaults.json'),
-				repoExpand('{ergoptia}/_shared/core/network/data/linux_native_runtime.json'),
+				repoExpand('{ergoptia.linux}/updater/engine/manager.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_transfer.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_output.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_tar_feeder.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/fd_sha256.lua'),
+				repoExpand('{ergoptia.linux}/shortcuts/engine/script_actions.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_output_target.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/curl_http_client.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/http_client.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http.lua'),
+				repoExpand('{ergoptia.linux}/updater/native/archive_publication.c'),
+				repoExpand('{ergoptia.linux}/updater/native/archive_publication.h'),
+				repoExpand('{ergoptia.shared}/updater/engine/transfer_budget.lua'),
+				repoExpand('{ergoptia.shared}/updater/data/defaults.json'),
+				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json')
 			].includes(f)
@@ -735,27 +735,27 @@ const RULES = [
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/lib/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/updater/run_updater_archive_pipeline.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/updater/run_archive_pipeline.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_subreaper.py'),
-				repoExpand('{ergoptia}/linux/updater/engine/manager.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_transfer.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/installer.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_output.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_tar_feeder.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/fd_sha256.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_output_target.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/curl_http_client.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/http_client.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http.lua'),
-				repoExpand('{ergoptia}/linux/updater/native/archive_publication.c'),
-				repoExpand('{ergoptia}/linux/updater/native/archive_publication.h'),
-				repoExpand('{ergoptia}/linux/install.sh'),
-				repoExpand('{ergoptia}/linux/install/ownership.sh'),
-				repoExpand('{ergoptia}/linux/install/standalone_launcher.sh'),
-				repoExpand('{ergoptia}/_shared/core/network/data/linux_native_runtime.json'),
-				repoExpand('{ergoptia}/_shared/updater/data/defaults.json'),
-				repoExpand('{ergoptia}/_shared/updater/engine/transfer_budget.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/updater/run_archive_pipeline.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
+				repoExpand('{ergoptia.linux}/updater/engine/manager.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_transfer.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/installer.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_output.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_tar_feeder.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/fd_sha256.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_output_target.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/curl_http_client.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/http_client.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http.lua'),
+				repoExpand('{ergoptia.linux}/updater/native/archive_publication.c'),
+				repoExpand('{ergoptia.linux}/updater/native/archive_publication.h'),
+				repoExpand('{ergoptia.linux}/install.sh'),
+				repoExpand('{ergoptia.linux}/install/ownership.sh'),
+				repoExpand('{ergoptia.linux}/install/standalone_launcher.sh'),
+				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+				repoExpand('{ergoptia.shared}/updater/data/defaults.json'),
+				repoExpand('{ergoptia.shared}/updater/engine/transfer_budget.lua'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json')
 			].includes(f)
@@ -769,7 +769,7 @@ const RULES = [
 				repoExpand('{tools}/test/test-linux-updater-archive-snapshot.py'),
 				repoExpand('{tools}/test/prepare-linux-updater-archive-snapshot.py'),
 				repoExpand('{tools}/test/fixtures/linux-connect-terminal-protocol.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_managed_http_native.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_managed_http_native.py'),
 				repoExpand('{tools}/test/fixtures/linux-explicit-crypto-staging.py'),
 				repoExpand('{tools}/test/fixtures/linux-native-bin-parents.py'),
 				repoExpand('{tools}/test/linux-updater-archive-evidence.cjs'),
@@ -777,8 +777,8 @@ const RULES = [
 				repoExpand('{tools}/test/run-linux-managed-http-native.cjs'),
 				repoExpand('{tools}/test/run-linux-managed-http-phase.py'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{ergoptia}/linux/install.sh'),
-				repoExpand('{ergoptia}/_shared/core/network/data/linux_native_runtime.json'),
+				repoExpand('{ergoptia.linux}/install.sh'),
+				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
 				repoExpand('{tools}/codegen/codegen-linux-native-runtime.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json')
@@ -798,52 +798,52 @@ const RULES = [
 				repoExpand('{tools}/test/test_validation_keyring_preparation.py'),
 				repoExpand('{tools}/test/fixtures/validation-curl/PINS.json'),
 				repoExpand('{tools}/test/run-linux-managed-http-phase.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/managed_http_gio_error.c'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_http_output_target_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_http_output_target_native_entry.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_managed_http_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_managed_http_native.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/managed_http_gio_error.c'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_http_output_target_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_http_output_target_native_entry.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_managed_http_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_managed_http_native.py'),
 				repoExpand('{tools}/test/fixtures/linux-managed-http-phase-protocol.cjs'),
 				repoExpand('{tools}/test/test-linux-managed-http-phase-protocol.cjs'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/http_client.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/engine/http_redirect.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/data/http/redirect_policy.json'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_redirect_policy.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_redirect_receipt.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_redirect_policy.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_header_policy.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/data/http/header_policy.json'),
-				repoExpand('{ergoptia}/_shared/core/network/engine/http_headers.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_transport_policy.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/data/http/transport_policy.json'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_body_pipe.lua'),
-				repoExpand('{ergoptia}/linux/core/lifecycle/engine/libuv_process_group.lua'),
-				repoExpand('{ergoptia}/linux/core/lifecycle/engine/shutdown/libuv_exit.lua'),
-				repoExpand('{ergoptia}/linux/core/logger/engine/monotonic.lua'),
-				repoExpand('{ergoptia}/linux/core/process/adapters/shell_runner.lua'),
-				repoExpand('{ergoptia}/linux/_generated/native_runtime.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/data/linux_native_runtime.json'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/runtime_probe.lua'),
-				repoExpand('{ergoptia}/linux/core/timing/engine/timings.lua'),
-				repoExpand('{ergoptia}/_shared/core/timing/data/constants.toml'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/curl_http_client.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/system_proxy.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http_deadline.lua'),
-				repoExpand('{ergoptia}/linux/core/timing/engine/native_timer.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_output.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_tar_feeder.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/http_output_target.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/curl_identity.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/proxy_policy.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/system_proxy_probe.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/native_proxy_runtime.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/engine/proxy_policy_core.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/data/proxy_policy.json'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/http_client.lua'),
+				repoExpand('{ergoptia.shared}/core/network/engine/http_redirect.lua'),
+				repoExpand('{ergoptia.shared}/core/network/data/http/redirect_policy.json'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_redirect_policy.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_redirect_receipt.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_redirect_policy.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_header_policy.lua'),
+				repoExpand('{ergoptia.shared}/core/network/data/http/header_policy.json'),
+				repoExpand('{ergoptia.shared}/core/network/engine/http_headers.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_transport_policy.lua'),
+				repoExpand('{ergoptia.shared}/core/network/data/http/transport_policy.json'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_body_pipe.lua'),
+				repoExpand('{ergoptia.linux}/core/lifecycle/engine/libuv_process_group.lua'),
+				repoExpand('{ergoptia.linux}/core/lifecycle/engine/shutdown/libuv_exit.lua'),
+				repoExpand('{ergoptia.linux}/core/logger/engine/monotonic.lua'),
+				repoExpand('{ergoptia.linux}/core/process/adapters/shell_runner.lua'),
+				repoExpand('{ergoptia.linux}/_generated/native_runtime.lua'),
+				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/runtime_probe.lua'),
+				repoExpand('{ergoptia.linux}/core/timing/engine/timings.lua'),
+				repoExpand('{ergoptia.shared}/core/timing/data/constants.toml'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/curl_http_client.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/system_proxy.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
+				repoExpand('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_output.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_tar_feeder.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/http_output_target.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/curl_identity.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/proxy_policy.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/system_proxy_probe.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
+				repoExpand('{ergoptia.shared}/core/network/engine/proxy_policy_core.lua'),
+				repoExpand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/lib/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_subreaper.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json')
 			].includes(f)
@@ -854,19 +854,19 @@ const RULES = [
 		match: (f) =>
 			[
 				repoExpand('{tools}/build/nix/flake.nix'),
-				repoExpand('{ergoptia}/linux/ergopti_hotstrings.lua'),
+				repoExpand('{ergoptia.linux}/ergopti_hotstrings.lua'),
 				repoExpand('{tools}/test/run-linux-managed-http-native.cjs'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/build/build-linux-native-output.sh'),
 				repoExpand('{tools}/lib/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
-				repoExpand('{ergoptia}/linux/updater/native/archive_publication.c'),
-				repoExpand('{ergoptia}/linux/updater/native/archive_publication.h'),
-				repoExpand('{ergoptia}/linux/core/fs/engine/paths.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/openssl_digest.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/native_proxy_runtime.lua'),
-				repoExpand('{ergoptia}/linux/_generated/native_runtime.lua'),
-				repoExpand('{ergoptia}/_shared/core/network/data/linux_native_runtime.json'),
+				repoExpand('{ergoptia.linux}/updater/native/archive_publication.c'),
+				repoExpand('{ergoptia.linux}/updater/native/archive_publication.h'),
+				repoExpand('{ergoptia.linux}/core/fs/engine/paths.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/openssl_digest.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
+				repoExpand('{ergoptia.linux}/_generated/native_runtime.lua'),
+				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
 				repoExpand('{tools}/codegen/codegen-linux-native-runtime.cjs'),
 				repoExpand('{tools}/test/run-linux-nix-native.cjs'),
 				repoExpand('{tools}/test/fixtures/linux-nix-installed-runtime.lua'),
@@ -880,10 +880,10 @@ const RULES = [
 		gate: 'go-route-plan',
 		why: 'the Go twin of the shared route plan answers route_plan_vectors.json only under go test',
 		match: (f) =>
-			f.startsWith(repoExpand('{ergoptia}/_shared/core/network/native/go/route_plan/')) ||
+			f.startsWith(repoExpand('{ergoptia.shared}/core/network/native/go/route_plan/')) ||
 			[
-				repoExpand('{ergoptia}/_shared/tests/corpus/network/route_plan_vectors.json'),
-				repoExpand('{ergoptia}/_shared/core/network/data/route_origins.json'),
+				repoExpand('{ergoptia.shared}/tests/corpus/network/route_plan_vectors.json'),
+				repoExpand('{ergoptia.shared}/core/network/data/route_origins.json'),
 				repoExpand('{tools}/test/run-go-route-plan.cjs')
 			].includes(f)
 	},
@@ -892,14 +892,14 @@ const RULES = [
 		why: 'the local NTLM/Negotiate relay ({ergoptia.docs}/design/proxy-auth-relay.md) is proven only under go test',
 		match: (f) =>
 			f.startsWith(
-				repoExpand('{ergoptia}/_shared/core/network/native/go/native_http/proxyrelay/')
+				repoExpand('{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/')
 			) ||
 			f.startsWith(
-				repoExpand('{ergoptia}/_shared/core/network/native/go/native_http/cmd/ergopti-proxy-relay/')
+				repoExpand('{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/')
 			) ||
 			[
-				repoExpand('{ergoptia}/_shared/core/network/data/proxy_auth_relay.json'),
-				repoExpand('{ergoptia}/_shared/tests/corpus/network/proxy_auth_relay_probe_vectors.json'),
+				repoExpand('{ergoptia.shared}/core/network/data/proxy_auth_relay.json'),
+				repoExpand('{ergoptia.shared}/tests/corpus/network/proxy_auth_relay_probe_vectors.json'),
 				repoExpand('{tools}/test/run-go-proxy-relay.cjs')
 			].includes(f)
 	},
@@ -908,23 +908,23 @@ const RULES = [
 		why: 'only the real launcher, relay and SSPI through the fake network show a managed start and pull work on Windows',
 		match: (f) =>
 			f.startsWith(
-				repoExpand('{ergoptia}/_shared/core/network/native/go/native_http/proxyrelay/')
+				repoExpand('{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/')
 			) ||
 			f.startsWith(
-				repoExpand('{ergoptia}/_shared/core/network/native/go/native_http/cmd/ergopti-proxy-relay/')
+				repoExpand('{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/')
 			) ||
 			f.startsWith(repoExpand('{tools}/test/fixtures/ollama-stub/')) ||
 			[
-				repoExpand('{ergoptia}/_shared/core/network/data/proxy_auth_relay.json'),
-				repoExpand('{ergoptia}/windows/ai/engine/ollama/ollama-runtime-launch.ps1'),
-				repoExpand('{ergoptia}/windows/ai/engine/ollama/ollama-model-pull.ps1'),
-				repoExpand('{ergoptia}/windows/ai/engine/ollama/ollama_managed_files.ps1'),
-				repoExpand('{ergoptia}/windows/ai/engine/ollama/runtime_owner.ahk'),
-				repoExpand('{ergoptia}/windows/tests/live/managed_relay_owner.ahk'),
-				repoExpand('{ergoptia}/windows/vendor/ergopti_network_routes.ps1'),
-				repoExpand('{ergoptia}/windows/vendor/ergopti_route_plan.ps1'),
-				repoExpand('{ergoptia}/windows/vendor/ergopti-proxy-relay.exe'),
-				repoExpand('{ergoptia}/windows/vendor/ergopti-proxy-relay.json'),
+				repoExpand('{ergoptia.shared}/core/network/data/proxy_auth_relay.json'),
+				repoExpand('{ergoptia.windows}/ai/engine/ollama/ollama-runtime-launch.ps1'),
+				repoExpand('{ergoptia.windows}/ai/engine/ollama/ollama-model-pull.ps1'),
+				repoExpand('{ergoptia.windows}/ai/engine/ollama/ollama_managed_files.ps1'),
+				repoExpand('{ergoptia.windows}/ai/engine/ollama/runtime_owner.ahk'),
+				repoExpand('{ergoptia.windows}/tests/live/managed_relay_owner.ahk'),
+				repoExpand('{ergoptia.windows}/vendor/ergopti_network_routes.ps1'),
+				repoExpand('{ergoptia.windows}/vendor/ergopti_route_plan.ps1'),
+				repoExpand('{ergoptia.windows}/vendor/ergopti-proxy-relay.exe'),
+				repoExpand('{ergoptia.windows}/vendor/ergopti-proxy-relay.json'),
 				repoExpand('{tools}/test/lib/fake-network.cjs'),
 				repoExpand('{tools}/test/lib/windows-job-host.ps1'),
 				repoExpand('{tools}/test/lib/windows-owned-runtime.cjs'),
@@ -936,14 +936,14 @@ const RULES = [
 		why: 'only the real adapter, managed worker and staging worker through the fake network show every download honours the override',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/_shared/core/network/data/proxy_override.json'),
-				repoExpand('{ergoptia}/windows/core/network/adapters/http_client.ahk'),
-				repoExpand('{ergoptia}/windows/core/network/adapters/proxy_override.ahk'),
-				repoExpand('{ergoptia}/windows/tests/live/proxy_override_owner.ahk'),
-				repoExpand('{ergoptia}/windows/core/network/proxy_override.ahk'),
-				repoExpand('{ergoptia}/windows/vendor/ergopti_managed_http_worker.ps1'),
-				repoExpand('{ergoptia}/windows/vendor/ergopti_network_routes.ps1'),
-				repoExpand('{ergoptia}/windows/vendor/ergopti_updater_staging.ps1'),
+				repoExpand('{ergoptia.shared}/core/network/data/proxy_override.json'),
+				repoExpand('{ergoptia.windows}/core/network/adapters/http_client.ahk'),
+				repoExpand('{ergoptia.windows}/core/network/adapters/proxy_override.ahk'),
+				repoExpand('{ergoptia.windows}/tests/live/proxy_override_owner.ahk'),
+				repoExpand('{ergoptia.windows}/core/network/proxy_override.ahk'),
+				repoExpand('{ergoptia.windows}/vendor/ergopti_managed_http_worker.ps1'),
+				repoExpand('{ergoptia.windows}/vendor/ergopti_network_routes.ps1'),
+				repoExpand('{ergoptia.windows}/vendor/ergopti_updater_staging.ps1'),
 				repoExpand('{tools}/test/lib/fake-network.cjs'),
 				repoExpand('{tools}/test/test-windows-proxy-override-e2e.cjs')
 			].includes(f)
@@ -953,10 +953,10 @@ const RULES = [
 		why: 'only the real transport against the fake Agent API shows the drivers speak its documented shape',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/_shared/ai/engine/api/remote_formats.lua'),
-				repoExpand('{ergoptia}/_shared/ai/engine/policy/remote_response_classifier.lua'),
-				repoExpand('{ergoptia}/windows/ai/engine/api/remote_formats.ahk'),
-				repoExpand('{ergoptia}/windows/tests/live/perplexity_agent_owner.ahk'),
+				repoExpand('{ergoptia.shared}/ai/engine/api/remote_formats.lua'),
+				repoExpand('{ergoptia.shared}/ai/engine/policy/remote_response_classifier.lua'),
+				repoExpand('{ergoptia.windows}/ai/engine/api/remote_formats.ahk'),
+				repoExpand('{ergoptia.windows}/tests/live/perplexity_agent_owner.ahk'),
 				repoExpand('{tools}/test/fixtures/perplexity-agent-client.lua'),
 				repoExpand('{tools}/test/lib/fake-network.cjs'),
 				repoExpand('{tools}/test/test-perplexity-agent-e2e.cjs')
@@ -967,12 +967,12 @@ const RULES = [
 		why: 'managed networking requires actual LuaJIT luv, GIO modules, compiled schemas and installed helper paths',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/_shared/core/network/data/linux_native_runtime.json'),
-				repoExpand('{ergoptia}/linux/_generated/native_runtime.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/native_proxy_runtime.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/runtime_probe.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/system_proxy_probe.lua'),
-				repoExpand('{ergoptia}/linux/install.sh'),
+				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+				repoExpand('{ergoptia.linux}/_generated/native_runtime.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/runtime_probe.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/system_proxy_probe.lua'),
+				repoExpand('{ergoptia.linux}/install.sh'),
 				repoExpand('{tools}/codegen/codegen-linux-native-runtime.cjs'),
 				repoExpand('{tools}/build/nix/flake.nix'),
 				repoExpand('{tools}/test/run-linux-network-runtime.cjs'),
@@ -991,14 +991,14 @@ const RULES = [
 			[
 				repoExpand('{tools}/test/run-linux-fd-sha256-native.cjs'),
 				repoExpand('{tools}/test/test-linux-fd-sha256-native-gate.cjs'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_fd_sha256_native.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/fd_sha256.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_output.lua'),
-				repoExpand('{ergoptia}/linux/updater/engine/archive_tar_feeder.lua'),
-				repoExpand('{ergoptia}/linux/core/network/engine/managed_http_deadline.lua'),
-				repoExpand('{ergoptia}/linux/core/timing/engine/native_timer.lua'),
-				repoExpand('{ergoptia}/linux/core/logger/engine/monotonic.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_subreaper.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_fd_sha256_native.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/fd_sha256.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_output.lua'),
+				repoExpand('{ergoptia.linux}/updater/engine/archive_tar_feeder.lua'),
+				repoExpand('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
+				repoExpand('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
+				repoExpand('{ergoptia.linux}/core/logger/engine/monotonic.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json')
 			].includes(f)
@@ -1008,7 +1008,7 @@ const RULES = [
 		why: 'portable network packages require actual installed ELF, GIO, schema and owned timeout retirement',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/_shared/core/network/data/linux_native_runtime.json'),
+				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
 				repoExpand('{tools}/build/build-linux-appimage.sh'),
 				repoExpand('{tools}/build/build-linux-flatpak.sh'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
@@ -1025,25 +1025,25 @@ const RULES = [
 		why: 'runtime prerequisites require actual process/file receipts on both Linux ABIs and physical wrapper teardown',
 		match: (f) =>
 			[
-				repoExpand('{ergoptia}/_shared/core/lifecycle/engine/native_worker_owner.lua'),
-				repoExpand('{ergoptia}/_shared/ai/engine/policy/process_port.lua'),
-				repoExpand('{ergoptia}/_shared/ai/engine/policy/finite_process_port.lua'),
-				repoExpand('{ergoptia}/_shared/ai/engine/policy/process_limits.lua'),
-				repoExpand('{ergoptia}/_shared/ai/engine/ollama/archive_installer.lua'),
-				repoExpand('{ergoptia}/linux/core/process/adapters/owned_process.lua'),
-				repoExpand('{ergoptia}/linux/ai/engine/ollama/install_files.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_owned_process_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_finite_process_port_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_service_process_port_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_service_running_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/ai/run_ollama_install_files_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/ai/run_ollama_install_files_native.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_subreaper.py'),
-				repoExpand('{ergoptia}/linux/tests/hardware/core/run_native_subreaper_teardown.py'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/http_client.lua'),
-				repoExpand('{ergoptia}/linux/core/network/adapters/curl_http_client.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_http_owned_post_native.lua'),
-				repoExpand('{ergoptia}/linux/tests/hardware/run_http_owned_post_native.py'),
+				repoExpand('{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua'),
+				repoExpand('{ergoptia.shared}/ai/engine/policy/process_port.lua'),
+				repoExpand('{ergoptia.shared}/ai/engine/policy/finite_process_port.lua'),
+				repoExpand('{ergoptia.shared}/ai/engine/policy/process_limits.lua'),
+				repoExpand('{ergoptia.shared}/ai/engine/ollama/archive_installer.lua'),
+				repoExpand('{ergoptia.linux}/core/process/adapters/owned_process.lua'),
+				repoExpand('{ergoptia.linux}/ai/engine/ollama/install_files.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_owned_process_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_finite_process_port_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_service_process_port_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_service_running_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/ai/run_ollama_install_files_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/ai/run_ollama_install_files_native.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
+				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper_teardown.py'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/http_client.lua'),
+				repoExpand('{ergoptia.linux}/core/network/adapters/curl_http_client.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_http_owned_post_native.lua'),
+				repoExpand('{ergoptia.linux}/tests/hardware/run_http_owned_post_native.py'),
 				repoExpand('{tools}/test/run-linux-runtime-native.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml')
 			].includes(f)
@@ -1052,7 +1052,7 @@ const RULES = [
 		gate: 'linux',
 		why: 'the Linux driver, its shared Lua runtime, or a shared corpus/port contract changed',
 		match: (f) =>
-			(f.startsWith(repoExpand('{ergoptia}/linux/')) && !f.endsWith('.md')) ||
+			(f.startsWith(repoExpand('{ergoptia.linux}/')) && !f.endsWith('.md')) ||
 			isCrossDriverContract(f) ||
 			isSharedLuaSource(f)
 	}
@@ -1380,6 +1380,22 @@ function selectGates(files, options = {}) {
 	return options.full
 		? omitCoveredGates(selected)
 		: scopeGates(selected, files, options.changedText, inventory);
+}
+
+/**
+ * The JS checks a change needs, whichever gate carries them: the checks that
+ * read a changed file, those of the touched features and the repository-wide
+ * ones. CI's Common lots run this selection on a narrowed run.
+ * @param {string[]} files Changed repo-relative paths.
+ * @param {(file: string) => string|null} [changedText] Changed lines of a file.
+ * @returns {Set<string>}
+ */
+function changeCheckIds(files, changedText) {
+	const { inventory } = loadFeatureContext();
+	const ids = new Set(Features.alwaysCheckIds(inventory));
+	for (const gate of selectGates(files, { changedText }).values())
+		for (const id of gate.checks || []) ids.add(id);
+	return ids;
 }
 
 /**
@@ -1918,16 +1934,18 @@ function main() {
 
 /**
  * Prints the native CI lanes the pushed range will run, from the planner CI
- * itself uses (a dev push measures each lane from its last green verdict, so
+ * itself uses (a dev push measures each part of the run from its own last green, so
  * CI may run more lanes than this range alone needs, never fewer).
  * @param {string[]} files Changed repo-relative paths of the range.
  */
 function printCiImpact(files) {
 	const plan = Impact.planImpact(files, Impact.repositoryPorts(files));
-	console.log('  CI lanes this range affects (Common always runs):');
+	console.log('  CI lanes this range affects (Common runs the checks it selects):');
 	// No "   - " bullet: plan readers parse those lines as gates.
 	for (const lane of Impact.LANES)
-		console.log(`     ${lane}: ${plan.lanes[lane] ? 'runs' : 'skipped'} (${plan.reasons[lane]})`);
+		console.log(
+			`     ${lane}: ${plan.lanes[lane] ? (plan.tail[lane] ? 'runs' : 'unit tests only') : 'skipped'} (${plan.reasons[lane]})`
+		);
 	if (plan.features.length) console.log(`     features: ${plan.features.join(', ')}`);
 	console.log('');
 }
@@ -2303,6 +2321,7 @@ module.exports = {
 	INTERRUPTED_EXIT,
 	driverTestScope,
 	jsChecksForFiles,
+	changeCheckIds,
 	wasInterrupted,
 	judgeRed,
 	judgeLuaRed,

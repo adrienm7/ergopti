@@ -359,15 +359,28 @@ async function runSuite(session, driver, files, deadline, isolate) {
 }
 
 /**
- * Lists every test file the runner includes.
+ * Lists every test file the runner includes, itself or through another test file.
  * @param {string} driver The checkout's windows/ folder.
- * @returns {string[]} Paths below tests/.
+ * @returns {string[]} Paths below tests/, in the order AutoHotkey reads them.
  */
 function allFiles(driver) {
-	const runner = fs.readFileSync(path.join(driver, 'tests', RUNNER), 'utf8');
-	return [...runner.matchAll(/^#Include (?:\*i )?((?:meta|unit)[\\/][^\s;]+\.ahk)/gim)].map(
-		(match) => match[1].replace(/\\/g, '/')
-	);
+	const tests = path.join(driver, 'tests');
+	const found = new Set();
+	const follow = (file) => {
+		const source = fs.readFileSync(path.join(tests, file), 'utf8');
+		for (const [, target] of source.matchAll(/^#Include (?:\*i )?([^\s;"]+\.ahk)/gim)) {
+			// AutoHotkey resolves a relative path from the folder of the including file.
+			// %A_LineFile%/.. names that same folder.
+			const relative = target.replace(/\\/g, '/').replace(/^%A_LineFile%\/\.\.\//i, '');
+			const included = path.posix.join(path.posix.dirname(file), relative);
+			if (!/^(?:meta|unit)\//.test(included) || found.has(included)) continue;
+			if (!fs.existsSync(path.join(tests, included))) continue;
+			found.add(included);
+			follow(included);
+		}
+	};
+	follow(RUNNER);
+	return [...found];
 }
 
 // ==================================================

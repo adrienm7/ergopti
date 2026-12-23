@@ -4832,3 +4832,10 @@ screenshot.
 - The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.
+
+## The shared folder ends as `common`, after v1.3 (2026-12-22)
+
+The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the name `_shared` there. The maintainer
+chose `common`, without an underscore, as its final name, in one atomic rename after v1.3 that covers the packages too
+(`docs/plans/restructure-by-product.md`, section 9.8, and `TODO.md`). Action: never write a resolver that accepts both
+names, and do not rename the checkout's folder alone.

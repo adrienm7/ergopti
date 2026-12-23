@@ -129,7 +129,7 @@ function getCmdGroups() {
  */
 function normToken(name) {
 	const key = name.toLowerCase();
-	return Object.hasOwn(TOKEN_NORM, key) ? TOKEN_NORM[key] : name;
+	return Object.prototype.hasOwnProperty.call(TOKEN_NORM, key) ? TOKEN_NORM[key] : name;
 }
 
 /**
@@ -249,7 +249,9 @@ const MODAL_FOCUSABLE =
  * frame. The autocomplete popup serves the entry form and stays live.
  */
 function syncModalInertness() {
-	const top = openModals.length ? document.getElementById(openModals.at(-1).id) : null;
+	const top = openModals.length
+		? document.getElementById(openModals[openModals.length - 1].id)
+		: null;
 	for (const child of document.body.children) {
 		if (child.tagName === 'SCRIPT' || child.id === 'ac-popup') continue;
 		child.inert = top !== null && child !== top;
@@ -272,6 +274,20 @@ function openModal(id) {
 		const first = modal.querySelector(MODAL_FOCUSABLE);
 		if (first) first.focus();
 	}
+}
+
+/**
+ * Gives the focus to a form's first field once its dialog is drawn, unless the
+ * user has moved it since: a field clicked in the meantime would lose it, and
+ * what is being typed there would go on in another field.
+ * @param {() => void} give - Focuses the field.
+ * @param {number} delay - Milliseconds the dialog takes to be drawn.
+ */
+function focusUnlessMoved(give, delay) {
+	const holder = document.activeElement;
+	setTimeout(() => {
+		if (document.activeElement === holder || document.activeElement === document.body) give();
+	}, delay);
 }
 
 /**
@@ -1287,7 +1303,7 @@ function showAddSec() {
 	document.getElementById('sec-desc').value = '';
 	clearSecErrors();
 	openModal('sec-modal');
-	setTimeout(() => idEl.focus(), FOCUS_DELAY_MS);
+	focusUnlessMoved(() => idEl.focus(), FOCUS_DELAY_MS);
 }
 
 function showEditSec(si) {
@@ -1302,7 +1318,7 @@ function showEditSec(si) {
 	document.getElementById('sec-desc').value = s.description || '';
 	clearSecErrors();
 	openModal('sec-modal');
-	setTimeout(() => document.getElementById('sec-desc').focus(), FOCUS_DELAY_MS);
+	focusUnlessMoved(() => document.getElementById('sec-desc').focus(), FOCUS_DELAY_MS);
 }
 
 function saveSec() {
@@ -1507,7 +1523,7 @@ function showAddEntry(si, fromClipboard = true) {
 	EDITOR_STORE.formOpened();
 	openModal('entry-modal');
 	if (fromClipboard) CLIPBOARD_PREFILL.request();
-	setTimeout(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
+	focusUnlessMoved(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
 }
 
 function showEditEntry(si, ei, focusField) {
@@ -1526,27 +1542,7 @@ function showEditEntry(si, ei, focusField) {
 	PLACES.visit(si, ei);
 	openModal('entry-modal');
 
-	setTimeout(() => {
-		let el = null;
-		if (focusField === 'out') el = document.getElementById('e-out');
-		else if (focusField === 'trig') el = document.getElementById('e-trig');
-		else if (focusField === 'prio') el = document.getElementById('e-prio');
-		else if (focusField && focusField.indexOf('cb-') === 0)
-			el = document.getElementById(focusField);
-		else el = document.getElementById('e-trig');
-
-		if (el) {
-			el.focus();
-			if (el.isContentEditable && window.getSelection && document.createRange) {
-				const range = document.createRange();
-				range.selectNodeContents(el);
-				range.collapse(false);
-				const sel = window.getSelection();
-				sel.removeAllRanges();
-				sel.addRange(range);
-			}
-		}
-	}, 80);
+	focusUnlessMoved(() => focusEntryField(focusField), FOCUS_DELAY_MS);
 }
 
 function delEntryStop(e, si, ei) {
@@ -2687,6 +2683,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	LIST_KEYS.wire();
 	CLIPBOARD_PREFILL.wire();
 	LIBRARY_EXPORT.wire();
+	LIBRARY_BACKUP.wire();
 	EDITOR_STORE.wire();
 	PLACES.wire();
 	LIBRARY_HISTORY.wire();

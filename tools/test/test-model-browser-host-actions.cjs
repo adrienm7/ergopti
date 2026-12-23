@@ -23,9 +23,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { appPath } = require('../lib/paths.cjs');
 
-const SP = path.resolve(__dirname, '../../apps/ergoptia');
-const read = (relative) => fs.readFileSync(path.join(SP, relative), 'utf8');
+const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 const SOURCES = {
 	page: read('_shared/ui/model_browser/script.js'),

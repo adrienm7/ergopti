@@ -23,11 +23,12 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const suite = require('./run-ahk-wine-suite.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
 const wine = require('./lib/wine-host.cjs');
+const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs');
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
-const LEDGER_CEILING = 416;
+const LEDGER_CEILING = 406;
 
 // ==================================================
 // ==================================================
@@ -184,7 +185,19 @@ assert.deepEqual([verdict.blocking, verdict.preExisting.length], [[], 1]);
 const tracked = ledger.read();
 const driver = repoPaths.abs('ergoptia.windows');
 const files = suite.allFiles(driver);
-assert.ok(files.length > 1000, `run_all.ahk includes ${files.length} test files; the reader broke`);
+// Test files include other test files: a reader of run_all.ahk alone missed 233.
+const onDisk = ['meta', 'unit'].flatMap((folder) =>
+	fs
+		.readdirSync(path.join(driver, 'tests', folder), { recursive: true })
+		.map((name) => `${folder}/${name}`)
+		.filter((name) => /\/test_[^/]+\.ahk$/.test(name))
+);
+assert.ok(onDisk.length > 1000, `only ${onDisk.length} test files on disk; the reader broke`);
+assert.deepEqual(
+	onDisk.filter((name) => !files.includes(name)),
+	[],
+	'--all must run every test file'
+);
 const known = new Set([...files, suite.E2E_RUNNER]);
 const used = new Set();
 let entries = 0;
@@ -358,5 +371,10 @@ try {
 } finally {
 	fs.rmSync(dllFolder, { recursive: true, force: true });
 }
+
+// The Windows tests start node.exe as the CI does: with the repository's version.
+const { windows_node: windowsNode } = require('../dev/cloud-host-pins.json');
+assert.equal(windowsNode.version, pinnedNodeVersion(), 'windows_node must follow .node-version');
+assert.ok(windowsNode.url.includes(`/v${windowsNode.version}/`), 'the address is of that version');
 
 console.log(`Wine suite: result reading, verdicts, ${entries} ledger entries and the gate passed.`);

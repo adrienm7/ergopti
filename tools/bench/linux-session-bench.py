@@ -471,6 +471,14 @@ def budget_rows(report):
             1.5,
             "a key claims its own admission and waits for nothing",
         ),
+        # The shipped catalogue grows: a word of the prose that becomes a trigger
+        # is named here, not taken for a slow key.
+        (
+            "typing, every trigger on: expansions of plain words",
+            full.get("prose_expansions"),
+            0,
+            "the prose holds no shipped trigger",
+        ),
         # 12.1 ms before 2026-12-22 (five round trips per confirmation of the
         # field, looked for every millisecond), 7.0 after. The number of round
         # trips is held exactly by test_field_state.lua; this holds the whole path.
@@ -511,7 +519,12 @@ REQUIRED_SPANS = (("daemon_spans", "input.latency"), ("daemon_spans_tray", "tray
 
 
 # The rows of budget_rows() that count instead of timing.
-COUNTED = ("boot: layout resolves", "idle daemon: wake-ups", "tray start: menu builds")
+COUNTED = (
+    "boot: layout resolves",
+    "idle daemon: wake-ups",
+    "tray start: menu builds",
+    "typing, every trigger on: expansions",
+)
 
 
 def judge_budgets(report):

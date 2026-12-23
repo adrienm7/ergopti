@@ -13,5 +13,5 @@ local shared = require("core.fs.engine.paths").shared
 require("tests.lua.layouts.xkb_converter_contract").register(helpers, {
 	vectors = shared("tests/corpus/keylayout/xkb_conversion_vectors.json"),
 	keycodes = shared("layouts/data/mac_keycodes.json"),
-	data_dir = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_generation"] .. "/data",
+	data_dir = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("ergopti.linux.xkb_generation") .. "/data",
 })

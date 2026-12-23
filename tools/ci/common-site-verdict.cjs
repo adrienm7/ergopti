@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Admits the result of Common's site chain against the plan validate
  * persisted: every site job successful when the plan ran the chain, every one
- * skipped when it did not. A chain skipped without the plan's word, or a plan
+ * skipped when it did not, and the checks Common ran the ones it selected. A chain skipped without the plan's word, or a plan
  * that skipped it while a job still ran or failed, fails the Common verdict.
  *
  * FEATURES & RATIONALE:
@@ -23,11 +23,12 @@
 const assert = require('node:assert/strict');
 const { SITE_CHAIN_JOBS } = require('./change-impact.cjs');
 const PublicationPlan = require('./publication-plan.cjs');
+const CommonScope = require('./common-scope.cjs');
 
 /**
  * Checks the site chain's job results against the persisted plan.
  * @param {object} record A read publication plan record.
- * @param {object} env GITHUB_SHA, GITHUB_RUN_ID, CI_SITE and NEEDS (the
+ * @param {object} env GITHUB_SHA, GITHUB_RUN_ID, CI_SITE, COMMON_SCOPE and NEEDS (the
  *   verdict's needs context as JSON).
  * @returns {string} The admitted decision, for the log.
  */
@@ -37,6 +38,11 @@ function verdict(record, env) {
 	assert.equal(record.context.run_id, env.GITHUB_RUN_ID, 'The plan belongs to another run.');
 	const site = record.plan.common_site;
 	assert.equal(env.CI_SITE, site, 'The site chain input differs from the persisted plan.');
+	assert.equal(
+		CommonScope.summary(JSON.parse(env.COMMON_SCOPE)),
+		record.plan.common_checks,
+		'The Common checks received differ from the persisted plan.'
+	);
 	const needs = JSON.parse(env.NEEDS);
 	assert.equal(
 		needs['common-integration']?.result,

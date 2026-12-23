@@ -45,12 +45,13 @@ const fs = require('fs');
 const path = require('path');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
 const { RAW_KEY_SPELLINGS, rowTextDefect } = require('./lib/menu-row-text.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ERGOPTI = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES = path.join(ERGOPTI, '_shared', 'core', 'i18n', 'data', 'locales');
-const MENU_MANIFEST = path.join(ERGOPTI, '_shared', 'menu', 'data', 'menu_manifest.json');
-const FEATURES = path.join(ERGOPTI, 'windows', '_generated', 'features_manifest.ahk');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MENU_MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const FEATURES = appPath('windows', '_generated', 'features_manifest.ahk');
 
 const LOCALE_COUNT = 21;
 // Floors: a scan that reads nothing passes for free.
@@ -207,7 +208,7 @@ const DRIVERS = [
 	{ dir: 'linux', extension: '.lua' }
 ];
 const drivers = DRIVERS.flatMap(({ dir, extension }) =>
-	sourceFiles(path.join(ERGOPTI, dir), extension).map((file) => ({
+	sourceFiles(appPath(dir), extension).map((file) => ({
 		file: relative(file),
 		source: fs.readFileSync(file, 'utf8')
 	}))

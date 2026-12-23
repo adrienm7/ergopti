@@ -224,7 +224,7 @@ Test("Uninstall native policy diagnostics: runtime errors remain visible and bou
 ; the native driver suite so an OS skip cannot certify native uninstall policy.
 _R7NB_NativeUninstallPolicy() {
 	global _DriverDir, _SR_TreeOwnedTasks, _SR_TreeCaptureDebts, TEST_NATIVE_SETTLE_TIMEOUT_MS
-	Repo := FSResolveDirectoryPath(_DriverDir . "\..\..\..")
+	Repo := RepoPaths.RepoRoot()
 	Script := Repo . "\tools\test\test-windows-uninstall.cjs"
 	AssertTrue(FileExist(Script), "the actual native uninstall policy CLI must be present")
 	Observed := [], Control := Map(), Handle := 0

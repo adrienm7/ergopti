@@ -21,7 +21,7 @@ local helpers = require("tests.helpers")
 --- Reads the native module source.
 --- @return string source
 local function native_source()
-	local path = helpers.driver_root() .. "/../../../tools/build/owned-runtime-native/installed_physical_source.mm"
+	local path = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "owned-runtime-native/installed_physical_source.mm")
 	local file = assert(io.open(path, "rb"), path)
 	local text = file:read("*a")
 	file:close()
