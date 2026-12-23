@@ -144,6 +144,48 @@ async function exerciseTemplateField(page, address) {
 	}
 }
 
+/** The texts of a page laid out justified on several lines, by the name of their element. */
+function justified(page) {
+	return page.locator('main :is(h1, h2, h3, p, li, dd, button, summary)').evaluateAll((texts) =>
+		texts
+			.filter((text) => {
+				const { textAlign, fontSize } = getComputedStyle(text);
+				const lines = document.createRange();
+				lines.selectNodeContents(text);
+				const bottoms = Array.from(lines.getClientRects(), ({ bottom }) => bottom);
+				const wraps = Math.max(...bottoms) - Math.min(...bottoms) > parseFloat(fontSize);
+				return textAlign === 'justify' && wraps;
+			})
+			.map((text) => text.localName)
+	);
+}
+
+/** Paragraphs fill their lines on a wide screen: never a title, a phone, nor a reader who refused it. */
+async function exerciseJustification(page, address) {
+	const pages = [
+		['/fr/legal/privacy', 'a new page'],
+		['/ergopti/presentation', 'a former page']
+	];
+	const size = page.viewportSize();
+	for (const [route, name] of pages) {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto(`${address}${route}`);
+		const wide = await justified(page);
+		assert.ok(wide.includes('p'), `The paragraphs of ${name} are justified on a wide screen`);
+		assert.deepEqual(
+			wide.filter((text) => !['p', 'li', 'dd'].includes(text)),
+			[],
+			`Only the running text of ${name} is justified`
+		);
+		await page.evaluate(() => document.documentElement.setAttribute('data-a11y-align', 'start'));
+		assert.deepEqual(await justified(page), [], `The reader's setting aligns ${name} to the start`);
+		await page.evaluate(() => document.documentElement.removeAttribute('data-a11y-align'));
+		await page.setViewportSize({ width: 390, height: 844 });
+		assert.deepEqual(await justified(page), [], `Nothing is justified on a phone, on ${name}`);
+	}
+	await page.setViewportSize(size);
+}
+
 /** The footer lists the legal pages only once their publisher approved them. */
 async function exerciseLegalPages(page, address) {
 	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
@@ -169,6 +211,7 @@ async function exerciseLiveParts(page, origin, basePath) {
 	}
 	await exerciseQuestions(page, address);
 	await exerciseTemplateField(page, address);
+	await exerciseJustification(page, address);
 	await exerciseLegalPages(page, address);
 }
 

@@ -88,7 +88,7 @@ FEATURES & RATIONALE:
 				'Chaque page du site et chaque page d’Ergopti Lab est analysée automatiquement à chaque modification, en thème clair et en thème sombre, avec l’outil'
 			)}
 			<span lang="en">axe-core</span>{t(
-				'. Le nombre de défauts détectés ne peut que baisser : une modification qui en ajoute un est refusée. Chaque page est aussi relue avec un texte agrandi à 200 % et l’espacement élargi. Aucun texte ne doit y être coupé, en recouvrir un autre ou passer sous l’en-tête. Aucun paragraphe n’est justifié et aucune ligne ne dépasse 80 caractères. L’analyse automatique ne détecte qu’une partie des problèmes : des vérifications manuelles (lecteurs d’écran, navigation au clavier, zoom) la complètent.'
+				'. Le nombre de défauts détectés ne peut que baisser : une modification qui en ajoute un est refusée. Chaque page est aussi relue avec un texte agrandi à 200 % et l’espacement élargi. Aucun texte ne doit y être coupé, en recouvrir un autre ou passer sous l’en-tête. Sur un grand écran, les paragraphes sont justifiés ; un réglage du menu Accessibilité aligne tout le texte à gauche. Aucune ligne ne dépasse 80 caractères. L’analyse automatique ne détecte qu’une partie des problèmes : des vérifications manuelles (lecteurs d’écran, navigation au clavier, zoom) la complètent.'
 			)}
 		</p>
 	</section>

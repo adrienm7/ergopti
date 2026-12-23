@@ -1,6 +1,6 @@
-/* Prose is aligned to the start, never justified: the uneven word gaps of
-   justified text make « rivers » that dyslexic readers lose their line in
-   (WCAG 1.4.8). The line height is unitless so that a larger child (a key,
+/* Prose is aligned to the start, but for the article columns of a wide window,
+   which are justified (--prose-align below) unless the reader asks for the
+   start (accessibility.css, WCAG 1.4.8). The line height is unitless so that a larger child (a key,
    a code span) gets its own height instead of inheriting a fixed one. */
 p,
 ul,
@@ -8,7 +8,30 @@ ul,
 .tooltiptext,
 li {
 	line-height: 1.5;
-	text-align: start;
+	text-align: var(--prose-align, start);
+}
+
+@layer base {
+	@media (min-width: 48rem) {
+		/* Enlarged text leaves too few words a line. */
+		:where(:root:not([data-a11y-text])) .bloc-main main {
+			--prose-align: justify;
+		}
+
+		.bloc-main main :where(.tooltiptext, .site-keyboard, nav, table) {
+			--prose-align: start;
+		}
+
+		/* Long words break, or the gaps would be wide; a name, a link and a key stay whole. */
+		.bloc-main main :where(p, li) {
+			hyphenate-limit-chars: 9 4 4;
+			hyphens: auto;
+		}
+
+		.bloc-main main :where(a, code, kbd, strong) {
+			hyphens: manual;
+		}
+	}
 }
 
 /* The prose column of the article pages holds 45 to 80 characters per line
