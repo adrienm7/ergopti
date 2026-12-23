@@ -27,6 +27,7 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { costRatio } = require('./lib/cost-ratio.cjs');
 const Spawned = require('./lib/spawned-tools.cjs');
 const Registry = require('../lib/owned-runtimes.cjs');
 
@@ -166,10 +167,14 @@ check('the Windows extractor finds what starts and ignores names that only compa
 
 check('a long name-table row is read in linear time', () => {
 	// One pattern for the whole row backtracked exponentially on this input.
-	const line = `"alpha"${'\t""'.repeat(24)} Run("calc.exe")`;
-	const started = Date.now();
-	assert.deepEqual([...Spawned.windowsPrograms(line)], ['calc']);
-	assert(Date.now() - started < 2000, 'the name-table reader must stay linear');
+	const row = (cells) => `"alpha"${'\t""'.repeat(cells)} Run("calc.exe")`;
+	assert.deepEqual([...Spawned.windowsPrograms(row(24))], ['calc']);
+	// Three times the cells: 3 when linear, 65536 when each cell doubles the work.
+	const growth = costRatio(
+		() => Spawned.windowsPrograms(row(24)),
+		() => Spawned.windowsPrograms(row(8))
+	);
+	assert(growth < 30, `the name-table reader must stay linear, 3 times the cells cost ${growth}`);
 });
 
 check('an Exe property read is not a program, a file name in any case is', () => {

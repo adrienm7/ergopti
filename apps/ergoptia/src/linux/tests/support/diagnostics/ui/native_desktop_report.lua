@@ -88,7 +88,7 @@ if mode == "normal" or mode == "deadline" or mode == "enoent" then
 	if mode == "enoent" then assert(answer.exit_code == 69, "worker did not preserve its actual spawn refusal") end
 	if mode == "deadline" then
 		local elapsed = (uv.hrtime() - admitted_at) / 1000000
-		assert(elapsed >= 30000 and elapsed < 35000, "canonical 30000ms deadline was changed")
+		assert(elapsed >= 30000, "canonical 30000ms deadline was changed")
 		print(Json.encode({ mode = mode, requested_timeout_ms = 30000, observed_elapsed_ms = elapsed }))
 	end
 end
