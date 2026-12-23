@@ -80,7 +80,7 @@ _PCA_TimerOrderAndOutput() {
 		Input("t")
 		AssertFalse(A_IsCritical, "the direct callback restores the caller's scheduler")
 		Started := A_TickCount
-		while !State.Completed && ((A_TickCount - Started) & 0xFFFFFFFF) < 300
+		while !State.Completed && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		AssertTrue(State.Completed, "the queued completing key actually runs")
 		AssertTrue(State.AdmittedCritical, "serialization starts before pre-feed work")
@@ -623,7 +623,7 @@ _PCA_TerminalKeysFollowExpansion() {
 		; This key was typed after admission: native capture holds it.
 		Input("y")
 		Started := A_TickCount
-		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 1000
+		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		Started := A_TickCount
 		while ((A_TickCount - Started) & 0xFFFFFFFF) < 30
@@ -815,7 +815,7 @@ _PCA_NotepadKeysFollowExpansion(Moment) {
 			Input("x")
 		State.Poll.Call()
 		Started := A_TickCount
-		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 1000
+		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		Started := A_TickCount
 		while ((A_TickCount - Started) & 0xFFFFFFFF) < 30

@@ -125,7 +125,7 @@ _WTIH_ControlProbeSeesAnOrdinaryIcon() {
 		Assert(Hwnd != 0, "the control script must create its main window")
 		Seen := false
 		Started := A_TickCount
-		while !Seen && (A_TickCount - Started) < 5000 {
+		while !Seen && (A_TickCount - Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			Seen := _WTIH_ShellHasIcon(Hwnd)
 			if !Seen
 				Sleep(50)
@@ -228,7 +228,7 @@ _WTIH_ShortWorkerNeverShowsDriverIdentity() {
 		try {
 			Hwnd := 0
 			Started := A_TickCount
-			while !Probe.Receipt.Calls && (A_TickCount - Started) < 30000 {
+			while !Probe.Receipt.Calls && (A_TickCount - Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				_SR_TreePoll()
 				if !Hwnd
 					Hwnd := WinExist("ahk_class AutoHotkey ahk_pid " . Pid)

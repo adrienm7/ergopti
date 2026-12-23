@@ -209,7 +209,7 @@ _UCHRealWorker() {
 		Workers.Push(Loader)
 		Assert(Loader.start())
 		Started := A_TickCount
-		while !Results.Length && TickElapsed(Started) < 10000
+		while !Results.Length && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(1, Results.Length, "Real metadata worker must complete")
 		AssertEqual(0, Results[1]["code"], "Real packaged interpreter must run /script worker")
@@ -219,7 +219,7 @@ _UCHRealWorker() {
 		Workers.Push(Runner)
 		Assert(Runner.start())
 		Started := A_TickCount
-		while Results.Length < 2 && TickElapsed(Started) < 10000
+		while Results.Length < 2 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(2, Results.Length, "Real callback worker must complete")
 		AssertEqual(0, Results[2]["code"])
@@ -255,7 +255,7 @@ _UCHRealTypedCallbacks() {
 			Workers.Push(Worker), Before := Results.Length
 			Assert(Worker.start())
 			Started := A_TickCount
-			while Results.Length == Before && TickElapsed(Started) < 10000
+			while Results.Length == Before && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(Before + 1, Results.Length, "the real typed callback must complete")
 			AssertEqual(0, Results[-1]["code"])
@@ -361,7 +361,7 @@ _UCHRealCancellationAndErrors() {
 		Workers.Push(Worker)
 		Assert(Worker.start())
 		Started := A_TickCount
-		while !FSStrictExists(PidPath) && TickElapsed(Started) < 10000
+		while !FSStrictExists(PidPath) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(FSStrictExists(PidPath), "Real callback must launch its fixture descendant")
 		ChildPid := _UCHReadFixturePid(PidPath)
@@ -379,7 +379,7 @@ _UCHRealCancellationAndErrors() {
 		Workers.Push(Failing)
 		Assert(Failing.start())
 		Started := A_TickCount
-		while !Failures.Length && TickElapsed(Started) < 10000
+		while !Failures.Length && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(1, Failures.Length)
 		Assert(Failures[1]["code"] != 0, "Real factory failure must be visible to the loader")
@@ -455,7 +455,7 @@ _UCHDisableCancelsFactory() {
 		Assert(FSWriteCreateDurable(Path, Source))
 		Assert(UserHotstringsSetEnabled(true), "Explicit enable must start the actual source loader")
 		Started := A_TickCount
-		while !FSStrictExists(PidPath) && TickElapsed(Started) < 10000
+		while !FSStrictExists(PidPath) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(FSStrictExists(PidPath), "Real loading factory must launch its fixture descendant")
 		Pid := _UCHReadFixturePid(PidPath)

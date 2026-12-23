@@ -618,7 +618,7 @@ _GSWO_NativeCaptureFails() {
 
 _GSWO_WaitCalls(Calls) {
 	Started := A_TickCount
-	while Calls.Length = 0 && TickElapsed(Started) < 2000
+	while Calls.Length = 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 }
 

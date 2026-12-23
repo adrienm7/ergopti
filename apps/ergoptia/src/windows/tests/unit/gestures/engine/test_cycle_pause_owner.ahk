@@ -74,7 +74,7 @@ _GCFO_Case(Family, Mode) {
 			["/ErrorStdOut=UTF-8", Script, Family, Mode, Root, Hash, RuntimeHash], _GCFO_Done.Bind(State))
 		AssertTrue(Handle.start(), "the exact native focus child must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 15000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

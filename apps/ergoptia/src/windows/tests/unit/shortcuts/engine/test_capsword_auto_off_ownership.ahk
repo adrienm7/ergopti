@@ -38,7 +38,7 @@ _CWAOO_PauseForRearm(State) {
 		return
 	SetTimer(State.Timer, -1)
 	Started := A_TickCount
-	while !State.Rearmed && !IsObject(State.Error) && A_TickCount - Started < 2000
+	while !State.Rearmed && !IsObject(State.Error) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 	if !State.Rearmed && !IsObject(State.Error)
 		State.Error := Error("The real replacement timer did not run during the retained callback.")
@@ -84,7 +84,7 @@ _CWAOO_Case(Route) {
 			HookDispatcher.Dispatch(HookDispatcherConst.EVT_KB_CHAR, 0, "`t")
 		else if Route == "idle" {
 			Started := A_TickCount
-			while State.Pauses == 0 && A_TickCount - Started < 2000
+			while State.Pauses == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(1)
 		} else
 			throw ValueError("Unknown CapsWord ownership fixture route.")

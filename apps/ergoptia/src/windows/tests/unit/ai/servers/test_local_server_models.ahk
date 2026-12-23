@@ -597,7 +597,7 @@ _LSM_NativeTimerOneShot() {
 	try {
 		AssertEqual(true, Owner._NativeTimer(Callback, -20), "native one-shot acknowledges arm")
 		WaitingSince := A_TickCount
-		while Observed["calls"] == 0 && ((A_TickCount - WaitingSince) & 0xFFFFFFFF) < 1000
+		while Observed["calls"] == 0 && ((A_TickCount - WaitingSince) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(1, Observed["calls"], "actual native callback must execute")
 		Sleep(80)

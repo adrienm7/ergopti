@@ -138,7 +138,7 @@ _CRDC_Run(Mode) {
 			"no native restore lock may escape settlement")
 		AssertTrue(FSWriteCreateDurable(Root . "\after.request", "copy"))
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -477,7 +477,7 @@ _E2E_TextSenderNulReceiver(Position, FromJson := false) {
         TextSend(Text, Map("mode", "direct"), _E2E_TextSenderComplete.Bind(State))
         if Legal {
             Started := A_TickCount
-            while Control.Value != Before . Text && A_TickCount - Started < 1000
+            while Control.Value != Before . Text && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(10)
         } else
             Sleep(50)

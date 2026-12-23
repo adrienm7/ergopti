@@ -140,7 +140,7 @@ _GKO_Case(Mode) {
 		AssertTrue(Handle.start(), "the exact gesture ownership child must start")
 		Pid := Handle.processId()
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

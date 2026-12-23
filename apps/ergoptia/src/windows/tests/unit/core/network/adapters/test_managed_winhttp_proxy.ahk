@@ -103,7 +103,7 @@ _MWP_Get(Settings) {
 	Request.Open("GET", "http://origin.invalid/proxied", true)
 	AssertTrue(Request.Send(), "the managed request must dispatch")
 	Begin := A_TickCount
-	while !Request.WaitForResponse(0) && TickElapsed(Begin) < 45000 {
+	while !Request.WaitForResponse(0) && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		_SR_TreePoll()
 		Sleep(10)
 	}

@@ -25,7 +25,7 @@ _LPOL_Sequence(Mode, Fx, Lines, Sent, State, Schedule, Focus) {
 		PreviousCritical := Critical("Off")
 		try {
 			Started := A_TickCount
-			while IsObject(_LLM_Bridge_PrefixObserver) && TickElapsed64(Started) < 1500
+			while IsObject(_LLM_Bridge_PrefixObserver) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 		} finally Critical(PreviousCritical)
 		AssertFalse(IsObject(_LLM_Bridge_PrefixObserver), "the real one-shot callback must finish and withdraw its actual global owner")

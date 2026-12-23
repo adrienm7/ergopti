@@ -6,7 +6,7 @@
 ; Stands in for the readers Windows wakes after every clipboard change
 ; (explorer.exe, cbdhsvc, msrdc.exe, clipboard managers): a clipboard format
 ; listener that, on the change carrying the expected payload, opens the lock,
-; holds it for a fixed time, then closes it. That open is what makes a target's
+; holds it until the parent releases it, then closes it. That open is what makes a target's
 ; single paste open fail. It never changes clipboard data.
 ; ==============================================================================
 
@@ -28,6 +28,18 @@ _CUR_Open() {
 			throw Error("the woken reader could not open the clipboard")
 		Sleep(1)
 	}
+}
+
+; Holds the lock until the parent publishes "release", then HoldMs more: the
+; parent decides when the reader lets go, so no test compares two clocks.
+_CUR_HoldUntilReleased(Root, HoldMs, SettleMs) {
+	Started := A_TickCount
+	while !FileExist(Root . "\release") {
+		if A_TickCount - Started >= 2 * SettleMs
+			throw Error("the parent never released the reader")
+		DllCall("Kernel32\Sleep", "UInt", 1)
+	}
+	DllCall("Kernel32\Sleep", "UInt", HoldMs)
 }
 
 _CUR_ReadText() {
@@ -54,7 +66,7 @@ _CUR_OnUpdate(*) {
 				return 0
 			FileAppend(String(A_ScriptHwnd), _CUR.Root . "\held.pending", "UTF-8-RAW")
 			FileMove(_CUR.Root . "\held.pending", _CUR.Root . "\held")
-			DllCall("Kernel32\Sleep", "UInt", _CUR.HoldMs)
+			_CUR_HoldUntilReleased(_CUR.Root, _CUR.HoldMs, _CUR.SettleMs)
 			_CUR.Held := true
 		} finally {
 			if !DllCall("User32\CloseClipboard", "Int")

@@ -354,7 +354,7 @@ _RPA_ExactNativeShutdownEnvelope(Scenario := "program") {
 		try {
 			AssertEqual(1, Handle.start(), "the exact production shutdown child starts")
 			Started := A_TickCount
-			while !State["calls"] && TickElapsed(Started) < 10000 {
+			while !State["calls"] && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				_SR_TreePoll()
 				Sleep(10)
 			}
@@ -522,7 +522,7 @@ _RPA_IndependentLiteralScript(Context) {
 		AssertEqual("", NativeState["TmpFile"], "discard mode allocates no capture file")
 		AssertEqual("", NativeState["CaptureDir"], "discard mode allocates no capture directory")
 		Started := A_TickCount
-		while !FileExist(Context["output"]) && TickElapsed(Started) < 5000
+		while !FileExist(Context["output"]) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(FileExist(Context["output"]) != "", "the actual independent script records every argument before exit")
 		AssertEqual(Expected, FSReadUtf8Exact(Context["output"]),

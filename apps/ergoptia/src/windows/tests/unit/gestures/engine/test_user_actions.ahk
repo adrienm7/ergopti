@@ -264,7 +264,7 @@ _UAN_Run(Command, Output, State) {
 		if _UserCommandEntries.Has(State.Binding)
 			State.Entry := _UserCommandEntries[State.Binding]
 		Started := A_TickCount
-		while _UserCommandEntries.Has(State.Binding) && TickElapsed64(Started) < 30000
+		while _UserCommandEntries.Has(State.Binding) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(20)
 		; Retiring a timeout afterward cannot turn the original deadline green.
 		Record["finished"] := !_UserCommandEntries.Has(State.Binding)

@@ -78,7 +78,7 @@ _RQS_RealRefusalWaitsForNativeExit() {
 			if Record is Map && !Record["stop_requested"]
 				ReloadTerminalHandoffRefuse(Record, "native regression cleanup")
 			Started := A_TickCount
-			while State.Successor["handle"] && A_TickCount - Started < 5000
+			while State.Successor["handle"] && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(0, State.Successor["handle"], "Native cleanup must retain the case until actual physical retirement.")
 		}

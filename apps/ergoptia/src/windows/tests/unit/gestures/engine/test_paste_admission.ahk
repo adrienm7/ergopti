@@ -175,7 +175,7 @@ _GPA_TimerWindow(Route, State) {
 			SetTimer(RestoreTimer, -SEND_INSTANT_PASTE_DELAY_MS)
 		} finally Critical(TimerCritical)
 		Started := A_TickCount
-		while (!State.Dispatched || !State.Restores) && A_TickCount - Started < 3000
+		while (!State.Dispatched || !State.Restores) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		if IsObject(State.Error)
 			throw State.Error

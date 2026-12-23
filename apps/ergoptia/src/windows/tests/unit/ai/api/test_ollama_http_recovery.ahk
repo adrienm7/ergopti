@@ -37,7 +37,7 @@ _OllamaHttp_NativeRecovery(BodyKind, ExpectedOffer, RetirementWitness := 0) {
 		PeerPid := 0
 		_LLM_CurlArtifactRun(Command, Directory, "Hide", &PeerPid, &PeerOwner)
 		Started := A_TickCount
-		while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < 5000
+		while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(FileExist(ReadyPath), "the native service must publish its actual bound port")
 		Ready := FileRead(ReadyPath, "UTF-8-RAW")
@@ -59,7 +59,7 @@ _OllamaHttp_NativeRecovery(BodyKind, ExpectedOffer, RetirementWitness := 0) {
 		if IsObject(RetirementWitness)
 			Entry["test_retirement_witness"] := RetirementWitness
 		Started := A_TickCount
-		while State["successes"] + State["failures"].Length == 0 && TickElapsed(Started) < 10000
+		while State["successes"] + State["failures"].Length == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		PostOwner := Entry.Get("process_owner", 0)
 		AssertTrue(PostOwner is Map, "strict real tags admission must retain the actual native POST owner")
@@ -70,13 +70,13 @@ _OllamaHttp_NativeRecovery(BodyKind, ExpectedOffer, RetirementWitness := 0) {
 		AssertEqual(1, State["failures"].Length, "the actual native HTTP404 settles exactly one failure")
 
 		Started := A_TickCount
-		while !PostOwner.Get("released", false) && TickElapsed(Started) < 5000
+		while !PostOwner.Get("released", false) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(PostOwner.Get("released", false), "the exact native POST Job must acknowledge retirement")
 		AssertTrue(PostOwner.Get("terminal", 0) is Map, "the real POST Job retains its native completion receipt")
 		AssertEqual(0, PostOwner["terminal"]["exit"], "HTTP404 is independent of a successful native transport exit")
 		Started := A_TickCount
-		while !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < 5000
+		while !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(_LLM_CurlProcessExited(PeerOwner), "the real server completes tags and the HTTP404 response")
 		PeerExit := 0, Diagnostic := ""
@@ -124,14 +124,14 @@ _OllamaHttp_NativeRecovery(BodyKind, ExpectedOffer, RetirementWitness := 0) {
 				if !(Owner is Map)
 					continue
 				Released := _LLM_CurlReleaseProcess(Owner, true), Started := A_TickCount
-				while !Released && TickElapsed(Started) < 5000 {
+				while !Released && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 					Sleep(10)
 					Released := _LLM_CurlReleaseProcess(Owner, true)
 				}
 				AssertTrue(Released, "an exact native fixture process must retire before its private files")
 			}
 			Started := A_TickCount
-			while !LLM_AuxRetryCleanupDebt() && TickElapsed(Started) < 5000
+			while !LLM_AuxRetryCleanupDebt() && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(0, _LLM_AuxCleanupDebt.Count, "the fixture must settle all actual auxiliary cleanup debt")
 		} finally {

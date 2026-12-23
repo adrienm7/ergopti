@@ -123,7 +123,7 @@ _LEA_WithFixture(Body) {
 		LLM_AuxRetirePrefix("ollama_enable_admission")
 		Started := A_TickCount
 		while !(CleanupAcknowledged := LLM_AuxRetryCleanupDebt() && LLM_CurlRetryCleanupDebt())
-				&& ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+				&& ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		; Unexpected real native debts remain owned even when the fixture fails.
 		for Id, Debt in _LLM_AuxCleanupDebt
@@ -353,7 +353,7 @@ _LEA_NativeServerCase(State, Status, Body, Expected) {
 		AssertTrue(LLM_Menu_OnToggle(State["port"]), "the real toggle must launch the genuine curl version request")
 		Started := A_TickCount
 		RequestLine := ""
-		while RequestLine != "GET /api/version HTTP/1.1" && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000 {
+		while RequestLine != "GET /api/version HTTP/1.1" && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			try RequestLine := Trim(FileRead(RequestPath, "UTF-8"))
 			if RequestLine != "GET /api/version HTTP/1.1"
 				Sleep(5)
@@ -363,7 +363,7 @@ _LEA_NativeServerCase(State, Status, Body, Expected) {
 		AssertEqual(0, State["writes"])
 		AssertTrue(FSWrite(ReleasePath, "release"))
 		Started := A_TickCount
-		while State["applies"] + State["notices"] == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+		while State["applies"] + State["notices"] == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		AssertEqual(Expected, _LLM_Menu["enabled"], "actual transport result must agree with durable enable admission")
 		AssertEqual(Expected ? 1 : 0, State["writes"])
@@ -371,7 +371,7 @@ _LEA_NativeServerCase(State, Status, Body, Expected) {
 		AssertEqual(Expected ? 0 : 1, State["notices"], "a real HTTP/schema refusal remains explained and off")
 		AssertContains(FileRead(ConfigurationFile, "UTF-8"), Expected ? "enabled = true" : "enabled = false")
 		Started := A_TickCount
-		while ServerReceipt.Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000 {
+		while ServerReceipt.Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(5)
 		}

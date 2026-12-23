@@ -5,13 +5,25 @@
 ; DESCRIPTION:
 ; A separate process stands in for the readers Windows wakes after every
 ; clipboard change (explorer.exe, clipboard history): it holds the global lock
-; for a fixed time, then closes it. It never changes clipboard data.
+; until its parent releases it, then closes it. It never changes clipboard data.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
 #Warn All, StdOut
+
+; Holds the lock until the parent publishes "release", then HoldMs more: the
+; parent decides when the reader lets go, so no test compares two clocks.
+_CRH_HoldUntilReleased(Root, HoldMs, SettleMs) {
+	Started := A_TickCount
+	while !FileExist(Root . "\release") {
+		if A_TickCount - Started >= 2 * SettleMs
+			throw Error("the parent never released the reader")
+		DllCall("Kernel32\Sleep", "UInt", 1)
+	}
+	DllCall("Kernel32\Sleep", "UInt", HoldMs)
+}
 
 _CRH_Main() {
 	if A_Args.Length != 3
@@ -33,7 +45,7 @@ _CRH_Main() {
 		; The receipt names this lock's window, published only once it is held.
 		FileAppend(String(A_ScriptHwnd), Root . "\held.pending", "UTF-8-RAW")
 		FileMove(Root . "\held.pending", Root . "\held")
-		DllCall("Kernel32\Sleep", "UInt", HoldMs)
+		_CRH_HoldUntilReleased(Root, HoldMs, SettleMs)
 	} finally {
 		if !DllCall("User32\CloseClipboard", "Int")
 			throw Error("the known reader must close its own lock")

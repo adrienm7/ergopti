@@ -39,7 +39,7 @@ _HCLT_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root], _HCLT_Done.Bind(State))
 		AssertTrue(Handle.start(), "The private collection component must actually start.")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed64(Started) < 30000 {
+		while State.Calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

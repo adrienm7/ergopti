@@ -105,7 +105,7 @@ _HCPR_Case(Mode) {
 		_HC_ProbeSend(Run, "proxy_pac", Url, Map("User-Agent", HC_PROBE_USER_AGENT),
 			20000, _HC_PacAnswer, A_TickCount, Port)
 		Started := A_TickCount
-		while State.Answers.Length == 0 && !IsObject(State.Failure) && TickElapsed(Started) < 22000 {
+		while State.Answers.Length == 0 && !IsObject(State.Failure) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
