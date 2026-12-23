@@ -67,12 +67,13 @@ LayoutExtension_Roots(LocalDir) {
  * @param {String} BundledDir - Shipped registry folder, or empty.
  * @param {Map|Integer} Transport - Existing registry transport collaborator.
  * @param {String} LayoutText - Already verified layout bytes.
- * @param {Func} OnDone - Receives success and an optional error diagnostic.
+ * @param {Func} OnDone - Receives success, an error diagnostic and the presentation
+ *   kind of an unanswered download's network report ("" for none).
  */
 LayoutExtension_Acquire(Entry, LocalDir, BundledDir, Transport, LayoutText, OnDone) {
 	Problem := LayoutExtension_Problem(Entry)
 	if Problem != "" {
-		OnDone.Call(false, Problem)
+		OnDone.Call(false, Problem, "")
 		return
 	}
 	State := Map("entry", Entry, "local", LocalDir, "bundled", BundledDir, "transport", Transport,
@@ -80,11 +81,11 @@ LayoutExtension_Acquire(Entry, LocalDir, BundledDir, Transport, LayoutText, OnDo
 	_LayoutExtensionNext(State)
 }
 
-_LayoutExtensionFinish(State, Ok, Detail := "") {
+_LayoutExtensionFinish(State, Ok, Detail := "", NetworkKind := "") {
 	if State["finished"]
 		return
 	State["finished"] := true
-	State["done"].Call(Ok, Detail)
+	State["done"].Call(Ok, Detail, NetworkKind)
 }
 
 _LayoutExtensionMatches(Item, Text) {
@@ -143,7 +144,8 @@ _LayoutExtensionDownloaded(State, Item, Position, Status, Etag, Err, OutputOwner
 			throw Error("Cannot retire the owned registry extension response.")
 		State["content"][Item["path"]] := Text
 	} catch as Failure {
-		_LayoutExtensionFinish(State, false, Failure.Message)
+		_LayoutExtensionFinish(State, false, Failure.Message,
+			LayoutRegistry_NetworkKind(OutputOwner, () => !State["finished"]))
 		return
 	}
 	_LayoutExtensionNext(State)

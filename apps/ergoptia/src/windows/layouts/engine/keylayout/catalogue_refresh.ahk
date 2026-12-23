@@ -192,14 +192,9 @@ _LayoutCatalogueOnIndex(Owner, LocalDir, Cached, Bundled, Status, Etag, Err, Out
 			"detail", ReadFailure != "" ? ReadFailure : "the registry index exceeds the download bound or cannot be read"), Cached, Bundled)
 	; The presentation kind of an unanswered request's managed-network report,
 	; as the Lua catalogue keeps it (catalogue.lua resolve_index)
-	if (IsObject(OutputOwner) && OutputOwner.HasProp("UnansweredRequest") && IsObject(OutputOwner.UnansweredRequest)) {
-		Request := OutputOwner.UnansweredRequest
-		OutputOwner.UnansweredRequest := 0
-		Kind := Outcome["error"] is Map ? ManagedNetworkFailureWindows_Kind(
-			ManagedNetworkFailureWindows_FromTransport(Request, () => _LayoutCatalogueRefreshCurrent(Owner))) : ""
-		if (Kind != "")
-			Outcome["error"]["kind"] := Kind
-	}
+	Kind := LayoutRegistry_NetworkKind(OutputOwner, () => _LayoutCatalogueRefreshCurrent(Owner))
+	if (Kind != "" && Outcome["error"] is Map)
+		Outcome["error"]["kind"] := Kind
 	if Outcome["store"] {
 		try {
 			if !OutputOwner.Publish(LocalDir . Settings["index_file"])

@@ -1029,10 +1029,10 @@ function M.install(id, on_done, deps)
 		return false
 	end
 	if not acquire_slot(id, "install", on_done) then return false end
-	local function finish(ok, code_or_detail, detail)
+	local function finish(ok, code_or_detail, detail, network_kind)
 		if not current(epoch) then return end
 		_busy = nil
-		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true)
+		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true, network_kind)
 		if ok then on_done(true, code_or_detail) else on_done(false, code_or_detail, detail, user_message(deps, code_or_detail)) end
 	end
 	Logger.start(LOG, "Installing the '%s' layout…", id)
@@ -1046,7 +1046,8 @@ function M.install(id, on_done, deps)
 	M.refresh(function(outcome)
 		if not current(epoch) then return end
 		if not outcome.index then
-			finish(false, M.FAILURE_DOWNLOAD, outcome.error and outcome.error.detail or "no registry index")
+			local problem = outcome.error or { detail = "no registry index" }
+			finish(false, M.FAILURE_DOWNLOAD, problem.detail, problem.kind)
 			return
 		end
 		local entry = Registry.find_entry(outcome.index, id)
@@ -1068,10 +1069,10 @@ function M.install(id, on_done, deps)
 				return type(deps.bundled_dir) == "string" and deps.read(deps.bundled_dir .. rel) or nil
 			end,
 			transport = deps.transport,
-		}, function(ok, detail)
+		}, function(ok, detail, report)
 			if not current(epoch) then return end
 			if not ok then
-				finish(false, M.FAILURE_DOWNLOAD, detail)
+				finish(false, M.FAILURE_DOWNLOAD, detail, type(report) == "table" and report.kind or nil)
 				return
 			end
 			if entry.extension ~= nil then

@@ -222,20 +222,22 @@ local function failure_reason(url, status, err)
 end
 
 --- Downloads one layout described by an index entry and verifies it.
---- transport.get(url, headers, timeout_ms, callback(status, body, err, headers))
+--- transport.get(url, headers, timeout_ms, callback(status, body, err, headers, report))
 --- must call back exactly once and bound the request; transport.sha256(text,
 --- callback(hex, err)) digests the bytes. on_done(true, layout_text) or
---- on_done(false, reason) is called exactly once; nothing is written here.
+--- on_done(false, reason, report) is called exactly once, report being the
+--- managed-network report of an unanswered request (nil otherwise); nothing is
+--- written here.
 --- @param settings table Result of M.resolve().
 --- @param entry table Registry index entry of the layout.
 --- @param transport table { get, sha256 }.
 --- @param on_done function Terminal callback.
 function M.fetch_layout(settings, entry, transport, on_done)
 	local finished = false
-	local function finish(ok, detail)
+	local function finish(ok, detail, report)
 		if finished then return end
 		finished = true
-		on_done(ok, detail)
+		on_done(ok, detail, report)
 	end
 	if type(entry) ~= "table" or not M.is_valid_id(entry.id) then
 		finish(false, "the registry entry names no valid layout id")
@@ -249,9 +251,9 @@ function M.fetch_layout(settings, entry, transport, on_done)
 		return
 	end
 	local url = M.raw_url(settings, entry.file)
-	transport.get(url, { ["User-Agent"] = M.USER_AGENT }, settings.timeout_ms, function(status, body, err)
+	transport.get(url, { ["User-Agent"] = M.USER_AGENT }, settings.timeout_ms, function(status, body, err, _headers, report)
 		if tonumber(status) ~= 200 or type(body) ~= "string" then
-			finish(false, failure_reason(url, status, err))
+			finish(false, failure_reason(url, status, err), report)
 			return
 		end
 		transport.sha256(body, function(digest, digest_err)

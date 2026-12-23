@@ -1156,6 +1156,16 @@ helpers.describe("layout manager: cold input-source conventions (iso-typing-conv
 end)
 
 
+require("tests.lua.layouts.offline_install_contract")(helpers, {
+	manager = manager,
+	run = run,
+	index_url = INDEX_URL,
+	index_text = INDEX_TEXT,
+	layout_url = ERGOL_URL,
+	layout_text = registry_file("ergol/ergol.keylayout"),
+	logger = "core.logger.engine.logger",
+})
+
 require("tests.lua.layouts.installed_manager_contract")(helpers, Json, {
 	manager = manager,
 	run = run,
