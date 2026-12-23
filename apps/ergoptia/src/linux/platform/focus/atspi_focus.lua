@@ -68,7 +68,6 @@ local function load_native_backend()
 		typedef struct { void *type; unsigned int references; void *data;
 			AtspiAccessible *accessible; int64_t states; } ErgoptiAtspiStateSet;
 		unsigned int atspi_accessible_get_role(AtspiAccessible *obj, void **error);
-		char *atspi_accessible_get_name(AtspiAccessible *obj, void **error);
 		unsigned int atspi_accessible_get_process_id(AtspiAccessible *obj, void **error);
 		GHashTable *atspi_accessible_get_attributes(AtspiAccessible *obj, void **error);
 		void *g_hash_table_lookup(GHashTable *hash_table, const void *key);
@@ -152,18 +151,6 @@ local function load_native_backend()
 		if release_error(error_slot) or not pid or pid <= 0 then return nil end
 		return pid
 	end
-	--- Copies an object's accessible name; a frame's is its window title.
-	--- @return string|nil name "" for an object without a name, nil when unread.
-	function backend.name(node)
-		local name_error = ffi.new("void *[1]")
-		local name = atspi.atspi_accessible_get_name(node, name_error)
-		if release_error(name_error) then return nil end
-		if name == nil then return "" end
-		local copied = ffi.string(name)
-		glib.g_free(name)
-		return copied
-	end
-
 	function backend.identity(node)
 		local identity = { name = "", attributes = {} }
 		local native = NativeIdentity.capture and NativeIdentity.capture(node)
@@ -171,7 +158,7 @@ local function load_native_backend()
 			identity.native_bus_name = native.native_bus_name
 			identity.native_object_path = native.native_object_path
 		end
-		identity.name = backend.name(node)
+		identity.name = require("platform.focus.atspi_object_name").read(node)
 		if identity.name == nil then return nil end
 
 		local attrs_error = ffi.new("void *[1]")
@@ -573,18 +560,6 @@ function M._native_watch_selection_length(handles)
 	local length = handles.backend.selection_length(handles.focus)
 	if type(length) ~= "number" or length < 0 or length % 1 ~= 0 then return nil end
 	return length
-end
-
---- Reads the title of the window that holds the retained focused field.
---- libatspi stores the name a name event carries before it calls the listener,
---- so this asks the application nothing.
---- @param handles table|nil Worker-owned native references.
---- @return string|nil title nil when it cannot be read.
-function M._native_watch_window_title(handles)
-	if not handles or not handles.window or type(handles.backend) ~= "table"
-		or type(handles.backend.name) ~= "function" then return nil end
-	local title = handles.backend.name(handles.window)
-	return type(title) == "string" and title or nil
 end
 
 --- Releases every GObject owned by the resident worker's exact focus receipt.
