@@ -1,4 +1,4 @@
-﻿; tests/unit/shortcuts/engine/test_capsword_touch.ahk
+﻿; tests/unit/shortcuts/engine/capsword/test_capsword_touch.ahk
 
 ; ==============================================================================
 ; MODULE: Tests — CapsWord Touch and the Raw Input Hub

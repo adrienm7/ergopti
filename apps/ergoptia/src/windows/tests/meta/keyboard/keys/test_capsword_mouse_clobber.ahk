@@ -14,7 +14,7 @@
 ; fan-out from reaching other subscribers reliably while CapsWord is active.
 ;
 ; The fix removed the static hotkeys; the listeners subscribe through
-; HookDispatcher, which unit/shortcuts/engine/test_capsword_auto_off.ahk and
+; HookDispatcher, which unit/shortcuts/engine/capsword/test_capsword_auto_off.ahk and
 ; test_capsword_state.ahk drive by behaviour. A static hotkey cannot be
 ; observed without registering it, so its absence stays a source guard.
 ; ==============================================================================

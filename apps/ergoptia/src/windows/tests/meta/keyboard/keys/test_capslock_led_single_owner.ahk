@@ -29,7 +29,7 @@
 
 ; The LED condition (CapsWord or genuine CapsLock intent, never the nav layer, never
 ; a read-back of the bit it writes) is pinned by behaviour in
-; unit/shortcuts/engine/test_capsword_state.ahk and by the native probe below.
+; unit/shortcuts/engine/capsword/test_capsword_state.ahk and by the native probe below.
 
 ; ToggleCapsLock must delegate the LED to the single owner instead of driving it
 ; directly, so it can never leave the LED disagreeing with CapsWord/layer state.

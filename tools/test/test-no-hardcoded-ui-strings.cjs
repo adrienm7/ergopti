@@ -78,11 +78,6 @@ const PROPER_NOUNS = /Ergopti(?:Plus|\+)?|\b(?:Ollama|MLX|HuggingFace|GitHub)\b/
 // matches anything fails, so an exemption cannot outlive its reason.
 const ALLOWED = [
 	{
-		file: 'windows/core/lifecycle/engine/bundle.ahk',
-		sink: 'Ui_MsgBox',
-		reason: 'bundle extraction runs before the locale catalogue is on disk (audit I10)'
-	},
-	{
 		file: 'windows/diagnostics/engine/reports/error_net.ahk',
 		sink: 'Ui_MsgBox',
 		reason: 'the fatal boot handler can fire before i18n is loaded (audit I10)'

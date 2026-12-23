@@ -1,4 +1,4 @@
-﻿; tests/unit/shortcuts/engine/test_capsword_state.ahk
+﻿; tests/unit/shortcuts/engine/capsword/test_capsword_state.ahk
 
 ; ==============================================================================
 ; MODULE: CapsWord State Tests

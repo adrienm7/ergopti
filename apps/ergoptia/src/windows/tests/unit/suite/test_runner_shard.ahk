@@ -59,7 +59,7 @@ _RSH_GroupRules() {
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\engine\personal\test_user_hotstrings.ahk"))
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\engine\test_dynamic_hotstrings_module.ahk"))
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\test_user_hotstrings_native.ahk"))
-	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\shortcuts\engine\test_capsword_auto_off.ahk"))
+	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\shortcuts\engine\capsword\test_capsword_auto_off.ahk"))
 	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\shortcuts\engine\take_note\test_async_job.ahk"))
 	AssertEqual("hotstrings-shortcuts", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\hotstrings\engine\expander\test_kbd_register.ahk"))
 	AssertEqual("keymap-gestures", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\keyboard\engine\tap_hold\test_loader.ahk"))

@@ -1,4 +1,4 @@
-﻿; tests/unit/shortcuts/engine/test_caps_word_auto_off_policy.ahk
+﻿; tests/unit/shortcuts/engine/capsword/test_caps_word_auto_off_policy.ahk
 
 ; ==============================================================================
 ; MODULE: CapsWord Auto-Off Policy Corpus

@@ -1,4 +1,4 @@
-﻿; tests/unit/shortcuts/engine/test_capsword_auto_off.ahk
+﻿; tests/unit/shortcuts/engine/capsword/test_capsword_auto_off.ahk
 
 ; ==============================================================================
 ; MODULE: CapsWord Auto-Off Listeners
@@ -585,7 +585,7 @@ Test("capsword auto-off: the ring of sent characters reports to CapsWord", _CWAO
 
 #Include test_capsword_auto_off_ownership.ahk
 
-; Append to tests/unit/shortcuts/engine/test_capsword_auto_off.ahk.
+; Append to tests/unit/shortcuts/engine/capsword/test_capsword_auto_off.ahk.
 _CWAOD_End(State, Reason, Kind) {
     global CapsWordEnabled
     State["ends"] += 1

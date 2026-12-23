@@ -19,6 +19,8 @@ local Fields = require("tap_hold.engine.tap_dance_fields")
 local Session = require("tests.support.keyboard.tap_dance_session")
 local with_session, HEAD = Session.with_session, Session.HEAD
 local MAX = require("tap_hold.engine.loader").tap_dance_fields().max_count
+-- Five events of a double tap, each free to answer with one small table.
+local MAX_BYTES_PER_DOUBLE_TAP = 1024
 
 local function spec(overrides)
 	local base = { taps = { [1] = "tap" }, holds = {}, term_ms = 200, interrupt = "hold", max_count = MAX }
@@ -91,20 +93,27 @@ helpers.describe("tap dance: the shared machine", function()
 		helpers.assert_eq({ slot, times }, { 1, 1 })
 	end)
 
-	helpers.it("(tap-dance-perf) runs a hundred thousand double taps well under a frame each", function()
-		-- A coarse bound against a pathological regression (a table built per
-		-- event, a scan per tick), not a benchmark: one double tap here costs a
-		-- few hundred nanoseconds on the CI runners.
+	helpers.it("(tap-dance-perf) builds a bounded amount of memory for each double tap", function()
+		-- What a pathological regression costs (a table built per event, a history
+		-- that grows) is counted, never timed: the host's speed does not matter.
 		local machine = TapDance.new(spec({ taps = { [1] = "tap", [2] = "double" }, holds = { [1] = "ctrl" } }))
-		local started = os.clock()
 		local at = 0
-		for _ = 1, 100000 do
-			machine:down(at); machine:tick(at + 10); machine:up(at + 20)
-			machine:down(at + 40); machine:up(at + 60)
-			at = at + 1000
+		local function double_taps(count)
+			collectgarbage("collect"); collectgarbage("stop")
+			local before = collectgarbage("count")
+			for _ = 1, count do
+				machine:down(at); machine:tick(at + 10); machine:up(at + 20)
+				machine:down(at + 40); machine:up(at + 60)
+				at = at + 1000
+			end
+			local bytes = (collectgarbage("count") - before) * 1024 / count
+			collectgarbage("restart")
+			return bytes
 		end
-		local elapsed = os.clock() - started
-		helpers.assert_true(elapsed < 2, string.format("100000 double taps took %.3f s", elapsed))
+		double_taps(1000)
+		local early, late = double_taps(1000), (double_taps(20000) and double_taps(1000))
+		helpers.assert_true(early < MAX_BYTES_PER_DOUBLE_TAP, string.format("one double tap built %.0f bytes", early))
+		helpers.assert_true(late < MAX_BYTES_PER_DOUBLE_TAP, string.format("after many, one built %.0f bytes", late))
 	end)
 end)
 

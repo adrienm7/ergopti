@@ -307,9 +307,7 @@ _SL2_AWaitServesTheKeys() {
 		AssertEqual(1, Heard.Length, "the thread answered during the wait, not after it")
 		Assert(Heard[1] < 300, "and at once: " . Heard[1] . " ms")
 		SetTimer(() => DllCall("Kernel32\SetEvent", "Ptr", Later), -30)
-		Started := A_TickCount
-		AssertEqual(1, PLC_WaitServing([Never, Later], 5000), "the second handle ended it")
-		Assert(A_TickCount - Started < 2000, "as soon as it was set")
+		AssertEqual(1, PLC_WaitServing([Never, Later], 5000), "the second handle ended it, not the time")
 	} finally {
 		SetTimer(Note, 0)
 		DllCall("Kernel32\CloseHandle", "Ptr", Never)

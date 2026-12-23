@@ -765,9 +765,9 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/prefix/test_deferred_pause.ahk
 #Include unit/hotstrings/engine/engine/test_synthetic_sends_declare_buffer_effect.ahk
 #Include unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk
-#Include unit/shortcuts/engine/test_caps_word_auto_off_policy.ahk
-#Include unit/shortcuts/engine/test_capsword_auto_off.ahk
-#Include unit/shortcuts/engine/test_capsword_state.ahk
+#Include unit/shortcuts/engine/capsword/test_caps_word_auto_off_policy.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_auto_off.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_state.ahk
 #Include meta/keyboard/tap_hold/test_suspend_boundary.ahk
 #Include unit/test_updater.ahk
 #Include unit/updater/engine/test_release_fetch.ahk
@@ -835,7 +835,7 @@ InstallSendNoOps()
 #Include unit/shortcuts/engine/workflows/test_screen.ahk
 #Include unit/gestures/adapters/test_touchpad_hid.ahk
 #Include unit/gestures/adapters/test_raw_touchpad_owner.ahk
-#Include unit/shortcuts/engine/test_capsword_touch.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_touch.ahk
 #Include unit/gestures/engine/test_swipe_slot_menu.ahk
 #Include unit/updater/engine/test_constants_single_source.ahk
 #Include unit/core/lifecycle/engine/test_runtime_contract_version.ahk

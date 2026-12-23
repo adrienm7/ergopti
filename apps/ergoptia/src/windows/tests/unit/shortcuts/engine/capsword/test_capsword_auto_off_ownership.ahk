@@ -1,4 +1,4 @@
-﻿; tests/unit/shortcuts/engine/test_capsword_auto_off_ownership.ahk
+﻿; tests/unit/shortcuts/engine/capsword/test_capsword_auto_off_ownership.ahk
 
 ; An older dispatcher snapshot or an ending callback can survive a user's
 ; off/on. Model that exact activation contract without touching the CapsLock
