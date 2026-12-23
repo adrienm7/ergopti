@@ -1168,6 +1168,14 @@ editor_selection_max_chars = 20000
 # AHK: core/process/adapters/uia_worker.ahk (through the request code).
 editor_caret_context_chars = 64
 
+# With no word at the caret either, a new hotstring starts with the last word
+# typed: how long after its last key that word is still kept, in memory only.
+# Five minutes: long enough to look something up and come back, and the delay
+# after which an unattended session usually locks, which forgets the word too.
+# The word is one the user no longer sees, so a longer delay would surprise.
+# Lua: hotstrings/engine/catalogue/typed_word.lua. AHK: typed_word.ahk.
+editor_typed_word_keep_ms = 300000
+
 # What the Accessibility walk of a browser window may visit to find the address
 # bar of a hotstring template's `{url}`: the bar sits within a few levels of the
 # window, so a deeper or wider tree is not walked further.

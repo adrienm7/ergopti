@@ -4,7 +4,7 @@
 --- MODULE: Shortcut of the Hotstring Editor (macOS)
 --- DESCRIPTION:
 --- The shortcut `open_hotstrings_editor` starts a new hotstring with the text
---- selected when it was pressed.
+--- selected when it was pressed, the word at the caret or the last word typed.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The shortcut's rule is the one of the Linux driver
@@ -25,6 +25,7 @@ function M.open_from_shortcut(toggle)
 			return view ~= nil and require("core.ui.ui.builder").is_window_focused(view)
 		end,
 		capture = require("hotstrings.adapters.editor_selection").capture,
+		typed_word = require("hotstrings.engine.expander").last_typed_word,
 		open = Editor.open_with_intent,
 		toggle = toggle,
 	})

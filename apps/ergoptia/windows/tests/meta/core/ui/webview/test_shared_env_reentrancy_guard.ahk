@@ -243,6 +243,50 @@ _WSERG_WarmupLateCompletion() {
 Test("webview_utils: late warmup completions close before host retirement (webview-browser-warmup)",
 	_WSERG_WarmupLateCompletion)
 
+; An exit while the browser still starts: WebView2 answers the destruction of the
+; parent window by calling the completion handler, inside that call.
+_WSERG_ExitGivesUpAPendingController() {
+	Fixture := _WSERG_WarmupFixture()
+	Owner := Fixture.Owner
+	State := Fixture.State
+	Owner.HostFn := (*) => {Hwnd: 123, Destroy: (*) => (State.Calls.Push("destroy"),
+		State.ControllerPromise.FailureFn.Call(OSError(0x80004004)), State.Calls.Push("aborted"))}
+	Owner.Begin()
+	State.Env.Resolve({})
+	AssertTrue(Owner.Retire())
+	AssertEqual(2, State.Calls.Length, "the window goes during the exit, not after the script")
+	AssertEqual("aborted", State.Calls[2], "and the script is still there for its last call")
+	AssertEqual(0, Owner.Host)
+	State.ControllerPromise.Resolve(State.Controller)
+	AssertEqual("close", State.Calls[3], "a controller that still arrives is closed")
+	AssertEqual(0, Owner.Controller)
+	AssertFalse(Owner.Retire(), "a second exit step has nothing left to give up")
+	AssertEqual(3, State.Calls.Length)
+	_WSERG_TheExitStepGivesItUp()
+}
+
+; The step the exit runs, on the driver's own owner.
+_WSERG_TheExitStepGivesItUp() {
+	global _WebView_SharedEnvRetired
+	Owner := _WebView_BrowserWarmOwner()
+	Saved := { Retired: _WebView_SharedEnvRetired, Stopped: Owner.Stopped, Host: Owner.Host, Pending: Owner.ControllerPromise }
+	Destroyed := []
+	try {
+		Owner.Stopped := false
+		Owner.Host := {Hwnd: 123, Destroy: (*) => Destroyed.Push(true)}
+		Owner.ControllerPromise := _WSERG_NeverCompletes()
+		AssertTrue(WebView_StopBrowserWarmup())
+		AssertEqual(1, Destroyed.Length, "the exit cannot wait for the late completion")
+	} finally {
+		_WebView_SharedEnvRetired := Saved.Retired
+		Owner.Stopped := Saved.Stopped
+		Owner.Host := Saved.Host
+		Owner.ControllerPromise := Saved.Pending
+	}
+}
+Test("webview_utils: an exit gives up a controller still being created (exit-during-browser-warmup)",
+	_WSERG_ExitGivesUpAPendingController)
+
 _WSERG_ForegroundJoinsBackground() {
 	global _WebView_SharedEnv, _WebView_SharedEnvCreating, _WebView_SharedEnvBootPromise
 	global _WebView_SharedEnvBackground, _WebView_SharedEnvBackgroundAwaiting

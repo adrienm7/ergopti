@@ -1159,7 +1159,8 @@ local function install_natives(hs, env, arch, machine_root)
 	hs.pathwatcher.new = watcher_factory()
 	hs.caffeinate = hs.caffeinate or {}
 	hs.caffeinate.watcher = hs.caffeinate.watcher or { new = watcher_factory(), systemDidWake = 0,
-		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, screensDidLock = 7, screensDidUnlock = 8 }
+		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, sessionDidResignActive = 6,
+		screensDidLock = 7, screensDidUnlock = 8 }
 end
 
 --- The button a modal dialog answers with; scenarios replace it for the one

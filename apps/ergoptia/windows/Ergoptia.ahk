@@ -1334,7 +1334,7 @@ ReadKeyboardShortcutsConfig()
 #Include settings/engine/scope/scope.ahk
 #Include ../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include hotstrings/engine/catalogue/scope.ahk
-#Include hotstrings/engine/expander/caret_word.ahk
+#Include platform/system/session_end_watch.ahk
 #Include settings/engine/scope/global_scope.ahk
 _BootMetricsCache := CS_Load()
 global _SaveFullConfigReady := true
@@ -1631,6 +1631,8 @@ HSE_DeferredRegistrationStart()
 TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
 ; Off the boot path too: the hotstrings learn which field holds a password.
 TimerArmOneShotMs(SFD_StartFieldWatch.Bind(() => IsCategoryGated("Hotstrings")), 1)
+; And keep the last word typed, for the shortcut that creates a hotstring.
+TimerArmOneShotMs(TypedWord_Start.Bind(SessionEnd_Watch), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
 ; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).

@@ -7,10 +7,11 @@
  * The shortcut that opens the editor, pressed while a text is selected in any
  * application, starts a new hotstring with all of that text: it is in the
  * replacement field, and the caret is in the trigger field. With nothing
- * selected, the word at the caret takes its place.
+ * selected, the word at the caret takes its place, else the last word typed.
  *
  * The host reads the selection before this window takes the focus and hands it
- * over as an intent (openIntent in script.js) whose source is "selection" or "word".
+ * over as an intent (openIntent in script.js) whose source is "selection", "word"
+ * (at the caret) or "typed" (the last one typed).
  *
  * FEATURES & RATIONALE:
  * 1. The whole text, its line breaks and its last one included, spelled as
@@ -35,8 +36,17 @@ var SELECTED_TEXT = (function () {
 	// The line under the field, by what filled it.
 	const FILLED = {
 		selection: 'editor.hotstrings.selection_filled',
-		word: 'editor.hotstrings.word_filled'
+		word: 'editor.hotstrings.word_filled',
+		typed: 'editor.hotstrings.typed_word_filled'
 	};
+
+	/**
+	 * @param {string|undefined} source - An intent's source.
+	 * @returns {boolean} Whether this module receives it.
+	 */
+	function handles(source) {
+		return Object.prototype.hasOwnProperty.call(FILLED, source);
+	}
 
 	/** @returns {string} A number of characters as the page's language writes it. */
 	function count(characters) {
@@ -83,7 +93,7 @@ var SELECTED_TEXT = (function () {
 	}
 
 	/**
-	 * Starts a new hotstring with the selected text or the word at the caret.
+	 * Starts a new hotstring with the selected text, the word at the caret or the last one typed.
 	 * @param {{source: string, output: string, too_long: (boolean|undefined)}} intent - The selection
 	 *   the host read; a text over the limit comes empty, with `too_long` set.
 	 * @returns {boolean} Whether the opening is settled: false for a word no form took.
@@ -95,7 +105,7 @@ var SELECTED_TEXT = (function () {
 				fillForm(intent);
 			}, ADD_ENTRY_DELAY_MS);
 		else if (D.sections.length && formIsFree()) fillForm(intent);
-		else if (intent.source === 'word') return false;
+		else if (intent.source !== 'selection') return false;
 		else keepAside(intent);
 		return true;
 	}
@@ -112,5 +122,5 @@ var SELECTED_TEXT = (function () {
 		);
 	}
 
-	return Object.freeze({ receive, describe, MAX_CHARS });
+	return Object.freeze({ handles, receive, describe, MAX_CHARS });
 })();

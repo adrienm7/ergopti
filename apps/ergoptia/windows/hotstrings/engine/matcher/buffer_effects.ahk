@@ -226,14 +226,16 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 	; the word without promising where the next one begins.
 	KnownBoundary := !SendFailed && !IncompleteContext
 		&& !HS_SyntheticBackspaceLeavesBoundaryUnknown(Payload)
+	WordCaret := SendFailed ? "gone" : !InStr(Payload, "{BackSpace") && !InStr(Payload, "{BS") ? "unsure"
+		: KnownBoundary ? "word_deleted" : "gone"
 	if IsSet(_PrefixCommitInputContext) {
-		PrefixCommit := _PrefixCommitInputContext(0, KnownBoundary)
+		PrefixCommit := _PrefixCommitInputContext(0, KnownBoundary, , WordCaret)
 		NeedsLegacyPrefixReset := false
 	} else {
 		; Engine-only/unit harness fallback. Production always has the paired
 		; commit above, so no user-reachable path publishes one buffer first.
 		if IsSet(HSE_FeedReset)
-			HSE_FeedReset(KnownBoundary, true)
+			HSE_FeedReset(KnownBoundary, true, , WordCaret)
 		PrefixCommit := 0
 		NeedsLegacyPrefixReset := IsSet(_ResetPrefixBuffer)
 	}

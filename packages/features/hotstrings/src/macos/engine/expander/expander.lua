@@ -26,6 +26,7 @@ local text_utils = require("core.text.engine.utils")
 -- codepoints, and neither has to convert for the other.
 local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local TypedWordOwner = require("hotstrings.engine.catalogue.typed_word_owner")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
@@ -371,7 +372,7 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 	-- registration and snapshot validation all completed while rollback was exact.
 	-- The caret has not moved: a quotation around the hotstring stays open.
 	if suppress_deadline and not is_private then TypographyLayer.hold(_state.buffer) end
-	if suppress_deadline then _state.commit_suppress_rescan(suppress_deadline) end
+	if suppress_deadline then TypedWordOwner.leave(_state, "here"); _state.commit_suppress_rescan(suppress_deadline) end
 	if paced_owner then SyntheticInput.commit_collected_paced(paced_owner) end
 	if replay_owner then TerminatorReplay.commit_prepared(replay_owner) end
 	-- The replacement is typed output: its delimiters end CapsWord like keys do.
@@ -501,6 +502,7 @@ function M.undo_on_backspace(undo)
 			-- trigger for the next terminator to fire; a word-start rule typed
 			-- after a trigger restored without one continues that word.
 			_state.buffer = undo.buffer_before .. text
+			TypedWordOwner.restored(_state)
 			_state.start_is_word_boundary = undo.boundary_before
 			_state.start_is_line_start = false
 			LlmContext.reset(_state)
@@ -570,9 +572,7 @@ end
 --- @param m table The mapping entry that fired.
 local function forget_buffer_after_keys(m)
 	if m.plain_repl == m.repl then return end
-	_state.buffer = ""
-	_state.start_is_word_boundary = false
-	_state.start_is_line_start = false
+	TypedWordOwner.empty(_state, "gone", false)
 end
 
 
@@ -1171,9 +1171,7 @@ end
 --- Wipes the buffer like any output that presses a key: the caret is no longer
 --- behind the typed text.
 local function forget_buffer()
-	_state.buffer = ""
-	_state.start_is_word_boundary = false
-	_state.start_is_line_start = false
+	TypedWordOwner.empty(_state, "gone", false)
 	if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
 end
 
