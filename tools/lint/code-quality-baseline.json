@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4198,
-		"total": 18554,
-		"complex_function": 3176,
-		"long_function": 4958,
+		"files": 4196,
+		"total": 18518,
+		"complex_function": 3173,
+		"long_function": 4945,
 		"dead_export": 889,
-		"duplicate_block": 3387,
-		"long_file": 5826,
+		"duplicate_block": 3385,
+		"long_file": 5808,
 		"import_cycle": 318
 	},
 	"files": {
@@ -1346,33 +1346,21 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_apps/charts.js": {
-			"duplicate_block": 2,
-			"long_file": 9,
-			"long_function": 7
-		},
-		"apps/ergoptia/src/_shared/ui/metrics_apps/main.js": {
-			"complex_function": 1,
-			"long_file": 8,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/_shared/ui/metrics_apps/modal.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"long_file": 4
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_apps/state.js": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/charts.js": {
 			"duplicate_block": 4,
-			"long_file": 8,
-			"long_function": 2
+			"long_file": 6
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/data.js": {
 			"complex_function": 11,
 			"duplicate_block": 2,
-			"long_file": 34,
+			"long_file": 33,
 			"long_function": 13
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/main.js": {
@@ -15316,7 +15304,7 @@
 		"tools/test/test-metrics-filter-cache.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 8,
-			"long_file": 49,
+			"long_file": 47,
 			"long_function": 9
 		},
 		"tools/test/test-metrics-freshness-banner.cjs": {
