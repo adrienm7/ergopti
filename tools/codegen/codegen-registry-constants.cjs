@@ -120,6 +120,7 @@ const EARLY_AHK_KEYS = [
 	['keystats', 'warm_max_memory_load_pct'],
 	// The bound a second launch waits for the running copy's controlled exit (MLC-003).
 	['ui', 'user_quit_deadline_ms'],
+	['ui', 'reload_handover_poll_ms'],
 	['ui', 'quit_handshake_margin_ms'],
 	['ui', 'second_launch_poll_ms'],
 	['ui', 'session_file_max_bytes'],

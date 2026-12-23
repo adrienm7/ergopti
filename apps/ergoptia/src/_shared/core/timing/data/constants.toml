@@ -1333,6 +1333,11 @@ suspend_pending_poll_ms = 25
 # within about two seconds.
 # AHK: core/lifecycle/engine/reload/terminal_handoff.ahk.
 reload_successor_deadline_ms = 30000
+# How long a prepared successor sleeps between two looks at the previous
+# driver's keys. Nothing answers a key until it sees them free, so this is the
+# shortest pause there is.
+# AHK: core/lifecycle/engine/reload/handover.ahk.
+reload_handover_poll_ms = 1
 
 # Windows: the delay before the second sweep of stale bundle workspaces, long
 # enough for the replaced driver's images and WebView2 children to be released,
