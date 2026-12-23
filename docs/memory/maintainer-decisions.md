@@ -28,7 +28,9 @@ Decided by the maintainer on 2026-12-22.
   and Paste send that terminal's own keys (`terminal_chords.toml`), once, with
   no second try. Ctrl+Insert is preferred to Ctrl+Shift+C, which some terminals
   let through as Ctrl+C when nothing is selected. A window nobody can name gets
-  Ctrl+Insert too. Not covered: the terminal inside an editor (VS Code,
+  Ctrl+Insert too. These chords go alone: a held modifier is lifted for them and
+  put back, one a tap-hold holds included, which a plain AutoHotkey Send never
+  lifts (`TextPressChordAlone`). Not covered: the terminal inside an editor (VS Code,
   JetBrains), and the actions that read the selection with Ctrl+C. macOS sends
   Cmd+C, which interrupts nothing.
 - Backspace and Delete ship no double tap. Word deletion on two taps is the

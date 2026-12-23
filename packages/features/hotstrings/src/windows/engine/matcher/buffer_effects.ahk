@@ -51,10 +51,10 @@ global HS_BUFFER_NEUTRAL_PAYLOAD := "i)^\{(?:Volume_Up|Volume_Down|Volume_Mute)(
 ; instead of being mistaken for a plain deletion.
 global HS_BUFFER_BACKSPACE_PAYLOAD := "i)^\{BackSpace(?:\s+(\d+))?\}$"
 
-; One keystroke as TextPressKey and ActionLayer spell it: an optional {Blind},
-; an optional AltGr prefix (<^>!), the modifier symbols, then one braced key
+; One keystroke as TextPressKey and ActionLayer spell it: an optional {Blind}
+; (with the modifiers it lifts), an optional AltGr prefix (<^>!), the modifier symbols, then one braced key
 ; with an optional count. Captures: 1 the AltGr prefix, 2 the modifiers, 3 the key.
-global HS_BUFFER_KEYSTROKE_PAYLOAD := "i)^(?:\{Blind\})?(<\^>!)?([\^!+#]*)\{(\w+)(?:\s+\d+)?\}$"
+global HS_BUFFER_KEYSTROKE_PAYLOAD := "i)^(?:\{Blind[\^!+#]*\})?(<\^>!)?([\^!+#]*)\{(\w+)(?:\s+\d+)?\}$"
 
 
 
