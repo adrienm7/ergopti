@@ -67,9 +67,9 @@ function M.new(options)
 	local run_reasons = {}
 	for _, reason in ipairs(catalogue.run_reasons) do run_reasons[reason] = true end
 
-	local digest = Model.shell_digest(workflow)
-	-- A workflow the user made or edited runs its shell steps; an imported one
-	-- only once its shell digest was approved in the editor.
+	local digest = Model.shell_digest(workflow, catalogue)
+	-- A workflow the user made or edited runs its commands and programs; an
+	-- imported one only once their digest was approved in the editor.
 	local approved = workflow.origin ~= "import" or (digest ~= nil and options.approved_digest == digest)
 	local variables = {}
 	for name, value in pairs(options.variables or {}) do variables[name] = tostring(value) end
@@ -175,7 +175,7 @@ function M.new(options)
 						pending = { step = step, path = path, frame = frame }
 						return { op = "probe", condition = condition, path = path, kind = "if", deadline_ms = timeout_of("if") }
 					end
-				elseif step.kind == "shell" and not approved then
+				elseif not approved and Model.needs_approval(step, catalogue) then
 					return finish("failed", "shell_not_approved", path, step.kind)
 				else
 					local effect = { op = step.kind, path = path, kind = step.kind, deadline_ms = timeout_of(step.kind) }
@@ -197,6 +197,8 @@ function M.new(options)
 					if step.kind == "wait" then effect.deadline_ms = effect.deadline_ms + step.duration_ms end
 					if step.kind == "wait_for" then effect.deadline_ms = effect.deadline_ms + step.timeout_ms end
 					if step.kind == "shell" then effect.environment = copy(variables) end
+					-- The steps of the workflow it runs have their own deadlines.
+					if step.kind == "run_action" and step.action == catalogue.workflow_action then effect.deadline_ms = nil end
 					pending = { step = step, path = path, frame = frame }
 					return effect
 				end

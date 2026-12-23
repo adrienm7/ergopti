@@ -1,5 +1,5 @@
 {
-	"$description": "The user workflow model: the file layout, every step kind with its closed field set, the conditions of an « if » and the bounds a workflow file must keep. One source for the canonical JS check of the editor (_shared/ui/workflow_model.js), the shared Lua validator and interpreter (_shared/shortcuts/engine/workflows/, macOS and Linux) and the AutoHotkey port (Windows). Vectors: _shared/tests/corpus/workflows/. A step's run deadline is the timing registry key its `timeout` names, in [workflows] of _shared/core/timing/data/constants.toml. A `service` step needs the per-OS screen services (capture, OCR, template matching) and stops with a named notice while they are absent. A `menu_command` step names a tray row by its `item` (« <menu_key>/<row> » of menu_manifest.json, the grammar of _shared/menu/engine/item_ref.lua), with `switch` for a check, toggle or feature row or `value` for a choice, never both; the row is resolved and run by the driver, as the menu_command action does. A `shell` step of an imported workflow runs only once its commands' digest is approved in the editor (README.md).",
+	"$description": "The user workflow model: the file layout, every step kind with its closed field set, the conditions of an « if » and the bounds a workflow file must keep. One source for the canonical JS check of the editor (_shared/ui/workflow_model.js), the shared Lua validator and interpreter (_shared/shortcuts/engine/workflows/, macOS and Linux) and the AutoHotkey port (Windows). Vectors: _shared/tests/corpus/workflows/. A step's run deadline is the timing registry key its `timeout` names, in [workflows] of _shared/core/timing/data/constants.toml. A `service` step needs the per-OS screen services (capture, OCR, template matching) and stops with a named notice while they are absent. A `menu_command` step names a tray row by its `item` (« <menu_key>/<row> » of menu_manifest.json, the grammar of _shared/menu/engine/item_ref.lua), with `switch` for a check, toggle or feature row or `value` for a choice, never both; the row is resolved and run by the driver, as the menu_command action does. A `run_action` step carries the value of a parameterized action in `parameter`, as the action stores it for a binding; the driver checks it with the action's own rule when the step runs. `workflow_action` runs another workflow: a file whose workflows call each other in a loop is refused, and a run stops at `nesting_max` levels. A `shell` step of an imported workflow, or a `run_action` step that runs one of `approved_actions`, runs only once its commands' digest is approved in the editor (README.md).",
 	"schema_version": 1,
 	"limits": {
 		"file_bytes": 16777216,
@@ -8,6 +8,7 @@
 		"depth_max": 8,
 		"name_bytes": 120,
 		"text_bytes": 4096,
+		"parameter_bytes": 16384,
 		"images_max": 32,
 		"image_base64_bytes": 1398104,
 		"template_pixels_max": 4194304,
@@ -15,7 +16,8 @@
 		"repeat_max": 1000,
 		"coordinate_max": 100000,
 		"click_count_max": 3,
-		"run_steps_max": 100000
+		"run_steps_max": 100000,
+		"nesting_max": 8
 	},
 	"identifier_pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
 	"workflow_id_pattern": "^[A-Za-z0-9_-]{1,64}$",
@@ -27,6 +29,8 @@
 	"origins": ["local", "import"],
 	"workflow_keys": ["id", "name", "origin", "steps", "images"],
 	"common_step_keys": ["kind", "note"],
+	"approved_actions": ["run_command", "run_program", "run_apple_shortcut"],
+	"workflow_action": "run_workflow",
 	"kinds": {
 		"send_keys": {
 			"fields": {
@@ -215,6 +219,12 @@
 				"action": {
 					"type": "action",
 					"required": true
+				},
+				"parameter": {
+					"type": "text",
+					"required": false,
+					"multiline": true,
+					"max_limit": "parameter_bytes"
 				}
 			},
 			"timeout": "step_timeout_ms"
@@ -395,7 +405,8 @@
 		"duplicate_id",
 		"variable_required",
 		"value_required",
-		"bad_menu_item"
+		"bad_menu_item",
+		"workflow_loop"
 	],
 	"run_reasons": [
 		"aborted",
@@ -412,7 +423,8 @@
 		"screen_capture_refused",
 		"ocr_unavailable",
 		"screen_read_failed",
-		"menu_item_refused"
+		"menu_item_refused",
+		"workflow_loop"
 	],
 	"screen_reasons": {
 		"capture_permission_missing": "screen_permission_missing",

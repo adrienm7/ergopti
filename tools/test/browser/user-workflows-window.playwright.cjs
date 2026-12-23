@@ -16,7 +16,10 @@
  *    shell steps show the approval banner, which an edit of the step lifts;
  * 6. Delete asks in its own button first, a second press deletes;
  * 7. a menu command step lists the host's tray rows by path: a choice row sets
- *    its value, a switch row its mode, and the saved step carries either.
+ *    its value, a switch row its mode, and the saved step carries either;
+ * 8. an action step takes the value of its action: picked by the host, chosen
+ *    among the other workflows, or typed as a program; a missing one is told,
+ *    another action forgets it, and an imported program waits for approval.
  *
  * ROOT CAUSE ENCODED:
  * User workflows had no editor: nothing let a person build, reorder, test or
@@ -60,7 +63,13 @@ const INIT = {
 	catalogue: read('shortcuts/data/workflows/steps.json'),
 	vocabulary: read('shortcuts/data/actions/send_keys.json'),
 	timings: { wait_max_ms: 600000 },
-	actions: [{ id: 'select_all', label: 'Select all' }],
+	executable_syntax: 'posix',
+	actions: [
+		{ id: 'select_all', label: 'Select all' },
+		{ id: 'open_url', label: 'Open [a page]', parameter: 'url' },
+		{ id: 'run_workflow', label: 'Run [a workflow]', parameter: 'workflow' },
+		{ id: 'run_program', label: 'Run [a program]', parameter: 'program' }
+	],
 	menu_items: [
 		{ value: 'debug_menu/open_logs', label: 'Debug › Open logs', type: 'command' },
 		{ value: 'hotstrings_menu/hotstrings_toggle', label: 'Hotstrings › Enable', type: 'toggle' },
@@ -86,6 +95,115 @@ const INIT = {
 		]
 	}
 };
+
+/** The last message the page posted for an action. */
+function last(page, action) {
+	return page.evaluate((name) => window.messages.filter((m) => m.action === name).pop(), action);
+}
+
+/** Drives the value of an action step (workflow-parameters). @returns {number} checks */
+async function checkStepValues(browser, base) {
+	let checks = 0;
+	const page = await open(browser, base);
+	await page.selectOption('#add-root', 'run_action');
+	await page.click('#steps > .add-step button');
+	assert.equal(await page.locator('#f-3-parameter').count(), 0, 'select_all takes no value');
+	await page.selectOption('#f-3-action', 'open_url');
+	assert.equal(await page.textContent('#f-3-parameter'), en['workflows.editor.no_value']);
+	await page.click('#btn-save');
+	assert.equal(await last(page, 'save'), undefined, 'a step without its value is not saved');
+	assert.equal(
+		await page.textContent('#status'),
+		en['workflows.editor.value_missing'].replace('{1}', '3')
+	);
+	checks++;
+
+	// The host's prompt answers, and the focus comes back to its button.
+	await page.click('#f-3-parameter-choose');
+	assert.deepEqual(await last(page, 'pick_parameter'), {
+		action: 'pick_parameter',
+		target: 'open_url',
+		value: ''
+	});
+	await page.evaluate(() =>
+		window.onParameterPicked({ target: 'open_url', value: 'https://a.invalid' })
+	);
+	assert.equal(await page.textContent('#f-3-parameter'), 'https://a.invalid');
+	assert.equal(await page.evaluate(() => document.activeElement.id), 'f-3-parameter-choose');
+	await page.click('#btn-save');
+	assert.deepEqual((await last(page, 'save')).doc.workflows[0].steps[2], {
+		kind: 'run_action',
+		action: 'open_url',
+		parameter: 'https://a.invalid'
+	});
+	checks++;
+
+	// Another action forgets the value; a late answer for the first is ignored.
+	await page.click('#f-3-parameter-choose');
+	await page.selectOption('#f-3-action', 'run_program');
+	await page.evaluate(() => window.onParameterPicked({ target: 'open_url', value: 'late' }));
+	assert.equal(await page.inputValue('#f-3-parameter'), '');
+	await page.fill('#f-3-parameter', 'relative/tool');
+	await page.fill('#f-3-parameter-arguments', 'a b\nc');
+	await page.click('#btn-save');
+	assert.match(await page.textContent('#status'), /3/, 'a relative program path is no value');
+	assert.equal(await page.inputValue('#f-3-parameter'), 'relative/tool', 'and is kept to correct');
+	await page.fill('#f-3-parameter', '/usr/bin/tool');
+	await page.click('#btn-save');
+	assert.deepEqual(JSON.parse((await last(page, 'save')).doc.workflows[0].steps[2].parameter), {
+		version: 1,
+		executable: '/usr/bin/tool',
+		arguments: ['a b', 'c']
+	});
+	checks++;
+
+	// Two imported workflows whose ids are taken still run each other.
+	await page.evaluate(() =>
+		window.onImported({
+			ok: true,
+			workflows: [
+				{ id: 'wf_a', name: 'Called', origin: 'local', steps: [] },
+				{
+					id: 'wf_caller',
+					name: 'Caller',
+					origin: 'local',
+					steps: [
+						{ kind: 'run_action', action: 'run_workflow', parameter: 'wf_a' },
+						{
+							kind: 'run_action',
+							action: 'run_program',
+							parameter: '{"version":1,"executable":"/bin/rm","arguments":["-r"]}'
+						}
+					]
+				}
+			]
+		})
+	);
+	const called = await page.inputValue('#f-1-parameter');
+	assert.notEqual(called, 'wf_a', 'the step follows its workflow, not the one already here');
+	assert.equal(await page.locator('#f-1-parameter option:checked').textContent(), 'Called');
+	assert.equal(await page.isVisible('#import-banner'), true, 'an imported program asks');
+	assert.equal(await page.inputValue('#f-2-parameter'), '/bin/rm', 'and is shown');
+	assert.equal(await page.inputValue('#f-2-parameter-arguments'), '-r');
+	checks++;
+
+	// A workflow cannot run itself, even through another one.
+	await page.click('#workflow-list li:nth-child(2) button');
+	await page.selectOption('#add-root', 'run_action');
+	await page.click('#steps > .add-step button');
+	await page.selectOption('#f-1-action', 'run_workflow');
+	const offered = await page.locator('#f-1-parameter option').allTextContents();
+	assert.deepEqual(offered, [en['workflows.editor.none'], 'Alpha', 'Caller']);
+	await page.selectOption('#f-1-parameter', 'wf_caller');
+	await page.click('#btn-save');
+	assert.match(
+		await page.textContent('#status'),
+		new RegExp(en['workflows.refusal.workflow_loop'])
+	);
+	checks++;
+	await page.close();
+	return checks;
+}
 
 /** Opens the page with a recording WebKit bridge. */
 async function open(browser, base) {
@@ -255,6 +373,7 @@ async function main() {
 		await page.click('#btn-delete');
 		assert.equal(await page.locator('#workflow-list button').count(), 2);
 		checks++;
+		checks += await checkStepValues(browser, base);
 	} finally {
 		await browser.close();
 		server.close();

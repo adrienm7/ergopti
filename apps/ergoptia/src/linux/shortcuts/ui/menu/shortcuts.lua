@@ -609,26 +609,9 @@ local function _build_shortcuts(ctx)
 					return on_value(context.prompt_action_parameter(binding, action, spec, prior))
 				end
 				if spec == "program" then return on_value(nil) end
-				local function collect()
-					if spec == "app" then
-						return require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"),
-							gestures.get_action_parameter_prompt(action))
-					end
-					local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", gestures.get_action_label(action))
-					if require("shortcuts.ui.user_action_editor").KINDS[spec] then
-						return require("shortcuts.ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
-					end
-					-- A backend is picked from a list, as on the action picker page.
-					if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
-					-- A row of the tray, listed by its menu path (menu/ui/command.lua).
-					if spec == "menu_item" then
-						return require("menu.ui.command").ask(title, gestures.get_action_parameter_prompt(action), prior)
-					end
-					return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
-				end
 				local finished, outcome = false, nil
 				local ran = TextPrompt.run(function()
-					outcome = on_value(collect())
+					outcome = on_value(require("shortcuts.ui.parameter_prompt").collect(gestures, action, spec, prior))
 					finished = true
 					return outcome
 				end)

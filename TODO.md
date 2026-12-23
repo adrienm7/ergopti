@@ -661,8 +661,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       clicks, scrolling, window placement, power, radios and the task manager joined it on 2026-12-23. Left:
   - [ ] Move the data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`), its
         catalogue in the nested `catalog/` package, once the source move agrees on the folder.
-  - [ ] Let a hotstring or a workflow step carry the value of a parameterized action (« Menu commands and workflow
-        steps still unbound » below).
   - [ ] More native actions: read the selection aloud, stop the media, do not disturb where the OS allows it, show the
         hidden files.
 - [ ] **Universal module template** (maintainer, 2026-12-18; restructure plan section 9.9). Every package and app uses
@@ -773,20 +771,18 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
       says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
       `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
-- [ ] **Menu commands and workflow steps still unbound (2026-12-20).** The `menu_command` action and workflow step
-      name a tray row by its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a
-      workflow » in the decisions). Not bindable yet: rows drawn by `list` providers (each hotstring feature check,
-      the LLM model rows…), `letter_picker` and `native_content` rows, and template rows drawn once per entry (listed
-      in `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry »). Parameterised actions
-      with no workflow step (`run_action` takes parameterless ids only): `run_program`, `run_workflow`,
-      `run_apple_shortcut`, `search_web`, `wrap_selection`, `llm_prompt_prediction`, `llm_screen_region`,
-      `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
-      `llm_translate_selection`. Decide whether these become steps (a `run_action` parameter, or one step each).
-      Meanwhile: they stay unbindable.
-- [ ] **108. Per-device physical bindings, for v2.0** (maintainer, 2026-12-23). The same key does different things on two
-      keyboards. Design first, shown to the maintainer before any code: the collision, source, modifier and output joins
-      of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only `native_code` and
-      `mods`.
+- [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout` (2026-12-17).** Their plus view is the
+      standard layout with the plus tap-hold keys. Decide whether to write their plus `.keylayout`. Meanwhile: that
+      view stays.
+- [ ] **Menu rows drawn once per entry (2026-12-20).** The `menu_command` action and workflow step name a tray row by
+      its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a workflow » in the
+      decisions). Decided on 2026-12-23: a row drawn once per entry (template rows and `list` providers) becomes
+      bindable where its entry has a stable key, with a clear refusal when the entry is gone; `letter_picker` and
+      `native_content` rows stay out, their reason in the actions README. The rows are listed in
+      `_shared/tests/corpus/menu/menu_item_ref_untagged.json`, refused with « per_entry » meanwhile.
+- [ ] **108. Per-device physical bindings.** Deferred until designed: the collision, source, modifier and output
+      joins of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only
+      `native_code` and `mods`. Decide whether and how to design it. Meanwhile: bindings are not per device.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native

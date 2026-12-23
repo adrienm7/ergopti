@@ -393,12 +393,74 @@ class WorkflowOwner {
 		this.Ports := Ports
 		this.Store := WorkflowStore(Ports["store"])
 		this.Listeners := Map()
-		Effects := Ports["effects"]
+		; The workflows a step of another one runs: each run's parent, by id, and
+		; the run each pending effect waits for.
+		this.Parents := Map()
+		this.Children := Map()
+		this.Effects := Ports["effects"]
 		this.Runner := WorkflowRunner(Map("catalogue", this.Store.Catalogue, "timeouts", Ports["timeouts"],
 			"after", Ports["after"],
-			"perform", ObjBindMethod(Effects, "Perform"), "cancel", ObjBindMethod(Effects, "Cancel"),
+			"perform", ObjBindMethod(this, "Perform"), "cancel", ObjBindMethod(this, "Cancel"),
 			"approval", ObjBindMethod(this.Store, "Approval"),
 			"on_step", ObjBindMethod(this, "OnStep"), "on_end", ObjBindMethod(this, "OnEnd")))
+	}
+
+	; An effect of a running workflow: another workflow runs here, any other step
+	; through the effect performer.
+	Perform(Effect, Done, Workflow) {
+		if Effect["op"] == "run_action" && Effect["action"] == this.Store.Catalogue["workflow_action"]
+			return this.RunNested(Effect, Done, Workflow)
+		return this.Effects.Perform(Effect, Done, Workflow)
+	}
+
+	Cancel(Effect) {
+		if !this.Children.Has(Effect)
+			return this.Effects.Cancel(Effect)
+		Child := this.Children.Delete(Effect)
+		this.Runner.Abort(Child)
+	}
+
+	; @returns {String} Why Parent may not run Id now (a run reason), or "".
+	NestingRefusal(Parent, Id) {
+		Level := 1
+		At := Parent
+		while At != "" {
+			if At == Id
+				return "workflow_loop"
+			Level += 1
+			At := this.Parents.Get(At, "")
+		}
+		if Level > this.Store.Catalogue["limits"]["nesting_max"]
+			return "workflow_loop"
+		return this.Runner.IsRunning(Id) ? "already_running" : ""
+	}
+
+	; Runs the workflow a step names, and answers the step once it ended. The
+	; file check refuses a loop, but the file may have changed since.
+	RunNested(Effect, Done, Workflow) {
+		Id := Effect.Get("parameter", "")
+		Reason := WorkflowIsId(Id) ? this.NestingRefusal(Workflow["id"], Id) : "step_failed"
+		if Reason != ""
+			return Done.Call(Map("ok", false, "reason", Reason))
+		this.Parents[Id] := Workflow["id"]
+		this.Children[Effect] := Id
+		if this.Start(Id, Map("on_end", ObjBindMethod(this, "NestedEnded", Effect, Done, Workflow["id"], Id)))
+			return
+		this.Parents.Delete(Id)
+		this.Children.Delete(Effect)
+		Done.Call(Map("ok", false, "reason", "step_failed"))
+	}
+
+	NestedEnded(Effect, Done, Parent, Id, Outcome) {
+		this.Parents.Delete(Id)
+		; Cancelled by its parent, which is ending already.
+		if !this.Children.Has(Effect)
+			return
+		this.Children.Delete(Effect)
+		; Stopped on its own, by Escape or the pause: the workflow that waits for it stops too.
+		if Outcome["op"] == "aborted"
+			return this.Runner.Abort(Parent)
+		Done.Call(Map("ok", Outcome["op"] == "done", "reason", "step_failed"))
 	}
 
 	Tell(Key, Values) {
@@ -507,6 +569,11 @@ class WorkflowOwner {
 			return 0
 		}
 		return Choices
+	}
+
+	; Stops one running workflow, and what it runs or is run by.
+	Abort(Id) {
+		return this.Runner.Abort(Id)
 	}
 
 	AbortAll() {
