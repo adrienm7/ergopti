@@ -788,6 +788,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-library-ranking.cjs"],
 			"repro": "npm run test:site-library-ranking"
+		},
+		{
+			"id": "js-scratch-copies",
+			"ordinal": 936,
+			"name": "test:scratch-copies",
+			"cmd": "node",
+			"args": ["tools/test/test-scratch-copies.cjs"],
+			"repro": "npm run test:scratch-copies"
 		}
 	]
 }

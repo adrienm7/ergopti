@@ -794,6 +794,7 @@
 		"test:linux-managed-http-ci-registration": "node ./tools/test/test-linux-managed-http-ci-registration.cjs",
 		"test:linux:updater-temp-native": "node ./tools/test/run-linux-updater-temp-native.cjs",
 		"test:linux-updater-temp-receipt": "node ./tools/test/test-linux-updater-temp-native.cjs",
+		"test:scratch-copies": "node ./tools/test/test-scratch-copies.cjs",
 		"test:linux-updater-temp-registration": "node ./tools/test/test-linux-updater-temp-registration.cjs",
 		"test:linux:updater-archive-native": "node ./tools/test/run-linux-updater-archive-native.cjs",
 		"test:linux-updater-archive-receipt": "node ./tools/test/test-linux-updater-archive-receipt.cjs",
