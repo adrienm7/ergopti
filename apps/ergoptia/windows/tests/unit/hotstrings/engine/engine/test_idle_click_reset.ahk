@@ -340,7 +340,7 @@ _HICR_LoaderRejectsNegative() {
 	AssertTrue(InStr(Reader, '_FeatureStateIniGet(Cache, "hotstrings", "idle_reset_seconds")') > 0)
 	AssertTrue(InStr(Reader, '"hotstrings.click_resets_word"') > 0)
 	Click := _DriverFuncBody("_OnMouseClickReset")
-	AssertTrue(InStr(Click, "_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent())") > 0,
+	AssertTrue(InStr(Click, '_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent(), , "elsewhere")') > 0,
 		"the click verdict follows the setting")
 	for Callback in ["_OnPrefixKeyDown", "_OnPrefixChar"]
 		AssertTrue(InStr(_DriverFuncBody(Callback), "_PrefixApplyIdleReset(A_TickCount)") > 0,

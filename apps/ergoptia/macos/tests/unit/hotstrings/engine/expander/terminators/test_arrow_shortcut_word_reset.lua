@@ -735,4 +735,65 @@ helpers.describe("hotstrings.tap_hold_resets_word (macos-tap-hold-word-reset)", 
 	end)
 end)
 
+helpers.describe("last word typed, read from the real keymap (typed-word)", function()
+	local function type_text(f, text)
+		for character in text:gmatch(".") do f.press(character) end
+		f.settle()
+	end
+	local function expect(f, word, message) helpers.assert_eq(f.keymap.last_typed_word() or "(none)", word, message) end
+
+	helpers.it("survives what empties the buffer, follows Backspace and expansions", function()
+		with_keymap(function(f)
+			type_text(f, "the quiz")
+			expect(f, "quiZ", "the expansion, not its trigger")
+			f.press("", nil, KEYCODE_BACKSPACE)
+			f.press("", nil, KEYCODE_BACKSPACE)
+			type_text(f, "ck")
+			f.press("v", { cmd = true }, KEYCODE_V)
+			expect(f, "quick", "a shortcut keeps it")
+			type_text(f, "fox")
+			f.press("", { alt = true }, KEYCODE_BACKSPACE)
+			expect(f, "quick", "Option+Backspace deletes the last word only")
+			f.press("", nil, KEYCODE_BACKSPACE)
+			expect(f, "(none)", "a deletion the buffer never saw")
+		end)
+	end)
+
+	helpers.it("joins a word typed in two times, and forgets it once old", function()
+		with_keymap(function(f)
+			local Scheduler = require("core.events.timer_scheduler")
+			local now_ns, passed = Scheduler.now_ns, 0
+			Scheduler.now_ns = function() return now_ns() + passed * 1e9 end
+			f.keymap.set_idle_reset_seconds(5)
+			type_text(f, "qu")
+			passed = 6
+			type_text(f, "ick")
+			helpers.assert_eq(f.state.buffer, "ick", "the pause emptied the buffer")
+			expect(f, "quick")
+			passed = 400
+			expect(f, "(none)")
+			Scheduler.now_ns = now_ns
+		end)
+	end)
+
+	helpers.it("leaves out an unclassified field and personal information", function()
+		with_keymap(function(f)
+			type_text(f, "quick ")
+			f.press("", nil, KEYCODE_LEFT)
+			for _, leave in ipairs({ function() f.press("", nil, KEYCODE_LEFT) end, f.keymap.pause_processing }) do
+				type_text(f, "FR76")
+				f.state.llm_private_mark = f.state.buffer
+				leave()
+				f.keymap.resume_processing()
+				expect(f, "quick", "personal information")
+			end
+			local Utils = package.loaded["hotstrings.engine.expander.utils"]
+			Utils.is_secure_field, Utils.window_mode_admits = function() return nil, 0 end, function() return true end
+			type_text(f, "hunter2")
+			helpers.assert_eq(f.state.buffer, "hunter2", "the hotstrings still see it")
+			expect(f, "quick", "it may be a password")
+		end)
+	end)
+end)
+
 return true

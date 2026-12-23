@@ -58,7 +58,9 @@ local function press(desktop)
 			owns_primary = function() return desktop.owns == true end,
 			after = function(seconds, fn) seen.timer = { seconds = seconds, fn = fn } end,
 		})
-		require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut(function() seen.toggled = seen.toggled + 1 end)
+		local opening = require("hotstrings.ui.hotstring_editor.opening")
+		opening.init({ attach_typed_word = function() end, typed_word = function() return desktop.typed end })
+		opening.open_from_shortcut(function() seen.toggled = seen.toggled + 1 end)
 		if desktop.field == "silent" then
 			helpers.assert_eq(seen.toggled, 0, "the field is waited for")
 			seen.timer.fn()
@@ -154,3 +156,21 @@ helpers.describe("the editor shortcut on a selected text (Linux)", function()
 		helpers.assert_true(seen.shown)
 	end)
 end)
+
+helpers.describe("the editor shortcut and the last word typed", function()
+	helpers.it("falls back on the last word typed, after everything else", function()
+		local intent = { kind = "create", trigger = "", output = "quick", source = "typed" }
+		local around = { before = "the ", after = " fox", cut_before = false, cut_after = false }
+		local nothing = { false, "", "no_selection" }
+		for label, desktop in pairs({ ["on no word"] = { field = nothing, around = around }, ["no text"] = { field = nothing },
+			["no field"] = { focus = false }, ["a password field"] = { blocked = true }, ["no answer"] = { field = "silent" } }) do
+			desktop.typed = "quick"
+			local seen = press(desktop)
+			helpers.assert_eq(seen.toggled, 0, label)
+			helpers.assert_eq(seen.intents, { intent }, label)
+		end
+		assert_opened_with(press({ typed = "quick", primary = "text", field = { true, "text" } }), "text", "a selection first")
+		around = { before = "the f", after = "ox", cut_before = false, cut_after = false }
+		helpers.assert_eq(press({ typed = "quick", field = nothing, around = around }).intents[1].output, "fox")
+		helpers.assert_eq(press({ typed = "quick", frontmost = true }).toggled, 1, "from the editor it closes")
+	end)end)

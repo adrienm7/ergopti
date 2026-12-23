@@ -111,7 +111,7 @@ local function scenario(opts, body)
 			scheduler = scheduler,
 			clock_ms = function() return scheduler.now * 1000 end,
 			engine = {
-				reset = function() world.buffer = "" end,
+				reset = function() world.buffer = "" end, reset_after_text = function() world.buffer = "" end,
 			},
 			context = { text = function() return world.buffer end, replaced = function() end },
 			is_paused = function() return world.paused end,

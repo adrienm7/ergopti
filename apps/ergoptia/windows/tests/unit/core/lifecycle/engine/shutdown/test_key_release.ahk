@@ -3,9 +3,8 @@
 ; ==============================================================================
 ; MODULE: Key Release Of An Accepted Exit Tests
 ; DESCRIPTION:
-; Typing through a reload could leave no driver at all: a key struck while the
-; previous one tore down waited for its thread, the teardown for the key, and the
-; successor gave up (hosted Windows, 2026-12-23). These tests pin the release and
+; Typing through a reload lost keys: one struck while the previous driver tore down
+; waited for its thread, and the teardown for the key (hosted Windows, 2026-12-23). These tests pin the release and
 ; that what the exit still saves does not take it for the user's pause. Its place in
 ; the exit is in test_onexit_terminal_order.ahk, and the check « typing through a
 ; Windows reload » types through real ones.

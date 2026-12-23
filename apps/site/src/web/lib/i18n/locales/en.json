@@ -55,6 +55,10 @@
 			"all": {
 				"name": "All on one drawing",
 				"caption": "Bottom left: the key alone. Top left: Shift. Bottom right: AltGr. Top right: both. A hatched part is a dead key: it waits for the next letter."
+			},
+			"frequency": {
+				"name": "The keys you use most",
+				"caption": "The stronger its colour, the more a key is used. First come {first}, {second} and {third}: their share of one million French Wikipedia sentences, spaces aside."
 			}
 		},
 		"dead_caption": "Dead key “{name}”: what each key gives after it, alone at the bottom and with Shift at the top. An outlined key starts it. A dashed key gives nothing.",

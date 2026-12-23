@@ -1169,6 +1169,8 @@ local function main()
 
 	-- 8.1) Initialise the hotstring engine.
 	local engine = engine_mod.new()
+	-- The last word typed starts a new hotstring when nothing else does.
+	require("hotstrings.ui.hotstring_editor.opening").init(engine)
 	-- The AI's own typing context, fed by this engine's edits and read by the
 	-- prediction engine; it outlives the word buffer's resets (ai/engine/api/context.lua).
 	engine:attach_ai_context(require("ai.engine.api.context").new({
@@ -1414,7 +1416,7 @@ local function main()
 		-- which the engine never sees: its buffer no longer describes the line.
 		on_text_injected = function()
 			_undoable = nil
-			engine:reset(false)
+			engine:reset(false, nil, nil, "gone")
 		end,
 		defaults_path = require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"),
 		user_path = require("settings.engine.paths").config(require("tap_hold.engine.writer").FILE_NAME),
@@ -1555,7 +1557,7 @@ local function main()
 	-- Says why text automation is open or withheld: the log, the diagnostics
 	-- page and a red tray row of a lasting condition.
 	local TextAutomationStatus = require("platform.focus.text_automation_status")
-	privacy_owners.watch = require("platform.focus.atspi_focus_watch").new()
+	privacy_owners.watch = require("platform.focus.atspi_focus_watch").new({ on_session_left = engine.forget_typed_word })
 	local secure_focus_guard = FocusGuard.new({
 		watch      = privacy_owners.watch,
 		detector   = secure_field_detector,
@@ -1581,7 +1583,7 @@ local function main()
 			_last_offered = nil
 			if tooltip_preview then tooltip_preview.hide() end
 			if llm_overlay then llm_overlay.hide() end
-			engine:reset(false)
+			engine:reset(false, nil, nil, "elsewhere")
 		end,
 		-- Without a field verdict, the password-app list and the private-window
 		-- filter still judge the window the compositor names; a session that
@@ -1787,11 +1789,10 @@ local function main()
 		local app_id = _cached_app_id or "Unknown"
 
 		-- Check password suppression.
-		if keystats.is_unrecorded_app(app_id) then
-			keystats.suppress()
-		else
-			keystats.unsuppress()
-		end
+		local unrecorded = keystats.is_unrecorded_app(app_id)
+		if unrecorded then keystats.suppress() else keystats.unsuppress() end
+		-- A field nobody could classify may be a password: its text is no last word.
+		if unrecorded or not _metrics_admitted then engine:withhold_typed_word() end
 
 		if _metrics_admitted then
 			keystats.on_keydown(ch, now_ms, app_id, scancode)
@@ -1951,14 +1952,14 @@ local function main()
 				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination,
 					{ palette = function() return require("hotstrings.ui.hotstring_palette") end,
 						place = function(size) return require("core.ui.ui.tooltip.placement").at_caret(size) end,
-						landed = function() _undoable = nil; engine:reset(false) end })
+						landed = function() _undoable = nil; engine:reset(false, nil, nil, "gone") end })
 				queued_input = injector._end_injection()
 				expansion_committed = ok_run and outcome.ok == true
 				if not ok_run then
 					Logger.error(LOG, "A template expansion raised: %s.", tostring(outcome))
 				end
 				if not expansion_committed then _undoable = nil end
-				if not expansion_committed and not (ok_run and outcome.refused) then engine:reset(false) end
+				if not expansion_committed and not (ok_run and outcome.refused) then engine:reset(false, nil, nil, "gone") end
 			elseif not opts.dry_run then
 				injector._begin_injection()
 				local replay_terminator = result.replay_terminator
@@ -2030,7 +2031,7 @@ local function main()
 					-- An uncommitted output leaves the line in an unknown state: the
 					-- next key must not borrow a word start it cannot prove.
 					_undoable = nil
-					engine:reset(false)
+					engine:reset(false, nil, nil, "gone")
 					local report = ok_delivery and type(delivery) == "table" and delivery.cleanup_ok == true
 						and delivery_error == require("diagnostics.engine.adapter_errors").PROGRAMMABLE_PUBLICATION_STALE and Logger.warn or Logger.error
 					report(LOG, "Expansion output did not commit — logical state invalidated: %s.",
@@ -2183,12 +2184,13 @@ local function main()
 					-- The AI context mirrors what the application received instead
 					-- (forgotten when it is private or has no logical text).
 					if not dynamic_event or not dynamic_event.pending_user then
-						engine:reset(nil, nil, "keep")
 						if dynamic_event and type(dynamic_event.replacement) == "string"
 							and type(dynamic_event.backspace_count) == "number" then
-							engine:replaced(dynamic_event.backspace_count, dynamic_event.replacement,
-								dynamic_event.is_private)
+							local deletes, text, is_private = dynamic_event.backspace_count, dynamic_event.replacement, dynamic_event.is_private
+							engine:reset_after_text(deletes, text, is_private)
+							engine:replaced(deletes, text, is_private)
 						else
+							engine:reset(nil, nil, "keep", "gone")
 							engine:forget_ai_context()
 						end
 					end
@@ -2673,7 +2675,7 @@ local function main()
 						math.floor(Monotonic.now_ms()))
 					require("hotstrings.engine.dynamic.typography.layer").undone(restored)
 				else
-					engine:reset(false)
+					engine:reset(false, nil, nil, "gone")
 				end
 				if not restored_ok then
 					Logger.error(LOG, "Undo: the trigger was not restored: %s.",
@@ -2891,7 +2893,7 @@ local function main()
 		local at_word_start = WordReset.click_resets_word()
 		_navigation.last = at_word_start
 		-- A click is a navigation for the AI context, whatever the word option says.
-		engine:reset(at_word_start, nil, "navigation")
+		engine:reset(at_word_start, nil, "navigation", "elsewhere")
 		Logger.debug(LOG, "Pointer click — text privacy state invalidated, buffer reset (word start: %s).",
 			tostring(at_word_start))
 	end
@@ -3933,7 +3935,7 @@ local function main()
 			_undoable = nil
 			if tooltip_preview then tooltip_preview.hide() end
 			if llm_overlay then llm_overlay.hide() end
-			if not field_kept then engine:reset(focus_effect == "word_start") end
+			if not field_kept then engine:reset(focus_effect == "word_start", nil, nil, "elsewhere") end
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("layouts.engine.game_keys_focus").follow_focus(_cached_app_id)
@@ -4208,7 +4210,7 @@ local function main()
 			if tooltip_preview then tooltip_preview.hide() end
 			if prediction_engine then prediction_engine.cancel() end
 			-- Lost input means the text around the caret is a guess.
-			engine:reset(false)
+			engine:reset(false, nil, nil, "gone")
 		end,
 		-- How long each key was held. The release is seen only inside the hook,
 		-- which is why the measurement lives there and the accounting here.

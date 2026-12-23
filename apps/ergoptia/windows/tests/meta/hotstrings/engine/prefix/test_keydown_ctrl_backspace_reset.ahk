@@ -108,7 +108,7 @@ _PKCB_FocusedControlGenerationIsWiredToLiveCallbacks() {
 		"OnChar must verify the focused-control generation before feeding a character to HSE")
 
 	CriticalPos := InStr(Invalidate, 'Critical("On")')
-	CommitCallPos := InStr(Invalidate, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart)", true, CriticalPos)
+	CommitCallPos := InStr(Invalidate, "_PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart, WordCaret)", true, CriticalPos)
 	RestorePos := InStr(Invalidate, "Critical(PreviousCritical)", true, CommitCallPos)
 	EngineResetPos := InStr(Commit, "HSE_FeedReset(")
 	PreviewResetPos := InStr(Commit, '_PrefixSetBuffer("")')

@@ -21,28 +21,30 @@ every 120 ms:
 
 The script load is not in it: the previous driver serves the keys meanwhile.
 
-### Typing through a reload can leave no driver at all
+### Two defects this measure found, both repaired
 
-With one press every 15 ms, five machines out of six did not complete their first
-reload. On the one whose `bootstrap.log` was read: « Another instance owns the
-single-owner mutex after 3000 ms; terminating without registering any hook ». The
-user is left without a driver, and nothing says so.
+**A driver that crashed as it exited, and a successor that gave up.** The first
+reload of a cold machine could leave no driver: five hosted machines out of six,
+where `bootstrap.log` read « Another instance owns the single-owner mutex after
+3000 ms; terminating without registering any hook ». This note first blamed the
+typing speed. It was the order of the runs: the fast typing always came first. The
+browser warm-up was still starting WebView2, its hidden window outlived the
+script's objects, and WebView2's last call ran into freed memory. Windows held the
+crashed process for its error report, 2 to 6 s, past the 3 s the successor waited.
+A crash dump shows it; without the warm-up it never happens; with the exit
+destroying that window itself, 6 machines out of 6 had no crash and the wait fell to
+0.4 to 0.8 s. The successor also waits for the whole controlled exit now, then tells
+the user and offers another try.
 
-The exit blocks itself. `Ergopti_OnShutdown` runs on the thread that answers the
-`#HotIf` criteria. A key struck meanwhile waits for that answer inside
+**Keys lost during the exit.** `Ergopti_OnShutdown` runs on the thread that answers
+the `#HotIf` criteria. A key struck meanwhile waits for that answer inside
 AutoHotkey's hook, up to a second for each question (`g_HotExprTimeout`), and
-`LLM_NavEventOwner_Stop` waits for its own hook thread, which is behind that key.
-Under Wine this one call took 4 s. Past 2 s AutoHotkey also stops to ask « Could
-not close the previous instance of this script. Keep waiting? »; Wine showed it,
-the hosted machines did not.
-
-**Step 0, done.** As soon as the exit is accepted, the driver suspends its hotkeys
-and answers the question already asked (`ExitKeyRelease`), so a key struck during
-the teardown passes plain and holds nothing. Under Wine, 10 reloads: no press lost
-(2 to 5 each before), no question. The suspension is not a pause: what the exit
-still saves asks `ExitKeyReleaseHoldsSuspend`. And a successor that finds the
-previous driver still there waits for the whole controlled exit instead of 3 s,
-then tells the user, because nobody else serves the keys by then.
+`LLM_NavEventOwner_Stop` waits for its own hook thread, which is behind that key. As
+soon as the exit is accepted, the driver now suspends its hotkeys and answers the
+question already asked (`ExitKeyRelease`): the key passes plain and holds nothing.
+At a typing pace on hosted Windows, 2 presses lost in 20 reloads, 34 in 30 before.
+The suspension is not a pause: what the exit still saves asks
+`ExitKeyReleaseHoldsSuspend`.
 
 ## The change: a late switch, not a split boot
 
@@ -144,7 +146,7 @@ at that moment, and the setting stays off if it is not negligible on a real PC.
 
 ## Steps
 
-0. **Release the keys first in today's exit.** Done, useful to every user now.
+0. **Repair today's exit**: the two defects above. Done.
 1. **Measure.** Done: the benchmark, its step in the hosted job, and the log line
    « Keys served again … », which `field-log-analyse.py` reports as
    `reload.keys_unserved` on a real PC.

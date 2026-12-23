@@ -91,6 +91,8 @@ global SFD_PASSWORD_LATCH := 0
 ; password field is known before the first expansion typed in it; 0 until
 ; SFD_StartFieldWatch.
 global SFD_FIELD_WATCH := 0
+; Who is told what the focused field is (SFD_SetVerdictListener), 0 before it is set.
+global SFD_VERDICT_LISTENER := 0
 
 
 
@@ -191,6 +193,16 @@ SFD_ReadFieldLater(Hwnd) {
 		SFD_ScheduleUiaProbe(Hwnd, Focus.Generation)
 }
 
+; The single listener of the focused field's news, told from the focus event and
+; from each field read, never per key: Listener(State), "changed" when another
+; field may have the focus, "public" or "secure" once the focused one was read.
+SFD_SetVerdictListener(Listener) {
+	global SFD_VERDICT_LISTENER
+	if IsObject(SFD_VERDICT_LISTENER)
+		throw Error("The field verdict listener is already set.")
+	SFD_VERDICT_LISTENER := Listener
+}
+
 ; Reads the field each focus change leaves, off the keyboard path: the worker is
 ; asked once per focus change, after the idle wait every probe takes.
 ; @param WantedFn {Func} () => Boolean: whether anything needs the verdict now.
@@ -284,7 +296,7 @@ SFD_FocusSnapshot() {
 }
 
 SFD_InvalidateFocus(*) {
-	global SFD_FIELD_CACHE
+	global SFD_FIELD_CACHE, SFD_VERDICT_LISTENER
 	PreviousCritical := Critical("On")
 	try {
 		SFD_FIELD_CACHE["focus_generation"] += 1
@@ -294,6 +306,8 @@ SFD_InvalidateFocus(*) {
 		SFD_FIELD_CACHE["at"] := 0
 		SFD_FIELD_CACHE["element_id"] := ""
 		SFD_FIELD_CACHE["verdict_generation"] := 0
+		if IsObject(SFD_VERDICT_LISTENER)
+			SFD_VERDICT_LISTENER.Call("changed")
 		return SFD_FIELD_CACHE["focus_generation"]
 	} finally {
 		Critical(PreviousCritical)
@@ -446,7 +460,7 @@ SFD_DetectNative(Hwnd, &Conclusive) {
 }
 
 SFD_CommitFieldVerdict(Hwnd, Secure, FocusGeneration, ElementId := "") {
-	global SFD_FIELD_CACHE, SFD_PASSWORD_LATCH
+	global SFD_FIELD_CACHE, SFD_PASSWORD_LATCH, SFD_VERDICT_LISTENER
 	PreviousCritical := Critical("On")
 	try {
 		; Only a field that was read moves the latch: an unknown one is committed
@@ -462,6 +476,8 @@ SFD_CommitFieldVerdict(Hwnd, Secure, FocusGeneration, ElementId := "") {
 		if (FocusGeneration = SFD_FIELD_CACHE["focus_generation"])
 			SFD_FIELD_CACHE["current_element_id"] := ElementId
 		SFD_FIELD_CACHE["hwnd"] := Hwnd
+		if (IsObject(SFD_VERDICT_LISTENER) && ElementId != "" && FocusGeneration = SFD_FIELD_CACHE["focus_generation"])
+			SFD_VERDICT_LISTENER.Call(Secure ? "secure" : "public")
 	} finally {
 		Critical(PreviousCritical)
 	}

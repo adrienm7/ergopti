@@ -181,6 +181,23 @@ class WebViewBrowserWarmup {
 		return !WasStopped
 	}
 
+	/**
+	 * Stops for the exit, where no later callback can be served. A controller still
+	 * being created is given up now, with its window: WebView2 answers that by calling
+	 * its completion handler, which must happen while the script can run it. Left to
+	 * AutoHotkey, the window went after the script's own objects, the call ran into
+	 * freed memory, and Windows held the crashed process for its error report.
+	 * @returns {Boolean} Whether this call stopped the warm-up.
+	 */
+	Retire() {
+		try return this.Stop()
+		finally {
+			; Unpublished first: the late answer then belongs to nobody.
+			this.ControllerPromise := 0
+			this.DestroyHost()
+		}
+	}
+
 	DestroyHost() {
 		if this.Host {
 			this.Host.Destroy()
@@ -252,5 +269,5 @@ WebView_BeginBrowserWarmup() {
 WebView_StopBrowserWarmup() {
 	global _WebView_SharedEnvRetired
 	_WebView_SharedEnvRetired := true
-	return _WebView_BrowserWarmOwner().Stop()
+	return _WebView_BrowserWarmOwner().Retire()
 }

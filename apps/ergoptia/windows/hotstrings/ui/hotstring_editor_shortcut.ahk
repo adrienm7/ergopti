@@ -4,13 +4,13 @@
 ; MODULE: Shortcut of the Hotstring Editor (Windows)
 ; DESCRIPTION:
 ; The shortcut open_hotstrings_editor starts a new hotstring with the text
-; selected when it was pressed, else with the word at the caret. UI Automation
-; says which, in the driver's probe worker; a selection is then read whole by the
+; selected when it was pressed, else with the word at the caret, else with the
+; last word typed (typed_word.ahk). UI Automation says which, in the driver's probe worker; a selection is then read whole by the
 ; driver's one selection reader (GetSelectionAsync), which copies it and gives
 ; the clipboard back. All of it comes before the editor takes the focus.
 ;
 ; FEATURES & RATIONALE:
-; 1. Without a text the shortcut is the toggle it always was. Each wait is bounded
+; 1. With no text from any of the three the shortcut is the toggle it always was. Each wait is bounded
 ;    by hotstrings.editor_selection_timeout_ms, which stays under what a user feels.
 ; 2. A field that says it holds no selection is not copied from: VS Code copies
 ;    its whole line then. An empty field is not believed (VS Code shows one until
@@ -23,9 +23,9 @@
 ; ==============================================================================
 
 ; Runs the shortcut that opens the editor.
-; @param {Func} Toggle The window toggle, run when no text is selected.
+; @param {Func} Toggle The window toggle, run when there is no text.
 ; @param {Map} Ports Test ports: "in_editor", "may_copy", "secure", "field",
-;   "capture", "arm", "open".
+;   "capture", "arm", "typed", "open".
 HotstringEditorShortcut_Run(Toggle, Ports := 0) {
 	HotstringEditorShortcut(Toggle, (Ports is Map) ? Ports : HotstringEditorShortcut.DefaultPorts()).Start()
 }
@@ -48,12 +48,17 @@ class HotstringEditorShortcut {
 			"field", _HSES_AskField,
 			"capture", GetSelectionAsync,
 			"arm", _HsTplArmOnce,
+			"typed", TypedWord_Find,
 			"open", HsEdWeb_OpenWithIntent
 		)
 	}
 
 	Start() {
-		if this.Ports["in_editor"].Call() || !this.Ports["may_copy"].Call()
+		if this.Ports["in_editor"].Call()
+			return this.Toggle.Call()
+		; Asked before the wait for the field: what is typed meanwhile is not it.
+		this.Typed := this.Ports["typed"].Call()
+		if !this.Ports["may_copy"].Call()
 			return this.Finish("", "not read")
 		this.WaitForVerdict()
 	}
@@ -97,6 +102,8 @@ class HotstringEditorShortcut {
 		; UTF-16 units: a text of rarer characters counts twice, still a long one.
 		TooLong := StrLen(Text) > TimingsGet("hotstrings", "editor_selection_max_chars")
 		HasText := !TooLong && Trim(Text, " `t`r`n") != ""
+		if (!TooLong && !HasText && this.Typed != "")
+			Text := this.Typed, Source := "typed", HasText := true
 		try LoggerDebug("HsEditor", "Selection for a new hotstring: {1} ({2}).",
 			TooLong ? "too_long" : HasText ? Source : "none", How)
 		if !TooLong && !HasText
