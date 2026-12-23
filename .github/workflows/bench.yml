@@ -225,6 +225,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared --compiled
 
+      - name: Repeat the first prepared reload of a fresh executable
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          foreach ($try in 1..6) {
+            node tools/dev/bench-ahk-reload.cjs --reloads=1 --every=120 --prepared --compiled
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
   macos-driver-bench:
     name: macOS booted driver (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}

@@ -17,6 +17,8 @@ const LOST_BY = { p: 1, c: -1 };
 const TIMELINE_EVENTS = 24;
 // The log lines around a wait that may explain it.
 const AROUND_MS = 30;
+// A driver that logs nothing for this long is worth a look.
+const SILENT_MS = 100;
 
 /**
  * When a line of the driver's log was written.
@@ -153,31 +155,36 @@ function slowestPress(report, log, index) {
 }
 
 /**
- * The longest silence of the log during each reload, from its request to the served
- * keys: what the line before it started, or the one after it ended, took that long.
- * @param {string} log The driver's log.
- * @returns {{silent_ms: number, before: string, after: string}[]} One per reload.
+ * What both drivers logged during each reload, from its request to the served keys:
+ * the life-cycle lines, the warnings, and the two lines around every silence.
+ * @param {string} log The driver's log. The next driver keeps its first lines until its
+ *   log opens, so the file is not in the order of time.
+ * @returns {string[][]} One list per reload.
  */
-function longestSilences(log) {
-	const silences = [];
-	let last = null;
-	let longest = null;
-	for (const line of log.split(/\r?\n/)) {
-		if (Number.isNaN(loggedAt(line))) continue;
-		if (/\] Reload requested by /.test(line)) longest = { silent_ms: 0, before: line, after: line };
-		else if (longest && loggedAt(line) - loggedAt(last) > longest.silent_ms)
-			longest = { silent_ms: loggedAt(line) - loggedAt(last), before: last, after: line };
-		if (longest && /\] Keys served again /.test(line)) {
-			silences.push(longest);
-			longest = null;
-		}
-		last = line;
-	}
-	return silences;
+function reloadSteps(log) {
+	const lines = log
+		.split(/\r?\n/)
+		.map((text) => ({ text, at: loggedAt(text) }))
+		.filter(({ at }) => !Number.isNaN(at))
+		.sort((one, other) => one.at - other.at);
+	const reloads = [];
+	let steps = null;
+	lines.forEach(({ text, at }, index) => {
+		if (/\] Reload requested by /.test(text)) steps = [];
+		if (!steps) return;
+		const isSilence =
+			at - (lines[index - 1]?.at ?? at) >= SILENT_MS ||
+			(lines[index + 1]?.at ?? at) - at >= SILENT_MS;
+		if (isSilence || /\[(?:ERROR|WARNING)\]|\[Lifecycle\]/.test(text)) steps.push(text);
+		if (!/\] Keys served again /.test(text)) return;
+		reloads.push(steps);
+		steps = null;
+	});
+	return reloads;
 }
 
 module.exports = {
-	longestSilences,
+	reloadSteps,
 	slowestPress,
 	describeReload,
 	readGaps,

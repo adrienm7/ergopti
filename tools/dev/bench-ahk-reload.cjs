@@ -39,7 +39,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 const {
-	longestSilences,
+	reloadSteps,
 	slowestPress,
 	describeReload,
 	readGaps,
@@ -336,14 +336,13 @@ async function main() {
 			`${fallbacks.length} of ${options.reloads} reloads fell back, ` +
 				`${complete.length} were prepared to the end:\n${lines.join('\n')}`
 		);
-	const silences = longestSilences(log);
+	const steps = reloadSteps(log);
 	gaps.forEach((gap, index) => {
 		console.log(JSON.stringify({ ...gap, ...phases[index] }));
 		if (gap.lost !== 0) console.log(`  ${describeReload(typed, index)}`);
-		if (gap.unserved_ms >= SLOW_RELOAD_MS && silences[index]) {
-			const { silent_ms: silent, before, after } = silences[index];
-			console.log(`  Nothing was logged for ${silent} ms, between:`);
-			for (const line of [before, after]) console.log(`    ${line.slice(0, SHOWN_LINE)}`);
+		if ((gap.lost !== 0 || gap.unserved_ms >= SLOW_RELOAD_MS) && steps[index]) {
+			console.log('  What the drivers did, and where they fell silent:');
+			steps[index].forEach((line) => console.log(`    ${line.slice(0, SHOWN_LINE)}`));
 		}
 		const { wait_ms: wait, at_ms: at, lines: meanwhile } = slowestPress(typed, log, index);
 		if (wait < SLOW_PRESS_MS) return;
