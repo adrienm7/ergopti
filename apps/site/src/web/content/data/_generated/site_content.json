@@ -7146,7 +7146,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, ErgoDox, Moonlander, TypeMatrix 2030,\n  Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,\n  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge\n  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift\n  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at\n  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as\n  reaches it. They keep their hue and their edges.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every\n  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains\n  the places and the colours.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
+						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, 75 % boards, Apple's (the compact Magic\n  Keyboard, which a MacBook shares, and the one with keypad), ErgoDox, Moonlander, TypeMatrix 2030, Planck\n  (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a\n  published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,\n  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge\n  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift\n  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at\n  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as\n  reaches it. They keep their hue and their edges.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every\n  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains\n  the places and the colours.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
 					},
 					{
 						"heading": "Public API",
@@ -7162,7 +7162,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`\n  (row-staggered boards) or `src/common/geometries/ergonomic.js` (split and ortholinear boards). Add it to\n  `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its\n  schema.\n- How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.\n- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`. The\n  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colours are the\n  `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`)."
+						"markdown": "- How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`\n  (row-staggered boards), `apple.js` or `ergonomic.js` (split and ortholinear boards). Add it to\n  `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its\n  schema. A row-staggered board also needs its widths, from a source you name, in\n  `tests/common/unit/reference_widths.js`: never write a width from memory.\n- How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.\n- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`. The\n  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colours are the\n  `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`)."
 					},
 					{
 						"heading": "Credits",
@@ -7794,7 +7794,7 @@
 					{
 						"name": "getGeometry",
 						"kind": "function",
-						"signature": "getGeometry(id)",
+						"signature": "getGeometry(id, { functionRow = false } = {})",
 						"description": "A shipped geometry.",
 						"params": [
 							{
@@ -7802,6 +7802,12 @@
 								"type": "string",
 								"optional": false,
 								"description": "A GEOMETRIES id."
+							},
+							{
+								"name": "options",
+								"type": "{functionRow?: boolean}",
+								"optional": true,
+								"description": "functionRow: with its Esc and F row above the number row."
 							}
 						],
 						"returns": {
@@ -7809,7 +7815,7 @@
 							"description": "The geometry."
 						},
 						"throws": [
-							"On an unknown id."
+							"On an unknown id, or a function row this board has none of."
 						],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/geometries/index.js"

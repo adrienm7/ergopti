@@ -194,6 +194,7 @@ export function buildViewModel(model, geometry, options = {}) {
 	const slots = slotLayers(model, options);
 	const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 	const name = options.name ?? model.name;
+	const hasCommand = geometry.keys.some((key) => key.legend === 'command');
 	const keys = [];
 	for (const key of geometry.keys) {
 		const custom = options.keys?.[key.id] ?? {};
@@ -287,7 +288,9 @@ export function buildViewModel(model, geometry, options = {}) {
 			view.classes.push('keyviz-function');
 		if (options.overlay && !overlay) view.classes.push('keyviz-dimmed');
 		const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
-		view.modifier = MODIFIER_LEGENDS[modifierLegend] ?? null;
+		// Control opens a layout's Command layer only where no key is Command.
+		const idle = modifierLegend === 'control' && hasCommand;
+		view.modifier = idle ? null : (MODIFIER_LEGENDS[modifierLegend] ?? null);
 		if (view.modifier && options.layerState) {
 			view.toggle = true;
 			view.active = layerModifiers(options.layerState.layer).includes(view.modifier);

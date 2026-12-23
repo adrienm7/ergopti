@@ -263,3 +263,14 @@ test('an open dead key has a caption', () => {
 	assert.equal(deadPanelText(view), 'Dead key ^: what each key gives after it');
 	assert.equal(deadPanelText(buildViewModel(AZERTY, ISO)), '');
 });
+
+test('on an Apple keyboard Command alone opens the Command layer, and both Options AltGr’s', () => {
+	for (const id of ['apple_iso', 'apple_ansi', 'apple_iso_keypad', 'apple_ansi_keypad']) {
+		const view = buildViewModel(AZERTY, getGeometry(id));
+		const modifiers = (codes) => codes.map((code) => keyOf(view, code).modifier);
+		assert.deepEqual(modifiers(['MetaLeft', 'MetaRight']), ['command', 'command'], id);
+		assert.deepEqual(modifiers(['AltLeft', 'AltRight']), ['option', 'option'], id);
+		assert.equal(keyOf(view, 'ControlLeft').modifier, null, id);
+		assert.equal(keyOf(view, 'AltRight').finger, 'thumb', `${id}: the right Option is AltGr`);
+	}
+});

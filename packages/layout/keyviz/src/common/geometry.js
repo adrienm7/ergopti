@@ -46,6 +46,7 @@ export const FUNCTION_CODES = Object.freeze([
 	'End',
 	'PageUp',
 	'PageDown',
+	'PrintScreen',
 	'ArrowLeft',
 	'ArrowRight',
 	'ArrowUp',
@@ -54,7 +55,8 @@ export const FUNCTION_CODES = Object.freeze([
 	'NonConvert',
 	'KanaMode',
 	'Lang1',
-	'Lang2'
+	'Lang2',
+	...Array.from({ length: 12 }, (_, index) => `F${index + 1}`)
 ]);
 
 export const HANDS = Object.freeze(['left', 'right']);
