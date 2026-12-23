@@ -100,6 +100,7 @@ local MODULES = {
 	"tests.unit.core.lifecycle.native_artifacts.test_ollama_zstd_feed",
 	"tests.unit.ai.engine.runtime.test_bootstrap_deadline",
 	"tests.unit.ai.engine.ollama.test_retained_installer",
+	"tests.unit.ai.engine.ollama.test_install_outcome",
 	"tests.unit.ai.engine.ollama.test_retained_files",
 	"tests.unit.ai.engine.ollama.test_retained_phase",
 	"tests.unit.ai.engine.ollama.test_retained_composition",
