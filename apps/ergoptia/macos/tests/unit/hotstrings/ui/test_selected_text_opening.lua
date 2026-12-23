@@ -25,6 +25,7 @@ local function press(desktop)
 	for _, name in ipairs(MODULES) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
 	local seen = { toggled = 0, intents = {}, copies = 0, reads = 0, refreshed = false }
 	package.loaded["hotstrings.ui.hotstring_editor"] = {
+		is_open = function() return desktop.focused ~= nil end,
 		window = function() return desktop.focused ~= nil and "view" or nil end,
 		open_with_intent = function(intent) seen.intents[#seen.intents + 1] = intent; return true end,
 	}
@@ -90,6 +91,12 @@ local function assert_toggled(seen)
 	helpers.assert_eq(#seen.intents, 0)
 end
 
+--- Asserts that the press opened an empty form: nothing to propose, editor closed.
+local function assert_empty_form(seen, message)
+	helpers.assert_eq(seen.toggled, 0, message)
+	helpers.assert_eq(seen.intents, { { kind = "create", trigger = "", output = "", source = "none" } }, message)
+end
+
 helpers.describe("the editor shortcut on a selected text (macOS)", function()
 	helpers.it("opens a new hotstring with the whole text the field gives", function()
 		local text = "Dear {name},\n\n\tsee you\n"
@@ -101,10 +108,10 @@ helpers.describe("the editor shortcut on a selected text (macOS)", function()
 	helpers.it("copies only where the field cannot answer", function()
 		assert_opened_with(press({ copied = "from an Electron window" }), "from an Electron window")
 		local empty = press({ answered = true, copied = "a whole line" })
-		assert_toggled(empty)
+		assert_empty_form(empty)
 		helpers.assert_eq(empty.copies, 0, "a field that holds no selection is not copied from")
 		local finder = press({ bundle = "com.apple.finder", copied = "file.txt" })
-		assert_toggled(finder)
+		assert_empty_form(finder)
 		helpers.assert_eq(finder.copies, 0, "the Finder would copy its files")
 	end)
 
@@ -118,33 +125,33 @@ helpers.describe("the editor shortcut on a selected text (macOS)", function()
 			helpers.assert_eq(seen.copies, 0)
 		end
 		field = { selected = false, before = "the ", after = " fox", cut_before = false, cut_after = false }
-		assert_toggled(press({ answered = true, field = field, copied = "the whole line" }))
+		assert_empty_form(press({ answered = true, field = field, copied = "the whole line" }))
 	end)
 
 	helpers.it("does not believe an empty field, and refuses a line copied without a selection", function()
 		local empty = { selected = false, before = "", after = "", cut_before = false, cut_after = false }
 		assert_opened_with(press({ answered = true, field = empty, copied = "selected", line_copy = false }), "selected")
 		local line = press({ answered = true, field = empty, copied = "the whole line", line_copy = true })
-		assert_toggled(line)
+		assert_empty_form(line)
 		helpers.assert_eq(line.copies, 1)
 		assert_opened_with(press({ field = { selected = true }, copied = "selected" }), "selected")
 	end)
 
 	helpers.it("toggles the window when nothing is selected or the copy is refused", function()
-		assert_toggled(press({}))
-		assert_toggled(press({ copied = " \n" }))
-		assert_toggled(press({ copy_refused = true }))
+		assert_empty_form(press({}))
+		assert_empty_form(press({ copied = " \n" }))
+		assert_empty_form(press({ copy_refused = true }))
 	end)
 
 	helpers.it("opens without the text once the wait is over, exactly once", function()
-		assert_toggled(press({ copied = "never" }))
+		assert_empty_form(press({ copied = "never" }))
 	end)
 
 	helpers.it("reads nothing in a password field, a password manager or the editor itself", function()
 		for _, desktop in ipairs({ { secure = true }, { app = "Vault" }, { focused = true } }) do
 			desktop.ax, desktop.answered = "secret", true
 			local seen = press(desktop)
-			assert_toggled(seen)
+			if desktop.focused then assert_toggled(seen) else assert_empty_form(seen) end
 			helpers.assert_eq(seen.reads + seen.copies, 0)
 		end
 		assert_opened_with(press({ focused = false, ax = "text", answered = true }), "text")

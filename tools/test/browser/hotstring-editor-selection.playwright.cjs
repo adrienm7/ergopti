@@ -140,6 +140,17 @@ async function checkWord(page, label, source, filled) {
 	assert.equal((await drafts(page)).length, kept);
 }
 
+/** Nothing to propose: an empty form, ready to type in. */
+async function checkEmpty(page, label) {
+	assert.equal(await select(page, { source: 'none' }), true);
+	await page.locator('#entry-modal.on').waitFor();
+	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
+	assert.equal(await focused(page), 'e-trig', `${label}: the caret is in the trigger`);
+	assert.equal(await output(page), '', `${label}: nothing in the replacement`);
+	assert.ok(await page.locator('#clip-note').isHidden(), 'no source is named');
+	assert.deepEqual(await sent(page, 'new_clipboard'), [], 'the clipboard is not asked');
+}
+
 /** A text no form can take. */
 async function checkKeptAside(openEditor, label) {
 	// Without a section, and before the host has read the drafts' file.
@@ -190,6 +201,9 @@ checkEditor('selected text', async ({ openEditor, label }) => {
 	const typed = await openEditor();
 	await answerStore(typed, { ok: true, content: '' });
 	await checkWord(typed, label, 'typed', 'Filled with the last word typed.');
+	const blank = await openEditor();
+	await answerStore(blank, { ok: true, content: '' });
+	await checkEmpty(blank, label);
 	await checkKeptAside(openEditor, label);
 	await checkLimits(page);
 });
