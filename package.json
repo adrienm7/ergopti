@@ -335,6 +335,7 @@
 		"test:linux-dev-script": "node ./tools/test/test-linux-dev-script.cjs",
 		"test:windows-dev-script": "node ./tools/test/test-windows-dev-script.cjs",
 		"test:ai-keystroke-bench": "node ./tools/test/test-ai-keystroke-bench.cjs",
+		"test:ahk-reload-while-typing": "node ./tools/test/test-ahk-reload-while-typing.cjs",
 		"test:bench-ahk-startup-paths": "node ./tools/test/test-bench-ahk-startup-paths.cjs",
 		"test:windows-control-cli": "node ./tools/test/test-windows-control-cli.cjs",
 		"test:windows-builder-boundaries": "node ./tools/test/test-windows-builder-boundaries.cjs",

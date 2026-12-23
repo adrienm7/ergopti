@@ -785,6 +785,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-part-plan.cjs"],
 			"repro": "npm run test:ci-part-plan"
+		},
+		{
+			"id": "ahk-reload-while-typing",
+			"ordinal": 930,
+			"name": "typing through a Windows reload loses no key and always leaves a driver (real driver, under Wine)",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-reload-while-typing.cjs"],
+			"repro": "npm run test:ahk-reload-while-typing"
 		}
 	]
 }

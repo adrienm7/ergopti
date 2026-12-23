@@ -1109,7 +1109,7 @@
 		},
 		{
 			"id": "site-playground",
-			"ordinal": 930,
+			"ordinal": 931,
 			"name": "the site's playground types what its page says to try through the shipped layouts, tap-hold keys and abbreviations, a feature turned off is absent, every registry layout opens, and Tab always leaves the field",
 			"cmd": "node",
 			"args": ["tools/test/test-site-playground.cjs"],
@@ -1117,7 +1117,7 @@
 		},
 		{
 			"id": "site-design",
-			"ordinal": 931,
+			"ordinal": 932,
 			"name": "the site's palette keeps AAA contrast round the hue circle in both themes, its generated colours are fresh, the new pages' styles hold no px, !important, typed colour, ID selector or unlayered rule, ship no script, type no release status, and the code sample on the home page runs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-design.cjs"],
@@ -1125,7 +1125,7 @@
 		},
 		{
 			"id": "site-preferences",
-			"ordinal": 932,
+			"ordinal": 933,
 			"name": "the site's head script restores the kept theme and reading settings before the first paint and survives damaged or refused storage, and the visit counter is one setting that loads and allows nothing while it is empty",
 			"cmd": "node",
 			"args": ["tools/test/test-site-preferences.cjs"],
@@ -1133,7 +1133,7 @@
 		},
 		{
 			"id": "onboarding-typed-english",
-			"ordinal": 933,
+			"ordinal": 934,
 			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts unticked while the setting recommends none",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-typed-english.cjs"],

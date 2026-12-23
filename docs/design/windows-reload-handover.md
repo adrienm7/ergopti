@@ -3,7 +3,7 @@
 # A Windows reload that keeps serving the keys
 
 Status: accepted by the maintainer on 2026-12-23, off by default until the
-reports of a real PC are clean. Step 1, the measure, is done. Steps 0 and 2 to 4
+reports of a real PC are clean. Steps 0 and 1 are done, steps 2 to 4
 are not built. Target: under 0.2 s without a served key.
 
 ## What a reload costs today
@@ -36,12 +36,13 @@ Under Wine this one call took 4 s. Past 2 s AutoHotkey also stops to ask « Coul
 not close the previous instance of this script. Keep waiting? »; Wine showed it,
 the hosted machines did not.
 
-**Step 0, first and on its own.** As soon as the exit is accepted, suspend the
-hotkeys and answer the question already asked (`PeekMessage` for sent messages
-only). Keys then pass plain instead of being held. Prototype under Wine, 6 reloads
-at 15 ms: no press lost (2 to 5 per reload before), no question, exit 0.3 to 0.8 s
-with one at 1.8 s. It repairs today's reload whether or not the rest is built. The
-rest of the exit must not read the suspension as the user's pause.
+**Step 0, done.** As soon as the exit is accepted, the driver suspends its hotkeys
+and answers the question already asked (`ExitKeyRelease`), so a key struck during
+the teardown passes plain and holds nothing. Under Wine, 10 reloads: no press lost
+(2 to 5 each before), no question. The suspension is not a pause: what the exit
+still saves asks `ExitKeyReleaseHoldsSuspend`. And a successor that finds the
+previous driver still there waits for the whole controlled exit instead of 3 s,
+then tells the user, because nobody else serves the keys by then.
 
 ## The change: a late switch, not a split boot
 
@@ -143,8 +144,7 @@ at that moment, and the setting stays off if it is not negligible on a real PC.
 
 ## Steps
 
-0. **Release the keys first in today's exit**, with a test that a criterion asked
-   during the exit is answered. Its own commit, useful to every user now.
+0. **Release the keys first in today's exit.** Done, useful to every user now.
 1. **Measure.** Done: the benchmark, its step in the hosted job, and the log line
    « Keys served again … », which `field-log-analyse.py` reports as
    `reload.keys_unserved` on a real PC.
