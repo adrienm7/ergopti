@@ -1220,12 +1220,14 @@ open until the maintainer confirms or changes it.
   empty), never by regular expression — decided by the agent on 2026-11-25,
   to review by the maintainer: Lua patterns, PCRE (AHK) and JavaScript regular
   expressions disagree, and the three drivers must take the same branch.
-- **An « Ergopti action » step runs a parameterless action** — decided by
-  the agent on 2026-11-25, to review by the maintainer. The drivers read an
-  action's parameter from the binding that fired it (`get_action_parameter`),
-  so a workflow step has no binding to carry one; text and key combinations
-  have their own steps (`type_text`, `send_keys`), and a parameter field is
-  refused as an unknown key rather than silently ignored.
+- **An « Ergopti action » step carries the value of its action** (maintainer,
+  2026-12-23, replacing the parameterless rule of 2026-11-25): one optional
+  `parameter`, checked with the action's own rule, on every system that has the
+  action. `run_workflow` is a step too when no workflow comes back to itself
+  (refused at the save, bounded at the run). A program, command or shortcut in
+  an imported workflow waits for the same approval as a shell step; an action
+  that sends text to an online AI keeps its consent and notice; logging out,
+  restarting and shutting down always ask first, also inside a workflow.
 - **A hotstring's action picker offers the parameterless actions this OS
   runs, plus the user's workflows** — decided by the agent on 2026-11-25, to
   review by the maintainer. A hotstring entry has no field for an action's

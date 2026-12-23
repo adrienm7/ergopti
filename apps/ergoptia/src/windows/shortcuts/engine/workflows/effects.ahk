@@ -152,7 +152,7 @@ class WorkflowEffects {
 				return Ports["mouse_click"].Call(Effect["x"], Effect["y"], Effect.Get("button", "left"),
 					Effect.Get("count", 1), this.Plain(Effect, Done))
 			case "run_action":
-				return Ports["run_action"].Call(Effect["action"], this.Plain(Effect, Done))
+				return Ports["run_action"].Call(Effect["action"], Effect.Get("parameter", ""), this.Plain(Effect, Done))
 			case "menu_command":
 				Plain := this.Plain(Effect, Done)
 				return Ports["menu_command"].Call(WorkflowMenuReference(Effect),
@@ -278,16 +278,10 @@ _WorkflowMouseClick(X, Y, Button, Count, Done) {
 	Done.Call(true)
 }
 
-; A parameterless Ergopti action through the gesture executor; a parameterised
-; one has no value a step can give and is refused.
-_WorkflowRunAction(Action, Done) {
-	global GESTURE_ACTIONS, WORKFLOW_LOG
-	if !GESTURE_ACTIONS.Has(Action) || GestureActionParameterSpec(Action) != "" {
-		LoggerWarn(WORKFLOW_LOG, "A workflow step names '{1}', which is no parameterless action here.", Action)
-		return Done.Call(false)
-	}
-	GestureInvokeAction(Action)
-	Done.Call(true)
+; An Ergopti action through the gesture executor, with the step's value when it
+; takes one (step_value.ahk).
+_WorkflowRunAction(Action, Parameter, Done) {
+	Done.Call(WorkflowStepRunAction(Action, Parameter))
 }
 
 ; The tray row, run and refused exactly as the menu_command action does.

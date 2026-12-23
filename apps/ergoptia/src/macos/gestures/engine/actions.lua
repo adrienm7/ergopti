@@ -38,6 +38,7 @@ local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SendInput     = require("platform.input.send_input")
 local ProgramParameter = require("settings.engine.program_parameter")
 local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
+local StepValue = require("shortcuts.engine.workflows.step_value")
 local _program_revision = 0
 local _program_parameters_owned = false
 local PromptAction  = require("ai.engine.prediction.prompt_action")
@@ -820,6 +821,8 @@ local function native_switcher_publication(binding)
 		assignment_method = assignment_owner and assignment_owner.capture_action_delivery_guard
 		if type(assignment_method) ~= "function" then return nil end
 		assignment = assignment_method(binding, "system_app_switcher")
+	elseif binding == StepValue.BINDING then
+		assignment = function() return _state == state end
 	elseif state and state.ga and state.ga[binding] == "system_app_switcher" then
 		local actions = state.ga
 		assignment = function() return _state == state and state.ga == actions and actions[binding] == "system_app_switcher" end
@@ -2776,6 +2779,8 @@ function M.llm_language_choices()
 end
 
 function M.get_action_parameter(binding, action)
+	local step_value = StepValue.read(binding, action)
+	if step_value ~= nil then return step_value end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__") then
 		local fits, reason = M.action_parameter_binding_fits(binding)
 		if fits == false then
@@ -2791,7 +2796,7 @@ end
 
 --- Identifies existing executable binding families without inventing another invoker.
 function M.program_binding_supported(binding)
-	return type(binding) == "string" and ((type(_state) == "table" and type(_state.ga) == "table"
+	return type(binding) == "string" and (binding == StepValue.BINDING or (type(_state) == "table" and type(_state.ga) == "table"
 		and _state.ga[binding] ~= nil) or binding:match("^keyboard__.+$") ~= nil
 		or binding:match("^script__.+$") ~= nil or binding:match("^tap_key__.+$") ~= nil)
 end
@@ -2834,6 +2839,8 @@ function M.run_program(binding)
 		local parsed = ProgramParameter.parse(scalar, "posix")
 		if not parsed then return false end
 		local function binding_action()
+			-- A workflow step names its action itself: it has no slot, so no section.
+			if binding == StepValue.BINDING then return "run_program" end
 			if type(_state.ga) == "table" and _state.ga[binding] ~= nil then
 				return _state.ga[binding], "gestures", binding
 			end
@@ -2865,13 +2872,13 @@ function M.run_program(binding)
 		local parameters = type(config.gestures) == "table" and config.gestures.action_parameters
 		local actions = section == "gestures" and config.gestures
 			or type(config.shortcuts) == "table" and config.shortcuts[section]
-		if type(actions) ~= "table" or actions[id] ~= "run_program" or type(parameters) ~= "table"
-			or parameters[parameter_key(binding, "run_program")] ~= scalar then return false end
+		if section ~= nil and (type(actions) ~= "table" or actions[id] ~= "run_program" or type(parameters) ~= "table"
+			or parameters[parameter_key(binding, "run_program")] ~= scalar) then return false end
 		local revision = _program_revision
 		local function admitted()
 			if not program_admission_open() or not aux_admission_open(parent) or revision ~= _program_revision
 				or ConfigPaths.get("ConfigTomlPath") ~= path
-				or M.get_action_parameter(binding, "run_program") ~= scalar
+				or section ~= nil and M.get_action_parameter(binding, "run_program") ~= scalar
 				or binding_action() ~= "run_program"
 				or Preferences.source_matches(source, Preferences.source_snapshot(path)) ~= true then return false end
 			local current, current_status = FileSystem.read_with_status(path)

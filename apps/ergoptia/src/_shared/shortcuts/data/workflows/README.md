@@ -17,7 +17,8 @@ screen targets and the bounds. It is the one source of:
 | `windows/shortcuts/engine/workflows/`                | the AutoHotkey port of the four above (Windows)  |
 
 The vectors are `_shared/tests/corpus/workflows/`: `validation_vectors.json`
-(the first refusal of a file, its closed reason and JSON Pointer) and
+(the first refusal of a file, its closed reason and JSON Pointer, and the
+digests of what an imported workflow needs approved) and
 `interpreter_vectors.json` (the effects of a run and its outcome).
 `tools/test/test-workflow-model-vectors.cjs` replays the first in JavaScript
 and checks that both Lua suites and the AutoHotkey suite replay both.
@@ -78,13 +79,22 @@ through the tray row's own handler. A row it refuses (unknown, hidden, greyed,
 drawn once per entry) is notified with its reason and stops the run with
 `menu_item_refused`. The editor lists the published tray's rows by menu path.
 
-`run_action` takes a parameterless action only. A parameterised action has a
-step of its own where one exists (`send_text` is `type_text`, `send_key` and
-`send_shortcut` are `send_keys`, `run_command` is `shell`, `open_url`,
-`open_app` and `open_path` are `open`, `menu_command` is `menu_command`);
-`run_program`, `run_workflow`, `run_apple_shortcut`, `search_web`,
-`wrap_selection` and the AI actions taking a prompt, a vision provider or a
-language have none yet.
+`run_action` runs any action of the catalogue the system has. The value of a
+parameterised one is the step's `parameter`, spelled as a binding of the same
+action stores it. The file check bounds its size only (`parameter_bytes`), so
+a file from another system still opens; the driver checks it with the action's
+own rule when the step runs, and the step fails when it is missing or invalid.
+The handler is the one a binding runs, with its own notices, confirmation and
+consent: `log_out`, `restart_computer` and `shut_down` ask first, and an action
+that sends text to an online AI keeps its consent. It reads the value through a
+binding reserved for the step (`step_value.lua`, `step_value.ahk`), which holds
+it only while the action is dispatched. The editor asks for the value with the
+prompt of a binding, except for a workflow and a program, which its page edits.
+
+`run_workflow` runs another workflow and waits for its end. A file whose
+workflows come back to one another is refused (`workflow_loop`); a run checks
+it again, since the file may change meanwhile, and stops past `nesting_max`
+levels. Stopping either workflow stops both.
 
 ## Running
 
@@ -113,12 +123,18 @@ driver without the service stops such a step with `screen_service_missing`.
   (Windows) with the user's rights, exactly like a `run_command` binding.
 - Its command never takes placeholders: OCR or clipboard text would otherwise
   become shell syntax. The variables reach it as environment variables.
+- `approved_actions` names the actions that run a command, a program or a
+  shortcut of the user's: a `run_action` step of one counts as a shell step in
+  what follows.
 - A shell step of a workflow made or edited in the editor runs with no prompt
   (maintainer decision of 2026-11-25). An imported workflow stops at its
   first shell step until the editor approves it: the approval covers the
-  SHA-256 of the workflow id and its shell commands in order
-  (`model.shell_digest`), and editing a shell step there approves it too.
+  SHA-256 of the workflow id, its shell commands and the values of those
+  actions, in order (`model.shell_digest`), and editing one there approves it
+  too. A workflow it runs through `run_workflow` needs its own approval.
   Approvals live in their own file of the config folder, never in
   `workflows.json`, so an export carries none.
 - The editor marks an imported workflow `origin = "import"`; its shell steps
-  are refused at run time until the user approves them in the editor.
+  are refused at run time until the user approves them in the editor. An
+  imported workflow whose id is taken gets a new one, and the steps of the same
+  file that run it follow, so they never run a workflow already there.

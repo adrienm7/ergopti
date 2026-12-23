@@ -116,6 +116,92 @@ _TWFR_EveryStepReachesItsPort() {
 }
 Test("workflows: run_workflow runs every step through its Windows port (workflow-runner)", _TWFR_EveryStepReachesItsPort)
 
+; A workflows.json of wf_1, wf_2…, each given as the JSON of its steps.
+_TWFR_Files(StepsList*) {
+	Out := ""
+	for Index, StepsJson in StepsList
+		Out .= (Out == "" ? "" : ",") . '{"id":"wf_' . Index . '","name":"W' . Index . '","origin":"local","steps":' . StepsJson . "}"
+	return Map("C:\cfg\workflows.json", '{"schema_version":1,"workflows":[' . Out . "]}")
+}
+
+; The JSON of a step that types a text, and of one that runs a workflow.
+_TWFR_Typed(Text) {
+	return '{"kind":"type_text","text":"' . Text . '"}'
+}
+_TWFR_Runs(Id) {
+	return '{"kind":"run_action","action":"run_workflow","parameter":"' . Id . '"}'
+}
+
+_TWFR_TypedTexts(World) {
+	Out := ""
+	for Call in World.Calls
+		if Call["name"] == "type_text"
+			Out .= (Out == "" ? "" : ",") . Call["args"][1]
+	return Out
+}
+
+_TWFR_StepHandsItsValue() {
+	H := _TWFR_Harness(_TWFR_File('[{"kind":"run_action","action":"wrap_selection","parameter":"(|)"},'
+		. '{"kind":"run_action","action":"select_all"}]'))
+	H.Owner.RunAction(Map("id", "wf_1"))
+	AssertEqual("(|)", H.World.Calls[1]["args"][2], "the step's value reaches the action port")
+	AssertEqual("", H.World.Calls[2]["args"][2], "a step without a value gives none")
+}
+Test("workflows: an action step hands its value to the action (workflow-parameters)", _TWFR_StepHandsItsValue)
+
+_TWFR_NestedRunIsWaitedFor() {
+	H := _TWFR_Harness(_TWFR_Files("[" . _TWFR_Typed("a") . "," . _TWFR_Runs("wf_2") . "," . _TWFR_Typed("d") . "]",
+		"[" . _TWFR_Typed("b") . ',{"kind":"wait","duration_ms":5},' . _TWFR_Typed("c") . "]"))
+	H.Owner.RunAction(Map("id", "wf_1"))
+	AssertEqual("a,b", _TWFR_TypedTexts(H.World), "the second workflow waits, and so does the first")
+	_TWFR_Fire(H.World, 5)
+	AssertEqual("a,b,c,d", _TWFR_TypedTexts(H.World))
+	AssertFalse(H.Owner.IsRunning())
+	AssertEqual(0, H.World.Notices.Length)
+}
+Test("workflows: a step runs another workflow and waits for its end (workflow-parameters)", _TWFR_NestedRunIsWaitedFor)
+
+_TWFR_StoppingOneStopsBoth() {
+	for Stop in ["all", "wf_1", "wf_2"] {
+		H := _TWFR_Harness(_TWFR_Files("[" . _TWFR_Runs("wf_2") . "," . _TWFR_Typed("never") . "]",
+			'[{"kind":"wait","duration_ms":5}]'))
+		H.Owner.RunAction(Map("id", "wf_1"))
+		if Stop == "all"
+			H.Owner.AbortAll()
+		else
+			H.Owner.Abort(Stop)
+		AssertFalse(H.Owner.IsRunning(), Stop)
+		AssertEqual("", _TWFR_TypedTexts(H.World), Stop)
+		for Notice in H.World.Notices
+			AssertEqual(1, InStr(Notice, "<workflows.notice.aborted>"), Stop . ": " . Notice)
+	}
+}
+Test("workflows: stopping either one stops both, without a failure notice (workflow-parameters)", _TWFR_StoppingOneStopsBoth)
+
+_TWFR_LateLoopStops() {
+	H := _TWFR_Harness(_TWFR_Files("[" . _TWFR_Typed("a") . "," . _TWFR_Runs("wf_2") . "]", "[" . _TWFR_Typed("b") . "]"))
+	; Another program edits the file while the first workflow runs.
+	Looping := _TWFR_Files("[" . _TWFR_Typed("a") . "]", "[" . _TWFR_Typed("b") . "," . _TWFR_Runs("wf_1") . "]")
+	World := H.World
+	H.Owner.Start("wf_1", Map("on_step", (*) => World.Files := Looping))
+	AssertEqual("a,b", _TWFR_TypedTexts(World))
+	AssertContains(World.Notices[1], "<workflows.reason.workflow_loop>")
+	AssertFalse(H.Owner.IsRunning())
+}
+Test("workflows: a loop written after the check stops the run (workflow-parameters)", _TWFR_LateLoopStops)
+
+_TWFR_ChainStopsAtItsDepth() {
+	Chain := []
+	loop WorkflowCatalogue()["limits"]["nesting_max"] + 1
+		Chain.Push("[" . _TWFR_Typed(A_Index) . "," . _TWFR_Runs("wf_" . (A_Index + 1)) . "]")
+	Chain.Push("[" . _TWFR_Typed("too deep") . "]")
+	H := _TWFR_Harness(_TWFR_Files(Chain*))
+	H.Owner.RunAction(Map("id", "wf_1"))
+	AssertEqual("1,2,3,4,5,6,7,8", _TWFR_TypedTexts(H.World))
+	AssertContains(H.World.Notices[1], "<workflows.reason.workflow_loop>")
+}
+Test("workflows: a chain stops at the depth limit (workflow-parameters)", _TWFR_ChainStopsAtItsDepth)
+
 _TWFR_MissingAndInvalidAreTold() {
 	H := _TWFR_Harness(Map())
 	AssertFalse(H.Owner.RunAction(Map("id", "gone")), "a missing workflow does not run")
@@ -220,7 +306,7 @@ _TWFR_ImportedShellWaitsForApproval() {
 	AssertEqual(0, H.World.Calls.Length, "an imported shell step without approval runs nothing")
 	AssertContains(H.World.Notices[1], "<workflows.reason.shell_not_approved>", "the refusal is told")
 	Workflow := H.Owner.Store.Find("wf_1")
-	H.Owner.Store.Approve("wf_1", WorkflowShellDigest(Workflow))
+	H.Owner.Store.Approve("wf_1", WorkflowShellDigest(Workflow, WorkflowCatalogue()))
 	H.Owner.RunAction(Map("id", "wf_1"))
 	AssertEqual("shell", _TWFR_Names(H.World), "an approved import runs its shell step")
 }
@@ -267,12 +353,43 @@ _TWFR_ActionAndParameter() {
 			AssertTrue(ErrorText != "", "workflow vector " . Vector["id"] . " names its refusal")
 	}
 	AssertTrue(Count >= 10, "the corpus holds the workflow vectors, got " . Count)
-	Refused := ""
-	_WorkflowRunAction("run_command", (Ok, *) => Refused := Ok ? "ran" : "refused")
-	AssertEqual("refused", Refused, "a workflow step cannot run a parameterised action")
 }
 Test("workflows: run_workflow is a Windows action with the shared parameter rule (workflow-runner)",
 	_TWFR_ActionAndParameter)
+
+; The value a step gives, read by the handler of the action as a binding's own.
+_TWFR_StepValue() {
+	Seen := []
+	Invoke := (Action, Binding) => (Seen.Push(Map("binding", Binding, "value", GestureGetActionParameter(Binding, Action))), "")
+	AssertTrue(WorkflowStepRunAction("send_shortcut", "ctrl+b", Invoke), "a valid value runs")
+	AssertEqual("ctrl+b", Seen[1]["value"])
+	AssertEqual("", GestureGetActionParameter(Seen[1]["binding"], "send_shortcut"), "nothing outlives the step")
+	AssertTrue(WorkflowStepRunAction("select_all", "", Invoke), "an action without a value runs too")
+	AssertTrue(Seen[1]["binding"] != Seen[2]["binding"], "two steps are two bindings")
+	AssertFalse(WorkflowStepRunAction("send_shortcut", "", Invoke), "a missing value is refused")
+	AssertFalse(WorkflowStepRunAction("send_shortcut", "no such key", Invoke), "an invalid value is refused")
+	AssertFalse(WorkflowStepRunAction("select_all", "x", Invoke), "a value the action does not take is refused")
+	AssertFalse(WorkflowStepRunAction("run_apple_shortcut", "x", Invoke), "an action of another system is refused")
+	AssertEqual(2, Seen.Length, "a refused step runs nothing")
+	AssertFalse(WorkflowStepRunAction("send_shortcut", "ctrl+b", (*) => false), "the action's own refusal fails the step")
+	AssertThrows(() => WorkflowStepRunAction("send_shortcut", "ctrl+b", (*) => _TWFR_Raise()))
+	AssertEqual(0, WorkflowStepValue.Current, "a raise leaves no value behind")
+}
+_TWFR_Raise() {
+	throw Error("the action raised")
+}
+Test("workflows: a step gives its value to the action it runs, once (workflow-parameters)", _TWFR_StepValue)
+
+; Ending the session asks first in a workflow too, with the same question.
+_TWFR_SessionStepAsksFirst() {
+	Deferred := []
+	Sys := { ActiveWindow: (*) => 0, Defer: (This, Fn) => Deferred.Push(Fn) }
+	for Action in ["log_out", "restart_computer", "shut_down"] {
+		AssertTrue(WorkflowStepRunAction(Action, "", (Id, Binding) => GestureInvokeAction(Id, Binding, Sys)), Action)
+		AssertEqual(A_Index, Deferred.Length, Action . " waits for an answer")
+	}
+}
+Test("workflows: log out, restart and shut down ask first inside a workflow (workflow-parameters)", _TWFR_SessionStepAsksFirst)
 
 _TWFR_OwnerIsBuiltOnce() {
 	WorkflowsStop()

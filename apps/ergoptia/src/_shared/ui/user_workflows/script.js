@@ -15,18 +15,20 @@
  *    saves a file a driver would refuse.
  * 2. Keyboard first: every step moves with its Up and Down buttons; drag and
  *    drop is an extra for the pointer, never the only way.
- * 3. A shell step runs without a prompt in a workflow made here; in an
- *    imported one it is refused at run time until the user approves it here
+ * 3. A command or a program runs without a prompt in a workflow made here; in
+ *    an imported one it is refused at run time until the user approves it here
  *    (the host stores the approval outside the workflow file) or edits it.
  * 4. Host protocol (bridge hsWorkflows): the page posts ready, save, test_run,
- *    stop, approve_shell, export, import, pick_image and close; the host calls
- *    initData, onSaved, onImported, onImagePicked, onRunStep and onRunEnd.
+ *    stop, approve_shell, export, import, pick_image, pick_parameter and
+ *    close; the host calls initData, onSaved, onImported, onImagePicked,
+ *    onParameterPicked, onRunStep and onRunEnd.
  *    The host reads a picked image: WKWebView offers no file input.
  * ==============================================================================
  */
 
 const _post = makeHostBridge('hsWorkflows');
 const Model = window.ErgoptiWorkflowModel;
+const StepValue = window.ErgoptiStepValue;
 
 // ========================================
 // ========================================
@@ -39,6 +41,10 @@ let _catalogue = null;
 let _vocabulary = null;
 let _timings = null;
 let _actions = [];
+// The system's syntax of a program path (_shared/ui/program_parameter.js).
+let _executableSyntax = '';
+// The step whose value the host's prompt is asking, and the element that asked.
+let _asking = null;
 // The tray rows a « menu command » step offers: { value, label, type }, by menu path.
 let _menuItems = [];
 // The row types that take a switch mode (_shared/menu/engine/item_ref.lua).
@@ -273,10 +279,9 @@ function renderEditor() {
 	editor.hidden = workflow === null;
 	if (!workflow) return;
 	document.getElementById('input-name').value = workflow.name;
-	const hasShell = containsShell(workflow.steps);
 	document.getElementById('import-banner').hidden = !(
 		workflow.origin === 'import' &&
-		hasShell &&
+		Model.needsApproval(workflow.steps, _catalogue) &&
 		_approved[workflow.id] !== true
 	);
 	const steps = document.getElementById('steps');
@@ -287,17 +292,43 @@ function renderEditor() {
 }
 
 /**
- * @param {Array<object>} steps
- * @returns {boolean} Whether a shell step is in the list or a nested one.
+ * Editing a command or a program of an imported workflow is its approval: the
+ * user now owns it (maintainer decision of 2026-11-25).
+ * @param {object} owner The edited step, target or condition.
  */
-function containsShell(steps) {
-	return (steps || []).some(
-		(s) =>
-			s.kind === 'shell' ||
-			containsShell(s.then) ||
-			containsShell(s.else) ||
-			(s.kind === 'repeat' && containsShell(s.steps))
-	);
+function adoptEditedCommand(owner) {
+	const workflow = current();
+	const runs = owner.kind === 'shell' || owner.kind === 'run_action';
+	if (!runs || workflow.origin !== 'import' || !Model.needsApproval([owner], _catalogue)) return;
+	workflow.origin = 'local';
+	document.getElementById('import-banner').hidden = true;
+}
+
+/** @returns {object} What the control of an action step's value reads and calls (step_value.js). */
+function valuePage() {
+	return {
+		actions: _actions,
+		workflows: _doc.workflows.filter((workflow) => workflow !== current()),
+		menuItems: _menuItems,
+		executableSyntax: _executableSyntax,
+		translate: _t,
+		changed: setStepValue,
+		ask: (step, focusId) => {
+			_asking = { step, action: step.action, focusId };
+			_post({ action: 'pick_parameter', target: step.action, value: step.parameter || '' });
+		}
+	};
+}
+
+/**
+ * Stores the value of an action step.
+ * @param {object} step
+ * @param {string} value '' for none.
+ */
+function setStepValue(step, value) {
+	if (value === '') delete step.parameter;
+	else step.parameter = value;
+	adoptEditedCommand(step);
 }
 
 /**
@@ -420,8 +451,17 @@ function addStepRow(steps, prefix) {
 function renderFields(container, step, path) {
 	const fields = _catalogue.kinds[step.kind].fields;
 	for (const [name, spec] of Object.entries(fields)) {
-		container.appendChild(fieldControl(step, name, spec, path));
+		const control =
+			step.kind === 'run_action' && name === 'parameter'
+				? StepValue.control(step, fieldId(path, name), valuePage())
+				: fieldControl(step, name, spec, path);
+		if (control) container.appendChild(control);
 	}
+}
+
+/** @returns {string} The element id of a field's control, from its step's dotted path. */
+function fieldId(path, name) {
+	return 'f-' + path.replace(/\./g, '-') + '-' + name;
 }
 
 /**
@@ -433,7 +473,7 @@ function renderFields(container, step, path) {
  * @returns {HTMLElement}
  */
 function fieldControl(owner, name, spec, path) {
-	const id = 'f-' + path.replace(/\./g, '-') + '-' + name;
+	const id = fieldId(path, name);
 	if (spec.type === 'steps') {
 		const box = document.createElement('fieldset');
 		box.className = 'nested';
@@ -470,6 +510,10 @@ function fieldControl(owner, name, spec, path) {
 					? _actions.map((a) => ({ value: a.id, label: a.label }))
 					: Object.keys(current().images || {}).map((v) => ({ value: v, label: v }));
 		if (!spec.required) choices.unshift({ value: '', label: _t('workflows.editor.none') });
+		// An action of another system stays listed under its id, so opening the
+		// editor never rewrites it.
+		if (spec.type === 'action' && !choices.some((choice) => choice.value === owner[name]))
+			choices.unshift({ value: owner[name], label: owner[name] });
 		for (const choice of choices) {
 			const option = document.createElement('option');
 			option.value = choice.value;
@@ -497,13 +541,13 @@ function fieldControl(owner, name, spec, path) {
 		if (raw === '' && !spec.required) delete owner[name];
 		else if (spec.type === 'integer') owner[name] = Number(raw);
 		else owner[name] = raw;
-		// Editing a shell step of an imported workflow is its approval: the user
-		// now owns the command (maintainer decision of 2026-11-25).
-		const workflow = current();
-		if (owner.kind === 'shell' && workflow && workflow.origin === 'import') {
-			workflow.origin = 'local';
-			document.getElementById('import-banner').hidden = true;
-		}
+		if (spec.type === 'action') {
+			// The value belonged to the action it was chosen for.
+			delete owner.parameter;
+			StepValue.forget(owner);
+			renderEditor();
+			document.getElementById(id).focus();
+		} else adoptEditedCommand(owner);
 	});
 	row.append(label, control);
 	if (spec.type === 'text' && spec.placeholders) {
@@ -537,7 +581,7 @@ function typedControl(owner, name, spec, path) {
 	box.className = 'nested';
 	const legend = document.createElement('legend');
 	legend.textContent = _t('workflows.field.' + name);
-	const id = 'f-' + path.replace(/\./g, '-') + '-' + name + '-type';
+	const id = fieldId(path, name) + '-type';
 	const row = document.createElement('p');
 	row.className = 'field';
 	const label = document.createElement('label');
@@ -612,7 +656,16 @@ function checkDocument() {
 		vocabulary: _vocabulary,
 		timings: _timings
 	});
-	if (result.ok) return true;
+	if (result.ok) {
+		for (const workflow of _doc.workflows) {
+			const path = StepValue.missing(workflow.steps, _actions);
+			if (path === null) continue;
+			select(_doc.workflows.indexOf(workflow));
+			showStatus(_fill(_t('workflows.editor.value_missing'), [path]), true);
+			return false;
+		}
+		return true;
+	}
 	showStatus(
 		_fill(_t('workflows.editor.invalid'), [_t('workflows.refusal.' + result.reason), result.path]),
 		true
@@ -715,7 +768,8 @@ function bindButtons() {
 
 /**
  * First data from the host.
- * @param {object} data { strings, catalogue, vocabulary, timings, doc, actions, menu_items, approved }
+ * @param {object} data { strings, catalogue, vocabulary, timings, doc, actions, menu_items,
+ *   executable_syntax, approved }
  */
 window.initData = function (data) {
 	_strings = data.strings || {};
@@ -724,6 +778,7 @@ window.initData = function (data) {
 	_timings = data.timings;
 	_actions = data.actions || [];
 	_menuItems = data.menu_items || [];
+	_executableSyntax = data.executable_syntax;
 	_approved = data.approved || {};
 	_doc = data.doc || { schema_version: _catalogue.schema_version, workflows: [] };
 	applyDomStrings();
@@ -764,13 +819,7 @@ window.onImported = function (result) {
 		);
 		return;
 	}
-	const used = new Set(_doc.workflows.map((w) => w.id));
-	for (const workflow of result.workflows) {
-		if (used.has(workflow.id)) workflow.id = newId();
-		workflow.origin = 'import';
-		used.add(workflow.id);
-		_doc.workflows.push(workflow);
-	}
+	StepValue.adopt(_doc.workflows, result.workflows, newId, _catalogue.workflow_action);
 	showStatus(_fill(_t('workflows.editor.imported'), [result.workflows.length]), false);
 	select(_doc.workflows.length - 1);
 };
@@ -796,6 +845,21 @@ window.onImagePicked = function (result) {
 	for (let n = 2; workflow.images[unique] !== undefined; n++) unique = name.slice(0, 20) + '_' + n;
 	workflow.images[unique] = result.data;
 	renderEditor();
+};
+
+/**
+ * The value the host's prompt collected for the step that asked. An answer for
+ * a step deleted or given another action meanwhile is ignored.
+ * @param {object} result { target, value }
+ */
+window.onParameterPicked = function (result) {
+	const asking = _asking;
+	_asking = null;
+	if (!asking || result.target !== asking.action || asking.step.action !== asking.action) return;
+	setStepValue(asking.step, result.value);
+	renderEditor();
+	const button = document.getElementById(asking.focusId);
+	if (button) button.focus();
 };
 
 /**

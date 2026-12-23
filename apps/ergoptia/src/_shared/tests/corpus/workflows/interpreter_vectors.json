@@ -1482,6 +1482,105 @@
 				"path": "1",
 				"kind": "menu_command"
 			}
+		},
+		{
+			"id": "run_action_carries_its_parameter",
+			"workflow": {
+				"id": "wf_1",
+				"name": "Test",
+				"origin": "local",
+				"steps": [
+					{
+						"kind": "run_action",
+						"action": "search_web",
+						"parameter": "https://example.com/{{q}}?q=%s"
+					}
+				]
+			},
+			"effects": [
+				{
+					"op": "run_action",
+					"path": "1",
+					"action": "search_web",
+					"parameter": "https://example.com/{{q}}?q=%s",
+					"deadline_ms": 1000
+				}
+			],
+			"expected": {
+				"op": "done"
+			}
+		},
+		{
+			"id": "imported_program_without_approval_is_refused",
+			"workflow": {
+				"id": "wf_1",
+				"name": "Test",
+				"origin": "import",
+				"steps": [
+					{
+						"kind": "run_action",
+						"action": "run_program",
+						"parameter": "{\"version\":1}"
+					}
+				]
+			},
+			"effects": [],
+			"expected": {
+				"op": "failed",
+				"reason": "shell_not_approved",
+				"path": "1",
+				"kind": "run_action"
+			}
+		},
+		{
+			"id": "local_program_runs",
+			"workflow": {
+				"id": "wf_1",
+				"name": "Test",
+				"origin": "local",
+				"steps": [
+					{
+						"kind": "run_action",
+						"action": "run_program",
+						"parameter": "{\"version\":1}"
+					}
+				]
+			},
+			"effects": [
+				{
+					"op": "run_action",
+					"path": "1",
+					"action": "run_program",
+					"parameter": "{\"version\":1}"
+				}
+			],
+			"expected": {
+				"op": "done"
+			}
+		},
+		{
+			"id": "imported_plain_action_needs_no_approval",
+			"workflow": {
+				"id": "wf_1",
+				"name": "Test",
+				"origin": "import",
+				"steps": [
+					{
+						"kind": "run_action",
+						"action": "select_all"
+					}
+				]
+			},
+			"effects": [
+				{
+					"op": "run_action",
+					"path": "1",
+					"action": "select_all"
+				}
+			],
+			"expected": {
+				"op": "done"
+			}
 		}
 	]
 }

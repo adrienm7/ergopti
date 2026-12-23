@@ -22,8 +22,9 @@ local CONFIG = {}
 
 --- Fresh owner over recording services.
 --- @param session string|nil XDG_SESSION_TYPE.
+--- @param gestures table|nil The gesture executor, a recording one by default.
 --- @return table Workflows, table world
-local function fixture(session)
+local function fixture(session, gestures)
 	package.loaded["shortcuts.engine.workflows"] = nil
 	local Workflows = require("shortcuts.engine.workflows")
 	local world = { runs = {}, sent = {}, typed = {}, notices = {}, timers = {}, files = CONFIG, menu = {} }
@@ -59,7 +60,7 @@ local function fixture(session)
 			end,
 			insert_text = function(text) world.typed[#world.typed + 1] = text; return true end,
 		},
-		gestures = function() return { is_runnable = function() return true end,
+		gestures = function() return gestures or { is_runnable = function() return true end,
 			get_action_parameter_spec = function() return nil end, execute_action = function() return true end,
 			region_screenshot_command = function(path) return "draw > " .. path end } end,
 		menu_command = function() return { run = function(reference)
@@ -207,6 +208,99 @@ helpers.describe("workflows on Linux (workflows-linux)", function()
 		helpers.assert_true(world.notices[#world.notices]:find("workflows.notice.failed", 1, true) ~= nil,
 			"the run's failure is told: " .. tostring(world.notices[#world.notices]))
 		Workflows.stop()
+	end)
+
+	--- The real gesture executor, with recording commands and program owner.
+	--- @param body function fn(Gestures, record)
+	local function with_executor(body)
+		local record = { commands = {}, programs = {}, values = {} }
+		local names = { "gestures.engine.manager", "gestures.engine.background_commands", "gestures.engine.program_owner" }
+		local saved = {}
+		for _, name in ipairs(names) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
+		package.loaded["gestures.engine.background_commands"] = {
+			run = function(command) record.commands[#record.commands + 1] = command; return true end,
+		}
+		package.loaded["gestures.engine.program_owner"] = { new = function(capture)
+			return {
+				run = function(binding)
+					local scalar, admitted = capture(binding)
+					record.programs[#record.programs + 1] = { scalar = scalar, admitted = admitted }
+					return scalar ~= nil and admitted() == true
+				end,
+				stop = function() return true end,
+				set_paused = function() return true end,
+			}
+		end }
+		local path = os.tmpname()
+		local ok, err = pcall(function()
+			local file = assert(io.open(path, "wb")); file:write("[gestures]\n"); file:close()
+			local Gestures = require("gestures.engine.manager")
+			Gestures.init({ persist = true, config_path = path, enabled = false,
+				is_paused = function() return record.paused == true end, action_handlers = {
+				send_shortcut = function(binding, value) record.values[#record.values + 1] = { binding, value }; return true end,
+			} })
+			body(Gestures, record)
+		end)
+		os.remove(path)
+		for _, name in ipairs(names) do package.loaded[name] = saved[name] end
+		if not ok then error(err, 0) end
+	end
+
+	helpers.it("an action step gives its value to the real executor, once (workflow-parameters)", function()
+		with_executor(function(Gestures, record)
+			store({ { kind = "run_action", action = "send_shortcut", parameter = "ctrl+b" } })
+			local Workflows, world = fixture(nil, Gestures)
+			Workflows.run({ id = "wf_1" })
+			helpers.assert_eq(record.values, { { "workflow_step", "ctrl+b" } })
+			helpers.assert_eq(world.notices, {})
+			helpers.assert_eq(Gestures.get_action_parameter("workflow_step", "send_shortcut"), "", "nothing outlives the step")
+			Workflows.stop()
+		end)
+	end)
+
+	helpers.it("an action step without a valid value runs nothing (workflow-parameters)", function()
+		with_executor(function(Gestures, record)
+			for _, step in ipairs({
+				{ kind = "run_action", action = "send_shortcut" },
+				{ kind = "run_action", action = "send_shortcut", parameter = "no such key" },
+				{ kind = "run_action", action = "lock_screen", parameter = "x" },
+				{ kind = "run_action", action = "run_apple_shortcut", parameter = "x" },
+			}) do
+				store({ step, { kind = "type_text", text = "never" } })
+				local Workflows, world = fixture(nil, Gestures)
+				Workflows.run({ id = "wf_1" })
+				helpers.assert_eq(#record.values + #record.commands + #world.typed, 0, step.action)
+				helpers.assert_true(world.notices[1]:find("workflows.notice.failed", 1, true) ~= nil, step.action)
+				Workflows.stop()
+			end
+		end)
+	end)
+
+	helpers.it("a program step starts under the same guards as a bound program (workflow-parameters)", function()
+		with_executor(function(Gestures, record)
+			local program = '{"version":1,"executable":"/bin/true","arguments":["a b"]}'
+			store({ { kind = "run_action", action = "run_program", parameter = program } })
+			local Workflows = fixture(nil, Gestures)
+			Workflows.run({ id = "wf_1" })
+			helpers.assert_eq(record.programs[1].scalar, program)
+			helpers.assert_eq(record.programs[1].admitted(), true, "the program lives on after its step")
+			record.paused = true
+			helpers.assert_eq(record.programs[1].admitted(), false, "a pause ends it")
+			Workflows.stop()
+		end)
+	end)
+
+	helpers.it("log out, restart and shut down ask first inside a workflow (workflow-parameters)", function()
+		with_executor(function(Gestures, record)
+			for index, action in ipairs({ "log_out", "restart_computer", "shut_down" }) do
+				store({ { kind = "run_action", action = action } })
+				local Workflows = fixture(nil, Gestures)
+				Workflows.run({ id = "wf_1" })
+				local command = record.commands[index]
+				helpers.assert_true(command ~= nil and command:find("^.- %-%-question .- && {") ~= nil, action .. ": " .. tostring(command))
+				Workflows.stop()
+			end
+		end)
 	end)
 
 	helpers.it("a second init with other services is refused (workflows-linux)", function()

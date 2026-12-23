@@ -451,6 +451,7 @@ InstallHotstringHooks()
 #Include ../shortcuts/engine/auto_click.ahk
 #Include ../platform/system/vision/screen_vision.ahk
 #Include ../platform/system/vision/region_select.ahk
+#Include ../shortcuts/engine/workflows/step_value.ahk
 #Include ../shortcuts/engine/workflows/model.ahk
 #Include ../shortcuts/engine/workflows/interpreter.ahk
 #Include ../shortcuts/engine/workflows/runner.ahk

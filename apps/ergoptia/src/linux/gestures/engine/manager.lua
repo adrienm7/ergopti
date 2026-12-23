@@ -49,6 +49,8 @@ local Manifest = require("menu.engine.manifest_reader")
 local ParameterLabel = require("shortcuts.engine.actions.parameter_label")
 local ProgramParameter = require("settings.engine.program_parameter")
 local ProgramOwner = require("gestures.engine.program_owner")
+local BindingSource = require("gestures.engine.binding_source")
+local StepValue = require("shortcuts.engine.workflows.step_value")
 local UserActions = require("gestures.engine.user_actions")
 local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
 local WindowSwitch = require("shortcuts.adapters.window_switch")
@@ -1671,6 +1673,8 @@ function M.split_action_parameter_key(key)
 end
 
 function M.get_action_parameter(binding, action_name)
+	local step_value = StepValue.read(binding, action_name)
+	if step_value ~= nil then return step_value end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__" or binding:sub(1, 13) == "combination__") then
 		local fits, reason = M.action_parameter_binding_fits(binding)
 		if fits == false then
@@ -1686,10 +1690,12 @@ end
 --- The action a binding runs, its section and slot. A key combination's
 --- binding also runs the chord of the pair that owns it (maintainer decision
 --- KCD-2 of 2026-11-22): asked for an expected action its tap does not run,
---- it answers the chord, section "key_combination_chords".
+--- it answers the chord, section "key_combination_chords". A workflow step
+--- names its action itself: it has no slot, so no section.
 --- @param binding string
 --- @param expected string|nil The action the caller is about to run.
 local function binding_action(binding, expected)
+	if binding == StepValue.BINDING then return expected end
 	if M.DEFAULT_GESTURES[binding] ~= nil then return M.get_action(binding), "gestures", binding end
 	local tap_id = type(binding) == "string" and binding:match("^tap_hold__(.+)$") or nil
 	if tap_id then
@@ -1717,27 +1723,6 @@ local function binding_action(binding, expected)
 	return nil
 end
 
---- The action the canonical document stores for a binding's slot: [gestures],
---- a [shortcuts] section, or a chord's [mod_combos.config.<pair>] combo.
-local function stored_action(config, section, id)
-	if section == "gestures" then return type(config.gestures) == "table" and config.gestures[id] or nil end
-	if section == "key_combination_chords" then
-		local combos = type(config.mod_combos) == "table" and config.mod_combos.config or nil
-		local row = type(combos) == "table" and combos[id] or nil
-		return type(row) == "table" and row.combo or nil
-	end
-	local actions = type(config.shortcuts) == "table" and config.shortcuts[section] or nil
-	return type(actions) == "table" and actions[id] or nil
-end
-
---- The owner guard of a key combination's tap or chord, nil for another binding.
-local function combination_guard(binding, section, action)
-	local KeyCombinations = require("shortcuts.engine.key_combinations")
-	if section == "key_combination_taps" then return KeyCombinations.capture_action(binding, action) end
-	if section == "key_combination_chords" then return KeyCombinations.capture_chord(binding, action) end
-	return nil
-end
-
 --- Captures the actual binding and exact canonical source before native acquisition.
 local function capture_program(binding)
 	if _persist ~= true or type(binding) ~= "string" or not admit_mutation() then return nil end
@@ -1747,7 +1732,7 @@ local function capture_program(binding)
 	if runtime ~= "run_program" then return nil end
 	local pair_guard
 	if section == "key_combination_taps" or section == "key_combination_chords" then
-		pair_guard = combination_guard(binding, section, "run_program")
+		pair_guard = BindingSource.combination_guard(binding, section, "run_program")
 		if type(pair_guard) ~= "function" or pair_guard() ~= true then return nil end
 	end
 	local scalar = M.get_action_parameter(binding, "run_program")
@@ -1757,14 +1742,14 @@ local function capture_program(binding)
 	local decoded, config = pcall(TomlCodec.decode, content)
 	if not decoded or type(config) ~= "table" then return nil end
 	local parameters = config[CONFIG_SECTION_PARAMS]
-	if stored_action(config, section, id) ~= "run_program" or type(parameters) ~= "table"
-		or parameters[parameter_key(binding, "run_program")] ~= scalar then return nil end
+	if section ~= nil and (BindingSource.stored_action(config, section, id) ~= "run_program" or type(parameters) ~= "table"
+		or parameters[parameter_key(binding, "run_program")] ~= scalar) then return nil end
 	local revision = _program_revision
 	return scalar, function()
 		local paused_ok, paused = pcall(_is_paused)
 		if pair_guard and pair_guard() ~= true then return false end
 		if not paused_ok or paused ~= false or revision ~= _program_revision or not admit_mutation()
-			or M.get_action_parameter(binding, "run_program") ~= scalar or binding_action(binding, "run_program") ~= "run_program" then return false end
+			or section ~= nil and M.get_action_parameter(binding, "run_program") ~= scalar or binding_action(binding, "run_program") ~= "run_program" then return false end
 		local current, current_status = FileSystem.read_with_status(_config_path)
 		return current_status == "ok" and current == content
 	end
@@ -1828,7 +1813,7 @@ local function capture_window(binding)
 	if action ~= "alt_tab_monitor" then return nil end
 	local pair_guard
 	if section == "key_combination_taps" or section == "key_combination_chords" then
-		pair_guard = combination_guard(binding, section, action)
+		pair_guard = BindingSource.combination_guard(binding, section, action)
 		if type(pair_guard) ~= "function" or pair_guard() ~= true then return nil end
 	end
 	local FileSystem = require("core.fs.adapters.file_system")
@@ -1851,7 +1836,7 @@ local function capture_window(binding)
 	if status ~= "ok" or type(content) ~= "string" then return nil end
 	local decoded, config = pcall(TomlCodec.decode, content)
 	if not decoded or type(config) ~= "table" then return nil end
-	if stored_action(config, section, id) ~= "alt_tab_monitor" then return nil end
+	if section ~= nil and BindingSource.stored_action(config, section, id) ~= "alt_tab_monitor" then return nil end
 	local revision = _program_revision
 	return function()
 		local ok, paused = pcall(_is_paused)

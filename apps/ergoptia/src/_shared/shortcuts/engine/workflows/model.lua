@@ -42,6 +42,10 @@ local MULTILINE_BYTES = { [9] = true, [10] = true, [13] = true }
 
 local BASE64_QUANTUM = 4
 
+-- Between an action and its value in the digest: a control character, which no
+-- shell command may hold.
+local ACTION_ENTRY_SEPARATOR = "\1"
+
 
 
 
@@ -241,7 +245,7 @@ local function new_checker(catalogue, context)
 	function check_value(value, spec, path, state)
 		local kind = spec.type
 		if kind == "text" then
-			check_text(value, spec, path, limits.text_bytes)
+			check_text(value, spec, path, spec.max_limit ~= nil and bound(spec.max_limit) or limits.text_bytes)
 		elseif kind == "shortcut" then
 			if type(value) ~= "string" then refuse("bad_type", path) end
 			if not SendInput.parse_shortcut(value, context.vocabulary) then refuse("bad_shortcut", path) end
@@ -309,6 +313,47 @@ local function new_checker(catalogue, context)
 		for index, step in ipairs(list) do check_step(step, path .. "/" .. (index - 1), depth, state) end
 	end
 
+	--- The workflows some steps run, in document order (then before else).
+	--- @param steps table Checked steps.
+	--- @param path string JSON Pointer of the list.
+	--- @param out table Accumulator of { id, path }.
+	--- @return table
+	local function workflow_calls(steps, path, out)
+		for index, step in ipairs(steps) do
+			local at = path .. "/" .. (index - 1)
+			if step.kind == "run_action" and step.action == catalogue.workflow_action and step.parameter ~= nil then
+				out[#out + 1] = { id = step.parameter, path = at .. "/parameter" }
+			end
+			for _, branch in ipairs({ "then", "else", "steps" }) do
+				if step[branch] ~= nil then workflow_calls(step[branch], at .. "/" .. branch, out) end
+			end
+		end
+		return out
+	end
+
+	--- Refuses the first step that runs a workflow which comes back to its own.
+	--- @param workflows table Checked workflows.
+	--- @param path string JSON Pointer of the list.
+	local function check_loops(workflows, path)
+		local calls = {}
+		for index, workflow in ipairs(workflows) do
+			calls[workflow.id] = workflow_calls(workflow.steps, path .. "/" .. (index - 1) .. "/steps", {})
+		end
+		for _, workflow in ipairs(workflows) do
+			for _, call in ipairs(calls[workflow.id]) do
+				local seen, queue = {}, { call.id }
+				while #queue > 0 do
+					local id = table.remove(queue)
+					if id == workflow.id then refuse("workflow_loop", call.path) end
+					if not seen[id] then
+						seen[id] = true
+						for _, following in ipairs(calls[id] or {}) do queue[#queue + 1] = following.id end
+					end
+				end
+			end
+		end
+	end
+
 	local function check_images(images, path)
 		if not is_object(images) then refuse("not_object", path) end
 		local names = sorted_keys(images)
@@ -360,6 +405,7 @@ local function new_checker(catalogue, context)
 			if seen[workflow.id] then refuse("duplicate_id", path .. "/id") end
 			seen[workflow.id] = true
 		end
+		check_loops(doc.workflows, "/workflows")
 	end
 
 	--- Runs one check and turns a refusal into a result.
@@ -434,31 +480,49 @@ function M.expand(text, variables)
 	return table.concat(out)
 end
 
---- The shell commands of a workflow, in document order (then before else).
+--- What a workflow runs that an imported one needs an approval for, in document
+--- order (then before else): each shell command, and each command, program or
+--- shortcut an action step runs (steps.json approved_actions).
 --- @param steps table
+--- @param catalogue table Decoded steps.json.
 --- @param out table|nil Accumulator.
 --- @return table
-function M.shell_commands(steps, out)
+function M.approved_commands(steps, catalogue, out)
 	out = out or {}
 	for _, step in ipairs(steps or {}) do
 		if step.kind == "shell" then out[#out + 1] = step.command end
-		if step.kind == "if" then
-			M.shell_commands(step["then"], out)
-			M.shell_commands(step["else"], out)
-		elseif step.kind == "repeat" then
-			M.shell_commands(step.steps, out)
+		if M.needs_approval(step, catalogue) and step.kind == "run_action" then
+			-- A shell command holds no control character, so it never spells an action's entry.
+			out[#out + 1] = step.action .. ACTION_ENTRY_SEPARATOR .. (step.parameter or "")
+		end
+		for _, branch in ipairs({ "then", "else", "steps" }) do
+			if step[branch] ~= nil then M.approved_commands(step[branch], catalogue, out) end
 		end
 	end
 	return out
 end
 
---- The digest a shell approval is bound to: SHA-256 of the workflow id, then
---- each shell command after a NUL byte, in document order. nil without a
---- shell step. Any edit of a command, or another id, changes it.
+--- Whether a step of an imported workflow waits for the user's approval.
+--- @param step table
+--- @param catalogue table Decoded steps.json.
+--- @return boolean
+function M.needs_approval(step, catalogue)
+	if step.kind == "shell" then return true end
+	if step.kind ~= "run_action" then return false end
+	for _, action in ipairs(catalogue.approved_actions) do
+		if action == step.action then return true end
+	end
+	return false
+end
+
+--- The digest an approval is bound to: SHA-256 of the workflow id, then each
+--- of its approved commands after a NUL byte, in document order. nil when
+--- nothing needs one. Any edit of a command, or another id, changes it.
 --- @param workflow table A valid workflow.
+--- @param catalogue table Decoded steps.json.
 --- @return string|nil hex
-function M.shell_digest(workflow)
-	local commands = M.shell_commands(workflow.steps)
+function M.shell_digest(workflow, catalogue)
+	local commands = M.approved_commands(workflow.steps, catalogue)
 	if #commands == 0 then return nil end
 	return Sha256.hex(workflow.id .. "\0" .. table.concat(commands, "\0"))
 end
