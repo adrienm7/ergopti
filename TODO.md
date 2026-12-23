@@ -395,14 +395,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
-- [ ] **Move the MLX runtime to transformers 5.25 or newer, after v1.3, on a real Mac** (2026-12-23). Its 5.17.0 has
-      GHSA-p9cj-vqc4-6qf6, high: `transformers serve` ignores its model pin. The driver never runs that command (MLX is
-      served by mlx-lm), so users are not exposed. It is a migration, not a bump: the resolution keeps mlx-lm 0.31.3
-      but moves huggingface-hub from 1.13 to 2.8 and replaces httpx with httpx2, while
-      `core/network/adapters/managed_http.py` is written for httpx. To check on the Mac: a model download, its
-      cancellation and a prediction, directly, behind a proxy and behind an inspecting company relay.
-- [ ] **MTPLX waits for its publisher** (2026-12-23): its latest release, 3.1.0, still requires transformers below 5.23,
-      and pillow (GHSA-rr9w-vmjp-9cg9, ImageMath, which the driver never calls) has no fixed release yet.
+- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
+      transformers below 5.23, which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open
+      flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check
+      reports the release that fixes it.
 
 - **Compiled-module cache, to decide after a Mac measurement (maintainer, 2026-12-22: wait).** A boot compiles about 780
   Lua modules from source each time. A cache compiled on the user's own Mac by its own engine would skip that.
