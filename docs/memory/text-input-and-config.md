@@ -1027,7 +1027,8 @@ focus and hands it to the page as an intent with `source: "selection"`. Each
 driver reads it with its existing selection owner, never a second capture path:
 `hotstrings/adapters/editor_selection.lua` on macOS and Linux,
 `hotstrings/ui/hotstring_editor_shortcut.ahk` on Windows. Any failure is
-« nothing selected », which is the plain window toggle.
+« nothing selected »; with nothing to propose the form opens empty (`source:
+"none"`), and an editor already open is toggled.
 
 On Linux PRIMARY outlives its selection and may belong to another window. Take
 it only when the focused field confirms a selection through AT-SPI, or when the

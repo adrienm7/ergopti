@@ -6,8 +6,8 @@
 ; The shortcut open_hotstrings_editor, pressed while a text is selected, opens
 ; the editor on a new hotstring with all of that text; else with the word at the
 ; caret, and a field that says it holds no selection is not copied from. In
-; a password field, a terminal or the editor itself, and when the copy never
-; answers, it toggles the window as before. A capture asked to wait less gives up
+; a password field or a terminal, and when the copy never answers, it opens an empty
+; form; an editor already open is toggled. A capture asked to wait less gives up
 ; at that time.
 ; ==============================================================================
 
@@ -42,6 +42,7 @@ _HSEST_Press(Desktop) {
 		"field", (Answer, Ms) => Desktop.HasOwnProp("Field") ? (Seen.Asked := Ms, Answer.Call(Desktop.Field), true) : false,
 		"capture", Capture,
 		"arm", Arm,
+		"is_open", () => Desktop.HasOwnProp("IsOpen"),
 		"typed", () => Desktop.HasOwnProp("Typed") ? Desktop.Typed : "",
 		"open", (IntentJs) => Seen.Opened.Push(JsonParse(IntentJs))))
 	return Seen
@@ -50,6 +51,15 @@ _HSEST_Press(Desktop) {
 _HSEST_AssertToggled(Seen, Captures, Message) {
 	AssertEqual(1, Seen.Toggled, Message . ": toggled once")
 	AssertEqual(0, Seen.Opened.Length, Message . ": no new hotstring")
+	AssertEqual(Captures, Seen.Captures, Message . ": copies")
+}
+
+; Nothing to propose and the editor closed: an empty form.
+_HSEST_AssertEmptyForm(Seen, Captures, Message) {
+	AssertEqual(0, Seen.Toggled, Message . ": not toggled")
+	AssertEqual(1, Seen.Opened.Length, Message . ": one form")
+	AssertEqual("none", Seen.Opened[1]["source"], Message)
+	AssertEqual("", Seen.Opened[1]["output"], Message)
 	AssertEqual(Captures, Seen.Captures, Message . ": copies")
 }
 
@@ -68,17 +78,23 @@ _HSEST_WholeText() {
 Test("editor shortcut: the whole selected text opens a new hotstring", _HSEST_WholeText)
 
 _HSEST_NothingSelected() {
-	_HSEST_AssertToggled(_HSEST_Press({ Text: "" }), 1, "nothing selected")
-	_HSEST_AssertToggled(_HSEST_Press({ Text: " `r`n" }), 1, "blank text")
-	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", Started: false }), 1, "the copy did not start")
-	_HSEST_AssertToggled(_HSEST_Press({ Text: 0 }), 1, "the copy never answers")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: "" }), 1, "nothing selected")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: " `r`n" }), 1, "blank text")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: "x", Started: false }), 1, "the copy did not start")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: 0 }), 1, "the copy never answers")
 }
-Test("editor shortcut: without a text it toggles the window, once", _HSEST_NothingSelected)
+Test("editor shortcut: without a text it opens an empty form, once", _HSEST_NothingSelected)
+
+_HSEST_AlreadyOpen() {
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "", IsOpen: true }), 1, "an editor already open")
+	AssertEqual("text", _HSEST_Press({ Text: "text", IsOpen: true }).Opened[1]["output"], "a text still reaches it")
+}
+Test("editor shortcut: without a text an open editor is toggled", _HSEST_AlreadyOpen)
 
 _HSEST_NeverRead() {
 	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", InEditor: true }), 0, "the editor itself")
-	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", MayCopy: false }), 0, "a terminal or a file list")
-	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", Secure: 1000 }), 0, "a password field")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: "x", MayCopy: false }), 0, "a terminal or a file list")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: "x", Secure: 1000 }), 0, "a password field")
 	Late := _HSEST_Press({ Text: "x", Secure: 2 })
 	AssertEqual(1, Late.Opened.Length, "a verdict that comes a moment later is waited for")
 }
@@ -92,14 +108,14 @@ _HSEST_Word() {
 	AssertEqual("word", Seen.Opened[1]["source"])
 	AssertEqual(0, Seen.Captures, "no copy when nothing is selected")
 	AssertEqual(TimingsGet("hotstrings", "editor_selection_timeout_ms"), Seen.Asked)
-	_HSEST_AssertToggled(_HSEST_Press({ Text: "the whole line", Field: _HSEST_Field("the ", " fox") }), 0, "between two spaces")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: "the whole line", Field: _HSEST_Field("the ", " fox") }), 0, "between two spaces")
 	; An empty field is not believed, and an application may not say.
 	for Field in [_HSEST_Field("", ""), Map("selected", true), 0] {
 		Seen := _HSEST_Press({ Text: "selected", Field: Field })
 		AssertEqual("selected", Seen.Opened[1]["output"])
 		AssertEqual("selection", Seen.Opened[1]["source"])
 	}
-	_HSEST_AssertToggled(_HSEST_Press({ Text: "", Field: 0 }), 1, "nothing to read")
+	_HSEST_AssertEmptyForm(_HSEST_Press({ Text: "", Field: 0 }), 1, "nothing to read")
 }
 Test("editor shortcut: with nothing selected the word at the caret opens a new hotstring", _HSEST_Word)
 
