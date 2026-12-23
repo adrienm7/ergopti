@@ -145,9 +145,26 @@ check(
 const swiftJob = withoutFullLineComments(pipeline.job('package-macos'));
 check(swiftJob.length > 100, '`package-macos` is absent or empty');
 check(
-	/^\s+runs-on:\s*macos-[A-Za-z0-9._-]+\s*$/m.test(swiftJob),
+	/^\s+runs-on:\s*\$\{\{ inputs\.release && 'macos-latest' \|\| 'macos-26-intel' \}\}\s*$/m.test(
+		swiftJob
+	),
 	'`package-macos` must build the launcher on a real macOS runner'
 );
+// A release is built and tested on Apple silicon, any other run on Intel.
+for (const release of [true, false]) {
+	const context = { source_sha: 'a'.repeat(40), run_id: '1', event_name: 'push', release };
+	const runners = ['e2e', 'build']
+		.flatMap((stage) => macPlans.plan(stage, { ...context, scenarios: ['clean'] }))
+		.filter(({ architecture }) => architecture === 'host')
+		.map(({ runner }) => runner);
+	check(
+		runners.join() ===
+			Array(2)
+				.fill(release ? 'macos-latest' : 'macos-26-intel')
+				.join(),
+		`the launcher cell and Build run on one kind of machine (release: ${release})`
+	);
+}
 // The launcher cell is one E2E cell on the build host: the same macOS 26.
 const LAUNCHER_CELLS = macPlans
 	.plan('e2e', {

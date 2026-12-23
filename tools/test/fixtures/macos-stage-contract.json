@@ -754,7 +754,7 @@
 					"actions": "read"
 				},
 				"needs": ["e2e-ollama-build", "e2e-hs"],
-				"runs-on": "macos-latest",
+				"runs-on": "${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}",
 				"timeout-minutes": 45,
 				"outputs": {
 					"scenarios": "${{ steps.profile.outputs.scenarios }}",
@@ -834,6 +834,10 @@
 					"name": "Build, sign and upload the application",
 					"uses": "./.github/actions/build-macos",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
+				},
+				{
+					"name": "Select the pinned Xcode",
+					"shell": "bash"
 				},
 				{
 					"name": "Cache SwiftPM dependencies",
