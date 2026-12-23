@@ -172,6 +172,7 @@ function scaleStep(entry, scale) {
 	if (entry.corner) return 'corner';
 	if (entry.stack) return 'stacked';
 	// A caption (the layout's name on the space bar) is a main legend, shrunk to fit.
+	if (entry.captionSize) return entry.captionSize;
 	if (entry.kind === 'caption')
 		return Object.prototype.hasOwnProperty.call(scale, 'caption') ? 'caption' : 'single';
 	// A function's name in letters (Fn, F1) is a word beside Ctrl and F10, however short.

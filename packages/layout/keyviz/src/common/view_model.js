@@ -151,7 +151,8 @@ function slotLayers(model, options) {
  * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
  *   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
  *   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
- *   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
+ *   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
+ *   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
  *   sign over short words (soft hyphens say where one breaks), its whole name when the words
  *   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
  *   properties (`--name` to a string or number: a heat value the page's stylesheet
@@ -262,7 +263,8 @@ export function buildViewModel(model, geometry, options = {}) {
 				slot: 'single',
 				kind: 'caption',
 				text: custom.caption,
-				name: custom.caption
+				name: custom.caption,
+				captionSize: custom.captionSize
 			});
 		} else if (row && !custom.legend && !custom.tap) {
 			if (typeof remap === 'object' && remap.layer) {
@@ -406,6 +408,8 @@ function checkCustomKey(id, custom) {
 	for (const field of ['name', 'description', 'tooltip'])
 		if (custom[field] !== undefined && (typeof custom[field] !== 'string' || custom[field] === ''))
 			throw new Error(`${where}.${field} must be a non-empty text`);
+	if (custom.captionSize !== undefined && custom.captionSize !== 'word')
+		throw new Error(`${where}.captionSize must be 'word'`);
 	if (custom.action !== undefined) checkAction(`${where}.action`, custom.action);
 	for (const field of ['pressed', 'figure'])
 		if (custom[field] !== undefined && typeof custom[field] !== 'boolean')

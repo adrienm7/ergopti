@@ -156,6 +156,23 @@ test('a key drawn as a figure is an image no focus reaches', () => {
 	);
 });
 
+test('captions of one size name the keys beside each other', () => {
+	const keys = Object.fromEntries(
+		['ShiftLeft', 'CapsLock', 'Backspace'].map((id) => [
+			id,
+			{ caption: id === 'ShiftLeft' ? 'Maj' : 'Verr. Maj', captionSize: 'word' }
+		])
+	);
+	const svg = renderSvg(buildViewModel(AZERTY, ISO, { keys }));
+	const sizes = [...svg.matchAll(/keyviz-kind-caption[^>]*font-size="([\d.]+)"/g)].map((m) => m[1]);
+	assert.equal(sizes.length, 3);
+	assert.equal(new Set(sizes).size, 1);
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { Space: { caption: 'x', captionSize: 'big' } } }),
+		/captionSize/
+	);
+});
+
 test('keycaps, captions, hands and emptied keys', () => {
 	const view = buildViewModel(AZERTY, ISO, {
 		slots: ['base', 'shift'],

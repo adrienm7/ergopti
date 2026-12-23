@@ -3585,12 +3585,12 @@ var KEYVIZ = (function(exports) {
 	const WORD_WIDTHS = Object.freeze([
 		[IDEOGRAPH, 1],
 		[/\p{Script=Hangul}/u, .92],
-		[/[\p{Script=Arabic}\p{Script=Hebrew}]/u, .55],
+		[/\p{Script=Arabic}/u, .5],
 		[/[ijlI.,:;'’|!·]/u, .29],
 		[/[ftr\-() ]/u, .4],
 		[/[mwMW@%…]/u, .93],
 		[/\p{Lu}/u, .72],
-		[/[\p{Ll}\p{N}]/u, .6]
+		[/[\p{Ll}\p{N}\p{Script=Hebrew}]/u, .6]
 	]);
 	const OTHER_WIDTH = .7;
 	/**
@@ -3619,13 +3619,14 @@ var KEYVIZ = (function(exports) {
 	}
 	/** Whether a text, without its break points, fits a width in ems. */
 	const fits = (text, room) => wordEms(wholeWords(text)) <= room;
-	/** The places a word may break: its soft hyphens, and between ideographs, which take no hyphen. */
+	/** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
 	function breaks(word) {
 		const chars = Array.from(word);
 		return chars.flatMap((char, index) => {
 			if (index === 0) return [];
 			const [start, rest] = [chars.slice(0, index).join(""), chars.slice(index).join("")];
 			if (char === SOFT_HYPHEN) return [[`${wholeWords(start)}-`, rest.slice(1)]];
+			if (chars[index - 1] === "-") return [[start, rest]];
 			return IDEOGRAPH.test(char) && IDEOGRAPH.test(chars[index - 1]) ? [[start, rest]] : [];
 		});
 	}
@@ -4159,7 +4160,8 @@ var KEYVIZ = (function(exports) {
 	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
 	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
 	*   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
-	*   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
+	*   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
+	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
 	*   sign over short words (soft hyphens say where one breaks), its whole name when the words
 	*   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
 	*   properties (`--name` to a string or number: a heat value the page's stylesheet
@@ -4253,7 +4255,8 @@ var KEYVIZ = (function(exports) {
 				slot: "single",
 				kind: "caption",
 				text: custom.caption,
-				name: custom.caption
+				name: custom.caption,
+				captionSize: custom.captionSize
 			});
 			else if (row && !custom.legend && !custom.tap) {
 				if (typeof remap === "object" && remap.layer) {
@@ -4390,6 +4393,7 @@ var KEYVIZ = (function(exports) {
 			"description",
 			"tooltip"
 		]) if (custom[field] !== void 0 && (typeof custom[field] !== "string" || custom[field] === "")) throw new Error(`${where}.${field} must be a non-empty text`);
+		if (custom.captionSize !== void 0 && custom.captionSize !== "word") throw new Error(`${where}.captionSize must be 'word'`);
 		if (custom.action !== void 0) checkAction(`${where}.action`, custom.action);
 		for (const field of ["pressed", "figure"]) if (custom[field] !== void 0 && typeof custom[field] !== "boolean") throw new Error(`${where}.${field} must be a boolean`);
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
@@ -4686,6 +4690,7 @@ var KEYVIZ = (function(exports) {
 		if (entry.slot === "tap" || entry.slot === "hold") return "tapHold";
 		if (entry.corner) return "corner";
 		if (entry.stack) return "stacked";
+		if (entry.captionSize) return entry.captionSize;
 		if (entry.kind === "caption") return Object.prototype.hasOwnProperty.call(scale, "caption") ? "caption" : "single";
 		if (entry.slot === "single") return Array.from(entry.text).length <= 2 && !FUNCTION_NAME.test(functionText(entry)) ? "single" : "word";
 		if (entry.span) return "merged";

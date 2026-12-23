@@ -59,12 +59,12 @@ const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
 const WORD_WIDTHS = Object.freeze([
 	[IDEOGRAPH, 1],
 	[/\p{Script=Hangul}/u, 0.92],
-	[/[\p{Script=Arabic}\p{Script=Hebrew}]/u, 0.55],
+	[/\p{Script=Arabic}/u, 0.5],
 	[/[ijlI.,:;'’|!·]/u, 0.29],
 	[/[ftr\-() ]/u, 0.4],
 	[/[mwMW@%…]/u, 0.93],
 	[/\p{Lu}/u, 0.72],
-	[/[\p{Ll}\p{N}]/u, 0.6]
+	[/[\p{Ll}\p{N}\p{Script=Hebrew}]/u, 0.6]
 ]);
 const OTHER_WIDTH = 0.7;
 
@@ -99,13 +99,14 @@ export function wholeWords(words) {
 /** Whether a text, without its break points, fits a width in ems. */
 const fits = (text, room) => wordEms(wholeWords(text)) <= room;
 
-/** The places a word may break: its soft hyphens, and between ideographs, which take no hyphen. */
+/** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
 function breaks(word) {
 	const chars = Array.from(word);
 	return chars.flatMap((char, index) => {
 		if (index === 0) return [];
 		const [start, rest] = [chars.slice(0, index).join(''), chars.slice(index).join('')];
 		if (char === SOFT_HYPHEN) return [[`${wholeWords(start)}-`, rest.slice(SOFT_HYPHEN.length)]];
+		if (chars[index - 1] === '-') return [[start, rest]];
 		return IDEOGRAPH.test(char) && IDEOGRAPH.test(chars[index - 1]) ? [[start, rest]] : [];
 	});
 }
