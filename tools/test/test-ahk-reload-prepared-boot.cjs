@@ -31,6 +31,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { app } = require('../lib/identifiers.cjs');
 const { createDriver } = require('../dev/bench-ahk-reload.cjs');
 const { interpreterPath, launchCommand } = require('../dev/bench-ahk-keystroke.cjs');
+const { benchmarkFixturePaths } = require('../dev/bench-ahk-startup.cjs');
 const { STARTUP_SCRATCH_REMOVAL } = require('./lib/ahk-startup-fixture.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
@@ -41,6 +42,7 @@ const BOOT_TIMEOUT_MS = 90_000;
 // Long enough for the timers the boot armed to run before anything is judged.
 const PREPARED_PUMP_MS = 1500;
 const POLL_MS = 100;
+const EVIDENCE_LINES = 20;
 const SCRIPT = 'ergopti_prepared_boot.ahk';
 const TAKE_OVER_MODULE = 'core/lifecycle/engine/reload/take_over.ahk';
 const PREPARED = 'everything is prepared';
@@ -90,7 +92,8 @@ _PreparedBootTick() {
 	SetTimer(_PreparedBootTick, 0)
 	FileAppend("ready=1\`nicon=" . !A_IconHidden . "\`nlock=" . (_DriverMutexHandle ? 1 : 0) . "\`n",
 		EnvGet("ERGOPTI_PREPARED_BOOT_READY"))
-	SetTimer(() => ExitApp(), -1000)
+	; Asked until it ends: an exit is refused while a boot still saves.
+	SetTimer(() => ExitApp(), 1000)
 }
 _PreparedBootReport(Reason) {
 	Pumped := A_TickCount
@@ -140,12 +143,13 @@ function screenReaderFlag(keys) {
 /**
  * Waits until a condition holds.
  * @param {() => boolean} holds
- * @param {string} otherwise What is wrong when it never does.
+ * @param {string | (() => string)} otherwise What is wrong when it never does.
  */
 async function until(holds, otherwise) {
 	const deadline = Date.now() + BOOT_TIMEOUT_MS;
 	while (!holds()) {
-		assert(Date.now() < deadline, otherwise);
+		if (Date.now() >= deadline)
+			assert.fail(typeof otherwise === 'function' ? otherwise() : otherwise);
 		await setTimeout(POLL_MS);
 	}
 }
@@ -163,13 +167,42 @@ async function waitForFile(file) {
 }
 
 /**
- * Whether a process of this run is left. A first start reloads once, to load the
+ * The processes of this run that are left. A first start reloads once, to load the
  * personal file it has just created, so the child's own end says nothing.
  * @param {string} scratch The folder of this run, in each command line.
- * @returns {boolean}
+ * @returns {string} One command line per process.
  */
-function driverRuns(scratch) {
-	return spawnSync('pgrep', ['-f', `${path.basename(scratch)}.*${SCRIPT}`]).status === 0;
+function driverProcesses(scratch) {
+	const run = spawnSync('pgrep', ['-af', `${path.basename(scratch)}.*${SCRIPT}`], {
+		encoding: 'utf8'
+	});
+	if (run.error) throw run.error;
+	return run.stdout.trim();
+}
+
+/**
+ * Waits until the driver and its helpers have ended, and says what holds them otherwise.
+ * @param {string} scratch The folder of this run.
+ * @param {string} fixture The driver's application-data folder.
+ * @param {string} who
+ */
+async function untilEnded(scratch, fixture, who) {
+	await until(
+		() => !driverProcesses(scratch),
+		() => {
+			const { logDir } = benchmarkFixturePaths(fixture);
+			const lines = fs
+				.readdirSync(logDir)
+				.filter((name) => name.endsWith('.log'))
+				.flatMap((name) => fs.readFileSync(path.join(logDir, name), 'utf8').split(/\r?\n/))
+				.filter((line) => /\[Lifecycle\]|\[ERROR\]/.test(line));
+			return [
+				`${who} did not end:`,
+				driverProcesses(scratch),
+				...lines.slice(-EVIDENCE_LINES)
+			].join('\n');
+		}
+	);
 }
 
 /**
@@ -306,7 +339,7 @@ async function main() {
 
 		const first = boot('first');
 		await waitForFile(first.ready);
-		await until(() => !driverRuns(scratch), 'the first driver did not end');
+		await untilEnded(scratch, fixture, 'the first driver');
 
 		delayTakeOver(code.windows);
 		const roots = [fixture, code.windows, path.join(env.WINEPREFIX, 'drive_c', 'users')];
@@ -324,7 +357,7 @@ async function main() {
 		fs.writeFileSync(second.go, '');
 		const ready = readFacts(await waitForFile(second.ready));
 		assert.deepEqual(ready, { ready: '1', icon: '1', lock: '1' }, 'what waited must be started');
-		await until(() => !driverRuns(scratch), 'the second driver did not end');
+		await untilEnded(scratch, fixture, 'the second driver');
 		assert.equal(
 			screenReaderFlag(registry(env)),
 			screenReaderFlag(keys),
@@ -341,7 +374,7 @@ async function main() {
 			const early = readFacts(await waitForFile(report));
 			assert.match(early.reason, reason, `${need}: the boot must take over for it`);
 			assert.deepEqual(changes(untouched, snapshot(roots)), [], `${need}: nothing before that`);
-			await until(() => !driverRuns(scratch), `${need}: the driver did not end`);
+			await untilEnded(scratch, fixture, `${need}: the driver`);
 			fs.rmSync(fixture, { recursive: true });
 			fs.cpSync(saved, fixture, { recursive: true, preserveTimestamps: true });
 		}
