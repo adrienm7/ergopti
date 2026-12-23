@@ -12,7 +12,12 @@
 	const { t, list, locale } = pageTranslator();
 	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
 	const released = { version: data.version, date: dates.format(new Date(data.day)) };
-	const PROBLEMS = ['absent', 'excel', 'variant', 'command', 'diagnose', 'deadkeys'];
+	/** The problems each system meets: the app's first, then the layout's. */
+	const PROBLEMS = {
+		windows: ['blocked', 'missing_windows', 'excel'],
+		macos: ['unverified', 'permissions', 'missing_macos', 'variant'],
+		linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys']
+	};
 	const LIMITS = ['signature', 'phone'];
 </script>
 
@@ -56,12 +61,17 @@
 	title={t('download.problems.title')}
 	lead={t('download.problems.lead')}
 >
-	{#each PROBLEMS as id (id)}
-		<details class="fold column">
-			<summary><h3>{t(`download.problems.items.${id}.question`)}</h3></summary>
-			<p>{t(`download.problems.items.${id}.answer`)}</p>
-			{#if data.commands[id]}<pre><code>{data.commands[id]}</code></pre>{/if}
-		</details>
+	{#each Object.entries(PROBLEMS) as [system, ids] (system)}
+		<section class="column" id="problems-{system}">
+			<h3>{t(`platforms.${system}`)}</h3>
+			{#each ids as id (id)}
+				<details class="fold">
+					<summary><h4>{t(`download.problems.items.${id}.question`)}</h4></summary>
+					<p>{t(`download.problems.items.${id}.answer`)}</p>
+					{#if data.commands[id]}<pre><code>{data.commands[id]}</code></pre>{/if}
+				</details>
+			{/each}
+		</section>
 	{/each}
 </Section>
 
@@ -81,11 +91,12 @@
 			padding-inline-start: 1.25rem;
 		}
 
-		.fold:first-of-type {
-			margin-block-start: var(--gap-large);
+		section h3 {
+			font-size: var(--title-small);
+			margin-block: var(--gap-large) 0.75rem;
 		}
 
-		.fold h3 {
+		.fold h4 {
 			font-size: 1.1875rem;
 		}
 
