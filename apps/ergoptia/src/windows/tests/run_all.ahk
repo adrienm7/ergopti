@@ -469,6 +469,7 @@ InstallHotstringHooks()
 #Include ../apps/cloner_core.ahk
 #Include ../apps/bundled_apps.ahk
 #Include ../core/network/adapters/info.ahk
+#Include ../core/network/adapters/wifi_probe.ahk
 #Include ../platform/focus/window_manager.ahk
 #Include ../platform/system/control.ahk
 #Include ../shortcuts/adapters/mouse_control.ahk

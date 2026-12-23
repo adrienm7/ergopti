@@ -86,6 +86,8 @@ RegistryEarlyGet(Section, Key) {
 		"adapters.uia_worker_spawn_max_memory_load_pct", 90,
 		"adapters.uia_worker_spawn_idle_ms", 1500,
 		"keystats.warm_max_memory_load_pct", 85,
+		"keystats.wifi_collect_delay_ms", 1000,
+		"keystats.wifi_answer_max_age_ms", 30000,
 		"ui.user_quit_deadline_ms", 12000,
 		"ui.quit_handshake_margin_ms", 2000,
 		"ui.second_launch_poll_ms", 200,

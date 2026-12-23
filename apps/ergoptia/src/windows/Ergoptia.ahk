@@ -537,6 +537,7 @@ if IsSet(UIA)
 #Include layouts/adapters/keyboard_layout_switch.ahk
 #Include apps/adapters/launcher.ahk
 #Include core/network/adapters/info.ahk
+#Include core/network/adapters/wifi_probe.ahk
 #Include platform/input/keyboard_hook.ahk
 #Include ai/adapters/nav_event_owner.ahk
 #Include core/ui/adapters/terminal_output_preview.ahk
