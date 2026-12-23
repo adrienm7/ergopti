@@ -240,12 +240,19 @@ assert.deepEqual(
 			...pressed([70, 80], 232),
 			'r 85',
 			'b 86',
-			...pressed([95, 100], 232)
+			...pressed([95, 100], 232),
+			'r 110',
+			'p 111',
+			'p 112', // two presses without a character, then the focus leaves twice
+			'b 113',
+			'b 114',
+			...pressed([115], 232)
 		].join('\n')
 	),
 	[
-		{ unserved_ms: 40, raw: 2, lost: 1, asked: true },
-		{ unserved_ms: 15, raw: 0, lost: 0, asked: false }
+		{ unserved_ms: 40, raw: 2, lost: 1, unfocused: 0, asked: true },
+		{ unserved_ms: 15, raw: 0, lost: 0, unfocused: 0, asked: false },
+		{ unserved_ms: 15, raw: 0, lost: 1, unfocused: 1, asked: false }
 	]
 );
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
