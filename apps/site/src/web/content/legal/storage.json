@@ -1,0 +1,17 @@
+[
+	{
+		"key": "ergopti.studio.theme",
+		"en": "the theme, light or dark",
+		"fr": "le thème, clair ou sombre"
+	},
+	{
+		"key": "ergopti-a11y-preferences",
+		"en": "the reading settings, such as the size of the text",
+		"fr": "les réglages de lecture, comme la taille du texte"
+	},
+	{
+		"key": "ergopti-distribution",
+		"en": "your Linux distribution, to show you the right file",
+		"fr": "votre distribution Linux, pour vous montrer le bon fichier"
+	}
+]
