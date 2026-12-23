@@ -41,6 +41,31 @@ the locales in menu order and `catalog/common/locale_names.json` their
 native names. The generators that project strings into the drivers (the
 Linux shell messages, the window titles, the locale tables) read them here.
 
+## Words settled from the systems' own texts
+
+The short words of a drawn key (`layer_short.*`) follow what macOS and Windows
+already say to the reader. Two pages, opened in each language, are the source:
+Apple's "Mac keyboard shortcuts" (`support.apple.com/<locale>/102650`) and
+Microsoft's "Keyboard shortcuts in Word". The word both use wins. Read on
+2026-12-23:
+
+- German, select to an end: both say "bis zum Anfang / Ende der Zeile", so
+  "Ausw. bis Zeil.-Anf."; "Zeile ausw." would mean the whole line. Both use
+  "auswählen".
+- Danish and Norwegian, select: "Marker" and "Merk", Microsoft's verbs. Apple
+  says "Vælg" in Danish, but both call selected text "markeret"; its Norwegian
+  "Marker" is the same word as "Merk", longer.
+- Danish and Norwegian, delete forward: Apple's key names "Slet frem" and
+  "Slett framover". Apple calls Backspace "Slet" / "Slett", so that word alone
+  names the wrong key there.
+- Czech arrows: "Doleva / Doprava", Apple's "Šipka doleva". Microsoft writes
+  "šipka vlevo", yet "Nahoru / Dolů" beside them are directions too.
+- Turkish, select to an end: Microsoft's "satırın başına kadar seç" is too long
+  for a key, so "Satırda başa seç" says the same in fewer letters.
+- Russian and Ukrainian, select: the whole verb, "Выделить" and "Виділити",
+  from the "выделение" and "виділення" of Microsoft's page. It fits a key, and
+  "Выд." is no usual abbreviation.
+
 ## Tests
 
 Run the module's tests from the repository root:

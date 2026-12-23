@@ -351,6 +351,10 @@ var LayoutEditorPage = (function () {
 		return keyView ? LayerModel.keyLegend(code, keyView) : code;
 	}
 
+	function keySign(code) {
+		return keyView ? LayerModel.keySign(code, keyView) : '';
+	}
+
 	/** The key-name view for a document and an OS scope. */
 	function makeKeyView(doc, platform) {
 		const legends = {};
@@ -3311,16 +3315,22 @@ var LayoutEditorPage = (function () {
 				'p',
 				{ class: 'le-media' },
 				media.map((key) =>
-					el('button', {
-						type: 'button',
-						class: `le-chip${key.code === state.selected ? ' selected' : ''}`,
-						'data-code': key.code,
-						text: `${keyName(key.code)} ${legend((currentMapping(key.code) || {}).mapping, doc())}`.trim(),
-						onclick: () => {
-							state.selected = key.code;
-							render();
-						}
-					})
+					el(
+						'button',
+						{
+							type: 'button',
+							class: `le-chip${key.code === state.selected ? ' selected' : ''}`,
+							'data-code': key.code,
+							onclick: () => {
+								state.selected = key.code;
+								render();
+							}
+						},
+						[
+							el('b', { 'aria-hidden': 'true', text: keySign(key.code) }),
+							` ${keyName(key.code)} ${legend((currentMapping(key.code) || {}).mapping, doc())}`.trimEnd()
+						]
+					)
 				)
 			);
 			return el('section', { class: 'le-board-wrap' }, [

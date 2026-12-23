@@ -366,6 +366,11 @@ const JIS_INPUT_METHOD_KEYS = {
 	Convert: 'convert',
 	KanaMode: 'kana_mode'
 };
+const VOLUME_KEYS = {
+	AudioVolumeMute: 'mute',
+	AudioVolumeDown: 'vol_down',
+	AudioVolumeUp: 'vol_up'
+};
 for (const code of Object.keys(JIS_INPUT_METHOD_KEYS))
 	if (!DATA.keys.some((key) => key.code === code && key.character === true))
 		fail(`${code} is no longer a character key of the layer editor data`);
@@ -409,6 +414,14 @@ for (const os of OSES) {
 			fail(`named key ${key.code} has no name on ${os}: it reads as its code`);
 	}
 	if (Model.keyLegend('KeyQ', given) !== 'a') fail(`a host legend is not shown on ${os}`);
+	// The volume keys, which no drawn board holds, read as on a key that runs them.
+	for (const [code, action] of Object.entries(VOLUME_KEYS)) {
+		if (Model.keyLegend(code, bare) !== MARK(`layer_short.${action}`))
+			fail(`${code} does not read by the short words of ${action} on ${os}`);
+		if (Model.keySign(code, bare) !== DATA.actions[action].sign)
+			fail(`${code} does not carry the sign of ${action} on ${os}`);
+	}
+	if (Model.keySign('KeyQ', bare) !== '') fail('a key of the board carries a sign of its own');
 }
 if (worded < 300) fail(`only ${worded} key legends read`);
 

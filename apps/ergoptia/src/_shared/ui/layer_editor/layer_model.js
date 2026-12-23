@@ -116,10 +116,15 @@ var LayerModel = (function () {
 		NumpadMultiply: '*',
 		NumpadSubtract: '-',
 		NumpadAdd: '+',
-		NumpadDecimal: '.',
-		AudioVolumeMute: '🔇',
-		AudioVolumeDown: '🔉',
-		AudioVolumeUp: '🔊'
+		NumpadDecimal: '.'
+	};
+
+	// The volume keys no drawn board holds, by the action each one runs: they
+	// read by that action's sign and words, as it does on a drawn key.
+	const VOLUME_ACTIONS = {
+		AudioVolumeMute: 'mute',
+		AudioVolumeDown: 'vol_down',
+		AudioVolumeUp: 'vol_up'
 	};
 
 	// Keycaps each OS prints its own mark on, instead of the translated name.
@@ -156,6 +161,7 @@ var LayerModel = (function () {
 	// icon (✎, ⤒, the W of "W ← word") rather than of its words.
 	const MIN_WORD_LETTERS = 2;
 	const LETTER = /\p{L}/gu;
+	const SOFT_HYPHEN = /\u00AD/g;
 
 	const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 	const isTable = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -622,9 +628,18 @@ var LayerModel = (function () {
 		if (hasOwn(own, code)) return own[code];
 		if (hasOwn(NAMED_KEYS, code)) return view.t('layer_editor.key.' + NAMED_KEYS[code]);
 		if (hasOwn(KEY_GLYPHS, code)) return KEY_GLYPHS[code];
+		if (hasOwn(VOLUME_ACTIONS, code))
+			return actionCaption(VOLUME_ACTIONS[code], view.data, view.t).words.replace(SOFT_HYPHEN, '');
 		const digit = /^Numpad([0-9])$/.exec(code);
 		if (digit) return digit[1];
 		return code;
+	}
+
+	/** The sign drawn before a key's name, for the keys no drawn board holds; '' for the others. */
+	function keySign(code, view) {
+		return hasOwn(VOLUME_ACTIONS, code)
+			? actionCaption(VOLUME_ACTIONS[code], view.data, view.t).sign
+			: '';
 	}
 
 	/** A modifier's name as the OS writes it on its keycaps and menus. */
@@ -818,6 +833,7 @@ var LayerModel = (function () {
 		bindingAvailability,
 		inputAvailability,
 		keyLegend,
+		keySign,
 		modifierName,
 		chordText,
 		describeBinding,
