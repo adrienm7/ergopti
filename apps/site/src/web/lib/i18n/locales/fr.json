@@ -17,7 +17,22 @@
 		"copy": {
 			"text": "Version de développement : elle peut être cassée ou en avance sur l’application.",
 			"link": "Aller au site"
-		}
+		},
+		"numbers": [
+			"zéro",
+			"un",
+			"deux",
+			"trois",
+			"quatre",
+			"cinq",
+			"six",
+			"sept",
+			"huit",
+			"neuf",
+			"dix",
+			"onze",
+			"douze"
+		]
 	},
 	"languages": {
 		"en": "English",
@@ -78,7 +93,11 @@
 		}
 	},
 	"legal": {
-		"updated": "Dernière modification le"
+		"updated": "Dernière modification le",
+		"stored": {
+			"one": "Le site enregistre un choix, seulement si vous le faites :",
+			"other": "Le site enregistre {words} choix, seulement si vous les faites :"
+		}
 	},
 	"community": {
 		"title": "Trouver de l’aide, participer.",
@@ -165,7 +184,10 @@
 			"caption": "{@layout} {version}. Les lettres les plus fréquentes sont sous vos doigts au repos."
 		},
 		"tools": {
-			"title": "Quatre outils. Un projet.",
+			"title": {
+				"one": "Un outil. Un projet.",
+				"other": "{Words} outils. Un projet."
+			},
 			"lead": "Chacun fonctionne seul.",
 			"layout": {
 				"kind": "La disposition",
@@ -452,7 +474,10 @@
 		"honest": {
 			"kicker": "En toute franchise",
 			"title": "Là où d’autres font mieux.",
-			"text": "Aucune disposition n’est la meilleure partout. Sur ces trois mesures, une autre est devant.",
+			"text": {
+				"one": "Aucune disposition n’est la meilleure partout. Sur cette mesure, une autre est devant.",
+				"other": "Aucune disposition n’est la meilleure partout. Sur ces {words} mesures, une autre est devant."
+			},
 			"better": "{other} : {value}",
 			"compromises": "Les compromis connus",
 			"not_for": "Ce pour quoi elle n’est pas faite"
@@ -640,7 +665,7 @@
 		},
 		"layout": {
 			"kicker": "La disposition seule",
-			"lead": "Trois étapes sur chaque système. Inutile si vous installez {@app}."
+			"lead": "Étape par étape sur chaque système. Inutile si vous installez {@app}."
 		},
 		"release": "Version {version}, {date}",
 		"steps": {
@@ -680,7 +705,7 @@
 			},
 			"windows": {
 				"title": "Télécharger {@app} pour Windows",
-				"description": "Téléchargez {@app} pour Windows, lancez-le en trois étapes, et voyez que faire si Windows le bloque ou si la disposition n’apparaît pas.",
+				"description": "Téléchargez {@app} pour Windows, lancez-le étape par étape, et voyez que faire si Windows le bloque ou si la disposition n’apparaît pas.",
 				"heading": "{@app} pour Windows.",
 				"lead": "Un seul programme, sans installateur ni droit d’administrateur.",
 				"steps": [
@@ -705,7 +730,7 @@
 			},
 			"macos": {
 				"title": "Télécharger {@app} pour macOS",
-				"description": "Téléchargez {@app} pour Mac, avec un processeur Apple ou Intel, installez-le en trois étapes, et voyez quelles autorisations macOS demande.",
+				"description": "Téléchargez {@app} pour Mac, avec un processeur Apple ou Intel, installez-le étape par étape, et voyez quelles autorisations macOS demande.",
 				"heading": "{@app} pour macOS.",
 				"lead": "Un seul fichier pour tous les Mac, avec un processeur Apple ou Intel.",
 				"steps": [
@@ -764,7 +789,7 @@
 					"action": "Télécharger le fichier .deb",
 					"command": "S’il ne s’ouvre pas, tapez ceci dans le dossier du fichier :",
 					"update": "Pour mettre à jour, revenez ici et installez le nouveau fichier par-dessus l’ancien.",
-					"tested": "Chaque version est installée sur Ubuntu avant sa sortie. Les autres partagent sa base."
+					"tested": "Chaque version est installée sur Ubuntu, Debian et Linux Mint avant sa sortie. Les autres partagent leur base."
 				},
 				"rpm": {
 					"text": "Un fichier .rpm, que votre gestionnaire de logiciels ouvre.",
@@ -927,7 +952,10 @@
 		"heading": "Toutes les abréviations, à découvert.",
 		"lead": "{@app} contient {count} abréviations et corrections. Essayez-en une.",
 		"families": {
-			"title": "Six familles.",
+			"title": {
+				"one": "Une famille.",
+				"other": "{Words} familles."
+			},
 			"lead": "Activez-les une par une, ou seulement une partie de chacune.",
 			"see": {
 				"one": "Voir la seule entrée",
@@ -1060,7 +1088,10 @@
 		"engines": {
 			"kicker": "Le moteur",
 			"title": "Choisissez où elle tourne.",
-			"lead": "Trois façons de la garder sur votre ordinateur.",
+			"lead": {
+				"one": "Une façon de la garder sur votre ordinateur.",
+				"other": "{Words} façons de la garder sur votre ordinateur."
+			},
 			"items": {
 				"ollama": {
 					"title": "Ollama",

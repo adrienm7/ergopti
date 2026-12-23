@@ -38,7 +38,11 @@
 	<Ideas path="ai.privacy.items" ids={PRIVATE} />
 </Section>
 
-<Section kicker={t('ai.engines.kicker')} title={t('ai.engines.title')} lead={t('ai.engines.lead')}>
+<Section
+	kicker={t('ai.engines.kicker')}
+	title={t('ai.engines.title')}
+	lead={t('ai.engines.lead', { count: ENGINES.length })}
+>
 	<Ideas path="ai.engines.items" ids={ENGINES} cards />
 </Section>
 

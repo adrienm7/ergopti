@@ -22,7 +22,8 @@
  *    a rename edits the manifest only.
  * 3. Runtime values are `{name}` slots; a value that varies with a count is
  *    an object of plural categories (`one`, `other`…) chosen with
- *    Intl.PluralRules for the locale.
+ *    Intl.PluralRules for the locale. `{words}` and `{Words}` write that count
+ *    in words: a text never states by hand how many things a page lists.
  * 4. Fail fast: a missing key, a missing slot value or an unknown placeholder
  *    throws, which stops the prerender instead of shipping a raw key.
  * ==============================================================================
@@ -30,6 +31,9 @@
 
 const PRODUCT_PLACEHOLDER = /\{@([a-z][a-z0-9_]*)\}/g;
 const SLOT = /\{([a-zA-Z_][\w]*)\}/g;
+/** The slots that write `count` in words, and the key of the words, from zero up. */
+const COUNT_SLOTS = ['words', 'Words'];
+const NUMBER_WORDS = 'site.numbers';
 
 /**
  * The product name of every text placeholder, from the products manifest.
@@ -138,6 +142,13 @@ export function createTranslator(locale, catalogue, names) {
 		return numbers.get(id).format(value);
 	};
 
+	/** A count in words, with a capital where the slot has one; a count the catalogue has no word for throws. */
+	const inWords = (slot, count) => {
+		const word = lookup(catalogue, NUMBER_WORDS)?.[count];
+		if (typeof word !== 'string') throw new Error(`i18n: ${locale} has no word for ${count}`);
+		return slot === 'Words' ? word[0].toLocaleUpperCase(locale) + word.slice(1) : word;
+	};
+
 	/**
 	 * Translate a key, filling its slots.
 	 * @param {string} key A dotted catalogue key.
@@ -153,6 +164,8 @@ export function createTranslator(locale, catalogue, names) {
 		}
 		if (typeof value !== 'string') throw new Error(`i18n: ${locale} has no text at ${key}`);
 		return fillProducts(value, names).replace(SLOT, (whole, name) => {
+			if (COUNT_SLOTS.includes(name) && Object.hasOwn(vars, 'count'))
+				return inWords(name, vars.count);
 			if (!Object.hasOwn(vars, name)) throw new Error(`i18n: ${key} needs a value for ${whole}`);
 			const v = vars[name];
 			return typeof v === 'number' ? number(v) : String(v);

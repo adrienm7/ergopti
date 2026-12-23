@@ -91,7 +91,7 @@
 	tone="night"
 	kicker={t('layout.honest.kicker')}
 	title={t('layout.honest.title')}
-	lead={t('layout.honest.text')}
+	lead={t('layout.honest.text', { count: data.behind.length })}
 >
 	<Figures items={data.behind.map((row) => figure(row, 'layout.honest.better'))} />
 	<p class="next-page actions">
