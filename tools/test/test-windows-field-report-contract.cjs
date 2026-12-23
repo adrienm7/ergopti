@@ -15,8 +15,9 @@
  *    verdict grammar, and proxy facts that never print an address;
  * 2. runtime: the real script runs in fixture clones with a file:// origin
  *    and a fixture LOCALAPPDATA, under Windows PowerShell 5.1 on Windows and
- *    pwsh elsewhere (a private copy without the unique platform guard; the
- *    Windows-only fact cmdlets then fail as recorded steps). With -Push, from
+ *    pwsh elsewhere (a private copy without the unique platform guard and
+ *    blind to the host's AutoHotkey processes; the Windows-only fact cmdlets
+ *    then fail as recorded steps). With -Push, from
  *    dev it reports on field/win-<today>-dev, names its base, commits the logs
  *    and pushes; on that branch a later run keeps the base and brings its new
  *    commit. A host without PowerShell reports the runtime layer as not
@@ -33,6 +34,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { GUARD, offWindows, startNamesake } = require('./lib/windows-collector-copy.cjs');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
@@ -52,8 +54,6 @@ const FACTS = 'tools/dev/field-report-facts.py';
 const FIELD_RUN_PROTOCOL = 'apps/ergoptia/_shared/diagnostics/data/field_run_protocol.json';
 const FIELD_RUN_STEPS = 'apps/ergoptia/windows/diagnostics/data/field_run_steps.json';
 const BUNDLED_SAMPLE = 'apps/ergoptia/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
-const GUARD =
-	"if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { Fail 'This collector runs on Windows only.' }\n";
 
 const source = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
 const code = source
@@ -503,8 +503,7 @@ function fixture(name, start = 'dev') {
 	}
 	const script = path.join(clone, SCRIPT);
 	fs.mkdirSync(path.dirname(script), { recursive: true });
-	// Off Windows the platform guard alone is left out of a private copy.
-	fs.writeFileSync(script, process.platform === 'win32' ? source : source.replace(GUARD, ''));
+	fs.writeFileSync(script, process.platform === 'win32' ? source : offWindows(source));
 	fs.writeFileSync(path.join(clone, '.gitignore'), '*.log\n');
 	const logs = path.join(local, LOG.folder, 'logs');
 	fs.mkdirSync(logs, { recursive: true });
@@ -581,6 +580,8 @@ function reportFolders(paths) {
 		: [];
 }
 
+// Off Windows, the real script must not see the drivers Wine runs beside it.
+const stopNamesake = process.platform === 'win32' ? () => {} : startNamesake();
 try {
 	check(
 		'started on dev, the report goes to field/win-<today>-dev, names its base and is pushed',
@@ -781,6 +782,7 @@ try {
 		assert.doesNotMatch(fs.readFileSync(path.join(paths.clone, '.gitignore'), 'utf8'), /# edit\n$/);
 	});
 } finally {
+	stopNamesake();
 	fs.rmSync(scratch, { recursive: true, force: true });
 	fs.rmSync(path.dirname(emptyConfig), { recursive: true, force: true });
 }

@@ -102,7 +102,7 @@ export function isExcludedPath(config, sitePath) {
  * @param {{base?: string}} [options] The build's base path ("" or "/dev").
  * @returns {object} The page record.
  */
-export function readPage(config, root, relative, { base = '' } = {}) {
+function readPage(config, root, relative, { base = '' } = {}) {
 	const source = fs.readFileSync(path.join(root, relative), 'utf8');
 	const tree = parseHtml(source);
 	const html = findFirst(tree, 'html');

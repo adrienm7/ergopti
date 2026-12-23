@@ -1383,6 +1383,22 @@ function selectGates(files, options = {}) {
 }
 
 /**
+ * The JS checks a change needs, whichever gate carries them: the checks that
+ * read a changed file, those of the touched features and the repository-wide
+ * ones. CI's Common lots run this selection on a narrowed run.
+ * @param {string[]} files Changed repo-relative paths.
+ * @param {(file: string) => string|null} [changedText] Changed lines of a file.
+ * @returns {Set<string>}
+ */
+function changeCheckIds(files, changedText) {
+	const { inventory } = loadFeatureContext();
+	const ids = new Set(Features.alwaysCheckIds(inventory));
+	for (const gate of selectGates(files, { changedText }).values())
+		for (const id of gate.checks || []) ids.add(id);
+	return ids;
+}
+
+/**
  * Narrows the selected driver suites and the JS gate to the tests that cover
  * the change. A driver gate keeps the test files of driverTestScope; the JS gate
  * keeps the feature checks and the checks that read a changed file.
@@ -1918,16 +1934,18 @@ function main() {
 
 /**
  * Prints the native CI lanes the pushed range will run, from the planner CI
- * itself uses (a dev push measures each lane from its last green verdict, so
+ * itself uses (a dev push measures each part of the run from its own last green, so
  * CI may run more lanes than this range alone needs, never fewer).
  * @param {string[]} files Changed repo-relative paths of the range.
  */
 function printCiImpact(files) {
 	const plan = Impact.planImpact(files, Impact.repositoryPorts(files));
-	console.log('  CI lanes this range affects (Common always runs):');
+	console.log('  CI lanes this range affects (Common runs the checks it selects):');
 	// No "   - " bullet: plan readers parse those lines as gates.
 	for (const lane of Impact.LANES)
-		console.log(`     ${lane}: ${plan.lanes[lane] ? 'runs' : 'skipped'} (${plan.reasons[lane]})`);
+		console.log(
+			`     ${lane}: ${plan.lanes[lane] ? (plan.tail[lane] ? 'runs' : 'unit tests only') : 'skipped'} (${plan.reasons[lane]})`
+		);
 	if (plan.features.length) console.log(`     features: ${plan.features.join(', ')}`);
 	console.log('');
 }
@@ -2303,6 +2321,7 @@ module.exports = {
 	INTERRUPTED_EXIT,
 	driverTestScope,
 	jsChecksForFiles,
+	changeCheckIds,
 	wasInterrupted,
 	judgeRed,
 	judgeLuaRed,

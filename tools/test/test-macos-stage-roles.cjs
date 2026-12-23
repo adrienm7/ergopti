@@ -80,12 +80,13 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		'e2e-hs',
 		'package-macos',
 		'launch',
-		'macos-ok'
+		'macos-ok',
+		'macos-rows-ok'
 	];
 	assert.deepEqual(Object.keys(workflow.jobs), jobs);
 	assert.deepEqual(
 		roles.STAGES.flatMap((stage) => roles.STAGE_JOBS[stage]),
-		jobs.slice(0, -1),
+		jobs.slice(0, -2),
 		'Every stage job, in workflow order'
 	);
 	const needs = {
@@ -97,7 +98,8 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		'e2e-hs': ['integration-hs', 'e2e-ollama-build'],
 		'package-macos': ['e2e-ollama-build', 'e2e-hs'],
 		launch: ['package-macos'],
-		'macos-ok': ['launch']
+		'macos-ok': ['launch'],
+		'macos-rows-ok': ['test-hs']
 	};
 	for (const stage of roles.STAGES)
 		for (const job of roles.STAGE_JOBS[stage])
@@ -126,7 +128,7 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		workflow.jobs['package-macos'].outputs.scenarios,
 		'${{ steps.profile.outputs.scenarios }}'
 	);
-	assert.equal(workflow.jobs['macos-ok'].if, 'always()');
+	assert.equal(workflow.jobs['macos-ok'].if, 'always() && inputs.tail');
 	const verifier = workflow.jobs['macos-ok'].steps.find(
 		(step) => step.name === 'Verify mandatory jobs and launch scenarios'
 	);
@@ -1154,6 +1156,8 @@ function assertLiteralIntegration(source) {
 		Object.fromEntries(Object.entries(job).filter(([key]) => key !== 'steps')),
 		{
 			name: 'Integration tests (Lua module wiring, stubbed hs)',
+			// The change impact plan runs the stages after Unit.
+			if: 'inputs.tail',
 			'runs-on': cell.runner,
 			'timeout-minutes': cell.timeout_minutes,
 			needs: ['test-hs'],

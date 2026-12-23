@@ -341,7 +341,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 39);
+	assert.equal(jobs, 42);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -781,13 +781,7 @@ check('release keeps real full predicates and implicit successful dependency adm
 							CI_PLAN_CHANNEL: 'dev',
 							CI_PLAN_LINUX_BUNDLE: 'ergopti-linux.tar.gz',
 							CI_PLAN_NATIVE_QUALIFICATION_PROFILE: '',
-							CI_PLAN_LANE_WINDOWS: 'true',
-							CI_PLAN_LANE_MACOS: 'true',
-							CI_PLAN_LANE_LINUX: 'true',
-							CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
-							CI_PLAN_UNIT_ROWS_MACOS: 'full',
-							CI_PLAN_UNIT_ROWS_LINUX: 'full',
-							CI_PLAN_COMMON_SITE: 'true',
+							...require('./fixtures/full-run-plan.cjs'),
 							CI_PLAN_VERSION: release === 'true' ? '0.0.0-dev.200' : '',
 							CI_PLAN_TAG: release === 'true' ? 'v0.0.0-dev.200' : '',
 							CI_PLAN_TITLE: release === 'true' ? 'Ergopti v0.0.0-dev.200' : '',

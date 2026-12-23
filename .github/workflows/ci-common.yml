@@ -26,6 +26,10 @@ on:
         description: True when the change impact plan runs the site chain (always outside a narrowed run)
         required: true
         type: boolean
+      common_scope:
+        description: The checks each lot runs, from the change impact plan (every lot whole outside a narrowed run)
+        required: true
+        type: string
       release:
         description: True when the canonical plan resolved a release
         required: true
@@ -65,6 +69,7 @@ jobs:
     env:
       COMMON_LOT: ${{ matrix.lot }}
       COMMON_PLAN: ${{ inputs.common_plan }}
+      COMMON_SCOPE: ${{ inputs.common_scope }}
       ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
       ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
       ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
@@ -89,6 +94,7 @@ jobs:
         run: node tools/ci/js-feature-matrix.cjs select unit
 
       - name: Install native validation tools
+        if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils clang lld llvm nsis p7zip-full
@@ -102,6 +108,7 @@ jobs:
         env:
           SUITE: ${{ steps.common-lot.outputs.suite }}
           FEATURE: ${{ steps.common-lot.outputs.feature }}
+          LOT_CHECKS: ${{ steps.common-lot.outputs.checks }}
         run: |
           set -euo pipefail
           mode=full
@@ -114,10 +121,11 @@ jobs:
               echo '[DEFERRED] core-js-suite: qualified=false; properties and mutation unchanged.'
           elif [ "$mode" = full ]; then
               case "$SUITE" in
-                  js) npm run test:js -- --feature "$FEATURE" ;;
+                  js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;
                   properties) npm run test:properties ;;
                   mutation) npm run test:mutation ;;
                   mutation-rehearsal) npm run test:mutation-rehearsal ;;
+                  left-out) echo 'No change since this lot was last green reaches its checks.' ;;
                   hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;
                   *) exit 1 ;;
               esac
@@ -169,6 +177,7 @@ jobs:
     env:
       COMMON_LOT: ${{ matrix.lot }}
       COMMON_PLAN: ${{ inputs.common_plan }}
+      COMMON_SCOPE: ${{ inputs.common_scope }}
       ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
       ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
       ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
@@ -193,6 +202,7 @@ jobs:
         run: node tools/ci/js-feature-matrix.cjs select integration
 
       - name: Install native integration tools
+        if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
@@ -201,17 +211,21 @@ jobs:
         env:
           SUITE: ${{ steps.common-lot.outputs.suite }}
           FEATURE: ${{ steps.common-lot.outputs.feature }}
+          LOT_CHECKS: ${{ steps.common-lot.outputs.checks }}
         run: |
           set -euo pipefail
-          test "$SUITE" = js
-          npm run test:js -- --feature "$FEATURE"
+          case "$SUITE" in
+              js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;
+              left-out) echo 'No change since this lot was last green reaches its checks.' ;;
+              *) exit 1 ;;
+          esac
 
       # Spans the macOS and the Linux Lua readers against one real SQLite
       # database, so it belongs to the shared Integration stage rather than to
       # either driver's lane. It runs once, in the lot that checks the
       # generators and the cross-driver parity.
       - name: Verify native cross-driver histogram multiplicity
-        if: steps.common-lot.outputs.feature == 'integration-generators-and-parity'
+        if: steps.common-lot.outputs.feature == 'integration-generators-and-parity' && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.checks == ''
         run: python3 tools/test/test-metrics-histogram-native.py
 
       # Restructure plan section 1.8: moves every movable root that no file
@@ -219,7 +233,7 @@ jobs:
       # ratchets, a fast gate subset and the site build there. Its reach grows
       # as tools/lint/repo-path-literal-baseline.json shrinks.
       - name: Rename drill (move every derived root, build the site)
-        if: steps.common-lot.outputs.feature == 'integration-generators-and-parity'
+        if: steps.common-lot.outputs.feature == 'integration-generators-and-parity' && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.checks == ''
         timeout-minutes: 15
         run: node tools/ci/rename-drill.cjs
 
@@ -677,8 +691,8 @@ jobs:
           node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" ''
           node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev
 
-  # The verdict requires every declared JS check exactly once (Unit and
-  # Integration lots), then the site chain as the persisted plan decided it:
+  # The verdict requires every JS check the plan selected exactly once (every
+  # declared one outside a narrowed run), then the site chain as the persisted plan decided it:
   # every site job successful with both exact receipts, or every site job
   # skipped because the plan skipped the chain.
   common-verdict:
@@ -698,6 +712,7 @@ jobs:
       actions: read
     env:
       COMMON_PLAN: ${{ inputs.common_plan }}
+      COMMON_SCOPE: ${{ inputs.common_scope }}
       COMMON_PREDECESSOR_RESULT: ${{ needs.common-integration.result }}
       SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}
       GH_TOKEN: ${{ github.token }}
