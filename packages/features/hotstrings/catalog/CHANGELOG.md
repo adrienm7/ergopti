@@ -15,3 +15,5 @@
   the recommended set. The word forms were selected with Lexique 4.10
   (CC BY-SA 4.0, www.lexique.org).
 - `apres` no longer becomes `âpres`: it becomes `après`.
+- `common/function_words.json`: the small words of five languages that say which
+  one a sentence is written in.

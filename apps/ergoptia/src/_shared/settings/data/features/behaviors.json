@@ -29,7 +29,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888"
+			"sha256": "fae22ad275afaa4b3985d70518570b6a6aca9595e95b08795ddd75ffd69e881b"
 		},
 		{
 			"id": "macos-control",
@@ -43,7 +43,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888"
+			"sha256": "fae22ad275afaa4b3985d70518570b6a6aca9595e95b08795ddd75ffd69e881b"
 		},
 		{
 			"id": "linux-repeat",

@@ -43,6 +43,8 @@ its path below this folder.
 - `common/magic_key.json`, `common/studio_hotstrings.json`,
   `common/template_variables.json`: the magic key's rules, the Studio's
   hotstrings and the template variables.
+- `common/function_words.json`: the small words of five languages that say which
+  one a sentence is written in, written by hand for this project.
 
 `common/catalogue/README.md` details the catalogue's layout and the Ergopti
 layout extension's own hotstrings.

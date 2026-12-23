@@ -57,6 +57,7 @@
 		"format:check": "node ./tools/lint/format.cjs --check",
 		"format:check:changed": "node ./tools/lint/format.cjs --check-changed",
 		"prepare": "husky install",
+		"codegen:function-words": "node ./tools/codegen/codegen-function-words.cjs",
 		"codegen:insertion-policy": "node ./tools/codegen/codegen-insertion-policy.cjs",
 		"codegen:feature-inventory": "node ./tools/codegen/codegen-feature-inventory.cjs",
 		"build:manifest": "node ./tools/build/build-features-manifest.js",

@@ -4916,6 +4916,8 @@ screenshot.
   word; turn a rule off only when both readings are real words (« même » and « meme », « RIB » and « rib »). So the
   Ergopti rolls `p'` → « ct », `nt'` → « n't », `hc` → « wh » and `qa` → « qua » stay on, and the generated section
   `rolls.english_words` keeps « ship's », « president's » or « Qatar » as typed.
+- « Même » is corrected again in a French sentence (asked for 2.0.0, 2026-12-23): protecting English costs a French writer
+  only where nothing says the sentence is French. A missing correction is a smaller harm than a wrong one in English.
 - Known limits of that protection, agreed: `,'` → « j' » breaks `'Yes,' he said` and `q'` → « qu' » breaks « P's and
   Q's », two rolls French cannot lose; seven possessives give a real word (« trap's », « strip's », « tap's », « pap's »,
   « reap's », « cant's », « wont's »); « François » keeps its cedilla, which is right in English too.
