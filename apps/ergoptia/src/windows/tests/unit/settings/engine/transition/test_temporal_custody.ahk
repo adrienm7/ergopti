@@ -48,20 +48,18 @@ _CTWP_NativeReadCustodyTick(State) {
 
 ; These fixture-only helpers serve the two real acquired-read timer families.
 ; They do not grant production admission or replace the native journal ports.
-; Attempts a padded read gets to span a timer tick. The source only has to outlast
-; the gap between two interrupt checks on some attempt, and every byte of it costs
-; far more in the commit and the rollback than in that read, so a small source with
-; many attempts is both faster and tighter than a large one with few.
-; A hit is a geometric draw: 57 hosted modes (7 runs, 2026-11-14) needed 71.5
-; attempts on average, up to 432, so 512 missed one mode in about 150 runs
-; (run 43611195865). 2048 left about 3e-12 per run there. Under Wine a hit takes
-; about 780 attempts (16 hits and 3 misses, 2026-12-23), and 2048 missed one mode
-; in half the runs; 8192 leaves about 2e-4. A run only pays them on a miss.
-; tools/test/test-windows-config-timer-custody-bound.cjs recomputes the first.
-global _CTWP_TEMPORAL_READ_ATTEMPTS := 8192
+; Attempts a padded read gets to span a timer tick. AutoHotkey looks for a due
+; timer between two lines, at most every 5 ms, and a 1 ms timer is due at the next
+; system tick, about 16 ms later: a read that outlasts both always meets one. The
+; 4 MiB source does (27 modes of 27 on the first attempt under Wine, 2026-12-23),
+; where 256 KiB needed 780 attempts on average and missed a mode in half the runs,
+; and the whole file runs six times faster. A host that reads much faster falls
+; back on the draw, whose bound test-windows-config-timer-custody-bound.cjs
+; recomputes for the former source, the worse case.
+global _CTWP_TEMPORAL_READ_ATTEMPTS := 2048
 
 _CTWP_TemporalPaddedSource(Marker) {
-	static PaddingDoublings := 18
+	static PaddingDoublings := 22
 	Padding := "x"
 	loop PaddingDoublings
 		Padding .= Padding
@@ -467,6 +465,9 @@ _CTWP_GuardedReadTemporalCustody() {
 					break
 				}
 			}
+			; Said before the refusals below, which a missed timer also turns red.
+			AssertFalse(State.failed, "actual timer observer failure is retained rather than swallowed: " . State.failure)
+			AssertTrue(State.observed, "an actual timer must run during the acquired native exact-read span")
 			if Mode != "control" {
 				if Mode == "write_create_durable"
 					AssertThrows(() => Captured.port[Mode].Call(ProbePath, "foreign timer output"))
@@ -480,8 +481,6 @@ _CTWP_GuardedReadTemporalCustody() {
 					AssertThrows(() => Captured.port["hash"].Call(NewSource))
 			}
 			Restore()
-			AssertFalse(State.failed, "actual timer observer failure is retained rather than swallowed: " . State.failure)
-			AssertTrue(State.observed, "an actual timer must run during the acquired native exact-read span")
 			Assert(State.readerHandle != -1, "the timer observed an actual retained Win32 read handle")
 			AssertEqual(0, State.timerCritical, "the original native read remains interruptible")
 			AssertFalse(FileReadActivityBusy(Path), "actual native close retires the observed read activity")
