@@ -213,9 +213,11 @@ function compileDriver(script, ahk, wine) {
 /**
  * The driver's own log of the whole run.
  * @param {string} logDir
- * @returns {string}
+ * @returns {string} "" without a log.
  */
 function readLog(logDir) {
+	// A driver that ended before it opened its log leaves none.
+	if (!fs.existsSync(logDir)) return '';
 	const { unified_prefix: unified, errors_prefix: errors } = AppDirs.data.logs.files;
 	return fs
 		.readdirSync(logDir)
@@ -269,14 +271,18 @@ async function runReloads(
 			});
 		};
 		// The first driver ends at the first reload; the typist outlives them all.
-		start(executable ? { ahk: executable } : { ahk, wrapper: driver });
+		let firstEnd = 'still running';
+		start(executable ? { ahk: executable } : { ahk, wrapper: driver }).once('exit', (code) => {
+			firstEnd = `ended with ${code}`;
+		});
 		await ended(start({ ahk, wrapper: typist }));
 		const { logDir } = benchmarkFixturePaths(fixture);
 		const log = readLog(logDir);
 		const typed = fs.readFileSync(report, 'utf8');
 		if (!fs.existsSync(`${ledger}.end`))
 			throw new Error(
-				`The driver did not complete its reloads before the deadline.\n${evidence(log, typed, logDir)}`
+				`The driver did not complete its reloads before the deadline; the first process: ${firstEnd}.\n` +
+					evidence(log, typed, logDir)
 			);
 		const gaps = readGaps(typed);
 		const phases = readPhases(log);
