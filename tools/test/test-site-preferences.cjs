@@ -7,7 +7,8 @@
  * The inline script of the new pages' head restores what the site keeps, under
  * the key a11y_prefs.js really uses, and leaves a page alone when storage is
  * empty, damaged or refused. The visit counter is one setting: while it is
- * empty no page has its script and the content policy names no counter.
+ * empty no page has its script and the content policy names no counter. The
+ * privacy page lists every key the site keeps in the browser, and no other.
  * ==============================================================================
  */
 
@@ -83,6 +84,33 @@ async function checkEarlyScript() {
 	assert.deepEqual(restored(script, refuse), ready, 'refused storage leaves the page as it is');
 }
 
+/** Every key the new pages keep has its line on the privacy page, in both languages, and no other has. */
+function checkPrivacyList() {
+	const listed = require(repoPaths.abs('site', 'content/legal/storage.json'));
+	const folders = [
+		repoPaths.abs('site', 'static/js'),
+		repoPaths.abs('site.lib', 'js'),
+		repoPaths.abs('site.lib', 'components/site'),
+		repoPaths.abs('site.routes', '(site)')
+	];
+	const kept = new Set();
+	for (const folder of folders)
+		for (const name of fs.readdirSync(folder, { recursive: true })) {
+			if (!/\.(?:js|svelte)$/.test(name)) continue;
+			const source = fs.readFileSync(path.join(folder, name), 'utf8');
+			for (const [, key] of source.matchAll(/\b\w*KEY = '([^']+)'/g))
+				if (/Storage|STORAGE/.test(source)) kept.add(key);
+			for (const [, argument] of source.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g))
+				assert.match(argument, /KEY$/, `${name} keeps « ${argument} » under a named key`);
+		}
+	assert.deepEqual(
+		listed.map(({ key }) => key).sort(),
+		[...kept].sort(),
+		'content/legal/storage.json lists what the site keeps in the browser'
+	);
+	for (const { key, en, fr } of listed) assert.ok(en && fr, `${key} has its line in each language`);
+}
+
 async function checkCounter() {
 	const { validateConfig } = await seoModule('config.js');
 	const { buildCsp } = await seoModule('csp.js');
@@ -112,6 +140,7 @@ async function checkCounter() {
 
 async function main() {
 	await checkEarlyScript();
+	checkPrivacyList();
 	await checkCounter();
 	console.log('test-site-preferences: OK');
 }

@@ -17,7 +17,22 @@
 		"copy": {
 			"text": "Development version: it can be broken or ahead of the app.",
 			"link": "Go to the site"
-		}
+		},
+		"numbers": [
+			"zero",
+			"one",
+			"two",
+			"three",
+			"four",
+			"five",
+			"six",
+			"seven",
+			"eight",
+			"nine",
+			"ten",
+			"eleven",
+			"twelve"
+		]
 	},
 	"languages": {
 		"en": "English",
@@ -78,7 +93,11 @@
 		}
 	},
 	"legal": {
-		"updated": "Last changed on"
+		"updated": "Last changed on",
+		"stored": {
+			"one": "The site stores one choice, only if you make it:",
+			"other": "The site stores {words} choices, only if you make them:"
+		}
 	},
 	"community": {
 		"title": "Get help, take part.",
@@ -165,7 +184,10 @@
 			"caption": "{@layout} {version}. The letters you type most sit under your resting fingers."
 		},
 		"tools": {
-			"title": "Four tools. One project.",
+			"title": {
+				"one": "One tool. One project.",
+				"other": "{Words} tools. One project."
+			},
 			"lead": "Each one works alone.",
 			"layout": {
 				"kind": "The layout",
@@ -452,7 +474,10 @@
 		"honest": {
 			"kicker": "Honestly",
 			"title": "Where others do better.",
-			"text": "No layout is best at everything. On these three measures, another one is ahead.",
+			"text": {
+				"one": "No layout is best at everything. On this measure, another one is ahead.",
+				"other": "No layout is best at everything. On these {words} measures, another one is ahead."
+			},
 			"better": "{other}: {value}",
 			"compromises": "Known compromises",
 			"not_for": "What it is not built for"
@@ -640,7 +665,7 @@
 		},
 		"layout": {
 			"kicker": "The layout alone",
-			"lead": "Three steps on each system. Skip this if you install {@app}."
+			"lead": "Step by step on each system. Skip this if you install {@app}."
 		},
 		"release": "Version {version}, {date}",
 		"steps": {
@@ -680,7 +705,7 @@
 			},
 			"windows": {
 				"title": "Download {@app} for Windows",
-				"description": "Download {@app} for Windows, start it in three steps, and see what to do when Windows blocks it or the layout does not appear.",
+				"description": "Download {@app} for Windows, start it step by step, and see what to do when Windows blocks it or the layout does not appear.",
 				"heading": "{@app} for Windows.",
 				"lead": "One program, no installer and no administrator rights.",
 				"steps": [
@@ -705,7 +730,7 @@
 			},
 			"macos": {
 				"title": "Download {@app} for macOS",
-				"description": "Download {@app} for Mac, with an Apple or Intel processor, install it in three steps, and see which permissions macOS asks for.",
+				"description": "Download {@app} for Mac, with an Apple or Intel processor, install it step by step, and see which permissions macOS asks for.",
 				"heading": "{@app} for macOS.",
 				"lead": "One file for every Mac, with an Apple or Intel processor.",
 				"steps": [
@@ -764,7 +789,7 @@
 					"action": "Download the .deb file",
 					"command": "If it does not open, type this in the folder of the file:",
 					"update": "To update, come back here and install the new file over the old one.",
-					"tested": "Every version is installed on Ubuntu before it comes out. The others share its base."
+					"tested": "Every version is installed on Ubuntu, Debian and Linux Mint before it comes out. The others share their base."
 				},
 				"rpm": {
 					"text": "An .rpm file, which your software manager opens.",
@@ -927,7 +952,10 @@
 		"heading": "Every abbreviation, in the open.",
 		"lead": "{count} abbreviations and corrections come with {@app}. Try one.",
 		"families": {
-			"title": "Six families.",
+			"title": {
+				"one": "One family.",
+				"other": "{Words} families."
+			},
 			"lead": "Turn each one on or off, or one part of it only.",
 			"see": {
 				"one": "See the {count} entry",
@@ -1060,7 +1088,10 @@
 		"engines": {
 			"kicker": "The engine",
 			"title": "Pick where it runs.",
-			"lead": "Three ways to keep it on your own computer.",
+			"lead": {
+				"one": "One way to keep it on your own computer.",
+				"other": "{Words} ways to keep it on your own computer."
+			},
 			"items": {
 				"ollama": {
 					"title": "Ollama",

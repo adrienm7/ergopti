@@ -1101,6 +1101,12 @@ const STEP_CONDITIONS = [
 	[
 		LINUX_BOX,
 		'install-linux',
+		'Install the same .deb on Debian and Mint (deb)',
+		"env.INSTALL_KIND == 'deb'"
+	],
+	[
+		LINUX_BOX,
+		'install-linux',
 		'Record mandatory .deb smoke evidence (deb)',
 		"env.INSTALL_KIND == 'deb'"
 	],

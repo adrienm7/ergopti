@@ -49,7 +49,7 @@
 <Section
 	tone="alt"
 	kicker={t('home.tools.kicker')}
-	title={t('home.tools.title')}
+	title={t('home.tools.title', { count: TOOLS.length })}
 	lead={t('home.tools.lead')}
 >
 	<ul class="tools">

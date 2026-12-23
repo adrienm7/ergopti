@@ -300,6 +300,14 @@ const HOST_FILES = new Map([
 	[
 		`${LINUX_DIR}/tests/support/diagnostics/ui/run_native_desktop_report.py`,
 		'drives a real Xvfb, not referenced by the distribution lanes'
+	],
+	[
+		`${LINUX_DIR}/tests/distro/run_deb_in_docker.sh`,
+		'starts the containers of the .deb lot from the Ubuntu runner'
+	],
+	[
+		`${LINUX_DIR}/tests/distro/deb_install.sh`,
+		'runs in those containers only, all of the Debian family as the runner is'
 	]
 ]);
 
@@ -645,7 +653,8 @@ const PROGRAMS = {
 	// Package managers: each distribution's own, reached through the detection of install.sh.
 	'apt-get': packageManager('the Debian package manager', ALL),
 	'apt-cache': packageManager('the Debian package database', DRIVER_TEST),
-	'dpkg-query': why('the Debian package database, probed by uninstall.sh', DRIVER, {
+	'dpkg-deb': optionalTool('the reader of the .deb the Debian containers install', HOST),
+	'dpkg-query': why('the Debian package database, probed by uninstall.sh', DRIVER_HOST, {
 		probed: true
 	}),
 	dnf: packageManager('the Fedora package manager', DRIVER_TEST),

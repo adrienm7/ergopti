@@ -88,6 +88,17 @@ body:has(> main.layout-try) {
 	font-weight: 600;
 }
 
+/* The theme's own colours: the browser's dark controls are a grey that takes their
+   text to 5.3:1 (WCAG 1.4.6 asks for 7:1). */
+.lt-field select,
+.layout-try button {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	color: var(--theme-text);
+	padding-inline: var(--lt-space-3);
+}
+
 .lt-field select {
 	font: inherit;
 	max-width: 100%;
