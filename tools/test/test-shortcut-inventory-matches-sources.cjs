@@ -25,10 +25,11 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
-const SHARED = path.join(DRIVERS, '_shared');
+const SHARED = appPath('_shared');
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
 const inventory = JSON.parse(read(ROOT, 'docs', 'audits', '2026-10-27-shortcut-inventory.json'));

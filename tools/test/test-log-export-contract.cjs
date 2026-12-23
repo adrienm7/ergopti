@@ -28,13 +28,13 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const toml = require('smol-toml');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps/ergoptia');
-const SOURCE = path.join(SP, '_shared/core/logger/data/log_export.toml');
-const VECTORS = path.join(SP, '_shared/tests/corpus/logger/log_export_vectors.json');
+const SOURCE = appPath('_shared/core/logger/data/log_export.toml');
+const VECTORS = appPath('_shared/tests/corpus/logger/log_export_vectors.json');
 const SCRUB = path.join(ROOT, 'tools/dev/field-log-scrub.py');
-const BUNDLED = path.join(SP, '_shared/hotstrings/data/catalogue');
+const BUNDLED = appPath('_shared/hotstrings/data/catalogue');
 
 const data = toml.parse(fs.readFileSync(SOURCE, 'utf8'));
 const vectors = JSON.parse(fs.readFileSync(VECTORS, 'utf8'));
@@ -47,11 +47,8 @@ function check(name, body) {
 }
 
 check('the generated Lua and AutoHotkey data carry every declared rule', () => {
-	const lua = fs.readFileSync(
-		path.join(SP, '_shared/core/logger/engine/log_export_data.lua'),
-		'utf8'
-	);
-	const ahk = fs.readFileSync(path.join(SP, 'windows/_generated/log_export_data.ahk'), 'utf8');
+	const lua = fs.readFileSync(appPath('_shared/core/logger/engine/log_export_data.lua'), 'utf8');
+	const ahk = fs.readFileSync(appPath('windows/_generated/log_export_data.ahk'), 'utf8');
 	assert(lua.includes(`days = ${data.archive.days},`), 'Lua days');
 	assert(ahk.includes(`"days", ${data.archive.days},`), 'AHK days');
 	for (const rule of data.scrub.rules) {
@@ -89,7 +86,7 @@ check('every scrub rule is exercised by a vector, and every vector lists what it
 
 check('the selection vectors never select a retired topical file', () => {
 	const appDirs = toml.parse(
-		fs.readFileSync(path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
+		fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
 	);
 	const retired = new Set(appDirs.logs.files.retired_topical_logs);
 	const offered = vectors.selection.flatMap((v) => v.logs).filter((n) => retired.has(n));

@@ -1,7 +1,15 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/ergopti/+page.server.js
 
 import { layeredBoard } from '#lib/server/board-layers.server.js';
-import { best, keysTyping, layoutVersion, ranking, versus } from '#lib/server/data.server.js';
+import {
+	best,
+	homeRow,
+	keysTyping,
+	layoutVersion,
+	ranking,
+	referenceHomeRow,
+	versus
+} from '#lib/server/data.server.js';
 import { softwareApplication } from '#site-seo/lib/jsonld.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
@@ -43,6 +51,7 @@ export function load({ params }) {
 		board: layeredBoard(params.lang),
 		version: layoutVersion,
 		measures: MEASURES.map((id) => ({ id, ...versus(CORPUS, id, COMPARED_WITH) })),
+		homeRows: { ours: homeRow(), theirs: referenceHomeRow(COMPARED_WITH) },
 		behind: BEHIND.map((id) => ({ id, ...best(CORPUS, id, RANKED) })),
 		facts: Object.entries(FACTS).map(([id, keys]) => ({ id, keys })),
 		french: ranking(CORPUS, RANKED)

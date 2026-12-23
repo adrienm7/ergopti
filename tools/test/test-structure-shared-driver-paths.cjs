@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const ADAPTERS = [
@@ -38,11 +39,11 @@ function run() {
 	}
 	const { map } = Plan.moveMap();
 	const plan = Plan.steps(map);
-	const step = plan.find((s) => s.moves.some(([o]) => `apps/ergoptia/${o}` === ADAPTERS[0]));
+	const step = plan.find((s) => s.moves.some(([o]) => `${TREES_REL}/${o}` === ADAPTERS[0]));
 	const stepMap = new Map(
 		[...map].map(([o, t]) => [o, step.moves.some(([so]) => so === o) ? t : o])
 	);
-	const fresh = map.get(ADAPTERS[0].slice('apps/ergoptia/'.length));
+	const fresh = map.get(ADAPTERS[0].slice(`${TREES_REL}/`.length));
 	const rel = fresh.slice('macos/'.length);
 	const text =
 		'for _, suffix in ipairs({ folder .. "/adapters/file_system.lua", "adapters/file_system.lua" }) do\n';

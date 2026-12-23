@@ -36,10 +36,10 @@ const path = require('path');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const STATIC = path.join(ROOT, 'apps', 'ergoptia');
-const SHARED = path.join(STATIC, '_shared');
+const SHARED = appPath('_shared');
 const UI = path.join(SHARED, 'ui');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const en = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
@@ -291,7 +291,7 @@ io.write(Json.encode(scripts))
 `;
 		const lua = process.env.LUA || 'lua';
 		const produced = spawnSync(lua, ['-'], {
-			cwd: path.join(STATIC, 'linux'),
+			cwd: appPath('linux'),
 			input: source,
 			encoding: 'utf8',
 			timeout: 20000

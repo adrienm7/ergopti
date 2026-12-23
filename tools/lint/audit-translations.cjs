@@ -41,7 +41,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { shared, sharedRel } = require('../lib/paths.cjs');
+const { shared, sharedRel, appPath } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
 
@@ -181,16 +181,16 @@ function extractKeys(content, extension, extended) {
  */
 function scanPlan() {
 	const plan = [];
-	for (const file of walkFiles(path.join(DRIVERS_DIR, 'windows'), ['.ahk'])) {
+	for (const file of walkFiles(appPath('windows'), ['.ahk'])) {
 		plan.push({ file, extended: false });
 	}
-	for (const file of walkFiles(path.join(DRIVERS_DIR, 'macos'), ['.lua'])) {
+	for (const file of walkFiles(appPath('macos'), ['.lua'])) {
 		plan.push({ file, extended: false });
 	}
-	for (const file of walkFiles(path.join(DRIVERS_DIR, 'linux'), ['.lua'])) {
+	for (const file of walkFiles(appPath('linux'), ['.lua'])) {
 		plan.push({ file, extended: true });
 	}
-	for (const file of walkFiles(path.join(DRIVERS_DIR, '_shared'), ['.lua', '.js', '.html'])) {
+	for (const file of walkFiles(appPath('_shared'), ['.lua', '.js', '.html'])) {
 		plan.push({ file, extended: true });
 	}
 	return plan;

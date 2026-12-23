@@ -300,7 +300,7 @@ end
 -- that refusal and the kept installation instead of an install (exit 3).
 local tag = tostring(first.tag)
 local pre_move = tag:match("^v[%w.%-]+$") ~= nil and read(DRIVER
-	.. "/../../../tools/test/fixtures/linux-pre-move-ownership/" .. tag .. "/ownership_schema.sh.frozen") ~= nil
+	.. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.test", "fixtures/linux-pre-move-ownership/") .. tag .. "/ownership_schema.sh.frozen") ~= nil
 if pre_move then
 	expect(accepted == true and install_done and not installed
 		and install_detail == "could not record the new installation's file ownership",

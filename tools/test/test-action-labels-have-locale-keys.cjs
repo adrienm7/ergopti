@@ -27,11 +27,11 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const ACTIONS = path.join(SP, 'macos', 'gestures', 'engine', 'actions.lua');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const ACTIONS = appPath('macos', 'gestures', 'engine', 'actions.lua');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 const src = fs.readFileSync(ACTIONS, 'utf8');
 const sg = [...src.matchAll(/\bsg\(\s*"([\w.]+)"/g)].map((m) => m[1]);

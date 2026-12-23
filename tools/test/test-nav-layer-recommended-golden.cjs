@@ -40,6 +40,7 @@
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 const {
 	loadContext,
 	loadLayers,
@@ -48,10 +49,9 @@ const {
 } = require('../lib/keymap-layers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const NAV_LAYER_AHK = path.join(SP, 'windows', 'keyboard', 'engine', 'layers', 'nav_layer.ahk');
-const GOLDEN_PATH = path.join(SP, 'windows', 'tests', 'fixtures', 'nav_layer_golden.json');
-const TAP_HOLD_DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');
+const NAV_LAYER_AHK = appPath('windows', 'keyboard', 'engine', 'layers', 'nav_layer.ahk');
+const GOLDEN_PATH = appPath('windows', 'tests', 'fixtures', 'nav_layer_golden.json');
+const TAP_HOLD_DEFAULTS = appPath('_shared', 'tap_hold', 'data', 'defaults.toml');
 
 // Floor: the hand-written layer bound 46 keys through 48 hotkeys. A fixture that
 // stopped being read would otherwise compare nothing.

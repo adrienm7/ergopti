@@ -17,6 +17,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../../lib/repo-paths.cjs');
+const { TREES_REL } = require('../../../lib/paths.cjs');
 const vm = require('node:vm');
 const { parse: parseToml } = require('smol-toml');
 const { blankComments, REPO_ROOT } = require('../i18n-key-sites.cjs');
@@ -211,6 +212,7 @@ function repoRel(id, ...segments) {
 }
 
 module.exports = {
+	TREES_REL,
 	callArguments,
 	escapeRegExp,
 	json,

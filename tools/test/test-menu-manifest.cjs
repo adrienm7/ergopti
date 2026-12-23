@@ -40,7 +40,7 @@ const { checkParentSource } = require('../lib/menu-parent-source-gate.cjs');
 const parseToml = (source) => tomlOwnData(parseTomlSource(source));
 
 const REPO_ROOT = resolve(__dirname, '..', '..');
-const SHARED = resolve(REPO_ROOT, 'apps/ergoptia/_shared');
+const SHARED = repoPaths.abs('ergoptia.shared');
 const MENU_PATH = resolve(SHARED, 'menu/data/menu_manifest.json');
 const MANIFEST_PATH = resolve(SHARED, 'settings/data/features/manifest.toml');
 // The hand-edited tray-menu source: the [menu] tables live here, not in MANIFEST_PATH.
@@ -1977,13 +1977,13 @@ checkPrivacyTriggerControls();
 		'lifecycle provider'
 	);
 	const windows = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/windows/menu/ui/builder/menu_init.ahk')
+		repoPaths.abs('ergoptia.windows', 'menu/ui/builder/menu_init.ahk')
 	);
 	// Reload's wrapper is the startup-safe subclass the dispatcher recognises, so a
 	// click during a reload joins it instead of starting a second one.
 	assert(
 		/^class MenuStartupReloadCommand extends MenuStartupSafeCommand \{$/m.test(
-			readSourceFile(resolve(REPO_ROOT, 'apps/ergoptia/windows/menu/engine/startup_commands.ahk'))
+			readSourceFile(repoPaths.abs('ergoptia.windows', 'menu/engine/startup_commands.ahk'))
 		),
 		'the Reload wrapper must keep the startup-safe admission it inherits'
 	);
@@ -2257,9 +2257,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const assert = require('node:assert/strict');
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const corpus = JSON.parse(
-		readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/_shared/tests/corpus/menus/linux_caps_word.json')
-		)
+		readSourceFile(repoPaths.abs('ergoptia.shared', 'tests/corpus/menus/linux_caps_word.json'))
 	);
 	assert.deepEqual(
 		manifest[corpus.section],
@@ -2276,9 +2274,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		],
 		'the canonical declaration owns identity, label, live readiness and platform policy'
 	);
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	const start = source.indexOf('local function _build_shortcuts(ctx)');
 	const end = source.indexOf('local function _tap_hold_key_label', start);
 	assert(start >= 0 && end > start, 'the actual shortcuts provider must be readable');
@@ -2306,9 +2302,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const assert = require('node:assert/strict');
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const corpus = JSON.parse(
-		readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/_shared/tests/corpus/menus/linux_selection_case.json')
-		)
+		readSourceFile(repoPaths.abs('ergoptia.shared', 'tests/corpus/menus/linux_selection_case.json'))
 	);
 	assert.deepEqual(
 		manifest[corpus.section],
@@ -2322,9 +2316,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		})),
 		'the independent trio owns order, labels, native readiness and placement'
 	);
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	const start = source.indexOf('local case_methods = {');
 	const end = source.indexOf('local helper_methods = {', start);
 	assert(start >= 0 && end > start, 'the actual case provider must be nonempty');
@@ -2358,7 +2350,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const corpus = JSON.parse(
 		readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/_shared/tests/corpus/menus/linux_selection_helpers.json')
+			repoPaths.abs('ergoptia.shared', 'tests/corpus/menus/linux_selection_helpers.json')
 		)
 	);
 	assert.deepEqual(
@@ -2373,9 +2365,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		})),
 		'the independent helper trio owns captions, order, readiness and placement'
 	);
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	const start = source.indexOf('local helper_methods = {');
 	const end = source.indexOf('local handlers = {}', start);
 	assert(start >= 0 && end > start, 'the actual helper provider must be nonempty');
@@ -2534,9 +2524,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const assert = require('node:assert/strict');
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const corpus = JSON.parse(
-		readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/_shared/tests/corpus/menus/tap_hold_key_native.json')
-		)
+		readSourceFile(repoPaths.abs('ergoptia.shared', 'tests/corpus/menus/tap_hold_key_native.json'))
 	);
 	assert.equal(
 		corpus.variants.length,
@@ -2556,9 +2544,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		'the shared declaration owns each platform caption and per-key availability'
 	);
 	const head = JSON.parse(
-		readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/_shared/tests/corpus/menus/tap_hold_key_head.json')
-		)
+		readSourceFile(repoPaths.abs('ergoptia.shared', 'tests/corpus/menus/tap_hold_key_head.json'))
 	);
 	assert.deepEqual(manifest[head.section], head.rows, 'independent full child-template order');
 	function assertWiring(source, consumer, nativeId, tapId, holdId, section, target) {
@@ -2726,7 +2712,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const corpus = JSON.parse(
 		readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/_shared/tests/corpus/metrics/migration_status_menu.json')
+			repoPaths.abs('ergoptia.shared', 'tests/corpus/metrics/migration_status_menu.json')
 		)
 	);
 	assert.equal(corpus.statuses.length, 2, 'exactly the two existing fixed migration statuses');
@@ -2736,9 +2722,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			[status.row],
 			'handwritten inert-status declaration'
 		);
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	const begin = source.indexOf('local function _migration_row(k)');
 	const end = source.indexOf('--- Renders the rows of the metrics submenu', begin);
 	assert(begin >= 0 && end > begin, 'actual native migration provider must exist');
@@ -2832,7 +2816,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		{ mode: 'incremental', checked: [false, true] },
 		{ mode: 'future_mode', checked: [false, false] }
 	]);
-	const sourcePath = resolve(REPO_ROOT, 'apps/ergoptia/macos/gestures/ui/menu/gestures.lua');
+	const sourcePath = repoPaths.abs('ergoptia.macos', 'gestures/ui/menu/gestures.lua');
 	const source = readSourceFile(sourcePath);
 	const graph = readSourceFile(resolve(__dirname, 'test-menu-parity.cjs'));
 	function modeGraph(source) {
@@ -3056,9 +3040,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		for (const key of ['menu.tapholds.key_tap_delay', 'menu.tapholds.key_tap_delay_use_global'])
 			assert(!source.includes('"' + key + '"'), 'native providers retire caption metadata: ' + key);
 	}
-	const windows = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/windows/tap_hold/ui/menu_taphold.ahk')
-	);
+	const windows = readSourceFile(repoPaths.abs('ergoptia.windows', 'tap_hold/ui/menu_taphold.ahk'));
 	assert(windows.includes('MenuRenderer_TemplateRows("tap_hold_key_rows"'));
 	assert(!windows.includes('tap_hold_key_delay_rows'), 'Windows renders no delay submenu');
 	assert(
@@ -3136,10 +3118,8 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 				}
 	}
 	const sources = {
-		windows: readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/windows/shortcuts/ui/menu/shortcuts.ahk')
-		),
-		macos: readSourceFile(resolve(REPO_ROOT, 'apps/ergoptia/macos/shortcuts/ui/menu/shortcuts.lua'))
+		windows: readSourceFile(repoPaths.abs('ergoptia.windows', 'shortcuts/ui/menu/shortcuts.ahk')),
+		macos: readSourceFile(repoPaths.abs('ergoptia.macos', 'shortcuts/ui/menu/shortcuts.lua'))
 	};
 	const helper = readSourceFile(resolve(SHARED, 'menu/engine/wrap_mutation.lua'));
 	function tokens(source, extension = '.lua') {
@@ -3283,7 +3263,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		);
 	}
 	const linuxWrap = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/shortcuts/ui/menu/shortcuts.lua')
+		repoPaths.abs('ergoptia.linux', 'shortcuts/ui/menu/shortcuts.lua')
 	);
 	assertLinuxWrapProvider(linuxWrap);
 	assert.throws(
@@ -3394,9 +3374,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		for (const [key, expected] of Object.entries(corpus.caption_snapshots[code]))
 			assert.equal(actual[key], expected, code + ': unchanged existing caption ' + key);
 	}
-	const owner = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/gestures/ui/menu/gestures.lua')
-	);
+	const owner = readSourceFile(repoPaths.abs('ergoptia.macos', 'gestures/ui/menu/gestures.lua'));
 	function hasTemplate(tokens, section) {
 		return tokens.some(
 			(token, i) =>
@@ -3492,9 +3470,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	for (const [section, expected] of Object.entries(corpus.declarations))
 		assert.deepEqual(manifest[section], expected, 'handwritten guidance descriptor: ' + section);
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/tap_hold/ui/menu_tap_holds.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.macos', 'tap_hold/ui/menu_tap_holds.lua'));
 	function tokens(text) {
 		return scriptTokens(text, '.lua').map((token) => token.kind + ':' + token.value);
 	}
@@ -3604,9 +3580,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			locale + ' independent Apps caption'
 		);
 	}
-	const appsEmptyNative = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/apps/ui/menu/apps.lua')
-	);
+	const appsEmptyNative = readSourceFile(repoPaths.abs('ergoptia.macos', 'apps/ui/menu/apps.lua'));
 	function appsEmptyOwns(source) {
 		const tokens = scriptTokens(source, '.lua').map((token) => ({
 			kind: token.kind,
@@ -3747,9 +3721,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	}
 	{
 		const extension = '.lua';
-		const owner = readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/macos/gestures/ui/menu/gestures.lua')
-		);
+		const owner = readSourceFile(repoPaths.abs('ergoptia.macos', 'gestures/ui/menu/gestures.lua'));
 		assertRefreshWiring(owner, extension);
 		const child = 'gesture_system_macos_children';
 		for (const id of [child, 'gesture_system_refresh'])
@@ -3809,7 +3781,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			'the status submenu is not declared for the Windows driver'
 		);
 		const windowsSource = readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/windows/gestures/ui/menu/gestures.ahk')
+			repoPaths.abs('ergoptia.windows', 'gestures/ui/menu/gestures.ahk')
 		);
 		assert.ok(
 			!windowsSource.includes('system_gesture_status'),
@@ -3890,9 +3862,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			actual['menu.gestures.sensitivity_prefix'] + '3.5'
 		);
 	}
-	const owner = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/gestures/ui/menu/gestures.lua')
-	);
+	const owner = readSourceFile(repoPaths.abs('ergoptia.macos', 'gestures/ui/menu/gestures.lua'));
 	function hasSequence(tokens, sequence) {
 		return tokens.some((_, index) =>
 			sequence.every((value, offset) => tokens[index + offset]?.value === value)
@@ -4430,9 +4400,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			);
 		}
 	}
-	const native = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const native = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	wiring(native);
 	for (const mutate of [
 		(s) =>
@@ -4938,7 +4906,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			}
 		]);
 		const mac = readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/macos/ai/ui/menu/panels/agent_panel.lua')
+			repoPaths.abs('ergoptia.macos', 'ai/ui/menu/panels/agent_panel.lua')
 		);
 		assert(mac.includes('ManifestMenu.template_rows("' + variant.section + '"'));
 	}
@@ -4961,9 +4929,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const assert = require('node:assert/strict');
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
 	const corpus = JSON.parse(
-		readSourceFile(
-			resolve(REPO_ROOT, 'apps/ergoptia/_shared/tests/corpus/menus/api_add_controls.json')
-		)
+		readSourceFile(repoPaths.abs('ergoptia.shared', 'tests/corpus/menus/api_add_controls.json'))
 	);
 	assert.equal(manifest.llm_api_add_command, undefined, 'the Windows Add row left the tray');
 	assert.deepEqual(manifest[corpus.group_section], [corpus.group]);
@@ -5088,9 +5054,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const expected = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/linux_absent_modules.json'))
 	);
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	assert.equal(expected.owners.length, 5);
 	assert.equal(
 		expected.owners.reduce((count, owner) => count + owner.rows.length, 0),
@@ -5131,7 +5095,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			);
 	}
 	assert.equal(
-		existsSync(resolve(REPO_ROOT, 'apps/ergoptia/macos/ui/menu/menu_llm/live_mode_panel.lua')),
+		existsSync(repoPaths.abs('ergoptia.macos', 'ui/menu/menu_llm/live_mode_panel.lua')),
 		false,
 		'the retired Live provider cannot regain a native owner'
 	);
@@ -5208,9 +5172,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/linux_selection_boundaries.json'))
 	);
 	const menu = JSON.parse(readSourceFile(MENU_PATH));
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	const tokens = scriptTokens(source, '.lua');
 	const sections = ['selection_case_boundary', 'selection_helper_boundary'];
 	assert.equal(corpus.selection_child_order.length, 9);
@@ -9064,9 +9026,7 @@ console.log(
 		assert.equal(records[name], undefined, 'retired action submenu declaration: ' + name);
 		assert.equal(generated[name], undefined, 'retired action submenu output: ' + name);
 	}
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/tap_hold/ui/menu_tap_holds.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.macos', 'tap_hold/ui/menu_tap_holds.lua'));
 	assert(!source.includes('build_action_picker'), 'no native action submenu builder remains');
 	assert(
 		source.includes('require("shortcuts.ui.action_picker").open('),
@@ -9309,7 +9269,7 @@ console.log(
 		assert.equal(strings['menu.builder.title_paused'], captions.paused);
 	}
 	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/menu/ui/builder/canvas_badge.lua')
+		repoPaths.abs('ergoptia.macos', 'menu/ui/builder/canvas_badge.lua')
 	);
 	for (const [key, expression] of [
 		['macos_badge_is_paused', 'not not paused'],
@@ -9439,9 +9399,7 @@ console.log(
 			);
 		}
 	}
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.macos', 'menu/ui/builder/builder.lua'));
 	const first = source.indexOf('["reload"]          = function()');
 	const last = source.indexOf('["debug"]           = function()', first);
 	assert(
@@ -9704,7 +9662,7 @@ console.log(
 		assert.deepEqual(generated[section], rows, 'actual generated switching declaration');
 	}
 	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/layouts/ui/menu/keyboard_layout.lua')
+		repoPaths.abs('ergoptia.macos', 'layouts/ui/menu/keyboard_layout.lua')
 	);
 	// Linux and Windows bind the same frames from their own rows owners.
 	for (const [file, extension] of [
@@ -9867,7 +9825,7 @@ console.log(
 	const declaration = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu;
 	const generated = JSON.parse(readSourceFile(MENU_PATH));
 	const native = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/layouts/ui/menu/keyboard_layout.lua')
+		repoPaths.abs('ergoptia.macos', 'layouts/ui/menu/keyboard_layout.lua')
 	);
 	const sections = ['layout_native_record_choice', 'layout_native_parent'];
 	for (const section of sections) {
@@ -9958,7 +9916,7 @@ console.log(
 	const { nativeLayoutTemplatePublication } = require('../lib/menu-native-layout-binding.cjs');
 	const declaration = parseToml(readSourceFile(MENU_SOURCE_PATH)).menu;
 	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/macos/layouts/ui/menu/keyboard_layout.lua')
+		repoPaths.abs('ergoptia.macos', 'layouts/ui/menu/keyboard_layout.lua')
 	);
 	for (const [name, candidate] of [
 		[
@@ -11111,9 +11069,7 @@ console.log(
 {
 	const assert = require('node:assert/strict');
 	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
-	const source = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/linux/menu/ui/builder/builder.lua')
-	);
+	const source = readSourceFile(repoPaths.abs('ergoptia.linux', 'menu/ui/builder/builder.lua'));
 	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	const native = [{ src: source }];
 	const proves = (text, section, key) =>
@@ -11937,7 +11893,7 @@ console.log(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/windows_agent_fixed_captions_original.json'))
 	);
 	const manifest = JSON.parse(readSourceFile(MENU_PATH));
-	const source = readSourceFile(resolve(REPO_ROOT, 'apps/ergoptia/windows/ai/ui/menu/agent.ahk'));
+	const source = readSourceFile(repoPaths.abs('ergoptia.windows', 'ai/ui/menu/agent.ahk'));
 	const nativeSources = [{ src: source }];
 	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
 	assert.equal(Object.keys(corpus.locales).length, LOCALE_COUNT);
@@ -12081,7 +12037,7 @@ console.log(
 		'Windows receives one final command at the original apps position'
 	);
 	const renderer = readSourceFile(
-		resolve(REPO_ROOT, 'apps/ergoptia/windows/menu/engine/manifest_menu.ahk')
+		repoPaths.abs('ergoptia.windows', 'menu/engine/manifest_menu.ahk')
 	);
 	const { nativeBuildCommandBinding } = require('../lib/menu-template-binding.cjs');
 	const commands =

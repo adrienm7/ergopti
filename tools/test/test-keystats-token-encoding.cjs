@@ -17,10 +17,10 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
-const STATIC = path.join(ROOT, 'apps/ergoptia');
-const read = (relative) => fs.readFileSync(path.join(STATIC, relative), 'utf8');
+const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 const shared = JSON.parse(read('_shared/metrics/data/keystats_tokens.json'));
 const vectors = JSON.parse(read('_shared/tests/corpus/keystats/token_encoding_vectors.json'));

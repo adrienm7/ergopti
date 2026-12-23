@@ -167,6 +167,13 @@ async function exerciseJustification(page, address) {
 		['/ergopti/presentation', 'a former page']
 	];
 	const size = page.viewportSize();
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto(`${address}/`, { waitUntil: 'networkidle' });
+	const centred = await page
+		.locator('main :is(.figures strong, .articles li, .intro p)')
+		.evaluateAll((texts) => texts.map((text) => getComputedStyle(text).textAlign));
+	assert.ok(centred.length > 0, 'The home page has centred texts');
+	assert.deepEqual([...new Set(centred)], ['center'], 'Justification leaves centred texts alone');
 	for (const [route, name] of pages) {
 		await page.setViewportSize({ width: 1280, height: 900 });
 		// Once its keyboards came: leaving during their request would log a failure.

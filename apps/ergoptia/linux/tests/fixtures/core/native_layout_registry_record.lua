@@ -38,7 +38,7 @@ end
 local function read(candidate)
 	local file = assert(open(candidate, "rb")); local bytes = assert(file:read("*a")); assert(file:close()); return bytes
 end
-local index = assert(Json.decode_lossless(read(root .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json")))
+local index = assert(Json.decode_lossless(read(root .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json")))
 local first, remaining = assert(index.layouts[1]), assert(index.layouts[2])
 assert(first.id ~= remaining.id)
 local before = assert(Json.encode({ schema_version = 1, layouts = { [first.id] = first, [remaining.id] = remaining },

@@ -39,31 +39,31 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const SOURCE = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 // The generated manifests, and the shape each one spells the table in.
 const GENERATED = [
 	{
 		label: 'macOS',
-		file: path.join(SP, 'macos', '_generated', 'features_manifest.lua'),
+		file: appPath('macos', '_generated', 'features_manifest.lua'),
 		source: () => luaManifestSource('macos'),
 		re: /M\.unavailable = \{([\s\S]*?)\n\}/,
 		entry: /path = /g
 	},
 	{
 		label: 'Linux',
-		file: path.join(SP, 'linux', '_generated', 'features_manifest.lua'),
+		file: appPath('linux', '_generated', 'features_manifest.lua'),
 		source: () => luaManifestSource('linux'),
 		re: /M\.unavailable = \{([\s\S]*?)\n\}/,
 		entry: /path = /g
 	},
 	{
 		label: 'Windows',
-		file: path.join(SP, 'windows', '_generated', 'features_manifest.ahk'),
+		file: appPath('windows', '_generated', 'features_manifest.ahk'),
 		re: /"unavailable", \[([\s\S]*?)\n {4}\]/,
 		entry: /"path"/g
 	}
@@ -77,23 +77,23 @@ const MIN_UNAVAILABLE = 40;
 // reads is how `description_key` came to be dead weight in both manifests.
 const READERS = [
 	{
-		file: path.join(SP, '_shared', 'menu', 'engine', 'manifest_reader_core.lua'),
+		file: appPath('_shared', 'menu', 'engine', 'manifest_reader_core.lua'),
 		token: 'unavailable'
 	},
 	{
-		file: path.join(SP, 'macos', 'diagnostics', 'ui', 'healthcheck', 'helpers.lua'),
+		file: appPath('macos', 'diagnostics', 'ui', 'healthcheck', 'helpers.lua'),
 		token: 'healthcheck.unavailable'
 	},
 	{
-		file: path.join(SP, 'linux', 'diagnostics', 'ui', 'healthcheck', 'bridge.lua'),
+		file: appPath('linux', 'diagnostics', 'ui', 'healthcheck', 'bridge.lua'),
 		token: 'healthcheck.unavailable'
 	},
 	{
-		file: path.join(SP, '_shared', 'diagnostics', 'engine', 'healthcheck', 'unavailable.lua'),
+		file: appPath('_shared', 'diagnostics', 'engine', 'healthcheck', 'unavailable.lua'),
 		token: 'coverage_gaps'
 	},
 	{
-		file: path.join(SP, 'macos', 'diagnostics', 'ui', 'healthcheck', 'core.lua'),
+		file: appPath('macos', 'diagnostics', 'ui', 'healthcheck', 'core.lua'),
 		token: 'platform_coverage'
 	}
 ];

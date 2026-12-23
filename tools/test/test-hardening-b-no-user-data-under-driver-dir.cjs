@@ -52,9 +52,9 @@ const revArg = process.argv.indexOf('--rev');
 const REV = revArg > 0 ? process.argv[revArg + 1] : null;
 // The package root: the macOS bundle ships Contents/Resources/<parent of the
 // app folder>, whose <app>/<driver> folder is hs.configdir, as in the clone.
-const SP = repoPaths.rel('ergoptia');
-const STATIC = path.posix.dirname(SP);
-const APP = path.posix.basename(SP);
+const { TREES_REL: SP, PACKAGE_TREES: APP } = require('../lib/paths.cjs');
+// The folder a package mirrors: the one APP is relative to.
+const STATIC = SP.slice(0, -APP.length - 1);
 
 // Sites that build a path from a driver anchor without reading or writing
 // user data there. Each entry must still match its exact line.
@@ -275,7 +275,7 @@ const allowedSeen = new Set();
 		'local CONFIG_DIR      = hs.configdir .. "/data"',
 		'local CATEGORIES_FILE = CONFIG_DIR .. "/app_categories.json"',
 		'-- hs.configdir .. "/ignored_in_a_comment.json"',
-		'local logo = hs.configdir .. "/../../img/logo/"',
+		`local logo = hs.configdir .. "${'/..'.repeat(APP.split('/').length + 1)}/img/logo/"`,
 		'local ok = Paths.shared("hotstrings/data/catalogue/_index.toml")'
 	].join('\n');
 	const shipped = new Set([

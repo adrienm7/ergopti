@@ -26,9 +26,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 // Files allowed to create frameless windows, per driver, with the reason.
 const FRAMELESS_BY_DESIGN = {
@@ -100,7 +100,7 @@ const errors = [];
  * @param {(src: string) => boolean} isOffending
  */
 function checkDriver(driver, ext, marker, isOffending) {
-	const dir = path.join(DRIVERS, driver);
+	const dir = appPath(driver);
 	const files = listSources(dir, ext);
 	if (files.length < MIN_FILES[driver]) {
 		errors.push(

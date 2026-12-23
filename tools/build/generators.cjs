@@ -100,7 +100,7 @@ const GENERATORS = [
 		outputs: [
 			'{ai.package}/_generated/macos/engine/managed-python-release.sh',
 			'{ai.package}/_generated/macos/engine/managed-python-downloads.json',
-			'{ergoptia}/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
+			'{ergoptia.shared}/core/lifecycle/engine/core/managed_python_locator.lua'
 		]
 	},
 	{
@@ -119,25 +119,25 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-native-http-failure-stages.cjs',
 		outputs: [
-			'{ergoptia}/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
-			'{ergoptia}/macos/core/network/adapters/native_http.py',
-			'{ergoptia}/_shared/core/network/native/go/native_http/transport.go'
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
+			'{ergoptia.macos}/core/network/adapters/native_http.py',
+			'{ergoptia.shared}/core/network/native/go/native_http/transport.go'
 		]
 	},
 	{
 		script: 'codegen/codegen-managed-bootstrap.cjs',
 		outputs: [
-			'{ergoptia}/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift',
-			'{ergoptia}/_shared/core/network/native/go/native_http/managed_ollama_bootstrap.json',
-			'{ergoptia}/_shared/core/network/native/go/native_http/proxy_policy.json',
-			'{ergoptia}/_shared/core/network/native/go/native_http/managed_ollama_environment.json'
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift',
+			'{ergoptia.shared}/core/network/native/go/native_http/managed_ollama_bootstrap.json',
+			'{ergoptia.shared}/core/network/native/go/native_http/proxy_policy.json',
+			'{ergoptia.shared}/core/network/native/go/native_http/managed_ollama_environment.json'
 		]
 	},
 	{
 		script: 'codegen/codegen-linux-native-runtime.cjs',
 		outputs: [
-			'{ergoptia}/linux/_generated/native_runtime.lua',
-			'{ergoptia}/linux/install.sh',
+			'{ergoptia.linux}/_generated/native_runtime.lua',
+			'{ergoptia.linux}/install.sh',
 			'{tools}/build/build-linux-deb.sh',
 			'{tools}/build/build-linux-rpm.sh',
 			'{tools}/build/PKGBUILD',
@@ -149,59 +149,59 @@ const GENERATORS = [
 		script: 'codegen/codegen-personal-file-descriptors.cjs',
 		outputs: [
 			'{hotstrings}/_generated/engine/catalogue/personal_files.lua',
-			'{ergoptia}/windows/_generated/personal_file_descriptors.ahk'
+			'{ergoptia.windows}/_generated/personal_file_descriptors.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-personal-info-defaults.cjs',
 		outputs: [
 			'{hotstrings}/_generated/engine/personal_info/defaults.lua',
-			'{ergoptia}/windows/_generated/personal_info_defaults.ahk'
+			'{ergoptia.windows}/_generated/personal_info_defaults.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-insertion-policy.cjs',
 		outputs: [
 			'{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua',
-			'{ergoptia}/windows/_generated/insertion_policy_data.ahk'
+			'{ergoptia.windows}/_generated/insertion_policy_data.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-window-titles.cjs',
 		outputs: [
-			'{ergoptia}/_shared/core/ui/engine/window_titles.lua',
-			'{ergoptia}/windows/_generated/window_titles.ahk',
-			'{ergoptia}/macos/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift'
+			'{ergoptia.shared}/core/ui/engine/window_titles.lua',
+			'{ergoptia.windows}/_generated/window_titles.ahk',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/WindowTitles.generated.swift'
 		]
 	},
 	{
 		script: 'build/build-features-manifest.js',
 		outputs: [
-			'{ergoptia}/_shared/_generated/config_template.toml',
-			'{ergoptia}/_shared/settings/engine/features/manifest_data.lua',
-			'{ergoptia}/linux/_generated/config_template.toml',
-			'{ergoptia}/linux/_generated/features_manifest.lua',
-			'{ergoptia}/macos/_generated/config_template.toml',
-			'{ergoptia}/macos/_generated/features_manifest.lua',
-			'{ergoptia}/windows/_generated/config_template.toml',
-			'{ergoptia}/windows/_generated/features_manifest.ahk'
+			'{ergoptia.shared}/_generated/config_template.toml',
+			'{ergoptia.shared}/settings/engine/features/manifest_data.lua',
+			'{ergoptia.linux}/_generated/config_template.toml',
+			'{ergoptia.linux}/_generated/features_manifest.lua',
+			'{ergoptia.macos}/_generated/config_template.toml',
+			'{ergoptia.macos}/_generated/features_manifest.lua',
+			'{ergoptia.windows}/_generated/config_template.toml',
+			'{ergoptia.windows}/_generated/features_manifest.ahk'
 		]
 	},
 	{
 		script: 'build/build-menu-manifest.js',
 		outputs: [
-			'{ergoptia}/_shared/menu/data/menu_manifest.json',
-			'{ergoptia}/_shared/menu/data/startup_tray_projection.ahk'
+			'{ergoptia.shared}/menu/data/menu_manifest.json',
+			'{ergoptia.shared}/menu/data/startup_tray_projection.ahk'
 		]
 	},
 	{
 		// Reads menu_manifest.json, so it runs after the menu build above.
 		script: 'codegen/codegen-config-keys.cjs',
 		outputs: [
-			'{ergoptia}/_shared/settings/engine/keys.lua',
-			'{ergoptia}/_shared/ui/_generated/config_keys.js',
+			'{ergoptia.shared}/settings/engine/keys.lua',
+			'{ergoptia.shared}/ui/_generated/config_keys.js',
 			'{tools}/lib/_generated/config_keys.cjs',
-			'{ergoptia}/windows/_generated/config_keys.ahk'
+			'{ergoptia.windows}/_generated/config_keys.ahk'
 		]
 	},
 	{
@@ -213,60 +213,60 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-config-migration-ops.cjs',
-		outputs: ['{ergoptia}/windows/_generated/config_migration_ops.ahk']
+		outputs: ['{ergoptia.windows}/_generated/config_migration_ops.ahk']
 	},
 	{
 		script: 'codegen/codegen-key-names.cjs',
 		outputs: [
-			'{ergoptia}/_shared/platform/input/keycodes/key_names_data.lua',
-			'{ergoptia}/windows/_generated/key_names.ahk',
-			'{ergoptia}/_shared/ui/_generated/key_names.js'
+			'{ergoptia.shared}/platform/input/keycodes/key_names_data.lua',
+			'{ergoptia.windows}/_generated/key_names.ahk',
+			'{ergoptia.shared}/ui/_generated/key_names.js'
 		]
 	},
 	{
 		script: 'codegen/codegen-hotstring-template-registry.cjs',
-		outputs: ['{ergoptia}/_shared/ui/_generated/hotstring_template_registry.js']
+		outputs: ['{ergoptia.shared}/ui/_generated/hotstring_template_registry.js']
 	},
 	{
 		script: 'codegen/codegen-hotstring-import-sources.cjs',
 		outputs: [
-			'{ergoptia}/_shared/ui/_generated/hotstring_import_sources.js',
-			'{ergoptia}/_shared/ui/_generated/remap_import_catalog.js',
-			'{ergoptia}/_shared/ui/_generated/hotstring_import_words.js'
+			'{ergoptia.shared}/ui/_generated/hotstring_import_sources.js',
+			'{ergoptia.shared}/ui/_generated/remap_import_catalog.js',
+			'{ergoptia.shared}/ui/_generated/hotstring_import_words.js'
 		]
 	},
 	{
 		script: 'codegen/codegen-slot-roles.cjs',
 		outputs: [
-			'{ergoptia}/_shared/shortcuts/engine/slot_roles_data.lua',
-			'{ergoptia}/windows/_generated/slot_roles.ahk'
+			'{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua',
+			'{ergoptia.windows}/_generated/slot_roles.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-game-keys.cjs',
 		outputs: [
-			'{ergoptia}/_shared/layouts/engine/emulation/game_keys_data.lua',
-			'{ergoptia}/windows/_generated/game_keys_names.ahk'
+			'{ergoptia.shared}/layouts/engine/emulation/game_keys_data.lua',
+			'{ergoptia.windows}/_generated/game_keys_names.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-terminators.cjs',
 		outputs: [
-			'{ergoptia}/windows/_generated/terminators.ahk',
-			'{ergoptia}/_shared/layouts/engine/layers/terminators_catalogue.lua'
+			'{ergoptia.windows}/_generated/terminators.ahk',
+			'{ergoptia.shared}/layouts/engine/layers/terminators_catalogue.lua'
 		]
 	},
 	{
 		script: 'codegen/codegen-prompt-builder-ahk.cjs',
-		outputs: ['{ergoptia}/windows/_generated/prompt_builder.ahk']
+		outputs: ['{ergoptia.windows}/_generated/prompt_builder.ahk']
 	},
 	{
 		script: 'codegen/codegen-llm-profiles-data-ahk.cjs',
-		outputs: ['{ergoptia}/windows/_generated/llm_profiles_data.ahk']
+		outputs: ['{ergoptia.windows}/_generated/llm_profiles_data.ahk']
 	},
 	{
 		script: 'codegen/codegen-keycode-data-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/metrics_typing/_generated/keycode_data.js']
+		outputs: ['{ergoptia.shared}/ui/metrics_typing/_generated/keycode_data.js']
 	},
 	{
 		script: 'codegen/codegen-studio-ngrams-contract.cjs',
@@ -284,7 +284,7 @@ const GENERATORS = [
 		script: 'codegen/codegen-ledger-rows.cjs',
 		outputs: [
 			'{metrics}/_generated/journal/row_format_data.lua',
-			'{ergoptia}/windows/_generated/ledger_rows.ahk'
+			'{ergoptia.windows}/_generated/ledger_rows.ahk'
 		]
 	},
 	{
@@ -292,99 +292,99 @@ const GENERATORS = [
 		outputs: [
 			'{metrics}/_generated/privacy/hotstring_family_data.lua',
 			'{metrics}/_generated/web/metrics_hotstring_families.js',
-			'{ergoptia}/windows/_generated/hotstring_families.ahk'
+			'{ergoptia.windows}/_generated/hotstring_families.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-metrics-vault.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/vault_data.lua',
-			'{ergoptia}/windows/_generated/metrics_vault.ahk'
+			'{ergoptia.windows}/_generated/metrics_vault.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-keystats-tokens.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/tokens_data.lua',
-			'{ergoptia}/windows/_generated/keystats_tokens.ahk',
-			'{ergoptia}/_shared/ui/metrics_typing/_generated/keystats_tokens.js'
+			'{ergoptia.windows}/_generated/keystats_tokens.ahk',
+			'{ergoptia.shared}/ui/metrics_typing/_generated/keystats_tokens.js'
 		]
 	},
 	{
 		script: 'codegen/codegen-update-channels.cjs',
 		outputs: [
-			'{ergoptia}/_shared/ui/_generated/update_channel_registry.js',
-			'{ergoptia}/windows/_generated/update_channels.ahk',
-			'{ergoptia}/macos/launcher/Sources/ErgoptiPlus/UpdateChannels.generated.swift'
+			'{ergoptia.shared}/ui/_generated/update_channel_registry.js',
+			'{ergoptia.windows}/_generated/update_channels.ahk',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/UpdateChannels.generated.swift'
 		]
 	},
 	{
 		script: 'codegen/codegen-exe-version-info.cjs',
-		outputs: ['{ergoptia}/windows/_generated/exe_version_info.ahk']
+		outputs: ['{ergoptia.windows}/_generated/exe_version_info.ahk']
 	},
 	{
 		script: 'codegen/codegen-update-schedule.cjs',
-		outputs: ['{ergoptia}/windows/_generated/update_schedule.ahk']
+		outputs: ['{ergoptia.windows}/_generated/update_schedule.ahk']
 	},
 	{
 		script: 'codegen/codegen-value-schema.cjs',
 		outputs: [
-			'{ergoptia}/windows/_generated/value_schema.ahk',
-			'{ergoptia}/_shared/settings/engine/value_schema_data.lua',
-			'{ergoptia}/_shared/ui/value_check.js'
+			'{ergoptia.windows}/_generated/value_schema.ahk',
+			'{ergoptia.shared}/settings/engine/value_schema_data.lua',
+			'{ergoptia.shared}/ui/value_check.js'
 		]
 	},
 	{
 		script: 'codegen/codegen-touchpad-registry.cjs',
-		outputs: ['{ergoptia}/windows/_generated/touchpad_registry.ahk']
+		outputs: ['{ergoptia.windows}/_generated/touchpad_registry.ahk']
 	},
 	{
 		script: 'codegen/codegen-web-theme-scale.cjs',
-		outputs: ['{ergoptia}/_shared/ui/_generated/theme_scale.css']
+		outputs: ['{ergoptia.shared}/ui/_generated/theme_scale.css']
 	},
 	{
 		script: 'codegen/codegen-native-theme.cjs',
 		outputs: [
-			'{ergoptia}/_shared/core/ui/engine/native_theme_data.lua',
-			'{ergoptia}/windows/_generated/native_theme.ahk'
+			'{ergoptia.shared}/core/ui/engine/native_theme_data.lua',
+			'{ergoptia.windows}/_generated/native_theme.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-brightness-actions.cjs',
-		outputs: ['{ergoptia}/_shared/shortcuts/engine/brightness_actions_data.lua']
+		outputs: ['{ergoptia.shared}/shortcuts/engine/brightness_actions_data.lua']
 	},
 	{
 		script: 'codegen/codegen-secure-apps.cjs',
 		outputs: [
-			'{ergoptia}/_shared/apps/engine/secure_apps_data.lua',
-			'{ergoptia}/_shared/apps/engine/linux_app_identities_data.lua'
+			'{ergoptia.shared}/apps/engine/secure_apps_data.lua',
+			'{ergoptia.shared}/apps/engine/linux_app_identities_data.lua'
 		]
 	},
 	{
 		script: 'codegen/codegen-adapter-errors.cjs',
-		outputs: ['{ergoptia}/_shared/diagnostics/engine/adapter_errors.lua']
+		outputs: ['{ergoptia.shared}/diagnostics/engine/adapter_errors.lua']
 	},
 	{
 		script: 'codegen/codegen-menu-row-order.cjs',
 		outputs: [
-			'{ergoptia}/_shared/menu/engine/_generated/row_order_data.lua',
-			'{ergoptia}/windows/_generated/menu_row_order.ahk'
+			'{ergoptia.shared}/menu/engine/_generated/row_order_data.lua',
+			'{ergoptia.windows}/_generated/menu_row_order.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-menu-section-header.cjs',
 		outputs: [
-			'{ergoptia}/_shared/menu/engine/_generated/section_header_data.lua',
-			'{ergoptia}/windows/_generated/menu_section_header.ahk'
+			'{ergoptia.shared}/menu/engine/_generated/section_header_data.lua',
+			'{ergoptia.windows}/_generated/menu_section_header.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-menu-capabilities.cjs',
-		outputs: ['{ergoptia}/_shared/menu/engine/_generated/capability_names.lua']
+		outputs: ['{ergoptia.shared}/menu/engine/_generated/capability_names.lua']
 	},
 	{
 		script: 'codegen/codegen-file-system-ports.cjs',
-		outputs: ['{ergoptia}/windows/_generated/file_system_ports.ahk']
+		outputs: ['{ergoptia.windows}/_generated/file_system_ports.ahk']
 	},
 	{
 		script: 'codegen/codegen-layer-editor-data-js.cjs',
@@ -418,7 +418,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-key-legend-js.cjs',
-		outputs: ['{ergoptia}/_shared/ui/_generated/key_legend.js']
+		outputs: ['{ergoptia.shared}/ui/_generated/key_legend.js']
 	},
 	{
 		script: 'codegen/codegen-kbd-setup-stub-js.cjs',
@@ -434,138 +434,138 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/codegen-layout-composer-corpus.cjs',
-		outputs: ['{ergoptia}/_shared/tests/corpus/layouts/composer/composed.keylayout']
+		outputs: ['{ergoptia.shared}/tests/corpus/layouts/composer/composed.keylayout']
 	},
 	{
 		script: 'codegen/codegen-layout-composer-check.cjs',
-		outputs: ['{ergoptia}/_shared/layouts/data/composer_check/composed.keylayout']
+		outputs: ['{ergoptia.shared}/layouts/data/composer_check/composed.keylayout']
 	},
 	{
 		script: 'codegen/codegen-windows-keyboard-layout.cjs',
 		outputs: [
-			'{ergoptia}/windows/layouts/native/kbdergop.c',
-			'{ergoptia}/windows/layouts/native/kbdergop.h',
-			'{ergoptia}/windows/layouts/native/kbdergop.rc',
-			'{ergoptia}/windows/layouts/native/kbdergop.def'
+			'{ergoptia.windows}/layouts/native/kbdergop.c',
+			'{ergoptia.windows}/layouts/native/kbdergop.h',
+			'{ergoptia.windows}/layouts/native/kbdergop.rc',
+			'{ergoptia.windows}/layouts/native/kbdergop.def'
 		]
 	},
 	{
 		script: 'codegen/codegen-onboarding-catalogue.cjs',
 		outputs: [
-			'{ergoptia}/_shared/ui/_generated/onboarding_catalogue.js',
-			'{ergoptia}/_shared/ui/_generated/onboarding_catalogue.json'
+			'{ergoptia.shared}/ui/_generated/onboarding_catalogue.js',
+			'{ergoptia.shared}/ui/_generated/onboarding_catalogue.json'
 		]
 	},
 	{
 		script: 'codegen/codegen-contracts-json.cjs',
-		outputs: ['{ergoptia}/_shared/core/ports/contracts.json']
+		outputs: ['{ergoptia.shared}/core/ports/contracts.json']
 	},
 	{
 		script: 'codegen/codegen-identifiers.cjs',
 		outputs: [
-			'{ergoptia}/_shared/core/text/engine/identifiers.lua',
-			'{ergoptia}/_shared/ui/_generated/identifiers.js',
-			'{ergoptia}/_shared/core/text/data/identifiers.sh',
-			'{ergoptia}/_shared/core/text/data/identifiers.py',
-			'{ergoptia}/macos/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift',
-			'{ergoptia}/windows/_generated/identifiers.ahk'
+			'{ergoptia.shared}/core/text/engine/identifiers.lua',
+			'{ergoptia.shared}/ui/_generated/identifiers.js',
+			'{ergoptia.shared}/core/text/data/identifiers.sh',
+			'{ergoptia.shared}/core/text/data/identifiers.py',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift',
+			'{ergoptia.windows}/_generated/identifiers.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-app-dirs.cjs',
 		outputs: [
-			'{ergoptia}/_shared/core/fs/engine/app_dirs.lua',
-			'{ergoptia}/windows/_generated/app_dirs.ahk',
-			'{ergoptia}/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'
+			'{ergoptia.shared}/core/fs/engine/app_dirs.lua',
+			'{ergoptia.windows}/_generated/app_dirs.ahk',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'
 		]
 	},
 	{
 		script: 'codegen/codegen-registry-constants.cjs',
 		outputs: [
-			'{ergoptia}/macos/_generated/registry_limits.lua',
-			'{ergoptia}/windows/_generated/registry_limits.ahk',
-			'{ergoptia}/macos/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift',
-			'{ergoptia}/linux/_generated/launch_timings.sh'
+			'{ergoptia.macos}/_generated/registry_limits.lua',
+			'{ergoptia.windows}/_generated/registry_limits.ahk',
+			'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift',
+			'{ergoptia.linux}/_generated/launch_timings.sh'
 		]
 	},
 	{
 		script: 'codegen/codegen-log-export.cjs',
 		outputs: [
-			'{ergoptia}/_shared/core/logger/engine/log_export_data.lua',
-			'{ergoptia}/windows/_generated/log_export_data.ahk'
+			'{ergoptia.shared}/core/logger/engine/log_export_data.lua',
+			'{ergoptia.windows}/_generated/log_export_data.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-locale-tables.cjs',
 		outputs: [
-			'{ergoptia}/macos/_generated/locale_table.lua',
-			'{ergoptia}/linux/_generated/locale_table.lua',
-			'{ergoptia}/windows/_generated/locale_table.ahk'
+			'{ergoptia.macos}/_generated/locale_table.lua',
+			'{ergoptia.linux}/_generated/locale_table.lua',
+			'{ergoptia.windows}/_generated/locale_table.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-second-launch.cjs',
-		outputs: ['{ergoptia}/windows/_generated/second_launch.ahk']
+		outputs: ['{ergoptia.windows}/_generated/second_launch.ahk']
 	},
 	{
 		script: 'codegen/codegen-linux-shell-messages.cjs',
 		outputs: [
-			'{ergoptia}/linux/_generated/shell_messages/ar.msg',
-			'{ergoptia}/linux/_generated/shell_messages/cs.msg',
-			'{ergoptia}/linux/_generated/shell_messages/da.msg',
-			'{ergoptia}/linux/_generated/shell_messages/de.msg',
-			'{ergoptia}/linux/_generated/shell_messages/en.msg',
-			'{ergoptia}/linux/_generated/shell_messages/es.msg',
-			'{ergoptia}/linux/_generated/shell_messages/fr.msg',
-			'{ergoptia}/linux/_generated/shell_messages/he.msg',
-			'{ergoptia}/linux/_generated/shell_messages/hi.msg',
-			'{ergoptia}/linux/_generated/shell_messages/it.msg',
-			'{ergoptia}/linux/_generated/shell_messages/ja.msg',
-			'{ergoptia}/linux/_generated/shell_messages/ko.msg',
-			'{ergoptia}/linux/_generated/shell_messages/nl.msg',
-			'{ergoptia}/linux/_generated/shell_messages/no.msg',
-			'{ergoptia}/linux/_generated/shell_messages/pl.msg',
-			'{ergoptia}/linux/_generated/shell_messages/pt.msg',
-			'{ergoptia}/linux/_generated/shell_messages/ru.msg',
-			'{ergoptia}/linux/_generated/shell_messages/sv.msg',
-			'{ergoptia}/linux/_generated/shell_messages/tr.msg',
-			'{ergoptia}/linux/_generated/shell_messages/uk.msg',
-			'{ergoptia}/linux/_generated/shell_messages/zh.msg'
+			'{ergoptia.linux}/_generated/shell_messages/ar.msg',
+			'{ergoptia.linux}/_generated/shell_messages/cs.msg',
+			'{ergoptia.linux}/_generated/shell_messages/da.msg',
+			'{ergoptia.linux}/_generated/shell_messages/de.msg',
+			'{ergoptia.linux}/_generated/shell_messages/en.msg',
+			'{ergoptia.linux}/_generated/shell_messages/es.msg',
+			'{ergoptia.linux}/_generated/shell_messages/fr.msg',
+			'{ergoptia.linux}/_generated/shell_messages/he.msg',
+			'{ergoptia.linux}/_generated/shell_messages/hi.msg',
+			'{ergoptia.linux}/_generated/shell_messages/it.msg',
+			'{ergoptia.linux}/_generated/shell_messages/ja.msg',
+			'{ergoptia.linux}/_generated/shell_messages/ko.msg',
+			'{ergoptia.linux}/_generated/shell_messages/nl.msg',
+			'{ergoptia.linux}/_generated/shell_messages/no.msg',
+			'{ergoptia.linux}/_generated/shell_messages/pl.msg',
+			'{ergoptia.linux}/_generated/shell_messages/pt.msg',
+			'{ergoptia.linux}/_generated/shell_messages/ru.msg',
+			'{ergoptia.linux}/_generated/shell_messages/sv.msg',
+			'{ergoptia.linux}/_generated/shell_messages/tr.msg',
+			'{ergoptia.linux}/_generated/shell_messages/uk.msg',
+			'{ergoptia.linux}/_generated/shell_messages/zh.msg'
 		]
 	},
 	{
 		script: 'codegen/codegen-gesture-emit-actions.cjs',
-		outputs: ['{ergoptia}/windows/_generated/gesture_emit_actions.ahk']
+		outputs: ['{ergoptia.windows}/_generated/gesture_emit_actions.ahk']
 	},
 	{
 		script: 'codegen/codegen-gesture-emit-actions-hs.cjs',
-		outputs: ['{ergoptia}/macos/_generated/gesture_emit_actions.lua']
+		outputs: ['{ergoptia.macos}/_generated/gesture_emit_actions.lua']
 	},
 	{
 		script: 'codegen/codegen-gesture-emit-actions-linux.cjs',
-		outputs: ['{ergoptia}/linux/_generated/gesture_emit_actions.lua']
+		outputs: ['{ergoptia.linux}/_generated/gesture_emit_actions.lua']
 	},
 	{
 		// Also splices the availability table between the README's GENERATED markers.
 		script: 'codegen/codegen-action-catalogue.cjs',
 		outputs: [
-			'{ergoptia}/_shared/shortcuts/engine/actions/catalogue_data.lua',
-			'{ergoptia}/_shared/shortcuts/data/actions/README.md',
-			'{ergoptia}/macos/_generated/action_catalogue.lua',
-			'{ergoptia}/linux/_generated/action_catalogue.lua',
-			'{ergoptia}/windows/_generated/action_catalogue.ahk'
+			'{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua',
+			'{ergoptia.shared}/shortcuts/data/actions/README.md',
+			'{ergoptia.macos}/_generated/action_catalogue.lua',
+			'{ergoptia.linux}/_generated/action_catalogue.lua',
+			'{ergoptia.windows}/_generated/action_catalogue.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-unicode-case.cjs',
 		outputs: [
-			'{ergoptia}/_shared/core/text/engine/unicode_case/data.lua',
-			'{ergoptia}/windows/_generated/unicode_title.ahk'
+			'{ergoptia.shared}/core/text/engine/unicode_case/data.lua',
+			'{ergoptia.windows}/_generated/unicode_title.ahk'
 		]
 	},
 	{
 		script: 'codegen/codegen-hid-key-identity-hs.cjs',
-		outputs: ['{ergoptia}/macos/_generated/hid_key_identity.lua']
+		outputs: ['{ergoptia.macos}/_generated/hid_key_identity.lua']
 	},
 	{
 		// Splices the tables between the document's GENERATED markers; the prose stays.
@@ -577,14 +577,14 @@ const GENERATORS = [
 		precommitSkip: 'needs its qualified Node and Unicode versions; CI regenerates it',
 		outputs: [
 			'{metrics}/_generated/privacy/roi_case.lua',
-			'{ergoptia}/_shared/tests/corpus/keystats/roi_lowercase_vectors.json'
+			'{ergoptia.shared}/tests/corpus/keystats/roi_lowercase_vectors.json'
 		]
 	},
 	{
 		script: 'codegen/codegen-layout-source-emulation.cjs',
 		outputs: [
-			'{ergoptia}/_shared/tests/corpus/layouts/source/emulation.json',
-			'{ergoptia}/_shared/tests/corpus/layouts/source/source_emulation.json'
+			'{ergoptia.shared}/tests/corpus/layouts/source/emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/source_emulation.json'
 		]
 	},
 	{
@@ -595,7 +595,7 @@ const GENERATORS = [
 		script: 'codegen/codegen-keystats-queries.cjs',
 		outputs: [
 			'{metrics}/_generated/queries.lua',
-			'{ergoptia}/windows/_generated/keystats_queries.ahk'
+			'{ergoptia.windows}/_generated/keystats_queries.ahk'
 		]
 	},
 	{
@@ -673,8 +673,8 @@ const GENERATORS = [
 		// Binary too: each .ico is rewritten only when its decoded pixels change.
 		script: 'codegen/codegen-windows-app-icons.cjs',
 		precommitInputs: [
-			'{ergoptia}/macos/apps/App Cloner.app/Contents/Resources/AppIcon.svg',
-			'{ergoptia}/macos/apps/Encryptor.app/Contents/Resources/AppIcon.svg',
+			'{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/AppIcon.svg',
+			'{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/AppIcon.svg',
 			'{tools}/codegen/codegen-windows-app-icons.cjs'
 		],
 		outputs: ['{site_img}/apps/app-cloner.ico', '{site_img}/apps/encryptor.ico']
@@ -689,8 +689,8 @@ const GENERATORS = [
 			'{tools}/codegen/codegen-tray-paused-icons.cjs'
 		],
 		outputs: [
-			'{ergoptia}/_shared/tray/data/ergopti_tray_paused.png',
-			'{ergoptia}/_shared/tray/data/ergopti_tray_black.png',
+			'{ergoptia.shared}/tray/data/ergopti_tray_paused.png',
+			'{ergoptia.shared}/tray/data/ergopti_tray_black.png',
 			'{site_img}/logo/logo_simple_disabled.ico'
 		]
 	},
@@ -699,9 +699,9 @@ const GENERATORS = [
 		script: 'codegen/codegen-linux-menu-icons.cjs',
 		precommitInputs: [
 			'{site_img}/flags/',
-			'{ergoptia}/_shared/core/i18n/data/locales/',
-			'{ergoptia}/macos/apps/App Cloner.app/Contents/Resources/AppIcon.svg',
-			'{ergoptia}/macos/apps/Encryptor.app/Contents/Resources/AppIcon.svg',
+			'{ergoptia.shared}/core/i18n/data/locales/',
+			'{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/AppIcon.svg',
+			'{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/AppIcon.svg',
 			'{tools}/codegen/codegen-linux-menu-icons.cjs'
 		],
 		outputs: [
@@ -727,9 +727,9 @@ const GENERATORS = [
 				'tr',
 				'uk',
 				'zh'
-			].map((code) => `{ergoptia}/_shared/menu/data/row_icons/flags/${code}.png`),
-			'{ergoptia}/_shared/menu/data/row_icons/apps/app-cloner.png',
-			'{ergoptia}/_shared/menu/data/row_icons/apps/encryptor.png'
+			].map((code) => `{ergoptia.shared}/menu/data/row_icons/flags/${code}.png`),
+			'{ergoptia.shared}/menu/data/row_icons/apps/app-cloner.png',
+			'{ergoptia.shared}/menu/data/row_icons/apps/encryptor.png'
 		]
 	},
 	{
@@ -742,7 +742,7 @@ const GENERATORS = [
 		// @ergopti/keyviz as one classic script for the pages the app hosts inline.
 		script: 'codegen/codegen-keyviz-bundle.cjs',
 		precommitInputs: ['{keyviz}/src/', '{tools}/codegen/codegen-keyviz-bundle.cjs'],
-		outputs: ['{ergoptia}/_shared/ui/_generated/keyviz_bundle.js']
+		outputs: ['{ergoptia.shared}/ui/_generated/keyviz_bundle.js']
 	},
 	{
 		// The product and domain terms block of the glossary.

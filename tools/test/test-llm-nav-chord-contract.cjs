@@ -41,9 +41,9 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia');
 
 const errors = [];
 let checks = 0;
@@ -52,7 +52,7 @@ const check = (ok, message) => {
 	if (!ok) errors.push(message);
 };
 
-const read = (rel) => fs.readFileSync(path.join(PLUS, rel), 'utf8').replace(/^﻿/, '');
+const read = (rel) => fs.readFileSync(appPath(rel), 'utf8').replace(/^﻿/, '');
 
 const registry = JSON.parse(read('_shared/layouts/data/keycodes/physical_keys.json')).keys;
 

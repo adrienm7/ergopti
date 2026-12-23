@@ -37,10 +37,11 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
+const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CANON = path.join(SP, '_shared', 'metrics', 'engine', 'metrics.lua');
+const CANON = appPath('_shared', 'metrics', 'engine', 'metrics.lua');
 
 // The metrics WebView's own copies, frozen on 2026-08-01 as a count of 5 and
 // named on 2026-11-22: each file's copies in source order. The ledger only
@@ -80,7 +81,7 @@ if (!decl) {
 
 /** Every non-test source of one kind under a driver or the shared tree. */
 function sources(rel, ext) {
-	const base = path.join(SP, rel);
+	const base = appPath(rel);
 	const out = [];
 	if (!fs.existsSync(base)) return out;
 	(function walk(dir) {
@@ -124,7 +125,7 @@ for (const rel of LUA_ROOTS) {
 // vendor/ must have been scanned, or the walk is broken and reports nothing.
 const tracked = execFileSync(
 	'git',
-	['ls-files', '-z', '--', ...LUA_ROOTS.map((rel) => `apps/ergoptia/${rel}`)],
+	['ls-files', '-z', '--', ...LUA_ROOTS.map((rel) => `${TREES_REL}/${rel}`)],
 	{ cwd: ROOT, encoding: 'utf8' }
 )
 	.split('\0')

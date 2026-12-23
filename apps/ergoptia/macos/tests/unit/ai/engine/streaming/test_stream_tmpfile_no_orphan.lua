@@ -38,7 +38,7 @@ helpers.describe("streaming retains its private temporary file", function()
 	end
 
 	helpers.it("checks native private modes under an explicit child umask (stream-private-native-receipt)", function()
-		local root = helpers.driver_root() .. "../../.."
+		local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
 		local lines = CommandLines.read("python3 " .. shell_quote(root .. "/tools/diagnostics/macos_stream_payload_mode_test.py")
 			.. " " .. shell_quote(helpers.driver_root()) .. " 2>&1")
 		local receipt = assert(Json.decode(table.concat(lines, "\n")))
@@ -49,7 +49,7 @@ helpers.describe("streaming retains its private temporary file", function()
 
 	for _, control in ipairs({ "absolute", "name", "missing", "empty" }) do
 		helpers.it("honors configured Lua " .. control .. " without bare fallback (stream-private-interpreter)", function()
-			local root = helpers.driver_root() .. "../../.."
+			local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
 			local fixture = helpers.driver_root() .. "tests/support/ai/engine/api/stream_payload_interpreter_fixture.py"
 			local lines = CommandLines.read("python3 " .. shell_quote(fixture)
 				.. " " .. shell_quote(root .. "/tools/diagnostics/macos_stream_payload_mode_test.py")

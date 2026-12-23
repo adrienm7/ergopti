@@ -40,6 +40,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED_ROOT = path.join(ROOT, 'apps/ergoptia/_shared');
@@ -113,7 +114,7 @@ for (const mod of modules) {
 	// reachable, which is the exact false green this file exists to prevent.
 	const isMirrored = blobs.some(
 		(b) =>
-			b.rel.startsWith('apps/ergoptia/') &&
+			b.rel.startsWith(`${TREES_REL}/`) &&
 			!b.rel.startsWith('apps/ergoptia/_shared/') &&
 			!/\/tests?\//.test(b.rel) &&
 			(b.src.includes(`tooltip/${base}`) || b.src.includes(rel))

@@ -25,6 +25,7 @@
 
 const path = require('node:path');
 const LIMITS = require('./limits.cjs');
+const { TREES_REL } = require('../paths.cjs');
 
 /** The hash of window k of a file's facts. */
 const windowHash = (windows, k) =>
@@ -110,12 +111,23 @@ function luaSuffixIndex(files) {
 	return index;
 }
 
+/**
+ * The tree a file belongs to: a driver or the shared tree of the application,
+ * wherever they sit, else the package (`packages/<group>/<name>`).
+ * @param {string} file Repository path.
+ * @returns {string} The tree's path, with a trailing slash.
+ */
+function treeOf(file) {
+	const depth = file.startsWith(`${TREES_REL}/`) ? TREES_REL.split('/').length + 1 : 3;
+	return `${file.split('/').slice(0, depth).join('/')}/`;
+}
+
 /** Resolves a Lua module name to a measured file, nearest the requiring tree first. */
 function resolveLua(from, spec, index) {
 	const stem = spec.replace(/\./g, '/');
 	const matches = [...(index.get(`${stem}.lua`) || []), ...(index.get(`${stem}/init.lua`) || [])];
 	if (!matches.length) return null;
-	const root = from.split('/').slice(0, 3).join('/');
+	const root = treeOf(from);
 	const near = matches.filter((m) => m.startsWith(root));
 	return (near.length ? near : matches).sort((a, b) => a.length - b.length)[0];
 }

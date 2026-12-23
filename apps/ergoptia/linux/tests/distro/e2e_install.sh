@@ -172,11 +172,13 @@ E2E_HOME="$(getent passwd "${E2E_USER}" | cut -d: -f6)"
 rm -rf "${E2E_HOME}/ergopti"
 # shellcheck source=/dev/null
 . "${SRC}/tools/lib/_generated/paths.env"
-APP_REL="${P_ERGOPTIA}"
+LINUX_REL="${P_ERGOPTIA_LINUX}"
+# The folder that holds the driver, the shared tree and the extensions side by side.
+TREES_REL="${LINUX_REL%/*}"
 mkdir -p "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}" \
 	"${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX_XKB_GENERATION%/*}" \
-	"${E2E_HOME}/ergopti/${APP_REL%/*}" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
-cp -r "${SRC}/${APP_REL}" "${E2E_HOME}/ergopti/${APP_REL%/*}/"
+	"${E2E_HOME}/ergopti/${TREES_REL%/*}" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
+cp -r "${SRC}/${TREES_REL}" "${E2E_HOME}/ergopti/${TREES_REL%/*}/"
 # The XKB installer ships inside the app folder copied above; the version
 # folders and the conversion data each have their own place.
 cp -r "${SRC}/${P_ERGOPTI_LINUX}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}/"
@@ -202,7 +204,7 @@ INSTALL_LOG="$(mktemp)"
 # An install takes about a minute. One that waits on a dead mirror is stopped
 # here: the workflow's own limit ends the container, and the log with it.
 INSTALL_LIMIT_SECONDS=900
-if as_user "timeout ${INSTALL_LIMIT_SECONDS} bash ~/ergopti/${APP_REL}/linux/install.sh" >"${INSTALL_LOG}" 2>&1; then
+if as_user "timeout ${INSTALL_LIMIT_SECONDS} bash ~/ergopti/${LINUX_REL}/install.sh" >"${INSTALL_LOG}" 2>&1; then
 	ok "install.sh exited 0 with dependencies"
 else
 	fail "install.sh failed or passed ${INSTALL_LIMIT_SECONDS} s — last lines:"
@@ -321,12 +323,12 @@ export DBUS_SESSION_BUS_ADDRESS
 Xvfb :77 -screen 0 1024x768x24 >/dev/null 2>&1 &
 XVFB=\$!
 export DISPLAY=:77
-python3 '${SRC}/${APP_REL}/linux/tests/hardware/menu/sni_host.py' --ready-file '${READY}' \
+python3 '${SRC}/${LINUX_REL}/tests/hardware/menu/sni_host.py' --ready-file '${READY}' \
 	--timeout 30 --expect-label 'Ergoptia tray probe' --expect-icon-file > '${SNI_REPORT}' &
 HOST=\$!
 for _ in \$(seq 1 60); do [ -f '${READY}' ] && break; sleep 0.25; done
 cd '${LIB_ROOT}/linux'
-luajit '${SRC}/${APP_REL}/linux/tests/hardware/menu/run_tray_icon.lua' 10
+luajit '${SRC}/${LINUX_REL}/tests/hardware/menu/run_tray_icon.lua' 10
 PROBE=\$?
 wait \$HOST; STATUS=\$?
 kill \$XVFB 2>/dev/null

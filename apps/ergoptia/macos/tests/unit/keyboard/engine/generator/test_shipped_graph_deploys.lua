@@ -320,7 +320,7 @@ helpers.describe("Shipped graph declared input-source convention (iso-consumer-m
 				helpers.assert_eq(virtual, "ansi")
 				local snapshot = require("layouts.engine.registry.registry").snapshot()
 				local entry = assert(require("layouts.engine.registry.registry_core").find_entry(snapshot.index, scenario.id))
-				local xml = SourceFile.read(helpers.shared("../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/" .. entry.file))
+				local xml = SourceFile.read(helpers.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/" .. entry.file))
 				-- Independently authored, never the production tables: the usage the
 				-- keyboard of the layout's form reports (an ISO keyboard sends 0x64 left
 				-- of 1 and 0x35 left of Z), and what each product types for a usage.

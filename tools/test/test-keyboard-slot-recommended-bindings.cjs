@@ -20,11 +20,11 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { stripComments } = require('../lib/script-source.cjs');
-const SP = path.resolve(__dirname, '../../apps/ergoptia');
+const { appPath } = require('../lib/paths.cjs');
 // The ★ key's slots, which open the hotstrings editor by default (2026-11-21).
 const STAR_SLOTS = ['meta_star', 'secondary_star'];
 const PREDICTION_SLOTS = { ahk: 'meta_space', hs: 'secondary_space', linux: 'meta_space' };
-const read = (file) => fs.readFileSync(path.join(SP, file), 'utf8').replace(/^\uFEFF/, '');
+const read = (file) => fs.readFileSync(appPath(file), 'utf8').replace(/^\uFEFF/, '');
 
 /**
  * Checks canonical values and the owners that initialize assignments.

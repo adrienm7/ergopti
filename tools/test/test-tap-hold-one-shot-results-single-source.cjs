@@ -21,16 +21,17 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const DATA = path.join(SP, '_shared', 'tap_hold', 'data', 'one_shot_shift.json');
-const AHK_ONE_SHOT = path.join(SP, 'windows', 'keyboard', 'engine', 'one_shot_shift.ahk');
-const AHK_LOADER = path.join(SP, 'windows', 'tap_hold', 'engine', 'loader.ahk');
-const LINUX_MANAGER = path.join(SP, 'linux', 'tap_hold', 'engine', 'manager.lua');
-const LINUX_ENGINE = path.join(SP, 'linux', 'tap_hold', 'engine', 'engine.lua');
-const MACOS_ADAPTER = path.join(SP, 'macos', 'keyboard', 'adapters', 'one_shot_shift.lua');
-const MACOS_OWNER = path.join(SP, 'macos', 'tap_hold', 'engine', 'one_shot_shift.lua');
+const DATA = appPath('_shared', 'tap_hold', 'data', 'one_shot_shift.json');
+const AHK_ONE_SHOT = appPath('windows', 'keyboard', 'engine', 'one_shot_shift.ahk');
+const AHK_LOADER = appPath('windows', 'tap_hold', 'engine', 'loader.ahk');
+const LINUX_MANAGER = appPath('linux', 'tap_hold', 'engine', 'manager.lua');
+const LINUX_ENGINE = appPath('linux', 'tap_hold', 'engine', 'engine.lua');
+const MACOS_ADAPTER = appPath('macos', 'keyboard', 'adapters', 'one_shot_shift.lua');
+const MACOS_OWNER = appPath('macos', 'tap_hold', 'engine', 'one_shot_shift.lua');
 
 const errors = [];
 const data = JSON.parse(fs.readFileSync(DATA, 'utf8'));

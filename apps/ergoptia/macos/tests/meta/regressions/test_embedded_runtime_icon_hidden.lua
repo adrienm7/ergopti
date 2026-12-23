@@ -32,7 +32,7 @@ helpers.describe("the Hammerspoon hammer stays out of the menu bar (hammerspoon-
 	end)
 
 	helpers.it("gives the embedded engine Ergoptia's icon instead of the hammer", function()
-		local build = assert(SourceFile.read(root .. "/../../../tools/build/build_macos_app.sh"))
+		local build = assert(SourceFile.read(root .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "build_macos_app.sh")))
 		local icon = assert(build:match("\nbuild_icon%(%) {(.-)\n}"), "the build's icon step")
 		helpers.assert_true(icon:find('cp "$APP_PATH/Contents/Resources/Ergoptia.icns" "$hs_app/Contents/Resources/Ergoptia.icns"', 1, true) ~= nil,
 			"the engine's bundle must hold Ergoptia's icon")
@@ -48,7 +48,7 @@ helpers.describe("the Hammerspoon hammer stays out of the menu bar (hammerspoon-
 	end)
 
 	helpers.it("names keys checked against the Hammerspoon version the build pins", function()
-		local build = assert(SourceFile.read(root .. "/../../../tools/build/build_macos_app.sh"))
+		local build = assert(SourceFile.read(root .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools.build", "build_macos_app.sh")))
 		helpers.assert_true(build:find('HAMMERSPOON_VERSION="${HAMMERSPOON_VERSION:-1.1.1}"', 1, true) ~= nil,
 			"a new Hammerspoon version must have its menu and Dock icon keys checked again")
 	end)

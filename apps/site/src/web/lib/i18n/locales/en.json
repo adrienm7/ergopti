@@ -405,6 +405,11 @@
 			"against": "AZERTY: {value}",
 			"kicker": "Measured"
 		},
+		"rest": {
+			"title": "Where your fingers rest",
+			"share": "{value} of keystrokes",
+			"note": "Eight of the most frequent letters of French wait under your fingers. On AZERTY, that row holds rare ones, such as J and K."
+		},
 		"facts": {
 			"title": "Everything has its place.",
 			"digits": {
@@ -639,31 +644,59 @@
 		"file": "Download for {system}",
 		"problems": {
 			"kicker": "If something is wrong",
-			"title": "Known problems, and what to do.",
+			"title": "Known problems, system by system.",
 			"lead": "Still stuck? Ask below: we answer in English and in French.",
 			"items": {
-				"absent": {
+				"blocked": {
+					"question": "Windows says it protected my PC",
+					"answer": "{@app} is not signed yet, so Windows does not know it. Click More info, then Run anyway. Only do so with a file you downloaded from this site or from GitHub."
+				},
+				"missing_windows": {
 					"question": "The layout is not in the list",
-					"answer": "Restart the computer, or at least your session: each system reads its layouts when it starts. On Windows, look under the menu … of your language, then Add a keyboard. On a Mac, look under French, then under Others."
+					"answer": "Restart the computer: Windows reads its layouts when it starts. Then look under the menu … of your language, and choose Add a keyboard."
 				},
 				"excel": {
 					"question": "Excel empties the cell when I type +",
-					"answer": "This happens on Windows when + is typed with AltGr. Let {@app} emulate the layout: Excel then receives the character itself."
+					"answer": "This happens when + is typed with AltGr. Let {@app} emulate the layout: Excel then receives the character itself."
+				},
+				"unverified": {
+					"question": "macOS refuses to open the app",
+					"answer": "Apple has not checked {@app} yet. Move it to the Applications folder, then run this command in the Terminal. It lifts the block for this app only."
+				},
+				"permissions": {
+					"question": "The app is open, but nothing changes when I type",
+					"answer": "macOS asks for your agreement before an app can read the keyboard. In System Settings, Privacy & Security, allow {@app} under Accessibility, then under Input Monitoring. Then open it again."
+				},
+				"missing_macos": {
+					"question": "The layout is not in the list",
+					"answer": "Log out, then in again: macOS reads its layouts at that moment. Then look under French, and under Others."
 				},
 				"variant": {
 					"question": "Which version do I pick on a Mac?",
 					"answer": "{@layout}, the standard one, or {@layout_plus} if you want the ★ key. Avoid the one with two +: its extra dead keys do not work on the lock screen, so you may not be able to type your password there."
 				},
+				"appimage": {
+					"question": "The AppImage does not open",
+					"answer": "A downloaded file may not run by itself. Allow it in its properties, or run this command in its folder."
+				},
+				"keyboard": {
+					"question": "The app does not react when I type",
+					"answer": "It needs the right to read the keyboard. The .deb and .rpm packages set it up; otherwise run this command, then log out and in again. All your programs get that right, not only {@app}."
+				},
+				"missing_linux": {
+					"question": "The layout is not in the list",
+					"answer": "Log out, then in again: your desktop reads its layouts at that moment. Then look for {@layout} in its keyboard settings."
+				},
 				"command": {
-					"question": "Is there a quicker way on Linux?",
+					"question": "Is there a quicker way to install the layout?",
 					"answer": "Yes, one command. It asks which version you want, installs it, checks that it works, and stops if it does not. It asks for your administrator password."
 				},
 				"diagnose": {
-					"question": "The layout does not work on Linux",
+					"question": "The layout still does not work",
 					"answer": "Run this command. It changes nothing and prints a report on your system: join it to your question."
 				},
 				"deadkeys": {
-					"question": "Dead keys do nothing in some Linux programs",
+					"question": "Dead keys do nothing in some programs",
 					"answer": "Under Wayland, some programs do not read the file that describes dead keys. Visual Studio Code is one of them. We know no complete remedy: letters that have their own key, such as é and ê, are not affected."
 				}
 			}

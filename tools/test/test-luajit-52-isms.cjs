@@ -34,6 +34,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
@@ -41,7 +42,7 @@ const SP = path.join(ROOT, 'apps', 'ergoptia');
 // Everything the Linux driver loads: its own tree, plus the shared Lua both
 // drivers share. macOS is excluded — Hammerspoon embeds Lua 5.4, so 5.2+
 // constructs are legitimate there and flagging them would be noise.
-const ROOTS = [path.join(SP, 'linux'), path.join(SP, '_shared')];
+const ROOTS = [appPath('linux'), appPath('_shared')];
 
 // Absent under LuaJIT unless the build enabled 5.2 compatibility, which neither
 // the CI runner's nor a distribution's luajit does. Each maps to what to write

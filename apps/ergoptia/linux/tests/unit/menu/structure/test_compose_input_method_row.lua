@@ -55,8 +55,8 @@ helpers.describe("compose input method row", function()
 	helpers.it("(gtk3-compose-ibus) the installer, the manifest and every locale name the same row", function()
 		local driver = helpers.driver_root()
 		-- The XKB installer's folder, at its manifest path below the repository root.
-		local installer_dir = driver .. "/../../../"
-			.. require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_installation"]
+		local installer_dir = driver .. "/"
+			.. require("core.text.engine.repo_root").id_from_tree("ergopti.linux.xkb_installation")
 		local installer = read(installer_dir .. "/user_layout_installer.py")
 		helpers.assert_eq(installer:match('\nCOMPOSE_STATE_NAME = "([^"]+)"'), Row.STATE_FILE)
 		helpers.assert_eq(installer:match('\nENV_USER_ROOT = "([^"]+)"'), Row.ROOT_ENV)

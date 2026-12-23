@@ -101,7 +101,7 @@ end
 
 helpers.describe("rotation exact refused append receipt", function()
 	helpers.it("(journal-append-receipt) preserves one public event and its exact SQLite duration through a refused retry", function()
-		local root = helpers.driver_root() .. "../../.."
+		local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
 		local command = "python3 " .. shell_quote(root .. "/tools/diagnostics/hs274_journal_append_test.py")
 			.. " JournalAppendReceiptTests.test_portable_public_retry_counts_one_event_and_duration 2>&1"
 		local lines = CommandLines.read(command)

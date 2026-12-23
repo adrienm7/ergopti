@@ -43,10 +43,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS = path.join(SP, '_shared/tests/corpus/keep_awake/auto_click_match_vectors.json');
+const CORPUS = appPath('_shared/tests/corpus/keep_awake/auto_click_match_vectors.json');
 
 // Factor -> [p, q] of the legacy fractional scales; the powers of two are p/1 and 1/q.
 const FRACTIONAL = new Map([
@@ -54,7 +54,7 @@ const FRACTIONAL = new Map([
 	[1.5, [3, 2]]
 ]);
 
-const DEFAULTS = path.join(SP, '_shared/shortcuts/data/auto_click_defaults.json');
+const DEFAULTS = appPath('_shared/shortcuts/data/auto_click_defaults.json');
 
 /**
  * The reduced fraction of a display scale to another, or null when either is not
@@ -286,7 +286,7 @@ if (require.main === module) {
 	}
 
 	// The Windows sources hold the same fractions.
-	const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
+	const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 	check(
 		/Map\(1\.25,\s*\[5,\s*4\],\s*1\.5,\s*\[3,\s*2\]\)/.test(
 			read('windows/shortcuts/engine/auto_click_matcher.ahk')

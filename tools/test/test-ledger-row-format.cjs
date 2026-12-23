@@ -18,8 +18,9 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
-const APP = path.join(repoPaths.REPO_ROOT, repoPaths.expand('{ergoptia}'));
+const APP = path.join(repoPaths.REPO_ROOT, TREES_REL);
 const read = (relative) => fs.readFileSync(path.join(APP, relative), 'utf8');
 
 const catalog = JSON.parse(

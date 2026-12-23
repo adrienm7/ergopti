@@ -27,29 +27,27 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { spawnSync } = require('node:child_process');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SCRIPT = path.join(SP, '_shared', 'ui', 'action_picker', 'script.js');
-const HTML = path.join(SP, '_shared', 'ui', 'action_picker', 'index.html');
-const CORPUS = path.join(
-	SP,
+const SCRIPT = appPath('_shared', 'ui', 'action_picker', 'script.js');
+const HTML = appPath('_shared', 'ui', 'action_picker', 'index.html');
+const CORPUS = appPath(
 	'_shared',
 	'tests',
 	'corpus',
 	'action_parameters',
 	'send_input_vectors.json'
 );
-const LLM_PROMPT_CORPUS = path.join(
-	SP,
+const LLM_PROMPT_CORPUS = appPath(
 	'_shared',
 	'tests',
 	'corpus',
 	'action_parameters',
 	'llm_prompt_vectors.json'
 );
-const VISION_CORPUS = path.join(SP, '_shared', 'tests', 'corpus', 'llm', 'vision_vectors.json');
-const VOCABULARY = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
+const VISION_CORPUS = appPath('_shared', 'tests', 'corpus', 'llm', 'vision_vectors.json');
+const VOCABULARY = appPath('_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
 
 /** Admits only the exact canonical scope record and one host line terminator. */
 function sdkScopeRecordMatches(output, scope) {
@@ -218,12 +216,9 @@ function loadPage(host, current, skipInit) {
 	vm.createContext(context);
 	// The page loads the shared value check (window.ErgoptiValueCheck) first.
 	vm.runInContext('var window = this;', context);
+	vm.runInContext(fs.readFileSync(appPath('_shared', 'ui', 'value_check.js'), 'utf8'), context);
 	vm.runInContext(
-		fs.readFileSync(path.join(SP, '_shared', 'ui', 'value_check.js'), 'utf8'),
-		context
-	);
-	vm.runInContext(
-		fs.readFileSync(path.join(SP, '_shared', 'ui', 'program_parameter.js'), 'utf8'),
+		fs.readFileSync(appPath('_shared', 'ui', 'program_parameter.js'), 'utf8'),
 		context
 	);
 	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), context, {
@@ -929,7 +924,7 @@ for (const host of ['ahk', 'hs', 'linux']) {
 {
 	const corpus = JSON.parse(
 		fs.readFileSync(
-			path.join(SP, '_shared', 'tests', 'corpus', 'action_parameters', 'program_vectors.json'),
+			appPath('_shared', 'tests', 'corpus', 'action_parameters', 'program_vectors.json'),
 			'utf8'
 		)
 	);

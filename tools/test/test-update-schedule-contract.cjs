@@ -38,14 +38,14 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const UPDATER = path.join(SP, '_shared', 'updater', 'data');
+const UPDATER = appPath('_shared', 'updater', 'data');
 const DEFAULTS_PATH = path.join(UPDATER, 'defaults.json');
 const VECTORS_PATH = path.join(UPDATER, 'schedule_vectors.json');
 const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
-const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
 const MIN_VECTORS = {
@@ -383,9 +383,7 @@ function checkGeneratedData(defaults) {
 
 /** A notice or no check: an automatic installation is never one of the modes. */
 function checkModeRow() {
-	const menu = JSON.parse(
-		fs.readFileSync(path.join(SP, '_shared/menu/data/menu_manifest.json'), 'utf8')
-	);
+	const menu = JSON.parse(fs.readFileSync(appPath('_shared/menu/data/menu_manifest.json'), 'utf8'));
 	const rows = menu.about_update_mode_menu.map((row) => [row.id, row.path, row.choices]);
 	const expected = [
 		[
@@ -405,24 +403,21 @@ function checkModeRow() {
 
 function checkPorts() {
 	for (const entry of PORTS) {
-		expect(fs.existsSync(path.join(SP, entry.port)), `${entry.port} must exist`);
-		const testPath = path.join(SP, entry.test);
+		expect(fs.existsSync(appPath(entry.port)), `${entry.port} must exist`);
+		const testPath = appPath(entry.test);
 		expect(fs.existsSync(testPath), `${entry.test} must exist`);
 		if (fs.existsSync(testPath)) {
 			let source = fs.readFileSync(testPath, 'utf8');
 			// Both Lua drivers register one shared contract, which replays the file.
 			if (source.includes(`"${LUA_CONTRACT}"`))
-				source += fs.readFileSync(
-					path.join(SP, '_shared', ...LUA_CONTRACT.split('.')) + '.lua',
-					'utf8'
-				);
+				source += fs.readFileSync(appPath('_shared', ...LUA_CONTRACT.split('.')) + '.lua', 'utf8');
 			expect(
 				source.includes('schedule_vectors.json'),
 				`${entry.test} must replay schedule_vectors.json`
 			);
 		}
 		if (entry.wiring) {
-			const wiring = fs.readFileSync(path.join(SP, entry.wiring.file), 'utf8');
+			const wiring = fs.readFileSync(appPath(entry.wiring.file), 'utf8');
 			expect(wiring.includes(entry.wiring.needle), `${entry.wiring.file} must run ${entry.test}`);
 		}
 	}
