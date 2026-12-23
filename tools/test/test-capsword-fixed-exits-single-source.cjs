@@ -9,7 +9,8 @@
  * policy's FIXED_EXIT_KEYS (_shared/keyboard/engine/caps_word_auto_off.lua) is the list;
  * this test pins the three driver copies to it: the macOS Karabiner anchor's
  * kept exits (capsword.json), the Windows virtual-key map
- * (CAPSWORD_FIXED_EXIT_VKS) and the Linux hook's control-key names.
+ * (CAPSWORD_FIXED_EXIT_VKS) and the Linux hook's control-key names. It also
+ * pins the AHK port's lists of keys and actions to the Lua policy's.
  * ==============================================================================
  */
 
@@ -129,6 +130,34 @@ for (const [driver, keys] of [
 const linux = new Set(linuxKeys());
 for (const key of shared) {
 	if (!linux.has(key)) failures.push(`the Linux hook never reports the fixed exit '${key}'`);
+}
+
+// The AHK port spells the Lua policy's lists of keys and actions, which the
+// corpus only samples.
+const lua = read('_shared/keyboard/engine/caps_word_auto_off.lua');
+const ahk = read('_shared/settings/data/features/caps_word_auto_off_policy.ahk');
+const names = (text) => [...text.matchAll(/"(\w+)"/g)].map((m) => m[1]);
+const LISTS = [
+	'KEY_KINDS',
+	'DELETION_KEYS',
+	'NAVIGATION_KEYS',
+	'WAITING_KEYS',
+	'CONTINUING_ACTIONS',
+	'DELETION_ACTIONS',
+	'NAVIGATION_ACTIONS',
+	'OTHER_KEY_ACTIONS'
+];
+for (const list of LISTS) {
+	const luaList = lua.match(new RegExp(`M\\.${list} = \\{([^}]*)\\}`));
+	const ahkList = ahk.match(new RegExp(`"${list}", \\[([^\\]]*)\\]`));
+	if (!luaList || !ahkList) {
+		failures.push(`${list} is missing from the Lua policy or its AHK port`);
+		continue;
+	}
+	const [luaNames, ahkNames] = [names(luaList[1]), names(ahkList[1])];
+	if (luaNames.length === 0 || JSON.stringify(luaNames) !== JSON.stringify(ahkNames)) {
+		failures.push(`${list}: Lua has ${luaNames.join(' ')}, the AHK port ${ahkNames.join(' ')}`);
+	}
 }
 
 if (failures.length > 0) {

@@ -121,7 +121,8 @@ CapsWordAutoOffValidateTerminators(Value, &Reason := "") {
 }
 
 ; Compiles validated settings into a policy Map.
-; @param Values {Map} "idle_timeout_seconds", "terminators", "pointer".
+; @param Values {Map} "idle_timeout_seconds", "terminators", "pointer", "key_kinds".
+;   Without key_kinds the policy answers no key question: asking one throws.
 ; @param PointerKinds {Array} The declared pointer kind ids.
 ; @param Reason {VarRef} Receives the stable refusal reason.
 ; @returns {Map|String} The policy, or "" when refused.
@@ -164,6 +165,14 @@ CapsWordAutoOffCompile(Values, PointerKinds, &Reason := "") {
 			return ""
 		}
 	}
+	KeyKinds := ""
+	if Values.Has("key_kinds") {
+		if !_CapsWordAutoOffValidateKeyKinds(Values["key_kinds"], &Reason)
+			return ""
+		KeyKinds := Map()
+		for Kind, On in Values["key_kinds"]
+			KeyKinds[Kind] := On == 1
+	}
 	Keys := Map()
 	Chars := Map()
 	ByKey := _CapsWordAutoOffCharsByKey()
@@ -177,7 +186,8 @@ CapsWordAutoOffCompile(Values, PointerKinds, &Reason := "") {
 		"idle_ms", Seconds > 0 ? Round(Seconds * 1000) : 0,
 		"keys", Keys,
 		"chars", Chars,
-		"pointer", Kinds)
+		"pointer", Kinds,
+		"key_kinds", KeyKinds)
 }
 
 
@@ -226,6 +236,176 @@ CapsWordAutoOffEndsOnKey(Policy, Key) {
 	if !CapsWordAutoOffIsTerminatorKey(Key)
 		throw ValueError("CapsWord auto-off: unknown delimiter key " . String(Key))
 	return Policy["keys"].Has(Key)
+}
+
+; The Lua policy's lists, spelled once here and pinned to it by
+; test-capsword-fixed-exits-single-source.cjs. Its comments explain each one.
+_CapsWordAutoOffList(Name) {
+	static Lists := Map(
+		"KEY_KINDS", ["navigation", "shortcut", "tap_action", "other_key", "deletion"],
+		"DELETION_KEYS", ["backspace", "delete"],
+		"NAVIGATION_KEYS", ["up", "down", "left", "right", "home", "end", "page_up", "page_down"],
+		"WAITING_KEYS", ["shift", "ctrl", "alt", "meta", "altgr", "caps_lock"],
+		"CONTINUING_ACTIONS", ["none", "one_shot_shift", "send_text", "caps_word", "capsword", "caps_lock", "toggle_capslock"],
+		"DELETION_ACTIONS", ["backspace", "ctrl_backspace", "opt_backspace", "cmd_backspace",
+			"delete", "ctrl_delete", "opt_delete_fwd", "cmd_delete_fwd", "delete_line_end"],
+		"NAVIGATION_ACTIONS", ["arrow_up", "arrow_down", "arrow_left", "arrow_right", "home", "end", "page_up", "page_down"],
+		"OTHER_KEY_ACTIONS", ["escape"])
+	return Lists[Name]
+}
+
+; Name -> kind, "" for one that decides nothing, built once from the lists.
+_CapsWordAutoOffKindMap(Pairs) {
+	Kinds := Map()
+	for Pair in Pairs {
+		for Name in _CapsWordAutoOffList(Pair[1])
+			Kinds[Name] := Pair[2]
+	}
+	return Kinds
+}
+
+_CapsWordAutoOffKeyKinds() {
+	static Kinds := _CapsWordAutoOffKindMap([["DELETION_KEYS", "deletion"],
+		["NAVIGATION_KEYS", "navigation"], ["WAITING_KEYS", ""]])
+	return Kinds
+}
+
+_CapsWordAutoOffActionKinds() {
+	static Kinds := _CapsWordAutoOffKindMap([["CONTINUING_ACTIONS", ""], ["DELETION_ACTIONS", "deletion"],
+		["NAVIGATION_ACTIONS", "navigation"], ["OTHER_KEY_ACTIONS", "other_key"]])
+	return Kinds
+}
+
+; Validates the key switches: one boolean for each kind, nothing else.
+; @param Value {Any} Candidate Map of kind -> boolean.
+; @param Reason {VarRef} Receives the stable refusal reason.
+; @returns {Boolean}
+_CapsWordAutoOffValidateKeyKinds(Value, &Reason := "") {
+	Reason := "invalid_key_kinds"
+	if !(Value is Map)
+		return false
+	Kinds := _CapsWordAutoOffList("KEY_KINDS")
+	for Kind in Kinds {
+		if !Value.Has(Kind) || !_CapsWordAutoOffIsBoolean(Value[Kind])
+			return false
+	}
+	Reason := Value.Count == Kinds.Length ? "" : "unknown_key_kind"
+	return Reason == ""
+}
+
+; Whether the settings end CapsWord on one kind of key.
+_CapsWordAutoOffEndsOnKeyKind(Policy, Kind) {
+	if !(Policy["key_kinds"] is Map)
+		throw ValueError("CapsWord auto-off: the policy was compiled without key settings")
+	return Policy["key_kinds"][Kind]
+}
+
+; Whether held modifiers make a shortcut of the key they are held with. Shift
+; and AltGr only choose the character; AltGr is always reported as "altgr",
+; never as the Ctrl+Alt Windows sends for it.
+_CapsWordAutoOffMakesShortcut(Mods) {
+	static Modifiers := Map("shift", false, "altgr", false, "ctrl", true, "alt", true, "meta", true)
+	if !(Mods is Array)
+		throw TypeError("CapsWord auto-off: the held modifiers are required")
+	Shortcut := false
+	for Name in Mods {
+		if Type(Name) != "String" || !Modifiers.Has(Name)
+			throw ValueError("CapsWord auto-off: unknown modifier " . (IsObject(Name) ? Type(Name) : String(Name)))
+		if Modifiers[Name]
+			Shortcut := true
+	}
+	return Shortcut
+}
+
+; Whether a character key ends CapsWord by the modifiers held with it.
+; @param Policy {Map} Compiled policy.
+; @param Mods {Array} Neutral modifier names.
+; @returns {Boolean}
+CapsWordAutoOffEndsOnChord(Policy, Mods) {
+	_CapsWordAutoOffRequirePolicy(Policy)
+	return _CapsWordAutoOffMakesShortcut(Mods) ? _CapsWordAutoOffEndsOnKeyKind(Policy, "shortcut") : false
+}
+
+; Whether a key that types no letter ends CapsWord, by the key that comes out
+; (of a tap-hold, a layer or a remap too). A deletion stays one under any
+; modifier; another key under Ctrl, Alt or Win is a shortcut; a bare delimiter
+; key follows its own box. A key that types a character is judged by
+; CapsWordAutoOffEndsOnText, and by CapsWordAutoOffEndsOnChord under modifiers.
+; @param Policy {Map} Compiled policy.
+; @param Key {String} Neutral key name.
+; @param Mods {Array} Neutral modifier names held with it.
+; @returns {Boolean}
+CapsWordAutoOffEndsOnKeystroke(Policy, Key, Mods) {
+	_CapsWordAutoOffRequirePolicy(Policy)
+	if Type(Key) != "String" || Key == ""
+		throw ValueError("CapsWord auto-off: a named key is required")
+	Shortcut := _CapsWordAutoOffMakesShortcut(Mods)
+	Kind := _CapsWordAutoOffKeyKinds().Get(Key, "other_key")
+	if Kind == ""
+		return false
+	if Kind == "deletion"
+		return _CapsWordAutoOffEndsOnKeyKind(Policy, Kind)
+	if Shortcut
+		return _CapsWordAutoOffEndsOnKeyKind(Policy, "shortcut")
+	if CapsWordAutoOffIsTerminatorKey(Key)
+		return CapsWordAutoOffEndsOnKey(Policy, Key)
+	return _CapsWordAutoOffEndsOnKeyKind(Policy, Kind)
+}
+
+; Whether the catalogue action a tap-hold's tap runs ends CapsWord. An action
+; that only presses a key follows that key's box, any other the tap-hold one. A
+; tap whose output is a key the caller knows is judged by
+; CapsWordAutoOffEndsOnKeystroke instead.
+; @param Policy {Map} Compiled policy.
+; @param Action {String} Catalogue action id.
+; @returns {Boolean}
+CapsWordAutoOffEndsOnAction(Policy, Action) {
+	_CapsWordAutoOffRequirePolicy(Policy)
+	if Type(Action) != "String" || Action == ""
+		throw ValueError("CapsWord auto-off: a catalogue action is required")
+	Kind := _CapsWordAutoOffActionKinds().Get(Action, "tap_action")
+	; A sticky_* action only arms modifiers: the next key decides.
+	if Kind == "" || SubStr(Action, 1, 7) == "sticky_"
+		return false
+	if CapsWordAutoOffIsTerminatorKey(Action)
+		return CapsWordAutoOffEndsOnKey(Policy, Action)
+	return _CapsWordAutoOffEndsOnKeyKind(Policy, Kind)
+}
+
+; Watches the contacts of touch devices for one that is new. A device repeats
+; its frames while a finger rests, so a contact seen within RestingMs of the
+; activation was already there: it ends nothing until it lifts and lands again,
+; and moving it is pointer motion. A contact the device names a palm is no touch.
+class CapsWordContactWatch {
+	; @param ArmedMs {Number} Clock of the activation.
+	; @param RestingMs {Number} How long after it a contact counts as already there.
+	__New(ArmedMs, RestingMs) {
+		if !(ArmedMs is Number) || !(RestingMs is Number) || RestingMs < 0
+			throw ValueError("CapsWord auto-off: a contact watch needs its clock and its delay")
+		this._armed := ArmedMs
+		this._resting := RestingMs
+		this._known := Map()
+	}
+
+	; Records one frame of one device: every contact it reports now.
+	; @param Source {Any} Device identity.
+	; @param Contacts {Array} Maps with "id" and "palm".
+	; @param NowMs {Number} Clock of the frame.
+	; @returns {Boolean} Whether a finger landed.
+	Observe(Source, Contacts, NowMs) {
+		Before := this._known.Get(Source, "")
+		Now := Map()
+		Landed := false
+		for Contact in Contacts {
+			if Contact["palm"]
+				continue
+			Now[Contact["id"]] := true
+			if !(Before is Map) || !Before.Has(Contact["id"])
+				Landed := true
+		}
+		this._known[Source] := Now
+		return Landed && NowMs - this._armed >= this._resting
+	}
 }
 
 ; Whether a pointer event of a declared kind ends CapsWord.
