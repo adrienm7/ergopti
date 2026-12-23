@@ -2784,12 +2784,10 @@ end
 
 --- Forgets the typed word and quarantines the predictions after a click: the
 --- caret moved somewhere unobservable. The mouse tap calls it for a physical
---- click, and a pointer action (gestures/engine/pointer_actions.lua) for the
---- click it sent, which that tap recognises as Ergopti's own and skips.
+--- click, a pointer action for its own, which that tap skips.
 function M.note_click()
-	-- Close the runtime in O(1) before returning the focus-changing click.
-	-- Canvas, AX, task cancellation and logging run only after Quartz receives
-	-- the older fence payload and the original mouse event.
+	-- Close the runtime in O(1): Canvas, AX, task cancellation and logging run
+	-- only after Quartz received the original mouse event.
 	CoreState.undoable = nil
 	TypedWordOwner.empty(CoreState, "elsewhere", CoreState.click_resets_word == true)
 	-- hotstrings.click_resets_word: the caret moved somewhere unobservable;

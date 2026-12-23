@@ -1483,16 +1483,12 @@ function M.init(core_state, actions_mod)
 				local blocking = scrollBlocker == candidate
 					and scrollBlockerCommitted == true
 					and isBlockingScroll == true
-				-- A scroll action of the very gesture that blocks the native scroll
-				-- is Ergopti's own turn of the wheel, not the fingers'.
-				if blocking and EventProvenance.is_owned(event) then return false end
+					-- A scroll action of this very gesture is not the fingers' scroll.
+					and not EventProvenance.is_owned(event)
 				-- A scroll this tap lets through is the user's native scroll or its
 				-- momentum: a multi-finger gesture landing on it must not fire.
-				if not blocking and scrollBlocker == candidate then
-					noteNativeScroll(event, evProperties)
-				elseif blocking then
-					noteSwallowedScroll(event, evProperties)
-				end
+				if blocking then noteSwallowedScroll(event, evProperties)
+				elseif scrollBlocker == candidate then noteNativeScroll(event, evProperties) end
 				return blocking
 			end
 		)

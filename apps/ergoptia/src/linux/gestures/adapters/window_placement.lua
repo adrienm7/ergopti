@@ -27,23 +27,17 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
-local PointerWarp = require("gestures.adapters.pointer_warp")
-local ShellRunner = require("core.process.adapters.shell_runner")
 local SystemCommands = require("core.process.engine.system_commands")
-local Timings = require("core.timing.engine.timings")
 local Zones = require("shortcuts.engine.window_zones")
 
 local LOG = "gestures.window_placement"
 
---- How long a window that was maximized gets before it is measured, in seconds.
-M.UNMAXIMIZE_SETTLE_S = Timings.ms("gestures", "window_unmaximize_settle_ms") / 1000
-
 --- Reads everything a placement needs about the active window.
-M.STATE_COMMAND = 'win=$(@{xdotool} getactivewindow 2>/dev/null) && echo "WINDOW=$win"'
+local STATE_COMMAND = 'win=$(@{xdotool} getactivewindow 2>/dev/null) && echo "WINDOW=$win"'
 	.. ' && @{xprop} -id "$win" _NET_WM_WINDOW_TYPE _NET_WM_STATE _NET_FRAME_EXTENTS _GTK_FRAME_EXTENTS 2>/dev/null'
 	.. ' && @{xwininfo} -id "$win" 2>/dev/null'
 	.. ' && @{xprop} -root _NET_WORKAREA _NET_CURRENT_DESKTOP 2>/dev/null'
-	.. " && " .. PointerWarp.MONITORS_COMMAND
+	.. " && "
 
 
 
@@ -77,7 +71,7 @@ end
 --- @param monitor table { x, y, w, h }.
 --- @param work table|nil The desktop's work area { x, y, w, h }.
 --- @return table area
-function M.usable_area(monitor, work)
+local function usable_area(monitor, work)
 	if not work then return monitor end
 	local left, top = math.max(monitor.x, work.x), math.max(monitor.y, work.y)
 	local right = math.min(monitor.x + monitor.w, work.x + work.w)
@@ -88,10 +82,11 @@ end
 
 --- Reads the state the command printed.
 --- @param text string
+--- @param screens table The monitor reader (gestures/adapters/pointer_warp.lua).
 --- @return table|nil state { window, maximized, visible, frame, shadow, area }: what
 ---   the user sees of the window, the title bar around it, and the shadow inside it.
 --- @return string|nil reason Why there is none.
-function M.parse(text)
+local function parse(text, screens)
 	if type(text) ~= "string" then return nil, "no_answer" end
 	local window = text:match("WINDOW=(%d+)")
 	if not window then return nil, "no_window" end
@@ -108,14 +103,14 @@ function M.parse(text)
 		w = w + frame.left + frame.right - shadow.left - shadow.right,
 		h = h + frame.top + frame.bottom - shadow.top - shadow.bottom,
 	}
-	local monitors = PointerWarp.parse_monitors(text)
+	local monitors = screens.parse_monitors(text)
 	if #monitors == 0 then return nil, "no_monitor" end
-	local index = PointerWarp.monitor_at(monitors, visible.x + visible.w / 2, visible.y + visible.h / 2) or 1
+	local index = screens.monitor_at(monitors, visible.x + visible.w / 2, visible.y + visible.h / 2) or 1
 	local areas = cardinals(text, "_NET_WORKAREA")
 	local first = (cardinals(text, "_NET_CURRENT_DESKTOP")[1] or 0) * 4
 	local work = areas[first + 4] and { x = areas[first + 1], y = areas[first + 2], w = areas[first + 3], h = areas[first + 4] }
 	return { window = window, maximized = text:find("_NET_WM_STATE_MAXIMIZED_", 1, true) ~= nil, visible = visible, frame = frame, shadow = shadow,
-		area = M.usable_area(monitors[index], work) }
+		area = usable_area(monitors[index], work) }
 end
 
 
@@ -133,7 +128,7 @@ end
 --- @param state table From parse().
 --- @param rect table { x, y, w, h }; w and h nil keep the size.
 --- @return string
-function M.move_command(state, rect)
+local function move_command(state, rect)
 	local frame, shadow = state.frame, state.shadow
 	local width = rect.w and (rect.w - frame.left - frame.right + shadow.left + shadow.right) or -1
 	local height = rect.h and (rect.h - frame.top - frame.bottom + shadow.top + shadow.bottom) or -1
@@ -143,9 +138,11 @@ end
 
 --- Reads the active window, or says why not.
 --- @param action string For the log.
+--- @param deps table From run().
 --- @return table|nil state
-local function read_state(action)
-	local state, reason = M.parse(ShellRunner.exec(SystemCommands.fill(M.STATE_COMMAND)))
+local function read_state(action, deps)
+	local command = SystemCommands.fill(STATE_COMMAND .. deps.screens.MONITORS_COMMAND)
+	local state, reason = parse(deps.shell.exec(command), deps.screens)
 	if not state then
 		Logger.warn(LOG, "%s was refused: the active window could not be read (%s).", action, tostring(reason))
 	end
@@ -155,8 +152,9 @@ end
 --- Moves a window that has its own size.
 --- @param action string A zone id, or center_window.
 --- @param state table From parse().
+--- @param deps table From run().
 --- @return boolean placed
-local function place(action, state)
+local function place(action, state, deps)
 	local rect
 	if action == "center_window" then
 		local x, y = Zones.center(state.area, state.visible.w, state.visible.h)
@@ -164,7 +162,7 @@ local function place(action, state)
 	else
 		rect = Zones.place(state.area, assert(Zones.ZONES[action], "window_placement: unknown action " .. tostring(action)))
 	end
-	if not ShellRunner.run(M.move_command(state, rect)) then
+	if not deps.shell.run(move_command(state, rect)) then
 		Logger.error(LOG, "%s was refused by the window manager.", action)
 		return false
 	end
@@ -174,30 +172,31 @@ end
 
 --- Runs one placement.
 --- @param action string A zone id, or center_window.
---- @param after function|nil fn(seconds, callback), the timer (tests).
+--- @param deps table { shell = the shell runner, screens = the monitor reader,
+---   settle_ms = how long a maximized window gets to take its size back,
+---   after = fn(seconds, callback), the timer }.
 --- @return boolean started
-function M.run(action, after)
+function M.run(action, deps)
 	if require("core.ui.engine.display_server").is_wayland() then
 		Logger.error(LOG, "%s: a Wayland session lets no program move another one's window.", action)
 		return false
 	end
-	local state = read_state(action)
+	local state = read_state(action, deps)
 	if not state then return false end
-	if not state.maximized then return place(action, state) end
-	if not ShellRunner.run(SystemCommands.fill("@{wmctrl} -i -r " .. state.window
+	if not state.maximized then return place(action, state, deps) end
+	if not deps.shell.run(SystemCommands.fill("@{wmctrl} -i -r " .. state.window
 		.. " -b remove,maximized_vert,maximized_horz")) then
 		Logger.error(LOG, "%s: the maximized window could not be restored.", action)
 		return false
 	end
-	after = after or require("core.events.timer_scheduler").after
-	after(M.UNMAXIMIZE_SETTLE_S, function()
-		local restored = read_state(action)
+	deps.after(deps.settle_ms / 1000, function()
+		local restored = read_state(action, deps)
 		if not restored then return end
 		if restored.window ~= state.window then
 			Logger.info(LOG, "%s was dropped: another window became active meanwhile.", action)
 			return
 		end
-		place(action, restored)
+		place(action, restored, deps)
 	end)
 	return true
 end

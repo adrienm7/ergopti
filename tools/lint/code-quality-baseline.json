@@ -5,7 +5,7 @@
 		"total": 18505,
 		"complex_function": 3173,
 		"long_function": 4944,
-		"dead_export": 888,
+		"dead_export": 886,
 		"duplicate_block": 3382,
 		"long_file": 5800,
 		"import_cycle": 318
@@ -1869,7 +1869,7 @@
 			"long_function": 5
 		},
 		"apps/ergoptia/src/linux/gestures/adapters/pointer_warp.lua": {
-			"dead_export": 5,
+			"dead_export": 3,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/gestures/adapters/touchpad_finder.lua": {
@@ -1924,7 +1924,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/gestures/engine/system_actions.lua": {
-			"dead_export": 7,
+			"dead_export": 6,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/gestures/engine/tap_detector.lua": {

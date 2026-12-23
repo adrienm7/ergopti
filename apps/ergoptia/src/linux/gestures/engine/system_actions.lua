@@ -45,6 +45,7 @@ local i18n = require("core.i18n.engine.i18n")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local FileSelection = require("core.fs.engine.file_selection")
+local SessionActions = require("gestures.engine.session_actions")
 local Timings = require("core.timing.engine.timings")
 local SystemCommands = require("core.process.engine.system_commands")
 
@@ -121,19 +122,6 @@ M.EJECT_ALL_DISKS = '@{lsblk} -nrpo NAME,TYPE,RM,HOTPLUG 2>/dev/null | while rea
 	.. ' [ -n "$mnt" ] || continue; @{udisksctl} unmount -b "$part" </dev/null || exit 1; done'
 	.. ' && @{udisksctl} power-off -b "$dev" </dev/null; done'
 
---- One method of the desktop's own session manager, which asks each application
---- to close first. GNOME, Cinnamon and MATE answer the first name, KDE Plasma
---- the second.
---- @param gnome string A method of org.gnome.SessionManager, with its arguments.
---- @param kde string A method of org.kde.Shutdown.
---- @return string
-local function session_manager(gnome, kde)
-	return "@{gdbus} call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager"
-		.. " --method org.gnome.SessionManager." .. gnome .. " 2>/dev/null"
-		.. " || @{gdbus} call --session --dest org.kde.Shutdown --object-path /Shutdown"
-		.. " --method org.kde.Shutdown." .. kde .. " 2>/dev/null"
-end
-
 --- Every action this module runs as one fixed shell command, by action id.
 M.COMMANDS = {
 	-- wmctrl -m reports the EWMH "showing the desktop" mode; -k sets it.
@@ -147,25 +135,7 @@ M.COMMANDS = {
 		.. " \"'default'\"|\"'prefer-light'\") @{gsettings} set " .. COLOR_SCHEME .. " prefer-dark;;"
 		.. " *) false;; esac",
 
-	wifi_toggle = 'state=$(@{nmcli} radio wifi 2>/dev/null) && case "$state" in'
-		.. " enabled) @{nmcli} radio wifi off;; disabled) @{nmcli} radio wifi on;; *) false;; esac",
-	-- bluetoothctl waits for ever for a service that is not running. A radio the
-	-- desktop switched off is soft-blocked, and stays off until rfkill lifts it.
-	bluetooth_toggle = 'state=$(@{timeout} 5 @{bluetoothctl} show 2>/dev/null) && case "$state" in'
-		.. " *'Powered: yes'*) @{timeout} 5 @{bluetoothctl} power off;;"
-		.. " *'Powered: no'*) @{rfkill} unblock bluetooth 2>/dev/null; @{timeout} 5 @{bluetoothctl} power on;;"
-		.. " *) false;; esac",
 	mic_mute_toggle = "@{pactl} set-source-mute @DEFAULT_SOURCE@ toggle",
-	-- logind lets the user of the active session do these without a password.
-	-- The last command of each serves a desktop without a session manager.
-	sleep_computer = "@{sleep} 1 && @{systemctl} suspend",
-	-- 1 = without GNOME's own question: the confirmation has asked already.
-	log_out = session_manager("Logout 1", "logout")
-		.. ' || @{xfce4-session-logout} --logout 2>/dev/null || @{loginctl} terminate-session "$XDG_SESSION_ID"',
-	restart_computer = session_manager("Reboot", "logoutAndReboot")
-		.. " || @{xfce4-session-logout} --reboot 2>/dev/null || @{systemctl} reboot",
-	shut_down = session_manager("Shutdown", "logoutAndShutdown")
-		.. " || @{xfce4-session-logout} --halt 2>/dev/null || @{systemctl} poweroff",
 	empty_trash = M.EMPTY_TRASH,
 	minimize_all = M.MINIMIZE_ALL,
 	eject_all_disks = M.EJECT_ALL_DISKS,
@@ -190,7 +160,7 @@ M.TARGETS = {
 --- them both read the old state and one toggle is lost. They queue on one
 --- flock in the session lock folder install/launch.sh creates (`flock` is a
 --- launcher dependency), so the second reads what the first wrote.
-M.SERIALIZED = { show_desktop = true, toggle_dark_mode = true, wifi_toggle = true, bluetooth_toggle = true }
+M.SERIALIZED = { show_desktop = true, toggle_dark_mode = true }
 local SERIAL_LOCK = '"${XDG_RUNTIME_DIR:-$HOME/.cache}/'
 	.. require("core.fs.engine.app_dirs").linux.folder_name .. '/system-toggle.lock"'
 
@@ -247,28 +217,6 @@ end
 -- ======= 2/ Handlers ==============
 -- ==================================
 -- ==================================
-
---- The emoji choosers open_emoji_picker tries, in order. Linux desktops share
---- none: KDE Plasma ships plasma-emojier, GNOME's IBus answers `ibus emoji`
---- (the panel its text fields open on Ctrl+.), and Smile is the chooser the
---- other desktops install. Each picks an emoji and copies it, so the user
---- pastes it where they were typing.
-M.EMOJI_PICKERS = {
-	{ binary = "plasma-emojier", command = "@{plasma-emojier}" },
-	{ binary = "ibus", command = "@{ibus} emoji" },
-	{ binary = "smile", command = "@{smile}" },
-}
-
---- The process viewers open_task_manager tries, in order: GNOME, KDE Plasma,
---- Xfce, MATE, LXQt, LXDE.
-M.TASK_MANAGERS = {
-	{ binary = "gnome-system-monitor", command = "@{gnome-system-monitor}" },
-	{ binary = "plasma-systemmonitor", command = "@{plasma-systemmonitor}" },
-	{ binary = "xfce4-taskmanager", command = "@{xfce4-taskmanager}" },
-	{ binary = "mate-system-monitor", command = "@{mate-system-monitor}" },
-	{ binary = "qps", command = "@{qps}" },
-	{ binary = "lxtask", command = "@{lxtask}" },
-}
 
 --- The colour pickers pick_color tries, by session, in order. Each lets the
 --- user click a pixel and leaves its #RRGGBB on the clipboard, as the macOS
@@ -392,6 +340,16 @@ function M.create_new_text_file(folder, write_new)
 	return nil
 end
 
+--- Places the active window (gestures/adapters/window_placement.lua).
+--- @param action string A zone id, or center_window.
+local function place_window(action)
+	return require("gestures.adapters.window_placement").run(action, {
+		shell = ShellRunner, screens = require("gestures.adapters.pointer_warp"),
+		settle_ms = Timings.ms("gestures", "window_unmaximize_settle_ms"),
+		after = require("core.events.timer_scheduler").after,
+	})
+end
+
 --- Actions that need more than one fixed command, by action id. Each
 --- receives { run_background = fn(cmd), clipboard = adapter, emit_combo = fn,
 --- sleep_ms = fn } from the executor.
@@ -408,7 +366,7 @@ M.HANDLERS = {
 		require("gestures.adapters.pointer_warp").teleport_mouse({ run_background = deps.run_background, notify = notify })
 	end,
 	-- X11 window moves (gestures/adapters/window_placement.lua); Wayland refuses.
-	center_window = function() return require("gestures.adapters.window_placement").run("center_window") end,
+	center_window = function() return place_window("center_window") end,
 	-- X11 overlay (gestures/engine/pointer_spotlight.lua); Wayland refuses.
 	spotlight_mouse = function() require("gestures.engine.pointer_spotlight").spotlight_mouse() end,
 	-- Backgrounded, the command's failure is invisible: with none of the
@@ -426,25 +384,6 @@ M.HANDLERS = {
 	end,
 	hotstring_palette = function()
 		return require("core.ui.ui.webview_manager").open_app("hotstring_palette")
-	end,
-	open_emoji_picker = function(deps)
-		local command = M.first_installed(M.EMOJI_PICKERS, ShellRunner.has_command)
-		if not command then
-			Logger.error(LOG, "open_emoji_picker: none of %s is installed — no emoji chooser opened.",
-				binaries(M.EMOJI_PICKERS))
-			return
-		end
-		Logger.info(LOG, "Opening the emoji chooser.")
-		deps.run_background(command)
-	end,
-	open_task_manager = function(deps)
-		local command = M.first_installed(M.TASK_MANAGERS, ShellRunner.has_command)
-		if not command then
-			Logger.error(LOG, "open_task_manager: none of %s is installed — nothing opened.", binaries(M.TASK_MANAGERS))
-			return
-		end
-		Logger.info(LOG, "Opening the task manager.")
-		deps.run_background(command)
 	end,
 	pick_color = function(deps)
 		local session = (os.getenv("WAYLAND_DISPLAY") or "") ~= "" and "wayland" or "x11"
@@ -533,8 +472,23 @@ M.HANDLERS = {
 	end,
 }
 
+-- The session, the radios and the applications to open (gestures/engine/session_actions.lua).
+for action, command in pairs(SessionActions.COMMANDS) do M.COMMANDS[action] = command end
+for action in pairs(SessionActions.SERIALIZED) do M.SERIALIZED[action] = true end
+for action, applications in pairs(SessionActions.APPLICATIONS) do
+	M.HANDLERS[action] = function(deps)
+		local command = M.first_installed(applications, ShellRunner.has_command)
+		if not command then
+			Logger.error(LOG, "%s: none of %s is installed — nothing opened.", action, binaries(applications))
+			return
+		end
+		Logger.info(LOG, "Running %s.", action)
+		deps.run_background(command)
+	end
+end
+
 for zone_action in pairs(require("shortcuts.engine.window_zones").ZONES) do
-	M.HANDLERS[zone_action] = function() return require("gestures.adapters.window_placement").run(zone_action) end
+	M.HANDLERS[zone_action] = function() return place_window(zone_action) end
 end
 
 return M

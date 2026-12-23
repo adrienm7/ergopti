@@ -27,68 +27,58 @@
 
 local M = {}
 
-local ComboEmitter = require("gestures.engine.combo_emitter")
 local EvdevCodes = require("platform.input.evdev_codes")
 local Logger = require("core.logger.engine.shim")
-local ShellRunner = require("core.process.adapters.shell_runner")
+local SharedActions = require("shortcuts.engine.pointer_actions")
 local SystemCommands = require("core.process.engine.system_commands")
-local Timings = require("core.timing.engine.timings")
 
 local LOG = "gestures.pointer_actions"
 
---- How many wheel notches one scroll action turns.
-M.SCROLL_NOTCHES = Timings.count("gestures", "scroll_action_notches")
-
---- Time between two clicks of one action, in milliseconds: xdotool's own
---- default is 100, which the caller would wait for at every notch.
-M.CLICK_INTERVAL_MS = 1
-
---- How long xdotool may take, in seconds, before the modifiers come back
---- without it.
-M.TOOL_TIMEOUT_S = 1
-
---- Each action's X11 button, how many times it is pressed, and for a click the
---- evdev button it stands for. X11 numbers the wheel directions as buttons.
-M.ACTIONS = {
-	left_click   = { button = 1, count = 1, evdev = EvdevCodes.BTN_LEFT },
-	middle_click = { button = 2, count = 1, evdev = EvdevCodes.BTN_MIDDLE },
-	right_click  = { button = 3, count = 1, evdev = EvdevCodes.BTN_RIGHT },
-	double_click = { button = 1, count = 2, evdev = EvdevCodes.BTN_LEFT },
-	scroll_up    = { button = 4, count = M.SCROLL_NOTCHES },
-	scroll_down  = { button = 5, count = M.SCROLL_NOTCHES },
-	scroll_left  = { button = 6, count = M.SCROLL_NOTCHES },
-	scroll_right = { button = 7, count = M.SCROLL_NOTCHES },
+-- The X11 button of each mouse button, and the evdev button it stands for.
+local BUTTONS = {
+	left = { x11 = 1, evdev = EvdevCodes.BTN_LEFT },
+	middle = { x11 = 2, evdev = EvdevCodes.BTN_MIDDLE },
+	right = { x11 = 3, evdev = EvdevCodes.BTN_RIGHT },
 }
 
+-- X11 numbers the wheel directions as buttons.
+local WHEEL_BUTTONS = { up = 4, down = 5, left = 6, right = 7 }
+
 --- The shell command of one action.
---- @param spec table An ACTIONS entry.
+--- @param button integer X11 button.
+--- @param count integer How many times it is pressed.
+--- @param timings table The timing registry.
 --- @return string
-local function command_for(spec)
+local function command_for(button, count, timings)
 	return SystemCommands.fill(string.format("@{timeout} %d @{xdotool} click --repeat %d --delay %d %d >/dev/null 2>&1",
-		M.TOOL_TIMEOUT_S, spec.count, M.CLICK_INTERVAL_MS, spec.button))
+		timings.ms("gestures", "pointer_tool_timeout_ms") / 1000, count,
+		timings.ms("gestures", "pointer_click_interval_ms"), button))
 end
 
 --- Runs one pointer action.
---- @param action string An ACTIONS id.
---- @param deps table { holding = fn() -> boolean, on_click = fn(evdev_code)|nil }.
+--- @param action string An id of the shared pointer actions.
+--- @param deps table { holding = fn() -> boolean, on_click = fn(evdev_code)|nil,
+---   without_modifiers = fn(label, body) -> boolean, timings = the timing registry,
+---   shell = the shell runner }.
 --- @return boolean done
 function M.run(action, deps)
-	local spec = M.ACTIONS[action]
-	if not spec then error("pointer_actions: unknown action '" .. tostring(action) .. "'", 2) end
+	local spec = assert(SharedActions.ACTIONS[action], "pointer_actions: unknown action")
 	if require("core.ui.engine.display_server").is_wayland() then
 		Logger.error(LOG, "%s: a Wayland session lets no program click or scroll for another.", action)
 		return false
 	end
-	if spec.evdev and deps.holding() then
+	local button = BUTTONS[spec.button]
+	if button and deps.holding() then
 		Logger.warn(LOG, "%s was refused: another action holds a mouse button down.", action)
 		return false
 	end
-	local done = ComboEmitter.without_modifiers(action, function() return ShellRunner.run(command_for(spec)) end)
-	if not done then
+	local command = button and command_for(button.x11, spec.count, deps.timings)
+		or command_for(WHEEL_BUTTONS[spec.wheel], deps.timings.count("gestures", "scroll_action_notches"), deps.timings)
+	if not deps.without_modifiers(action, function() return deps.shell.run(command) end) then
 		Logger.error(LOG, "%s did not reach the display (is xdotool installed?).", action)
 		return false
 	end
-	if spec.evdev and deps.on_click then deps.on_click(spec.evdev) end
+	if button and deps.on_click then deps.on_click(button.evdev) end
 	Logger.debug(LOG, "%s sent.", action)
 	return true
 end

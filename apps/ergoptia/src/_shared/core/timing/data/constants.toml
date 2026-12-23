@@ -544,9 +544,16 @@ new_text_file_name_attempts = 100
 # turns: what one notch of a real wheel scrolls is a few lines, too little for
 # one press of a key.
 # HS: gestures/engine/pointer_actions.lua. LX: gestures/adapters/pointer_actions.lua.
-# AHK: the emit_ahk sequences of _shared/shortcuts/data/actions/actions.toml,
-# which tools/test/test-scroll-notches-single-source.cjs compares with this.
+# AHK: the emit_ahk sequences of actions.toml, which the gate
+# test-scroll-notches-single-source.cjs compares with this.
 scroll_action_notches = 3
+
+# Linux: the pause between two clicks or notches of one pointer action (the
+# tool's own default, 100 ms, would be waited for at every notch), and the
+# longest the tool may take before the held modifiers come back without it.
+# LX: gestures/adapters/pointer_actions.lua.
+pointer_click_interval_ms = 1
+pointer_tool_timeout_ms = 1000
 
 # How long a maximized window gets to take its own size back before a window
 # action measures it: until then an X11 window reports the frame it had.

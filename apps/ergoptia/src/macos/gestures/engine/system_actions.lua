@@ -59,12 +59,6 @@ M.CHMOD_BIN = "/bin/chmod"
 M.KILL_BIN = "/bin/kill"
 M.OPEN_BIN = "/usr/bin/open"
 
--- Reads and switches the Wi-Fi radio.
-M.NETWORKSETUP_BIN = "/usr/sbin/networksetup"
-
--- The process viewer every macOS ships.
-M.TASK_MANAGER_BUNDLE = "com.apple.ActivityMonitor"
-
 -- The Gatekeeper attribute a downloaded file carries until the user opens it.
 M.QUARANTINE_ATTRIBUTE = require("core.text.engine.identifiers").macos_host.quarantine_attribute
 
@@ -125,11 +119,6 @@ M.SCRIPTS = {
 		"end tell",
 	}, "\n"),
 	empty_trash = 'tell application "Finder" to empty trash',
-	-- System Events asks each application to quit, so an unsaved document still
-	-- stops the session from ending, as from the Apple menu.
-	log_out = 'tell application "System Events" to log out',
-	restart_computer = 'tell application "System Events" to restart',
-	shut_down = 'tell application "System Events" to shut down',
 	eject_all_disks = table.concat({
 		'tell application "Finder"',
 		"\tset ejectableDisks to every disk whose ejectable is true",
@@ -192,7 +181,7 @@ end
 --- @param label string What the command does, for the log.
 --- @param parent string|nil Action parent.
 --- @return boolean started
-local function run_logged(executable, args, label, parent)
+function M.run_logged(executable, args, label, parent)
 	Logger.start(LOG, "%s…", label)
 	local started = AuxOwner.run(executable, args, label, function(ok, _, stderr)
 		if ok then
@@ -211,7 +200,7 @@ end
 --- @param parent string|nil
 --- @return boolean started
 local function run_script_logged(script, label, parent)
-	return run_logged(M.OSASCRIPT_BIN, { "-e", script }, label, parent)
+	return M.run_logged(M.OSASCRIPT_BIN, { "-e", script }, label, parent)
 end
 
 
@@ -319,7 +308,7 @@ function M.open_app(value, parent)
 		Logger.error(LOG, "open_app refused an invalid application '%s'.", tostring(value))
 		return false
 	end
-	return run_logged(M.OPEN_BIN, args, "Open " .. value, parent)
+	return M.run_logged(M.OPEN_BIN, args, "Open " .. value, parent)
 end
 
 --- Asks the frontmost application to quit, as its own Quit command does.
@@ -341,7 +330,7 @@ end
 --- @return boolean started
 function M.force_quit_frontmost(parent, acted_from)
 	return with_frontmost("Force quit the frontmost application", function(pid, bundle_id)
-		return run_logged(M.KILL_BIN, { "-KILL", pid }, "Force quit " .. bundle_id, parent)
+		return M.run_logged(M.KILL_BIN, { "-KILL", pid }, "Force quit " .. bundle_id, parent)
 	end, parent, acted_from)
 end
 
@@ -438,77 +427,7 @@ end
 --- @param parent string|nil
 --- @return boolean started
 function M.sleep_displays(parent)
-	return run_logged(M.PMSET_BIN, { "displaysleepnow" }, "Sleep the displays", parent)
-end
-
---- Puts the computer to sleep now.
---- @param parent string|nil
---- @return boolean started
-function M.sleep_computer(parent)
-	return run_logged(M.PMSET_BIN, { "sleepnow" }, "Sleep the computer", parent)
-end
-
---- Ends the session. Confirmed by the dispatcher first, as the two below.
---- @param parent string|nil
---- @return boolean started
-function M.log_out(parent)
-	return run_script_logged(M.SCRIPTS.log_out, "Log out", parent)
-end
-
---- Restarts the computer.
---- @param parent string|nil
---- @return boolean started
-function M.restart_computer(parent)
-	return run_script_logged(M.SCRIPTS.restart_computer, "Restart the computer", parent)
-end
-
---- Shuts the computer down.
---- @param parent string|nil
---- @return boolean started
-function M.shut_down(parent)
-	return run_script_logged(M.SCRIPTS.shut_down, "Shut down the computer", parent)
-end
-
---- Opens Activity Monitor.
---- @param parent string|nil
---- @return boolean started
-function M.open_task_manager(parent)
-	return run_logged(M.OPEN_BIN, { "-b", M.TASK_MANAGER_BUNDLE }, "Open Activity Monitor", parent)
-end
-
---- Runs one networksetup query and hands its answer on.
---- @param args table
---- @param on_answer function fn(stdout) when it succeeded.
---- @param parent string|nil
---- @return boolean started
-local function with_networksetup(args, on_answer, parent)
-	return AuxOwner.run(M.NETWORKSETUP_BIN, args, "Toggle Wi-Fi", function(ok, out, stderr)
-		if ok and type(out) == "string" then return on_answer(out) end
-		Logger.error(LOG, "Wi-Fi could not be read: %s.", tostring(stderr))
-	end, parent)
-end
-
---- Switches Wi-Fi off, or on. The radio's device name changes with the Mac, so
---- it is read first.
---- @param parent string|nil
---- @return boolean started
-function M.wifi_toggle(parent)
-	return with_networksetup({ "-listallhardwareports" }, function(ports)
-		local device = ports:match("Hardware Port: Wi%-Fi\nDevice: (%w+)")
-		if not device then
-			Logger.error(LOG, "Wi-Fi could not be switched: this Mac lists no Wi-Fi device.")
-			return
-		end
-		with_networksetup({ "-getairportpower", device }, function(state)
-			local power = state:match(": (%a+)%s*$")
-			if power ~= "On" and power ~= "Off" then
-				Logger.error(LOG, "Wi-Fi could not be switched: unreadable state '%s'.", state)
-				return
-			end
-			local wanted = power == "On" and "off" or "on"
-			run_logged(M.NETWORKSETUP_BIN, { "-setairportpower", device, wanted }, "Switch Wi-Fi " .. wanted, parent)
-		end, parent)
-	end, parent)
+	return M.run_logged(M.PMSET_BIN, { "displaysleepnow" }, "Sleep the displays", parent)
 end
 
 --- Switches the system appearance between light and dark.
@@ -615,7 +534,7 @@ end
 --- @return boolean started
 function M.remove_quarantine_selection(parent)
 	return with_finder_selection("Remove the quarantine", function(paths)
-		run_logged(M.XATTR_BIN, with_paths({ "-r", "-d", M.QUARANTINE_ATTRIBUTE }, paths),
+		M.run_logged(M.XATTR_BIN, with_paths({ "-r", "-d", M.QUARANTINE_ATTRIBUTE }, paths),
 			string.format("Remove the quarantine from %d item(s)", #paths), parent)
 	end, parent)
 end
@@ -625,7 +544,7 @@ end
 --- @return boolean started
 function M.make_executable_selection(parent)
 	return with_finder_selection("Make executable", function(paths)
-		run_logged(M.CHMOD_BIN, with_paths({ "+x" }, paths),
+		M.run_logged(M.CHMOD_BIN, with_paths({ "+x" }, paths),
 			string.format("Make %d item(s) executable", #paths), parent)
 	end, parent)
 end
@@ -635,7 +554,7 @@ end
 --- @return boolean started
 function M.open_terminal_here(parent)
 	return with_finder_folder("Open a terminal here", function(folder)
-		run_logged(M.OPEN_BIN, { "-a", M.TERMINAL_APPLICATION, folder }, "Open Terminal in the Finder folder", parent)
+		M.run_logged(M.OPEN_BIN, { "-a", M.TERMINAL_APPLICATION, folder }, "Open Terminal in the Finder folder", parent)
 	end, parent)
 end
 
@@ -666,7 +585,7 @@ function M.new_text_file_here(parent)
 		local path = M.create_new_text_file(folder)
 		if not path then return end
 		Logger.info(LOG, "Created the text file '%s'.", path)
-		run_logged(M.OPEN_BIN, { "-R", path }, "Reveal the new text file", parent)
+		M.run_logged(M.OPEN_BIN, { "-R", path }, "Reveal the new text file", parent)
 	end, parent)
 end
 
