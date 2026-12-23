@@ -298,7 +298,7 @@ async function navBoardReads(page, strings) {
 	const key = (code) => `#le-board [data-code="${code}"]`;
 	const texts = (code, part) =>
 		page.$$eval(`${key(code)} .keyviz-action-${part}`, (nodes) => nodes.map((n) => n.textContent));
-	const words = strings['layer_short.sel_doc'].replace(/\u00AD/g, '');
+	const words = strings['layer_short.sel_doc_start'].replace(/\u00AD/g, '');
 	assert.equal((await texts('KeyQ', 'words')).join(' '), words);
 	assert.deepEqual(await texts('KeyQ', 'sign'), ['✎⤒']);
 	assert.equal(

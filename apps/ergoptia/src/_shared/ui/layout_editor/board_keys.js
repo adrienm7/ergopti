@@ -76,7 +76,9 @@ const LayoutEditorBoardKeys = (function () {
 			if (LayoutEditorModel.kindOf(found) === 'action')
 				return LayerModel.actionCaption(found.action, data, t);
 			const chord = (found.modifiers || []).length > 0;
-			return { sign: chord ? '' : label, words: chord ? label.split('+').join('+ ') : '' };
+			return chord
+				? { words: label.split('+').join('+ ') }
+				: { sign: label, words: t('layer_short.key') };
 		}
 
 		/**

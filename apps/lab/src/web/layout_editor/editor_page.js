@@ -3274,7 +3274,11 @@ var LayoutEditorPage = (function () {
 						: label
 							? `${keyName(key.code)}: ${label}`
 							: keyName(key.code),
-					...(action ? { action } : label || dead || !codeText ? {} : { caption: codeText })
+					...(action
+						? { action }
+						: label || dead || !codeText
+							? {}
+							: { caption: codeText, captionSize: 'word' })
 				};
 				magnified.set(key.code, {
 					text: LayoutEditorBoardKeys.characters(found && found.mapping, doc()),

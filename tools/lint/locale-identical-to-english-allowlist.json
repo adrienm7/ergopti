@@ -1053,15 +1053,80 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["es"]
 		},
-		"layer_short.escape_or_hold": {
+		"layer_short.backspace": {
 			"reason": "keyboard-key-name",
-			"locales": ["ar", "cs", "de", "es", "it", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]
+			"locales": ["cs", "it", "ja", "nl", "pl", "pt", "ru", "uk"]
 		},
-		"layer_short.sel_doc": {
-			"reason": "unit-or-abbreviation",
-			"locales": ["es", "it", "pt"]
+		"layer_short.delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "ja", "nl", "pl", "pt", "sv"]
 		},
-		"layer_short.volume": {
+		"layer_short.enter": {
+			"reason": "keyboard-key-name",
+			"locales": ["cs", "da", "he", "ja", "ko", "nl", "no", "pl", "pt", "ru", "tr", "uk"]
+		},
+		"layer_short.escape": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "he", "pl", "ru", "uk"]
+		},
+		"layer_short.escape_or_option_shift": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "he", "pl", "ru", "uk"]
+		},
+		"layer_short.spotlight": {
+			"reason": "brand-or-feature-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_short.tab": {
+			"reason": "keyboard-key-name",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"he",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"ru",
+				"sv",
+				"tr",
+				"uk",
+				"zh"
+			]
+		},
+		"layer_short.vol_down": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
+		"layer_short.vol_up": {
 			"reason": "loanword-or-cognate",
 			"locales": ["fr", "it", "nl", "pt"]
 		},
@@ -2466,7 +2531,7 @@
 		},
 		"sg_actions.escape": {
 			"reason": "keyboard-key-name",
-			"locales": ["ar", "cs", "de", "es", "it", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]
+			"locales": ["ar", "cs", "de", "es", "he", "it", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]
 		},
 		"sg_actions.find": {
 			"reason": "loanword-or-cognate",

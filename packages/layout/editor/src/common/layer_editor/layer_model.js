@@ -712,8 +712,8 @@ var LayerModel = (function () {
 	}
 
 	/**
-	 * What a drawn key shows of an action id: its label's sign, and its short
-	 * words (soft hyphens where one may break) or the label's own.
+	 * What a drawn key shows of an action id: its sign, and its short words
+	 * (soft hyphens where one may break).
 	 * @param {string} id - An action id, or a source's repeat_count_<N>.
 	 * @param {object} data - LAYER_EDITOR_DATA.
 	 * @param {Function} t - The page's translator.
@@ -728,8 +728,8 @@ var LayerModel = (function () {
 			: t(action.label_key);
 		const { icon, text } = splitCaption(label);
 		return {
-			sign: icon.replace(/\s+/g, ''),
-			words: action && action.short_key ? t(action.short_key) : text,
+			sign: (action && action.sign) || icon.replace(/\s+/g, ''),
+			words: action ? t(action.short_key) : text,
 			name: repeat ? t('layer_editor.value.repeat_count', { 1: repeat[1] }) : label
 		};
 	}

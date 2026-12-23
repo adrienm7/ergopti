@@ -173,7 +173,7 @@ const ACTION_FIELDS = new Set([
 	'repeatable',
 	'reason_key',
 	'group',
-	'short',
+	'sign',
 	'all',
 	...OSES
 ]);

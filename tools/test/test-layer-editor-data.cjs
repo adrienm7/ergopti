@@ -161,9 +161,10 @@ for (const id of actionIds) {
 	const labelKey = action.catalogue === true ? `sg_actions.${id}` : `layer_actions.${id}`;
 	if (described.label_key !== labelKey)
 		fail(`action "${id}" reads label ${described.label_key}, expected ${labelKey}`);
-	const shortKey = action.short === undefined ? undefined : `layer_short.${action.short}`;
-	if (described.short_key !== shortKey)
-		fail(`action "${id}" reads the short label ${described.short_key}, expected ${shortKey}`);
+	if (described.short_key !== `layer_short.${id}`)
+		fail(`action "${id}" reads the short label ${described.short_key}`);
+	if (described.sign !== action.sign)
+		fail(`action "${id}" draws the sign ${described.sign}, the vocabulary ${action.sign}`);
 }
 
 for (const mod of vocabulary._meta.modifier_order) {
@@ -208,7 +209,7 @@ const labelKeys = new Set();
 for (const group of data.groups) labelKeys.add(group.label_key);
 for (const described of Object.values(data.actions)) {
 	labelKeys.add(described.label_key);
-	if (described.short_key) labelKeys.add(described.short_key);
+	labelKeys.add(described.short_key);
 	if (described.reason_key) labelKeys.add(described.reason_key);
 }
 for (const rule of [
