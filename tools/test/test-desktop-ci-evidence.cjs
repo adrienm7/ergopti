@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {
@@ -337,8 +338,8 @@ function coldBootstrapRecord() {
 			architecture: 'arm64',
 			runtime_environment: 'controlled isolated cold environment',
 			signature_verified: true,
-			uv: 'uv 0.12.21',
-			python: '3.11.16',
+			uv: 'uv 0.13.17',
+			python: '3.11.18',
 			imports: 'passed',
 			helpers_retired: true,
 			cleanup: true,
@@ -1681,7 +1682,7 @@ for (const actual of [
 require('node:vm').runInNewContext(
 	`(${checkNativeIdentityStatusAssertion.toString()})(input)`,
 	{ assert, input: '/' + '[]'.repeat(256) + '\nassert.equal(identity.status, 0);' },
-	{ timeout: 1000 }
+	{ timeout: HANG_BOUND_MS }
 );
 for (const decoy of [
 	'assert.equal(result.status, 0);',
@@ -2118,7 +2119,7 @@ for (const [from, to] of [
 	`,
 			runtimePath
 		],
-		{ encoding: 'utf8', timeout: 10000, windowsHide: true }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 	);
 	assert.ok(
 		!result.error && result.status === 0,
@@ -2421,7 +2422,7 @@ for (const [from, to] of [
 				return require(name);
 			}
 		},
-		{ filename: runtimePath, timeout: 10000 }
+		{ filename: runtimePath, timeout: HANG_BOUND_MS }
 	);
 	assert.equal(typeof module.exports, 'function');
 	module.exports();
@@ -2674,11 +2675,11 @@ console.log('Cold exact uint64 identity controls: 8 admissions, 60 refusals');
 
 /** Pins a native arm64 full application job after packaging and without publication. */
 function checkColdJob(body) {
-	// Eight: the pinned Go floor joined so the application can build its proxy relay.
-	const role = macRoleBody(body, 'cold-bootstrap-native', 8);
+	// Nine: the pinned Go is read, then installed, so the application can build its proxy relay.
+	const role = macRoleBody(body, 'cold-bootstrap-native', 9);
 	assert.match(
 		role,
-		/uses: actions\/setup-go@v5\n(?:.*\n)*?\s+go-version-file: apps\/ergoptia\/src\/_shared\/core\/network\/native\/go\/native_http\/go\.mod/
+		/uses: actions\/setup-go@v5\n(?:.*\n)*?\s+go-version: \$\{\{ steps\.cold-go-pin\.outputs\.version \}\}/
 	);
 	const prerequisites = pipeline.step(role, 'Require actual arm64 cold runtime prerequisites');
 	assert.match(prerequisites, /test -x \/usr\/bin\/sandbox-exec/);

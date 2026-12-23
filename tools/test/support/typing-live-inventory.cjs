@@ -16,14 +16,15 @@ const full = read('full.json'),
 	range = read('range.json');
 const day = Object.keys(full.metrics_manifest)[0];
 const page = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui/metrics_typing');
-// The table's own scripts, in the order the page loads them: a part split out of
-// table.js is loaded here as soon as the page loads it.
+// The table's own scripts and the one that decides when it is drawn, in the order
+// the page loads them: a part split out of table.js is loaded here as soon as the
+// page loads it.
 const table_scripts = [
 	...fs
 		.readFileSync(path.join(page, 'index.html'), 'utf8')
-		.matchAll(/<script src="(table(?:_[a-z_]+)?\.js)">/g)
+		.matchAll(/<script src="((?:table(?:_[a-z_]+)?|answers\/view_drawings)\.js)">/g)
 ].map((match) => path.join(page, match[1]));
-assert.ok(table_scripts.length > 0, 'the page must load its table scripts');
+assert.ok(table_scripts.length > 1, 'the page must load its table scripts');
 const specs =
 	mode === 'chars'
 		? [['c', 'a']]
@@ -35,6 +36,7 @@ const specs =
 const issues = [];
 for (const [kind, token] of specs) {
 	const f = bootstrapFrontend('windows');
+	f.state.shown_view = null; // No view is chosen: each is drawn at once.
 	f.context.get_local_date_string = () => day;
 	f.elements.date_start.value = f.elements.date_end.value = day;
 	f.context.document.querySelectorAll = () => [];

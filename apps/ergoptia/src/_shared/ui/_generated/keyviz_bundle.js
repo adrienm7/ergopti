@@ -913,6 +913,32 @@ var KEYVIZ = (function(exports) {
 			name: names[id] ?? name
 		};
 	}
+	/**
+	* A functional legend's symbol and name; a list of ids is a chord, its symbols
+	* and names one after another, which stands for no single modifier.
+	* @param {string|string[]} id - A LEGENDS id, or the ids of a chord.
+	* @param {{legends: Object<string,string>}} labels - The caller's words.
+	* @param {string} look - One of LOOKS.
+	* @returns {{text: string, name: string, legend: string|null}} What a key shows and says.
+	* @throws {Error} On an unknown id or look, or an empty chord.
+	*/
+	function legendEntry(id, labels, look) {
+		if (Array.isArray(id)) {
+			if (id.length === 0) throw new Error("keyviz: a chord names at least one legend");
+			const parts = id.map((part) => legend(part, labels.legends, look));
+			return {
+				text: parts.map((part) => part.symbol).join(" "),
+				name: parts.map((part) => part.name).join(" + "),
+				legend: null
+			};
+		}
+		const { symbol, name } = legend(id, labels.legends, look);
+		return {
+			text: symbol,
+			name,
+			legend: id
+		};
+	}
 	// packages/layout/keyviz/src/common/geometry.js
 	/**
 	* ==============================================================================
@@ -1173,6 +1199,21 @@ var KEYVIZ = (function(exports) {
 			height,
 			notchX,
 			notchY
+		};
+	}
+	/**
+	* The page's own marks, plus the keys less than one unit high as figures (the
+	* up and down arrows of an Apple board): a pointer cannot aim at them on a board
+	* whose keys are 44 pixels (WCAG 2.5.5), and they type nothing.
+	* @param {object} geometry - A geometry.
+	* @param {Object<string,object>} [keys] - The page's marks by key id, which win.
+	* @returns {Object<string,object>}
+	*/
+	function withFigures(geometry, keys = {}) {
+		const small = geometry.keys.filter((key) => key.h < 1).map((key) => [key.id, { figure: true }]);
+		return {
+			...Object.fromEntries(small),
+			...keys
 		};
 	}
 	// packages/layout/keyviz/src/common/geometries/build.js
@@ -3401,6 +3442,14 @@ var KEYVIZ = (function(exports) {
 		apple_ansi_keypad: APPLE_FUNCTION_ROW
 	});
 	/**
+	* Whether a shipped geometry has an Esc and F row of its own.
+	* @param {string} id - A GEOMETRIES id.
+	* @returns {boolean}
+	*/
+	function hasFunctionRow(id) {
+		return Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id);
+	}
+	/**
 	* A shipped geometry.
 	* @param {string} id - A GEOMETRIES id.
 	* @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
@@ -3412,7 +3461,7 @@ var KEYVIZ = (function(exports) {
 		if (!Object.prototype.hasOwnProperty.call(GEOMETRIES, id)) throw new Error(`keyviz: unknown geometry « ${id} »`);
 		const geometry = GEOMETRIES[id];
 		if (!functionRow) return geometry;
-		if (!Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id)) throw new Error(`keyviz: the geometry ${id} has no function row`);
+		if (!hasFunctionRow(id)) throw new Error(`keyviz: the geometry ${id} has no function row`);
 		return Object.freeze({
 			...geometry,
 			keys: Object.freeze([...FUNCTION_ROWS[id], ...geometry.keys])
@@ -3507,8 +3556,8 @@ var KEYVIZ = (function(exports) {
 	* Words wrap at a size a reader can read; they are never squeezed.
 	*
 	* FEATURES & RATIONALE:
-	* 1. A word breaks at its soft hyphens (U+00AD) only, which the page's
-	*    translations place, and shows a hyphen there.
+	* 1. A word breaks at its soft hyphens (U+00AD), which the page's translations
+	*    place, and shows a hyphen there; Chinese and Japanese break anywhere.
 	* 2. Words that do not fit at the smallest size end with an ellipsis: the
 	*    key's name, tooltip and magnifier keep the whole text.
 	* 3. A key less than a unit high shows its sign alone, or one line of words.
@@ -3540,13 +3589,16 @@ var KEYVIZ = (function(exports) {
 		cornerRoom: .2,
 		padding: .05
 	});
+	const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
 	const WORD_WIDTHS = Object.freeze([
-		[/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u, 1],
+		[IDEOGRAPH, 1],
+		[/\p{Script=Hangul}/u, .92],
+		[/\p{Script=Arabic}/u, .5],
 		[/[ijlI.,:;'’|!·]/u, .29],
 		[/[ftr\-() ]/u, .4],
 		[/[mwMW@%…]/u, .93],
 		[/\p{Lu}/u, .72],
-		[/[\p{Ll}\p{N}]/u, .6]
+		[/[\p{Ll}\p{N}\p{Script=Hebrew}]/u, .6]
 	]);
 	const OTHER_WIDTH = .7;
 	/**
@@ -3556,8 +3608,9 @@ var KEYVIZ = (function(exports) {
 	*/
 	function wordEms(text) {
 		let ems = 0;
-		for (const char of Array.from(text.normalize("NFD"))) {
-			if (/\p{M}/u.test(char)) continue;
+		for (const composed of Array.from(text.normalize("NFC"))) {
+			if (/\p{M}/u.test(composed)) continue;
+			const char = /\p{Script=Hangul}/u.test(composed) ? composed : composed.normalize("NFD")[0];
 			const known = WORD_WIDTHS.find(([letters]) => letters.test(char));
 			ems += known ? known[1] : OTHER_WIDTH;
 		}
@@ -3574,14 +3627,20 @@ var KEYVIZ = (function(exports) {
 	}
 	/** Whether a text, without its break points, fits a width in ems. */
 	const fits = (text, room) => wordEms(wholeWords(text)) <= room;
-	/** The longest start of a word that fits with its hyphen, and what follows; null when none does. */
+	/** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
+	function breaks(word) {
+		const chars = Array.from(word);
+		return chars.flatMap((char, index) => {
+			if (index === 0) return [];
+			const [start, rest] = [chars.slice(0, index).join(""), chars.slice(index).join("")];
+			if (char === SOFT_HYPHEN) return [[`${wholeWords(start)}-`, rest.slice(1)]];
+			if (chars[index - 1] === "-") return [[start, rest]];
+			return IDEOGRAPH.test(char) && IDEOGRAPH.test(chars[index - 1]) ? [[start, rest]] : [];
+		});
+	}
+	/** The longest start of a word that fits, with its hyphen, and what follows; null when none does. */
 	function breakWord(word, room) {
-		const parts = word.split(SOFT_HYPHEN);
-		for (let count = parts.length - 1; count > 0; count--) {
-			const start = `${parts.slice(0, count).join("")}-`;
-			if (wordEms(start) <= room) return [start, parts.slice(count).join(SOFT_HYPHEN)];
-		}
-		return null;
+		return breaks(word).reverse().find(([start]) => wordEms(start) <= room) || null;
 	}
 	/**
 	* The words on lines of a width, in ems.
@@ -3664,7 +3723,7 @@ var KEYVIZ = (function(exports) {
 	function signText({ sign, corner }, { box, short, room, words }, measure) {
 		if (!sign) return [];
 		const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
-		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / measure(sign));
+		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / Math.max(measure(sign), wordEms(sign)));
 		const alone = short ? box.h / 2 : ACTION.signAloneY;
 		return [{
 			part: "sign",
@@ -3705,7 +3764,11 @@ var KEYVIZ = (function(exports) {
 			room: box.w - 2 * ACTION.padding,
 			words: short && action.sign ? "" : action.words
 		};
-		const texts = [...signText(action, place, measure), ...wordTexts(action, place)];
+		const lower = Math.max(box.h - 1, 0) / 2;
+		const texts = [...signText(action, place, measure), ...wordTexts(action, place)].map((text) => ({
+			...text,
+			y: text.y + lower
+		}));
 		if (action.corner && !short) texts.push({
 			part: "corner",
 			text: action.corner,
@@ -4107,8 +4170,10 @@ var KEYVIZ = (function(exports) {
 	*   Key id to the code whose outputs it shows (with `layer`, that layer only, as
 	*   its base); null shows no output there.
 	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
-	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
-	*   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
+	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
+	*   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
+	*   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
+	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
 	*   sign over short words (soft hyphens say where one breaks), its whole name when the words
 	*   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
 	*   properties (`--name` to a string or number: a heat value the page's stylesheet
@@ -4117,6 +4182,8 @@ var KEYVIZ = (function(exports) {
 	*   heat map); `pressed` makes the key a toggle button pressed or not (a key the
 	*   page selects); `badge` is a short mark drawn in the key's top left corner (the
 	*   order a key is typed in), hidden from assistive technology: the page says it;
+	*   `figure` draws the key as an image and not as a control, out of the board's
+	*   arrow path: a key too small to aim at that does nothing on the page;
 	*   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
 	* @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
 	*   Shift output is its capital shows the capital alone.
@@ -4200,7 +4267,8 @@ var KEYVIZ = (function(exports) {
 				slot: "single",
 				kind: "caption",
 				text: custom.caption,
-				name: custom.caption
+				name: custom.caption,
+				captionSize: custom.captionSize
 			});
 			else if (row && !custom.legend && !custom.tap) {
 				if (typeof remap === "object" && remap.layer) {
@@ -4217,12 +4285,12 @@ var KEYVIZ = (function(exports) {
 				if (custom.hold) view.legends.push({
 					slot: "hold",
 					kind: "function",
-					...legendOf(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels, look)
 				});
 				if (custom.tap) view.legends.push({
 					slot: "tap",
 					kind: "function",
-					...legendOf(custom.tap, labels, look)
+					...legendEntry(custom.tap, labels, look)
 				});
 				view.classes.push("keyviz-tap-hold");
 			} else if (view.legends.length === 0) {
@@ -4230,12 +4298,12 @@ var KEYVIZ = (function(exports) {
 				if (id) view.legends.push({
 					slot: "single",
 					kind: "function",
-					...legendOf(id, labels, look)
+					...legendEntry(id, labels, look)
 				});
 			}
 			if (custom.legend || custom.tap || custom.hold || key.legend) view.classes.push("keyviz-function");
 			if (options.overlay && !overlay) view.classes.push("keyviz-dimmed");
-			const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
+			const modifierLegend = Array.isArray(custom.hold) ? null : custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
 			view.modifier = modifierLegend === "control" && hasCommand ? null : MODIFIER_LEGENDS[modifierLegend] ?? null;
 			if (view.modifier && options.layerState) {
 				view.toggle = true;
@@ -4248,6 +4316,7 @@ var KEYVIZ = (function(exports) {
 			if (view.legends.length === 0) view.classes.push("keyviz-blank");
 			view.name = custom.name ?? keyName(view, labels);
 			view.description = custom.description ?? (key.hand !== void 0 ? `${labels.finger}: ${labels.fingers[key.finger]} ${labels.hands[key.hand]}` : "");
+			if (custom.figure) view.figure = true;
 			if (custom.pressed !== void 0 && !view.toggle && !view.deadState) {
 				view.toggle = true;
 				view.active = custom.pressed;
@@ -4336,8 +4405,9 @@ var KEYVIZ = (function(exports) {
 			"description",
 			"tooltip"
 		]) if (custom[field] !== void 0 && (typeof custom[field] !== "string" || custom[field] === "")) throw new Error(`${where}.${field} must be a non-empty text`);
+		if (custom.captionSize !== void 0 && custom.captionSize !== "word") throw new Error(`${where}.captionSize must be 'word'`);
 		if (custom.action !== void 0) checkAction(`${where}.action`, custom.action);
-		if (custom.pressed !== void 0 && typeof custom.pressed !== "boolean") throw new Error(`${where}.pressed must be a boolean`);
+		for (const field of ["pressed", "figure"]) if (custom[field] !== void 0 && typeof custom[field] !== "boolean") throw new Error(`${where}.${field} must be a boolean`);
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 	}
 	/**
@@ -4389,15 +4459,6 @@ var KEYVIZ = (function(exports) {
 			span: void 0
 		}];
 		return out;
-	}
-	/** A functional legend's symbol and name. */
-	function legendOf(id, labels, look) {
-		const { symbol, name } = legend(id, labels.legends, look);
-		return {
-			text: symbol,
-			name,
-			legend: id
-		};
 	}
 	const SAYABLE = /[\p{L}\p{N}]/u;
 	/**
@@ -4641,6 +4702,7 @@ var KEYVIZ = (function(exports) {
 		if (entry.slot === "tap" || entry.slot === "hold") return "tapHold";
 		if (entry.corner) return "corner";
 		if (entry.stack) return "stacked";
+		if (entry.captionSize) return entry.captionSize;
 		if (entry.kind === "caption") return Object.prototype.hasOwnProperty.call(scale, "caption") ? "caption" : "single";
 		if (entry.slot === "single") return Array.from(entry.text).length <= 2 && !FUNCTION_NAME.test(functionText(entry)) ? "single" : "word";
 		if (entry.span) return "merged";
@@ -4841,11 +4903,12 @@ var KEYVIZ = (function(exports) {
 			key.style ? `style="${escapeXml(styleText(key.style))}"` : "",
 			`transform="${transforms.join(" ")}"`
 		].filter(Boolean);
-		const pressed = drawing.keyRole !== "button" ? null : key.deadState ? key.active : key.toggle ? key.active : null;
+		const keyRole = key.figure ? "img" : drawing.keyRole;
+		const pressed = keyRole !== "button" ? null : key.deadState ? key.active : key.toggle ? key.active : null;
 		const button = [
 			"class=\"keyviz-button\"",
-			`role="${drawing.keyRole}"`,
-			`tabindex="${key.id === focusId ? 0 : -1}"`,
+			`role="${keyRole}"`,
+			key.figure ? "" : `tabindex="${key.id === focusId ? 0 : -1}"`,
 			`aria-label="${escapeXml(key.name)}"`,
 			key.description ? `aria-description="${escapeXml(key.description)}"` : "",
 			pressed === null || pressed === void 0 ? "" : `aria-pressed="${pressed ? "true" : "false"}"`
@@ -5164,6 +5227,70 @@ var KEYVIZ = (function(exports) {
 		if (view.deadKey === null) return "";
 		return format(view.labels.deadPanel, { key: view.deadKeyLegend });
 	}
+	// packages/layout/keyviz/src/common/navigation.js
+	/**
+	* Where a board's one Tab stop goes next: the nearest key under an arrow, the
+	* end of the row under Home and End. Pure, so that a page drawing a board
+	* without mounting it moves inside it the same way.
+	*/
+	/** The centre of a key, for moving between keys with the arrows. */
+	function centre(key) {
+		return {
+			x: key.x + key.w / 2,
+			y: key.y + key.h / 2
+		};
+	}
+	/**
+	* The nearest key in one direction, or null.
+	* @param {object[]} keys - View keys.
+	* @param {object} from - The current key.
+	* @param {'left'|'right'|'up'|'down'} direction
+	* @returns {object|null}
+	*/
+	function nearestKey(keys, from, direction) {
+		const origin = centre(from);
+		let best = null;
+		let bestScore = 1e400;
+		for (const key of keys) {
+			if (key === from) continue;
+			const point = centre(key);
+			const dx = point.x - origin.x;
+			const dy = point.y - origin.y;
+			const along = {
+				left: -dx,
+				right: dx,
+				up: -dy,
+				down: dy
+			}[direction];
+			const across = direction === "left" || direction === "right" ? Math.abs(dy) : Math.abs(dx);
+			if (along <= .01) continue;
+			const score = along + across * 2;
+			if (score < bestScore) {
+				bestScore = score;
+				best = key;
+			}
+		}
+		return best;
+	}
+	/**
+	* The first or the last key of a key's row: the keys whose centre sits within
+	* half the key's height of its own, the leftmost or the rightmost of them.
+	* @param {object[]} keys - View keys.
+	* @param {object} from - The current key.
+	* @param {'start'|'end'} edge
+	* @returns {object} The key itself when it is the row's edge.
+	*/
+	function rowEdge(keys, from, edge) {
+		if (edge !== "start" && edge !== "end") throw new Error(`keyviz: no row edge ${edge}`);
+		const origin = centre(from);
+		let best = from;
+		for (const key of keys) {
+			const point = centre(key);
+			if (Math.abs(point.y - origin.y) >= from.h / 2) continue;
+			if (edge === "start" ? point.x < centre(best).x : point.x > centre(best).x) best = key;
+		}
+		return best;
+	}
 	// packages/layout/keyviz/src/web/exporter.js
 	/**
 	* ==============================================================================
@@ -5292,6 +5419,42 @@ var KEYVIZ = (function(exports) {
 		const stem = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
 		return stem === "" ? "keyboard" : stem;
 	}
+	// packages/layout/keyviz/src/web/press.js
+	/**
+	* Keeps a board still under a press: a drawing replaces the keys it changes, and
+	* a click whose key is replaced between the press and the release never comes.
+	* @param {Element} board - The element pressed.
+	* @returns {{run: (task: () => void) => void, stop: () => void}} `run` calls a task now, or
+	*   once the click of the press under way is over (the last task alone); `stop` drops it.
+	*/
+	function pressGuard(board) {
+		let pressed = false;
+		let waiting = null;
+		const down = () => pressed = true;
+		const settle = () => {
+			pressed = false;
+			const task = waiting;
+			waiting = null;
+			task?.();
+		};
+		const up = () => pressed && setTimeout(settle, 0);
+		const document = board.ownerDocument;
+		board.addEventListener("pointerdown", down);
+		document.addEventListener("pointerup", up);
+		document.addEventListener("pointercancel", up);
+		return {
+			run(task) {
+				if (pressed) waiting = task;
+				else task();
+			},
+			stop() {
+				waiting = null;
+				board.removeEventListener("pointerdown", down);
+				document.removeEventListener("pointerup", up);
+				document.removeEventListener("pointercancel", up);
+			}
+		};
+	}
 	// packages/layout/keyviz/src/web/mount.js
 	/**
 	* ==============================================================================
@@ -5325,64 +5488,6 @@ var KEYVIZ = (function(exports) {
 	*/
 	const MOUNTED = /* @__PURE__ */ new WeakSet();
 	let instances = 0;
-	/** The centre of a key, for moving between keys with the arrows. */
-	function centre(key) {
-		return {
-			x: key.x + key.w / 2,
-			y: key.y + key.h / 2
-		};
-	}
-	/**
-	* The nearest key in one direction, or null.
-	* @param {object[]} keys - View keys.
-	* @param {object} from - The current key.
-	* @param {'left'|'right'|'up'|'down'} direction
-	* @returns {object|null}
-	*/
-	function nearestKey(keys, from, direction) {
-		const origin = centre(from);
-		let best = null;
-		let bestScore = 1e400;
-		for (const key of keys) {
-			if (key === from) continue;
-			const point = centre(key);
-			const dx = point.x - origin.x;
-			const dy = point.y - origin.y;
-			const along = {
-				left: -dx,
-				right: dx,
-				up: -dy,
-				down: dy
-			}[direction];
-			const across = direction === "left" || direction === "right" ? Math.abs(dy) : Math.abs(dx);
-			if (along <= .01) continue;
-			const score = along + across * 2;
-			if (score < bestScore) {
-				bestScore = score;
-				best = key;
-			}
-		}
-		return best;
-	}
-	/**
-	* The first or the last key of a key's row: the keys whose centre sits within
-	* half the key's height of its own, the leftmost or the rightmost of them.
-	* @param {object[]} keys - View keys.
-	* @param {object} from - The current key.
-	* @param {'start'|'end'} edge
-	* @returns {object} The key itself when it is the row's edge.
-	*/
-	function rowEdge(keys, from, edge) {
-		if (edge !== "start" && edge !== "end") throw new Error(`keyviz: no row edge ${edge}`);
-		const origin = centre(from);
-		let best = from;
-		for (const key of keys) {
-			const point = centre(key);
-			if (Math.abs(point.y - origin.y) >= from.h / 2) continue;
-			if (edge === "start" ? point.x < centre(best).x : point.x > centre(best).x) best = key;
-		}
-		return best;
-	}
 	const ROW_EDGES = Object.freeze({
 		Home: "start",
 		End: "end"
@@ -5567,13 +5672,18 @@ var KEYVIZ = (function(exports) {
 		function drawOptions() {
 			const { layer, deadKey } = state.layerState;
 			const look = currentLook();
-			if (controlled() || layer === "all" && deadKey === null) return {
+			const keys = state.onKey || state.onMove ? state.options.keys : withFigures(state.geometry, state.options.keys);
+			const options = {
 				...state.options,
+				keys
+			};
+			if (controlled() || layer === "all" && deadKey === null) return {
+				...options,
 				look,
 				layerState: state.layerState
 			};
 			return {
-				...state.options,
+				...options,
 				look,
 				...layerStateOptions(state.layerState, overlays())
 			};
@@ -5609,7 +5719,7 @@ var KEYVIZ = (function(exports) {
 		}
 		function render(keepFocus) {
 			view = buildViewModel(state.model, state.geometry, drawOptions());
-			if (!view.keys.some((key) => key.id === focusId)) focusId = view.keys.find((key) => !key.classes.includes("keyviz-blank"))?.id ?? null;
+			if (!view.keys.some((key) => key.id === focusId)) focusId = view.keys.find((key) => !key.figure && !key.classes.includes("keyviz-blank"))?.id ?? null;
 			const look = currentLook();
 			root.dataset.look = look;
 			if (typeof state.onMove === "function") root.dataset.movable = "true";
@@ -5703,7 +5813,7 @@ var KEYVIZ = (function(exports) {
 		}
 		function activate(keyId) {
 			const key = view.keys.find((candidate) => candidate.id === keyId);
-			if (!key) return;
+			if (!key || key.figure) return;
 			focusId = keyId;
 			let action = null;
 			if (state.layerKeys !== false) {
@@ -5797,7 +5907,8 @@ var KEYVIZ = (function(exports) {
 			const keyId = target.getAttribute("data-key-id");
 			if (Object.prototype.hasOwnProperty.call(ARROWS, event.key) || Object.prototype.hasOwnProperty.call(ROW_EDGES, event.key)) {
 				const from = view.keys.find((key) => key.id === keyId);
-				const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key) ? nearestKey(view.keys, from, ARROWS[event.key]) : rowEdge(view.keys, from, ROW_EDGES[event.key]);
+				const reachable = view.keys.filter((key) => !key.figure);
+				const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key) ? nearestKey(reachable, from, ARROWS[event.key]) : rowEdge(reachable, from, ROW_EDGES[event.key]);
 				if (next) {
 					move(next.id);
 					showMagnifier(next.id);
@@ -5982,11 +6093,12 @@ var KEYVIZ = (function(exports) {
 		for (const [target, type, listener, capture] of listeners) target.addEventListener(type, listener, capture === true);
 		render(false);
 		const remeasure = () => {
-			if (destroyed) return;
 			ink.forget();
 			render(board.contains(document.activeElement));
 		};
-		document.fonts?.addEventListener("loadingdone", remeasure);
+		const press = pressGuard(board);
+		const onFonts = () => press.run(remeasure);
+		document.fonts?.addEventListener("loadingdone", onFonts);
 		return {
 			/** Replaces options (merged), the model, the geometry or the layer state, and redraws. */
 			update(change) {
@@ -6022,7 +6134,8 @@ var KEYVIZ = (function(exports) {
 			destroy() {
 				if (destroyed) throw new Error("keyviz: destroyed twice");
 				destroyed = true;
-				document.fonts?.removeEventListener("loadingdone", remeasure);
+				document.fonts?.removeEventListener("loadingdone", onFonts);
+				press.stop();
 				for (const [target, type, listener, capture] of listeners) target.removeEventListener(type, listener, capture === true);
 				alterations.disconnect();
 				root.remove();
@@ -6064,6 +6177,7 @@ var KEYVIZ = (function(exports) {
 	exports.geometryBounds = geometryBounds;
 	exports.geometryProblems = geometryProblems;
 	exports.getGeometry = getGeometry;
+	exports.hasFunctionRow = hasFunctionRow;
 	exports.lPath = lPath;
 	exports.layerModifiers = layerModifiers;
 	exports.layerStateAvailable = layerStateAvailable;

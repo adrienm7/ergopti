@@ -206,7 +206,7 @@ process.stdout.write(await prettier.format(source, { ...config, filepath: proces
  * @returns {{table: Array<object>, errors: string[], parity: object, locales: object}} Result.
  */
 function build() {
-	const parity = toml.parse(readText(PARITY_FILE));
+	const parity = toml.parse(repoPaths.expand(readText(PARITY_FILE)));
 	const locales = loadLocales();
 	const table = Parity.buildTable({
 		catalogues: loadCatalogues(),

@@ -68,7 +68,7 @@ _OPRP_Case(Mode) {
 		LaunchSuspended := A_IsSuspended, LaunchCritical := A_IsCritical
 		AssertTrue(Handle.start(), "the isolated real resume owners must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

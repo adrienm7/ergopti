@@ -103,7 +103,7 @@ assert.match(
 );
 assert.match(
 	tail,
-	/if \(_DriverStartupSmokeDir != ""\) \{/,
+	/if \(_DriverStartupSmokeDir != ""\)\n(?:\t[^\n]*\n)+else\n\tReloadTakeOver_Own\(_DriverRegisterIdentity\)\n/,
 	"an isolated profile leaves the user's registry alone"
 );
 

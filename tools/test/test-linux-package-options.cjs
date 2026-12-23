@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -35,7 +36,7 @@ function run(script, args = [], extraEnv = {}) {
 		cwd: ROOT,
 		env: { ...env, ...extraEnv },
 		encoding: 'utf8',
-		timeout: 120000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 4 * 1024 * 1024
 	});
 }
@@ -168,7 +169,7 @@ try {
 				cwd: ROOT,
 				env,
 				encoding: 'utf8',
-				timeout: 120000,
+				timeout: HANG_BOUND_MS,
 				maxBuffer: 4 * 1024 * 1024
 			}
 		);
@@ -197,7 +198,7 @@ try {
 					ERGOPTI_PACKAGE_PUBLICATION_RECEIPT: publicationReceipt
 				},
 				encoding: 'utf8',
-				timeout: 15000
+				timeout: HANG_BOUND_MS
 			}
 		);
 		assert.equal(replay.status, 0, replay.stderr || replay.error?.message);

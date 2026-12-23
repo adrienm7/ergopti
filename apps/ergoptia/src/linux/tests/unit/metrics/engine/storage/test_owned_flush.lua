@@ -3,6 +3,7 @@
 --- Logical ownership regressions. Native SQLite/pipe/process receipts are covered
 --- by run_sqlite_owned_flush_receipts.lua; these ports deliberately stage ACKs.
 local helpers = require("tests.helpers")
+local Await = require("tests.support.core.await")
 local it = require("tests.support.metrics.preferences_fixture").it
 local Fakes = require("tests.fakes")
 local function assert_false(value) helpers.assert_eq(value, false) end
@@ -105,13 +106,16 @@ helpers.describe("native metrics fixture construction deadlines", function()
 				local directory = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-fixture-deadline-XXXXXX"))
 				local database = directory .. "/metrics.sqlite"
 				local armed, delayed, starts, collector = false, 0, 0, nil
+				local original_hrtime, skew_ns = uv.hrtime, 0
+				uv.hrtime = function() return original_hrtime() + skew_ns end
 				batch.start = function(...)
 					helpers.assert_eq(select(3, ...).timeout_ms, operation_ms, "every real child keeps its canonical deadline")
 					if armed and starts + 1 == constructor then
 						armed, delayed = false, delayed + 1
 						-- Construction can block before the genuine operation starts its
-						-- own unchanged deadline. No native receipt is synthesized here.
-						uv.sleep(operation_ms)
+						-- own unchanged deadline. The clock moves by that time, nothing
+						-- waits for it. No native receipt is synthesized here.
+						skew_ns = skew_ns + operation_ms * 1000000
 					end
 					starts = starts + 1
 					return original_start(...)
@@ -129,7 +133,7 @@ helpers.describe("native metrics fixture construction deadlines", function()
 						end
 					end)
 				end, debug.traceback)
-				batch.start = original_start
+				batch.start, uv.hrtime = original_start, original_hrtime
 				-- Keep the regression's negative run from abandoning its real child
 				-- when the unfixed fixture rejects a freshly acquired operation.
 				local until_ns = uv.hrtime() + operation_ms * 1000000
@@ -164,6 +168,8 @@ helpers.describe("native metrics fixture retirement observation", function()
 		local batch = require("core.fs.engine.sqlite_batch_process")
 		local operation_ms = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms")
 		local original_spawn, original_start = uv.spawn, batch.start
+		local original_hrtime, skew_ns = uv.hrtime, 0
+		uv.hrtime = function() return original_hrtime() + skew_ns end
 		for _, name in ipairs({ "spawn", "run", "sleep", "new_check", "check_start", "walk" }) do
 			helpers.assert_eq(debug.getinfo(uv[name], "S").what, "C", "the regression requires the actual native " .. name)
 		end
@@ -180,7 +186,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 				end)
 				if handle then
 					pid = actual_pid
-					assert(uv.kill(pid, "sigstop") == 0)
+					assert(Await.stop(pid), "the child must have stopped before anything else reaches it")
 				end
 				return handle, actual_pid, code
 			end
@@ -197,8 +203,9 @@ helpers.describe("native metrics fixture retirement observation", function()
 					uv.close(check)
 					blocked = true
 					-- A real callback can cross the execution deadline before native
-					-- exit and close receipts get their next observation turn.
-					uv.sleep(operation_ms)
+					-- exit and close receipts get their next observation turn. The
+					-- clock moves by that time, nothing waits for it.
+					skew_ns = skew_ns + operation_ms * 1000000
 				end) == 0)
 			end
 			return request
@@ -212,7 +219,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 				armed = true
 			end)
 		end, debug.traceback)
-		uv.spawn, batch.start = original_spawn, original_start
+		uv.spawn, batch.start, uv.hrtime = original_spawn, original_start, original_hrtime
 		if check and not uv.is_closing(check) then uv.check_stop(check); uv.close(check) end
 		-- The negative baseline must also retire its exact real child. Preserve
 		-- its failed assertion while independently draining the acquired owner.

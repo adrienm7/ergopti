@@ -384,7 +384,7 @@ _MVSP_Main() {
 		_MVSP.Gui := Gui("+ToolWindow", "Native metrics sender probe")
 		_MVSP.Gui.Show("w480 h320 NoActivate")
 		_MVSP.Phase := "controller"
-		SetTimer(_MVSP_Deadline, -30000)
+		SetTimer(_MVSP_Deadline, -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 		_MVSP.ControllerAt := A_TickCount
 		_MVSP.Controller := WebView2.create(_MVSP.Gui.Hwnd, , 0, _MVSP.Profile, "", 0,
 			A_ScriptDir . "\..\..\..\vendor\64bit\WebView2Loader.dll")
@@ -428,12 +428,12 @@ _MVSP_Main() {
 			throw _MVSP.AsyncError
 		; The observer is passive and cannot make the host dispatch. Allow the
 		; same native event to finish before observing its external launch boundary.
-		while _MVSP.Spawns == 0 && TickElapsed(_MVSP.ReceivedAt) < 1000
+		while _MVSP.Spawns == 0 && TickElapsed(_MVSP.ReceivedAt) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		if IsObject(_MVSP.AsyncError)
 			throw _MVSP.AsyncError
 		if _MVSP.Mode == "other-core" {
-			while _MVSP.Spawns == _MVSP.Other.BeforePositive && TickElapsed(_MVSP.ReceivedAt) < 1000
+			while _MVSP.Spawns == _MVSP.Other.BeforePositive && TickElapsed(_MVSP.ReceivedAt) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(10)
 			_MVSP.Receipt["primary_worker_spawns"] := _MVSP.Spawns - _MVSP.Other.BeforePositive
 		}

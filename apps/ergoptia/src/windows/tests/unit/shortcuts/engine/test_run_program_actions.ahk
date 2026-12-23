@@ -165,7 +165,7 @@ _RPA_WithFixture(Body) {
 	Context := Map("directory", Directory, "script", Script, "output", Output, "scalar", Scalar)
 	try Body.Call(Context)
 	finally {
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !ProgramActions_Stop(true) && A_TickCount < Deadline
 			Sleep(10)
 		AssertEqual(0, _UserProgramEntries.Count, "owned native child is retired before fixture cleanup")
@@ -182,7 +182,7 @@ _RPA_WithFixture(Body) {
 
 _RPA_WaitSettled() {
 	global _UserProgramEntries
-	Deadline := A_TickCount + 5000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while _UserProgramEntries.Count != 0 && A_TickCount < Deadline
 		Sleep(10)
 	AssertEqual(0, _UserProgramEntries.Count, "native tree reports strict terminal settlement")
@@ -354,7 +354,7 @@ _RPA_ExactNativeShutdownEnvelope(Scenario := "program") {
 		try {
 			AssertEqual(1, Handle.start(), "the exact production shutdown child starts")
 			Started := A_TickCount
-			while !State["calls"] && TickElapsed(Started) < 10000 {
+			while !State["calls"] && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				_SR_TreePoll()
 				Sleep(10)
 			}
@@ -522,7 +522,7 @@ _RPA_IndependentLiteralScript(Context) {
 		AssertEqual("", NativeState["TmpFile"], "discard mode allocates no capture file")
 		AssertEqual("", NativeState["CaptureDir"], "discard mode allocates no capture directory")
 		Started := A_TickCount
-		while !FileExist(Context["output"]) && TickElapsed(Started) < 5000
+		while !FileExist(Context["output"]) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(FileExist(Context["output"]) != "", "the actual independent script records every argument before exit")
 		AssertEqual(Expected, FSReadUtf8Exact(Context["output"]),
@@ -543,7 +543,7 @@ _RPA_IndependentLiteralScript(Context) {
 		}
 	} finally {
 		try {
-			Deadline := A_TickCount + 5000
+			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			StopReceipt := ProgramActions_Stop(true)
 			while !((StopReceipt is Integer) && StopReceipt == 1) && A_TickCount < Deadline {
 				Sleep(10)
@@ -555,7 +555,7 @@ _RPA_IndependentLiteralScript(Context) {
 				Assert(DllCall("Kernel32\TerminateJobObject", "Ptr", JobObserver,
 					"UInt", SR_TREE_TERMINATE_EXIT_CODE, "Int"), "failed-fixture cleanup stops only its exact Job")
 			ProcessExited := !ProcessObserver || _SRTOW_WaitForExactProcessExit(ProcessObserver)
-			Deadline := A_TickCount + 5000
+			Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 			while JobObserver && _SRTOW_ExactJobActiveProcessCount(JobObserver) != 0 && A_TickCount < Deadline
 				Sleep(10)
 			JobEmpty := !JobObserver || _SRTOW_ExactJobActiveProcessCount(JobObserver) == 0

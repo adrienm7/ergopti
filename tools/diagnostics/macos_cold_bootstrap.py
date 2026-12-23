@@ -152,13 +152,13 @@ def digest(path):
 
 def validate_uv_version(output):
     """Qualify the exact pinned native wheel's upstream CLI display format."""
-    # The independently pinned arm64 PyPI wheel eb4f75e8... embeds this release
+    # The independently pinned arm64 PyPI wheel f53c76dc... embeds this release
     # commit/date. Tagged uv-cli SelfVersionInfo includes the target triple;
     # requiring the old bare version rejects the genuine published executable.
-    expected = "uv 0.12.21 (7af826859 2026-09-29 aarch64-apple-darwin)"
+    expected = "uv 0.13.17 (d5cdcc6f2 2026-12-16 aarch64-apple-darwin)"
     if output != expected:
         raise RuntimeError("Cold uv does not match the independently pinned version")
-    return "uv 0.12.21"
+    return "uv 0.13.17"
 
 
 def validate(result, config):
@@ -432,7 +432,7 @@ def receive_owned(app, output, expected_sha):
             release = json.loads(
                 (resources / PREFIX / "_shared/ai/data/managed_python_release.json").read_text()
             )
-            expected_python = release["downloads"]["cpython-3.11.16-darwin-aarch64-none"]
+            expected_python = release["downloads"]["cpython-3.11.18-darwin-aarch64-none"]
             if probe.stdout.strip() != ".".join(
                 str(expected_python[k]) for k in ("major", "minor", "patch")
             ):

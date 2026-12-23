@@ -48,7 +48,7 @@ const DRIVERS_REL = path.posix.dirname(SHARED_REL);
 // tokens. The package itself lies outside the driver tree.
 const KEYVIZ_COPIES = [
 	`${repoPaths.rel('lab.ui')}/keyviz.css`,
-	require('../codegen/codegen-keyviz-bundle.cjs').OUTPUT_REL
+	...require('../codegen/codegen-keyviz-bundle.cjs').BUNDLES.map(({ output }) => output)
 ];
 
 // A path matching one of these never counts: test fixtures (`tests/`, and the

@@ -26,6 +26,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -122,7 +123,7 @@ printf '%s\\n' "$launcher_bin"
 				],
 				{
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, LIPO_OUTPUT: lipoOutput, SWIFT_FAILURE: swiftFailure }
 				}
 			);
@@ -220,7 +221,7 @@ assemble_native_runtime "$1/ErgoptiPlus"
 					bashPath(fixture),
 					bashPath(ROOT)
 				],
-				{ encoding: 'utf8', timeout: 10000 }
+				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 		};
 		const artifact = 'artifacts/sparkle/Sparkle.framework';
@@ -293,7 +294,7 @@ resolve_relay_go
 printf 'go=%s skipped=%s\\n' "$RELAY_GO" "$RELAY_SKIPPED"
 `
 			],
-			{ encoding: 'utf8', timeout: 10000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 	const pinned = resolveWith(1, 'printf /private/go');
 	if (pinned.status !== 0 || !pinned.stdout.includes('go=/private/go skipped=0'))
@@ -343,7 +344,7 @@ esac
 			spawnSync(
 				bashExecutable(),
 				[bashPath(path.join(ROOT, 'tools/build/build-proxy-relay.sh')), ...arguments_],
-				{ encoding: 'utf8', timeout: 20000 }
+				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 		const output = `${bashPath(fixture)}/relay`;
 		const built = relay(['--go', bashPath(go), '--output', output]);

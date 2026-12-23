@@ -143,10 +143,18 @@ jobs:
       # first. This app is a build scaffold, never published: it is signed ad
       # hoc (no certificate secret reaches this step) and carries a throwaway
       # Sparkle key; only the helper the next steps package leaves this job.
-      # The scaffold bundles the proxy sign-in relay, built with Go.
+      # The scaffold bundles the proxy sign-in relay, built with the pinned Go.
+      - name: Read the pinned Go toolchain
+        id: go-pin
+        shell: bash
+        working-directory: ergopti
+        run: |
+          set -euo pipefail
+          node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-go@v5
         with:
-          go-version-file: ergopti/apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
+          go-version: ${{ steps.go-pin.outputs.version }}
           check-latest: false
           cache: false
 

@@ -1,6 +1,7 @@
 // tools/test/test-js-native-qualification-ownership.cjs
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
 /** Records only actual CLI/callsite routing; no control body or child process executes. */
@@ -157,7 +158,7 @@ function trace(sources, entry) {
 			code,
 			{ module, require, ...values, ...extra },
 			// Nested fixture parsing shares this finite hang guard; it is not a latency budget.
-			{ timeout: 1_000, contextCodeGeneration: { strings: false, wasm: false } }
+			{ timeout: HANG_BOUND_MS, contextCodeGeneration: { strings: false, wasm: false } }
 		);
 	}
 	function load(name) {

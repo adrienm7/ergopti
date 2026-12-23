@@ -552,7 +552,7 @@ _SysActions_PidRegistrationsStayStable() {
 			}
 			if Ready
 				break
-			AssertFalse(TickExpired64(Started, 10000), "both real registration observers publish complete owned receipts")
+			AssertFalse(TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS), "both real registration observers publish complete owned receipts")
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -565,7 +565,7 @@ _SysActions_PidRegistrationsStayStable() {
 		AssertTrue(PLC_SetEventHandle(Event), "only this parent releases both owned observers")
 		Started := A_TickCount
 		while !Children[1].Done || !Children[2].Done {
-			AssertFalse(TickExpired64(Started, 10000), "both exact process trees must acknowledge terminal completion")
+			AssertFalse(TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS), "both exact process trees must acknowledge terminal completion")
 			_SR_TreePoll()
 			Sleep(10)
 		}

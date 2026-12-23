@@ -767,6 +767,16 @@ body {
 	cursor: crosshair;
 }
 
+/* The key that holds the shown layer: the board's one inverted key. */
+.le-board .le-held {
+	--keyviz-key-bg: var(--le-text);
+	--keyviz-key-border: var(--le-text);
+	--keyviz-key-hover: var(--le-text);
+	--keyviz-key-top: var(--le-text);
+	--keyviz-key-top-border: var(--le-text);
+	--keyviz-text: var(--le-surface);
+}
+
 /* A key the source remaps to another code: a dotted edge. */
 .le-board .le-remapped .keyviz-cap {
 	stroke: var(--le-sub);

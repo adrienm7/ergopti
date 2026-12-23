@@ -3,6 +3,7 @@
 /** Receives two real registration owners without loading their native callbacks. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -199,7 +200,7 @@ ExitApp(0)
 			const result = spawnSync(ahk, ['/ErrorStdOut', file], {
 				encoding: 'utf8',
 				windowsHide: true,
-				timeout: 20000
+				timeout: HANG_BOUND_MS
 			});
 			terminal = result.status !== null && result.status !== undefined && !result.error;
 			assert.ifError(result.error);

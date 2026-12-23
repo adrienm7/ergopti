@@ -2996,6 +2996,7 @@
 			"basis": "collection"
 		},
 		"bepo_fr": {
+			"licence": "CC-BY-SA-3.0",
 			"authors": ["Communauté Bépo & Pyjam"],
 			"url": "http://bepo.fr",
 			"basis": "collection"
@@ -3142,6 +3143,7 @@
 			"basis": "collection"
 		},
 		"optimot_fr": {
+			"licence": "CC-BY-NC-SA-4.0",
 			"authors": ["Patrick Jamet"],
 			"url": "https://optimot.fr/",
 			"basis": "collection"

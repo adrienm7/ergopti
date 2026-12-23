@@ -5,7 +5,6 @@
 		<title data-i18n="ui_typing.title"></title>
 		<!-- Pinned local vendors keep privileged webviews deterministic and offline. -->
 		<script defer src="../vendor/chart.umd.js"></script>
-		<script defer src="../vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 		<script defer src="../vendor/hammer.min.js"></script>
 		<script defer src="../vendor/chartjs-plugin-zoom.min.js"></script>
 		<script src="../a11y_prefs.js"></script>
@@ -13,779 +12,320 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
+		<link rel="stylesheet" href="../_generated/subject_hues.css" />
 		<link rel="stylesheet" href="../keyviz.css" />
 		<link rel="stylesheet" href="style.css" />
+		<link rel="stylesheet" href="../answer_page.css" />
 	</head>
 	<body>
-		<header class="top-fixed-bar">
-			<h1 class="header" data-i18n="ui_typing.title"></h1>
-
-			<div class="filters-bar">
-				<div class="filter-group-dates">
-					<p class="filter-field">
-						<label for="date_start" data-i18n="ui_typing.label_from"></label
-						><input
-							type="date"
-							id="date_start"
-							onchange="app_state.hour_window = null; apply_date_app_filters()"
-						/>
-					</p>
-					<p class="filter-field">
-						<label for="date_end" data-i18n="ui_typing.label_to"></label
-						><input
-							type="date"
-							id="date_end"
-							onchange="app_state.hour_window = null; apply_date_app_filters()"
-						/>
-					</p>
-					<!-- Each list shows its label: a title alone is only read on hover
-					     and by screen readers (WCAG 3.3.2, 2.5.3). -->
-					<p class="filter-field">
-						<label for="quick_range" data-i18n="ui_typing.title_quick_range"></label
-						><select
-							id="quick_range"
-							class="filter-btn"
-							onchange="apply_quick_date_range()"
-							data-i18n-option-prefix="ui_typing.opt_quick_range"
-						>
-							<option value=""></option>
-							<option value="last_hour"></option>
-							<option value="today"></option>
-							<option value="week"></option>
-							<option value="month"></option>
-							<option value="30d"></option>
-							<option value="3m"></option>
-							<option value="6m"></option>
-							<option value="year"></option>
-							<option value="all"></option>
-						</select>
-					</p>
-				</div>
-
-				<div class="filter-group-buttons">
-					<button
-						class="filter-btn active"
-						id="app_filter_btn"
-						onclick="open_app_modal()"
-						data-i18n="ui_typing.btn_apps_all"
-					></button>
-
-					<!-- Source toggles : indépendants — HS et IA peuvent être actifs séparément -->
-					<!-- Sans aucun toggle actif = texte final affiché à l'écran (output) -->
-					<!-- Avec un toggle actif = frappe brute pour produire cet output (input) -->
-					<button
-						class="filter-btn source-toggle active"
-						id="btn_toggle_llm"
-						onclick="toggle_llm_source()"
-						data-i18n-title="ui_typing.btn_toggle_llm_title"
-						data-i18n="ui_typing.btn_toggle_llm"
-					></button>
-					<button
-						class="filter-btn source-toggle active"
-						id="btn_toggle_hs"
-						onclick="toggle_hs_source()"
-						data-i18n-title="ui_typing.btn_toggle_hs_title"
-					>
-						+ Hotstrings
-					</button>
-
-					<button
-						class="filter-btn active"
-						id="btn_case_sensitive"
-						onclick="toggle_filter('btn_case_sensitive')"
-						data-i18n="ui_typing.btn_case_sensitive"
-					></button>
-				</div>
-
-				<button
-					class="filter-btn filter-reset"
-					onclick="reset_filters()"
-					data-i18n="ui_typing.btn_reset"
-				></button>
-				<button
-					class="filter-btn"
-					id="btn_metrics_export"
-					onclick="ask_metrics_maintenance('export')"
-					data-i18n="ui_typing.maintenance_export"
-					data-i18n-title="ui_typing.maintenance_export_title"
-				></button>
-				<button
-					class="filter-btn filter-reset"
-					id="btn_metrics_purge"
-					onclick="ask_metrics_maintenance('purge')"
-					data-i18n="ui_typing.maintenance_purge"
-					data-i18n-title="ui_typing.maintenance_purge_title"
-				></button>
-				<p class="maintenance-bar" id="metrics_maintenance_bar" role="status" hidden>
-					<span id="metrics_maintenance_text"></span>
-					<button
-						class="filter-btn filter-reset"
-						id="btn_maintenance_confirm"
-						onclick="confirm_metrics_maintenance()"
-						data-i18n="ui_typing.maintenance_confirm"
-					></button>
-					<button
-						class="filter-btn"
-						id="btn_maintenance_cancel"
-						onclick="cancel_metrics_maintenance()"
-						data-i18n="ui_typing.maintenance_cancel"
-					></button>
+		<header class="page-top">
+			<h1 id="page_title" data-i18n="ui_typing.title"></h1>
+			<nav class="page-tabs" aria-labelledby="page_title">
+				<ul>
+					<li class="subject-blue">
+						<button
+							type="button"
+							id="page_tab_summary"
+							data-view="overview"
+							data-tab-of="summary"
+							data-i18n="ui_typing.page_summary"
+						></button>
+					</li>
+					<li class="subject-orange">
+						<button
+							type="button"
+							id="page_tab_typing"
+							data-view="speed"
+							data-tab-of="typing"
+							data-i18n="ui_typing.page_typing"
+						></button>
+					</li>
+					<li class="subject-red">
+						<button
+							type="button"
+							id="page_tab_fingers"
+							data-view="keyboard"
+							data-tab-of="fingers"
+							data-i18n="ui_typing.page_fingers"
+						></button>
+					</li>
+					<li class="subject-violet">
+						<button
+							type="button"
+							id="page_tab_shortcuts"
+							data-view="gains"
+							data-tab-of="shortcuts"
+							data-i18n="ui_typing.page_shortcuts"
+						></button>
+					</li>
+					<li class="subject-black">
+						<button
+							type="button"
+							id="page_tab_data"
+							data-view="tables"
+							data-tab-of="data"
+							data-i18n="ui_typing.page_data"
+						></button>
+					</li>
+				</ul>
+			</nav>
+			<section
+				class="page-search search-field"
+				role="search"
+				aria-labelledby="measure_search_label"
+			>
+				<label
+					id="measure_search_label"
+					for="measure_search"
+					data-i18n="ui_typing.page_search"
+				></label>
+				<input
+					type="search"
+					id="measure_search"
+					autocomplete="off"
+					aria-describedby="measure_search_status"
+				/>
+				<output id="measure_search_status" class="theme-sr-only"></output>
+				<ul id="measure_search_results" hidden></ul>
+			</section>
+			<button
+				type="button"
+				id="page_filters_toggle"
+				class="page-filters-toggle"
+				aria-expanded="false"
+				aria-controls="page_filters"
+				data-i18n="ui_typing.page_filters"
+			></button>
+			<section id="page_filters" class="page-filters" aria-labelledby="page_filters_toggle">
+				<p class="filter-field">
+					<label for="date_start" data-i18n="ui_typing.label_from"></label
+					><input
+						type="date"
+						id="date_start"
+						onchange="app_state.hour_window = null; apply_date_app_filters()"
+					/>
 				</p>
-			</div>
-		</header>
+				<p class="filter-field">
+					<label for="date_end" data-i18n="ui_typing.label_to"></label
+					><input
+						type="date"
+						id="date_end"
+						onchange="app_state.hour_window = null; apply_date_app_filters()"
+					/>
+				</p>
+				<!-- Each list shows its label: a title alone is only read on hover
+					     and by screen readers (WCAG 3.3.2, 2.5.3). -->
+				<p class="filter-field">
+					<label for="quick_range" data-i18n="ui_typing.title_quick_range"></label
+					><select
+						id="quick_range"
+						class="filter-btn"
+						onchange="apply_quick_date_range()"
+						data-i18n-option-prefix="ui_typing.opt_quick_range"
+					>
+						<option value=""></option>
+						<option value="last_hour"></option>
+						<option value="today"></option>
+						<option value="week"></option>
+						<option value="month"></option>
+						<option value="30d"></option>
+						<option value="3m"></option>
+						<option value="6m"></option>
+						<option value="year"></option>
+						<option value="all"></option>
+					</select>
+				</p>
 
-		<main class="main-content">
+				<button
+					type="button"
+					class="filter-btn active"
+					id="app_filter_btn"
+					aria-haspopup="dialog"
+					onclick="open_app_modal()"
+					data-i18n="ui_typing.btn_apps_all"
+				></button>
+				<button
+					type="button"
+					class="filter-btn active"
+					id="btn_toggle_llm"
+					onclick="toggle_llm_source()"
+					data-i18n-title="ui_typing.btn_toggle_llm_title"
+					data-i18n="ui_typing.btn_toggle_llm"
+				></button>
+				<button
+					type="button"
+					class="filter-btn active"
+					id="btn_toggle_hs"
+					onclick="toggle_hs_source()"
+					data-i18n-title="ui_typing.btn_toggle_hs_title"
+				>
+					Hotstrings
+				</button>
+
+				<button
+					type="button"
+					class="filter-btn active"
+					id="btn_case_sensitive"
+					onclick="toggle_filter('btn_case_sensitive')"
+					data-i18n="ui_typing.btn_case_sensitive"
+				></button>
+
+				<p class="filter-field">
+					<label
+						for="pause_threshold"
+						class="pause-threshold-label"
+						data-i18n="ui_typing.label_pause_threshold"
+					></label
+					><select
+						id="pause_threshold"
+						class="filter-btn"
+						onchange="apply_local_filters()"
+						data-i18n-title="ui_typing.title_pause_threshold"
+						data-i18n-option-prefix="ui_typing.opt_pause"
+					>
+						<option value="1000"></option>
+						<option value="2000"></option>
+						<option value="3000"></option>
+						<option value="5000" selected></option>
+						<option value="10000"></option>
+						<option value="20000"></option>
+						<option value="30000"></option>
+						<option value="60000"></option>
+						<option value="99999999"></option>
+					</select>
+				</p>
+			</section>
+		</header>
+		<main class="page-main">
 			<p id="sparkline_caption" hidden data-i18n="ui_typing.sparkline_caption"></p>
 			<p id="chart_alternative" hidden data-i18n="ui_typing.chart_alternative"></p>
-			<div class="stats-grid" id="main_stats_grid">
-				<section class="stat-card card-llm" id="llm_card">
-					<h2>
-						<span id="llm_title" data-i18n="ui_typing.h2_ai"></span>
-						<span id="llm_trend"></span>
-						<button type="button" class="tooltip stat-inline-tooltip" id="llm_info"></button>
-					</h2>
-					<p class="stat-value" id="llm_val">
-						0 <span class="stat-unit" data-i18n="ui_typing.unit_activations"></span>
-					</p>
-
-					<p class="stat-details" id="llm_loading" data-i18n="ui_typing.loading"></p>
-					<dl class="stat-details-split" id="llm_details" style="display: none">
-						<div class="split-col" data-i18n-title="ui_typing.title_net_llm">
-							<dt class="split-label" data-i18n="ui_typing.lbl_saved"></dt>
-							<dd class="split-val">
-								<strong id="llm_net_val">0</strong>
-								<span data-i18n="ui_typing.unit_keystrokes"></span>
-							</dd>
-						</div>
-						<div class="split-col">
-							<dt class="split-label" data-i18n="ui_typing.lbl_accepted"></dt>
-							<dd class="split-val">
-								<strong id="llm_acc_pct">0%</strong>
-								<small class="split-sub" id="llm_acc_raw">(0/0)</small>
-							</dd>
-						</div>
-					</dl>
-
-					<div class="sparkline-container">
-						<canvas
-							id="llm_sparkline"
-							role="img"
-							aria-labelledby="llm_title sparkline_caption"
-						></canvas>
-					</div>
-				</section>
-
-				<section class="stat-card card-hs" id="hs_card">
-					<h2>
-						<span id="hs_title" data-i18n="ui_typing.h2_hs"></span>
-						<span id="hs_trend"></span>
-						<button type="button" class="tooltip stat-inline-tooltip" id="hs_info"></button>
-					</h2>
-					<p class="stat-value" id="hs_val">
-						0 <span class="stat-unit" data-i18n="ui_typing.unit_activations"></span>
-					</p>
-
-					<p class="stat-details" id="hs_loading" data-i18n="ui_typing.loading"></p>
-					<dl class="stat-details-split" id="hs_details" style="display: none">
-						<div class="split-col" data-i18n-title="ui_typing.title_net_hs">
-							<dt class="split-label" data-i18n="ui_typing.lbl_saved"></dt>
-							<dd class="split-val">
-								<strong id="hs_net_val">0</strong>
-								<span data-i18n="ui_typing.unit_keystrokes"></span>
-							</dd>
-						</div>
-						<div class="split-col">
-							<dt class="split-label" data-i18n="ui_typing.lbl_accepted"></dt>
-							<dd class="split-val">
-								<strong id="hs_acc_pct">0%</strong>
-								<small class="split-sub" id="hs_acc_raw">(0/0)</small>
-							</dd>
-						</div>
-					</dl>
-
-					<div class="sparkline-container">
-						<canvas
-							id="hs_sparkline"
-							role="img"
-							aria-labelledby="hs_title sparkline_caption"
-						></canvas>
-					</div>
-				</section>
-
-				<section class="global_card stat-card card-global" id="global_card">
-					<h2><span data-i18n="ui_typing.h2_speed"></span> <span id="wpm_trend"></span></h2>
-					<p class="stat-value stat-value-stack" id="wpm_val" style="margin: 5px 0">0</p>
-					<ul class="stat-details" id="global_details">
-						<li>
-							<strong>0</strong>
-							<span
-								class="stat-unit"
-								style="font-size: 0.9em"
-								data-i18n="ui_typing.unit_keyspressed"
-							></span>
-						</li>
-					</ul>
-					<p id="wpm_words_sub" class="stat-sub"></p>
-					<p class="filter-field" style="margin-top: 8px">
-						<label
-							for="pause_threshold"
-							class="pause-threshold-label"
-							data-i18n="ui_typing.label_pause_threshold"
-						></label
-						><select
-							id="pause_threshold"
-							class="filter-btn"
-							onchange="apply_local_filters()"
-							data-i18n-title="ui_typing.title_pause_threshold"
-							style="font-size: 11px; padding: 3px 6px; height: auto"
-							data-i18n-option-prefix="ui_typing.opt_pause"
-						>
-							<option value="1000"></option>
-							<option value="2000"></option>
-							<option value="3000"></option>
-							<option value="5000" selected></option>
-							<option value="10000"></option>
-							<option value="20000"></option>
-							<option value="30000"></option>
-							<option value="60000"></option>
-							<option value="99999999"></option>
-						</select>
-					</p>
-				</section>
-			</div>
-
-			<!-- align-items:flex-start prevents cross-axis stretching of side-by-side
-			     chart containers so each sizes to its own content height only -->
-			<div
-				style="
-					display: flex;
-					flex-wrap: wrap;
-					gap: 16px;
-					margin-bottom: 16px;
-					align-items: flex-start;
-				"
+			<nav
+				class="page-steps subject-blue"
+				data-steps-of="summary"
+				aria-labelledby="page_tab_summary"
 			>
-				<section class="chart-row-block is-precision">
-					<header class="chart-row-block-header">
-						<div style="display: flex; align-items: baseline; gap: 10px">
-							<h3
-								id="precision_chart_title"
-								style="margin: 0; font-size: 14px; color: var(--kpi-precision-color)"
-								data-i18n="ui_typing.h3_precision"
-							></h3>
-							<button
-								type="button"
-								id="precision_info"
-								class="tooltip stat-inline-tooltip"
-								style="color: var(--kpi-precision-color)"
-							></button>
-							<p class="chart-help" style="margin: 0" data-i18n="ui_typing.pinch_hint"></p>
-						</div>
+				<ul>
+					<li>
+						<button type="button" data-view="overview" data-i18n="ui_typing.page_overview"></button>
+					</li>
+					<li>
+						<button type="button" data-view="records" data-i18n="ui_typing.page_records"></button>
+					</li>
+				</ul>
+			</nav>
+			<nav
+				class="page-steps subject-orange"
+				data-steps-of="typing"
+				aria-labelledby="page_tab_typing"
+				hidden
+			>
+				<ul>
+					<li>
+						<button type="button" data-view="speed" data-i18n="ui_typing.page_speed"></button>
+					</li>
+					<li>
+						<button type="button" data-view="errors" data-i18n="ui_typing.page_errors"></button>
+					</li>
+					<li>
+						<button type="button" data-view="rhythm" data-i18n="ui_typing.page_rhythm"></button>
+					</li>
+					<li>
+						<button type="button" data-view="sessions" data-i18n="ui_typing.page_sessions"></button>
+					</li>
+				</ul>
+			</nav>
+			<nav
+				class="page-steps subject-red"
+				data-steps-of="fingers"
+				aria-labelledby="page_tab_fingers"
+				hidden
+			>
+				<ul>
+					<li>
+						<button type="button" data-view="keyboard" data-i18n="ui_typing.page_keyboard"></button>
+					</li>
+					<li><button type="button" data-view="load" data-i18n="ui_typing.page_load"></button></li>
+					<li>
 						<button
-							class="tab-btn"
-							style="padding: 2px 8px; font-size: 11px; border-color: var(--precision-border)"
-							onclick="reset_chart_zoom('precision')"
-							data-i18n="ui_typing.btn_restore_zoom"
+							type="button"
+							data-view="sequences"
+							data-i18n="ui_typing.page_sequences"
 						></button>
-					</header>
-					<div class="chart-row-block-canvas">
-						<canvas
-							id="precision_chart"
-							role="img"
-							aria-labelledby="precision_chart_title chart_alternative"
-							style="position: absolute; inset: 0; width: 100%; height: 100%"
-						></canvas>
-					</div>
-				</section>
-
-				<section class="chart-row-block is-speed">
-					<header class="chart-row-block-header">
-						<div style="display: flex; align-items: baseline; gap: 10px">
-							<h3
-								id="wpm_chart_title"
-								style="margin: 0; font-size: 14px; color: var(--chart-wpm-ink)"
-								data-i18n="ui_typing.h3_speed"
-							></h3>
-							<p class="chart-help" style="margin: 0" data-i18n="ui_typing.pinch_hint"></p>
-						</div>
+					</li>
+					<li>
+						<button type="button" data-view="health" data-i18n="ui_typing.page_health"></button>
+					</li>
+				</ul>
+			</nav>
+			<nav
+				class="page-steps subject-violet"
+				data-steps-of="shortcuts"
+				aria-labelledby="page_tab_shortcuts"
+				hidden
+			>
+				<ul>
+					<li>
+						<button type="button" data-view="gains" data-i18n="ui_typing.page_gains"></button>
+					</li>
+					<li>
 						<button
-							class="tab-btn"
-							style="padding: 2px 8px; font-size: 11px; border-color: var(--global-border)"
-							onclick="reset_chart_zoom('wpm')"
-							data-i18n="ui_typing.btn_restore_zoom"
+							type="button"
+							data-view="hotstrings"
+							data-i18n="ui_typing.page_hotstrings"
 						></button>
-					</header>
-					<div class="chart-row-block-canvas">
-						<canvas
-							id="wpm_chart"
-							role="img"
-							aria-labelledby="wpm_chart_title chart_alternative"
-							style="position: absolute; inset: 0; width: 100%; height: 100%"
-						></canvas>
-					</div>
-				</section>
-			</div>
-
+					</li>
+					<li><button type="button" data-view="ai" data-i18n="ui_typing.page_ai"></button></li>
+				</ul>
+			</nav>
+			<nav
+				class="page-steps subject-black"
+				data-steps-of="data"
+				aria-labelledby="page_tab_data"
+				hidden
+			>
+				<ul>
+					<li>
+						<button type="button" data-view="tables" data-i18n="ui_typing.page_tables"></button>
+					</li>
+					<li>
+						<button type="button" data-view="words" data-i18n="ui_typing.page_words"></button>
+					</li>
+					<li>
+						<button type="button" data-view="store" data-i18n="ui_typing.page_store"></button>
+					</li>
+				</ul>
+			</nav>
+			<header class="answer subject-blue">
+				<h2 id="answer_title" class="answer-title"></h2>
+				<p class="answer-note"></p>
+				<p class="answer-figure"><strong></strong> <small></small></p>
+				<figure class="answer-drawing"></figure>
+			</header>
 			<section
-				class="chart-container"
-				style="
-					height: 240px;
-					margin-bottom: 16px;
-					background: var(--delegation-bg);
-					border-color: var(--delegation-border);
-				"
+				class="page-view subject-blue"
+				id="view_overview"
+				data-tab="summary"
+				aria-labelledby="answer_title"
 			>
-				<header
-					style="
-						display: flex;
-						justify-content: space-between;
-						align-items: center;
-						margin-bottom: 5px;
-					"
-				>
-					<div style="display: flex; align-items: baseline; gap: 10px">
-						<h3
-							id="delegation_chart_title"
-							style="margin: 0; font-size: 14px; color: var(--text-color)"
-							data-i18n="ui_typing.h3_keystroke_origin"
-						></h3>
-						<p class="chart-help" style="margin: 0" data-i18n="ui_typing.pinch_hint"></p>
-					</div>
-					<button
-						class="tab-btn"
-						style="padding: 2px 8px; font-size: 11px; border-color: var(--delegation-border)"
-						onclick="reset_chart_zoom('delegation')"
-						data-i18n="ui_typing.btn_restore_zoom"
-					></button>
-				</header>
-				<div style="flex: 1; min-height: 0; position: relative">
-					<canvas
-						id="delegation_chart"
-						role="img"
-						aria-labelledby="delegation_chart_title chart_alternative"
-					></canvas>
-				</div>
+				<ul class="page-leads" id="answer_leads"></ul>
+				<div class="page-wide" id="activity_calendar_container"></div>
 			</section>
-
-			<!-- Keyboard heatmaps — always visible above the tab buttons -->
-			<div class="heatmaps-row">
-				<div id="kc_heatmap_container" style="text-align: center"></div>
-				<div style="text-align: center; display: flex; flex-direction: column; align-items: center">
-					<p class="filter-field" style="margin-bottom: 6px">
-						<button
-							id="sfb_heatmap_same_key_btn"
-							class="filter-btn sfb-toggle-btn active"
-							onclick="toggle_sfb_heatmap_same_key()"
-							data-i18n-title="ui_typing.title_sfb_heatmap_doublings"
-							data-i18n="ui_typing.btn_doublings_included"
-						></button>
-					</p>
-					<div id="sfb_heatmap_container" style="width: 100%"></div>
-				</div>
-			</div>
-
-			<section id="media_keys_container" hidden style="margin-bottom: 16px"></section>
-
-			<!-- Calendrier d’activité : 12 mois glissants. Intensité = caractères tapés ce jour-là. -->
-			<div id="activity_calendar_container" style="margin-bottom: 16px"></div>
-
-			<!-- Heatmap heure × jour de semaine : volume / cadence par créneau, agrégé sur tout l'historique. -->
-			<div id="hour_weekday_heatmap_container" style="margin-bottom: 16px"></div>
-
-			<!-- Expanded KPI row: Distance des doigts + Redoublements, placés sous le graphique
-			     Origine des frappes pour rester dans le contexte des données analysées. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-dist" id="dist_card">
-					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_finger_dist"></h2>
-						<p class="stat-value stat-value-tip" id="dist_val">
-							0 <span class="stat-unit" data-i18n="ui_typing.unit_km"></span>
-						</p>
-						<p class="stat-details" id="dist_loading" data-i18n="ui_typing.loading"></p>
-						<dl class="stat-details-split" id="dist_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_top_finger">
-								<dt class="split-label" data-i18n="ui_typing.lbl_most_active_finger"></dt>
-								<dd class="split-val"><strong id="dist_top_finger">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_hand_balance">
-								<dt class="split-label" data-i18n="ui_typing.lbl_hand_balance"></dt>
-								<dd class="split-val"><strong id="dist_hand_balance">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="dist_fingers_container">
-						<!-- Table injected by render_dist_table() -->
-					</div>
-				</section>
-
-				<section class="expanded-kpi-block card-rep" id="rep_card">
-					<header class="ekpi-header">
-						<h2 data-i18n="ui_typing.h2_doublings"></h2>
-						<p class="stat-value stat-value-tip" id="rep_val">0<span class="stat-unit">%</span></p>
-						<p class="stat-details" id="rep_loading" data-i18n="ui_typing.loading"></p>
-						<dl class="stat-details-split" id="rep_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_rep_total">
-								<dt class="split-label" data-i18n="ui_typing.lbl_total"></dt>
-								<dd class="split-val">
-									<strong id="rep_pct">0 <span data-i18n="ui_typing.lbl_doublings"></span></strong>
-								</dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_rep_via_star">
-								<dt class="split-label" data-i18n="ui_typing.lbl_via_magic_key"></dt>
-								<dd class="split-val">
-									<strong id="rep_hs_pct">0%</strong>
-									<small class="split-sub" id="rep_hs_raw"></small>
-								</dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="rep_doublings_container">
-						<!-- Table injected by render_rep_table() -->
-					</div>
-				</section>
-
-				<section class="expanded-kpi-block card-sfb" id="sfb_card">
-					<header class="ekpi-header">
-						<h2>
-							SFBs
-							<button
-								id="sfb_same_key_btn"
-								class="filter-btn sfb-toggle-btn active"
-								onclick="toggle_sfb_same_key()"
-								data-i18n-title="ui_typing.title_sfb_doublings"
-								data-i18n="ui_typing.btn_doublings_included"
-							></button>
-						</h2>
-						<p class="stat-value stat-value-tip" id="sfb_val">0<span class="stat-unit">%</span></p>
-						<p class="stat-details" id="sfb_loading" data-i18n="ui_typing.loading"></p>
-						<dl class="stat-details-split" id="sfb_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_sfbs_raw">
-								<dt class="split-label" data-i18n="ui_typing.lbl_sfbs_raw"></dt>
-								<dd class="split-val"><strong id="sfb_pct">0 SFBs</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_sfbs_avoided">
-								<dt
-									class="split-label"
-									style="font-size: 11px"
-									data-i18n="ui_typing.lbl_via_hotstrings"
-								></dt>
-								<dd class="split-val">
-									<strong id="sfb_avoided" style="font-size: 11px; color: var(--kpi-hs-ink)"
-										>0</strong
-									>
-								</dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="sfb_pairs_container">
-						<!-- Table injected by render_sfb_table() -->
-					</div>
-				</section>
-			</div>
-
-			<!-- Ergonomie bigrammes : SHB / SHU, LSB, ciseaux, roulements. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-ergo-bigram" id="ergo_bigram_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_bigram_ergo"></span>
-							<button
-								type="button"
-								class="tooltip stat-inline-tooltip"
-								id="ergo_bigram_info"
-							></button>
-						</h2>
-						<p class="stat-value" id="ergo_shu_val">0<span class="stat-unit">% SHU</span></p>
-						<p
-							class="stat-details"
-							id="ergo_bigram_loading"
-							data-i18n="ui_typing.loading_ellipsis"
-						></p>
-						<dl class="stat-details-split" id="ergo_bigram_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_inward_roll">
-								<dt class="split-label" data-i18n="ui_typing.lbl_roll_in"></dt>
-								<dd class="split-val"><strong id="ergo_roll_in_pct">0%</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_outward_roll">
-								<dt class="split-label" data-i18n="ui_typing.lbl_roll_out"></dt>
-								<dd class="split-val"><strong id="ergo_roll_out_pct">0%</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_lsb">
-								<dt class="split-label">LSB</dt>
-								<dd class="split-val"><strong id="ergo_lsb_pct">0%</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_scissors">
-								<dt class="split-label" data-i18n="ui_typing.lbl_scissors"></dt>
-								<dd class="split-val"><strong id="ergo_scissor_pct">0%</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="ergo_bigram_table_container"></div>
-				</section>
-			</div>
-
-			<!-- Ergonomie trigrammes : SFS, SKS, redirections, mauvaises redirections. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-ergo-trigram" id="ergo_trigram_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_trigram_ergo"></span>
-							<button
-								type="button"
-								class="tooltip stat-inline-tooltip"
-								id="ergo_trigram_info"
-							></button>
-						</h2>
-						<p class="stat-value" id="ergo_trigram_val">0<span class="stat-unit">%</span></p>
-						<p
-							class="stat-details"
-							id="ergo_trigram_loading"
-							data-i18n="ui_typing.loading_ellipsis"
-						></p>
-						<dl class="stat-details-split" id="ergo_trigram_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_sfs">
-								<dt class="split-label">SFS</dt>
-								<dd class="split-val"><strong id="ergo_sfs_pct">0%</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_sks">
-								<dt class="split-label">SKS</dt>
-								<dd class="split-val"><strong id="ergo_sks_pct">0%</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_redirect">
-								<dt class="split-label" data-i18n="ui_typing.lbl_redir"></dt>
-								<dd class="split-val"><strong id="ergo_redir_pct">0%</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_bad_redirect">
-								<dt class="split-label" data-i18n="ui_typing.lbl_bad_redir"></dt>
-								<dd class="split-val"><strong id="ergo_bad_redir_pct">0%</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="ergo_trigram_table_container"></div>
-				</section>
-			</div>
-
-			<!-- Erreurs : top des séquences les plus corrigées. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-errors" id="errors_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_error_bigrams"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="errors_info"></button>
-						</h2>
-						<p class="stat-value" id="errors_val">
-							0<span class="stat-unit" data-i18n="ui_typing.unit_global_rate"></span>
-						</p>
-						<p class="stat-details" id="errors_loading" data-i18n="ui_typing.loading_ellipsis"></p>
-						<dl class="stat-details-split" id="errors_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_error_bigrams">
-								<dt class="split-label" data-i18n="ui_typing.lbl_corrected_bigrams"></dt>
-								<dd class="split-val"><strong id="errors_total">0</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_worst_bigram">
-								<dt class="split-label" data-i18n="ui_typing.lbl_worst_bigram"></dt>
-								<dd class="split-val"><strong id="errors_worst">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_cascades">
-								<dt class="split-label" data-i18n="ui_typing.lbl_cascades"></dt>
-								<dd class="split-val"><strong id="errors_cascades">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_recovery">
-								<dt class="split-label" data-i18n="ui_typing.lbl_recovery_time"></dt>
-								<dd class="split-val"><strong id="errors_recovery">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="errors_bigrams_container"></div>
-				</section>
-			</div>
-
-			<!-- Productivité HS / IA. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-roi" id="roi_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_hs_ai_prod"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="roi_info"></button>
-						</h2>
-						<p class="stat-value" id="roi_val">
-							0<span class="stat-unit" data-i18n="ui_typing.unit_chars_saved"></span>
-						</p>
-						<p class="stat-details" id="roi_loading" data-i18n="ui_typing.loading_ellipsis"></p>
-						<dl class="stat-details-split" id="roi_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_time_saved">
-								<dt class="split-label" data-i18n="ui_typing.lbl_time_saved"></dt>
-								<dd class="split-val"><strong id="roi_time_saved">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_via_hotstrings">
-								<dt class="split-label" data-i18n="ui_typing.lbl_via_hotstrings"></dt>
-								<dd class="split-val">
-									<strong id="roi_hs_saved" style="color: var(--kpi-hs-ink)">0</strong>
-								</dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_via_ai">
-								<dt class="split-label" data-i18n="ui_typing.lbl_via_ai"></dt>
-								<dd class="split-val">
-									<strong id="roi_llm_saved" style="color: var(--kpi-llm-ink)">0</strong>
-								</dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_ai_acceptance">
-								<dt class="split-label" data-i18n="ui_typing.lbl_ai_acceptance"></dt>
-								<dd class="split-val"><strong id="roi_llm_acc">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-				</section>
-			</div>
-
-			<!-- Habitude hotstrings : fréquence, progression, classement. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-hs-habit" id="hs_habit_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_hs_habit"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="hs_habit_info"></button>
-						</h2>
-						<p class="stat-value" id="hs_habit_val">
-							0<span class="stat-unit" data-i18n="ui_typing.unit_per_1000_chars"></span>
-						</p>
-						<p
-							class="stat-details"
-							id="hs_habit_loading"
-							data-i18n="ui_typing.loading_ellipsis"
-						></p>
-						<dl class="stat-details-split" id="hs_habit_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_hs_change">
-								<dt class="split-label" data-i18n="ui_typing.lbl_hs_change"></dt>
-								<dd class="split-val"><strong id="hs_habit_change">—</strong></dd>
-							</div>
-							<div class="split-col">
-								<dt class="split-label" data-i18n="ui_typing.lbl_hs_uses"></dt>
-								<dd class="split-val"><strong id="hs_habit_uses">0</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_time_saved">
-								<dt class="split-label" data-i18n="ui_typing.lbl_time_saved"></dt>
-								<dd class="split-val"><strong id="hs_habit_time">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="hs-rankings" id="hs_ranking_container" hidden></div>
-					<p class="hs-ranking-note" id="hs_ranking_note" role="status" hidden></p>
-				</section>
-			</div>
-
-			<!-- Lexique : richesse du vocabulaire et longueur des mots. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-lexical" id="lexical_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_lexicon"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="lexical_info"></button>
-						</h2>
-						<p class="stat-value" id="lexical_val">
-							0<span class="stat-unit" data-i18n="ui_typing.unit_richness"></span>
-						</p>
-						<p class="stat-details" id="lexical_loading" data-i18n="ui_typing.loading_ellipsis"></p>
-						<dl class="stat-details-split" id="lexical_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_unique_words">
-								<dt class="split-label" data-i18n="ui_typing.lbl_unique_words"></dt>
-								<dd class="split-val"><strong id="lexical_unique">0</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_total_words">
-								<dt class="split-label" data-i18n="ui_typing.lbl_total_words"></dt>
-								<dd class="split-val"><strong id="lexical_total">0</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_avg_word_length">
-								<dt class="split-label" data-i18n="ui_typing.lbl_avg_length"></dt>
-								<dd class="split-val"><strong id="lexical_avg_len">0</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_top_word">
-								<dt class="split-label" data-i18n="ui_typing.lbl_top_word"></dt>
-								<dd class="split-val"><strong id="lexical_top">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="lexical_distribution_container"></div>
-				</section>
-			</div>
-			<!-- Rythme & rafales : longueur des bursts, vitesse pic, régularité du tempo. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-rhythm" id="rhythm_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_rhythm"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="rhythm_info"></button>
-						</h2>
-						<p class="stat-value" id="rhythm_val">
-							0<span class="stat-unit" data-i18n="ui_typing.unit_cpm_burst"></span>
-						</p>
-						<p class="stat-details" id="rhythm_loading" data-i18n="ui_typing.loading_ellipsis"></p>
-						<dl class="stat-details-split" id="rhythm_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_longest_burst">
-								<dt class="split-label" data-i18n="ui_typing.lbl_longest_burst"></dt>
-								<dd class="split-val"><strong id="rhythm_max_chars">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_burst_count">
-								<dt class="split-label" data-i18n="ui_typing.lbl_total_bursts"></dt>
-								<dd class="split-val"><strong id="rhythm_count">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_burst_interval">
-								<dt class="split-label" data-i18n="ui_typing.lbl_avg_delay"></dt>
-								<dd class="split-val"><strong id="rhythm_mean_delay">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_rhythm_cv">
-								<dt class="split-label" data-i18n="ui_typing.lbl_regularity"></dt>
-								<dd class="split-val"><strong id="rhythm_cv">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="rhythm_distribution_container"></div>
-				</section>
-			</div>
-			<!-- Séances : blocs de typing détectés (gap < 5 min). -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-sessions" id="sessions_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_sessions"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="sessions_info"></button>
-						</h2>
-						<p class="stat-value" id="sessions_val">
-							0<span class="stat-unit" data-i18n="ui_typing.unit_sessions"></span>
-						</p>
-						<p
-							class="stat-details"
-							id="sessions_loading"
-							data-i18n="ui_typing.loading_ellipsis"
-						></p>
-						<dl class="stat-details-split" id="sessions_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_active_time">
-								<dt class="split-label" data-i18n="ui_typing.lbl_total_active_time"></dt>
-								<dd class="split-val"><strong id="sessions_total_time">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_longest_session_duration">
-								<dt class="split-label" data-i18n="ui_typing.lbl_longest_time"></dt>
-								<dd class="split-val"><strong id="sessions_longest_time">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_longest_session_chars">
-								<dt class="split-label" data-i18n="ui_typing.lbl_longest_chars"></dt>
-								<dd class="split-val"><strong id="sessions_longest_chars">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_avg_session">
-								<dt class="split-label" data-i18n="ui_typing.lbl_avg_duration"></dt>
-								<dd class="split-val"><strong id="sessions_avg_time">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-				</section>
-			</div>
-			<!-- Records personnels : meilleurs scores, sur toute la base de données (ignorent le filtre de dates). -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-records" id="records_card">
+			<section
+				class="page-view subject-blue"
+				id="view_records"
+				data-tab="summary"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="expanded-kpi-block page-wide" id="records_card">
 					<header class="ekpi-header">
 						<h2>
 							<span data-i18n="ui_typing.h2_records"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="records_info"></button>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_records"
+							></button>
 						</h2>
 						<p class="stat-value" id="records_val">
 							0<span class="stat-unit" data-i18n="ui_typing.unit_cpm_record"></span>
@@ -811,70 +351,59 @@
 						</dl>
 					</header>
 				</section>
-			</div>
-			<!-- Mix de caractères : répartition lettres / chiffres / ponctuation / espaces / autres. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-charmix" id="charmix_card">
-					<header class="ekpi-header">
-						<h2>
-							<span data-i18n="ui_typing.h2_char_mix"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="charmix_info"></button>
-						</h2>
-						<p class="stat-value" id="charmix_val">—</p>
-						<p class="stat-details" id="charmix_loading" data-i18n="ui_typing.loading_ellipsis"></p>
-						<dl class="stat-details-split" id="charmix_details" style="display: none">
-							<div class="split-col" data-i18n-title="ui_typing.title_chars_letters">
-								<dt
-									class="split-label"
-									style="color: rgb(96, 165, 250)"
-									data-i18n="ui_typing.lbl_letters"
-								></dt>
-								<dd class="split-val"><strong id="charmix_letter">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_chars_digits">
-								<dt
-									class="split-label"
-									style="color: rgb(251, 191, 36)"
-									data-i18n="ui_typing.lbl_digits"
-								></dt>
-								<dd class="split-val"><strong id="charmix_digit">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_chars_punct">
-								<dt
-									class="split-label"
-									style="color: rgb(248, 113, 113)"
-									data-i18n="ui_typing.lbl_punctuation"
-								></dt>
-								<dd class="split-val"><strong id="charmix_punct">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_chars_spaces">
-								<dt
-									class="split-label"
-									style="color: var(--ekpi-roi-ink)"
-									data-i18n="ui_typing.lbl_spaces"
-								></dt>
-								<dd class="split-val"><strong id="charmix_space">—</strong></dd>
-							</div>
-							<div class="split-col" data-i18n-title="ui_typing.title_chars_other">
-								<dt
-									class="split-label"
-									style="color: rgb(168, 162, 158)"
-									data-i18n="ui_typing.lbl_others"
-								></dt>
-								<dd class="split-val"><strong id="charmix_other">—</strong></dd>
-							</div>
-						</dl>
-					</header>
-					<div class="ekpi-table-wrap" id="charmix_bar_container"></div>
+			</section>
+			<section
+				class="page-view subject-orange"
+				id="view_speed"
+				data-tab="typing"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="global_card stat-card" id="global_card">
+					<h2><span data-i18n="ui_typing.h2_speed"></span> <span id="wpm_trend"></span></h2>
+					<p class="stat-value stat-value-stack" id="wpm_val" style="margin: 5px 0">0</p>
+					<ul class="stat-details" id="global_details">
+						<li>
+							<strong>0</strong>
+							<span
+								class="stat-unit"
+								style="font-size: 0.9em"
+								data-i18n="ui_typing.unit_keyspressed"
+							></span>
+						</li>
+					</ul>
+					<p id="wpm_words_sub" class="stat-sub"></p>
 				</section>
-			</div>
-			<!-- Apps : vitesse moyenne, volume et co-occurrence par application. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-apps" id="apps_card">
+				<section class="chart-row-block is-speed">
+					<header class="chart-row-block-header">
+						<div class="chart-title">
+							<h3 id="wpm_chart_title" data-i18n="ui_typing.h3_speed"></h3>
+							<p class="chart-help" data-i18n="ui_typing.pinch_hint"></p>
+						</div>
+						<button
+							class="tab-btn"
+							onclick="reset_chart_zoom('wpm')"
+							data-i18n="ui_typing.btn_restore_zoom"
+						></button>
+					</header>
+					<div class="chart-row-block-canvas">
+						<canvas
+							id="wpm_chart"
+							role="img"
+							aria-labelledby="wpm_chart_title chart_alternative"
+							class="chart-fill"
+						></canvas>
+					</div>
+				</section>
+				<section class="expanded-kpi-block page-wide" id="apps_card">
 					<header class="ekpi-header">
 						<h2>
 							<span data-i18n="ui_typing.h2_app_activity"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="apps_info"></button>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_apps"
+							></button>
 						</h2>
 						<p class="stat-value" id="apps_val">
 							0<span class="stat-unit" data-i18n="ui_typing.unit_active_apps"></span>
@@ -905,14 +434,390 @@
 					</header>
 					<div class="ekpi-table-wrap" id="apps_table_container"></div>
 				</section>
-			</div>
-			<!-- Santé & Ergonomie : indicateurs de fatigue, déséquilibres, charge cumulée. -->
-			<div class="expanded-kpi-row">
-				<section class="expanded-kpi-block card-wellness" id="wellness_card">
+			</section>
+			<section
+				class="page-view subject-orange"
+				id="view_errors"
+				data-tab="typing"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="chart-row-block is-precision">
+					<header class="chart-row-block-header">
+						<div class="chart-title">
+							<h3 id="precision_chart_title" data-i18n="ui_typing.h3_precision"></h3>
+							<button
+								type="button"
+								id="precision_info"
+								class="tooltip stat-inline-tooltip"
+							></button>
+							<p class="chart-help" data-i18n="ui_typing.pinch_hint"></p>
+						</div>
+						<button
+							class="tab-btn"
+							onclick="reset_chart_zoom('precision')"
+							data-i18n="ui_typing.btn_restore_zoom"
+						></button>
+					</header>
+					<div class="chart-row-block-canvas">
+						<canvas
+							id="precision_chart"
+							role="img"
+							aria-labelledby="precision_chart_title chart_alternative"
+							class="chart-fill"
+						></canvas>
+					</div>
+				</section>
+				<section class="expanded-kpi-block" id="errors_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_error_bigrams"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_errors"
+							></button>
+						</h2>
+						<p class="stat-value" id="errors_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_global_rate"></span>
+						</p>
+						<p class="stat-details" id="errors_loading" data-i18n="ui_typing.loading_ellipsis"></p>
+						<dl class="stat-details-split" id="errors_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_error_bigrams">
+								<dt class="split-label" data-i18n="ui_typing.lbl_corrected_bigrams"></dt>
+								<dd class="split-val"><strong id="errors_total">0</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_worst_bigram">
+								<dt class="split-label" data-i18n="ui_typing.lbl_worst_bigram"></dt>
+								<dd class="split-val"><strong id="errors_worst">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_cascades">
+								<dt class="split-label" data-i18n="ui_typing.lbl_cascades"></dt>
+								<dd class="split-val"><strong id="errors_cascades">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_recovery">
+								<dt class="split-label" data-i18n="ui_typing.lbl_recovery_time"></dt>
+								<dd class="split-val"><strong id="errors_recovery">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="errors_bigrams_container"></div>
+				</section>
+			</section>
+			<section
+				class="page-view subject-orange"
+				id="view_rhythm"
+				data-tab="typing"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<div class="page-wide" id="hour_weekday_heatmap_container"></div>
+				<section class="expanded-kpi-block page-wide" id="rhythm_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_rhythm"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_rhythm"
+							></button>
+						</h2>
+						<p class="stat-value" id="rhythm_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_cpm_burst"></span>
+						</p>
+						<p class="stat-details" id="rhythm_loading" data-i18n="ui_typing.loading_ellipsis"></p>
+						<dl class="stat-details-split" id="rhythm_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_longest_burst">
+								<dt class="split-label" data-i18n="ui_typing.lbl_longest_burst"></dt>
+								<dd class="split-val"><strong id="rhythm_max_chars">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_burst_count">
+								<dt class="split-label" data-i18n="ui_typing.lbl_total_bursts"></dt>
+								<dd class="split-val"><strong id="rhythm_count">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_burst_interval">
+								<dt class="split-label" data-i18n="ui_typing.lbl_avg_delay"></dt>
+								<dd class="split-val"><strong id="rhythm_mean_delay">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_rhythm_cv">
+								<dt class="split-label" data-i18n="ui_typing.lbl_regularity"></dt>
+								<dd class="split-val"><strong id="rhythm_cv">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="rhythm_distribution_container"></div>
+				</section>
+			</section>
+			<section
+				class="page-view subject-orange"
+				id="view_sessions"
+				data-tab="typing"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="expanded-kpi-block page-wide" id="sessions_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_sessions"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_sessions"
+							></button>
+						</h2>
+						<p class="stat-value" id="sessions_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_sessions"></span>
+						</p>
+						<p
+							class="stat-details"
+							id="sessions_loading"
+							data-i18n="ui_typing.loading_ellipsis"
+						></p>
+						<dl class="stat-details-split" id="sessions_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_active_time">
+								<dt class="split-label" data-i18n="ui_typing.lbl_total_active_time"></dt>
+								<dd class="split-val"><strong id="sessions_total_time">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_longest_session_duration">
+								<dt class="split-label" data-i18n="ui_typing.lbl_longest_time"></dt>
+								<dd class="split-val"><strong id="sessions_longest_time">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_longest_session_chars">
+								<dt class="split-label" data-i18n="ui_typing.lbl_longest_chars"></dt>
+								<dd class="split-val"><strong id="sessions_longest_chars">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_avg_session">
+								<dt class="split-label" data-i18n="ui_typing.lbl_avg_duration"></dt>
+								<dd class="split-val"><strong id="sessions_avg_time">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+				</section>
+			</section>
+			<section
+				class="page-view subject-red"
+				id="view_keyboard"
+				data-tab="fingers"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<div class="heatmaps-row page-wide">
+					<section
+						class="page-card"
+						id="kc_heatmap_container"
+						aria-labelledby="kc_heatmap_caption"
+					></section>
+					<section class="page-card" aria-labelledby="sfb_heatmap_caption">
+						<div id="sfb_heatmap_container"></div>
+						<button
+							type="button"
+							id="sfb_heatmap_same_key_btn"
+							class="filter-btn sfb-toggle-btn active"
+							onclick="toggle_sfb_heatmap_same_key()"
+							data-i18n-title="ui_typing.title_sfb_heatmap_doublings"
+							data-i18n="ui_typing.btn_doublings_included"
+						></button>
+						<button
+							type="button"
+							class="filter-btn sfb-toggle-btn"
+							aria-pressed="false"
+							onclick="toggle_function_row(this)"
+							data-i18n="ui_typing.btn_function_row"
+						></button>
+					</section>
+				</div>
+				<section class="page-wide" id="media_keys_container" hidden></section>
+			</section>
+			<section
+				class="page-view subject-red"
+				id="view_load"
+				data-tab="fingers"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="expanded-kpi-block page-wide" id="dist_card">
+					<header class="ekpi-header">
+						<h2 data-i18n="ui_typing.h2_finger_dist"></h2>
+						<p class="stat-value stat-value-tip" id="dist_val">
+							0 <span class="stat-unit" data-i18n="ui_typing.unit_km"></span>
+						</p>
+						<p class="stat-details" id="dist_loading" data-i18n="ui_typing.loading"></p>
+						<dl class="stat-details-split" id="dist_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_top_finger">
+								<dt class="split-label" data-i18n="ui_typing.lbl_most_active_finger"></dt>
+								<dd class="split-val"><strong id="dist_top_finger">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_hand_balance">
+								<dt class="split-label" data-i18n="ui_typing.lbl_hand_balance"></dt>
+								<dd class="split-val"><strong id="dist_hand_balance">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="dist_fingers_container">
+						<!-- Table injected by render_dist_table() -->
+					</div>
+				</section>
+			</section>
+			<section
+				class="page-view subject-red"
+				id="view_sequences"
+				data-tab="fingers"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="expanded-kpi-block" id="sfb_card">
+					<header class="ekpi-header">
+						<h2>
+							SFBs
+							<button
+								id="sfb_same_key_btn"
+								class="filter-btn sfb-toggle-btn active"
+								onclick="toggle_sfb_same_key()"
+								data-i18n-title="ui_typing.title_sfb_doublings"
+								data-i18n="ui_typing.btn_doublings_included"
+							></button>
+						</h2>
+						<p class="stat-value stat-value-tip" id="sfb_val">0<span class="stat-unit">%</span></p>
+						<p class="stat-details" id="sfb_loading" data-i18n="ui_typing.loading"></p>
+						<dl class="stat-details-split" id="sfb_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_sfbs_raw">
+								<dt class="split-label" data-i18n="ui_typing.lbl_sfbs_raw"></dt>
+								<dd class="split-val"><strong id="sfb_pct">0 SFBs</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_sfbs_avoided">
+								<dt
+									class="split-label"
+									style="font-size: 11px"
+									data-i18n="ui_typing.lbl_via_hotstrings"
+								></dt>
+								<dd class="split-val">
+									<strong id="sfb_avoided" style="font-size: 11px; color: var(--subject-accent)"
+										>0</strong
+									>
+								</dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="sfb_pairs_container">
+						<!-- Table injected by render_sfb_table() -->
+					</div>
+				</section>
+				<section class="expanded-kpi-block" id="rep_card">
+					<header class="ekpi-header">
+						<h2 data-i18n="ui_typing.h2_doublings"></h2>
+						<p class="stat-value stat-value-tip" id="rep_val">0<span class="stat-unit">%</span></p>
+						<p class="stat-details" id="rep_loading" data-i18n="ui_typing.loading"></p>
+						<dl class="stat-details-split" id="rep_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_rep_total">
+								<dt class="split-label" data-i18n="ui_typing.lbl_total"></dt>
+								<dd class="split-val">
+									<strong id="rep_pct">0 <span data-i18n="ui_typing.lbl_doublings"></span></strong>
+								</dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_rep_via_star">
+								<dt class="split-label" data-i18n="ui_typing.lbl_via_magic_key"></dt>
+								<dd class="split-val">
+									<strong id="rep_hs_pct">0%</strong>
+									<small class="split-sub" id="rep_hs_raw"></small>
+								</dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="rep_doublings_container">
+						<!-- Table injected by render_rep_table() -->
+					</div>
+				</section>
+				<section class="expanded-kpi-block" id="ergo_bigram_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_bigram_ergo"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_ergo_bigram"
+							></button>
+						</h2>
+						<p class="stat-value" id="ergo_shu_val">0<span class="stat-unit">% SHU</span></p>
+						<p
+							class="stat-details"
+							id="ergo_bigram_loading"
+							data-i18n="ui_typing.loading_ellipsis"
+						></p>
+						<dl class="stat-details-split" id="ergo_bigram_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_inward_roll">
+								<dt class="split-label" data-i18n="ui_typing.lbl_roll_in"></dt>
+								<dd class="split-val"><strong id="ergo_roll_in_pct">0%</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_outward_roll">
+								<dt class="split-label" data-i18n="ui_typing.lbl_roll_out"></dt>
+								<dd class="split-val"><strong id="ergo_roll_out_pct">0%</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_lsb">
+								<dt class="split-label">LSB</dt>
+								<dd class="split-val"><strong id="ergo_lsb_pct">0%</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_scissors">
+								<dt class="split-label" data-i18n="ui_typing.lbl_scissors"></dt>
+								<dd class="split-val"><strong id="ergo_scissor_pct">0%</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="ergo_bigram_table_container"></div>
+				</section>
+				<section class="expanded-kpi-block" id="ergo_trigram_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_trigram_ergo"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_ergo_trigram"
+							></button>
+						</h2>
+						<p class="stat-value" id="ergo_trigram_val">0<span class="stat-unit">%</span></p>
+						<p
+							class="stat-details"
+							id="ergo_trigram_loading"
+							data-i18n="ui_typing.loading_ellipsis"
+						></p>
+						<dl class="stat-details-split" id="ergo_trigram_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_sfs">
+								<dt class="split-label">SFS</dt>
+								<dd class="split-val"><strong id="ergo_sfs_pct">0%</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_sks">
+								<dt class="split-label">SKS</dt>
+								<dd class="split-val"><strong id="ergo_sks_pct">0%</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_redirect">
+								<dt class="split-label" data-i18n="ui_typing.lbl_redir"></dt>
+								<dd class="split-val"><strong id="ergo_redir_pct">0%</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_bad_redirect">
+								<dt class="split-label" data-i18n="ui_typing.lbl_bad_redir"></dt>
+								<dd class="split-val"><strong id="ergo_bad_redir_pct">0%</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="ergo_trigram_table_container"></div>
+				</section>
+			</section>
+			<section
+				class="page-view subject-red"
+				id="view_health"
+				data-tab="fingers"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="expanded-kpi-block page-wide" id="wellness_card">
 					<header class="ekpi-header">
 						<h2>
 							<span data-i18n="ui_typing.h2_health"></span>
-							<button type="button" class="tooltip stat-inline-tooltip" id="wellness_info"></button>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_wellness"
+							></button>
 						</h2>
 						<p class="stat-value" id="wellness_val">—</p>
 						<p
@@ -953,391 +858,648 @@
 					</header>
 					<div class="ekpi-table-wrap" id="wellness_finger_load_container"></div>
 				</section>
-			</div>
-
-			<h2 id="tables_heading" class="theme-sr-only" data-i18n="ui_typing.tables_heading"></h2>
-			<div class="tabs-group" role="tablist" aria-labelledby="tables_heading">
-				<div class="tabs tabs-row" role="none">
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_kc"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="kc"
-						onclick="switch_tab('kc')"
-						data-i18n="ui_typing.tab_keycodes"
-					></button>
-					<button
-						class="tab-btn active"
-						role="tab"
-						id="tab_c"
-						aria-selected="true"
-						aria-controls="metrics_table_panel"
-						tabindex="0"
-						data-tab="c"
-						onclick="switch_tab('c')"
-						data-i18n="ui_typing.tab_chars"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_bg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="bg"
-						onclick="switch_tab('bg')"
-						data-i18n="ui_typing.tab_bigrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_tg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="tg"
-						onclick="switch_tab('tg')"
-						data-i18n="ui_typing.tab_trigrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_qg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="qg"
-						onclick="switch_tab('qg')"
-						data-i18n="ui_typing.tab_quadgrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_pg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="pg"
-						onclick="switch_tab('pg')"
-						data-i18n="ui_typing.tab_pentagrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_hx"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="hx"
-						onclick="switch_tab('hx')"
-						data-i18n="ui_typing.tab_hexagrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_hp"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="hp"
-						onclick="switch_tab('hp')"
-						data-i18n="ui_typing.tab_heptagrams"
-					></button>
-				</div>
-				<div class="tabs tabs-row" role="none">
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_w"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="w"
-						onclick="switch_tab('w')"
-						data-i18n="ui_typing.tab_words"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_w_bg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="w_bg"
-						onclick="switch_tab('w_bg')"
-						data-i18n="ui_typing.tab_word_bigrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_w_tg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="w_tg"
-						onclick="switch_tab('w_tg')"
-						data-i18n="ui_typing.tab_word_trigrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_w_qg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="w_qg"
-						onclick="switch_tab('w_qg')"
-						data-i18n="ui_typing.tab_word_quadgrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_w_pg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="w_pg"
-						onclick="switch_tab('w_pg')"
-						data-i18n="ui_typing.tab_word_pentagrams"
-					></button>
-				</div>
-				<div class="tabs tabs-row" role="none">
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_mods"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="mods"
-						onclick="switch_tab('mods')"
-						data-i18n="ui_typing.tab_modifiers"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_sc"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="sc"
-						onclick="switch_tab('sc')"
-						data-i18n="ui_typing.tab_shortcuts"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_sc_bg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="sc_bg"
-						onclick="switch_tab('sc_bg')"
-						data-i18n="ui_typing.tab_shortcut_bigrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_sc_tg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="sc_tg"
-						onclick="switch_tab('sc_tg')"
-						data-i18n="ui_typing.tab_shortcut_trigrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_sc_qg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="sc_qg"
-						onclick="switch_tab('sc_qg')"
-						data-i18n="ui_typing.tab_shortcut_quadgrams"
-					></button>
-					<button
-						class="tab-btn"
-						role="tab"
-						id="tab_sc_pg"
-						aria-selected="false"
-						aria-controls="metrics_table_panel"
-						tabindex="-1"
-						data-tab="sc_pg"
-						onclick="switch_tab('sc_pg')"
-						data-i18n="ui_typing.tab_shortcut_pentagrams"
-					></button>
-				</div>
-			</div>
-
+			</section>
 			<section
-				class="table-container"
-				id="metrics_table_panel"
-				role="tabpanel"
-				aria-labelledby="tab_c"
+				class="page-view subject-violet"
+				id="view_gains"
+				data-tab="shortcuts"
+				aria-labelledby="answer_title"
+				hidden
 			>
-				<!-- What became of the selected period's read: announced, and kept in
+				<section class="expanded-kpi-block" id="roi_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_hs_ai_prod"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_roi"
+							></button>
+						</h2>
+						<p class="stat-value" id="roi_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_chars_saved"></span>
+						</p>
+						<p class="stat-details" id="roi_loading" data-i18n="ui_typing.loading_ellipsis"></p>
+						<dl class="stat-details-split" id="roi_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_time_saved">
+								<dt class="split-label" data-i18n="ui_typing.lbl_time_saved"></dt>
+								<dd class="split-val"><strong id="roi_time_saved">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_via_hotstrings">
+								<dt class="split-label" data-i18n="ui_typing.lbl_via_hotstrings"></dt>
+								<dd class="split-val">
+									<strong id="roi_hs_saved" style="color: var(--subject-accent)">0</strong>
+								</dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_via_ai">
+								<dt class="split-label" data-i18n="ui_typing.lbl_via_ai"></dt>
+								<dd class="split-val">
+									<strong id="roi_llm_saved" style="color: var(--subject-accent)">0</strong>
+								</dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_ai_acceptance">
+								<dt class="split-label" data-i18n="ui_typing.lbl_ai_acceptance"></dt>
+								<dd class="split-val"><strong id="roi_llm_acc">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+				</section>
+				<section class="chart-row-block is-origin">
+					<header class="chart-row-block-header">
+						<div class="chart-title">
+							<h3 id="delegation_chart_title" data-i18n="ui_typing.h3_keystroke_origin"></h3>
+							<p class="chart-help" data-i18n="ui_typing.pinch_hint"></p>
+						</div>
+						<button
+							class="tab-btn"
+							onclick="reset_chart_zoom('delegation')"
+							data-i18n="ui_typing.btn_restore_zoom"
+						></button>
+					</header>
+					<div class="chart-row-block-canvas">
+						<canvas
+							class="chart-fill"
+							id="delegation_chart"
+							role="img"
+							aria-labelledby="delegation_chart_title chart_alternative"
+						></canvas>
+					</div>
+				</section>
+			</section>
+			<section
+				class="page-view subject-violet"
+				id="view_hotstrings"
+				data-tab="shortcuts"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="stat-card" id="hs_card">
+					<h2>
+						<span id="hs_title" data-i18n="ui_typing.h2_hs"></span>
+						<span id="hs_trend"></span>
+						<button
+							type="button"
+							class="tooltip stat-inline-tooltip"
+							data-tip="ui_typing.tooltip_hs"
+						></button>
+					</h2>
+					<p class="stat-value" id="hs_val">
+						0 <span class="stat-unit" data-i18n="ui_typing.unit_activations"></span>
+					</p>
+
+					<p class="stat-details" id="hs_loading" data-i18n="ui_typing.loading"></p>
+					<dl class="stat-details-split" id="hs_details" style="display: none">
+						<div class="split-col" data-i18n-title="ui_typing.title_net_hs">
+							<dt class="split-label" data-i18n="ui_typing.lbl_saved"></dt>
+							<dd class="split-val">
+								<strong id="hs_net_val">0</strong>
+								<span data-i18n="ui_typing.unit_keystrokes"></span>
+							</dd>
+						</div>
+						<div class="split-col">
+							<dt class="split-label" data-i18n="ui_typing.lbl_accepted"></dt>
+							<dd class="split-val">
+								<strong id="hs_acc_pct">0%</strong>
+								<small class="split-sub" id="hs_acc_raw">(0/0)</small>
+							</dd>
+						</div>
+					</dl>
+
+					<div class="sparkline-container">
+						<canvas
+							id="hs_sparkline"
+							role="img"
+							aria-labelledby="hs_title sparkline_caption"
+						></canvas>
+					</div>
+				</section>
+				<section class="expanded-kpi-block" id="hs_habit_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_hs_habit"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_hs_habit"
+							></button>
+						</h2>
+						<p class="stat-value" id="hs_habit_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_per_1000_chars"></span>
+						</p>
+						<p
+							class="stat-details"
+							id="hs_habit_loading"
+							data-i18n="ui_typing.loading_ellipsis"
+						></p>
+						<dl class="stat-details-split" id="hs_habit_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_hs_change">
+								<dt class="split-label" data-i18n="ui_typing.lbl_hs_change"></dt>
+								<dd class="split-val"><strong id="hs_habit_change">—</strong></dd>
+							</div>
+							<div class="split-col">
+								<dt class="split-label" data-i18n="ui_typing.lbl_hs_uses"></dt>
+								<dd class="split-val"><strong id="hs_habit_uses">0</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_time_saved">
+								<dt class="split-label" data-i18n="ui_typing.lbl_time_saved"></dt>
+								<dd class="split-val"><strong id="hs_habit_time">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="hs-rankings" id="hs_ranking_container" hidden></div>
+					<p class="hs-ranking-note" id="hs_ranking_note" role="status" hidden></p>
+				</section>
+			</section>
+			<section
+				class="page-view subject-violet"
+				id="view_ai"
+				data-tab="shortcuts"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="stat-card page-wide" id="llm_card">
+					<h2>
+						<span id="llm_title" data-i18n="ui_typing.h2_ai"></span>
+						<span id="llm_trend"></span>
+						<button
+							type="button"
+							class="tooltip stat-inline-tooltip"
+							data-tip="ui_typing.tooltip_llm"
+						></button>
+					</h2>
+					<p class="stat-value" id="llm_val">
+						0 <span class="stat-unit" data-i18n="ui_typing.unit_activations"></span>
+					</p>
+
+					<p class="stat-details" id="llm_loading" data-i18n="ui_typing.loading"></p>
+					<dl class="stat-details-split" id="llm_details" style="display: none">
+						<div class="split-col" data-i18n-title="ui_typing.title_net_llm">
+							<dt class="split-label" data-i18n="ui_typing.lbl_saved"></dt>
+							<dd class="split-val">
+								<strong id="llm_net_val">0</strong>
+								<span data-i18n="ui_typing.unit_keystrokes"></span>
+							</dd>
+						</div>
+						<div class="split-col">
+							<dt class="split-label" data-i18n="ui_typing.lbl_accepted"></dt>
+							<dd class="split-val">
+								<strong id="llm_acc_pct">0%</strong>
+								<small class="split-sub" id="llm_acc_raw">(0/0)</small>
+							</dd>
+						</div>
+					</dl>
+
+					<div class="sparkline-container">
+						<canvas
+							id="llm_sparkline"
+							role="img"
+							aria-labelledby="llm_title sparkline_caption"
+						></canvas>
+					</div>
+				</section>
+			</section>
+			<section
+				class="page-view subject-black"
+				id="view_tables"
+				data-tab="data"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<h2
+					id="tables_heading"
+					class="theme-sr-only page-wide"
+					data-i18n="ui_typing.tables_heading"
+				></h2>
+				<div class="tabs-group page-wide" role="tablist" aria-labelledby="tables_heading">
+					<div class="tabs tabs-row" role="none">
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_kc"
+							aria-controls="metrics_table_panel"
+							data-tab="kc"
+							data-i18n="ui_typing.tab_keycodes"
+						></button>
+						<button
+							class="tab-btn active"
+							role="tab"
+							id="tab_c"
+							aria-selected="true"
+							aria-controls="metrics_table_panel"
+							tabindex="0"
+							data-tab="c"
+							data-i18n="ui_typing.tab_chars"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_bg"
+							aria-controls="metrics_table_panel"
+							data-tab="bg"
+							data-i18n="ui_typing.tab_bigrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_tg"
+							aria-controls="metrics_table_panel"
+							data-tab="tg"
+							data-i18n="ui_typing.tab_trigrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_qg"
+							aria-controls="metrics_table_panel"
+							data-tab="qg"
+							data-i18n="ui_typing.tab_quadgrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_pg"
+							aria-controls="metrics_table_panel"
+							data-tab="pg"
+							data-i18n="ui_typing.tab_pentagrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_hx"
+							aria-controls="metrics_table_panel"
+							data-tab="hx"
+							data-i18n="ui_typing.tab_hexagrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_hp"
+							aria-controls="metrics_table_panel"
+							data-tab="hp"
+							data-i18n="ui_typing.tab_heptagrams"
+						></button>
+					</div>
+					<div class="tabs tabs-row" role="none">
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_w"
+							aria-controls="metrics_table_panel"
+							data-tab="w"
+							data-i18n="ui_typing.tab_words"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_w_bg"
+							aria-controls="metrics_table_panel"
+							data-tab="w_bg"
+							data-i18n="ui_typing.tab_word_bigrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_w_tg"
+							aria-controls="metrics_table_panel"
+							data-tab="w_tg"
+							data-i18n="ui_typing.tab_word_trigrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_w_qg"
+							aria-controls="metrics_table_panel"
+							data-tab="w_qg"
+							data-i18n="ui_typing.tab_word_quadgrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_w_pg"
+							aria-controls="metrics_table_panel"
+							data-tab="w_pg"
+							data-i18n="ui_typing.tab_word_pentagrams"
+						></button>
+					</div>
+					<div class="tabs tabs-row" role="none">
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_mods"
+							aria-controls="metrics_table_panel"
+							data-tab="mods"
+							data-i18n="ui_typing.tab_modifiers"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_sc"
+							aria-controls="metrics_table_panel"
+							data-tab="sc"
+							data-i18n="ui_typing.tab_shortcuts"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_sc_bg"
+							aria-controls="metrics_table_panel"
+							data-tab="sc_bg"
+							data-i18n="ui_typing.tab_shortcut_bigrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_sc_tg"
+							aria-controls="metrics_table_panel"
+							data-tab="sc_tg"
+							data-i18n="ui_typing.tab_shortcut_trigrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_sc_qg"
+							aria-controls="metrics_table_panel"
+							data-tab="sc_qg"
+							data-i18n="ui_typing.tab_shortcut_quadgrams"
+						></button>
+						<button
+							class="tab-btn"
+							role="tab"
+							id="tab_sc_pg"
+							aria-controls="metrics_table_panel"
+							data-tab="sc_pg"
+							data-i18n="ui_typing.tab_shortcut_pentagrams"
+						></button>
+					</div>
+				</div>
+				<section
+					class="table-container page-wide"
+					id="metrics_table_panel"
+					role="tabpanel"
+					aria-labelledby="tab_c"
+				>
+					<!-- What became of the selected period's read: announced, and kept in
 				     view when the read fails and the table shows the previous selection -->
-				<p id="range_status" class="range-status" role="status" aria-live="polite"></p>
-				<table id="metrics_table">
-					<thead>
-						<tr>
-							<th>
-								<div class="th-seq-header">
-									<div class="th-seq-title-row">
-										<button
-											type="button"
-											class="th-sort"
-											onclick="handle_sort('key')"
-											data-i18n="ui_typing.col_seq"
-										></button>
-										<!-- A placeholder vanishes as one types: a shown label
+					<p id="range_status" class="range-status" role="status" aria-live="polite"></p>
+					<table id="metrics_table">
+						<thead>
+							<tr>
+								<th>
+									<div class="th-seq-header">
+										<div class="th-seq-title-row">
+											<button
+												type="button"
+												class="th-sort"
+												onclick="handle_sort('key')"
+												data-i18n="ui_typing.col_seq"
+											></button>
+											<!-- A placeholder vanishes as one types: a shown label
 										     names the field (WCAG 1.3.1, 3.3.2, 2.5.3). -->
-										<label
-											for="search_input"
-											class="search-input-label"
-											data-i18n="ui_typing.search_placeholder"
-										></label>
-										<input
-											type="text"
-											id="search_input"
-											class="search_input"
-											onclick="event.stopPropagation()"
-											onkeyup="handle_search()"
-										/>
+											<p class="search-field">
+												<label for="search_input" data-i18n="ui_typing.search_placeholder"></label>
+												<input
+													type="search"
+													id="search_input"
+													onclick="event.stopPropagation()"
+													onkeyup="handle_search()"
+												/>
+											</p>
+										</div>
+										<small id="total_rows" class="th-stat"></small>
 									</div>
-									<small id="total_rows" class="th-stat"></small>
-								</div>
-							</th>
-							<th>
-								<button
-									type="button"
-									class="th-sort"
-									onclick="handle_sort('count')"
-									data-i18n="ui_typing.col_occ"
-								></button
-								><br />
-								<small id="total_occurrences" class="th-stat"></small>
-							</th>
-							<th class="col-rep">
-								<button
-									type="button"
-									class="th-sort"
-									onclick="handle_sort('rep')"
-									data-i18n="ui_typing.col_rep"
-								></button>
-							</th>
-							<th>
-								<button
-									type="button"
-									class="th-sort"
-									onclick="handle_sort('km')"
-									data-i18n="ui_typing.col_km"
-								></button
-								><br />
-								<small id="col_global_km" class="th-stat"></small>
-							</th>
-							<th>
-								<button
-									type="button"
-									class="th-sort"
-									onclick="handle_sort('freq')"
-									data-i18n="ui_typing.col_freq"
-								></button>
-							</th>
-							<th>
-								<button
-									type="button"
-									class="th-sort"
-									onclick="handle_sort('avg')"
-									data-i18n="ui_typing.col_time"
-								></button
-								><br />
-								<small id="col_global_avg" class="th-stat"></small>
-							</th>
-							<th>
-								<button
-									type="button"
-									class="th-sort"
-									onclick="handle_sort('wpm')"
-									data-i18n="ui_typing.col_wpm"
-								></button>
-								<button type="button" class="tooltip">
-									<svg
-										class="info-icon"
-										aria-hidden="true"
-										xmlns="http://www.w3.org/2000/svg"
-										width="14"
-										height="14"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-									>
-										<circle cx="12" cy="12" r="10"></circle>
-										<line x1="12" y1="16" x2="12" y2="12"></line>
-										<line x1="12" y1="8" x2="12.01" y2="8"></line>
-									</svg>
-									<small class="tooltiptext" data-i18n="ui_typing.tooltip_col_mpm"></small>
-								</button>
-								↕<br />
-								<small id="col_global_wpm" class="th-stat"></small>
-							</th>
-							<th>
-								<button
-									type="button"
-									class="th-sort"
-									onclick="handle_sort('acc')"
-									data-i18n="ui_typing.col_acc"
-								></button>
-								<button type="button" class="tooltip">
-									<svg
-										class="info-icon"
-										aria-hidden="true"
-										xmlns="http://www.w3.org/2000/svg"
-										width="14"
-										height="14"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-									>
-										<circle cx="12" cy="12" r="10"></circle>
-										<line x1="12" y1="16" x2="12" y2="12"></line>
-										<line x1="12" y1="8" x2="12.01" y2="8"></line>
-									</svg>
-									<small class="tooltiptext" data-i18n="ui_typing.tooltip_col_acc"></small>
-								</button>
-								↕<br />
-								<small id="col_global_acc" class="th-stat"></small>
-							</th>
-						</tr>
-					</thead>
-					<tbody id="metrics_table_body">
-						<tr>
-							<td
-								colspan="8"
-								style="text-align: center; color: var(--text-muted); padding: 30px"
-								data-i18n="ui_typing.page_loading"
-							></td>
-						</tr>
-					</tbody>
-				</table>
-				<button
-					type="button"
-					id="metrics_table_more"
-					class="table-more"
-					onclick="draw_more_rows()"
-					hidden
-				></button>
+								</th>
+								<th>
+									<button
+										type="button"
+										class="th-sort"
+										onclick="handle_sort('count')"
+										data-i18n="ui_typing.col_occ"
+									></button
+									><br />
+									<small id="total_occurrences" class="th-stat"></small>
+								</th>
+								<th class="col-rep">
+									<button
+										type="button"
+										class="th-sort"
+										onclick="handle_sort('rep')"
+										data-i18n="ui_typing.col_rep"
+									></button>
+								</th>
+								<th>
+									<button
+										type="button"
+										class="th-sort"
+										onclick="handle_sort('km')"
+										data-i18n="ui_typing.col_km"
+									></button
+									><br />
+									<small id="col_global_km" class="th-stat"></small>
+								</th>
+								<th>
+									<button
+										type="button"
+										class="th-sort"
+										onclick="handle_sort('freq')"
+										data-i18n="ui_typing.col_freq"
+									></button>
+								</th>
+								<th>
+									<button
+										type="button"
+										class="th-sort"
+										onclick="handle_sort('avg')"
+										data-i18n="ui_typing.col_time"
+									></button
+									><br />
+									<small id="col_global_avg" class="th-stat"></small>
+								</th>
+								<th>
+									<button
+										type="button"
+										class="th-sort"
+										onclick="handle_sort('wpm')"
+										data-i18n="ui_typing.col_wpm"
+									></button>
+									<button
+										type="button"
+										class="tooltip"
+										data-tip="ui_typing.tooltip_col_mpm"
+									></button>
+									↕<br />
+									<small id="col_global_wpm" class="th-stat"></small>
+								</th>
+								<th>
+									<button
+										type="button"
+										class="th-sort"
+										onclick="handle_sort('acc')"
+										data-i18n="ui_typing.col_acc"
+									></button>
+									<button
+										type="button"
+										class="tooltip"
+										data-tip="ui_typing.tooltip_col_acc"
+									></button>
+									↕<br />
+									<small id="col_global_acc" class="th-stat"></small>
+								</th>
+							</tr>
+						</thead>
+						<tbody id="metrics_table_body">
+							<tr>
+								<td
+									colspan="8"
+									style="text-align: center; color: var(--text-muted); padding: 30px"
+									data-i18n="ui_typing.page_loading"
+								></td>
+							</tr>
+						</tbody>
+					</table>
+					<button
+						type="button"
+						id="metrics_table_more"
+						class="table-more"
+						onclick="draw_more_rows()"
+						hidden
+					></button>
+				</section>
+			</section>
+			<section
+				class="page-view subject-black"
+				id="view_words"
+				data-tab="data"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="expanded-kpi-block" id="charmix_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_char_mix"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_charmix"
+							></button>
+						</h2>
+						<p class="stat-value" id="charmix_val">—</p>
+						<p class="stat-details" id="charmix_loading" data-i18n="ui_typing.loading_ellipsis"></p>
+						<dl class="stat-details-split" id="charmix_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_chars_letters">
+								<dt class="split-label" data-i18n="ui_typing.lbl_letters"></dt>
+								<dd class="split-val"><strong id="charmix_letter">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_chars_digits">
+								<dt class="split-label" data-i18n="ui_typing.lbl_digits"></dt>
+								<dd class="split-val"><strong id="charmix_digit">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_chars_punct">
+								<dt class="split-label" data-i18n="ui_typing.lbl_punctuation"></dt>
+								<dd class="split-val"><strong id="charmix_punct">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_chars_spaces">
+								<dt class="split-label" data-i18n="ui_typing.lbl_spaces"></dt>
+								<dd class="split-val"><strong id="charmix_space">—</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_chars_other">
+								<dt class="split-label" data-i18n="ui_typing.lbl_others"></dt>
+								<dd class="split-val"><strong id="charmix_other">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="charmix_bar_container"></div>
+				</section>
+				<section class="expanded-kpi-block" id="lexical_card">
+					<header class="ekpi-header">
+						<h2>
+							<span data-i18n="ui_typing.h2_lexicon"></span>
+							<button
+								type="button"
+								class="tooltip stat-inline-tooltip"
+								data-tip="ui_typing.tooltip_lexical"
+							></button>
+						</h2>
+						<p class="stat-value" id="lexical_val">
+							0<span class="stat-unit" data-i18n="ui_typing.unit_richness"></span>
+						</p>
+						<p class="stat-details" id="lexical_loading" data-i18n="ui_typing.loading_ellipsis"></p>
+						<dl class="stat-details-split" id="lexical_details" style="display: none">
+							<div class="split-col" data-i18n-title="ui_typing.title_unique_words">
+								<dt class="split-label" data-i18n="ui_typing.lbl_unique_words"></dt>
+								<dd class="split-val"><strong id="lexical_unique">0</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_total_words">
+								<dt class="split-label" data-i18n="ui_typing.lbl_total_words"></dt>
+								<dd class="split-val"><strong id="lexical_total">0</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_avg_word_length">
+								<dt class="split-label" data-i18n="ui_typing.lbl_avg_length"></dt>
+								<dd class="split-val"><strong id="lexical_avg_len">0</strong></dd>
+							</div>
+							<div class="split-col" data-i18n-title="ui_typing.title_top_word">
+								<dt class="split-label" data-i18n="ui_typing.lbl_top_word"></dt>
+								<dd class="split-val"><strong id="lexical_top">—</strong></dd>
+							</div>
+						</dl>
+					</header>
+					<div class="ekpi-table-wrap" id="lexical_distribution_container"></div>
+				</section>
+			</section>
+			<section
+				class="page-view subject-black"
+				id="view_store"
+				data-tab="data"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="page-card" aria-labelledby="store_title">
+					<h2 id="store_title" data-i18n="ui_typing.store_title"></h2>
+					<p class="page-help" data-i18n="ui_typing.store_help"></p>
+					<menu class="page-actions">
+						<li>
+							<button
+								class="filter-btn"
+								id="btn_metrics_export"
+								onclick="ask_metrics_maintenance('export')"
+								data-i18n="ui_typing.maintenance_export"
+								data-i18n-title="ui_typing.maintenance_export_title"
+							></button>
+						</li>
+						<li>
+							<button
+								class="filter-btn filter-reset"
+								onclick="reset_filters()"
+								data-i18n="ui_typing.btn_reset"
+							></button>
+						</li>
+						<li>
+							<button
+								class="filter-btn filter-reset"
+								id="btn_metrics_purge"
+								onclick="ask_metrics_maintenance('purge')"
+								data-i18n="ui_typing.maintenance_purge"
+								data-i18n-title="ui_typing.maintenance_purge_title"
+							></button>
+						</li>
+					</menu>
+					<p class="maintenance-bar" id="metrics_maintenance_bar" role="status" hidden>
+						<span id="metrics_maintenance_text"></span>
+						<button
+							type="button"
+							class="filter-btn filter-reset"
+							id="btn_maintenance_confirm"
+							onclick="confirm_metrics_maintenance()"
+							data-i18n="ui_typing.maintenance_confirm"
+						></button>
+						<button
+							type="button"
+							class="filter-btn"
+							id="btn_maintenance_cancel"
+							onclick="cancel_metrics_maintenance()"
+							data-i18n="ui_typing.maintenance_cancel"
+						></button>
+					</p>
+				</section>
 			</section>
 		</main>
 
@@ -1430,6 +1592,9 @@
 		<script src="../metrics_freshness.js"></script>
 		<script src="../metrics_chart_values.js"></script>
 		<script src="../dom_utils.js"></script>
+		<script src="../answer_drawing.js"></script>
+		<script src="../answer_charts.js"></script>
+		<script src="../answer_page.js"></script>
 		<!-- Generated from _shared/layouts/data/keycodes/azerty.json (DC-1) — must load before state.js, which reads its KEYCODE_DATA global -->
 		<script src="../_generated/key_names.js"></script>
 		<script src="../key_names.js"></script>
@@ -1437,6 +1602,7 @@
 		<script src="_generated/keystats_tokens.js"></script>
 		<script src="key_tokens.js"></script>
 		<script src="state.js"></script>
+		<script src="answers/view_drawings.js"></script>
 		<script src="../metrics_calendar.js"></script>
 		<script src="../metrics_hotstrings.js"></script>
 		<script src="../_generated/metrics_hotstring_families.js"></script>
@@ -1447,13 +1613,17 @@
 		<script src="data.js"></script>
 		<script src="hotstring_usage.js"></script>
 		<script src="hotstring_habit.js"></script>
+		<script src="time_axis.js"></script>
 		<script src="charts.js"></script>
-		<script src="../_generated/keyviz_bundle.js"></script>
+		<script src="../_generated/keyviz_drawing.js"></script>
 		<script src="../layout_analysis/board/keyviz_board.js"></script>
 		<script src="table_rows.js"></script>
 		<script src="table.js"></script>
 		<script src="heatmap_win.js"></script>
 		<script src="maintenance.js"></script>
+		<script src="answers/answer_parts.js"></script>
+		<script src="answers/answers.js"></script>
+		<script src="find_bar.js"></script>
 		<script src="main.js"></script>
 
 		<!--

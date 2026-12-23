@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -41,7 +42,7 @@ function run(file, args, versionEnv = env) {
 		cwd: ROOT,
 		env: versionEnv,
 		encoding: 'utf8',
-		timeout: 120000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 4 * 1024 * 1024
 	});
 }
@@ -179,7 +180,7 @@ try {
 					cwd: path.join(relocated, `${PKG}-${native}`),
 					env: { ...env, RPM_BUILD_ROOT: installRoot },
 					encoding: 'utf8',
-					timeout: 120000,
+					timeout: HANG_BOUND_MS,
 					maxBuffer: 4 * 1024 * 1024
 				});
 				assert.equal(
@@ -203,7 +204,7 @@ try {
 						cwd: path.join(relocated, `${PKG}-${native}`),
 						env: invalidEnv,
 						encoding: 'utf8',
-						timeout: 15000
+						timeout: HANG_BOUND_MS
 					});
 					assert.notEqual(missingRoot.status, 0, 'an absent canonical RPM root must refuse');
 					assert.match(missingRoot.stderr, /RPM build root unavailable/);

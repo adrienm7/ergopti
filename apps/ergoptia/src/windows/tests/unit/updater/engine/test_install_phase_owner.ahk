@@ -77,7 +77,7 @@ class _UIPO_Fixture {
 			AssertFalse(A_IsCritical, "the genuine result diagnostic must remain interruptible")
 			SetTimer(this.TimerFn, -1)
 			Started := A_TickCount
-			while !this.Done && TickElapsed(Started) < 2000
+			while !this.Done && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(this.Done, "the real timer must admit its successor before old delivery resumes")
 		} catch Any as Failure
@@ -194,7 +194,7 @@ class _UIPO_Fixture {
 		try {
 			Owner.AcquireExclusive()
 			Started := A_TickCount
-			while !this.Done && TickElapsed(Started) < 2000
+			while !this.Done && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(this.Done, "a genuine cancellation timer must cross allocation admission")
 			if IsObject(this.Error)
@@ -228,7 +228,7 @@ class _UIPO_Fixture {
 		try {
 			Owner.Acquire(this.Root)
 			Started := A_TickCount
-			while !this.Done && TickElapsed(Started) < 2000
+			while !this.Done && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(this.Done, "a genuine cancellation timer must cross capture admission")
 			if IsObject(this.Error)
@@ -486,7 +486,7 @@ class _UIPO_RetirementWorker {
 		try {
 			SetTimer(Timer, -1)
 			Started := A_TickCount
-			while !F.Done && TickElapsed(Started) < 2000
+			while !F.Done && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(F.Done, "the real timer must run before termination acknowledges completion")
 		} finally SetTimer(Timer, 0)
@@ -516,7 +516,7 @@ _UIPO_AllocationAdmissionRetired(Owner) {
 		SetTimer(Owner.Fixture.AllocationTimer, -1)
 		if !A_IsCritical {
 			Started := A_TickCount
-			while !Owner.Fixture.Done && TickElapsed(Started) < 2000
+			while !Owner.Fixture.Done && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(Owner.Fixture.Done, "the unprotected guard must yield to an actual cancellation")
 		}

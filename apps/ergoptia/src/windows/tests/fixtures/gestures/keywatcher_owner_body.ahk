@@ -237,7 +237,7 @@ _GKO_NativeRetry() {
 	try {
 		Window.Show()
 		WinActivate("ahk_id " . Window.Hwnd)
-		_GKO_Require(WinWaitActive("ahk_id " . Window.Hwnd, , 2), "the private native target must acquire focus")
+		_GKO_Require(WinWaitActive("ahk_id " . Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "the private native target must acquire focus")
 		Editor.Focus()
 		AdmittedTarget()
 		_GKO.OwnerB := _GKO_Acquire("Left")
@@ -253,7 +253,7 @@ _GKO_NativeRetry() {
 			SendEvent(Key)
 			Typed .= Key
 			Started := A_TickCount
-			while _GKO.Refused == Before && _GKO.OwnerB.InProgress && A_TickCount - Started < 1500
+			while _GKO.Refused == Before && _GKO.OwnerB.InProgress && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(5)
 			; A native length completion can retire capture before its final
 			; OnKeyDown notification is posted. That is the candidate transition,
@@ -278,7 +278,7 @@ _GKO_NativeRetry() {
 		AdmittedTarget()
 		SendEvent("d")
 		Started := A_TickCount
-		while GestureLeftClickHeld && A_TickCount - Started < 1500
+		while GestureLeftClickHeld && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_GKO_Observe("native-next-key-returned")
 		_GKO_Require(!GestureLeftClickHeld && GestureKeyboardHook == 0,
@@ -287,7 +287,7 @@ _GKO_NativeRetry() {
 		_GKO_Require(Typed == Keys && TextStayedEmpty && _GKO.OwnerB.Input == "",
 			"the native observer must keep release recovery alive without collecting any typed text")
 		Started := A_TickCount
-		while Editor.Value != Keys . "d" && A_TickCount - Started < 500
+		while Editor.Value != Keys . "d" && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		_GKO_Require(Editor.Value == Keys . "d", "all observed native keys must pass through normally to the owned Edit")
 		_GKO_Released()

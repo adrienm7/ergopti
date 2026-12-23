@@ -395,6 +395,9 @@ yet; the first run also proves the field run without a click (53c1766514), the r
 - [ ] <!-- field-point: game_keys_held --> **Game keys held (Arch, KDE Plasma Wayland; [decision](docs/memory/maintainer-decisions.md#touches-de-jeu-held-keys-a-choice-per-game-2026-11-26)):** with the emulation over us or fr, a held key in Unciv or an SDL game moves until release with no runaway repeat, a repeat stops with the key; an application listed « physical » with the Ergopti XKB layout installed switches to it while focused and back after, and its tap-holds are skipped while it has the focus. The row is greyed without the installed layout.
 - [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout ([design](packages/layout/format/docs/magic-and-repeat-keys.md)):** with a layout that has a repeat and a magic key, each types its rule from the hotstring buffer (`engine:current_buffer()`); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
 - [ ] <!-- field-point: repeat_magic_text_bound --> **Repeat or magic rule text of 256 characters:** typed through the uinput burst: the whole text arrives; if input drops, lower `types_max` in `analysis_model.json`.
+- [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » greys Optimot and says to install it first; the
+      layout manager shows its author and licence, then downloads it; « Utiliser » then types it, its dead keys included.
+      A dead key pressed twice (its locked mode) works for one character only through XKB: say whether the emulation keeps it on.
 
 ## Layout matrix plan (code work)
 

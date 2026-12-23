@@ -153,6 +153,7 @@ async function checkTarball(packed, dependencies, expected) {
 		await install(project, [packed.file, ...dependencies]);
 		const installed = path.join(project, 'node_modules', ...packed.name.split('/'));
 		const pkg = JSON.parse(fs.readFileSync(path.join(installed, 'package.json'), 'utf8'));
+		assert.match(String(pkg.gitHead), /^[0-9a-f]{40}$/, `${packed.name} names no commit`);
 		checkPrivacy(installed, packed.files, packed.name);
 		await checkEntries(project, installed, pkg);
 		await checkExample(project, installed, packed.name);
@@ -165,7 +166,7 @@ async function checkTarball(packed, dependencies, expected) {
 }
 
 /**
- * Lists the tarballs a package needs: its @ergopti dependencies, and theirs.
+ * Lists the tarballs a package needs: its @ergopti dependencies and peers, and theirs.
  * @param {string} name The package's name.
  * @param {Map<string, {packed: {file: string}, pkg: object}>} all Every packed package.
  * @param {Set<string>} [seen] The names already listed.
@@ -173,7 +174,8 @@ async function checkTarball(packed, dependencies, expected) {
  */
 function dependencyTarballs(name, all, seen = new Set([name])) {
 	const found = [];
-	for (const [dependency, version] of Object.entries(all.get(name).pkg.dependencies ?? {})) {
+	const { dependencies, peerDependencies } = all.get(name).pkg;
+	for (const [dependency, version] of Object.entries({ ...peerDependencies, ...dependencies })) {
 		if (!dependency.startsWith(SCOPE) || seen.has(dependency)) continue;
 		seen.add(dependency);
 		const target = all.get(dependency);
@@ -248,7 +250,20 @@ async function plant(work, edits = {}, ledger = PLANTED_LEDGER) {
  */
 async function selfTest(work) {
 	await plant(work);
+	const owned = path.join(work, 'owned.txt');
+	fs.writeFileSync(owned, 'A licence of its own, someone@mail.invalid.fr\n');
+	const including = (target) => ({
+		'package.json': (text) =>
+			text.replace(
+				'"publishConfig":{',
+				`"publishConfig":{"include":{"${target}":"../${path.basename(owned)}"},`
+			)
+	});
 	await Promise.all([
+		// The included licence is the one published, and it is read like any other file.
+		assert.rejects(plant(work, including('LICENSE')), /LICENSE holds an address/),
+		// "files" lists what is published, an included file too.
+		plant(work, including('unlisted.txt')),
 		assert.rejects(plant(work, {}, null), /does not list it/),
 		assert.rejects(
 			plant(work, {}, { ...PLANTED_LEDGER, files: { LICENSE: true } }),

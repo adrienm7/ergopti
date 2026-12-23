@@ -94,6 +94,38 @@
 					"type": "string",
 					"description": "Layer activated while held: one of [tap_hold.hold_picker].layers. What the layer does is bound in _shared/layouts/data/layers.recommended.toml and the user's layers.toml, not here."
 				},
+				"tap_action_2": {
+					"type": "string",
+					"description": "Tap dance: the action of 2 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"tap_action_3": {
+					"type": "string",
+					"description": "Tap dance: the action of 3 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"tap_action_4": {
+					"type": "string",
+					"description": "Tap dance: the action of 4 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"tap_action_5": {
+					"type": "string",
+					"description": "Tap dance: the action of 5 quick taps, what tap_action takes. Absent or empty: that count types the single tap that many times. A key with no tap-dance field never waits for a second tap."
+				},
+				"hold_after_taps_1": {
+					"type": "string",
+					"description": "Tap dance: the hold after 1 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_taps_2": {
+					"type": "string",
+					"description": "Tap dance: the hold after 2 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_taps_3": {
+					"type": "string",
+					"description": "Tap dance: the hold after 3 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
+				"hold_after_taps_4": {
+					"type": "string",
+					"description": "Tap dance: the hold after 4 quick tap(s), a hold-picker id (a modifier combination such as ctrl+shift, or a layer such as nav) or a tap action run once when the hold starts."
+				},
 				"hold_modifier": {
 					"oneOf": [
 						{

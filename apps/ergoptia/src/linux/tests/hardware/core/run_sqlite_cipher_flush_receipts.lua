@@ -72,7 +72,7 @@ else
 	assert(W.get_meta("linux_next_event_id") == cursor and W.get_revision() == revision)
 	pass("actual PUC Lua refusal precedes all KDF/AES processes and preserves reserved IDs, watermarks and source")
 end
-local deadline = uv.hrtime() + 4000000000
+local deadline = uv.hrtime() + 60e9
 repeat uv.run("nowait"); if K.stop() then break end; uv.sleep(1) until uv.hrtime() >= deadline
 assert(K.stop() and K.get_flush_status().stopping)
 if not rawget(_G, "jit") then

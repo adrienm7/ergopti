@@ -27,6 +27,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -78,7 +79,7 @@ function runLua(driverRoot, body) {
 		cwd: appPath(driverRoot),
 		input: source,
 		encoding: 'utf8',
-		timeout: 20000
+		timeout: HANG_BOUND_MS
 	});
 	if (result.error) throw new Error(`${LUA} could not run: ${result.error.message}`);
 	return result;

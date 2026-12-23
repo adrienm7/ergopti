@@ -85,11 +85,9 @@ _LTE_Run(Body) {
 	}
 }
 
-; Lets the one-shot timer that builds the exchange run, even under a scenario's Critical.
+; Lets the one-shot timer that builds the exchange run.
 _LTE_Pump() {
-	Previous := Critical("Off")
-	Sleep(30)
-	Critical(Previous)
+	TestTimerTurn()
 }
 
 _LTE_Key() {
@@ -224,9 +222,14 @@ _LTE_OneExchange() {
 	_Body(Posts, Lines) {
 		Results := []
 		Auth := LLM_API_PROVIDERS[LTE_PROVIDER]["Auth"]
+		; Critical keeps the exchange's timer out: what is posted meanwhile was posted
+		; by the requesting thread itself.
+		Previous := Critical("On")
 		loop 3
 			LLM_TokenExchange_Prepare(LTE_PROVIDER, Auth, _LTE_Key(), (Ok, Failure) => Results.Push(Ok))
-		AssertEqual(0, Posts.Length, "nothing is signed or posted on the requesting thread")
+		PostedByRequest := Posts.Length
+		Critical(Previous)
+		AssertEqual(0, PostedByRequest, "nothing is signed or posted on the requesting thread")
 		_LTE_Pump()
 		AssertEqual(1, Posts.Length, "three waiters share one exchange")
 		AssertEqual(0, Results.Length, "they wait for it")
@@ -762,7 +765,7 @@ _LTED_Body(Expired, Posts, Lines) {
         Reply := _LTED_Reply.Bind(State, Posts[1], Owner, Expired)
         SetTimer(Reply, -1)
         StartedWait := A_TickCount
-        while !State.TimerDone && TickElapsed(StartedWait) < 3000
+        while !State.TimerDone && TickElapsed(StartedWait) < TEST_NATIVE_SETTLE_TIMEOUT_MS
             Sleep(1)
         AssertTrue(State.TimerDone, "the actual owned answer timer must execute")
         if IsObject(State.Failure)
@@ -1014,7 +1017,7 @@ _LTEWB_Body(Backend, Late, Posts, Lines) {
             ; origin is moved, no Critical region withholds its delivery.
             SetTimer(Observer, -(Budget + 1))
             Started := A_TickCount
-            while !State.Observed && TickElapsed(Started) < 2000
+            while !State.Observed && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(1)
             AssertTrue(State.Observed)
             AssertTrue(_LLM_DeadlineExpired(Origin, Budget))
@@ -1067,7 +1070,7 @@ _LTEWB_Body(Backend, Late, Posts, Lines) {
             if Owner is Map && _LLM_Remote_Async.Has(Id) && _LLM_Remote_Async[Id] == Owner
                 LLM_RemoteCancelAsync(Id)
             StartedCleanup := A_TickCount
-            while !Answered && Posts.Length == 0 && Slot["pending"] && TickElapsed(StartedCleanup) < 1000
+            while !Answered && Posts.Length == 0 && Slot["pending"] && TickElapsed(StartedCleanup) < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(1)
             if !Answered && Posts.Length {
                 ; Settle rather than forget the real token callback. HTTP403
@@ -1106,7 +1109,7 @@ _LTEWDF_WaitBudget(Owner) {
     try {
         SetTimer(Observe, -(Owner["timeout_ms"] + 1))
         Started := A_TickCount
-        while !State.Observed && TickElapsed(Started) < 2000
+        while !State.Observed && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
             Sleep(1)
         AssertTrue(State.Observed)
         AssertTrue(_LLM_DeadlineExpired(Owner["start_tick"], Owner["timeout_ms"]))
@@ -1197,7 +1200,7 @@ _LTEWDF_Body(CancelShort, Posts, Lines) {
                 if Index <= Owners.Length && _LLM_Remote_Async.Has(Id) && _LLM_Remote_Async[Id] == Owners[Index]
                     LLM_RemoteCancelAsync(Id)
             StartedCleanup := A_TickCount
-            while !Answered && Posts.Length == 0 && Slot["pending"] && TickElapsed(StartedCleanup) < 1000
+            while !Answered && Posts.Length == 0 && Slot["pending"] && TickElapsed(StartedCleanup) < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(1)
             if !Answered && Posts.Length {
                 _LTE_Answer(Posts[1], "", 403)
@@ -1280,7 +1283,7 @@ _LTEWBI_Body(Backend, Posts, Lines) {
             if CapturedOwner is Map && _LLM_Remote_Async.Has(CapturedId) && _LLM_Remote_Async[CapturedId] == CapturedOwner
                 LLM_RemoteCancelAsync(CapturedId)
             StartedCleanup := A_TickCount
-            while Posts.Length == 0 && Slot["pending"] && TickElapsed(StartedCleanup) < 1000
+            while Posts.Length == 0 && Slot["pending"] && TickElapsed(StartedCleanup) < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(1)
             if Posts.Length && !Answered {
                 _LTE_Answer(Posts[1], "", 403)

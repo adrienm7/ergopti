@@ -1109,7 +1109,7 @@
 		},
 		{
 			"id": "site-playground",
-			"ordinal": 932,
+			"ordinal": 935,
 			"name": "the site's playground types what its page says to try through the shipped layouts, tap-hold keys and abbreviations, a feature turned off is absent, every registry layout opens, and Tab always leaves the field",
 			"cmd": "node",
 			"args": ["tools/test/test-site-playground.cjs"],
@@ -1117,7 +1117,7 @@
 		},
 		{
 			"id": "site-design",
-			"ordinal": 933,
+			"ordinal": 936,
 			"name": "the site's palette keeps AAA contrast round the hue circle in both themes, its generated colours are fresh, the new pages' styles hold no px, !important, typed colour, ID selector or unlayered rule, ship no script, type no release status, and the code sample on the home page runs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-design.cjs"],
@@ -1125,7 +1125,7 @@
 		},
 		{
 			"id": "site-preferences",
-			"ordinal": 934,
+			"ordinal": 937,
 			"name": "the site's head script restores the kept theme and reading settings before the first paint and survives damaged or refused storage, and the visit counter is one setting that loads and allows nothing while it is empty",
 			"cmd": "node",
 			"args": ["tools/test/test-site-preferences.cjs"],
@@ -1133,7 +1133,7 @@
 		},
 		{
 			"id": "onboarding-typed-english",
-			"ordinal": 935,
+			"ordinal": 938,
 			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts as the setting is recommended",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-typed-english.cjs"],
@@ -1141,7 +1141,7 @@
 		},
 		{
 			"id": "shared-ui-classes-survive-scripts",
-			"ordinal": 940,
+			"ordinal": 943,
 			"name": "no app window script erases, by assigning className, the class its stylesheet selects an element by",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-ui-classes-survive-scripts.cjs"],
@@ -1149,7 +1149,7 @@
 		},
 		{
 			"id": "app-windows-engine-floor",
-			"ordinal": 941,
+			"ordinal": 944,
 			"name": "every app window script calls only functions and regular expressions the oldest supported WebView has",
 			"cmd": "node",
 			"args": ["tools/test/test-app-windows-engine-floor.cjs"],
@@ -1157,11 +1157,43 @@
 		},
 		{
 			"id": "keyboard-sighting",
-			"ordinal": 945,
+			"ordinal": 951,
 			"name": "the rendered keyboard check sees a hand-drawn keyboard by its letters or its key names, and leaves alphabets, keypads and lists alone",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-sighting.cjs"],
 			"repro": "npm run test:keyboard-sighting"
+		},
+		{
+			"id": "site-downloads",
+			"ordinal": 953,
+			"name": "the site offers the download of the visitor's system, and Linux files a release publishes and CI installs",
+			"cmd": "node",
+			"args": ["tools/test/test-site-downloads.cjs"],
+			"repro": "npm run test:site-downloads"
+		},
+		{
+			"id": "layout-licences",
+			"ordinal": 954,
+			"name": "layout analysis: every layout names its licence, linked to its text, or says none is known",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-licences.cjs"],
+			"repro": "npm run test:layout-licences"
+		},
+		{
+			"id": "subject-hues",
+			"ordinal": 955,
+			"name": "one hue per tab, AAA on every ground and apart for every vision",
+			"cmd": "node",
+			"args": ["tools/test/test-subject-hues.cjs"],
+			"repro": "npm run test:subject-hues"
+		},
+		{
+			"id": "answer-charts",
+			"ordinal": 956,
+			"name": "the drawings of the answer blocks keep honest axes and whole tables",
+			"cmd": "node",
+			"args": ["tools/test/test-answer-charts.cjs"],
+			"repro": "npm run test:answer-charts"
 		}
 	]
 }

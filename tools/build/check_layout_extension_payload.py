@@ -14,9 +14,20 @@ The packaged registry is a folder (the macOS and Linux packages) or a folder
 inside a ZIP archive written `<archive.zip>::<folder in it>` (the Windows
 static bundle, tools/build/build_static_bundle.py, which the Windows executable
 embeds and extracts on first launch).
+
+It also refuses a package holding a layout the apps only download: the registry
+index marks it `"distribution": "download"`, because its licence refuses
+commercial use and what we ship stays free for everyone. What stays out is the
+layout's folder: the author's file, its licence and its notice. The Lab's
+analysis data (analysis_data.js) stays in, on purpose: it holds the arrangement
+re-encoded for comparison and credited, not that file (maintainer decisions of
+2026-11-19 and 2026-12-23). The builders that copy
+the registry read those layouts here: `--download-only <registry>` prints one
+folder name per line.
 """
 
 import hashlib
+import json
 from pathlib import Path, PurePosixPath
 import stat
 import sys
@@ -33,6 +44,9 @@ except ModuleNotFoundError:
 
 
 MANIFEST_NAME = "manifest.toml"
+INDEX_NAME = "index.json"
+DOWNLOAD_ONLY = "download"
+LIST_OPTION = "--download-only"
 HOTSTRINGS_SUBDIR = "hotstrings"
 # Separates an archive from the registry folder inside it.
 ARCHIVE_SEPARATOR = "::"
@@ -56,6 +70,10 @@ class FolderRegistry:
         if not stat.S_ISREG(mode):
             raise ValueError(f"packaged bound file {relative} is not a regular file")
         return shipped.read_bytes()
+
+    def folders(self):
+        """The names of the registry's first-level folders."""
+        return {entry.name for entry in self.root.iterdir() if entry.is_dir()}
 
 
 class ArchiveRegistry:
@@ -82,6 +100,16 @@ class ArchiveRegistry:
             raise ValueError(f"packaged bound file {relative} is not a regular file")
         return self.archive.read(info)
 
+    def folders(self):
+        """The names of the registry's first-level folders."""
+        depth = len(self.folder.parts)
+        members = [PurePosixPath(name) for name in self.members]
+        return {
+            member.parts[depth]
+            for member in members
+            if len(member.parts) > depth + 1 and member.parts[:depth] == self.folder.parts
+        }
+
 
 def packaged_registry(spelling):
     """The packaged registry a command-line argument names."""
@@ -91,6 +119,14 @@ def packaged_registry(spelling):
     if not archive or not folder:
         raise ValueError(f"{spelling}: write <archive.zip>{ARCHIVE_SEPARATOR}<folder in it>")
     return ArchiveRegistry(archive, folder)
+
+
+def download_only(source):
+    """The ids of the layouts the apps only download, sorted."""
+    index = json.loads((Path(source) / INDEX_NAME).read_text(encoding="utf-8"))
+    return sorted(
+        entry["id"] for entry in index["layouts"] if entry.get("distribution") == DOWNLOAD_ONLY
+    )
 
 
 def bound_files(source):
@@ -113,6 +149,9 @@ def check(source, packaged):
 
     `packaged` is a FolderRegistry or an ArchiveRegistry (packaged_registry).
     """
+    held = sorted(set(download_only(source)) & packaged.folders())
+    if held:
+        raise ValueError(f"the package holds the files of download-only layouts: {', '.join(held)}")
     receipts = []
     for extension, stem, sections in bound_files(source):
         relative = Path(extension, HOTSTRINGS_SUBDIR, stem + ".toml")
@@ -133,10 +172,14 @@ def check(source, packaged):
 
 
 def main(argv):
+    if len(argv) == 2 and argv[0] == LIST_OPTION:
+        print("\n".join(download_only(argv[1])))
+        return 0
     if len(argv) != 2:
         print(
             "usage: check_layout_extension_payload.py <source registry>"
-            " <packaged registry | archive.zip::folder>",
+            " <packaged registry | archive.zip::folder>\n"
+            f"       check_layout_extension_payload.py {LIST_OPTION} <source registry>",
             file=sys.stderr,
         )
         return 2

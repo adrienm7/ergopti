@@ -68,7 +68,7 @@ _CRCT_Case(Mode) {
 			AssertTrue(Handle.start(), "Each exact owned native process must start")
 		}
 		Started := A_TickCount
-		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed64(Started) < 15000 {
+		while (Subject.Calls == 0 || Writer.Calls == 0) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -21,7 +21,7 @@ function M.new(source)
 		local file = assert(io.open(helpers.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua", "r"))
 		source = file:read("*a"); file:close()
 	end
-	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot, caret%).-)\n\tlocal handles = nil'), "worker emit body missing")
+	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot, caret, title%).-)\n\tlocal handles = nil'), "worker emit body missing")
 	local publish = assert(source:match('(\tlocal handles = nil.-)\n\tlocal function abort'), "worker publisher body missing")
 	local schedule = assert(source:match('(\tlocal function schedule%(%).-)\n\tlocal ok, error_message'), "worker scheduler body missing")
 	local event = assert(source:match('(\t\tevent_callback = ffi%.cast.-)\n\t\tlistener = atspi%.atspi_event_listener_new'), "worker event body missing")
@@ -74,6 +74,8 @@ function M.new(source)
 	end
 	function ffi.C.write(_, text, count) state.messages[#state.messages + 1] = assert(Json.decode(text)); return count end
 	local env = {
+		ObjectName = { read = function(node) return node.name end },
+		MAX_TITLE_BYTES = require("platform.focus.compositor_focus").MAX_TITLE_BYTES,
 		Focus = focus, AtspiCaret = require("platform.focus.atspi_caret"), Json = Json, Monotonic = { now_ms = function() return state.now end }, ffi = ffi,
 		glib = { g_idle_add = function(callback) state.scheduled, state.idle = true, callback; return 1 end },
 		gobject = { g_boxed_free = function() state.events_freed = state.events_freed + 1 end },
@@ -96,6 +98,12 @@ function M.new(source)
 		api.focus({ type = "object:state-changed:focused", source = fields[name] })
 	end
 	function state.child_name() api.focus({ type = "object:property-change:accessible-name", source = fields.B }) end
+	--- Gives the active window a new title, as an editor does at the first key,
+	--- and sends its name event.
+	function state.retitle(title)
+		window.name = title
+		api.focus({ type = "object:property-change:accessible-name", source = window })
+	end
 	--- Changes a control's role on the same native object, as GTK does when an
 	--- entry is hidden into a password field, and sends its role event.
 	function state.role_change(name, role)

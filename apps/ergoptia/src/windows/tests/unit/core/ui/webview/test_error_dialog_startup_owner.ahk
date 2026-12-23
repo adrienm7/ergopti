@@ -146,7 +146,7 @@ _EDOT_Case(Mode, LogOpeners := false) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root], _EDOT_Done.Bind(State))
 		AssertTrue(Handle.start(), "The exact error component must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed64(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

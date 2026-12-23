@@ -621,8 +621,8 @@ function assertNativeFileFilterBehavior(source) {
 		assert.ok(probe.includes(invariant), `the actual native producer retains ${invariant}`);
 	assert.match(
 		source,
-		/^_NDT_RunChild\([^\n]*TimeoutMs := 15000\) \{/m,
-		'unrelated native families preserve their original process bound'
+		/^_NDT_RunChild\([^\n]*TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS\) \{/m,
+		'unrelated native families keep the bound of the suite'
 	);
 	assert.match(
 		body('_NDT_RunChild'),
@@ -631,19 +631,19 @@ function assertNativeFileFilterBehavior(source) {
 	);
 	const budgets = body('_NDT_FileFilterBudgets');
 	for (const invariant of [
-		'UiaTimeoutMs := 500',
-		'ViewWaitMs := 4000',
+		'UiaTimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS // 4',
+		'ViewWaitMs := TEST_NATIVE_SETTLE_TIMEOUT_MS',
 		'ShellSpellings := 2',
 		'VisibleCalls := ShellSpellings * 3',
 		'AbsentCalls := ShellSpellings',
 		'TransitionCalls := VisibleCalls * 2 + VisibleCalls + AbsentCalls',
 		'SetupCalls := 2',
 		'ObserverMs := 3 * ViewWaitMs + (TransitionCalls + AbsentCalls + SetupCalls) * UiaTimeoutMs',
-		'ChildMs: 15000 + 2 * ObserverMs'
+		'ChildMs: TEST_NATIVE_SETTLE_TIMEOUT_MS + 2 * ObserverMs'
 	])
 		assert.ok(
 			budgets.includes(invariant),
-			'the process bounds derive from unchanged native query and transition bounds'
+			'the process bounds derive from the native query and transition bounds'
 		);
 	for (const index of [1, 2])
 		assert.ok(
@@ -676,8 +676,11 @@ function assertNativeFileFilterBehavior(source) {
 }
 assertNativeFileFilterBehavior(nativePolicySource);
 const nativeBehaviorMutations = [
-	nativePolicySource.replace('UiaTimeoutMs := 500', 'UiaTimeoutMs := 1000'),
-	nativePolicySource.replace('ViewWaitMs := 4000', 'ViewWaitMs := 8000'),
+	nativePolicySource.replace(
+		'UiaTimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS // 4',
+		'UiaTimeoutMs := 1000'
+	),
+	nativePolicySource.replace('ViewWaitMs := TEST_NATIVE_SETTLE_TIMEOUT_MS', 'ViewWaitMs := 8000'),
 	nativePolicySource.replace('ObserverMs := 3 * ViewWaitMs', 'ObserverMs := 30 * ViewWaitMs'),
 	nativePolicySource.replace(
 		'ObserverWaitMs := Integer(ObserverArgs[9])',

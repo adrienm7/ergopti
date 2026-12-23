@@ -7,3 +7,6 @@ schema_version = 26
 modules.autocorrection.technical_terms = false
 modules.autocorrection.typesetting = true
 modules.french_magickey.text_expansion_auto = false
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

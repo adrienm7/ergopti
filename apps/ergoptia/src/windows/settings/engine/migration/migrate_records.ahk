@@ -310,7 +310,7 @@ _ConfigMigrateRecordValidateSources(Scan, Before, Registry, Driver, FromVersion)
 		if Step["from"] < FromVersion || !Step["drivers"].Has(Driver)
 			continue
 		for Op in Step["ops"] {
-			if Op["op"] == "set_if_absent" || Op["op"] == "delete"
+			if Op["op"] == "set_if_absent" || Op["op"] == "set_if_absent_when" || Op["op"] == "delete"
 				continue
 			if Op["op"] == "rename_prefix" {
 				; Only the prefixed keys of the one named section are read.

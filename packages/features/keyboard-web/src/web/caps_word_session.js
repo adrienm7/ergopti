@@ -20,12 +20,11 @@
 import {
 	CAPS_LOCK_KEY,
 	capsWordText,
-	endsOnKey,
+	endsOnKeystroke,
 	endsOnPointer,
 	endsOnText,
 	idleDelayMs,
 	idleExpired,
-	isFixedExitKey,
 	isTerminatorKey,
 	requirePolicy
 } from './caps_word.js';
@@ -41,7 +40,7 @@ export const CAPS_WORD_END = deepFreeze({
 	IDLE: 'idle_timeout',
 	DELIMITER: 'delimiter',
 	DELIMITER_KEY: 'delimiter_key',
-	FIXED_EXIT_KEY: 'fixed_exit_key',
+	KEY: 'key',
 	CAPS_LOCK: 'caps_lock',
 	POINTER: 'pointer'
 });
@@ -126,18 +125,17 @@ function typeText(state, text, nowMs) {
  * @param {CapsWordState} state
  * @param {string} name Neutral key name.
  * @param {number} nowMs Clock reading.
+ * @param {string[]} [mods] Neutral modifier names held with it.
  * @returns {CapsWordEnding}
  */
-function pressKey(state, name, nowMs) {
+function pressKey(state, name, nowMs, mods = []) {
 	if (typeof name !== 'string' || name === '') throw new TypeError('caps_word: key name required');
 	if (!state.active) return NOT_ENDED;
 	if (name === CAPS_LOCK_KEY) return end(state, CAPS_WORD_END.CAPS_LOCK);
 	const idle = stamp(state, nowMs);
 	if (idle) return idle;
-	if (isFixedExitKey(name)) return end(state, CAPS_WORD_END.FIXED_EXIT_KEY);
-	if (isTerminatorKey(name) && endsOnKey(state.policy, name))
-		return end(state, CAPS_WORD_END.DELIMITER_KEY);
-	return NOT_ENDED;
+	if (!endsOnKeystroke(state.policy, name, mods)) return NOT_ENDED;
+	return end(state, isTerminatorKey(name) ? CAPS_WORD_END.DELIMITER_KEY : CAPS_WORD_END.KEY);
 }
 
 /**
@@ -198,7 +196,7 @@ export function createCapsWord(policy) {
 			state.policy = next;
 		},
 		typeText: (text, nowMs) => typeText(state, text, nowMs),
-		pressKey: (name, nowMs) => pressKey(state, name, nowMs),
+		pressKey: (name, nowMs, mods) => pressKey(state, name, nowMs, mods),
 		pointer: (kind) => pointer(state, kind),
 		tick: (nowMs) => tick(state, nowMs),
 		/** When to call tick(): a clock reading, or null when nothing will expire. */

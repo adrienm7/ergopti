@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -31,7 +32,7 @@ function bash(filename, args = [], childEnv = env) {
 		cwd: ROOT,
 		env: childEnv,
 		encoding: 'utf8',
-		timeout: 120000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 4 * 1024 * 1024
 	});
 }
@@ -180,7 +181,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
 			cwd: ROOT,
 			env: modelEnv,
 			encoding: 'utf8',
-			timeout: 120000
+			timeout: HANG_BOUND_MS
 		})
 	);
 	assert.deepEqual(findPackages(published), [selected]);

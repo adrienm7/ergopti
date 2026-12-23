@@ -651,8 +651,7 @@ local shutdown = ShutdownCoordinator.new({
 			name = "accessible focus watch",
 			wait_for_ack = true,
 			stop = function()
-				if privacy_owners.watch then return privacy_owners.watch.stop() == true end
-				return true
+				return not privacy_owners.watch or privacy_owners.watch.stop() == true
 			end,
 		},
 		{
@@ -682,6 +681,11 @@ local shutdown = ShutdownCoordinator.new({
 				if counter then counter.stop() end
 			end,
 		},
+		-- Before the hook goes: a waiting sequence ends and its timers go stale.
+		{ name = "shortcut sequences", stop = function()
+			local sequences = package.loaded["shortcuts.engine.sequences"]
+			return sequences == nil or sequences.stop() ~= false
+		end },
 		{
 			name = "process lifecycle",
 			stop = function()
@@ -703,8 +707,7 @@ local shutdown = ShutdownCoordinator.new({
 			name = "gesture reader",
 			wait_for_ack = true,
 			stop = function()
-				if gestures and type(gestures.stop_reading) == "function" then return gestures.stop_reading() == true end
-				return true
+				return not (gestures and type(gestures.stop_reading) == "function") or gestures.stop_reading() == true
 			end,
 		},
 		{
@@ -1387,6 +1390,7 @@ local function main()
 	privacy_owners.tap_hold_called, privacy_owners.tap_hold_initialized = pcall(function() return TapHold.init({
 		keyboard_hook = keyboard_hook,
 		dry_run = opts.dry_run,
+		copies_once = function() return WordReset.is_terminal_app(_cached_app_id) end,
 		capture_copy_owner = function()
 			local guard = privacy_owners.context
 			if not guard or type(guard.capture_text_owner) ~= "function" then return nil end
@@ -1441,6 +1445,7 @@ local function main()
 	-- hotstrings.arrow_resets_word and the AI navigation preference, and an
 	-- Enter or Tab ends CapsWord when it is a checked delimiter.
 	if action_catalogue then
+		require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end, WordReset.is_terminal_app)
 		action_catalogue.set_effect_observer(function(_, combo)
 			if WordReset.apply_emitted_combo(engine, combo) == "word_start" then _undoable = nil end
 			local delimiter = WordReset.delimiter_key(combo)
@@ -1449,20 +1454,7 @@ local function main()
 			end
 		end)
 	end
-	-- The tray's tap-hold rows write the user's file through this and reload
-	-- the engine live. A hold that enters the recommended layer creates the
-	-- configuration folder's layers.toml when it has none.
-	require("tap_hold.engine.writer").init({
-		path = TapHold.user_path(),
-		config_path = TapHold.config_path(),
-		reload = TapHold.reload,
-		is_tap_action = TapHold.is_tap_action,
-		canonical_hold = TapHold.canonical_hold,
-		layers = {
-			shared_root = require("core.fs.engine.paths").shared_root(),
-			config_dir = require("settings.engine.paths").get_config_dir(),
-		},
-	})
+	require("tap_hold.engine.writer_start")(TapHold)
 
 	-- The desktop layout a pause, a resume and a quit switch to (Layout menu).
 	do
@@ -2302,6 +2294,7 @@ local function main()
 		on_physical = function(scancode, key_name, char, value, source)
 			if value ~= InputEvent.VALUE_UP then InputActivity.note_press() end
 			require("layouts.engine.game_keys_focus").on_physical(scancode, value)
+			require("shortcuts.engine.sequences").on_physical(scancode, value)
 			return guarded_physical(scancode, key_name, char, value, source)
 		end
 	end
@@ -2469,6 +2462,8 @@ local function main()
 	-- 8.6a) Initialise dynamic hotstrings (@-tag expansions).
 	-- 8.7) Define the control-key callback.
 	local function handle_control(key_name, detail)
+		-- Read first: a chord that starts CapsWord must not end it.
+		local caps_word_running = shortcuts and shortcuts.is_enabled() and shortcuts.is_caps_word_active()
 		-- Escape stops every running user workflow at once, paused or not; the
 		-- key still reaches the application.
 		if key_name == "escape" then require("shortcuts.engine.workflows").on_escape() end
@@ -2546,11 +2541,9 @@ local function main()
 			if edits_text then engine:forget_ai_context() end
 		end
 		if script_actions.is_paused() then return end
-		-- A modified Tab or Enter reaches here, not the text callback: it ends
-		-- CapsWord when its delimiter is checked; any control key keeps it awake.
-		if shortcuts and shortcuts.is_enabled() and shortcuts.is_caps_word_active() then
-			shortcuts.caps_word_observe_control(key_name)
-		end
+		-- A key that types nothing or a shortcut ends CapsWord as its checkbox
+		-- says; any of them keeps it awake.
+		if caps_word_running then shortcuts.caps_word_observe_control(key_name, detail) end
 		-- A control key is a keystroke too: the idle pause is measured from it.
 		-- Whatever it does to the buffer follows, so its verdict is not needed.
 		WordReset.observe_key(math.floor(Monotonic.now_ms()))
@@ -2877,6 +2870,7 @@ local function main()
 		if gestures and InputEvent.is_pointer_button(code) then gestures.release_clicks_on_activity() end
 		keystats.discard_roi()
 		TapHold.observe_copy_activity()
+		require("shortcuts.engine.sequences").on_pointer()
 		-- PRIMARY's baseline belongs to the pre-navigation selection. Its reader
 		-- checks fresh privacy first; actual wrapping remains gated after settle.
 		wrap_on_type.on_pointer_down()
@@ -2899,15 +2893,15 @@ local function main()
 	end
 
 	-- A pointer event of a checked kind ends CapsWord: the hand has left the
-	-- keyboard. The hook reports every press of an observed pointer (a button or
-	-- a touchpad contact), every EV_REL report (a movement or a wheel turn) and
-	-- each report's closing frame, so this returns at once while CapsWord is off.
+	-- keyboard. The hook reports every press of an observed pointer, every touch
+	-- report, every EV_REL report (a movement or a wheel turn) and each report's
+	-- closing frame, so this returns at once while CapsWord is off.
 	-- The metrics count clicks, wheel turns and distance from the same stream.
-	-- The manager names the event's pointer kind: main() is at LuaJIT's
-	-- 60-upvalue limit.
+	-- The manager names the pointer kind: main() is at LuaJIT's 60-upvalue limit.
 	local function on_pointer_event(kind_of_event, code, value, source, at_us)
-		-- A touch report only feeds the tap-to-click count; its coordinate
-		-- change also arrives as absolute_motion.
+		-- A touch report ends CapsWord when a finger landed, and feeds the
+		-- tap-to-click count; its coordinate change also arrives as absolute_motion.
+		if shortcuts then shortcuts.caps_word_observe_touch(kind_of_event, code, value, source) end
 		if kind_of_event == "contact" then keystats.record_pointer(kind_of_event, code, value, source); return end
 		if wpm_widget then wpm_widget.observe_pointer(kind_of_event, value, Monotonic.now_ms() / 1000) end
 		-- An absolute coordinate is no distance in the relative units the metrics count.
@@ -3050,6 +3044,11 @@ local function main()
 		Logger.warn(LOG, "Layout unresolved — read again before the keyboard is grabbed.")
 	end
 	if not privacy_owners.startup_checkpoint() then return end
+	require("shortcuts.engine.sequences_start").start({
+		defer = event_loop.defer, gestures = gestures, app = function() return _cached_app_id end,
+		dry_run = opts.dry_run, paused = script_actions.is_paused, blocks_text = input_capture_gate.blocks_text,
+		enabled = function() return shortcuts ~= nil and shortcuts.is_enabled() == true end,
+	})
 	-- A chord bound to a keyboard slot is claimed here, before the hook forwards
 	-- it, so the application never sees a chord Ergopti runs. An offered
 	-- prediction's own digit chord is contextual and outranks a binding; both run
@@ -3096,6 +3095,8 @@ local function main()
 		-- A game in game mode gets its keys as they are: no shortcut, tap key,
 		-- AI chord or emulation of Ergopti reads them.
 		if require("layouts.engine.game_keys_focus").gaming(detail.code) then return false end
+		-- A double tap or a chord sequence (ADR 013) claims its steps before any other shortcut.
+		if require("shortcuts.engine.sequences").on_key(detail) then return true end
 		-- Ctrl+é as Ctrl+C on a layout whose accents are not shortcut letters,
 		-- under the Shortcuts master like the keyboard slots, on the keys whose
 		-- chords no emulated layout decides, as on Windows.
@@ -3918,14 +3919,11 @@ local function main()
 			keystats.set_private_window(keystats.is_private_window(windowTitle))
 			-- A focus change moves the caret to a different text context. The matcher
 			-- and its aligned timing history must cross that boundary together.
-			-- After another window the next run starts a word, as on Windows (a new
-			-- focused control) and macOS (invalidate_window_context): an unknown
-			-- start let a mid-word rule beat the word-start mask that guards it, so
-			-- « arrête » typed after a window change became « arrute ». A title-only
-			-- change of an admitted, unprotected field keeps the word and the field
-			-- verdict (word_reset.focus_change_effect): a browser retitles while its
-			-- address bar is typed in. The field's own focus watch still revokes the
-			-- verdict when the focused element changes.
+			-- After another window the next run starts a word, as on Windows and macOS
+			-- (invalidate_window_context): an unknown start made « arrute » of
+			-- « arrête » typed after a window change. A title-only
+			-- change of an admitted field keeps the word and the field verdict (a browser
+			-- retitles while its address bar is typed in); the field's watch revokes it.
 			local focus_effect = require("hotstrings.engine.word_reset").focus_change_effect({
 				moved = moved == true, navigated = _navigation.last == true,
 				protected = function() return keystats.is_context_protected(appName, windowTitle) end,
@@ -3933,8 +3931,9 @@ local function main()
 			})
 			local field_kept = focus_effect == "kept"
 			_undoable = nil
-			if tooltip_preview then tooltip_preview.hide() end
-			if llm_overlay then llm_overlay.hide() end
+			-- A kept field also keeps the preview and the prediction offered for it.
+			if tooltip_preview and not field_kept then tooltip_preview.hide() end
+			if llm_overlay and not field_kept then llm_overlay.hide() end
 			if not field_kept then engine:reset(focus_effect == "word_start", nil, nil, "elsewhere") end
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil

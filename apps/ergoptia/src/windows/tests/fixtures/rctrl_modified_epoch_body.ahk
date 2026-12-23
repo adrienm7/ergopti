@@ -33,7 +33,7 @@ LoggerDebug(Tag, Message, Args*) {
 	_RMP_Require(!A_IsCritical, "The native lifecycle timer must interrupt only the actual post-send finish boundary")
 	SetTimer(_RMP_Interrupt, -1)
 	Started := A_TickCount
-	while !_RMP.InterruptDone && A_TickCount - Started < 2000
+	while !_RMP.InterruptDone && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(5)
 	_RMP_Require(_RMP.InterruptDone, "The reached logger callout must settle its independent native lifecycle timer")
 }
@@ -89,13 +89,13 @@ _RMP_Main() {
 	try {
 		_RMP.Window.Show()
 		WinActivate("ahk_id " . _RMP.Window.Hwnd)
-		_RMP_Require(WinWaitActive("ahk_id " . _RMP.Window.Hwnd, , 2), "The exact private native receiver must become foreground")
+		_RMP_Require(WinWaitActive("ahk_id " . _RMP.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact private native receiver must become foreground")
 		_RMP.Edit.Focus()
 		SendMessage(0xB1, 0, 0, _RMP.Edit.Hwnd)
 		_RMP_Target()
 		SetTimer(_RMP_RunProducer, -1)
 		Started := A_TickCount
-		while !_RMP.Done && A_TickCount - Started < 4000
+		while !_RMP.Done && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(_RMP.Failure)
 			throw _RMP.Failure

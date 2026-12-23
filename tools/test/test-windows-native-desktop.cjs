@@ -3,6 +3,7 @@
 /** Requires the real desktop runner, its exact native receipts and mandatory CI evidence. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -353,7 +354,7 @@ if (process.platform === 'win32') {
 			'-File',
 			path.join(__dirname, 'windows-native-desktop-controls.ps1')
 		],
-		{ encoding: 'utf8', timeout: 30000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(result.error, undefined);
 	assert.equal(result.status, 0, result.stdout + result.stderr);

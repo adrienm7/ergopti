@@ -31,6 +31,8 @@
  * 1. Deterministic: a seeded LCG replaces Math.random so two runs on the same
  *    day produce byte-identical output (the date anchor is "today" because the
  *    dashboards window their calendars on the current date).
+ *    `--days=<n>`, `--end=<YYYY-MM-DD>` and `--out=<folder>` make another window
+ *    elsewhere, for the speed measure ({tools}/bench/metrics-windows.cjs).
  * 2. Plausible story: ~90 days of French-language typing, 6 500-12 000
  *    keystrokes per weekday, quieter weekends, WPM climbing 45 -> 75, error
  *    rate slowly dropping, hotstring adoption growing over time.
@@ -43,9 +45,12 @@
 'use strict';
 
 const { rel: repoRel } = require('#paths');
+const { cliOption: option } = require('../lib/cli-option.cjs');
+const { sequenceTotal } = require('./lib/demo-sequences.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 // ==============================================
 // ==============================================
@@ -55,11 +60,26 @@ const path = require('path');
 
 // Repo root is two directories up from tools/dev/
 const PROJECT_DIR = path.resolve(__dirname, '..', '..');
-const OUTPUT_DIR = path.join(PROJECT_DIR, repoRel('site_demo'));
+const OUTPUT_DIR = path.resolve(option('out', path.join(PROJECT_DIR, repoRel('site_demo'))));
 const TYPING_OUTPUT = path.join(OUTPUT_DIR, 'metrics_typing_prefetch.json');
 const APPS_OUTPUT = path.join(OUTPUT_DIR, 'metrics_apps_prefetch.json');
 
-const DAYS_TOTAL = 90; // Length of the demo history window (ends today)
+const LIBRARY = vm.createContext({});
+vm.runInContext(
+	fs.readFileSync(
+		path.join(PROJECT_DIR, repoRel('analyzer'), '_generated', 'analysis_data.js'),
+		'utf8'
+	),
+	LIBRARY
+);
+const ERGOPTI = LIBRARY.LAYOUT_ANALYSIS_DATA.layouts.find(({ id }) => id === 'ergopti');
+
+// Length of the demo history window, and its last day (today by default).
+const DAYS_TOTAL = Number(option('days', '90'));
+if (!Number.isInteger(DAYS_TOTAL) || DAYS_TOTAL < 2)
+	throw new Error(`--days needs an integer of at least 2, got ${option('days', '90')}`);
+const LAST_DAY = new Date(option('end', new Date().toDateString()));
+if (Number.isNaN(LAST_DAY.getTime())) throw new Error(`--end is no date: ${option('end', '')}`);
 const WPM_START = 45; // Words-per-minute at the start of the story
 const WPM_END = 75; // Words-per-minute reached at the end of the story
 const WEEKDAY_CHARS_MIN = 6500; // Lower bound of weekday keystroke volume
@@ -606,54 +626,28 @@ const SHORTCUT_BIGRAM_WEIGHTS = {
 	'cmd+shift+p→cmd+p': 15
 };
 
-// Reverse map of _shared KEYCODE_NAMES: printable label -> macOS keycode.
-// Only keys the heatmap can colour are listed; accented letters have no
-// physical key of their own on the reference layout and are omitted.
-const CHAR_TO_KEYCODE = {
-	a: 0,
-	s: 1,
-	d: 2,
-	f: 3,
-	h: 4,
-	g: 5,
-	z: 6,
-	x: 7,
-	c: 8,
-	v: 9,
-	b: 11,
-	q: 12,
-	w: 13,
-	e: 14,
-	r: 15,
-	y: 16,
-	t: 17,
-	o: 31,
-	u: 32,
-	i: 34,
-	p: 35,
-	l: 37,
-	j: 38,
-	k: 40,
-	n: 45,
-	m: 46,
-	1: 18,
-	2: 19,
-	3: 20,
-	4: 21,
-	6: 22,
-	5: 23,
-	9: 25,
-	7: 26,
-	8: 28,
-	0: 29,
-	';': 41,
-	"'": 39,
-	',': 43,
-	'/': 44,
-	'.': 47,
-	'-': 27,
-	'=': 24
-};
+// The demo types on Ergopti: what each key of its Mac types without a modifier,
+// read from the layout library, by macOS key code (an ISO board).
+const DEAD_KEY_SIGNS = { s1_circumflex: '^', s3_diaeresis: '¨' };
+const PHYSICAL_KEYS = JSON.parse(
+	fs.readFileSync(
+		path.join(PROJECT_DIR, repoRel('ergoptia.shared'), 'layouts/data/keycodes/physical_keys.json'),
+		'utf8'
+	)
+).keys;
+// An Apple ISO board numbers these two the other way round.
+const ISO_KEYCODES = { Backquote: 10, IntlBackslash: 50 };
+const KEYCODE_LAYOUT = Object.fromEntries(
+	Object.entries(ERGOPTI.rows)
+		.filter(([code]) => code !== 'Space')
+		.map(([code, [cell]]) => [
+			ISO_KEYCODES[code] ?? PHYSICAL_KEYS[code].hs,
+			typeof cell === 'string' ? cell : DEAD_KEY_SIGNS[cell.dead]
+		])
+);
+const CHAR_TO_KEYCODE = Object.fromEntries(
+	Object.entries(KEYCODE_LAYOUT).map(([keycode, char]) => [char, Number(keycode)])
+);
 
 // Non-letter keycodes referenced directly when building the kc heatmap dict
 const KEYCODE_SPACE = 49;
@@ -813,7 +807,7 @@ const WIFI_NETWORKS = { 'Livebox-A7F2': 0.8, eduroam: 0.2 };
  */
 function build_days() {
 	const days = [];
-	const today = new Date();
+	const today = new Date(LAST_DAY);
 	today.setHours(12, 0, 0, 0);
 
 	for (let i = 0; i < DAYS_TOTAL; i++) {
@@ -1163,20 +1157,28 @@ function build_historical(totals, avg_delay_ms) {
 	c_dict[' '] = ngram_item(nbsp_count, 0, 0, nbsp_count, 0);
 
 	// Bigrams — doublings carry a hotstring share (the ★ repeat key story)
-	const bg_dict = build_dict(BIGRAM_WEIGHTS, Math.round(totals.chars * 0.8), {
-		delay_ms: avg_delay_ms * 1.05,
-		err_rate: totals.errors / Math.max(1, totals.chars) / 2.2,
-		hs_share: (token) =>
-			DOUBLING_KEYS.has(token) ? rand_between(0.25, 0.4) : jitter(hs_letter_share * 0.7, 0.3),
-		llm_share: llm_letter_share * 0.7
-	});
+	const bg_dict = build_dict(
+		BIGRAM_WEIGHTS,
+		sequenceTotal(BIGRAM_WEIGHTS, c_dict, totals.chars * 0.8),
+		{
+			delay_ms: avg_delay_ms * 1.05,
+			err_rate: totals.errors / Math.max(1, totals.chars) / 2.2,
+			hs_share: (token) =>
+				DOUBLING_KEYS.has(token) ? rand_between(0.25, 0.4) : jitter(hs_letter_share * 0.7, 0.3),
+			llm_share: llm_letter_share * 0.7
+		}
+	);
 
-	const tg_dict = build_dict(TRIGRAM_WEIGHTS, Math.round(totals.chars * 0.55), {
-		delay_ms: avg_delay_ms * 2.1,
-		err_rate: 0.01,
-		hs_share: () => jitter(hs_letter_share * 0.6, 0.3),
-		llm_share: llm_letter_share * 0.6
-	});
+	const tg_dict = build_dict(
+		TRIGRAM_WEIGHTS,
+		sequenceTotal(TRIGRAM_WEIGHTS, c_dict, totals.chars * 0.55),
+		{
+			delay_ms: avg_delay_ms * 2.1,
+			err_rate: 0.01,
+			hs_share: () => jitter(hs_letter_share * 0.6, 0.3),
+			llm_share: llm_letter_share * 0.6
+		}
+	);
 
 	const qg_dict = build_dict(QUADGRAM_WEIGHTS, Math.round(totals.chars * 0.3), {
 		delay_ms: avg_delay_ms * 3.2,
@@ -1252,7 +1254,9 @@ function build_historical(totals, avg_delay_ms) {
 		sc: sc_dict,
 		sc_bg: sc_bg_dict,
 		w_bg: w_bg_dict,
-		kc: kc_dict
+		kc: kc_dict,
+		// The demo Mac has the physical capture on: the heatmap of presses reads it.
+		kc_physical: kc_dict
 	};
 }
 
@@ -1276,9 +1280,10 @@ function build_today_bucket(historical, scale) {
 		sc: {},
 		sc_bg: {},
 		w_bg: {},
-		kc: {}
+		kc: {},
+		kc_physical: {}
 	};
-	['c', 'bg', 'tg', 'w', 'sc', 'kc'].forEach((tab) => {
+	['c', 'bg', 'tg', 'w', 'sc', 'kc', 'kc_physical'].forEach((tab) => {
 		Object.entries(historical[tab]).forEach(([token, item]) => {
 			const c = stochastic_round(item.c * scale);
 			if (c === 0) return;
@@ -1544,7 +1549,7 @@ function main() {
 		// renderer needs no scancode translation and keycode_layout may be
 		// empty (it falls back to the built-in KEYCODE_NAMES labels).
 		driver_meta: { os: 'mac', heatmap_id: 'kc' },
-		keycode_layout: {},
+		keycode_layout: KEYCODE_LAYOUT,
 		_prefetch_data: { historical, today: today_buckets }
 	};
 

@@ -21,7 +21,7 @@
  * @param {integer} TimeoutMs - Bound derived from the owned child observations.
  * @returns {string} Captured ASCII completion acknowledgement.
  */
-_NDT_RunChild(Executable, Args, Ownership, ExpectedCode := 0, TimeoutMs := 15000) {
+_NDT_RunChild(Executable, Args, Ownership, ExpectedCode := 0, TimeoutMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	Receipt := {Calls: 0, Code: -1, Output: "", Errors: ""}
 	OnDone(Code, Output, Errors) {
 		Receipt.Calls += 1

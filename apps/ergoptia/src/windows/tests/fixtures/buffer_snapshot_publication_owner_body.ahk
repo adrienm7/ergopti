@@ -86,7 +86,7 @@ _KBSP_Cutpoint() {
 		_KBSP.BeforeTimer := true
 		SetTimer(_KBSP.Timer, -1)
 		Started := A_TickCount
-		while !_KBSP.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 2000
+		while !_KBSP.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KBSP_Require(_KBSP.Done, "The native revocation must settle before append resumes.")
 	} catch Any as Failure {

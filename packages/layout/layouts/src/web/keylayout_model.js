@@ -176,13 +176,21 @@ export function step(model, state, index, code) {
 
 // Native base characters address the layout's actions by their neutral output,
 // never by the physical position: a key left to the OS still completes a
-// pending dead key.
-function buildCompositions(model) {
+// pending dead key. The keypad may type a character by an action of its own,
+// with other results after a dead key (Optimot); the emulation leaves every
+// keypad key to the OS without composing it, so the action of a key it knows
+// (`reached`) is the character's rule, and any other action typing it is not.
+function buildCompositions(model, reached) {
 	const result = new Map();
-	for (const [id, action] of model.actions) {
+	const typed = (action) => {
 		const neutral = action.get(NEUTRAL);
-		if (neutral === undefined || neutral.next !== '' || !printable(neutral.output)) continue;
-		const text = neutral.output;
+		if (neutral === undefined || neutral.next !== '' || !printable(neutral.output)) return null;
+		return neutral.output;
+	};
+	const known = new Set([...reached].map((id) => typed(model.actions.get(id))));
+	for (const [id, action] of model.actions) {
+		const text = typed(action);
+		if (text === null || (known.has(text) && !reached.has(id))) continue;
 		for (const [state, when] of action) {
 			if (state === NEUTRAL) continue;
 			if (!result.has(state)) result.set(state, new Map());
@@ -308,8 +316,12 @@ export function compile(canonical, keycodes, convention, options = {}) {
 	compileLevels(model, options && options.composer === true);
 	// Resolve every key of every level once: a broken action or chain raises
 	// here, at load, never inside a key handler.
+	const reached = new Set();
 	for (const index of Object.values(model.levels))
-		for (const code of model.macCodes.values()) resolve(model, index, code);
-	model.compositions = buildCompositions(model);
+		for (const code of model.macCodes.values()) {
+			const { action } = resolve(model, index, code);
+			if (action !== '') reached.add(action);
+		}
+	model.compositions = buildCompositions(model, reached);
 	return model;
 }

@@ -353,7 +353,7 @@ _UNC_OpenCapture(Window := 0, Display := true) {
 _UNC_FocusCapture() {
 	global _UNC
 	WinActivate("ahk_id " . _UNC.Hwnd)
-	_UNC_Require(WinWaitActive("ahk_id " . _UNC.Hwnd, , 3), "The exact owned Edit could not activate.")
+	_UNC_Require(WinWaitActive("ahk_id " . _UNC.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The exact owned Edit could not activate.")
 	_UNC.Edit.Focus()
 	_UNC_Admit()
 }

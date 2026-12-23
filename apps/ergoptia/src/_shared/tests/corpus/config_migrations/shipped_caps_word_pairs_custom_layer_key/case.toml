@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_custom_layer_key/case.toml
+
+[case]
+description = "The layer moved to Space and right Option left native: both pairs started CapsWord."
+drivers = ["hs"]
+outcome = "migrated"
+from_version = 30
+to_version = 31

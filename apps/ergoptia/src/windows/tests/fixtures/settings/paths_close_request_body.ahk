@@ -248,7 +248,7 @@ _PCRS_Main() {
 		; Main, not an interrupting observer, pumps both the real Close and its
 		; later continuation. A deferred legitimate reopen can settle normally.
 		while !IsObject(_PCRS.Failure) && (!_PCRS.AfterObserved || !_PCRS_Ready(2))
-			&& TickElapsed(Started) < 3000
+			&& TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_PCRS_Observe(), Observed := true
 		if IsObject(_PCRS.Failure)
@@ -267,7 +267,7 @@ _PCRS_Main() {
 			"The original browser must retire once after unsubscribing its own passive tokens.")
 		DllCall("User32\SendMessageW", "Ptr", _PCRS_Hwnd(_PCRS.Windows[2]), "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while !_PCRS.Records[2].Returned && TickElapsed(Started) < 1000
+		while !_PCRS.Records[2].Returned && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_PCRS_Require(_PCRS.Records[2].Returned && _PCRS.Records[2].Calls == 1
 			&& _PCRS_Hwnd(_PCRS.Windows[2]) == 0 && _PCRS.Controllers[2].Closed == 1,

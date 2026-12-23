@@ -36,6 +36,7 @@ import { renderSvgParts, renderTable } from '../common/render.js';
 import { deadKeyText } from '../common/text.js';
 import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
+import { withFigures } from '../common/geometry.js';
 import {
 	INITIAL_LAYER_STATE,
 	layerStateChoices,
@@ -44,64 +45,13 @@ import {
 	nextLayerState,
 	parseLayerStateId
 } from '../common/layers.js';
+import { nearestKey, rowEdge } from '../common/navigation.js';
 import { deadPanelText, renderKeyLegend, renderMagnifier } from '../common/panels.js';
 import { boardPngBlob, boardSvgText, download, fileStem } from './exporter.js';
+import { pressGuard } from './press.js';
 
 const MOUNTED = new WeakSet();
 let instances = 0;
-
-/** The centre of a key, for moving between keys with the arrows. */
-function centre(key) {
-	return { x: key.x + key.w / 2, y: key.y + key.h / 2 };
-}
-
-/**
- * The nearest key in one direction, or null.
- * @param {object[]} keys - View keys.
- * @param {object} from - The current key.
- * @param {'left'|'right'|'up'|'down'} direction
- * @returns {object|null}
- */
-export function nearestKey(keys, from, direction) {
-	const origin = centre(from);
-	let best = null;
-	let bestScore = Infinity;
-	for (const key of keys) {
-		if (key === from) continue;
-		const point = centre(key);
-		const dx = point.x - origin.x;
-		const dy = point.y - origin.y;
-		const along = { left: -dx, right: dx, up: -dy, down: dy }[direction];
-		const across = direction === 'left' || direction === 'right' ? Math.abs(dy) : Math.abs(dx);
-		if (along <= 0.01) continue;
-		const score = along + across * 2;
-		if (score < bestScore) {
-			bestScore = score;
-			best = key;
-		}
-	}
-	return best;
-}
-
-/**
- * The first or the last key of a key's row: the keys whose centre sits within
- * half the key's height of its own, the leftmost or the rightmost of them.
- * @param {object[]} keys - View keys.
- * @param {object} from - The current key.
- * @param {'start'|'end'} edge
- * @returns {object} The key itself when it is the row's edge.
- */
-export function rowEdge(keys, from, edge) {
-	if (edge !== 'start' && edge !== 'end') throw new Error(`keyviz: no row edge ${edge}`);
-	const origin = centre(from);
-	let best = from;
-	for (const key of keys) {
-		const point = centre(key);
-		if (Math.abs(point.y - origin.y) >= from.h / 2) continue;
-		if (edge === 'start' ? point.x < centre(best).x : point.x > centre(best).x) best = key;
-	}
-	return best;
-}
 
 // Home and End move along the row, as in a grid (WAI-ARIA APG).
 const ROW_EDGES = Object.freeze({ Home: 'start', End: 'end' });
@@ -304,10 +254,14 @@ export function mountKeyviz(container, config) {
 	function drawOptions() {
 		const { layer, deadKey } = state.layerState;
 		const look = currentLook();
+		// A page that listens to its keys may want a press on the smallest ones too.
+		const own = state.onKey || state.onMove;
+		const keys = own ? state.options.keys : withFigures(state.geometry, state.options.keys);
+		const options = { ...state.options, keys };
 		// A board left on every slot keeps the options its page gave it.
 		if (controlled() || (layer === 'all' && deadKey === null))
-			return { ...state.options, look, layerState: state.layerState };
-		return { ...state.options, look, ...layerStateOptions(state.layerState, overlays()) };
+			return { ...options, look, layerState: state.layerState };
+		return { ...options, look, ...layerStateOptions(state.layerState, overlays()) };
 	}
 
 	function renderToolbar() {
@@ -352,7 +306,8 @@ export function mountKeyviz(container, config) {
 	function render(keepFocus) {
 		view = buildViewModel(state.model, state.geometry, drawOptions());
 		if (!view.keys.some((key) => key.id === focusId))
-			focusId = view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id ?? null;
+			focusId =
+				view.keys.find((key) => !key.figure && !key.classes.includes('keyviz-blank'))?.id ?? null;
 		const look = currentLook();
 		root.dataset.look = look;
 		// A page may let the reader move keys only while it edits (update({onMove})).
@@ -465,7 +420,7 @@ export function mountKeyviz(container, config) {
 
 	function activate(keyId) {
 		const key = view.keys.find((candidate) => candidate.id === keyId);
-		if (!key) return;
+		if (!key || key.figure) return;
 		focusId = keyId;
 		let action = null;
 		// A board whose keys the page selects (layerKeys: false) leaves its layers alone.
@@ -576,9 +531,11 @@ export function mountKeyviz(container, config) {
 			Object.prototype.hasOwnProperty.call(ROW_EDGES, event.key)
 		) {
 			const from = view.keys.find((key) => key.id === keyId);
+			// A key drawn as a figure takes no focus.
+			const reachable = view.keys.filter((key) => !key.figure);
 			const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key)
-				? nearestKey(view.keys, from, ARROWS[event.key])
-				: rowEdge(view.keys, from, ROW_EDGES[event.key]);
+				? nearestKey(reachable, from, ARROWS[event.key])
+				: rowEdge(reachable, from, ROW_EDGES[event.key]);
 			if (next) {
 				move(next.id);
 				showMagnifier(next.id);
@@ -740,11 +697,12 @@ export function mountKeyviz(container, config) {
 	// Unicode subsets loads each subset when a glyph first needs it: the stacked
 	// marks are measured again whenever a font finishes loading.
 	const remeasure = () => {
-		if (destroyed) return;
 		ink.forget();
 		render(board.contains(document.activeElement));
 	};
-	document.fonts?.addEventListener('loadingdone', remeasure);
+	const press = pressGuard(board);
+	const onFonts = () => press.run(remeasure);
+	document.fonts?.addEventListener('loadingdone', onFonts);
 
 	return {
 		/** Replaces options (merged), the model, the geometry or the layer state, and redraws. */
@@ -778,7 +736,8 @@ export function mountKeyviz(container, config) {
 		destroy() {
 			if (destroyed) throw new Error('keyviz: destroyed twice');
 			destroyed = true;
-			document.fonts?.removeEventListener('loadingdone', remeasure);
+			document.fonts?.removeEventListener('loadingdone', onFonts);
+			press.stop();
 			for (const [target, type, listener, capture] of listeners)
 				target.removeEventListener(type, listener, capture === true);
 			alterations.disconnect();

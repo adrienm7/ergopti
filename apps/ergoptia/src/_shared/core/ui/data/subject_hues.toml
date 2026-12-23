@@ -1,0 +1,98 @@
+# _shared/core/ui/data/subject_hues.toml
+#
+# The hue of each subject of the dashboards and of the layout analyser: one
+# hue per tab, so the tab, its answer block, its charts and its links tell the
+# reader where they are (maintainer decision, 2026-12-23).
+#
+# Generated into _shared/ui/_generated/subject_hues.css by
+# {tools.codegen}/codegen-subject-hues.cjs as plain hex values, beside the greys of
+# web_theme_scale.toml: the oldest WebViews know neither oklch() nor
+# color-mix(). Edit this file, then run `npm run gen`.
+
+# One row per hue, in OKLCH: `hue` in degrees, `chroma` the share of every
+# derived tint, then the answer block of each appearance as [lightness, chroma].
+# `ink` says how the block is read:
+#   light  white text, its secondary text and its marks tinted, at 7:1
+#   dark   near-black text, the same way
+#   plain  every text and mark near-black
+#   large  every text and mark white, bold and at least 1.17rem: the ground is
+#          too light for 7:1, and holds the 4.5:1 of large text (WCAG 1.4.6)
+[hue.blue]
+hue = 262
+chroma = 1.0
+light = [0.4, 0.15]
+dark = [0.37, 0.11]
+ink = ["light", "light"]
+
+[hue.orange]
+hue = 45
+chroma = 1.1
+light = [0.555, 0.17]
+dark = [0.53, 0.155]
+ink = ["large", "large"]
+
+[hue.red]
+hue = 24
+chroma = 1.0
+light = [0.42, 0.17]
+dark = [0.4, 0.14]
+ink = ["light", "light"]
+
+[hue.violet]
+hue = 307
+chroma = 1.0
+light = [0.38, 0.16]
+dark = [0.36, 0.13]
+ink = ["light", "light"]
+
+# Black in the light appearance, near-white in the dark one.
+[hue.black]
+hue = 275
+chroma = 0.12
+light = [0.2, 0.01]
+dark = [0.9, 0.006]
+ink = ["light", "dark"]
+
+[hue.green]
+hue = 145
+chroma = 1.0
+light = [0.37, 0.12]
+dark = [0.37, 0.1]
+ink = ["light", "light"]
+
+[hue.yellow]
+hue = 92
+chroma = 1.0
+light = [0.87, 0.18]
+dark = [0.86, 0.175]
+ink = ["plain", "plain"]
+
+[hue.teal]
+hue = 200
+chroma = 1.0
+light = [0.42, 0.09]
+dark = [0.42, 0.08]
+ink = ["light", "light"]
+
+# The tabs of each window, in their order, and the hue of each. The generator
+# refuses two neighbours a colour-blind reader could confuse, and the same hue
+# twice in one window.
+[tabs.metrics_typing]
+summary = "blue"
+typing = "orange"
+fingers = "red"
+shortcuts = "violet"
+data = "black"
+
+[tabs.metrics_apps]
+days = "green"
+apps = "yellow"
+switches = "violet"
+computer = "black"
+
+[tabs.layout_analysis]
+ranking = "blue"
+layout = "yellow"
+versus = "violet"
+measures = "red"
+optimizer = "teal"

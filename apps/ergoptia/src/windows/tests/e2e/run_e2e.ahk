@@ -113,6 +113,7 @@ global HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
 #Include ../../platform/input/key_state.ahk
 #Include ../../keyboard/engine/keys/constants.ahk
 #Include ../../tap_hold/engine/roll.ahk
+#Include ../../tap_hold/engine/tap_dance.ahk
 ; The number row (test_e2e_number_row.ahk): the modules the number-row hotkeys
 ; of layouts/engine/layout.ahk read and run, in run_all.ahk's order. None of
 ; them registers a hotkey at load; layout.ahk itself, which does, stays out.
@@ -464,7 +465,7 @@ _E2E_TextSenderNulReceiver(Position, FromJson := false) {
         ; display. No physical driver hotkey module or output seam is installed.
         Window.Show()
         Control.Focus()
-        AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , 1), "the private receiver must become foreground")
+        AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the private receiver must become foreground")
         AssertEqual(Window.Hwnd, DllCall("GetForegroundWindow", "Ptr"), "the exact private window must own the foreground")
         AssertEqual(Control.Hwnd, DllCall("GetFocus", "Ptr"), "the exact private Edit must own keyboard focus")
         AssertEqual(DllCall("GetCurrentProcessId", "UInt"), WinGetPID(Control.Hwnd), "the receiver must belong to this runner")
@@ -477,7 +478,7 @@ _E2E_TextSenderNulReceiver(Position, FromJson := false) {
         TextSend(Text, Map("mode", "direct"), _E2E_TextSenderComplete.Bind(State))
         if Legal {
             Started := A_TickCount
-            while Control.Value != Before . Text && A_TickCount - Started < 1000
+            while Control.Value != Before . Text && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
                 Sleep(10)
         } else
             Sleep(50)

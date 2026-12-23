@@ -309,10 +309,10 @@ class BootstrapDownloadTests(unittest.TestCase):
         self.assertEqual(len(downloads), 1)
         self.assertEqual(
             downloads[0][1],
-            "53141f31b-cpython-3.11.16-20260929-aarch64-apple-darwin-install_only_stripped.tar.gz",
+            "4532afc17-cpython-3.11.18-20261215-aarch64-apple-darwin-install_only_stripped.tar.gz",
         )
         self.assertEqual(
-            downloads[0][2], "53141f31b7cfb2bccf89c2a877827128657dbb8650db06a9a08c7886c28a45ed"
+            downloads[0][2], "4532afc17efb9c01267f8ff8e691b5cbd7479e5dfa77c8987043c8d6124af2c8"
         )
         self.assertEqual(downloads[0][4], self.deadline)
         self.assertEqual(len(captures), 1)
@@ -323,13 +323,13 @@ class BootstrapDownloadTests(unittest.TestCase):
                 "/native/uv",
                 "python",
                 "install",
-                "cpython-3.11.16-macos-aarch64-none",
+                "cpython-3.11.18-macos-aarch64-none",
                 "--offline",
                 "--no-config",
             ],
         )
         self.assertEqual(arguments[6], "--python-downloads-json-url")
-        self.assertEqual(list(metadata), ["cpython-3.11.16-darwin-aarch64-none"])
+        self.assertEqual(list(metadata), ["cpython-3.11.18-darwin-aarch64-none"])
         self.assertEqual(deadline, self.deadline)
         self.assertFalse(Path(environment["UV_PYTHON_CACHE_DIR"]).exists())
 
@@ -345,7 +345,7 @@ class BootstrapDownloadTests(unittest.TestCase):
 
     def test_intel_interpreter_uses_independent_pin_cache_and_exact_offline_metadata(self):
         captures = []
-        expected_key = "cpython-3.11.16-darwin-x86_64-none"
+        expected_key = "cpython-3.11.18-darwin-x86_64-none"
         expected = {
             "name": "cpython",
             "arch": {"family": "x86_64", "variant": None},
@@ -353,12 +353,12 @@ class BootstrapDownloadTests(unittest.TestCase):
             "libc": "none",
             "major": 3,
             "minor": 11,
-            "patch": 16,
+            "patch": 18,
             "prerelease": "",
             "variant": None,
-            "build": "20260929",
-            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-x86_64-apple-darwin-install_only_stripped.tar.gz",
-            "sha256": "d1143a947050fbbd17edc0d66ff3f7a63205c8364ef108bddfeece5f360096f8",
+            "build": "20261215",
+            "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz",
+            "sha256": "56b1ed9e7e9a6b70e827026058a0fdba5bbaab843df22d0da376a05a99feea15",
         }
 
         def download(url, output, digest, size, deadline, idle_timeout):
@@ -366,7 +366,7 @@ class BootstrapDownloadTests(unittest.TestCase):
             self.assertEqual(digest, expected["sha256"])
             self.assertEqual(
                 Path(output).name,
-                "d1143a947-cpython-3.11.16-20260929-x86_64-apple-darwin-install_only_stripped.tar.gz",
+                "56b1ed9e7-cpython-3.11.18-20261215-x86_64-apple-darwin-install_only_stripped.tar.gz",
             )
             self.assertIsNone(size)
             self.assertEqual(deadline, self.deadline)
@@ -382,7 +382,7 @@ class BootstrapDownloadTests(unittest.TestCase):
                     "/native/uv",
                     "python",
                     "install",
-                    "cpython-3.11.16-macos-x86_64-none",
+                    "cpython-3.11.18-macos-x86_64-none",
                     "--offline",
                     "--no-config",
                     "--python-downloads-json-url",
@@ -407,8 +407,8 @@ class BootstrapDownloadTests(unittest.TestCase):
 
     def test_unknown_or_duplicate_catalogue_architectures_refuse_before_network_or_uv(self):
         original = json.loads(BOOTSTRAP.PYTHON_RELEASE.read_text())
-        arm_key = "cpython-3.11.16-darwin-aarch64-none"
-        intel_key = "cpython-3.11.16-darwin-x86_64-none"
+        arm_key = "cpython-3.11.18-darwin-aarch64-none"
+        intel_key = "cpython-3.11.18-darwin-x86_64-none"
         variants = []
         unknown = json.loads(json.dumps(original))
         unknown["downloads"][intel_key]["arch"]["family"] = "x86_64_v3"
@@ -438,7 +438,7 @@ class BootstrapDownloadTests(unittest.TestCase):
 
     def test_malformed_selected_native_identity_refuses_before_any_input_staging(self):
         original = json.loads(BOOTSTRAP.PYTHON_RELEASE.read_text())
-        key = "cpython-3.11.16-darwin-x86_64-none"
+        key = "cpython-3.11.18-darwin-x86_64-none"
         variants = [
             ("url", "https://unqualified.invalid/other"),
             ("sha256", "D" * 64),

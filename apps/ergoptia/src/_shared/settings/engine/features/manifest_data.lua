@@ -50,8 +50,11 @@ M.sections = {
 	["shortcuts.script_control"] = { description_key = "menu.shortcuts.script_control", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["shortcuts.wrap_symbols"] = { description_key = "menu.shortcuts.wrap_symbols", platforms = { "hs", "linux" }, subsections = {  } },
 	["shortcuts.tap_keys"] = { description_key = "menu.shortcuts.header_tap_keys", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
-	["shortcuts.caps_word"] = { description_key = "menu.caps_word.auto_off", platforms = { "ahk", "hs", "linux" }, subsections = { "pointer" } },
+	["shortcuts.caps_word"] = { description_key = "menu.caps_word.auto_off", platforms = { "ahk", "hs", "linux" }, subsections = { "keys", "pointer" } },
+	["shortcuts.caps_word.keys"] = { description_key = "menu.caps_word.keys_header", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["shortcuts.caps_word.pointer"] = { description_key = "menu.caps_word.pointer_header", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
+	["shortcuts.sequences"] = { description_key = "menu.shortcuts.sequences", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
+	["shortcuts.sequence_settings"] = { description_key = "menu.shortcuts.sequences", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["category_enabled"] = { description_key = "menu.category_enabled", platforms = { "ahk" }, subsections = {  } },
 	["layout"] = { description_key = "menu.layout", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["network"] = { description_key = "menu.debug.proxy_override", platforms = { "ahk" }, subsections = {  } },
@@ -814,6 +817,27 @@ M.features = {
 		path = "shortcuts.keyboard.meta_space", id = "meta_space", section = "shortcuts.keyboard", default = "none", type = "action", description_key = "menu.shortcuts.keyboard.super_space", platforms = { "ahk", "linux" }, recommended = "none", family = "feature", reason_key = "platform_reason.shortcut_settings_are_stored_per_driver",
 	},
 	{
+		path = "shortcuts.sequences.release-left_ctrl-left_shift", id = "release-left_ctrl-left_shift", section = "shortcuts.sequences", default = "hotstring_palette", type = "action", description_key = "menu.shortcuts.sequences.release_ctrl_shift", platforms = { "ahk", "hs", "linux" }, recommended = "hotstring_palette", family = "feature", cleared = "none",
+	},
+	{
+		path = "shortcuts.sequence_settings.double_tap_window_ms", id = "double_tap_window_ms", section = "shortcuts.sequence_settings", default = 300, type = "number", description_key = "menu.shortcuts.sequences.double_tap_window", platforms = { "ahk", "hs", "linux" }, recommended = 300, family = "setting", preset_values = { 200, 300, 400, 500 },
+	},
+	{
+		path = "shortcuts.sequence_settings.next_key_timeout_ms", id = "next_key_timeout_ms", section = "shortcuts.sequence_settings", default = 1500, type = "number", description_key = "menu.shortcuts.sequences.step_timeout", platforms = { "ahk", "hs", "linux" }, recommended = 1500, family = "setting", preset_values = { 1000, 1500, 2000, 3000, 5000 },
+	},
+	{
+		path = "shortcuts.sequence_settings.leader", id = "leader", section = "shortcuts.sequence_settings", default = "", type = "string", description_key = "menu.shortcuts.sequences.leader", platforms = { "ahk", "hs", "linux" }, recommended = "", family = "setting",
+	},
+	{
+		path = "shortcuts.sequence_settings.unknown_continuation", id = "unknown_continuation", section = "shortcuts.sequence_settings", default = "pass", type = "enum", description_key = "menu.shortcuts.sequences.unknown_continuation", platforms = { "ahk", "hs", "linux" }, recommended = "pass", family = "setting", enum_values = { "pass", "report" },
+	},
+	{
+		path = "shortcuts.sequence_settings.show_hints", id = "show_hints", section = "shortcuts.sequence_settings", default = true, type = "boolean", description_key = "menu.shortcuts.sequences.show_hints", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "shortcuts.sequence_settings.hint_delay_ms", id = "hint_delay_ms", section = "shortcuts.sequence_settings", default = 400, type = "number", description_key = "menu.shortcuts.sequences.hint_delay", platforms = { "ahk", "hs", "linux" }, recommended = 400, family = "setting", preset_values = { 0, 200, 400, 800 },
+	},
+	{
 		path = "shortcuts.tap_keys.number_row_left", id = "number_row_left", section = "shortcuts.tap_keys", default = "none", type = "action", description_key = "menu.shortcuts.tap_keys.number_row_left", platforms = { "ahk", "hs", "linux" }, recommended = "screenshot_fullscreen_save", family = "feature",
 	},
 	{
@@ -829,7 +853,22 @@ M.features = {
 		path = "shortcuts.caps_word.terminators", id = "terminators", section = "shortcuts.caps_word", default = { "space", "nbsp", "nnbsp", "tab", "enter", "comma", "semicolon", "period" }, type = "array", description_key = "menu.caps_word.terminators_header", platforms = { "ahk", "hs", "linux" }, recommended = { "space", "nbsp", "nnbsp", "tab", "enter", "comma", "semicolon", "period" }, family = "setting",
 	},
 	{
-		path = "shortcuts.caps_word.pointer.gesture", id = "gesture", section = "shortcuts.caps_word.pointer", default = true, type = "boolean", description_key = "menu.caps_word.pointer.gesture", platforms = { "hs", "linux" }, recommended = true, family = "setting", reason_key = "platform_reason.caps_word_gestures_stay_with_windows",
+		path = "shortcuts.caps_word.keys.navigation", id = "navigation", section = "shortcuts.caps_word.keys", default = true, type = "boolean", description_key = "menu.caps_word.keys.navigation", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "shortcuts.caps_word.keys.shortcut", id = "shortcut", section = "shortcuts.caps_word.keys", default = true, type = "boolean", description_key = "menu.caps_word.keys.shortcut", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "shortcuts.caps_word.keys.tap_action", id = "tap_action", section = "shortcuts.caps_word.keys", default = true, type = "boolean", description_key = "menu.caps_word.keys.tap_action", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "shortcuts.caps_word.keys.other_key", id = "other_key", section = "shortcuts.caps_word.keys", default = true, type = "boolean", description_key = "menu.caps_word.keys.other_key", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "shortcuts.caps_word.keys.deletion", id = "deletion", section = "shortcuts.caps_word.keys", default = false, type = "boolean", description_key = "menu.caps_word.keys.deletion", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
+	},
+	{
+		path = "shortcuts.caps_word.pointer.gesture", id = "gesture", section = "shortcuts.caps_word.pointer", default = true, type = "boolean", description_key = "menu.caps_word.pointer.gesture", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
 		path = "shortcuts.caps_word.pointer.pointer_motion", id = "pointer_motion", section = "shortcuts.caps_word.pointer", default = true, type = "boolean", description_key = "menu.caps_word.pointer.pointer_motion", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",

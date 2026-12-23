@@ -49,7 +49,7 @@ _TSRL_RequireHealthy(Ledger) {
 _TSRL_Wait(Ledger, Needed) {
 	_TSRL_RequireHealthy(Ledger)
 	Started := A_TickCount
-	while (Ledger["calls"] < Needed and A_TickCount - Started < 500) {
+	while (Ledger["calls"] < Needed and A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 		Sleep(1)
 		_TSRL_RequireHealthy(Ledger)
 	}

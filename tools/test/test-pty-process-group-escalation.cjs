@@ -12,7 +12,7 @@
  */
 
 'use strict';
-
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -256,7 +256,7 @@ function signalledLeaderStatus(python, wrapperSource) {
 		fs.writeFileSync(wrapperPath, wrapperSource);
 		const run = spawnSync(python, ['-u', wrapperPath, '/bin/sh', '-c', 'kill -KILL $$'], {
 			encoding: 'utf8',
-			timeout: 20000
+			timeout: HANG_BOUND_MS
 		});
 		return run.status;
 	} finally {

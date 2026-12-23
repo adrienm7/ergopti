@@ -4,8 +4,7 @@
 --- MODULE: Linux Menu Tap-Hold Submenu
 --- DESCRIPTION:
 --- Builds the tray's tap-hold submenu: one row per key of the shared catalogue
---- with its tap and hold actions and threshold, edited through the tap-hold
---- writer.
+--- with its tap and hold actions and threshold, edited through the writer.
 --- ==============================================================================
 
 local M = {}
@@ -104,6 +103,7 @@ local function _build_tap_holds(ctx)
 	local Writer = require("tap_hold.engine.writer")
 	local HoldOptions = require("tap_hold.engine.hold_options")
 	local KeyCatalog = require("tap_hold.engine.key_catalog")
+	local DanceRows = require("tap_hold.ui.dance_rows")
 
 	local function changed(ok)
 		if not ok then SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end) end
@@ -313,6 +313,10 @@ local function _build_tap_holds(ctx)
 		return true
 	end
 
+	-- What the tap-dance rows need of this menu.
+	local view = { manager = th, options = options, changed = changed, edit_guard = edit_guard, i18n = i18n_safe,
+		action_label = function(action) return _tap_hold_action_label(action, ctx.gestures) end, key_label = _tap_hold_key_label }
+
 	--- The rows of one hand: its keys in the shared catalogue's order, each
 	--- with its disable, tap, hold and delay rows. The manifest draws the two
 	--- hand headers and the separator between the hands around them.
@@ -352,7 +356,13 @@ local function _build_tap_holds(ctx)
 				["tap_hold_key_global_delay_caption"] = function() return global_ms .. " ms" end,
 				["tap_hold_key_delay_is_global"] = function() return not own_delay end,
 				["tap_hold_key_delay_has_override"] = function() return own_delay end,
-			}, {})
+				-- The engine reads every key it remaps as one evdev key, AltGr included.
+				["tap_hold_key_takes_dance"] = function() return true end,
+				["tap_hold_key_lacks_dance"] = function() return false end,
+				["tap_hold_key_dance_is_risky"] = function() return th.tap_dance_fields().risky[key_id] == true end,
+			}, {
+				["tap_hold_key_dance_slots"] = function() return DanceRows.build(view, catalog_entry, entry, active) end,
+			})
 			if key_rows then
 
 				rows[#rows + 1] = {
@@ -485,5 +495,6 @@ local function _build_tap_holds(ctx)
 end
 
 M.build = _build_tap_holds
+M._tap_hold_action_label = _tap_hold_action_label
 
 return M

@@ -618,6 +618,12 @@
 			"title": "A 256-character repeat or magic rule through the uinput burst",
 			"checks": [],
 			"not_testable": "Needs a composed layout with a 256-character rule typed by a person; the bound itself is unit-tested."
+		},
+		{
+			"id": "optimot_download",
+			"title": "Optimot downloaded, then typed",
+			"checks": [],
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys, XKB's one-character locked modes included; the greyed row and the download are unit-tested."
 		}
 	]
 }

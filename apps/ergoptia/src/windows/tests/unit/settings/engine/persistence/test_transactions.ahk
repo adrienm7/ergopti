@@ -439,7 +439,7 @@ _GCPO_Run(Mode) {
 		AssertTrue(AResult, "The actual first writer must acknowledge its private durable mutation")
 		AssertTrue(State.Fired, "The real candidate clone must pass through its delegated observation")
 		Started := A_TickCount
-		while State.BCalls == 0 && TickElapsed(Started) < 3000
+		while State.BCalls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		AssertEqual(1, State.BCalls, "The genuine admitted/deferred second menu command must run exactly once")
 		AssertTrue(State.BResult, "The second actual default writer must also acknowledge durability")

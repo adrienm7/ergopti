@@ -14,7 +14,7 @@
 ; 1. Data-only steps, read at runtime with the driver's own TOML reader. A
 ;    step is a list of ops from a closed set (rename, rename_prefix,
 ;    move_section, merge_into, map_value, wrap_value, rebuild_map, encode_value, delete,
-;    delete_when, set_if_absent, import_companion)
+;    delete_when, set_if_absent, set_if_absent_when, import_companion)
 ;    and this file holds their only Windows semantics. The corpus under _shared/tests/corpus/config_migrations is
 ;    replayed here, by the Lua engine and by the JS reference, so the three
 ;    cannot drift; _shared/tests/corpus/config_migration_registries pins which
@@ -178,6 +178,16 @@ _ConfigMigrateValidateOp(Op, Where) {
 			throw Error(Where . ": delete_when compares a scalar when_value")
 		if !_ConfigMigrateIsBareKey(Op["when_key"]) || Op["when_key"] == Op["key"]
 			throw Error(Where . ": delete_when needs a bare when_key other than its key")
+	}
+	if (Op["op"] == "set_if_absent_when") {
+		if !_ConfigMigrateIsScalar(Op["value"])
+			throw Error(Where . ": set_if_absent_when writes a scalar")
+		if !(Op["when"] is Array) || Op["when"].Length == 0
+			throw Error(Where . ": set_if_absent_when needs a non-empty when")
+		for Condition in Op["when"] {
+			if !_ConfigMigrateIsCondition(Condition)
+				throw Error(Where . ": each when entry is { file?, section, key, value | absent = true }")
+		}
 	}
 	; A companion is named bare: the driver resolves its path, never the registry.
 	if (Op["op"] == "import_companion") && !((Op["file"] is String) && RegExMatch(Op["file"], "^[A-Za-z0-9_-]+\.toml$"))
@@ -676,6 +686,61 @@ _ConfigMigrateCompanionSections(Context, FileName) {
 	return _ConfigMigrateParse(Companion["content"], FileName)
 }
 
+; Whether a value is one condition of set_if_absent_when: a key of config.toml (or
+; of a companion file) that holds one scalar, or that is absent.
+_ConfigMigrateIsCondition(Value) {
+	if !(Value is Map) || !_ConfigMigrateIsSectionPath(Value.Get("section", ""))
+			|| !_ConfigMigrateIsBareKey(Value.Get("key", ""))
+		return false
+	if Value.Has("file") && !((Value["file"] is String) && RegExMatch(Value["file"], "^[A-Za-z0-9_-]+\.toml$"))
+		return false
+	for Field in Value {
+		if !(Field == "file" || Field == "section" || Field == "key" || Field == "value" || Field == "absent")
+			return false
+	}
+	if Value.Has("absent")
+		return !Value.Has("value") && ConfigMigrateSameValue(Value["absent"], TOML_Bool(true))
+	return Value.Has("value") && _ConfigMigrateIsScalar(Value["value"])
+}
+
+; Writes a value only where the key is absent and every condition holds, each
+; read from config.toml or from a companion file. A companion that is absent or
+; malformed holds nothing, as the driver itself starts from its neutral state
+; then; one the driver did not hand throws, like import_companion.
+_ConfigMigrateSetIfAbsentWhen(Model, Op, Context) {
+	if !_ConfigMigrateCopyDestinationAbsent(Model, Op["section"], Op["key"])
+		return
+	for Condition in Op["when"] {
+		Source := Condition.Has("file") ? _ConfigMigrateConditionCompanion(Context, Condition["file"]) : Model
+		Held := Source.Has(Condition["section"]) && Source[Condition["section"]].Has(Condition["key"])
+		if Condition.Has("absent") {
+			if Held
+				return
+			continue
+		}
+		if !Held
+			return
+		Witness := Source[Condition["section"]][Condition["key"]]
+		if !_ConfigMigrateIsScalar(Witness) || !ConfigMigrateSameValue(Condition["value"], Witness)
+			return
+	}
+	if !Model.Has(Op["section"])
+		Model[Op["section"]] := Map()
+	Model[Op["section"]][Op["key"]] := Op["value"]
+}
+
+; The companion's sections, none when its text does not parse.
+_ConfigMigrateConditionCompanion(Context, FileName) {
+	Handed := (Context is Map) && (Context.Get("companions", 0) is Map) ? Context["companions"].Get(FileName, 0) : 0
+	if (Handed is Map) && Handed.Get("status", "") == "ok" && (Handed.Get("content", 0) is String) {
+		try
+			return _ConfigMigrateParse(Handed["content"], FileName)
+		catch
+			return Map()
+	}
+	return _ConfigMigrateCompanionSections(Context, FileName)
+}
+
 ; Copies values the driver kept in a companion file into config.toml where it
 ; holds none (the copy_if_absent rule): one key, or every key of a section and
 ; of every section below it, each to the same place under to_section.
@@ -786,6 +851,8 @@ _ConfigMigrateApplyOp(Model, Op, Context := 0) {
 				Model[Section] := Map()
 			if !Model[Section].Has(Op["key"])
 				Model[Section][Op["key"]] := Op["value"]
+		case "set_if_absent_when":
+			_ConfigMigrateSetIfAbsentWhen(Model, Op, Context)
 		case "import_companion":
 			_ConfigMigrateImportCompanion(Model, Op, Context)
 		default:

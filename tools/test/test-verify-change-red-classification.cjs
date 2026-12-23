@@ -14,7 +14,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
 
-const { classifyGateResult } = require(path.resolve(__dirname, 'verify-change.cjs'));
+const { classifyGateResult, GATE_COMMANDS } = require(path.resolve(__dirname, 'verify-change.cjs'));
+const { PROBES, GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 
 let result = classifyGateResult('js', { status: 1 }, true);
 assert.equal(result.kind, 'candidate-regression');
@@ -35,6 +36,29 @@ assert.equal(result.blockingInDiagnosis, false);
 result = classifyGateResult('js', { status: 0 }, true);
 assert.equal(result.kind, 'pass');
 
+// The native Linux gates were red on every host without what only CI installs,
+// whatever the change: each names what it cannot make itself.
+for (const gate of [
+	'linux-nix-native',
+	'linux-updater-temp-native',
+	'linux-updater-archive-native',
+	'linux-managed-http-native',
+	'linux-runtime-native',
+	'linux-portable-network-native'
+])
+	assert.ok(
+		GATE_COMMANDS[gate] && GATE_REQUIRES[gate]?.length > 0,
+		`${gate} declares its host prerequisites`
+	);
+for (const [gate, requires] of Object.entries(GATE_REQUIRES))
+	for (const name of requires)
+		assert.ok(Object.hasOwn(PROBES, name), `${gate} requires ${name}, which no probe answers`);
+assert.deepEqual(
+	missingPrerequisites(['zstd'], { hostedCi: true, probes: { zstd: () => 'absent' } }),
+	[],
+	'a hosted runner never defers a gate: what it lacks stays a red'
+);
+
 console.log('verify-change red classification: ok');
 
 /**
@@ -43,9 +67,15 @@ console.log('verify-change red classification: ok');
  * @param {string} failedScript Npm script whose child returns failure.
  * @param {boolean} full Whether to exercise full diagnostic classification.
  * @param {string[]} files Changed paths supplied by the synthetic Git receipt.
+ * @param {string[]} absent Host prerequisites the fixture lacks.
  * @returns {object} Captured exit, commands and diagnostic output.
  */
-function reportCli(failedScript, full = true, files = ['docs/audits/performance/ahk/report.md']) {
+function reportCli(
+	failedScript,
+	full = true,
+	files = ['docs/audits/performance/ahk/report.md'],
+	absent = []
+) {
 	const source = path.join(__dirname, 'verify-change.cjs');
 	const originalRequire = createRequire(source);
 	const entry = { exports: {} };
@@ -58,6 +88,14 @@ function reportCli(failedScript, full = true, files = ['docs/audits/performance/
 		// A host with Wine must neither run the suite nor change the classification under test.
 		if (name === './lib/wine-gate.cjs')
 			return { run: () => ({ skipped: 'no Wine in this fixture' }) };
+		if (name === './lib/host-prerequisites.cjs')
+			return {
+				GATE_REQUIRES,
+				missingPrerequisites: (names) =>
+					names
+						.filter((entry) => absent.includes(entry))
+						.map((entry) => ({ name: entry, why: 'fixture' }))
+			};
 		if (name === 'node:fs') return { ...fs, existsSync: () => false };
 		// It reads real commits; this fixture's range names none.
 		if (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };
@@ -98,7 +136,13 @@ function reportCli(failedScript, full = true, files = ['docs/audits/performance/
 	return { exitCode, commands, output: output.join('\n') };
 }
 
-let cli = reportCli('test:js');
+let cli = reportCli('test:linux:runtime-native', true, undefined, ['zstd']);
+assert(
+	!cli.commands.includes('test:linux:runtime-native'),
+	'a gate this host cannot run is not run'
+);
+assert.match(cli.output, /linux-runtime-native runs in CI only, this host lacks zstd \(fixture\)/);
+cli = reportCli('test:js');
 assert.equal(
 	cli.exitCode,
 	1,

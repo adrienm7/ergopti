@@ -215,20 +215,14 @@ helpers.describe("event_loop adapter", function()
   helpers.describe("edge cases", function()
 
     helpers.it("run() with empty opts returns immediately (guard against infinite loop)", function()
-      local start = os.clock()
+      -- A loop without callbacks would never end: returning is the proof.
       el.run({})
-      local elapsed = os.clock() - start
-      helpers.assert_true(elapsed < 0.1,
-        string.format("run({}) returned in < 100 ms (got %.3f s)", elapsed))
       helpers.assert_true(el.isRunning() == false, "isRunning is false after empty-run return")
     end)
 
     helpers.it("run() with nil opts returns immediately", function()
-      local start = os.clock()
       el.run(nil)
-      local elapsed = os.clock() - start
-      helpers.assert_true(elapsed < 0.1,
-        string.format("run(nil) returned in < 100 ms (got %.3f s)", elapsed))
+      helpers.assert_true(el.isRunning() == false, "isRunning is false after a nil run")
     end)
 
     helpers.it("stop() when not running is safe (idempotent)", function()

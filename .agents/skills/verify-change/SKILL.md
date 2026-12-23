@@ -131,6 +131,8 @@ node tools/test/run-ahk-wine-suite.cjs --files=<list> --report=<json>
 node tools/test/run-ahk-wine-suite.cjs --all --budget=3600
 ```
 
+A red that looks random: [references/unstable-tests.md](references/unstable-tests.md).
+
 ## 2. Two silent failures it checks first
 
 Both are instant, and both describe bugs that a **passing** suite hides.

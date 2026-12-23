@@ -509,7 +509,7 @@ _OllamaPresenceNativeScheduleContract() {
 		AssertEqual(0, Calls, "zero retires the exact armed callback before dispatch")
 		_LLM_Ollama_SchedulePreflight(Callback, -1)
 		Started := A_TickCount
-		while Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < 500
+		while Calls == 0 && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)
 		AssertEqual(1, Calls, "a negative period delivers the deferred preflight once")
 		Sleep(30)

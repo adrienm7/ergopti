@@ -116,7 +116,7 @@ _KSD_CapturedSnapshot() {
 	_KSD.BeforeTimer := true
 	SetTimer(_KSD.Timer, -1)
 	Started := A_TickCount
-	while !_KSD.Done && TickElapsed64(Started) < 2000
+	while !_KSD.Done && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	if IsObject(_KSD.Failure)
 		throw _KSD.Failure

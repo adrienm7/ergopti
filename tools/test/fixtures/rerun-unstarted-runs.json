@@ -1,0 +1,194 @@
+{
+	"description": "Red jobs of real CI runs of dev as the Actions API listed them, for test-rerun-unstarted.cjs. Run 51260074634 is given before and after one job was run again by its id: the others come back as copies, under new ids and with the end time they had. The name of the app is left out of one job name.",
+	"runs": {
+		"51348244415": [
+			[
+				{
+					"id": 158658366320,
+					"name": "macOS / E2E tests (Managed Ollama build (macOS 15, Apple silicon))",
+					"conclusion": "cancelled",
+					"steps": 0,
+					"completed_at": "2026-12-23T14:38:12Z",
+					"annotation": "The job was not acquired by Runner of type hosted even after multiple attempts"
+				},
+				{
+					"id": 158671370482,
+					"name": "macOS / E2E tests (Launcher XCTest and native probes (macOS 26))",
+					"conclusion": "cancelled",
+					"steps": 0,
+					"completed_at": "2026-12-23T14:53:13Z",
+					"annotation": "The job was not acquired by Runner of type hosted even after multiple attempts"
+				},
+				{
+					"id": 158671370576,
+					"name": "macOS / E2E tests (Managed Ollama (macOS 15, Apple silicon))",
+					"conclusion": "cancelled",
+					"steps": 0,
+					"completed_at": "2026-12-23T15:01:57Z",
+					"annotation": "The job was not acquired by Runner of type hosted even after multiple attempts"
+				},
+				{
+					"id": 158674719004,
+					"name": "Common / Install and launch (Stable site)",
+					"conclusion": "failure",
+					"steps": 12,
+					"completed_at": "2026-12-23T14:52:55Z"
+				},
+				{
+					"id": 158688750540,
+					"name": "macOS / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 11,
+					"completed_at": "2026-12-23T15:02:27Z"
+				}
+			]
+		],
+		"51260074634": [
+			[
+				{
+					"id": 158358177920,
+					"name": "Windows / Unit tests (hotstrings-shortcuts)",
+					"conclusion": "failure",
+					"steps": 35,
+					"completed_at": "2026-12-23T06:32:09Z"
+				},
+				{
+					"id": 158359435674,
+					"name": "Linux / E2E tests (updater)",
+					"conclusion": "failure",
+					"steps": 234,
+					"completed_at": "2026-12-23T06:33:06Z"
+				},
+				{
+					"id": 158361553131,
+					"name": "Windows / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 9,
+					"completed_at": "2026-12-23T06:32:58Z"
+				},
+				{
+					"id": 158364015299,
+					"name": "macOS / E2E tests (Launcher XCTest and native probes (macOS 26))",
+					"conclusion": "cancelled",
+					"steps": 0,
+					"completed_at": "2026-12-23T06:52:15Z",
+					"annotation": "The job was not acquired by Runner of type hosted even after multiple attempts"
+				},
+				{
+					"id": 158365297811,
+					"name": "Linux / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 9,
+					"completed_at": "2026-12-23T06:39:43Z"
+				},
+				{
+					"id": 158367635758,
+					"name": "Common / Install and launch (Stable site)",
+					"conclusion": "failure",
+					"steps": 12,
+					"completed_at": "2026-12-23T06:47:15Z"
+				},
+				{
+					"id": 158367635769,
+					"name": "Common / Install and launch (Development site)",
+					"conclusion": "failure",
+					"steps": 12,
+					"completed_at": "2026-12-23T06:46:57Z"
+				},
+				{
+					"id": 158374752180,
+					"name": "macOS / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 11,
+					"completed_at": "2026-12-23T06:56:55Z"
+				},
+				{
+					"id": 158378924013,
+					"name": "Common / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 15,
+					"completed_at": "2026-12-23T07:04:43Z"
+				},
+				{
+					"id": 158379330011,
+					"name": "Release / Verify all lanes and original plan",
+					"conclusion": "failure",
+					"steps": 9,
+					"completed_at": "2026-12-23T07:05:28Z"
+				}
+			],
+			[
+				{
+					"id": 158380933996,
+					"name": "Windows / Unit tests (hotstrings-shortcuts)",
+					"conclusion": "failure",
+					"steps": 35,
+					"completed_at": "2026-12-23T06:32:09Z"
+				},
+				{
+					"id": 158380937048,
+					"name": "Windows / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 9,
+					"completed_at": "2026-12-23T06:32:58Z"
+				},
+				{
+					"id": 158380939545,
+					"name": "Linux / E2E tests (updater)",
+					"conclusion": "failure",
+					"steps": 234,
+					"completed_at": "2026-12-23T06:33:06Z"
+				},
+				{
+					"id": 158380939806,
+					"name": "Common / Install and launch (Stable site)",
+					"conclusion": "failure",
+					"steps": 12,
+					"completed_at": "2026-12-23T06:47:15Z"
+				},
+				{
+					"id": 158380940179,
+					"name": "Common / Install and launch (Development site)",
+					"conclusion": "failure",
+					"steps": 12,
+					"completed_at": "2026-12-23T06:46:57Z"
+				},
+				{
+					"id": 158380942248,
+					"name": "Linux / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 9,
+					"completed_at": "2026-12-23T06:39:43Z"
+				},
+				{
+					"id": 158380943352,
+					"name": "Common / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 15,
+					"completed_at": "2026-12-23T07:04:43Z"
+				},
+				{
+					"id": 158387636226,
+					"name": "macOS / Build (app, macOS 26)",
+					"conclusion": "cancelled",
+					"steps": 0,
+					"completed_at": "2026-12-23T07:34:28Z"
+				},
+				{
+					"id": 158396046809,
+					"name": "macOS / Verdict (All mandatory results)",
+					"conclusion": "failure",
+					"steps": 11,
+					"completed_at": "2026-12-23T07:35:02Z"
+				},
+				{
+					"id": 158396361847,
+					"name": "Release / Verify all lanes and original plan",
+					"conclusion": "failure",
+					"steps": 9,
+					"completed_at": "2026-12-23T07:36:03Z"
+				}
+			]
+		]
+	}
+}

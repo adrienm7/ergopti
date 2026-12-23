@@ -85,7 +85,7 @@ _NetworkPAC_SourceContractAcceptance() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)), , , 8192)
 		AssertTrue(Handle.start(), "the production-source PAC contract fixture must start")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 55000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -157,7 +157,7 @@ _NetworkPAC_SourceFailureDiagnosticOwnedCapture() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)), , , 8192)
 		AssertTrue(Handle.start(), "the genuine native diagnostic error child must start")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 55000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}

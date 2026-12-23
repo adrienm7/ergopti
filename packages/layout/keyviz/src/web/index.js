@@ -10,4 +10,4 @@
 
 export * from '../common/index.js';
 export { boardPngBlob, boardSvgText, fileStem } from './exporter.js';
-export { mountKeyviz, nearestKey, rowEdge } from './mount.js';
+export { mountKeyviz } from './mount.js';

@@ -308,18 +308,18 @@ class ActualHTTPXReceiving(unittest.TestCase):
         NativePipeReceiving.tearDown(self)
 
     def test_not_modified_may_describe_representation_size_without_a_body(self):
-        import httpx
+        import httpx2
 
-        with httpx.Client(transport=self.managed.ManagedHTTPTransport(1)) as client:
+        with httpx2.Client(transport=self.managed.ManagedHTTPTransport(1)) as client:
             response = client.get("https://first.example/not-modified")
             self.assertEqual(response.status_code, 304)
             self.assertEqual(response.content, b"")
             self.assertEqual(response.headers["content-length"], "100")
 
     def test_disabled_redirect_keeps_response_body_and_next_request(self):
-        import httpx
+        import httpx2
 
-        with httpx.Client(
+        with httpx2.Client(
             transport=self.managed.ManagedHTTPTransport(1), follow_redirects=False
         ) as client:
             response = client.get("https://first.example/redirect-body")
@@ -330,27 +330,27 @@ class ActualHTTPXReceiving(unittest.TestCase):
             )
 
     def test_native_get_with_body_is_refused_without_starting_a_worker(self):
-        import httpx
+        import httpx2
 
         ledger = Path(self.temporary.name) / "requests.jsonl"
         os.environ["RECEIVING_LEDGER"] = str(ledger)
-        with httpx.Client(transport=self.managed.ManagedHTTPTransport(1)) as client:
+        with httpx2.Client(transport=self.managed.ManagedHTTPTransport(1)) as client:
             for method in ("GET", "HEAD"):
                 for body in (b"payload", iter([b"payload"])):
-                    request = httpx.Request(method, "https://first.example/ok", content=body)
-                    with self.assertRaises(httpx.UnsupportedProtocol):
+                    request = httpx2.Request(method, "https://first.example/ok", content=body)
+                    with self.assertRaises(httpx2.UnsupportedProtocol):
                         client.send(request)
-            request = httpx.Request(
+            request = httpx2.Request(
                 "GET", "https://first.example/ok", headers={"Content-Length": "9"}
             )
-            with self.assertRaises(httpx.UnsupportedProtocol):
+            with self.assertRaises(httpx2.UnsupportedProtocol):
                 client.send(request)
         self.assertFalse(ledger.exists(), "the body must not be silently discarded")
 
     def test_redirect_without_location_keeps_the_final_response_body(self):
-        import httpx
+        import httpx2
 
-        with httpx.Client(
+        with httpx2.Client(
             transport=self.managed.ManagedHTTPTransport(1), follow_redirects=True
         ) as client:
             response = client.get("https://first.example/redirect-without-location")
@@ -358,11 +358,11 @@ class ActualHTTPXReceiving(unittest.TestCase):
             self.assertEqual(response.content, b"N\x00LF")
 
     def test_duplicate_request_headers_are_coalesced_for_the_native_worker(self):
-        import httpx
+        import httpx2
 
         ledger = Path(self.temporary.name) / "requests.jsonl"
         os.environ["RECEIVING_LEDGER"] = str(ledger)
-        with httpx.Client(transport=self.managed.ManagedHTTPTransport(1)) as client:
+        with httpx2.Client(transport=self.managed.ManagedHTTPTransport(1)) as client:
             response = client.get(
                 "https://first.example/ok",
                 headers=[
@@ -380,30 +380,30 @@ class ActualHTTPXReceiving(unittest.TestCase):
         self.assertEqual(examples, ["a, b"])
 
     def test_httpx_accepts_latin1_response_header_without_losing_worker(self):
-        import httpx
+        import httpx2
 
         owner = self.managed.ManagedHTTPTransport(1)
-        with httpx.Client(transport=owner) as client:
+        with httpx2.Client(transport=owner) as client:
             response = client.get("https://first.example/latin1-header")
             self.assertEqual(response.headers["X-Example"], "café")
             self.assertEqual(response.content, b"N\x00LF")
         self.assertEqual(owner.active, set())
 
     def test_httpx_rejects_unrepresentable_header_and_retires_worker(self):
-        import httpx
+        import httpx2
 
         owner = self.managed.ManagedHTTPTransport(1)
-        with httpx.Client(transport=owner) as client:
-            with self.assertRaises(httpx.RemoteProtocolError):
+        with httpx2.Client(transport=owner) as client:
+            with self.assertRaises(httpx2.RemoteProtocolError):
                 client.get("https://first.example/nonlatin-header")
             self.assertEqual(owner.active, set())
 
     def test_actual_httpx_redirect_uses_full_target_and_strips_cross_origin_auth(self):
-        import httpx
+        import httpx2
 
         ledger = Path(self.temporary.name) / "requests.jsonl"
         os.environ["RECEIVING_LEDGER"] = str(ledger)
-        with httpx.Client(
+        with httpx2.Client(
             transport=self.managed.ManagedHTTPTransport(1), follow_redirects=True
         ) as client:
             response = client.get(
@@ -426,10 +426,10 @@ class ActualHTTPXReceiving(unittest.TestCase):
                 if name.lower() == "accept-encoding"
             )
         )
-        with httpx.Client(
+        with httpx2.Client(
             transport=self.managed.ManagedHTTPTransport(1), follow_redirects=True
         ) as client:
-            with self.assertRaises(httpx.UnsupportedProtocol):
+            with self.assertRaises(httpx2.UnsupportedProtocol):
                 client.get("https://first.example/downgrade")
         final_rows = [json.loads(line) for line in ledger.read_text().splitlines()]
         self.assertEqual(
@@ -464,10 +464,10 @@ class ActualHTTPXReceiving(unittest.TestCase):
 
 class ManagedTransportAdmissionReceiving(unittest.TestCase):
     def setUp(self):
-        import httpcore
-        import httpx
+        import httpcore2
+        import httpx2
 
-        self.httpx = httpx
+        self.httpx2 = httpx2
         self.managed = load("receiving_relay_managed", NETWORK / "managed_http.py")
         self.environment = mock.patch.dict(
             os.environ, {"http_proxy": "http://relay.invalid:3128"}, clear=True
@@ -478,12 +478,12 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
         self.pool_closed = threading.Event()
         outer = self
 
-        class Backend(httpcore.MockBackend):
+        class Backend(httpcore2.MockBackend):
             def connect_tcp(self, *args, **kwargs):
                 outer.connections.append(outer.pool_closed.is_set())
                 return super().connect_tcp(*args, **kwargs)
 
-        self.explicit = httpx.HTTPTransport(proxy="http://relay.invalid:3128", trust_env=False)
+        self.explicit = httpx2.HTTPTransport(proxy="http://relay.invalid:3128", trust_env=False)
         self.explicit._pool._network_backend = Backend(
             [b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\ntest"]
         )
@@ -495,7 +495,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
             self.pool_closed.set()
 
         self.explicit.close = close
-        self.factory = mock.patch.object(httpx, "HTTPTransport", return_value=self.explicit)
+        self.factory = mock.patch.object(httpx2, "HTTPTransport", return_value=self.explicit)
         self.factory_mock = self.factory.start()
 
     def tearDown(self):
@@ -525,8 +525,8 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
 
         with mock.patch.object(self.owner.policy, "route", return_value=("direct", None)):
             with mock.patch.object(self.managed.Native, "open_request", side_effect=acquire):
-                with self.assertRaises(self.httpx.ConnectError):
-                    self.owner.handle_request(self.httpx.Request("GET", "https://first.example/"))
+                with self.assertRaises(self.httpx2.ConnectError):
+                    self.owner.handle_request(self.httpx2.Request("GET", "https://first.example/"))
         self.assertEqual(
             len(shutdown_errors), 1, "in-flight construction cannot be reported settled"
         )
@@ -544,8 +544,8 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
             return self.explicit
 
         self.factory_mock.side_effect = acquire
-        with self.assertRaises(self.httpx.ConnectError):
-            self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+        with self.assertRaises(self.httpx2.ConnectError):
+            self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
         self.assertEqual(len(shutdown_errors), 1)
         self.assertTrue(self.pool_closed.is_set())
         self.assertEqual(self.connections, [])
@@ -555,7 +555,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
         self.addCleanup(lambda: process.poll() is None and (process.kill(), process.wait()))
         shutdown_errors = []
 
-        class Stream(self.httpx.SyncByteStream):
+        class Stream(self.httpx2.SyncByteStream):
             def __iter__(self):
                 return iter(())
 
@@ -570,20 +570,20 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
                     self.owner.close()
                 except RuntimeError as error:
                     shutdown_errors.append(error)
-                return self.httpx.Response(200, stream=Stream())
+                return self.httpx2.Response(200, stream=Stream())
 
             def close(inner_self):
                 pass
 
         self.owner.explicit["http://relay.invalid:3128"] = Relay()
-        with self.assertRaises(self.httpx.ConnectError):
-            self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+        with self.assertRaises(self.httpx2.ConnectError):
+            self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
         self.assertEqual(len(shutdown_errors), 1)
         self.assertIsNotNone(process.returncode)
         self.assertEqual(self.owner.active, set())
 
     def test_late_relay_stream_close_refusal_is_retained_for_retry(self):
-        class Stream(self.httpx.SyncByteStream):
+        class Stream(self.httpx2.SyncByteStream):
             calls = 0
 
             def __iter__(self):
@@ -602,14 +602,14 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
                     self.owner.close()
                 except RuntimeError:
                     pass
-                return self.httpx.Response(200, stream=stream)
+                return self.httpx2.Response(200, stream=stream)
 
             def close(inner_self):
                 pass
 
         self.owner.explicit["http://relay.invalid:3128"] = Relay()
         with self.assertRaises(OSError):
-            self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+            self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
         self.assertIn(stream, self.owner.active)
         self.owner.close()
         self.assertEqual(stream.calls, 2)
@@ -635,7 +635,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
         with mock.patch.object(self.owner.policy, "route", return_value=("direct", None)):
             with mock.patch.object(self.managed.Native, "open_request", return_value=native):
                 response = self.owner.handle_request(
-                    self.httpx.Request("GET", "https://first.example/")
+                    self.httpx2.Request("GET", "https://first.example/")
                 )
                 with self.assertRaises(OSError):
                     response.close()
@@ -664,7 +664,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
         def sender():
             try:
                 response.append(
-                    self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+                    self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
                 )
             except BaseException as error:
                 errors.append(error)
@@ -745,7 +745,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
             return self.original_handle(request)
 
         self.explicit.handle_request = handle
-        response = self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+        response = self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
         response.close()
         self.assertEqual(
             acquired,
@@ -755,18 +755,18 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
 
     def test_already_closed_owner_never_constructs_a_relay(self):
         self.owner.close()
-        with self.assertRaises(self.httpx.ConnectError):
-            self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+        with self.assertRaises(self.httpx2.ConnectError):
+            self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
         self.factory_mock.assert_not_called()
         self.assertEqual(self.connections, [])
 
     def test_relay_failure_releases_serialization_for_close(self):
         def fail(request):
-            raise self.httpx.ConnectError("inert receiving refusal", request=request)
+            raise self.httpx2.ConnectError("inert receiving refusal", request=request)
 
         self.explicit.handle_request = fail
-        with self.assertRaises(self.httpx.ConnectError):
-            self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+        with self.assertRaises(self.httpx2.ConnectError):
+            self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
         self.owner.close()
         self.assertTrue(self.pool_closed.is_set())
         self.assertEqual(self.connections, [])
@@ -786,7 +786,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
         return captured[0]
 
     def test_explicit_none_timeouts_use_the_admitted_idle_bound(self):
-        with self.httpx.Client(timeout=None, trust_env=False) as client:
+        with self.httpx2.Client(timeout=None, trust_env=False) as client:
             request = client.build_request("GET", "http://origin.invalid/a")
         original = request.extensions["timeout"]
         self.assertEqual(original, dict.fromkeys(("connect", "read", "write", "pool")))
@@ -795,14 +795,14 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
 
     def test_explicit_positive_caller_timeouts_are_preserved(self):
         supplied = {"connect": 0.25, "read": 0.5, "write": 0.75, "pool": 0.125}
-        request = self.httpx.Request(
+        request = self.httpx2.Request(
             "GET", "http://origin.invalid/a", extensions={"timeout": supplied}
         )
         self.assertEqual(self._capture_timeouts(request), supplied)
 
     def test_explicit_deadline_caps_the_original_operation_allowances(self):
         supplied = {"connect": 8, "read": 0.25, "write": None, "pool": None}
-        request = self.httpx.Request(
+        request = self.httpx2.Request(
             "GET",
             "http://origin.invalid/a",
             extensions={"timeout": supplied, "ergopti_native_deadline": 102},
@@ -833,11 +833,11 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
                 self.inner.release()
 
         self.owner.lock = AdvancingLock()
-        request = self.httpx.Request(
+        request = self.httpx2.Request(
             "GET", "http://origin.invalid/a", extensions={"ergopti_native_deadline": 102}
         )
         with mock.patch.object(self.managed.time, "monotonic", side_effect=lambda: clock[0]):
-            with self.assertRaises(self.httpx.ReadTimeout):
+            with self.assertRaises(self.httpx2.ReadTimeout):
                 self.owner.handle_request(request)
         self.factory_mock.assert_not_called()
         self.assertEqual(self.connections, [])
@@ -846,13 +846,13 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
         for value in (True, False, 0, -1, float("inf"), float("nan"), "1"):
             for operation in ("connect", "read", "write", "pool"):
                 with self.subTest(value=value, operation=operation):
-                    request = self.httpx.Request(
+                    request = self.httpx2.Request(
                         "GET", "http://origin.invalid/a", extensions={"timeout": {operation: value}}
                     )
-                    with self.assertRaises(self.httpx.ReadTimeout):
+                    with self.assertRaises(self.httpx2.ReadTimeout):
                         self.owner.handle_request(request)
-        request = self.httpx.Request("GET", "http://origin.invalid/a", extensions={"timeout": []})
-        with self.assertRaises(self.httpx.ReadTimeout):
+        request = self.httpx2.Request("GET", "http://origin.invalid/a", extensions={"timeout": []})
+        with self.assertRaises(self.httpx2.ReadTimeout):
             self.owner.handle_request(request)
         self.factory_mock.assert_not_called()
         self.assertEqual(self.connections, [])
@@ -860,11 +860,11 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
     def test_explicit_invalid_or_expired_deadline_refuses_before_pool_admission(self):
         for value in (True, False, 0, -1, float("inf"), float("nan"), "102", 99, 100):
             with self.subTest(value=value):
-                request = self.httpx.Request(
+                request = self.httpx2.Request(
                     "GET", "http://origin.invalid/a", extensions={"ergopti_native_deadline": value}
                 )
                 with mock.patch.object(self.managed.time, "monotonic", return_value=100):
-                    with self.assertRaises(self.httpx.ReadTimeout):
+                    with self.assertRaises(self.httpx2.ReadTimeout):
                         self.owner.handle_request(request)
         self.factory_mock.assert_not_called()
         self.assertEqual(self.connections, [])
@@ -901,14 +901,14 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
             return InertNativeResponse()
 
         self.owner.lock = AdvancingLock()
-        request = self.httpx.Request(
+        request = self.httpx2.Request(
             "GET", "https://origin.invalid/a", extensions={"ergopti_native_deadline": 102}
         )
         with mock.patch.dict(os.environ, {}, clear=True):
             with mock.patch.object(self.managed.time, "monotonic", side_effect=lambda: clock[0]):
                 with mock.patch.object(self.managed.Native, "open_request", side_effect=observe):
                     if expired:
-                        with self.assertRaises(self.httpx.ReadTimeout):
+                        with self.assertRaises(self.httpx2.ReadTimeout):
                             self.owner.handle_request(request)
                     else:
                         response = self.owner.handle_request(request)
@@ -933,7 +933,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
         self._observe_native_deadline_after_admission(101.5, expired=False)
 
     def test_normal_actual_httpx_pool_preserves_body_and_retirement(self):
-        response = self.owner.handle_request(self.httpx.Request("GET", "http://origin.invalid/a"))
+        response = self.owner.handle_request(self.httpx2.Request("GET", "http://origin.invalid/a"))
         try:
             self.assertEqual(response.read(), b"test")
         finally:
@@ -961,7 +961,7 @@ if __name__ == "__main__":
         )
     elif sys.argv[1:] == ["--client-only"]:
         print(
-            "Selected: actual HTTPX 0.28.1/HF 1.13.0 client receiving over authored native protocol peers. Native Apple networking: not executed.",
+            "Selected: actual HTTPX2 2.18.1/HF 2.8.0 client receiving over authored native protocol peers. Native Apple networking: not executed.",
             flush=True,
         )
         suite = unittest.TestSuite(

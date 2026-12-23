@@ -273,7 +273,7 @@ _ReloadPreservingSuspendNonCritical(SuccessFn, ExistingBundle, RefusedFn,
 		; successor launched; a refusal releases it after the caller's callback.
 		ReleaseFn := OwnBundle ? _ConfigWriteTerminalRelease.Bind(OwnerBundle) : 0
 		ReloadFn := ReloadTerminalInvoke.Bind(OwnerBundle, SuccessFn,
-			LifecycleLaunchSuccessor.Bind(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,
+			(*) => LifecycleLaunchSuccessor(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,
 			_ReloadPreservingSuspendRefused.Bind(RefusedFn), ReleaseFn, RetractFn)
 		; The chords of pause time travel with the pause: the successor loads the
 		; new configuration, yet its restored pause keeps the chord that resumes.
@@ -1800,6 +1800,11 @@ Ergopti_OnShutdown(reason, code) {
 		try MenuDispatcher_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Registered menu teardown failed: {1}.", Err.Message)
+		; A window that was still opening has no other owner here: its WebView2 answers now,
+		; while the script can hear it.
+		try Gui_DestroyAll()
+		catch as Err
+			try LoggerError("Lifecycle", "The windows left could not be destroyed: {1}.", Err.Message)
 		; Last: the suspension and the stopped input hooks installed the hook again. Left to
 		; AutoHotkey, its end waits 500 ms for a key that waits for this thread.
 		try ExitKeysLetThrough()

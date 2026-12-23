@@ -14,7 +14,10 @@
  * and on packaged copies that lose, alter, alias or empty a bound file, and
  * proves both build scripts call it on the registry they package. The Windows
  * packaging runs it on the static bundle ZIP the exe embeds
- * (`<archive.zip>::<folder in it>`), proved the same way.
+ * (`<archive.zip>::<folder in it>`), proved the same way. The same checker
+ * refuses a package holding the files of a layout the apps only download
+ * (Optimot, whose licence refuses commercial use), and every builder leaves
+ * those out. The arrangements the Lab compares, credited, are not such files.
  * ==============================================================================
  */
 
@@ -45,12 +48,23 @@ function check(name, fn) {
 	}
 }
 
+// The layouts no package holds, as the registry index marks them.
+const DOWNLOAD_ONLY = JSON.parse(fs.readFileSync(path.join(REGISTRY, 'index.json'), 'utf8'))
+	.layouts.filter((entry) => entry.distribution === 'download')
+	.map((entry) => entry.id);
+
+/** Copies the registry as a package holds it: without the download-only layouts. */
+function packageRegistry(packaged) {
+	fs.cpSync(REGISTRY, packaged, { recursive: true });
+	for (const id of DOWNLOAD_ONLY) fs.rmSync(path.join(packaged, id), { recursive: true });
+}
+
 /** Run the checker on a packaged copy of the real registry altered by `mutate`. */
 function runPackaged(mutate) {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-extension-payload-'));
 	try {
 		const packaged = path.join(fixture, 'registry');
-		fs.cpSync(REGISTRY, packaged, { recursive: true });
+		packageRegistry(packaged);
 		mutate(packaged);
 		return spawnSync(PYTHON, ['-I', CHECKER, REGISTRY, packaged], { encoding: 'utf8' });
 	} finally {
@@ -112,6 +126,7 @@ check('a bound section the file does not declare is refused', () => {
 					'feature_section = "hotstrings.pack"\nsections = ["kept", "dropped"]\nsource = "common"\n'
 			);
 			fs.writeFileSync(path.join(dir, 'pack.toml'), '[_meta]\nsections_order = ["kept"]\n');
+			fs.writeFileSync(path.join(fixture, side, 'index.json'), '{ "layouts": [] }\n');
 		}
 		const result = spawnSync(
 			PYTHON,
@@ -128,7 +143,7 @@ check('a bound section the file does not declare is refused', () => {
 check('a source registry that binds no hotstring file is refused', () => {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-extension-empty-'));
 	try {
-		fs.writeFileSync(path.join(fixture, 'index.json'), '{}');
+		fs.writeFileSync(path.join(fixture, 'index.json'), '{ "layouts": [] }');
 		const result = spawnSync(PYTHON, ['-I', CHECKER, fixture, fixture], { encoding: 'utf8' });
 		assert.equal(result.status, 1);
 		assert.match(result.stderr, /binds no hotstring file/);
@@ -156,7 +171,7 @@ check('the Linux build verifies its packaged registry before the missing-file ve
 		path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh'),
 		'utf8'
 	);
-	const call = script.indexOf('check_layout_extension_payload.py');
+	const call = script.indexOf('if ! python3 "${SCRIPT_DIR}/check_layout_extension_payload.py"');
 	const verdict = script.indexOf('if [ $MISSING -gt 0 ]; then');
 	assert.ok(call > 0 && verdict > call, 'the check must run before the MISSING verdict');
 	assert.ok(
@@ -171,7 +186,8 @@ const ARCHIVE_FOLDER = 'packages/layout/layouts/catalog/common';
 /**
  * Run the checker on a ZIP holding a copy of the real registry under
  * ARCHIVE_FOLDER, as build_static_bundle.py writes it; `edit` names the
- * members to drop (`drop`) or to write as symlinks (`links`).
+ * members to drop (`drop`) or to write as symlinks (`links`); `whole` keeps the
+ * download-only layouts in.
  */
 function runArchive(edit) {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-extension-archive-'));
@@ -195,13 +211,16 @@ function runArchive(edit) {
 			'            else:',
 			'                zf.write(full, arc)'
 		].join('\n');
+		const packaged = path.join(fixture, 'registry');
+		if (edit.whole) fs.cpSync(REGISTRY, packaged, { recursive: true });
+		else packageRegistry(packaged);
 		const made = spawnSync(
 			PYTHON,
 			[
 				'-I',
 				'-c',
 				writer,
-				REGISTRY,
+				packaged,
 				archive,
 				ARCHIVE_FOLDER,
 				(edit.drop || []).join(','),
@@ -261,6 +280,48 @@ check(
 		);
 	}
 );
+
+check('a package holding a layout the apps only download is refused', () => {
+	assert.ok(DOWNLOAD_ONLY.includes('optimot'), 'Optimot refuses commercial use');
+	const refused = /the package holds the files of download-only layouts: optimot/;
+	const folder = runPackaged((packaged) =>
+		fs.cpSync(path.join(REGISTRY, 'optimot'), path.join(packaged, 'optimot'), { recursive: true })
+	);
+	assert.equal(folder.status, 1);
+	assert.match(folder.stderr, refused);
+	const archive = runArchive({ whole: true });
+	assert.equal(archive.status, 1);
+	assert.match(archive.stderr, refused);
+});
+
+check('every builder leaves the download-only layouts out', () => {
+	const listed = spawnSync(PYTHON, ['-I', CHECKER, '--download-only', REGISTRY], {
+		encoding: 'utf8'
+	});
+	assert.deepEqual(listed.stdout.trim().split(/\s+/), DOWNLOAD_ONLY);
+	const builder = (name) => fs.readFileSync(path.join(path.dirname(CHECKER), name), 'utf8');
+	// The macOS app and the Linux tree every Linux package is made from read the list.
+	for (const name of ['build_macos_app.sh', 'build-linux-driver.sh']) {
+		const script = builder(name);
+		const copy = script.search(
+			/^\t?(cp -R "\$src_dir"|copy_tree "\$\{REPO_ROOT\}\/packages\/layout)/m
+		);
+		const list = script.indexOf('check_layout_extension_payload.py" --download-only');
+		const remove = script.search(/^\t\t?rm -r "\$\{(dest_dir|BUILD_DIR):\?\}.*\$\{?layout\}?"/m);
+		assert.ok(copy > 0 && list > copy && remove > list, `${name} must drop them after the copy`);
+	}
+	// The Windows bundle and the Nix package name each one.
+	const { exclude } = JSON.parse(builder('windows_bundle_manifest.json'));
+	const globs = exclude.find((group) => group.name === 'download-only-layouts').globs;
+	const registry = path.relative(ROOT, REGISTRY).split(path.sep).join('/');
+	assert.deepEqual(
+		globs,
+		DOWNLOAD_ONLY.map((id) => `${registry}/${id}/**`)
+	);
+	const flake = builder(path.join('nix', 'flake.nix'));
+	for (const id of DOWNLOAD_ONLY)
+		assert.ok(flake.includes(`rm -r $out/lib/ergopti/${registry}/${id}\n`), `flake.nix: ${id}`);
+});
 
 if (failures > 0) process.exit(1);
 console.log('All layout extension payload checks passed.');

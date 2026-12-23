@@ -12,6 +12,7 @@
  * fixtures/linux-pre-move-ownership, records the tarball or refuses it.
  */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -105,7 +106,7 @@ function packAndUnpack(scratch, withProbes) {
 	fs.writeFileSync(path.join(build, 'AppDir/usr/lib/ergopti/network-runtime-env.sh'), 'runtime\n');
 	const packed = spawnSync('/bin/bash', [path.join(scripts, 'bundle.sh'), 'bundle.tar.gz'], {
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: build }
 	});
 	assert.equal(packed.status, 0, packed.stderr || packed.stdout);
@@ -156,7 +157,7 @@ function releasedOwnership(scratch, release, work) {
 	const run = spawnSync(
 		'/bin/bash',
 		[path.join(owner, 'ownership.sh'), path.join(work, 'linux'), path.join(work, '_shared'), work],
-		{ encoding: 'utf8', timeout: 30000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	return { status: run.status, stderr: run.stderr };
 }

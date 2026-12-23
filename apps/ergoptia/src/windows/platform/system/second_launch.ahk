@@ -182,11 +182,10 @@ SecondLaunch_Ports(MutexHandle) {
 		"now", () => A_TickCount)
 }
 
-; One bounded wait. The messages it retrieves let a third launch of this same
-; path close this one; the caller suspended the hotkeys, so no key runs here.
+; One bounded wait. The messages it retrieves let a third launch of this same path
+; close this one, and a prepared driver serves its keys while the previous one ends.
 _SecondLaunchWait(MutexHandle, Ms) {
-	Sleep(-1)
-	return DllCall("Kernel32\WaitForSingleObject", "Ptr", MutexHandle, "UInt", Ms, "UInt")
+	return PLC_WaitServing([MutexHandle], Ms)
 }
 
 ; A log that cannot be written must not stop the takeover.

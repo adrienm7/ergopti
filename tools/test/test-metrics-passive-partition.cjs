@@ -72,8 +72,8 @@ function typingWindow() {
 			"']; matches_typing_app_selection = () => true; render_wellness_kpi();",
 		page.context
 	);
-	assert.match(text('wellness_active_ratio'), /^50\.0/);
-	assert.match(text('wellness_passive_ms'), /^2h 30/);
+	assert.match(text('wellness_active_ratio'), /^50[.,]0/);
+	assert.match(text('wellness_passive_ms'), /^2\sh\s30$/);
 }
 
 appsWindow();

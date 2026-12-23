@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
+const HangBound = require('./lib/hang-bound.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 
 // The default logs folder below a startup smoke root ([logs.windows]).
@@ -391,6 +392,7 @@ async function observe(source, root, scenario) {
 				if (name === 'smol-toml') return require(require.resolve(name, { paths: [root] }));
 				// The one folder declaration the startup smoke names its logs folder from.
 				if (name === './lib/app-dirs.cjs') return AppDirs;
+				if (name === './lib/hang-bound.cjs') return HangBound;
 				assert.ok(['fs', 'path', 'node:crypto'].includes(name), 'unexpected dependency: ' + name);
 				return require(name);
 			}

@@ -447,20 +447,21 @@ _LoggerPrivacyBlob(Blob, Config, Records := 0) {
 /** Early mutex outcomes are closed technical data; untrusted detail is withheld. */
 _LoggerBootstrapMessage(Severity, Source, Message) {
 	if !(Severity == "INFO" || Severity == "WARNING" || Severity == "ERROR")
-			|| !(Source == "ErgoptiPlus" || Source == "SecondLaunch" || Source == "ConfigTransition")
+			|| !(Source == "ErgoptiPlus" || Source == "SecondLaunch" || Source == "ConfigTransition" || Source == "Bundle")
 		throw ValueError("Bootstrap metadata is outside its closed owner set.")
 	Config := _LoggerPrivacyConfig()
 	if Config is Map
 		return Redact_Apply(Message, Config["rules"], Config["context"])
 	if Source != "ConfigTransition" {
-		; The texts of the entry script's single-owner gate and of core/lifecycle/engine/reload/second_launch.ahk:
+		; The texts of the entry script's single-owner gate, of core/lifecycle/engine/bundle.ahk and of core/lifecycle/engine/reload/second_launch.ahk:
 		; numbers and fixed reasons, never a path.
 		for Pattern in [
 			"(?:Another instance owns the (?:former )?single-owner mutex after [0-9]+ ms|Single-owner mutex acquisition failed \(wait=0x[0-9A-F]{8}, error=[0-9]+\)); terminating without registering any hook\.",
 			"Another copy runs \(pid [0-9]+\); asked it to quit so this launch restarts the application\.",
 			"The running copy \(pid [0-9]+\) (?:refused the close request|could not receive the close request)\.",
 			"The running copy was not identified \([a-z_]+\)\.",
-			"The running copy released the single-owner mutex; this launch takes over\."
+			"The running copy released the single-owner mutex; this launch takes over\.",
+			"The files of this build could not be installed \(stage=[a-z]+, error=-?[0-9]+\); terminating without registering any hook\."
 		]
 			if RegExMatch(Message, "\A" . Pattern . "\z")
 				return Message

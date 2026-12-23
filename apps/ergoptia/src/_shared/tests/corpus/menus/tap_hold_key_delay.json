@@ -8,6 +8,16 @@
 		{
 			"type": "include",
 			"section": "tap_hold_key_delay_tail"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_dance_tail",
+			"present_when": "tap_hold_key_takes_dance"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_no_dance_tail",
+			"present_when": "tap_hold_key_lacks_dance"
 		}
 	],
 	"tail_section": "tap_hold_key_delay_tail",
@@ -32,15 +42,15 @@
 	],
 	"platforms": {
 		"ahk": {
-			"key_rows": 7,
+			"key_rows": 9,
 			"delay_index": 6
 		},
 		"hs": {
-			"key_rows": 7,
+			"key_rows": 9,
 			"delay_index": 6
 		},
 		"linux": {
-			"key_rows": 7,
+			"key_rows": 9,
 			"delay_index": 6
 		}
 	}

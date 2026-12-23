@@ -231,6 +231,7 @@ Requires:       /usr/bin/secret-tool
 Requires:       glib-networking
 Requires:       gsettings-desktop-schemas
 Requires:       (typelib-1_0-WebKit2-4_1 or webkit2gtk4.1)
+Requires:       ca-certificates
 Requires:       (libxkbcommon-x11-0 or libxkbcommon-x11)
 Requires:       (libX11-6 or libX11)
 Requires:       (libX11-xcb1 or libX11-xcb)

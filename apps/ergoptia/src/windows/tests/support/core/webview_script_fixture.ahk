@@ -51,7 +51,7 @@ _WVSO_CaptureError(Expected, Errors, Err, Mode) {
 
 _WVSO_Drain(View) {
 	Started := A_TickCount
-	while View.Pending.HasOwnProp("callbacks") && A_TickCount - Started < 2000
+	while View.Pending.HasOwnProp("callbacks") && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(1)
 	AssertFalse(View.Pending.HasOwnProp("callbacks"), "the actual Promise timer must execute")
 }

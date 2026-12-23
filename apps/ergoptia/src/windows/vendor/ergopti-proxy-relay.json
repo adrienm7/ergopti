@@ -1,1 +1,1 @@
-{"schema_version":1,"go_version":"go1.26.8","goos":"windows","goarch":"amd64","source_fingerprint":"832b52b477d27d0f3e292a986c733c6a8049eca613054aca35fed74d6e5417fd","exe_sha256":"fb20d73a5e97e53bf2f4e4907b134d407e96554dfdfa4c3de319a104b35dd017"}
+{"schema_version":1,"go_version":"go1.26.12","goos":"windows","goarch":"amd64","source_fingerprint":"1ad6f25f462b4df54f4bb93f205e34a406931428d59c2990e1592bf0bb50f507","exe_sha256":"9eb9be59df32706a9c3ae88380879e4b876a519e9001c4bbed7adc1b86a56cb5"}

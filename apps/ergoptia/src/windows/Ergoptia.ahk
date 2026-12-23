@@ -668,6 +668,8 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 ; locale.ahk (string loading + t()) precedes i18n.ahk (locale management), which calls into it.
 #Include core/i18n/engine/locale.ahk
 #Include _generated/gesture_emit_actions.ahk
+#Include _generated/terminal_chords.ahk
+#Include gestures/engine/terminal_chords.ahk
 #Include _generated/action_catalogue.ahk
 #Include _generated/locale_table.ahk
 #Include core/i18n/engine/i18n.ahk
@@ -677,6 +679,7 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
 #Include hotstrings/ui/hotstring_palette.ahk
 #Include hotstrings/ui/hotstring_choice.ahk
+#Include shortcuts/ui/sequences_editor.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
 #Include keyboard/engine/wrap_symbols_config.ahk
 #Include _generated/window_titles.ahk
@@ -1522,6 +1525,13 @@ BootProfile_Mark("LAYOUT: Ergopti layout registered")
 ; which RemappedList only knows from here. Before StarSlotStart: a Win slot on
 ; a remapped key joins the physical broker, which acquires its keys once.
 KeyboardShortcutsBindAll()
+; The double-tap and chord-sequence shortcuts (ADR 013), after the keyboard
+; slots: a first step an assigned slot takes is refused, never bound twice. A
+; configuration they cannot read is logged and leaves them unbound.
+#Include shortcuts/engine/sequences/runtime.ahk
+try ShortcutSequencesStart(_IniCache)
+catch as SequenceFailure
+	LoggerError("Shortcuts", "Shortcut sequences not started: {1}", SequenceFailure.Message)
 ; [shortcuts.caps_word], read before the first activation arms its listeners.
 CapsWordAutoOffReadConfig(_IniCache)
 BootProfile_Mark("LAYOUT: shortcut modules registered")

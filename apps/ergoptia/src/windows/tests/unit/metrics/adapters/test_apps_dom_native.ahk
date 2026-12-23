@@ -328,7 +328,7 @@ _KMCD_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Root . "\store", Mode], _KLWF_Completed.Bind(State))
 		AssertTrue(Handle.start(), "The actual owned focus producer must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed64(Started) < 25000 {
+		while State.Calls == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

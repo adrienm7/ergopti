@@ -18,7 +18,7 @@ import {
 	renderSvg,
 	textEms
 } from '../../../src/common/index.js';
-import { fitWords, wordEms } from '../../../src/common/action_legend.js';
+import { fitWords, renderActionLegend, wordEms } from '../../../src/common/action_legend.js';
 
 const AZERTY = parseKeylayout(
 	fs.readFileSync(new URL('./fixtures/azerty_mini.keylayout', import.meta.url), 'utf8'),
@@ -77,11 +77,30 @@ test('the sign, the lines and the corner are drawn apart, inside the key, unsque
 	assert.ok(second.y - first.y >= first.size, 'the lines do not touch');
 });
 
+test('on a key more than a unit high, the legend stays in the middle', () => {
+	const heights = (h) =>
+		[...renderActionLegend(ACTION, { w: 1, h }, 100, textEms).matchAll(/ y="([\d.]+)"/g)].map(
+			([, y]) => Number(y)
+		);
+	const [flat, tall] = [heights(1), heights(2)];
+	// The corner keeps its corner.
+	assert.deepEqual(
+		tall.map((y, index) => Math.round(y - flat[index])),
+		[50, 50, 50, 0]
+	);
+});
+
 test('words break at soft hyphens only, and a word that fits whole is not broken', () => {
 	const at = (words, room = 0.8, most = 2) => fitWords(words, room, most).lines;
 	assert.deepEqual(at('Dupli\u00ADquer', 0.6), ['Dupli-', 'quer']);
 	assert.deepEqual(at('Haut'), ['Haut']);
 	assert.deepEqual(at('Mot précé\u00ADdent', 0.8), ['Mot', 'précédent']);
+});
+
+test('Chinese and Japanese break between characters, Korean counts syllables', () => {
+	assert.deepEqual(fitWords('ドキュメント', 0.8, 2).lines, ['ドキュメ', 'ント']);
+	assert.deepEqual(fitWords('없음', 0.8, 1).lines, ['없음']);
+	assert.equal(wordEms('É'), wordEms('E'));
 });
 
 test('words too long end with an ellipsis at the smallest size', () => {

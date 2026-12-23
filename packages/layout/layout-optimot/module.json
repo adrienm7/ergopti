@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"name": "layout-optimot",
+	"kind": "package",
+	"description": "The Optimot keyboard layout (French, ergonomic) as its author's own macOS .keylayout file, for a web page, a typing trainer or a converter.",
+	"entry": "src/common/index.js",
+	"test": "npm test --workspace @ergopti/layout-optimot",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	}
+}

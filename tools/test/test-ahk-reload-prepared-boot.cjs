@@ -15,7 +15,10 @@
  * 2. Folders are compared with their modification times, so a file written and
  *    deleted at once is seen too.
  * 3. The same boot then takes over and must end up ready: what waited is started.
- * 4. Whatever makes a boot write must take over first. Each need is set up in the
+ * 4. Each driver is quit once, as the user does, while a save is in progress: nothing
+ *    may be left running. A bare ExitApp is refused there, which made this check fail
+ *    by chance.
+ * 5. Whatever makes a boot write must take over first. Each need is set up in the
  *    real configuration, and the boot must name it before anything changed.
  * ==============================================================================
  */
@@ -41,6 +44,8 @@ const LABEL = 'a Windows boot that has not taken over yet';
 const BOOT_TIMEOUT_MS = 90_000;
 // Long enough for the timers the boot armed to run before anything is judged.
 const PREPARED_PUMP_MS = 1500;
+// How long the save lasts that a Quit must wait for.
+const SAVING_MS = 500;
 const POLL_MS = 100;
 const EVIDENCE_LINES = 20;
 const SCRIPT = 'ergopti_prepared_boot.ahk';
@@ -92,8 +97,15 @@ _PreparedBootTick() {
 	SetTimer(_PreparedBootTick, 0)
 	FileAppend("ready=1\`nicon=" . !A_IconHidden . "\`nlock=" . (_DriverMutexHandle ? 1 : 0) . "\`n",
 		EnvGet("ERGOPTI_PREPARED_BOOT_READY"))
-	; Asked until it ends: an exit is refused while a boot still saves.
-	SetTimer(() => ExitApp(), 1000)
+	SetTimer(_PreparedBootQuit, -100)
+}
+; The user's own Quit, once, while the configuration is being saved: by the first
+; start itself, or held open here, so that the moment is no matter of luck.
+_PreparedBootQuit() {
+	if Token := _ConfigWriteLeaseTryAcquire(ConfigurationFile)
+		SetTimer(() => _ConfigWriteLeaseRelease(Token), -${SAVING_MS})
+	FileAppend("saving=" . MenuCommandConfigBusy() . "\`n", EnvGet("ERGOPTI_PREPARED_BOOT_QUIT"))
+	ActivateExitApp()
 }
 _PreparedBootReport(Reason) {
 	Pumped := A_TickCount
@@ -308,6 +320,32 @@ function needs(fixture) {
 	];
 }
 
+/**
+ * Boots once for each need, which the boot must name before anything changed.
+ * @param {(name: string) => Record<string, string>} boot Starts a driver, and names its files.
+ * @param {string} scratch The folder of this run.
+ * @param {string} fixture The driver's application-data folder.
+ * @param {string[]} roots What a boot may not change.
+ * @returns {Promise<number>} How many needs there are.
+ */
+async function checkNeeds(boot, scratch, fixture, roots) {
+	const saved = path.join(scratch, 'saved');
+	fs.cpSync(fixture, saved, { recursive: true, preserveTimestamps: true });
+	const all = needs(fixture);
+	for (const [index, { need, arrange, reason }] of all.entries()) {
+		arrange();
+		const untouched = snapshot(roots);
+		const { report } = boot(`need-${index}`);
+		const early = readFacts(await waitForFile(report));
+		assert.match(early.reason, reason, `${need}: the boot must take over for it`);
+		assert.deepEqual(changes(untouched, snapshot(roots)), [], `${need}: nothing before that`);
+		await untilEnded(scratch, fixture, `${need}: the driver`);
+		fs.rmSync(fixture, { recursive: true });
+		fs.cpSync(saved, fixture, { recursive: true, preserveTimestamps: true });
+	}
+	return all.length;
+}
+
 async function main() {
 	const session = wine.openSession(1);
 	const env = { ...process.env, ...session.desktops[0].env };
@@ -320,7 +358,7 @@ async function main() {
 			const folder = path.join(scratch, name);
 			fs.mkdirSync(folder);
 			const files = Object.fromEntries(
-				['ready', 'report', 'go'].map((file) => [file, path.join(folder, file)])
+				['ready', 'report', 'go', 'quit'].map((file) => [file, path.join(folder, file)])
 			);
 			const variables = { LOCALAPPDATA: interpreterPath(fixture, true) };
 			for (const [file, place] of Object.entries(files))
@@ -339,6 +377,11 @@ async function main() {
 
 		const first = boot('first');
 		await waitForFile(first.ready);
+		assert.deepEqual(
+			readFacts(await waitForFile(first.quit)),
+			{ saving: '1' },
+			'the Quit must meet a save, or this proves nothing'
+		);
 		await untilEnded(scratch, fixture, 'the first driver');
 
 		delayTakeOver(code.windows);
@@ -364,22 +407,9 @@ async function main() {
 			'the session must get its screen reader flag back'
 		);
 
-		const saved = path.join(scratch, 'saved');
-		fs.cpSync(fixture, saved, { recursive: true, preserveTimestamps: true });
-		const all = needs(fixture);
-		for (const [index, { need, arrange, reason }] of all.entries()) {
-			arrange();
-			const untouched = snapshot(roots);
-			const { report } = boot(`need-${index}`);
-			const early = readFacts(await waitForFile(report));
-			assert.match(early.reason, reason, `${need}: the boot must take over for it`);
-			assert.deepEqual(changes(untouched, snapshot(roots)), [], `${need}: nothing before that`);
-			await untilEnded(scratch, fixture, `${need}: the driver`);
-			fs.rmSync(fixture, { recursive: true });
-			fs.cpSync(saved, fixture, { recursive: true, preserveTimestamps: true });
-		}
+		const met = await checkNeeds(boot, scratch, fixture, roots);
 		console.log(
-			`[OK] ${LABEL}: it owns nothing, takes over before ${all.length} needs to write, then takes over and is ready.`
+			`[OK] ${LABEL}: it owns nothing, takes over before ${met} needs to write, then takes over and is ready.`
 		);
 	} finally {
 		session.dispose();

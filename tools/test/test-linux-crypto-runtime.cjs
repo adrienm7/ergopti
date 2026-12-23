@@ -2,6 +2,7 @@
 
 /** Independent descriptor/projection/one-of APT controls; not native crypto proof. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -99,7 +100,7 @@ for (const manager of ['apt', 'dnf', 'zypper', 'pacman', 'xbps', 'apk']) {
 				const result = spawnSync(bashExecutable(), ['-s'], {
 					input: script,
 					encoding: 'utf8',
-					timeout: 5000
+					timeout: HANG_BOUND_MS
 				});
 				assert.ifError(result.error);
 				assert.equal(result.signal, null);
@@ -182,7 +183,7 @@ function run(options) {
 	const result = spawnSync(bashExecutable(), ['-s'], {
 		input: script,
 		encoding: 'utf8',
-		timeout: 5000
+		timeout: HANG_BOUND_MS
 	});
 	assert.ifError(result.error);
 	assert.equal(result.signal, null);

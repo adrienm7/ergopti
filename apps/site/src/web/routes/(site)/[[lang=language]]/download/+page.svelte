@@ -5,29 +5,30 @@
 	import Downloads from '#lib/components/site/Downloads.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
+	import MainDownload from '#lib/components/site/MainDownload.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
+	import { DOWNLOAD_PAGES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t, list, locale } = pageTranslator();
-	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
-	const released = { version: data.version, date: dates.format(new Date(data.day)) };
-	/** The problems each system meets: the app's first, then the layout's. */
-	const PROBLEMS = {
-		windows: ['blocked', 'missing_windows', 'excel'],
-		macos: ['unverified', 'permissions', 'missing_macos', 'variant'],
-		linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys']
-	};
+	const { t, list, date, link } = pageTranslator();
 	const LIMITS = ['signature', 'phone'];
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
 
 <PageTitle
-	kicker={t('download.release', released)}
+	kicker={t('download.release', { version: data.version, date: date(data.day) })}
 	title={t('download.heading')}
 	lead={t('download.lead')}
 />
+<p class="actions wrap">
+	<MainDownload
+		windows={data.systems.find(({ id }) => id === 'windows').app}
+		address={data.address}
+	/>
+	<small class="phone" data-for="phone">{t('download.phone')}</small>
+</p>
 
 <Section id="app" tone="alt" kicker={t('download.app.kicker')} title={t('products.app')}>
 	<Downloads systems={data.systems} />
@@ -58,21 +59,16 @@
 	id="problems"
 	tone="alt"
 	kicker={t('download.problems.kicker')}
-	title={t('download.problems.title')}
+	title={t('download.problems.hub')}
 	lead={t('download.problems.lead')}
 >
-	{#each Object.entries(PROBLEMS) as [system, ids] (system)}
-		<section class="column" id="problems-{system}">
-			<h3>{t(`platforms.${system}`)}</h3>
-			{#each ids as id (id)}
-				<details class="fold">
-					<summary><h4>{t(`download.problems.items.${id}.question`)}</h4></summary>
-					<p>{t(`download.problems.items.${id}.answer`)}</p>
-					{#if data.commands[id]}<pre><code>{data.commands[id]}</code></pre>{/if}
-				</details>
-			{/each}
-		</section>
-	{/each}
+	<ul class="actions">
+		{#each Object.entries(DOWNLOAD_PAGES) as [system, route] (system)}
+			<li>
+				<a class="more" {...link(`${route}#problems`)}>{t(`platforms.${system}`)}</a>
+			</li>
+		{/each}
+	</ul>
 </Section>
 
 <Community />
@@ -91,29 +87,14 @@
 			padding-inline-start: 1.25rem;
 		}
 
-		section h3 {
-			font-size: var(--title-small);
-			margin-block: var(--gap-large) 0.75rem;
+		.wrap {
+			margin-block-end: var(--band);
 		}
 
-		.fold h4 {
-			font-size: 1.1875rem;
-		}
-
-		.fold p {
-			color: var(--muted);
-			padding-block-end: 1.25rem;
-		}
-
-		pre {
-			background: var(--raised);
-			border: var(--hairline) solid var(--line);
-			border-radius: var(--radius-small);
-			margin-block-end: 1.25rem;
-			overflow-wrap: anywhere;
-			padding: 1rem;
-			user-select: all;
-			white-space: pre-wrap;
+		.phone {
+			flex-basis: 100%;
+			justify-content: center;
+			text-align: center;
 		}
 
 		.button {

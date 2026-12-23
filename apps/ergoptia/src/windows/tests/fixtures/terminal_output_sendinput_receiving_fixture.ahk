@@ -139,7 +139,7 @@ try {
 	_TSIF.Thread := _TSIF_WindowIdentity(_TSIF.Hwnd)["thread"]
 	_TSIF.Gui.Show()
 	WinActivate("ahk_id " . _TSIF.Hwnd)
-	if !WinWaitActive("ahk_id " . _TSIF.Hwnd, , 3)
+	if !WinWaitActive("ahk_id " . _TSIF.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000)
 		throw Error("Owned explicit native receiver could not activate.")
 	_TSIF.Editor.Focus()
 	_TSIF_Receive("plain", "a")

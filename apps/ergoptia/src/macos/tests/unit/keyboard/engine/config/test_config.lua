@@ -610,19 +610,15 @@ helpers.describe("Karabiner init.lua — tap/hold setters preserve per-key timeo
 		return src:sub(s, e or #src)
 	end
 
-	helpers.it("set_tap_action carries timeout_ms across the entry rebuild", function()
+	helpers.it("the two setters edit the binding through that one owner", function()
 		local src = init_source()
-		helpers.assert_true(src ~= nil, "init.lua must be readable")
-		local body = fn_body(src, "set_tap_action")
-		helpers.assert_true(body:find("timeout_ms", 1, true) ~= nil,
-			"set_tap_action must preserve timeout_ms when rebuilding the entry")
-	end)
-
-	helpers.it("set_hold_action carries timeout_ms across the entry rebuild", function()
-		local src = init_source()
-		local body = fn_body(src, "set_hold_action")
-		helpers.assert_true(body:find("timeout_ms", 1, true) ~= nil,
-			"set_hold_action must preserve timeout_ms when rebuilding the entry")
+		helpers.assert_true(fn_body(src, "has_tap_dance"):find(".has_dance(_state.tap_hold_config[key_id])", 1, true) ~= nil,
+			"the module asks the binding in force")
+		for _, name in ipairs({ "set_tap_action", "set_hold_action", "set_tap_timeout", "set_dance_slot" }) do
+			local body = fn_body(src, name)
+			helpers.assert_true(body:find('require("keyboard.engine.runtime.key_binding")', 1, true) ~= nil
+				and body:find(".with(key_id, candidate.tap_hold_config[key_id]", 1, true) ~= nil, name)
+		end
 	end)
 end)
 
@@ -684,5 +680,18 @@ helpers.describe("Config.load_tap_hold_keys: a modifier held before the key", fu
 			end
 		end
 		helpers.assert_eq(found, 5, "every native-under-modifier key must be in the shipped data")
+	end)
+end)
+
+helpers.describe("Key binding: whose tap it is", function()
+	helpers.it("(claims-tap) a tap or a dance slot claims the taps, a hold alone does not", function()
+		local Binding = require("keyboard.engine.runtime.key_binding")
+		local slot = Binding.action_fields()[3]
+		helpers.assert_true(Binding.is_dance_field(slot), "the third action field is a dance slot")
+		helpers.assert_true(Binding.claims_tap({ tap = "copy", hold = "shift" }))
+		helpers.assert_true(Binding.claims_tap({ tap = "none", hold = "shift", [slot] = "cut" }),
+			"a dance with no single tap still counts the taps")
+		helpers.assert_true(not Binding.claims_tap({ tap = "none", hold = "shift" }))
+		helpers.assert_true(not Binding.claims_tap(nil))
 	end)
 end)

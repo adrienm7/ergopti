@@ -62,12 +62,3 @@ function key_tokens(key) {
 function key_chars(key) {
 	return key_tokens(key).flatMap((token) => Array.from(token));
 }
-
-/**
- * The key as the user reads it, which is what a search has to match.
- * @param {string} key
- * @returns {string}
- */
-function key_text(key) {
-	return key_tokens(key).join('');
-}

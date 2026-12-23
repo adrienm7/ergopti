@@ -52,6 +52,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const fs = require('node:fs');
@@ -331,7 +332,7 @@ function runScript(script, cwd, env, prologue = '') {
 			GITHUB_OUTPUT: bashPath(output)
 		},
 		encoding: 'utf8',
-		timeout: 60000
+		timeout: HANG_BOUND_MS
 	});
 	if (result.error) throw result.error;
 	return {
@@ -1416,7 +1417,7 @@ function preflight(
 			'--channel',
 			channel
 		],
-		{ cwd, env: GIT_ENV, encoding: 'utf8', timeout: 60000 }
+		{ cwd, env: GIT_ENV, encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(managed.error, undefined, 'independent publication fixture must start');
 	assert.equal(managed.signal, null, 'independent publication fixture must close');
@@ -2018,7 +2019,7 @@ try {
 		const result = spawnSync(
 			process.execPath,
 			['-e', source, artifact, path.join(ROOT, 'tools/build/publish-verified-release.cjs')],
-			{ encoding: 'utf8', timeout: 3000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(result.error, undefined, String(result.error));
 		assert.equal(result.status, 0, result.stderr);

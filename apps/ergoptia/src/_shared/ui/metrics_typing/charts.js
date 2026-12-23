@@ -61,6 +61,7 @@ function _series_rgb(token) {
  * app_state.hourly_series — far more informative than a single daily data point.
  */
 function render_charts() {
+	_fill_precision_info();
 	if (typeof Chart === 'undefined') return;
 
 	const rgb_ia = _series_rgb('--kpi-llm-rgb');
@@ -91,20 +92,21 @@ function render_charts() {
 			llm_sp_pts.push({ x: date_obj, y: (d.llm_chars / d.chars) * 100 });
 		}
 
-		const wpm = d.wpm_chars >= 10 && d.time_ms > 0 ? d.wpm_chars / 5 / (d.time_ms / 60000) : 0;
-		if (!isNaN(wpm) && wpm > 0) wpm_pts.push({ x: date_obj, y: wpm });
+		const wpm = day_speed(d);
+		if (wpm) wpm_pts.push({ x: date_obj, y: wpm });
 	});
 
 	// Shared x-axis range so precision and speed charts always have identical bounds
-	const x_min = sorted_keys.length > 0 ? new Date(parseDateKey(sorted_keys[0])) : null;
-	const x_max =
-		sorted_keys.length > 0 ? new Date(parseDateKey(sorted_keys[sorted_keys.length - 1])) : null;
+	const x_min = sorted_keys.length > 0 ? parseDateKey(sorted_keys[0]) : null;
+	const x_max = sorted_keys.length > 0 ? parseDateKey(sorted_keys[sorted_keys.length - 1]) : null;
 
 	// Delegation chart always uses daily points — no per-hour HS/LLM breakdown available
-	_render_delegation_chart(manual_pts, hs_pts, llm_pts, rgb_ia, rgb_hs, rgb_man);
+	draw_in_view('gains', 'origin', () =>
+		_render_delegation_chart(manual_pts, hs_pts, llm_pts, rgb_ia, rgb_hs, rgb_man, x_min, x_max)
+	);
 	_render_sparklines(hs_sp_pts, llm_sp_pts, rgb_hs, rgb_ia);
-	_render_activity_calendar();
-	_render_hour_weekday_heatmap();
+	draw_in_view('overview', 'calendar', _render_activity_calendar);
+	draw_in_view('rhythm', 'hours', _render_hour_weekday_heatmap);
 
 	// Single-day view: use hourly_series for precision and activity charts so the
 	// user sees an intra-day curve instead of a single meaningless dot.
@@ -119,8 +121,10 @@ function render_charts() {
 		const prc_title_el = document.getElementById('precision_chart_title');
 		if (prc_title_el) prc_title_el.textContent = _t('ui_typing.h3_precision');
 
-		_render_wpm_chart(wpm_pts, rgb_wpm, x_min, x_max);
-		_render_precision_chart(sorted_keys, rgb_prc, x_min, x_max);
+		draw_in_view('speed', 'speed', () => _render_wpm_chart(wpm_pts, rgb_wpm, x_min, x_max));
+		draw_in_view('errors', 'precision', () =>
+			_render_precision_chart(sorted_keys, rgb_prc, x_min, x_max)
+		);
 	}
 }
 
@@ -151,88 +155,6 @@ const ZOOM_OPTIONS = {
 
 const GRID_COLOR = 'rgba(128,128,128,0.2)';
 
-// Day/month name arrays resolved at call time so i18n strings injected
-// after script parse are always reflected in axis labels.
-function days_fr() {
-	return [0, 1, 2, 3, 4, 5, 6].map((i) => _t('ui_typing.day_' + i));
-}
-function months_fr() {
-	return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => _t('ui_typing.month_' + i));
-}
-
-/**
- * Returns a two-line French day tick label for a canonical daily x-axis value.
- * Used with ticks.color: "transparent" so Chart.js reserves the correct two-line
- * height while the DAY_TICK_RENDERER plugin redraws the text with bold dates.
- * @param {number} value - Timestamp in milliseconds.
- * @returns {string[]} [dayName, "d month"] — e.g. ["lundi", "12 avr."]
- */
-function _format_day_tick(value) {
-	const d = new Date(value);
-	return [days_fr()[d.getUTCDay()], `${d.getUTCDate()} ${months_fr()[d.getUTCMonth()]}`];
-}
-
-// Canvas IDs of daily charts that use the two-line day+date tick renderer.
-// Identified by canvas ID to avoid adding unknown properties to Chart.js options objects,
-// which can interfere with Chart.js 4's internal option resolution pipeline.
-const DAY_TICK_CANVAS_IDS = new Set([
-	'delegation_chart',
-	'wpm_chart',
-	'precision_chart',
-	'hs_sparkline',
-	'llm_sparkline'
-]);
-
-// Daily axes use linear UTC day ordinals; local time axes retain their own hour labels.
-// Plugin: redraws daily x-axis tick labels as two lines — day name (normal) + date (bold).
-// Charts in DAY_TICK_CANVAS_IDS must also set ticks.color: "transparent" so Chart.js
-// reserves two-line height without drawing its own unstyled labels.
-if (typeof Chart !== 'undefined') {
-	Chart.register({
-		id: 'day_tick_renderer',
-		afterDraw(chart) {
-			const xScale = chart.scales.x;
-			if (!xScale || xScale.type !== 'linear' || !DAY_TICK_CANVAS_IDS.has(chart.canvas?.id)) return;
-
-			const ctx = chart.ctx;
-			const ticks = xScale.ticks;
-			if (!ticks?.length) return;
-
-			const tick_opts = xScale.options.ticks || {};
-			const font_cfg = tick_opts.font || {};
-			// Read font size from the scale config (sparklines use 10, main charts default to 12)
-			const size = (typeof font_cfg === 'object' ? font_cfg.size : null) || 12;
-			const pad = typeof tick_opts.padding === 'number' ? tick_opts.padding : 3;
-			const lh = Math.round(size * 1.2);
-			const color = Chart.defaults.color || 'rgba(0,0,0,0.6)';
-
-			// xScale.top = bottom of the plot area (axis line level); tick labels start just below it
-			const y1 = xScale.top + pad + 1;
-			const y2 = y1 + lh;
-
-			ctx.save();
-			ctx.textAlign = 'center';
-			ctx.textBaseline = 'top';
-			ctx.fillStyle = color;
-
-			ticks.forEach((tick, i) => {
-				const x = xScale.getPixelForTick(i);
-				const d = new Date(tick.value);
-
-				// Line 1 — day name, normal weight
-				ctx.font = `${size}px sans-serif`;
-				ctx.fillText(days_fr()[d.getUTCDay()], x, y1);
-
-				// Line 2 — "d month" in bold (e.g. "12 avr.")
-				ctx.font = `bold ${size}px sans-serif`;
-				ctx.fillText(`${d.getUTCDate()} ${months_fr()[d.getUTCMonth()]}`, x, y2);
-			});
-
-			ctx.restore();
-		}
-	});
-}
-
 /**
  * @param {Object[]} manual_pts - Data points for manually typed chars.
  * @param {Object[]} hs_pts     - Data points for hotstring chars.
@@ -240,8 +162,19 @@ if (typeof Chart !== 'undefined') {
  * @param {string}   rgb_ia     - CSS RGB string for LLM color.
  * @param {string}   rgb_hs     - CSS RGB string for HS color.
  * @param {string}   rgb_man    - CSS RGB string for manual color.
+ * @param {number|null} x_min   - First day shown, or null without data.
+ * @param {number|null} x_max   - Last day shown, or null without data.
  */
-function _render_delegation_chart(manual_pts, hs_pts, llm_pts, rgb_ia, rgb_hs, rgb_man) {
+function _render_delegation_chart(
+	manual_pts,
+	hs_pts,
+	llm_pts,
+	rgb_ia,
+	rgb_hs,
+	rgb_man,
+	x_min,
+	x_max
+) {
 	if (delegation_chart_instance) delegation_chart_instance.destroy();
 	const elem = document.getElementById('delegation_chart');
 	if (!elem) return;
@@ -298,14 +231,11 @@ function _render_delegation_chart(manual_pts, hs_pts, llm_pts, rgb_ia, rgb_hs, r
 			scales: {
 				x: {
 					type: 'linear',
+					min: x_min ?? undefined,
+					max: x_max ?? undefined,
 					stacked: true,
 					grid: { color: GRID_COLOR },
-					// color: transparent hides Chart.js auto-labels; the plugin redraws them with bold dates
-					ticks: {
-						stepSize: METRICS_DAY_MILLISECONDS,
-						color: 'transparent',
-						callback: (v) => _format_day_tick(v)
-					}
+					ticks: day_ticks()
 				},
 				y: { stacked: true, grid: { color: GRID_COLOR } }
 			}
@@ -327,11 +257,7 @@ function _render_wpm_chart(wpm_pts, rgb_wpm, x_min = null, x_max = null) {
 	const x_opts = {
 		type: 'linear',
 		grid: { color: GRID_COLOR },
-		ticks: {
-			stepSize: METRICS_DAY_MILLISECONDS,
-			color: 'transparent',
-			callback: (v) => _format_day_tick(v)
-		}
+		ticks: day_ticks()
 	};
 	if (x_min) x_opts.min = x_min;
 	if (x_max) x_opts.max = x_max;
@@ -375,6 +301,59 @@ function _render_wpm_chart(wpm_pts, rgb_wpm, x_min = null, x_max = null) {
 }
 
 /**
+ * The share of right keys of one day, as the precision chart and the answer
+ * block show it, or null for a day without enough typing to tell.
+ *
+ *   - Manual errors are read from the per-day cumulative bucket cache
+ *     (daily_e_buckets) at the bucket matching the user's pause-threshold
+ *     slider. A backspace only counts if its delay since the previous
+ *     keystroke is ≤ pause_thresh — backspaces after long pauses are
+ *     typically deletions of selected text / whole lines, not typo
+ *     corrections, so they mustn't deflate precision.
+ *   - Synthetic chars from HS / IA are added when their toggle is active
+ *     (− their trigger chars, which are already in daily_chars). They
+ *     count as 100 % correct, so toggling a source on can only raise
+ *     precision.
+ * precision = (manual − errors + synth) / (manual + synth)
+ * @param {object} d - A day of app_state.time_series.
+ * @returns {number|null} A percentage.
+ */
+function day_precision(d) {
+	if (!(d.daily_chars > 0)) return null;
+	const { show_hs, show_llm } = get_source_mode_flags();
+	const pause_thresh =
+		parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000;
+	const errors = d.daily_e_buckets?.[pause_thresh_to_bucket_key(pause_thresh)] || 0;
+	const synth_hs = show_hs ? Math.max(0, (d.hs_chars || 0) - (d.hs_input_chars || 0)) : 0;
+	const synth_llm = show_llm ? Math.max(0, (d.llm_chars || 0) - (d.llm_input_chars || 0)) : 0;
+	const total = d.daily_chars + synth_hs + synth_llm;
+	const accuracy = Math.max(0, Math.min(100, ((total - errors) / total) * 100));
+	return accuracy >= 20 ? accuracy : null;
+}
+
+/** The words per minute of one day, or null for a day without enough typing to tell. */
+function day_speed(d) {
+	return d.wpm_chars >= 10 && d.time_ms > 0 ? d.wpm_chars / 5 / (d.time_ms / 60000) : null;
+}
+
+/**
+ * Fills the (i) beside the precision chart's title with its formula, even
+ * while its view is closed: an empty button has no name.
+ */
+function _fill_precision_info() {
+	const ms = parseInt(document.getElementById('pause_threshold')?.value, 10) || 5000;
+	const thresh_label =
+		ms >= 99999000
+			? _t('ui_typing.precision_no_filter')
+			: ms >= 60000
+				? `${ms / 60000}\u00a0min`
+				: `${ms / 1000}\u00a0s`;
+	const tip = _t('ui_typing.tooltip_precision_formula').replace('{thresh}', thresh_label);
+	document.getElementById('precision_info').innerHTML =
+		`${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${tip}</small>`;
+}
+
+/**
  * @param {string[]} sorted_keys - Sorted date keys from time_series.
  * @param {string}   rgb_prc     - CSS RGB string for precision color.
  * @param {Date|null} x_min      - Shared x-axis lower bound (aligns with speed chart).
@@ -385,52 +364,9 @@ function _render_precision_chart(sorted_keys, rgb_prc, x_min = null, x_max = nul
 	const elem = document.getElementById('precision_chart');
 	if (!elem) return;
 
-	// Populate the (i) tooltip next to the chart title with the formula details.
-	const info_el = document.getElementById('precision_info');
-	if (info_el && typeof INFO_SVG === 'string') {
-		const NBSP = String.fromCharCode(160);
-		const ui_thresh_ms =
-			parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000;
-		const thresh_label =
-			ui_thresh_ms >= 99999000
-				? _t('ui_typing.precision_no_filter')
-				: ui_thresh_ms >= 60000
-					? `${ui_thresh_ms / 60000}${NBSP}min`
-					: `${ui_thresh_ms / 1000}${NBSP}s`;
-		const tip = _t('ui_typing.tooltip_precision_formula').replace('{thresh}', thresh_label);
-		info_el.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${tip}</small>`;
-	}
-
-	// Precision formula
-	// ─────────────────
-	//   - Manual errors are read from the per-day cumulative bucket cache
-	//     (daily_e_buckets) at the bucket matching the user's pause-threshold
-	//     slider. A backspace only counts if its delay since the previous
-	//     keystroke is ≤ pause_thresh — backspaces after long pauses are
-	//     typically deletions of selected text / whole lines, not typo
-	//     corrections, so they mustn't deflate precision.
-	//   - Synthetic chars from HS / IA are added when their toggle is active
-	//     (− their trigger chars, which are already in daily_chars). They
-	//     count as 100 % correct, so toggling a source on can only raise
-	//     precision.
-	// precision = (manual − errors + synth) / (manual + synth)
-	const { show_hs, show_llm } = get_source_mode_flags();
-	const pause_thresh =
-		parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000;
-	const bucket_key = pause_thresh_to_bucket_key(pause_thresh);
 	const precision_pts = sorted_keys
-		.filter((k) => app_state.time_series[k].daily_chars > 0)
-		.map((k) => {
-			const d = app_state.time_series[k];
-			const filtered_errs = d.daily_e_buckets?.[bucket_key] || 0;
-			const synth_hs = show_hs ? Math.max(0, (d.hs_chars || 0) - (d.hs_input_chars || 0)) : 0;
-			const synth_llm = show_llm ? Math.max(0, (d.llm_chars || 0) - (d.llm_input_chars || 0)) : 0;
-			const total_chars = d.daily_chars + synth_hs + synth_llm;
-			const correct = d.daily_chars - filtered_errs + synth_hs + synth_llm;
-			const accuracy = total_chars > 0 ? (correct / total_chars) * 100 : 0;
-			return { x: new Date(parseDateKey(k)), y: Math.max(0, Math.min(100, accuracy)) };
-		})
-		.filter((pt) => pt.y >= 20);
+		.map((k) => ({ x: new Date(parseDateKey(k)), y: day_precision(app_state.time_series[k]) }))
+		.filter((pt) => pt.y !== null);
 
 	precision_chart_instance = new Chart(elem.getContext('2d'), {
 		type: 'line',
@@ -470,11 +406,7 @@ function _render_precision_chart(sorted_keys, rgb_prc, x_min = null, x_max = nul
 					{
 						type: 'linear',
 						grid: { color: GRID_COLOR },
-						ticks: {
-							stepSize: METRICS_DAY_MILLISECONDS,
-							color: 'transparent',
-							callback: (v) => _format_day_tick(v)
-						}
+						ticks: day_ticks()
 					},
 					x_min ? { min: x_min } : {},
 					x_max ? { max: x_max } : {}
@@ -498,18 +430,22 @@ function _render_precision_chart(sorted_keys, rgb_prc, x_min = null, x_max = nul
  * @param {string}   rgb_ia     - CSS RGB string for LLM color.
  */
 function _render_sparklines(hs_sp_pts, llm_sp_pts, rgb_hs, rgb_ia) {
-	hs_sparkline_instance = _render_sparkline(
-		'hs_sparkline',
-		hs_sparkline_instance,
-		hs_sp_pts,
-		`rgb(${rgb_hs})`
-	);
-	llm_sparkline_instance = _render_sparkline(
-		'llm_sparkline',
-		llm_sparkline_instance,
-		llm_sp_pts,
-		`rgb(${rgb_ia})`
-	);
+	draw_in_view('hotstrings', 'hotstrings', () => {
+		hs_sparkline_instance = _render_sparkline(
+			'hs_sparkline',
+			hs_sparkline_instance,
+			hs_sp_pts,
+			`rgb(${rgb_hs})`
+		);
+	});
+	draw_in_view('ai', 'ai', () => {
+		llm_sparkline_instance = _render_sparkline(
+			'llm_sparkline',
+			llm_sparkline_instance,
+			llm_sp_pts,
+			`rgb(${rgb_ia})`
+		);
+	});
 }
 
 /**
@@ -559,13 +495,7 @@ function _render_sparkline(ctx_id, chart_ref, data_pts, color) {
 				x: {
 					type: 'linear',
 					display: true,
-					ticks: {
-						stepSize: METRICS_DAY_MILLISECONDS,
-						font: { size: 10 },
-						maxTicksLimit: 4,
-						color: 'transparent',
-						callback: (v) => _format_day_tick(v)
-					},
+					ticks: { ...day_ticks(4), font: { size: 10 } },
 					grid: { display: false }
 				},
 				y: {
@@ -666,8 +596,12 @@ function _render_hourly_charts(date_str, rgb_wpm, rgb_prc) {
 	const prc_title_el = document.getElementById('precision_chart_title');
 	if (prc_title_el) prc_title_el.textContent = _t('ui_typing.h3_precision_hourly');
 
-	_render_hourly_activity_chart(act_pts, rgb_wpm, date_str, cutoff);
-	_render_hourly_precision_chart(prec_pts, rgb_prc, date_str, cutoff);
+	draw_in_view('speed', 'speed', () =>
+		_render_hourly_activity_chart(act_pts, rgb_wpm, date_str, cutoff)
+	);
+	draw_in_view('errors', 'precision', () =>
+		_render_hourly_precision_chart(prec_pts, rgb_prc, date_str, cutoff)
+	);
 }
 
 /**
@@ -727,7 +661,7 @@ function _render_hourly_activity_chart(pts, color, date_str, cutoff) {
 					type: 'time',
 					min: x_min,
 					max: x_max,
-					time: { unit: 'hour', displayFormats: { hour: "H'h'" } },
+					time: { unit: 'hour' },
 					grid: { color: GRID_COLOR }
 				},
 				y: { beginAtZero: true, grid: { color: GRID_COLOR } }
@@ -792,7 +726,7 @@ function _render_hourly_precision_chart(pts, color, date_str, cutoff) {
 					type: 'time',
 					min: x_min,
 					max: x_max,
-					time: { unit: 'hour', displayFormats: { hour: "H'h'" } },
+					time: { unit: 'hour' },
 					grid: { color: GRID_COLOR }
 				},
 				y: {
@@ -927,7 +861,7 @@ function _render_minute5_activity_chart(pts, color, hourWindow) {
 					type: 'time',
 					min: x_min,
 					max: x_max,
-					time: { unit: 'minute', stepSize: 5, displayFormats: { minute: "H'h'mm" } },
+					time: { unit: 'minute', stepSize: 5 },
 					grid: { color: GRID_COLOR }
 				},
 				y: { beginAtZero: true, grid: { color: GRID_COLOR } }
@@ -987,7 +921,7 @@ function _render_minute5_precision_chart(pts, color, hourWindow) {
 					type: 'time',
 					min: x_min,
 					max: x_max,
-					time: { unit: 'minute', stepSize: 5, displayFormats: { minute: "H'h'mm" } },
+					time: { unit: 'minute', stepSize: 5 },
 					grid: { color: GRID_COLOR }
 				},
 				y: {
@@ -1007,6 +941,21 @@ function _render_minute5_precision_chart(pts, color, hourWindow) {
 // ======= 7/ Activity Calendar (year view) =======
 // =================================================
 // =================================================
+
+// The tints of a drawn cell, from the least to the most (answer_page.css).
+const HEAT_STEPS = 6;
+
+/**
+ * The class that tints one cell in the hue of its view.
+ * @param {number} value - What the cell counts.
+ * @param {number} most - The highest count of the drawing.
+ * @returns {string} heat-none, or heat-1 to heat-6. The square root keeps one
+ *     exceptional day from flattening the others.
+ */
+function heat_step(value, most) {
+	if (!(value > 0)) return 'heat-none';
+	return `heat-${Math.min(HEAT_STEPS, Math.ceil(Math.sqrt(value / most) * HEAT_STEPS))}`;
+}
 
 /**
  * Renders a GitHub-style daily activity calendar : 7 rows (weekdays) × ~53
@@ -1059,21 +1008,11 @@ function _render_activity_calendar() {
 	const start_dow = (start.getUTCDay() + 6) % 7; // 0 = Mon, 6 = Sun
 	start.setUTCDate(start.getUTCDate() - start_dow);
 
-	// Find the day max for color scale (gamma-compressed so big outliers don't
-	// flatten everything else).
+	// The busiest day, the top of the scale.
 	let max_chars = 0;
 	Object.values(date_chars).forEach((n) => {
 		if (n > max_chars) max_chars = n;
 	});
-	const heat_color = (n) => {
-		if (n <= 0) return 'rgba(255, 255, 255, 0.04)';
-		const t = Math.pow(n / Math.max(1, max_chars), 0.5);
-		const r = Math.round(34 + t * (74 - 34));
-		const g = Math.round(70 + t * (222 - 70));
-		const b = Math.round(54 + t * (128 - 54));
-		return `rgb(${r}, ${g}, ${b})`;
-	};
-
 	// One formatter for the year's cells: toLocaleDateString() builds one per
 	// call, which took most of the calendar's time.
 	const day_format = new Intl.DateTimeFormat(window._i18n_locale || 'fr', {
@@ -1097,10 +1036,10 @@ function _render_activity_calendar() {
 		const y = PAD_TOP + dow * (CELL + GAP);
 		const date_str = formatMetricsDateKey(cursor.getTime());
 		const n = date_chars[date_str] || 0;
-		const fill = heat_color(n);
+		const fill = heat_step(n, max_chars);
 		const tip = `${day_format.format(cursor)} — ${n === 0 ? _t('ui_typing.calendar_no_keystrokes') : format_number(n) + ' ' + _t('ui_typing.calendar_chars')}`;
 		tips.push(tip);
-		cells += `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" fill="${fill}"><title>${tip}</title></rect>`;
+		cells += `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" class="${fill}"><title>${tip}</title></rect>`;
 
 		// Month label appears once at the start of each new month
 		if (cursor.getUTCMonth() !== last_month && dow === 0) {
@@ -1153,16 +1092,19 @@ function _render_activity_calendar() {
 	// Each day's words, for the keyboard and a screen reader (MET-16).
 	const values = window.ErgoptiChartValues.markup('activity_calendar_values', tips);
 	container.innerHTML =
-		`<figure style="background:var(--panel-bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:0;">` +
-		`<figcaption id="activity_calendar_caption" style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;">` +
-		`<h3 style="margin:0;font-size:14px;color:var(--text-color);">${_t('ui_typing.calendar_title')} <small style="color:var(--text-muted);font-weight:normal;font-size:12px;">— ${_t('ui_typing.calendar_subtitle')}</small></h3>` +
-		`<p style="margin:0;font-size:11px;color:var(--text-muted);">${active_days} ${_t('ui_typing.calendar_active_days')} · ${format_number(total_chars)} ${_t('ui_typing.calendar_chars')}</p>` +
+		`<figure class="page-card is-drawing">` +
+		`<figcaption id="activity_calendar_caption">` +
+		`<h3>${_t('ui_typing.calendar_title')} <small>— ${_t('ui_typing.calendar_subtitle')}</small></h3>` +
+		`<p>${active_days} ${_t('ui_typing.calendar_active_days')} · ${format_number(total_chars)} ${_t('ui_typing.calendar_chars')}</p>` +
 		`</figcaption>` +
-		`<svg width="${svg_w}" height="${svg_h}" role="img" aria-labelledby="activity_calendar_caption"${values.attribute} xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:100%;">` +
+		`<svg viewBox="0 0 ${svg_w} ${svg_h}" role="img" aria-labelledby="activity_calendar_caption"${values.attribute} xmlns="http://www.w3.org/2000/svg" >` +
 		weekday_labels +
 		month_labels +
 		cells +
 		`</svg>${values.html}</figure>`;
+	// Where the year is wider than the window, its latest weeks come first.
+	const drawing = container.firstElementChild;
+	if (drawing && document.dir !== 'rtl') drawing.scrollLeft = drawing.scrollWidth;
 }
 
 // ===================================================
@@ -1229,15 +1171,6 @@ function _render_hour_weekday_heatmap() {
 	const SVG_W = PAD_LEFT + 24 * (CELL_W + GAP) + 4;
 	const SVG_H = PAD_TOP + 7 * (CELL_H + GAP) + 4;
 
-	const heat_color = (n) => {
-		if (n <= 0) return 'rgba(255, 255, 255, 0.04)';
-		const t = Math.pow(n / max_cell, 0.45);
-		const r = Math.round(30 + t * (245 - 30));
-		const g = Math.round(64 + t * (158 - 64));
-		const b = Math.round(175 + t * (11 - 175));
-		return `rgb(${r}, ${g}, ${b})`;
-	};
-
 	const days_fr = [
 		_t('ui_typing.heatmap_day_mon'),
 		_t('ui_typing.heatmap_day_tue'),
@@ -1257,7 +1190,7 @@ function _render_hour_weekday_heatmap() {
 			const n = matrix[dow][h];
 			const tip = `${days_fr[dow]} ${String(h).padStart(2, '0')}h — ${n === 0 ? _t('ui_typing.heatmap_hour_no_keystrokes') : format_number(n) + ' ' + _t('ui_typing.heatmap_hour_chars_abbrev')}`;
 			tips.push(tip);
-			cells += `<rect x="${x}" y="${y}" width="${CELL_W}" height="${CELL_H}" rx="2" fill="${heat_color(n)}"><title>${tip}</title></rect>`;
+			cells += `<rect x="${x}" y="${y}" width="${CELL_W}" height="${CELL_H}" rx="2" class="${heat_step(n, max_cell)}"><title>${tip}</title></rect>`;
 		}
 	}
 	const day_labels = days_fr
@@ -1280,12 +1213,12 @@ function _render_hour_weekday_heatmap() {
 	// Each hour's words, for the keyboard and a screen reader (MET-16).
 	const values = window.ErgoptiChartValues.markup('hour_weekday_values', tips);
 	container.innerHTML =
-		`<figure style="background:var(--panel-bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:0;">` +
-		`<figcaption id="hour_weekday_caption" style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;">` +
-		`<h3 style="margin:0;font-size:14px;color:var(--text-color);">${_t('ui_typing.heatmap_hour_title')} <small style="color:var(--text-muted);font-weight:normal;font-size:12px;">— ${_t('ui_typing.heatmap_hour_subtitle')}</small></h3>` +
+		`<figure class="page-card is-drawing">` +
+		`<figcaption id="hour_weekday_caption">` +
+		`<h3>${_t('ui_typing.heatmap_hour_title')} <small>— ${_t('ui_typing.heatmap_hour_subtitle')}</small></h3>` +
 		`<p style="margin:0;font-size:11px;color:var(--text-muted);">${format_number(total_chars)} ${_t('ui_typing.heatmap_hour_total')}</p>` +
 		`</figcaption>` +
-		`<svg width="${SVG_W}" height="${SVG_H}" role="img" aria-labelledby="hour_weekday_caption"${values.attribute} xmlns="http://www.w3.org/2000/svg" style="display:block;max-width:100%;">` +
+		`<svg viewBox="0 0 ${SVG_W} ${SVG_H}" role="img" aria-labelledby="hour_weekday_caption"${values.attribute} xmlns="http://www.w3.org/2000/svg" >` +
 		day_labels +
 		hour_labels.join('') +
 		cells +

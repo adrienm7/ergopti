@@ -113,6 +113,15 @@ const FUNCTION_ROWS = Object.freeze({
 });
 
 /**
+ * Whether a shipped geometry has an Esc and F row of its own.
+ * @param {string} id - A GEOMETRIES id.
+ * @returns {boolean}
+ */
+export function hasFunctionRow(id) {
+	return Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id);
+}
+
+/**
  * A shipped geometry.
  * @param {string} id - A GEOMETRIES id.
  * @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
@@ -125,8 +134,7 @@ export function getGeometry(id, { functionRow = false } = {}) {
 		throw new Error(`keyviz: unknown geometry « ${id} »`);
 	const geometry = GEOMETRIES[id];
 	if (!functionRow) return geometry;
-	if (!Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id))
-		throw new Error(`keyviz: the geometry ${id} has no function row`);
+	if (!hasFunctionRow(id)) throw new Error(`keyviz: the geometry ${id} has no function row`);
 	return Object.freeze({
 		...geometry,
 		keys: Object.freeze([...FUNCTION_ROWS[id], ...geometry.keys])

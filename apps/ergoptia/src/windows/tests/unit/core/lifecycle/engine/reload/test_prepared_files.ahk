@@ -14,6 +14,9 @@
 _RPF_With(Body) {
 	Dir := A_Temp . "\ergopti_prepared_" . A_ScriptHwnd . "_" . A_TickCount
 	DirCreate(Dir . "\sub"), DirCreate(Dir . "\metrics")
+	; The names a change is told by are the long ones, where TEMP may be a short one.
+	Loop Files, Dir, "D"
+		Dir := A_LoopFileFullPath
 	try {
 		FileAppend("one", Dir . "\config.toml", "UTF-8-RAW")
 		FileAppend("two", Dir . "\sub\pack.toml", "UTF-8-RAW")

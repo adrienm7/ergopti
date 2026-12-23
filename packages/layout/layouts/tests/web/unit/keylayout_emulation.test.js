@@ -192,6 +192,18 @@ test('a legend is what the key types unshifted from rest', () => {
 	assert.notEqual(typist('ergopti').legend('KeyQ'), '');
 });
 
+test('a dead key is completed by the main key rule, never the keypad one', () => {
+	const { layout, refused, convention, vectors } = corpus('keypad_composition_vectors.json');
+	const settings = { layout: { emulate_number_row: false } };
+	const live = createTypist(compileLayout(layout, convention), settings);
+	assert.ok(vectors.length >= 3, 'the corpus holds its vectors');
+	for (const { id, native, text } of vectors) {
+		assert.equal(live.press(byScan.get('SC01A')).text, '', id);
+		assert.deepEqual(live.press(byScan.get('SC002'), {}, native), { decision: TYPE, text }, id);
+	}
+	assert.throws(() => compileLayout(refused, convention), /ambiguous native composition of '1'/);
+});
+
 test('every registry layout compiles, and bad input fails fast', () => {
 	for (const entry of CATALOGUE) assert.ok(model(entry.id).levels.command !== undefined, entry.id);
 	assert.throws(() => emulation.macCodes({ conventions: ['iso'], keys: [] }, 'jis'), /convention/);

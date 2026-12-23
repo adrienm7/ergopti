@@ -259,7 +259,7 @@ _LCT_UnmodifiedCloneCase() {
 _LCT_RealGitCase() {
 	Answers := []
 	_LayoutCatalogueRegistryChanges((Changes, GitError) => Answers.Push(Map("changes", Changes, "error", GitError)))
-	Deadline := A_TickCount + 30000
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while Answers.Length == 0 && A_TickCount < Deadline
 		Sleep(10)
 	AssertEqual(1, Answers.Length, "git answered exactly once")
@@ -648,6 +648,25 @@ _LCT_OfflineCase() {
 		AssertFalse(Result[1], "offline without a shipped copy nothing can be installed")
 		AssertEqual(LAYOUT_CATALOGUE_FAILURE_DOWNLOAD, Result[2])
 	} finally DirDelete(Dir, true)
+}
+
+Test("layout catalogue: a layout listed with no shipped file is downloaded (download-only-layouts)",
+	_LCT_DownloadOnlyCase)
+
+_LCT_DownloadOnlyCase() {
+	Dir := _LCT_TempDir()
+	Shipped := _LCT_TempDir()
+	try {
+		Result := _LCT_Install("ergol", Dir, _LCT_Transport(_LCT_Served(_LCT_LayoutText("ergol")), []), _LCT_Index(),
+			Shipped)
+		AssertTrue(Result[1], "the registry serves what the installer leaves out: "
+			. (Result[2] is String ? Result[3] : ""))
+		AssertEqual("network", Result[2]["source"])
+		AssertEqual(_LCT_LayoutText("ergol"), LayoutRegistry_ReadLocal("ergol", Dir)["Text"])
+	} finally {
+		DirDelete(Dir, true)
+		DirDelete(Shipped, true)
+	}
 }
 
 Test("layout catalogue: uninstalling removes the copy and the record (layout-catalogue)",

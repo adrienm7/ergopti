@@ -13,7 +13,7 @@
 ; ExitApp(1). The fix is a static-initializer accessor (CapsWordEndCallback) that
 ; binds lazily on first call and returns the same object every time; its
 ; identity and the early toggle are pinned by behaviour in
-; unit/shortcuts/engine/test_capsword_state.ahk. This guards the fragile
+; unit/shortcuts/engine/capsword/test_capsword_state.ahk. This guards the fragile
 ; global staying gone.
 ; (F11, audit 2026-07-20.)
 ; ==============================================================================

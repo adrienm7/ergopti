@@ -1368,7 +1368,10 @@ check(byId.size === library.length, 'library: duplicate ids');
 const registry = JSON.parse(fs.readFileSync(REGISTRY_INDEX, 'utf8')).layouts;
 for (const entry of registry) {
 	const layout = byId.get(entry.id);
-	check(layout && layout.origin === 'registry', `library: registry layout ${entry.id} is missing`);
+	// The app holds no file of a download-only layout: the library compares its
+	// credited, re-encoded arrangement instead.
+	const origin = entry.distribution === 'download' ? 'library' : 'registry';
+	check(layout && layout.origin === origin, `library: ${origin} layout ${entry.id} is missing`);
 }
 check(Object.keys(byId.get('bepo').dead).length > 0, 'library: Bépo keeps its dead keys');
 // A dead key pressed in a dead state chains: Ergo-L's 1dk twice is the diaeresis.

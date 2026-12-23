@@ -26,7 +26,7 @@ _MRRHO_Log(State, Line) {
 	try {
 		SetTimer(State.Timer, -1)
 		StartedAt := A_TickCount
-		while !State.Done && TickElapsed(StartedAt) < 5000
+		while !State.Done && TickElapsed(StartedAt) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertTrue(State.Done, "the second selection must finish inside the first hold diagnostic")
 	} catch as Err {

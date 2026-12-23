@@ -72,6 +72,10 @@ end
 -- names a program without its absolute path fails the run
 -- (_shared/tests/lua/core/runner_poisoned_path.lua).
 require("tests.lua.core.runner_poisoned_path").install(drivers_root)
+-- Real SQLite children get time to finish on a busy host, here and in every Lua
+-- process a test starts (tests/support/core/native_patience.lua). Before the
+-- first load of the timings reader.
+require("tests.support.core.native_patience").export(driver_root .. "/tests/support/core/native_patience.lua")
 -- Nor the developer's keyring: the API key store gets an in-memory secret
 -- service on every load (tests/support/secret_service_fake.lua).
 require("tests.support.secret_service_fake").isolate()
@@ -110,10 +114,12 @@ local RunnerRedFile = require("tests.lua.core.runner_red_file")
 -- --files=<list>: run the listed test files (paths relative to the driver root),
 -- the tests of the features a change touches (or ERGOPTI_TEST_FILES, below).
 -- --red-file=<path>: write which modules are red (runner_red_file.lua).
+-- --shuffle=<seed>: run the modules in the order of a seed (runner_files.lua).
 local only_filter = nil
 local module_group = nil
 local files_list = nil
 local red_file = nil
+local shuffle_seed = nil
 if arg then
 	for i = 1, #arg do
 		if type(arg[i]) == "string" and arg[i]:match("^%-%-files=") then
@@ -124,6 +130,8 @@ if arg then
 			end
 		elseif type(arg[i]) == "string" and arg[i]:match("^%-%-red%-file=.") then
 			red_file = arg[i]:gsub("^%-%-red%-file=", "")
+		elseif type(arg[i]) == "string" and arg[i]:match("^%-%-shuffle=") then
+			shuffle_seed = arg[i]:gsub("^%-%-shuffle=", "")
 		elseif arg[i] == "--module" or (type(arg[i]) == "string" and arg[i]:match("^%-%-module=")) then
 			if arg[i] == "--module" then
 				module_group = arg[i + 1]
@@ -246,9 +254,21 @@ if files_list then
 	print(string.format("--files: %d of %d module(s)", #selected, #modules_to_run))
 	modules_to_run = selected
 end
+if shuffle_seed then
+	local ok_shuffle, shuffled = pcall(RunnerFiles.shuffle, modules_to_run, shuffle_seed)
+	if not ok_shuffle then
+		io.stderr:write("tests/run.lua: " .. tostring(shuffled) .. "\n")
+		os.exit(2)
+	end
+	print("--shuffle=" .. shuffle_seed)
+	modules_to_run = shuffled
+end
 
 require("tests.support.core.luv_owners").bind()
+-- What is loaded here is what every test file finds, in any order.
+local restore_modules = require("tests.lua.core_lifecycle.module_isolation").capture(driver_root, shared_lua)
 local total_modules, load_errors = RunnerContract.load_modules(modules_to_run, function(mod_name)
+	restore_modules()
 	print(string.format("\n>>> Loading %s", mod_name))
 	local ok, load_error = helpers.measure_module(mod_name, function() require(mod_name) end)
 	if not ok then error(load_error, 0) end

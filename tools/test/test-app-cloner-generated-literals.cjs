@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -245,7 +246,7 @@ try {
 				'import os,subprocess\nr,w=os.pipe()\nos.close(r)\n' +
 					'print(subprocess.run(["/bin/cat"],input=b"x",stdout=w,stderr=subprocess.DEVNULL).returncode)'
 			],
-			{ encoding: 'utf8', timeout: 10000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		const pipeStatus = Number(pipeProbe.stdout.trim());
 		const closedPipeExit = pipeStatus === 1 ? 1 : 128 + os.constants.signals.SIGPIPE;
@@ -904,7 +905,7 @@ printf icns > "$out"
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					HOME: toBashPath(rollbackHome),
@@ -1166,7 +1167,7 @@ exec '${realRm.stdout.trim().replaceAll("'", "'\\''")}' "$@"
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					HOME: toBashPath(rollbackHome),
@@ -1354,7 +1355,7 @@ exec '${realRm.stdout.trim().replaceAll("'", "'\\''")}' "$@"
 			reserveHelper,
 			toBashPath(reservationRaceRoot)
 		],
-		{ encoding: 'utf8', timeout: 20000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	test(
 		'a genuine EEXIST still chooses a suffix after the previous owner retires its path',
@@ -1404,7 +1405,7 @@ exec '${realRm.stdout.trim().replaceAll("'", "'\\''")}' "$@"
 			reserveHelper,
 			toBashPath(missingParent)
 		],
-		{ encoding: 'utf8', timeout: 10000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	test(
 		'a genuine missing-parent errno remains fatal without guessing a suffix',
@@ -1430,7 +1431,7 @@ exec '${realRm.stdout.trim().replaceAll("'", "'\\''")}' "$@"
 			bash,
 			toBashPath(routingRoot)
 		],
-		{ encoding: 'utf8', timeout: 20000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	if (routingRun.error || routingRun.status !== 0) {
 		throw new Error(

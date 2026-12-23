@@ -94,7 +94,7 @@ _SNA_NativeCase(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-edit-sendevent", Mode], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine sticky child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -176,7 +176,7 @@ _SSM_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-edit-native-modifiers", Mode], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact native flags child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

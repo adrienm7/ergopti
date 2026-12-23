@@ -157,7 +157,7 @@ helpers.it("retires a real completed capture after its image has been consumed",
 	local ok, detail = xpcall(function()
 		ScreenCapture.SCRIPT = 'printf private > "$1"'
 		handle = assert(ScreenCapture.capture("full", EDGE, function(value) outcome = value end))
-		local deadline = uv.hrtime() + 3000000000
+		local deadline = uv.hrtime() + 60e9
 		while not outcome do
 			assert(uv.hrtime() < deadline, "controlled capture did not finish")
 			uv.run("nowait"); uv.sleep(1)
@@ -183,7 +183,7 @@ helpers.it("retires both staged images only after a real cancelled child settles
 	local ok, detail = xpcall(function()
 		ScreenCapture.SCRIPT = 'printf private > "$1"; printf partial > "$1.scaled.png"; exec sleep 30'
 		handle = assert(ScreenCapture.capture("full", EDGE, function() finished = true end))
-		local deadline = uv.hrtime() + 3000000000
+		local deadline = uv.hrtime() + 60e9
 		while not uv.fs_lstat(handle.path .. ".scaled.png") do
 			assert(uv.hrtime() < deadline, "controlled child did not reach its write")
 			uv.run("nowait"); uv.sleep(1)
@@ -416,7 +416,7 @@ helpers.it("independent: retry staging cleanup after real directory permissions 
 	local ok, detail = xpcall(function()
 		ScreenCapture.SCRIPT = 'printf private > "$1"; exec sleep 30'
 		handle = assert(ScreenCapture.capture("full", EDGE, function() end))
-		local deadline = uv.hrtime() + 5e9
+		local deadline = uv.hrtime() + 60e9
 		while not uv.fs_lstat(handle.path) do assert(uv.hrtime() < deadline); uv.run("nowait"); uv.sleep(1) end
 		assert(uv.fs_chmod(handle.dir, 0))
 		assert(not uv.fs_open(handle.path, "r", 0), "the test identity must actually lack directory access")

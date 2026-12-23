@@ -27,6 +27,7 @@ import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
+import { SITE_GEOMETRY } from '../keyboard/siteGeometry.js';
 import { repoPaths } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
 
@@ -279,7 +280,7 @@ export function keysTyping(layer, characters) {
  * @returns {string} SVG.
  */
 export function board(layers, id = 'board') {
-	const view = buildViewModel(model, getGeometry('iso'), layers);
+	const view = buildViewModel(model, getGeometry(SITE_GEOMETRY), layers);
 	return (
 		renderSvg(view, { keyRole: 'img', id })
 			.replace(/<desc[\s\S]*?<\/desc>/g, '')

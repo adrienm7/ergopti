@@ -1277,11 +1277,11 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
 		return _TH_FollowTapHoldMenu("category_switch", "", RebuildFn)
 	}
-	; The keyboard slots follow the gate just published; the other shortcut
-	; layers ask it at each press. A slot that cannot follow leaves the reload
+	; The keyboard slots and the sequences follow the gate just published; the other
+	; shortcut layers ask it at each press. One that cannot follow leaves the reload
 	; as the only owner of a coherent state.
 	if (Category == "Shortcuts") {
-		if KeyboardShortcutsFollowCategory() {
+		if KeyboardShortcutsFollowCategory() && ShortcutSequencesFollowCategory() {
 			LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
 			return MenuFollowLiveChange("Menu", RebuildFn)
 		}
@@ -3476,7 +3476,7 @@ RunKeyboardShortcutAction(SlotId) {
 				LoggerDebug("KeyboardShortcuts", "Slot '{1}' -> '{2}' held back: the AI is off.", SlotId, Action)
 				return
 		}
-		GestureInvokeAction(Action, GestureBindingId("keyboard", SlotId))
+		CapsWordAutoOffRunShortcut(() => GestureInvokeAction(Action, GestureBindingId("keyboard", SlotId)))
 }
 
 ; The registrar handles of the keyboard slots bound to an AI action, by slot. A

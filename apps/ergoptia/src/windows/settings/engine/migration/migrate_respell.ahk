@@ -43,7 +43,7 @@
 ; prefixes) and keep them byte for byte.
 _ConfigMigrateRespelledOps() {
 	static Ops := Map("rename", true, "copy_if_absent", true, "delete", true, "delete_when", true,
-		"map_value", true, "set_if_absent", true)
+		"map_value", true, "set_if_absent", true, "set_if_absent_when", true)
 	return Ops
 }
 
@@ -67,8 +67,12 @@ ConfigMigrateRespellAddressed(Registry, Driver, FromVersion) {
 				continue
 			; set_if_absent only writes its section: a value already there, inline
 			; included, is the user's and stays as written.
-			if Op["op"] != "set_if_absent"
+			if Op["op"] != "set_if_absent" && Op["op"] != "set_if_absent_when"
 				Sources[Op["section"]] := true
+			for Condition in Op.Get("when", []) {
+				if !Condition.Has("file")
+					Sources[Condition["section"]] := Tables[Condition["section"]] := true
+			}
 			Tables[Op["section"]] := true
 			Tables[Op.Has("to_section") ? Op["to_section"] : Op["section"]] := true
 		}

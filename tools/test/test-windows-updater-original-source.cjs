@@ -2,6 +2,7 @@
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const { discardFoldersAtExit } = require('./lib/scratch-copies.cjs');
 const assert = require('node:assert/strict');
@@ -191,7 +192,7 @@ function quietImport(directory) {
 		cwd: directory,
 		env,
 		encoding: 'utf8',
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(result.error, undefined);
 	assert.equal(result.signal, null);
@@ -396,7 +397,7 @@ function sourceSealCLIChild(f, vector) {
 				cwd: f.directory,
 				env: { ...env, ERGOPTI_SOURCE_SEAL_TEST_VECTOR: vectorPath },
 				encoding: 'utf8',
-				timeout: 30000,
+				timeout: HANG_BOUND_MS,
 				maxBuffer: 33554432
 			}
 		);

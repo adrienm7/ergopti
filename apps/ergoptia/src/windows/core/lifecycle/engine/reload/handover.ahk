@@ -218,7 +218,8 @@ ReloadHandover_Ask(Reason) {
 		Answer := ReloadHandover_Await(Map(
 			"released", () => PLC_WaitHandle(Released, 0) == PLC_WAIT_OBJECT_0,
 			"ended", () => !Process || PLC_WaitHandle(Process, 0) == PLC_WAIT_OBJECT_0,
-			"pause", () => Sleep(1), "now", () => A_TickCount), DRIVER_TAKEOVER_WAIT_MS)
+			"pause", () => PLC_WaitServing(Process ? [Released, Process] : [Released], DRIVER_TAKEOVER_WAIT_MS),
+			"now", () => A_TickCount), DRIVER_TAKEOVER_WAIT_MS)
 	} finally {
 		PLC_CloseNativeHandle(Process)
 		PLC_CloseNativeHandle(Released)

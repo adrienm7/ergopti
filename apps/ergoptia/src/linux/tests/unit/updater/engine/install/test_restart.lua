@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Await = require("tests.support.core.await")
 local WinCompat = require("tests.win_compat")
 local Restarter = require("updater.engine.restarter")
 
@@ -78,13 +79,7 @@ helpers.describe("updater restart: starting the installed version", function()
 			file = assert(io.open(launcher, "w")); file:write("#!/bin/sh\necho yes > " .. Shell.quote(launched) .. "\n"); file:close()
 			assert(Shell.run("chmod 700 " .. Shell.quote(launcher)))
 			assert(Shell.run(Restarter.relay_command(pid, launcher, {}, current, "0")))
-			local present = false
-			for _ = 1, 30 do
-				local probe = io.open(launched, "r")
-				if probe then probe:close(); present = true; break end
-				os.execute("sleep 0.05")
-			end
-			helpers.assert_true(present, "the new relay must ignore another boot's stale marker")
+			helpers.assert_true(Await.file(launched), "the new relay must ignore another boot's stale marker")
 			local remaining = io.open(stale, "r")
 			helpers.assert_true(remaining ~= nil, "the new relay cannot consume the old marker")
 			if remaining then remaining:close() end
@@ -135,7 +130,7 @@ helpers.describe("updater restart: starting the installed version", function()
 			local launcher, launched = directory .. "/launcher", directory .. "/launched"
 			local file = assert(io.open(launcher, "w")); file:write("#!/bin/sh\necho yes > " .. Shell.quote(launched) .. "\n"); file:close()
 			assert(Shell.run("chmod 700 " .. Shell.quote(launcher)))
-			local pipe = assert(io.popen("sleep 1 & echo $!")); child = assert(tonumber(pipe:read("*l"))); pipe:close()
+			child = Await.stand_in()
 			local tick, boot = assert(Restarter.process_start_time(child)), assert(Restarter.boot_id())
 			local marker = assert(Restarter.cancel_path(child, tick, boot))
 			helpers.assert_eq(Restarter.restart({ wrapper = launcher, cgroup = TERMINAL_CGROUP,
@@ -148,17 +143,13 @@ helpers.describe("updater restart: starting the installed version", function()
 			helpers.assert_true(Restarter.cancel("relay", { run = Shell.run }), "Quit must use the dispatch identity")
 			io.open = old_open
 			local exists = io.open(marker, "r"); helpers.assert_true(exists ~= nil); if exists then exists:close() end
-			local consumed = false
-			for _ = 1, 40 do
-				local probe = io.open(marker, "r")
-				if not probe then consumed = true; break end
-				probe:close(); os.execute("sleep 0.05")
-			end
-			helpers.assert_true(consumed, "the actual relay must consume the exact marker")
+			Await.end_stand_in(child)
+			child = nil
+			helpers.assert_true(Await.no_file(marker), "the actual relay must consume the exact marker")
 			helpers.assert_nil(io.open(launched, "r"), "Quit must win")
 		end, debug.traceback)
 		io.open, Storage.path = old_open, old_path
-		if child then os.execute("kill " .. child .. " 2>/dev/null") end
+		if child then Await.end_stand_in(child) end
 		os.execute("rm -rf " .. Shell.quote(directory))
 		if not ok then error(detail, 0) end
 	end)
@@ -194,18 +185,12 @@ helpers.describe("updater restart: starting the installed version", function()
 		fh:write("#!/bin/sh\necho started > '" .. started .. "'\n")
 		fh:close()
 		os.execute("chmod +x '" .. launcher .. "'")
-		local pipe = assert(io.popen("sleep 0.4 & echo $!"))
-		local pid = tonumber(pipe:read("*l"))
-		pipe:close()
+		local pid = Await.stand_in()
 		os.execute("touch '" .. marker .. "'")
 		helpers.assert_true(os.execute(Restarter.relay_command(pid, launcher, {}, marker, assert(Restarter.process_start_time(pid)))) ~= nil)
-		local gone = false
-		for _ = 1, 100 do
-			local handle = io.open(marker, "r")
-			if handle then handle:close() else gone = true; break end
-			os.execute("sleep 0.1")
-		end
-		helpers.assert_true(gone, "the relay consumed the marker once the daemon exited")
+		Await.end_stand_in(pid)
+		helpers.assert_true(Await.no_file(marker), "the relay consumed the marker once the daemon exited")
+		-- host-bound: a launcher started in spite of the marker gets this long to show itself
 		os.execute("sleep 0.3")
 		helpers.assert_nil(io.open(started, "r"), "a cancelled relay never starts the launcher")
 		os.execute("rm -rf '" .. dir .. "'")
@@ -218,18 +203,13 @@ helpers.describe("updater restart: starting the installed version", function()
 		local marker, launcher = dir .. "/started", dir .. "/launcher"
 		local file = assert(io.open(launcher, "w")); file:write("#!/bin/sh\necho started > " .. Shell.quote(marker) .. "\n"); file:close()
 		assert(Shell.run("chmod 700 " .. Shell.quote(launcher)))
-		local pipe = assert(io.popen("sleep 4 & echo $!"))
-		local pid = assert(tonumber(pipe:read("*l"))); pipe:close()
+		local pid = Await.stand_in()
 		-- Zero is not this live sleep's start tick: model a PID already reused.
 		local command = Restarter.relay_command(pid, launcher, {}, nil, "0")
 		assert(Shell.run(command))
-		local observed = false
-		for _ = 1, 15 do
-			local probe = io.open(marker, "r")
-			if probe then probe:close(); observed = true; break end
-			os.execute("sleep 0.1")
-		end
-		os.execute("kill " .. pid .. " 2>/dev/null")
+		-- The stand-in is still alive: a relay that waited for it starts nothing
+		local observed = Await.file(marker)
+		Await.end_stand_in(pid)
 		os.remove(marker); os.remove(launcher); os.remove(dir)
 		helpers.assert_true(observed, "a reused pid must not delay the new daemon")
 	end)
@@ -306,28 +286,14 @@ helpers.describe("updater restart: starting the installed version", function()
 			fh:write("#!/bin/sh\necho \"$@\" > '" .. marker .. "'\n")
 			fh:close()
 			os.execute("chmod +x '" .. launcher .. "'")
-			-- A stand-in daemon: a process that lives 0.5 s.
-			local pipe = assert(io.popen("sleep 0.5 & echo $!"))
-			local pid = tonumber(pipe:read("*l"))
-			pipe:close()
+			local pid = Await.stand_in()
 			local how = Restarter.restart({ wrapper = launcher, args = { "--tray" }, cgroup = TERMINAL_CGROUP, pid = pid })
 			helpers.assert_eq(how, "relay")
 			local early = io.open(marker, "r")
 			helpers.assert_nil(early, "nothing starts while the old daemon lives")
-			-- Poll for the launcher instead of a fixed wait: it runs once the
-			-- stand-in exits, after 0.5 s; 5 s is the ceiling, not the cost.
-			-- The redirect creates the file before echo writes it, so wait for a line.
-			local line
-			for _ = 1, 100 do
-				local started = io.open(marker, "r")
-				if started then
-					line = started:read("*l")
-					started:close()
-				end
-				if line then break end
-				os.execute("sleep 0.05")
-			end
-			helpers.assert_true(line ~= nil, "the launcher ran after the old process exited")
+			Await.end_stand_in(pid)
+			local line = Await.line(marker)
+			helpers.assert_true(line ~= false, "the launcher ran after the old process exited")
 			helpers.assert_eq(line, "--tray")
 			os.execute("rm -rf '" .. dir .. "'")
 		end)

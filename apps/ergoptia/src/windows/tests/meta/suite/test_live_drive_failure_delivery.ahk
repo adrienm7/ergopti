@@ -45,7 +45,7 @@ _LDF_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Child, Mode], Completed)
 		AssertTrue(Handle.start(), "The genuine live timer child must start.")
 		Started := A_TickCount
-		while !Observation.Calls && TickElapsed(Started) < 15000 {
+		while !Observation.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

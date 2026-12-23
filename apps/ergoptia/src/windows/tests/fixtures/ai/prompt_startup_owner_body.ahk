@@ -153,7 +153,7 @@ _PRSO_NativeClose(Hwnd) {
 	DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 	Started := A_TickCount
 	while (DllCall("User32\IsWindow", "Ptr", Hwnd, "Int") || _PromptEdWeb_ContextEpoch != 0)
-		&& TickElapsed(Started) < 1000
+		&& TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PRSO_Require(!DllCall("User32\IsWindow", "Ptr", Hwnd, "Int")
 		&& _PromptEdWeb_ContextEpoch == 0 && _PromptEdWeb_OpeningSource == 0,
@@ -386,7 +386,7 @@ _PRSO_Subscribe(View, Callback) {
 			_PRSO_Require(DllCall("PostMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int"),
 				"The owned prompt HWND must admit the actual WM_CLOSE")
 			Started := A_TickCount
-			while _PromptEdWeb_ContextEpoch == Epoch && TickElapsed(Started) < 1000
+			while _PromptEdWeb_ContextEpoch == Epoch && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 				Sleep(10)
 			_PRSO.NativeCloseObserved := _PromptEdWeb_ContextEpoch == 0 && _PromptEdWeb_OpeningSource == 0
 			_PRSO_Require(_PRSO.NativeCloseObserved, "The genuine handler must revoke context and source before the add-event call returns")
@@ -479,7 +479,7 @@ _PRSO_CheckInitialRetirement() {
 	FirstHwnd := _PRSO.Hwnds[1]
 	DllCall("User32\SendMessageW", "Ptr", FirstHwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 	Started := A_TickCount
-	while _PromptEdWeb_ContextEpoch != 0 && TickElapsed(Started) < 1000
+	while _PromptEdWeb_ContextEpoch != 0 && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	DebtCreated := _PRSO.RetryRefusals == 1 && _PRSO.Controllers[1].Attempts == 1
 		&& _PRSO.Controllers[1].Closed == 0 && _PromptEdWeb_RetiredHosts.Length == 1

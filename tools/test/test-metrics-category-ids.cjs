@@ -35,6 +35,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 
@@ -68,7 +69,8 @@ const customLabels = ['Mon équipe', 'Dév & outils <équipe>', 'Projet [équipe
 // The identity model is the one the dashboard page loads (helpers.js), executed
 // through the real HTML. The retired monolithic script.js held an older copy.
 const identityPage = loadMetricsAppsPage('macos');
-const evaluateIdentity = (code) => vm.runInContext(code, identityPage.context, { timeout: 1000 });
+const evaluateIdentity = (code) =>
+	vm.runInContext(code, identityPage.context, { timeout: HANG_BOUND_MS });
 const categoryToId = (value) => evaluateIdentity(`categoryToId(${JSON.stringify(value)})`);
 const getCategoryColor = (value, score) =>
 	evaluateIdentity(`getCategoryColor(${JSON.stringify(value)}, ${score})`);

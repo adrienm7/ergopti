@@ -125,6 +125,54 @@ test('customization moves keys, sets legends and overlays without characters', (
 	assert.equal(customized.name, 'Renamed');
 });
 
+test('a hold of several modifiers shows and says them all, and latches no layer', () => {
+	const chord = { tap: 'delete', hold: ['command', 'shift'] };
+	const view = buildViewModel(AZERTY, ISO, {
+		keys: { AltLeft: chord },
+		layerState: { layer: 'base', deadKey: null }
+	});
+	const key = keyOf(view, 'AltLeft');
+	assert.equal(key.name, 'hold Command + Shift, tap Delete');
+	assert.equal(key.legends[0].text, '⌘ ⇧');
+	assert.equal(key.modifier, null, 'neither Command nor Shift alone');
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { AltLeft: { hold: [] } } }),
+		/at least one legend/
+	);
+});
+
+test('a key drawn as a figure is an image no focus reaches', () => {
+	const view = buildViewModel(AZERTY, ISO, { keys: { AltLeft: { figure: true } } });
+	const svg = renderSvg(view);
+	const button = (id) =>
+		new RegExp(`data-key-id="${id}"[^>]*><g class="keyviz-button"([^>]*)>`).exec(svg)[1];
+	assert.match(button('AltLeft'), /role="img"/);
+	assert.doesNotMatch(button('AltLeft'), /tabindex/);
+	assert.match(button('AltLeft'), /aria-label="Alt"/, 'it is still named');
+	assert.match(button('AltRight'), /role="button" tabindex=/);
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { AltLeft: { figure: 1 } } }),
+		/figure must be a boolean/
+	);
+});
+
+test('captions of one size name the keys beside each other', () => {
+	const keys = Object.fromEntries(
+		['ShiftLeft', 'CapsLock', 'Backspace'].map((id) => [
+			id,
+			{ caption: id === 'ShiftLeft' ? 'Maj' : 'Verr. Maj', captionSize: 'word' }
+		])
+	);
+	const svg = renderSvg(buildViewModel(AZERTY, ISO, { keys }));
+	const sizes = [...svg.matchAll(/keyviz-kind-caption[^>]*font-size="([\d.]+)"/g)].map((m) => m[1]);
+	assert.equal(sizes.length, 3);
+	assert.equal(new Set(sizes).size, 1);
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { Space: { caption: 'x', captionSize: 'big' } } }),
+		/captionSize/
+	);
+});
+
 test('keycaps, captions, hands and emptied keys', () => {
 	const view = buildViewModel(AZERTY, ISO, {
 		slots: ['base', 'shift'],

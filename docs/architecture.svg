@@ -6,7 +6,7 @@
 	</defs>
 	<rect width="1240" height="492" fill="#ffffff"/>
 	<text x="30" y="34" font-size="18" font-weight="600" fill="#1f2328">Module dependencies</text>
-	<text x="30" y="56" font-size="12" fill="#59636e">23 modules, 17 edges; an arrow points from a module to the module it imports.</text>
+	<text x="30" y="56" font-size="12" fill="#59636e">24 modules, 18 edges; an arrow points from a module to the module it imports.</text>
 	<text x="30" y="84" font-size="13" font-weight="600" fill="#59636e">apps</text>
 	<text x="280" y="84" font-size="13" font-weight="600" fill="#59636e">analysis</text>
 	<text x="530" y="84" font-size="13" font-weight="600" fill="#59636e">features</text>
@@ -28,7 +28,8 @@
 	<g><rect x="530" y="336" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="540" y="358" font-size="13" fill="#1f2328">keyboard-web</text></g>
 	<g><rect x="780" y="240" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="262" font-size="13" fill="#1f2328">keyviz</text></g>
 	<g><rect x="30" y="144" width="180" height="34" rx="6" fill="#ddf4ff" stroke="#1f2328" stroke-width="1"/><text x="40" y="166" font-size="13" fill="#1f2328">lab</text></g>
-	<g><rect x="780" y="288" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="310" font-size="13" fill="#1f2328">layouts</text></g>
+	<g><rect x="780" y="288" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="310" font-size="13" fill="#1f2328">layout-optimot</text></g>
+	<g><rect x="780" y="336" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="358" font-size="13" fill="#1f2328">layouts</text></g>
 	<g><rect x="1030" y="192" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1040" y="214" font-size="13" fill="#1f2328">metrics</text></g>
 	<g><rect x="280" y="192" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="290" y="214" font-size="13" fill="#1f2328">optimizer</text></g>
 	<g><rect x="30" y="192" width="180" height="34" rx="6" fill="#ddf4ff" stroke="#1f2328" stroke-width="1"/><text x="40" y="214" font-size="13" fill="#1f2328">site</text></g>
@@ -39,17 +40,18 @@
 	<path d="M710,113 C750,113 750,305 710,305" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>emulator -&gt; hotstrings-web (packages/features/emulator/src/web/demo/demo.js: @ergopti/hotstrings-web)</title></path>
 	<path d="M710,113 C750,113 750,353 710,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>emulator -&gt; keyboard-web (packages/features/emulator/package.json: @ergopti/keyboard-web)</title></path>
 	<path d="M710,113 C745,113 745,257 780,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>emulator -&gt; keyviz (packages/features/emulator/src/web/demo/demo.js: @ergopti/keyviz)</title></path>
-	<path d="M710,113 C745,113 745,305 780,305" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>emulator -&gt; layouts (packages/features/emulator/package.json: @ergopti/layouts)</title></path>
+	<path d="M710,113 C745,113 745,353 780,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>emulator -&gt; layouts (packages/features/emulator/package.json: @ergopti/layouts)</title></path>
 	<path d="M710,113 C750,113 750,401 710,401" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>emulator -&gt; tap-hold (packages/features/emulator/src/web/demo/demo.js: @ergopti/tap-hold)</title></path>
 	<path d="M210,113 C495,113 495,257 780,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>ergotype -&gt; keyviz (apps/ergotype/tests/web/integration/test-ergotype.cjs: @ergopti/keyviz)</title></path>
-	<path d="M960,305 C1000,305 1000,257 960,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>layouts -&gt; keyviz (packages/layout/layouts/package.json: @ergopti/keyviz)</title></path>
+	<path d="M960,305 C1000,305 1000,353 960,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>layout-optimot -&gt; layouts (packages/layout/layout-optimot/package.json: @ergopti/layouts)</title></path>
+	<path d="M960,353 C1000,353 1000,257 960,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>layouts -&gt; keyviz (packages/layout/layouts/package.json: @ergopti/keyviz)</title></path>
 	<path d="M1030,209 C995,209 995,257 960,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>metrics -&gt; keyviz (packages/services/metrics/tests/web/unit/recorder.test.js: ../../../../../layout/keyviz/src/common/index.js)</title></path>
 	<path d="M210,209 C370,209 370,113 530,113" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; emulator (apps/site/src/web/lib/islands/playground/Playground.svelte: @ergopti/emulator)</title></path>
 	<path d="M210,209 C370,209 370,209 530,209" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; hotstrings (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/hotstrings/web)</title></path>
 	<path d="M210,209 C370,209 370,305 530,305" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; hotstrings-web (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/hotstrings-web)</title></path>
 	<path d="M210,209 C370,209 370,353 530,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; keyboard-web (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/keyboard-web)</title></path>
-	<path d="M210,209 C495,209 495,257 780,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; keyviz (apps/site/src/web/lib/islands/playground/Playground.svelte: @ergopti/keyviz)</title></path>
-	<path d="M210,209 C495,209 495,305 780,305" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; layouts (apps/site/src/web/lib/islands/playground/Playground.svelte: @ergopti/layouts)</title></path>
+	<path d="M210,209 C495,209 495,257 780,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; keyviz (apps/site/src/web/lib/islands/keyviz/index.js: @ergopti/keyviz)</title></path>
+	<path d="M210,209 C495,209 495,353 780,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; layouts (apps/site/src/web/lib/islands/playground/Playground.svelte: @ergopti/layouts)</title></path>
 	<path d="M210,209 C370,209 370,401 530,401" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; tap-hold (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/tap-hold)</title></path>
 	<path d="M210,257 C250,257 250,209 210,209" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>video -&gt; site (apps/video/src/common/styles.ts: ../../../site/src/web/lib/css/global.css)</title></path>
 </svg>

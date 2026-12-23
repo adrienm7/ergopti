@@ -116,7 +116,7 @@ class _MESC_Hook {
 		_MESC.Timer := _MESC_Interrupt.Bind(this)
 		SetTimer(_MESC.Timer, -1)
 		Started := A_TickCount
-		while _MESC.Interrupts == 0 && A_TickCount - Started < 3000
+		while _MESC.Interrupts == 0 && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_MESC_Require(_MESC.Interrupts == 1, "A real timer must retire the completed editor before its older Wait unwinds.")
 		if IsObject(_MESC.Failure)
@@ -140,7 +140,7 @@ _MESC_NativeClose(Window, Hook) {
 	_MESC_Require(DllCall("User32\PostMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int"),
 		"The genuine window must receive native WM_CLOSE.")
 	Started := A_TickCount
-	while IsObject(_MagicKeyEditorInputHook) && _MagicKeyEditorInputHook == Hook && A_TickCount - Started < 1000
+	while IsObject(_MagicKeyEditorInputHook) && _MagicKeyEditorInputHook == Hook && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_MESC_Require(!IsObject(_MagicKeyEditorInputHook) || _MagicKeyEditorInputHook != Hook,
 		"The actual native Close event must run the bound Stop owner before unwind.")

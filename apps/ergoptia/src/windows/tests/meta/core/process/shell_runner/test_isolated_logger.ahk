@@ -224,7 +224,7 @@ _SRIL_RunNativeProbe(Harness, Inline, Ownership) {
 	try {
 		AssertTrue(handle.start(), "the exact deferred-logger native child must start")
 		local started := A_TickCount
-		while !receipt.Calls && ((A_TickCount - started) & 0xFFFFFFFF) < 15000 {
+		while !receipt.Calls && ((A_TickCount - started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

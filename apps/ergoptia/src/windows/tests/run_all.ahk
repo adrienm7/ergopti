@@ -60,6 +60,7 @@ global _AHK_LIST_FILE := ""
 global _AHK_FILES_LIST := ""
 global _AHK_DUMP_PLAN := ""
 global _AHK_REVERSE := false
+global _AHK_SHUFFLE := 0
 _riArgIndex := 1
 while (_riArgIndex <= A_Args.Length) {
 	_riArg := A_Args[_riArgIndex]
@@ -69,6 +70,13 @@ while (_riArgIndex <= A_Args.Length) {
 		_AHK_INTERACTIVE := true
 	else if (_riArg == "--reverse")
 		_AHK_REVERSE := true
+	else if (SubStr(_riArg, 1, 10) == "--shuffle=") {
+		if _AHK_SHUFFLE
+			_RejectRunnerArguments("--shuffle may be supplied only once")
+		if !RegExMatch(_riArg, "^--shuffle=[1-9]\d{0,9}$") || Integer(SubStr(_riArg, 11)) >= 2147483647
+			_RejectRunnerArguments("--shuffle requires a whole number from 1 to 2147483646")
+		_AHK_SHUFFLE := Integer(SubStr(_riArg, 11))
+	}
 	else if (SubStr(_riArg, 1, 24) == "--qualification-profile=") {
 		if _AHK_QUALIFICATION_PROFILE != ""
 			_RejectRunnerArguments("--qualification-profile may be supplied only once")
@@ -398,6 +406,8 @@ TestQualificationRegisterParser(JsonParse)
 #Include ../hotstrings/engine/magic_key_rules.ahk
 #Include ../core/i18n/engine/locale.ahk
 #Include ../_generated/gesture_emit_actions.ahk
+#Include ../_generated/terminal_chords.ahk
+#Include ../gestures/engine/terminal_chords.ahk
 #Include ../_generated/action_catalogue.ahk
 #Include ../_generated/locale_table.ahk
 #Include ../core/i18n/engine/i18n.ahk
@@ -484,6 +494,7 @@ SFD_ConfigureUiaWorker(
 #Include ../platform/input/hook_dispatcher.ahk
 ; CapsWord auto-off listeners: definitions only (capsword.ahk, with its
 ; hotkeys, stays out of the runner; the stubs stand in for DisableCapsWord).
+#Include ../shortcuts/engine/capsword_touch.ahk
 #Include ../shortcuts/engine/capsword_auto_off.ahk
 #Include ../keyboard/engine/capsword_state.ahk
 #Include ../platform/input/keyboard_hook.ahk
@@ -516,6 +527,7 @@ InstallSendNoOps()
 #Include unit/core/lifecycle/engine/test_siho_boot_window.ahk
 #Include unit/core/ui/windows/test_manager_force_foreground.ahk
 #Include unit/core/ui/windows/test_manager_present_window.ahk
+#Include unit/core/ui/windows/test_windows_left_at_exit.ahk
 #Include unit/core/ui/windows/test_native_dialog_titles.ahk
 #Include unit/core/ui/windows/test_input_box_single_instance.ahk
 #Include unit/core/ui/windows/test_app_picker_names.ahk
@@ -582,7 +594,6 @@ InstallSendNoOps()
 #Include unit/core/ui/tooltip/test_border_pool.ahk
 #Include unit/core/ui/tooltip/test_border_zorder.ahk
 #Include unit/core/ui/tooltip/test_border_ring_region.ahk
-#Include unit/core/ui/tooltip/test_latency_diagnostics.ahk
 #Include unit/core/ui/tooltip/test_first_display_budget.ahk
 #Include unit/core/ui/tooltip/test_border_gdi_ownership.ahk
 #Include unit/core/ui/tooltip/test_measure_gdi_ownership.ahk
@@ -754,9 +765,9 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/prefix/test_deferred_pause.ahk
 #Include unit/hotstrings/engine/engine/test_synthetic_sends_declare_buffer_effect.ahk
 #Include unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk
-#Include unit/shortcuts/engine/test_caps_word_auto_off_policy.ahk
-#Include unit/shortcuts/engine/test_capsword_auto_off.ahk
-#Include unit/shortcuts/engine/test_capsword_state.ahk
+#Include unit/shortcuts/engine/capsword/test_caps_word_auto_off_policy.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_auto_off.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_state.ahk
 #Include meta/keyboard/tap_hold/test_suspend_boundary.ahk
 #Include unit/test_updater.ahk
 #Include unit/updater/engine/test_release_fetch.ahk
@@ -806,7 +817,8 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_swap_shutdown.ahk
 #Include unit/updater/engine/test_swap_recovery.ahk
 #Include unit/updater/engine/test_swap_cleanup.ahk
-#Include unit/gestures/engine/test_emit_actions.ahk
+#Include unit/gestures/engine/actions/test_emit_actions.ahk
+#Include unit/gestures/engine/actions/test_terminal_chords.ahk
 #Include unit/gestures/engine/test_incremental_rule.ahk
 #Include unit/gestures/engine/test_incremental_direction_matrix.ahk
 #Include unit/shortcuts/engine/test_auto_click_matcher.ahk
@@ -823,6 +835,7 @@ InstallSendNoOps()
 #Include unit/shortcuts/engine/workflows/test_screen.ahk
 #Include unit/gestures/adapters/test_touchpad_hid.ahk
 #Include unit/gestures/adapters/test_raw_touchpad_owner.ahk
+#Include unit/shortcuts/engine/capsword/test_capsword_touch.ahk
 #Include unit/gestures/engine/test_swipe_slot_menu.ahk
 #Include unit/updater/engine/test_constants_single_source.ahk
 #Include unit/core/lifecycle/engine/test_runtime_contract_version.ahk
@@ -1597,6 +1610,7 @@ global _AhkSubDir := ""
 ; registry reader plus the keystats-walker and tap-hold reassign-at-boot loaders.
 #Include ../keyboard/engine/keys/constants.ahk
 #Include ../tap_hold/engine/roll.ahk
+#Include ../tap_hold/engine/tap_dance.ahk
 #Include ../keyboard/engine/keys/altgr_criteria.ahk
 #Include ../keyboard/engine/keys/copilot/copilot_chord.ahk
 #Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
@@ -1609,6 +1623,7 @@ global _AhkSubDir := ""
 #Include unit/keyboard/engine/tap_hold/test_lone_tap.ahk
 #Include unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk
 #Include unit/keyboard/engine/tap_hold/test_shared_file.ahk
+#Include unit/keyboard/engine/tap_hold/test_tap_dance.ahk
 #Include unit/keyboard/engine/keys/test_timings_config.ahk
 _LogBootProgress("keystats modules + tests included")
 
@@ -1910,6 +1925,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
 #Include meta/corpus/test_corpus_tap_hold_decisions.ahk
+#Include meta/keyboard/tap_hold/test_corpus_tap_dance.ahk
 #Include meta/corpus/test_corpus_keymap_layers.ahk
 #Include meta/corpus/test_corpus_hotstring_matcher.ahk
 ; LLM parser corpus -- tests LLM_ParseOllamaResponse and _LLMRemoteParseResponse
@@ -1937,6 +1953,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
 #Include unit/keyboard/engine/key_combinations/test_slot_win_space.ahk
 #Include unit/keyboard/engine/key_combinations/test_slot_neutral_roles.ahk
+#Include ../shortcuts/engine/sequences/runtime.ahk
+#Include unit/shortcuts/engine/sequences/test_sequences_corpus.ahk
+#Include unit/shortcuts/engine/sequences/test_release_chord.ahk
+#Include unit/shortcuts/engine/sequences/test_sequences_listing.ahk
+#Include ../shortcuts/ui/sequences_editor.ahk
+#Include unit/shortcuts/ui/test_sequences_editor.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk

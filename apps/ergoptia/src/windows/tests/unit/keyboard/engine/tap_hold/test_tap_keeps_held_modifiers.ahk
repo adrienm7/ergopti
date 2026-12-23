@@ -139,6 +139,27 @@ _THKM_NothingHeldKeepsTheExactPayload() {
 Test("tap-hold modifiers: nothing held keeps the bare payload (held-modifier-tap-2026-09-25)",
 	_THKM_NothingHeldKeepsTheExactPayload)
 
+_THKM_TerminalGetsItsOwnCopyOnce() {
+	global _TapCopyCounterFn, _Stub_OutputHostExe, _Stub_OutputHostTitle
+	PreviousCounter := _TapCopyCounterFn
+	PreviousExe := _Stub_OutputHostExe, PreviousTitle := _Stub_OutputHostTitle
+	Reads := [0]
+	_TapCopyCounterFn := () => (Reads[1] += 1, 41)
+	try {
+		_Stub_SetOutputHost("mintty.exe", "bash")
+		for Action, Payload in Map("copy", "^{Insert}", "cut", "^{Insert}", "paste", "+{Insert}")
+			AssertEqual(Payload, _THKM_Join(_THKM_FireTap("left_shift", Action, [])), Action . " in a terminal")
+		AssertEqual(0, Reads[1], "a terminal's copy is not checked, so it is never sent again")
+		AssertEqual("^{Insert}", _THKM_Join(_THKM_FireTap("left_shift", "copy", ["RShift"])),
+			"a held Shift would make it Paste, so it is lifted")
+	} finally {
+		_Stub_SetOutputHost(PreviousExe, PreviousTitle)
+		_TapCopyCounterFn := PreviousCounter
+	}
+}
+Test("tap-hold modifiers: a terminal gets its own copy, once (terminal-copy-never-interrupts)",
+	_THKM_TerminalGetsItsOwnCopyOnce)
+
 _THKM_NativeTapsCombine() {
 	for _, Key in ["Tab", "Enter", "Escape", "BackSpace", "Delete"] {
 		AssertEqual("{Blind}{" . Key . "}",

@@ -50,7 +50,7 @@ _LlmAuxTimer_RunLifetime(Mode, Counter) {
 				"the actual AHK scheduler must acknowledge the genuine one-shot timer")
 			if Mode == "executed" {
 				Started := A_TickCount
-				while Counter["fired"] == 0 && TickElapsed(Started) < 2000
+				while Counter["fired"] == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 					Sleep(10)
 				AssertEqual(1, Counter["fired"], "the actual native timer must execute exactly once")
 				AssertEqual(0, Owner["timer"], "execution consumes the exact timer reservation")

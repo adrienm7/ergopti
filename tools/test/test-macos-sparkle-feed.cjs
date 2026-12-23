@@ -11,6 +11,7 @@
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('node:fs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const os = require('node:os');
@@ -1098,7 +1099,7 @@ try {
 		{
 			cwd: root,
 			encoding: 'utf8',
-			timeout: 30000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 		}
 	);
@@ -2373,7 +2374,7 @@ try {
 					input: replay,
 					encoding: 'utf8',
 					env,
-					timeout: 15000
+					timeout: HANG_BOUND_MS
 				}
 			);
 			assert.equal(run.error, undefined, name + ': the real build input declarations must execute');

@@ -47,7 +47,7 @@ _SALTC_Main() {
  } finally Critical(PriorCritical)
  Started := A_TickCount
  try {
-  while !Done.Value && A_TickCount - Started < 7000
+  while !Done.Value && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
    Sleep(10)
   _LCPC_Require(Done.Value, "The real timer barrier must be delivered")
   Effects := Display ? Sys.DisplayEffects : Sys.ClipboardEffects

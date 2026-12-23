@@ -390,7 +390,7 @@ class _UpdaterNativeDownloadRun {
 		} finally _Updater_ClearStagingTransport(this.Transport)
 	}
 
-	Wait(BudgetMs := 35000) {
+	Wait(BudgetMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 		Started := A_TickCount
 		while this.Results.Length == 0 && !TickExpired64(Started, BudgetMs) {
 			_SR_TreePoll()
@@ -830,7 +830,7 @@ _UpdaterNative_ActualDeadlineAndCancellation(Contract, Fixture := unset) {
 					Observer: _UpdaterInstallObserver, Epoch: _UpdaterInstallObserverEpoch}
 			} finally Critical(PreviousCritical)
 			WaitStart := A_TickCount
-			while Run.Capture.ObserveBody(Run.Handle, 524288) <= 0 && Run.Results.Length == 0 && !TickExpired64(WaitStart, 10000) {
+			while Run.Capture.ObserveBody(Run.Handle, 524288) <= 0 && Run.Results.Length == 0 && !TickExpired64(WaitStart, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 				_SR_TreePoll()
 				Sleep(10)
 			}

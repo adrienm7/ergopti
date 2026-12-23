@@ -48,7 +48,7 @@ KL_NowTimestamp() {
 		_KIO.BeforeTimer := true
 		SetTimer(_KIO.Timer, -1)
 		Started := A_TickCount
-		while !_KIO.Done && TickElapsed64(Started) < 2000
+		while !_KIO.Done && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KIO_Require(_KIO.Done, "The real activity timer must settle before the old append resumes.")
 	} catch Any as Failure {

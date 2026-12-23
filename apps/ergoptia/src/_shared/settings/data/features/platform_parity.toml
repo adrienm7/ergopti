@@ -23,7 +23,8 @@
 #   [owners.<os>."<entry path, or prefix*>"]   one entry or a family of entries
 #   [section_owners.<os>."<feature section>"]  the generic reader of a section
 #   [kind_owners.<os>.<feature|action|layer|menu>]  the reader of a whole catalogue
-# Each names `file` and a `token` that must appear in a code line of that file
+# Each names `file` (from the root, or from a manifest/paths.json id such as
+# `{ergoptia.linux}/…`) and a `token` that must appear in a code line of that file
 # (comments and module names do not count), and each must serve a cell.
 #
 # [unowned.<os>."<entry path>"]
@@ -276,10 +277,6 @@ technical = "A macOS AI-menu preference; Windows and Linux choose their predicti
 kind = "driver_storage"
 technical = "macOS lists the option among its Ctrl and Cmd shortcuts and stores it as shortcuts.keys.wrap_text_if_selected."
 
-[reasons."platform_reason.caps_word_gestures_stay_with_windows"]
-kind = "os_api"
-technical = "Windows keeps Precision Touchpad gestures to the system and passes no touch to applications, so a gesture cannot end CapsWord there; two-finger scrolling still counts as a scroll."
-
 [reasons."platform_reason.proxy_override_is_native_settings"]
 kind = "driver_storage"
 technical = "macOS and Linux keep the proxy override in the driver's own settings store, not in config.toml."
@@ -328,6 +325,10 @@ technical = "The Linux daemon converts stored metrics to encrypted form in the b
 kind = "os_concept"
 technical = "Compose sequences come from ~/.XCompose, which GTK 3 reads only in part without an input method; macOS and Windows type through their own layouts."
 
+[reasons."platform_reason.macos_switches_input_sources_with_a_key"]
+kind = "os_concept"
+technical = "Windows reads its layout hotkey from HKCU\\Keyboard Layout\\Toggle and XKB from the grp: options, and both can be Ctrl+Shift alone; the macOS input source shortcut is a key chord or the Globe key."
+
 [reasons."platform_reason.base_layout_is_the_linux_decode_table"]
 kind = "os_concept"
 technical = "The Linux daemon reads raw evdev keycodes and needs the physical layout that produced them; macOS asks TIS for its input sources and Windows installs a layout, so neither has a decode table."
@@ -373,6 +374,11 @@ token = '== "keystroke:"'
 [kind_owners.linux.layer]
 file = "apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua"
 token = '== "keystroke:"'
+
+# The kinds of key are the shared policy's: Windows reads the section as a whole.
+[section_owners.windows."shortcuts.caps_word.keys"]
+file = "{ergoptia.windows}/shortcuts/engine/capsword_auto_off.ahk"
+token = '_CapsWordAutoOffDeclaredKinds("shortcuts.caps_word.keys")'
 
 # Hotstring sections are toggled by name: the catalogue loader of each Lua
 # driver asks for any section, so no file spells each one.
@@ -511,6 +517,20 @@ token = '{ driver = "macos", prefix = "secondary_", roles = { "secondary" } }'
 [section_owners.linux."shortcuts.keyboard"]
 file = "apps/ergoptia/src/_shared/shortcuts/engine/slot_roles_data.lua"
 token = '{ driver = "linux", prefix = "primary_", roles = { "primary" } }'
+
+# The triggers bound out of the box are read whole, by their section: the shared
+# binding reader on macOS and Linux, its port in the Windows runtime.
+[section_owners.windows."shortcuts.sequences"]
+file = "{ergoptia.windows}/shortcuts/engine/sequences/runtime.ahk"
+token = 'ManifestFeaturesForSection(ConfigKey.SHORTCUTS_SEQUENCES)'
+
+[section_owners.macos."shortcuts.sequences"]
+file = "{ergoptia.shared}/shortcuts/engine/sequences/config.lua"
+token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
+
+[section_owners.linux."shortcuts.sequences"]
+file = "{ergoptia.shared}/shortcuts/engine/sequences/config.lua"
+token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
 
 [section_owners.macos."shortcuts.tap_keys"]
 file = "apps/ergoptia/src/macos/shortcuts/engine/tap_keys.lua"

@@ -209,7 +209,7 @@ _LRPS_LevelCustody(CallerLevel, Throws, SourceFn := _LRPS_ChildSource, ExtraArgs
 			_LRPS_Completion.Bind(State))
 		AssertTrue(Handle.start(), "the exact production row sender child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -538,7 +538,7 @@ _LRNX_Case(Mode) {
 		Record["edit"] := Record["window"].AddEdit("w320 r3")
 		Record["window"].Show()
 		WinActivate("ahk_id " . Record["window"].Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Record["window"].Hwnd, , 2), "the parent-owned external receiver must acquire focus")
+		AssertTrue(WinWaitActive("ahk_id " . Record["window"].Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the parent-owned external receiver must acquire focus")
 		Record["edit"].Focus()
 		for Name in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
 			AssertTrue(!GetKeyState(Name, "P") && !GetKeyState(Name), "release modifiers before native external row input")
@@ -552,7 +552,7 @@ _LRNX_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, Args, _LRPS_Completion.Bind(State))
 		AssertTrue(Handle.start(), "the exact owned sender process must start separately from its receiving parent")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -18,7 +18,8 @@ FileAppend(DllCall("Kernel32\GetCurrentProcessId", "UInt") . "|" . _LDPA_Gui.Hwn
     . "|" . _LDPA_Edit.Hwnd . "|" . _LDPA_Nonce . "`n", _LDPA_Ready . ".pending", "UTF-8-RAW")
 FileMove(_LDPA_Ready . ".pending", _LDPA_Ready, false)
 SetTimer(_LDPA_Check, 25)
-SetTimer((*) => ExitApp(5), -60000)
+; Only an orphan reaches this: its parent waits less for each step of its case.
+SetTimer((*) => ExitApp(5), -20 * EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 _LDPA_Check(*) {
     global _LDPA_Stop
     if FileExist(_LDPA_Stop)

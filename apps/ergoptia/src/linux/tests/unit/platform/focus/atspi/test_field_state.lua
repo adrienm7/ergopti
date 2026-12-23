@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local FieldState = require("platform.focus.atspi_field_state")
+local FieldState = require("platform.focus.atspi.field_state")
 
 local ACTIVE, FOCUSED = 2 ^ 1, 2 ^ 12
 local FIELD = { native_bus_name = ":1.7", native_object_path = "/field" }

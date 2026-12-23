@@ -67,7 +67,7 @@ _OSRA_Case(Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the genuine one-shot admission child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -159,7 +159,7 @@ _BRPT_Case(KeyId, Mode) {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, _SharedDir, KeyId], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact private repeat owner must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 6000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -233,7 +233,7 @@ _RMPT_Case(Mode, KeyId := "right_ctrl") {
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, _SharedDir, KeyId], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact private modified-key owner must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 8000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

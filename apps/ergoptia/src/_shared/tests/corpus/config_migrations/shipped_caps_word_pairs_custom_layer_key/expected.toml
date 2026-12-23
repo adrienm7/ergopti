@@ -1,0 +1,13 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_custom_layer_key/expected.toml
+
+[_meta]
+schema_version = 31
+
+[tap_holds]
+enabled = true
+
+[mod_combos.config.space_then_caps_lock]
+tap = "caps_word"
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "caps_word"

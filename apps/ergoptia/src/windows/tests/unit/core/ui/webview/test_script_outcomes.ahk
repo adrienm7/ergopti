@@ -136,7 +136,7 @@ _WVSO_AlreadySettled(View, Lines, Unhandled, Failure) {
 		(Succeeded) => Calls.Push(Succeeded)))
 	; The original task is gone: onCompleted now schedules a separate next-tick callback.
 	Started := A_TickCount
-	while Calls.Length == 0 && A_TickCount - Started < 2000
+	while Calls.Length == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 	AssertEqual(1, Calls.Length)
 	AssertTrue(Calls[1])
@@ -188,7 +188,7 @@ _WVSO_HostPause(FromQueue, View, Lines, Unhandled, Failure) {
 			Suspend(true)
 		} finally Critical(PreviousCritical)
 		Started := A_TickCount
-		while Host.Deliveries == 0 && A_TickCount - Started < 2000
+		while Host.Deliveries == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertEqual(1, Host.Deliveries, "the admitted script timer must actually execute under pause")
 		AssertEqual(0, View.Scripts.Length, "a paused host must not submit queued browser work")
@@ -196,7 +196,7 @@ _WVSO_HostPause(FromQueue, View, Lines, Unhandled, Failure) {
 		Suspend(false)
 		Host.Eval("privateCurrentCommand();")
 		Started := A_TickCount
-		while Host.Deliveries < 2 && A_TickCount - Started < 2000
+		while Host.Deliveries < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertEqual(2, Host.Deliveries)
 		AssertEqual(1, View.Scripts.Length, "resume admits only a fresh script")
@@ -242,7 +242,7 @@ _WVSO_ConfigurationHostRunsPaused(View, Lines, Unhandled, Failure) {
 		Suspend(true)
 		Host.Eval("privatePausedAnswer();")
 		Started := A_TickCount
-		while Host.Deliveries == 0 && A_TickCount - Started < 2000
+		while Host.Deliveries == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertEqual(1, View.Scripts.Length, "a configuration window answers its page while paused")
 		AssertEqual("privatePausedAnswer();", View.Scripts[1])

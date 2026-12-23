@@ -323,8 +323,11 @@ function validate(features) {
 		if (f.type === 'enum' && (!f.enum_values || f.enum_values.length === 0)) {
 			throw new Error(`feature ${f.path} has type=enum but no enum_values`);
 		}
-		if (!/^[a-z][a-z0-9_]*$/.test(f.id)) {
-			throw new Error(`feature ${f.path} has invalid id "${f.id}" (must match ^[a-z][a-z0-9_]*$)`);
+		// A trigger id of the shortcut sequences (ADR 013) joins its steps with "-".
+		if (!/^(?:[a-z][a-z0-9_]*|(?:double|tap[1-9][0-9]*|seq|release)-[a-z0-9_-]+)$/.test(f.id)) {
+			throw new Error(
+				`feature ${f.path} has invalid id "${f.id}" (must be snake case or a shortcut sequence trigger)`
+			);
 		}
 		// A reason with nothing to explain is the shape a copied block takes: the
 		// key gets carried along, the restriction does not, and the coverage

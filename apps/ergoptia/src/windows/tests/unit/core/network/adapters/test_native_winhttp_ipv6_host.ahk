@@ -19,7 +19,7 @@ _NativeWinHttpIpv6Host_Controls() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "stdout", Out, "stderr", Err)), , , 16384)
 		AssertTrue(Handle.start(), "The private native IPv6 host oracle must start")
 		Started := A_TickCount
-		while Observed.Length == 0 && !TickExpired64(Started, 45000) {
+		while Observed.Length == 0 && !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			Sleep(10)
 		}

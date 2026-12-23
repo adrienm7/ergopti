@@ -472,7 +472,8 @@ _NEC_CapsWordAdmission(Mode) {
 		for Kind in CapsWordAutoOffPointerKinds()
 			Pointer[Kind] := 0
 		Policy := CapsWordAutoOffCompile(Map("idle_timeout_seconds", 0,
-			"terminators", ["space"], "pointer", Pointer), CapsWordAutoOffPointerKinds(), &Reason)
+			"terminators", ["space"], "pointer", Pointer,
+			"key_kinds", CapsWordAutoOffReadValues(Map())["key_kinds"]), CapsWordAutoOffPointerKinds(), &Reason)
 		AssertTrue(Policy is Map, "The actual CapsWord policy must compile: " . Reason)
 		CapsWordAutoOff.Configured := Policy
 		CapsWordEnabled := true
@@ -610,7 +611,7 @@ _NECP_Phase(Exports, Token, Minimum) {
 			"UInt*", &Phase, "UInt*", &NativeError, "Int"), "BUSINESS: actual native phase receipt")
 		if Phase >= Minimum
 			return {Phase: Phase, NativeError: NativeError}
-		AssertTrue(TickElapsed(Started) < 5000, "BUSINESS: actual native worker phase timed out")
+		AssertTrue(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "BUSINESS: actual native worker phase timed out")
 		_SR_TreePoll()
 		Sleep(10)
 	}
@@ -695,7 +696,7 @@ _NECP_Run(Delayed) {
 		AssertEqual("Edit", WinGetClass("ahk_id " . Control), "SETUP: a genuine native Edit class")
 		AssertEqual("left " . Chr(0x1F600) . " tail", ControlGetText(Control), "SETUP: actual receiver seed")
 		WinActivate("ahk_id " . Window)
-		AssertTrue(WinWaitActive("ahk_id " . Window, , 3), "SETUP: the exact receiver becomes foreground")
+		AssertTrue(WinWaitActive("ahk_id " . Window, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "SETUP: the exact receiver becomes foreground")
 		ControlFocus(Control)
 		Focus := _TextSenderNativeFocus()
 		AssertEqual(Window, Focus["hwnd"], "SETUP: production foreground witness")

@@ -32,21 +32,21 @@ local function run_fixture(fixture, expected)
 	-- The child owns its subreaper and bounded native cleanup. The outer
 	-- deadline exceeds all fixture waits; only this acquired process handle
 	-- is signalled if its acknowledgement still fails to arrive.
-	local deadline = Native.hrtime() + 30000000000
+	local deadline = Native.hrtime() + 60e9
 	while (status == nil or ended ~= 2) and Native.hrtime() < deadline do
 		Native.run("nowait"); Native.sleep(1)
 	end
 	if status == nil then
 		timed_out = true
 		process:kill("sigkill")
-		local cleanup = Native.hrtime() + 3000000000
+		local cleanup = Native.hrtime() + 60e9
 		while status == nil and Native.hrtime() < cleanup do Native.run("nowait"); Native.sleep(1) end
 	end
 	Native.read_stop(stdout); Native.read_stop(stderr)
 	Native.close(stdout, function() closed = closed + 1 end)
 	Native.close(stderr, function() closed = closed + 1 end)
 	if status ~= nil then Native.close(process, function() closed = closed + 1 end) end
-	local cleanup = Native.hrtime() + 3000000000
+	local cleanup = Native.hrtime() + 60e9
 	while closed ~= 3 and Native.hrtime() < cleanup do Native.run("nowait"); Native.sleep(1) end
 	helpers.assert_eq(started_stdout, 0, "the exact native stdout pipe must start")
 	helpers.assert_eq(started_stderr, 0, "the exact native stderr pipe must start")

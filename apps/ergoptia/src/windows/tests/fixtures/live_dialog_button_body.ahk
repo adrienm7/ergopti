@@ -44,7 +44,7 @@ _LDB_Run(Mode) {
 			; A dialog that stays open is only known at the limit, as for a blocked opener.
 			if Mode == "refused" {
 				Started := A_TickCount
-				while WinExist("ahk_id " . Hwnd) && A_TickCount - Started < 3000
+				while WinExist("ahk_id " . Hwnd) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 					Sleep(10)
 				LiveAwaitDrive(State, "the owned dialog")
 			}

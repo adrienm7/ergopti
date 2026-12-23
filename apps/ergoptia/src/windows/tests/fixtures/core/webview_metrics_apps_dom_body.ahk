@@ -305,7 +305,7 @@ _MAD_WaitRow(Expected := "") {
 		Row := _MAD_Row()
 		if Row is Map && (Expected == "" || InStr(Row["category"], Expected, true))
 			return Row
-		_MVSP_Require(TickElapsed(Started) < 15000, "The actual Apps document did not render its fresh expected category.")
+		_MVSP_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The actual Apps document did not render its fresh expected category.")
 		Sleep(20)
 	}
 }
@@ -325,7 +325,7 @@ _MAD_WaitWorkers(ExpectedCount) {
 		_MAD.LastWait["elapsed_ms"] := TickElapsed(Started)
 		if Count == ExpectedCount && !KLPFWorker.jobs.Has("apps")
 			return
-		_MVSP_Require(TickElapsed(Started) < 15000, "The actual detached projection did not settle with its native worker receipt.")
+		_MVSP_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The actual detached projection did not settle with its native worker receipt.")
 		Sleep(10)
 	}
 }
@@ -396,7 +396,7 @@ _MAD_RunDom(Action) {
 	Started := A_TickCount
 	while _MAD.Inputs < Before + 2 || _MAD.Entry.Has("apps_editor_request") {
 		_MAD_Check()
-		_MVSP_Require(TickElapsed(Started) < 15000, "The actual DOM action did not complete its two real owned prompts.")
+		_MVSP_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The actual DOM action did not complete its two real owned prompts.")
 		Sleep(10)
 	}
 	_MVSP_Require(_MAD.Inputs == Before + 2, "Each real action must confirm category and score exactly once.")

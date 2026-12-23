@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -47,7 +48,7 @@ module.exports = function checkNativeTimings(runtimePath) {
 		const result = spawnSync(ahk, ['/ErrorStdOut', privateFixture], {
 			windowsHide: true,
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...process.env,
 				TEMP: temporary,

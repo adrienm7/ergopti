@@ -174,7 +174,7 @@ scenario({ month = 10, day = 25 }, function(k, writer, advance, rows)
 		k.set_window_title("calendar-app", "held-prefix", Monotonic.now_ms())
 		k.on_keydown("a", Monotonic.now_ms(), "calendar-app")
 		equal(k.flush(), false)
-		local deadline = uv.hrtime() + 10000000000
+		local deadline = uv.hrtime() + 60e9
 		while not native:is_settled() and uv.hrtime() < deadline do uv.run("nowait"); k.pump_flush(); uv.sleep(1) end
 		assert(native:is_settled() and native.result.committed == true, "the withheld receipt must cover a genuine native COMMIT")
 		equal(k.has_flush_debt(), true)

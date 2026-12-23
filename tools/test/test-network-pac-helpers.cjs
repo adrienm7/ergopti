@@ -1,4 +1,5 @@
 // Independent standard PAC vectors; expected results are handwritten.
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -53,7 +54,7 @@ const context = vm.createContext({
 		return addresses === '2001:db8::9;192.0.2.9' ? '192.0.2.9;2001:db8::9' : null;
 	}
 });
-vm.runInContext(source, context, { timeout: 1000 });
+vm.runInContext(source, context, { timeout: HANG_BOUND_MS });
 const vectors = [
 	['dnsDomainIs("www.example.test", ".example.test")', true],
 	['dnsDomainIs("www.example.test", ".ample.test")', false],
@@ -144,7 +145,11 @@ const vectors = [
 ];
 assert.ok(vectors.length >= 80, 'the independent corpus must have a meaningful floor');
 for (const [expression, expected] of vectors) {
-	assert.equal(vm.runInContext(expression, context, { timeout: 1000 }), expected, expression);
+	assert.equal(
+		vm.runInContext(expression, context, { timeout: HANG_BOUND_MS }),
+		expected,
+		expression
+	);
 }
 assert.deepEqual(nativeCalls.slice(0, 3), [
 	['dns', 'owned.invalid', false],
@@ -152,7 +157,7 @@ assert.deepEqual(nativeCalls.slice(0, 3), [
 	['dns', 'missing.invalid', false]
 ]);
 assert.equal(
-	vm.runInContext('alert("private credentials")', context, { timeout: 1000 }),
+	vm.runInContext('alert("private credentials")', context, { timeout: HANG_BOUND_MS }),
 	undefined
 );
 console.log(

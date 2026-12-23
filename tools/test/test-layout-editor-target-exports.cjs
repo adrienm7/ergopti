@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { generator } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -175,7 +176,12 @@ function hostStep(step, input) {
 	const result = spawnSync(
 		'lua',
 		[path.join(REPO_ROOT, 'tools', 'lib', 'layout_export_host_step.lua'), shared(), step],
-		{ encoding: 'utf8', input: JSON.stringify(input), timeout: 30000, maxBuffer: 32 * 1024 * 1024 }
+		{
+			encoding: 'utf8',
+			input: JSON.stringify(input),
+			timeout: HANG_BOUND_MS,
+			maxBuffer: 32 * 1024 * 1024
+		}
 	);
 	if (result.error) throw new Error(`host export step: ${result.error.message}`);
 	if (result.status !== 0) throw new Error(`host export step: ${result.stderr.trim()}`);
@@ -210,7 +216,7 @@ function windowsHostStep(executable, step, input) {
 		fs.writeFileSync(inputFile, JSON.stringify(input));
 		const result = spawnSync(executable, [shared(), step, inputFile], {
 			encoding: 'utf8',
-			timeout: 30000,
+			timeout: HANG_BOUND_MS,
 			maxBuffer: 32 * 1024 * 1024
 		});
 		if (result.error) throw new Error(`Windows export host: ${result.error.message}`);

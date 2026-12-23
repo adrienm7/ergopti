@@ -146,7 +146,7 @@ _ConsoleCapture_Run(Kind, Operation, ProbePath := "", Ownership := 0) {
 			["/ErrorStdOut", ProbePath, Kind, Operation], OnDone)
 		AssertTrue(Handle.start(), "the exact native capture child must start")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed(Started) < 15000 {
+		while !Receipt.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -497,7 +497,7 @@ _ConsoleCapture_ParseChild(Source, Root, Mode, Ownership) {
 			["/ErrorStdOut", CnpProbePath, "list_vars", "cached"], CnpOnDone)
 		AssertTrue(CnpHandle.start(), "the exactly owned native parse child must start")
 		CnpStarted := A_TickCount
-		while !CnpReceipt.Calls && TickElapsed(CnpStarted) < 15000 {
+		while !CnpReceipt.Calls && TickElapsed(CnpStarted) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

@@ -5170,11 +5170,11 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`; nothing else may be imported from\noutside the package.\n\n### CapsWord (`src/web/caps_word.js`, `src/web/caps_word_session.js`)\n\n| Export                                                                   | What it does                                                                                                                                                                     |\n| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `CAPS_WORD_DEFAULTS`                                                     | The `[shortcuts.caps_word]` manifest defaults (frozen).                                                                                                                          |\n| `POINTER_KINDS`, `FIXED_EXIT_KEYS`                                       | The declared pointer kinds and the keys that always end CapsWord.                                                                                                                |\n| `compilePolicy(values, pointerKinds?)`                                   | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                          |\n| `endsOnText`, `endsOnKey`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                               |\n| `terminatorRows()`, `withTerminator(list, key, checked)`                 | The menu rows and a checkbox change in catalogue order.                                                                                                                          |\n| `createCapsWord(policy)`                                                 | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |\n| `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                | The browser events in the policy's names.                                                                                                                                        |\n| `capsWordText(text)`                                                     | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                         |\n| `CAPS_WORD_END`                                                          | The stable reasons a session ends with.                                                                                                                                          |\n\n### Navigation layer (`src/web/nav_layer.js`)\n\n| Export                          | What it does                                                                                                                                               |\n| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `NAV_PLATFORMS`, `layerIds(os)` | The OSes and the layer ids of the recommended file.                                                                                                        |\n| `navBinding(os, layer, code)`   | The loader's resolution with its `canonical` form (`keystroke:ctrl+Home`, `call:maximize_window`, `repeat_count:3`, `none`), or `null` for an unbound key. |\n| `navAction(id)`                 | The action's editor `group`, `label_key` and `repeatable`.                                                                                                 |\n| `createNavLayer({ os, layer })` | `enter()`, `leave()`, `press(code)`, `held`, `count`.                                                                                                      |\n| `NAV_EMULATION`                 | What a press says to show: `text`, `announce`, `count` or `none`.                                                                                          |\n\n`press()` returns `{ code, canonical, kind, action, labelKey, group, handler,\nemulation, chords }`, `chords` being what the driver sends with the repeat\ncount applied. A synthetic `KeyboardEvent` moves no caret, so for `text` the\npage applies the chords (or the `action` id) to its own text model.\n\n### Repeat and magic key (`src/web/repeat_key.js`)\n\n| Export                                                                  | What it does                                                                                                         |\n| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |\n| `repeatKey(buffer, magicKey, { delimiterChars, startIsWordBoundary? })` | `{ fires: false }` or `{ fires: true, replacement, backspaceCount: 1 }`. `buffer` includes the magic key just typed. |\n| `defaultDelimiterChars(magicKey)`                                       | The end characters enabled out of the box, the magic key in the consumed slot.                                       |\n| `layoutMagicKey(baseTextOf)`                                            | The layout family's default (`ù`, `;`) or the manifest default.                                                      |\n| `isHotstringWordChar(char)`                                             | The drivers' word-character rule.                                                                                    |\n| `DEFAULT_MAGIC_KEY`, `MAGIC_KEY_MARKER`, `REPEAT_KEY_ENABLED`           | Manifest defaults and the marker hotstring data writes.                                                              |\n\n### Example\n\n```js\nimport {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\nconst capsWord = createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy);\ncapsWord.activate(event.timeStamp);\ncapsWord.typeText('a', event.timeStamp); // { text: 'A', ended: false, reason: null }\nsetTimeout(() => capsWord.tick(performance.now()), capsWord.deadline() - performance.now());\n\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nnav.press('KeyK').chords; // three ArrowLeft chords\n\nrepeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\n// { fires: true, replacement: 'o', backspaceCount: 1 }\n```"
+						"markdown": "The public entry is `src/web/index.js`; nothing else may be imported from\noutside the package.\n\n### CapsWord (`src/web/caps_word.js`, `src/web/caps_word_session.js`)\n\n| Export                                                                                                     | What it does                                                                                                                                                                            |\n| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `CAPS_WORD_DEFAULTS`                                                                                       | The `[shortcuts.caps_word]` manifest defaults (frozen).                                                                                                                                 |\n| `POINTER_KINDS`, `KEY_KINDS`                                                                               | The declared kinds of pointer event and of key that a setting ends CapsWord on.                                                                                                         |\n| `compilePolicy(values, pointerKinds?)`                                                                     | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                                 |\n| `endsOnText`, `endsOnKey`, `endsOnKeystroke`, `endsOnChord`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                                      |\n| `terminatorRows()`, `withTerminator(list, key, checked)`                                                   | The menu rows and a checkbox change in catalogue order.                                                                                                                                 |\n| `createCapsWord(policy)`                                                                                   | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now, mods?)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |\n| `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                                                  | The browser events in the policy's names.                                                                                                                                               |\n| `capsWordText(text)`                                                                                       | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                                |\n| `CAPS_WORD_END`                                                                                            | The stable reasons a session ends with.                                                                                                                                                 |\n\n### Navigation layer (`src/web/nav_layer.js`)\n\n| Export                          | What it does                                                                                                                                               |\n| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `NAV_PLATFORMS`, `layerIds(os)` | The OSes and the layer ids of the recommended file.                                                                                                        |\n| `navBinding(os, layer, code)`   | The loader's resolution with its `canonical` form (`keystroke:ctrl+Home`, `call:maximize_window`, `repeat_count:3`, `none`), or `null` for an unbound key. |\n| `navAction(id)`                 | The action's editor `group`, `label_key` and `repeatable`.                                                                                                 |\n| `createNavLayer({ os, layer })` | `enter()`, `leave()`, `press(code)`, `held`, `count`.                                                                                                      |\n| `NAV_EMULATION`                 | What a press says to show: `text`, `announce`, `count` or `none`.                                                                                          |\n\n`press()` returns `{ code, canonical, kind, action, labelKey, group, handler,\nemulation, chords }`, `chords` being what the driver sends with the repeat\ncount applied. A synthetic `KeyboardEvent` moves no caret, so for `text` the\npage applies the chords (or the `action` id) to its own text model.\n\n### Repeat and magic key (`src/web/repeat_key.js`)\n\n| Export                                                                  | What it does                                                                                                         |\n| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |\n| `repeatKey(buffer, magicKey, { delimiterChars, startIsWordBoundary? })` | `{ fires: false }` or `{ fires: true, replacement, backspaceCount: 1 }`. `buffer` includes the magic key just typed. |\n| `defaultDelimiterChars(magicKey)`                                       | The end characters enabled out of the box, the magic key in the consumed slot.                                       |\n| `layoutMagicKey(baseTextOf)`                                            | The layout family's default (`ù`, `;`) or the manifest default.                                                      |\n| `isHotstringWordChar(char)`                                             | The drivers' word-character rule.                                                                                    |\n| `DEFAULT_MAGIC_KEY`, `MAGIC_KEY_MARKER`, `REPEAT_KEY_ENABLED`           | Manifest defaults and the marker hotstring data writes.                                                              |\n\n### Example\n\n```js\nimport {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\nconst capsWord = createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy);\ncapsWord.activate(event.timeStamp);\ncapsWord.typeText('a', event.timeStamp); // { text: 'A', ended: false, reason: null }\nsetTimeout(() => capsWord.tick(performance.now()), capsWord.deadline() - performance.now());\n\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nnav.press('KeyK').chords; // three ArrowLeft chords\n\nrepeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\n// { fires: true, replacement: 'o', backspaceCount: 1 }\n```"
 					},
 					{
 						"heading": "Data",
-						"markdown": "None hand-edited. `_generated/web/` holds the projections the browser reads\ninstead of the TOML, Lua and classic scripts the drivers read:\n\n- `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the\n  delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer\n  kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the\n  fixed exit keys (`caps_word_auto_off.lua`) and the magic key families\n  (`magic_key.json`).\n- `text_rules.js` (same generator): the analyzer's `isWordChar` and\n  `layoutMagicChar` (`shortcut_typing.js`), their source text verbatim.\n- `nav_layers.js` (`tools/build/gen-keyboard-web-layers.cjs`):\n  `layers.recommended.toml` resolved per OS by `keymap-layers.cjs`, with each\n  action's group and label key."
+						"markdown": "None hand-edited. `_generated/web/` holds the projections the browser reads\ninstead of the TOML, Lua and classic scripts the drivers read:\n\n- `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the\n  delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer\n  kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the\n  lists of keys (`caps_word_auto_off.lua`) and the magic key families\n  (`magic_key.json`).\n- `text_rules.js` (same generator): the analyzer's `isWordChar` and\n  `layoutMagicChar` (`shortcut_typing.js`), their source text verbatim.\n- `nav_layers.js` (`tools/build/gen-keyboard-web-layers.cjs`):\n  `layers.recommended.toml` resolved per OS by `keymap-layers.cjs`, with each\n  action's group and label key."
 					},
 					{
 						"heading": "Tests",
@@ -5182,11 +5182,11 @@
 					},
 					{
 						"heading": "What the browser cannot run",
-						"markdown": "| Feature                                                                                                                                                        | Why                                                                                | What a faithful simulation shows                                                                                                               |\n| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |\n| Layer actions of the `window`, `media` and `system` groups (maximize, snap, window to monitor, volume, mute, brightness, Spotlight) and every `call:<handler>` | OS shortcuts and native handlers; a page cannot move windows or change the volume. | A toast labelled with the action's `labelKey` (`sg_actions.<id>` or `layer_actions.<id>`), and `canonical` as the chord the driver would send. |\n| Raw keystrokes outside text editing (F2, F12, macOS F-keys, window cycling on Tab)                                                                             | They belong to the focused application or the OS.                                  | A toast naming the chord from `canonical`.                                                                                                     |\n| Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                          |\n| The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                     |\n| CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                              |\n| Touchpad gestures on Windows                                                                                                                                   | The system keeps them (`gesture` is not a Windows kind).                           | The browser maps touch input to `gesture` on every OS.                                                                                         |"
+						"markdown": "| Feature                                                                                                                                                        | Why                                                                                | What a faithful simulation shows                                                                                                               |\n| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |\n| Layer actions of the `window`, `media` and `system` groups (maximize, snap, window to monitor, volume, mute, brightness, Spotlight) and every `call:<handler>` | OS shortcuts and native handlers; a page cannot move windows or change the volume. | A toast labelled with the action's `labelKey` (`sg_actions.<id>` or `layer_actions.<id>`), and `canonical` as the chord the driver would send. |\n| Raw keystrokes outside text editing (F2, F12, macOS F-keys, window cycling on Tab)                                                                             | They belong to the focused application or the OS.                                  | A toast naming the chord from `canonical`.                                                                                                     |\n| Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                          |\n| The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                     |\n| CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                              |"
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- **A delimiter, a CapsWord default or a magic key family**: change the shared\n  source (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), then run\n  `node tools/build/gen-keyboard-web-rules.cjs`.\n- **A layer binding or action**: edit `layers.recommended.toml` or\n  `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.\n- **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer\n  maps in `src/web/caps_word.js`; the module refuses to load when its maps\n  miss a declared kind or exit key."
+						"markdown": "- **A delimiter, a CapsWord default or a magic key family**: change the shared\n  source (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), then run\n  `node tools/build/gen-keyboard-web-rules.cjs`.\n- **A layer binding or action**: edit `layers.recommended.toml` or\n  `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.\n- **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer\n  maps in `src/web/caps_word.js`; the module refuses to load when its maps\n  miss a declared kind or a listed key."
 					}
 				],
 				"examples": [
@@ -5226,10 +5226,10 @@
 						"source": "packages/features/keyboard-web/src/web/caps_word.js"
 					},
 					{
-						"name": "FIXED_EXIT_KEYS",
+						"name": "KEY_KINDS",
 						"kind": "value",
-						"signature": "FIXED_EXIT_KEYS",
-						"description": "The editing and navigation keys that always end CapsWord (neutral names).",
+						"signature": "KEY_KINDS",
+						"description": "The kinds of key a setting ends CapsWord on, in manifest order.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -5297,7 +5297,7 @@
 						"params": [
 							{
 								"name": "values",
-								"type": "{idle_timeout_seconds: number, terminators: string[], pointer: Record<string, boolean>}",
+								"type": "{idle_timeout_seconds: number, terminators: string[], pointer: Record<string, boolean>, key_kinds: Record<string, boolean>}",
 								"optional": false,
 								"description": ""
 							},
@@ -5310,6 +5310,33 @@
 						],
 						"returns": {
 							"type": "{ok: true, policy: object} | {ok: false, reason: string}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "endsOnChord",
+						"kind": "function",
+						"signature": "endsOnChord(policy, mods)",
+						"description": "Whether a character key ends CapsWord by the modifiers held with it.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "mods",
+								"type": "string[]",
+								"optional": false,
+								"description": "Neutral modifier names."
+							}
+						],
+						"returns": {
+							"type": "boolean",
 							"description": ""
 						},
 						"throws": [],
@@ -5342,6 +5369,39 @@
 						"throws": [
 							"On a key that is no built-in delimiter."
 						],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "endsOnKeystroke",
+						"kind": "function",
+						"signature": "endsOnKeystroke(policy, key, mods)",
+						"description": "Whether a key that types no letter ends CapsWord. A deletion stays one under\nany modifier; another key under Ctrl, Alt or Meta is a shortcut; a bare\ndelimiter key follows its own box.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Neutral key name."
+							},
+							{
+								"name": "mods",
+								"type": "string[]",
+								"optional": false,
+								"description": "Neutral modifier names held with it."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
 						"deprecated": false,
 						"source": "packages/features/keyboard-web/src/web/caps_word.js"
 					},
@@ -5445,27 +5505,6 @@
 								"type": "number",
 								"optional": false,
 								"description": "Same clock, now."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/keyboard-web/src/web/caps_word.js"
-					},
-					{
-						"name": "isFixedExitKey",
-						"kind": "function",
-						"signature": "isFixedExitKey(key)",
-						"description": "Whether `key` is one of the editing keys that always end CapsWord.",
-						"params": [
-							{
-								"name": "key",
-								"type": "unknown",
-								"optional": false,
-								"description": "Neutral key name (FIXED_EXIT_KEYS spelling)."
 							}
 						],
 						"returns": {
@@ -7196,11 +7235,11 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, 75 % boards, Apple's (the compact Magic\n  Keyboard, which a MacBook shares, and the one with keypad), ErgoDox, Moonlander, TypeMatrix 2030, Planck\n  (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a\n  published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,\n  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge\n  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift\n  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at\n  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as\n  reaches it. They keep their hue and their edges.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every\n  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains\n  the places and the colours.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
+						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, and 75 % boards. Apple's are the compact\n  Magic Keyboard, which a MacBook shares, and the one with keypad. The others are ErgoDox, Moonlander, TypeMatrix\n  2030, Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a\n  published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,\n  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge\n  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift\n  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at\n  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as\n  reaches it. They keep their hue and their edges.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every\n  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains\n  the places and the colours.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. An `action` says what a key runs: `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start of\nthe document', corner: 'q' }` draws a sign over words wrapped at a readable size, never squeezed (a soft hyphen says\nwhere a word breaks), and the character the key usually types in its corner. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,\n`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and\n`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site\ndoes for its frequency heat map."
+						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. An `action` says what a key runs, such as\n`{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. It draws the sign over the words,\nand the character the key usually types in its corner. The words wrap at a readable size and are never squeezed; a\nsoft hyphen says where one breaks. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nA page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`. It holds the view model,\nthe renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader and the\ninteractive board. It weighs about half, and draws the same.\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,\n`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and\n`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site\ndoes for its frequency heat map."
 					},
 					{
 						"heading": "Data",
@@ -7275,7 +7314,8 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board with its two looks, and the SVG and PNG exports, with type declarations."
+						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board with its two looks, and the SVG and PNG exports, with type declarations.",
+						"`@ergopti/keyviz/drawing`: the drawing alone, for a page that shows a board of its own, at less than half the weight."
 					]
 				}
 			],
@@ -7493,72 +7533,6 @@
 						"throws": [
 							"When the container already holds a keyboard."
 						],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/web/mount.js"
-					},
-					{
-						"name": "nearestKey",
-						"kind": "function",
-						"signature": "nearestKey(keys, from, direction)",
-						"description": "The nearest key in one direction, or null.",
-						"params": [
-							{
-								"name": "keys",
-								"type": "object[]",
-								"optional": false,
-								"description": "View keys."
-							},
-							{
-								"name": "from",
-								"type": "object",
-								"optional": false,
-								"description": "The current key."
-							},
-							{
-								"name": "direction",
-								"type": "'left'|'right'|'up'|'down'",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "object|null",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/web/mount.js"
-					},
-					{
-						"name": "rowEdge",
-						"kind": "function",
-						"signature": "rowEdge(keys, from, edge)",
-						"description": "The first or the last key of a key's row: the keys whose centre sits within\nhalf the key's height of its own, the leftmost or the rightmost of them.",
-						"params": [
-							{
-								"name": "keys",
-								"type": "object[]",
-								"optional": false,
-								"description": "View keys."
-							},
-							{
-								"name": "from",
-								"type": "object",
-								"optional": false,
-								"description": "The current key."
-							},
-							{
-								"name": "edge",
-								"type": "'start'|'end'",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "object",
-							"description": "The key itself when it is the row's edge."
-						},
-						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/web/mount.js"
 					},
@@ -7875,6 +7849,27 @@
 						"source": "packages/layout/keyviz/src/common/geometries/index.js"
 					},
 					{
+						"name": "hasFunctionRow",
+						"kind": "function",
+						"signature": "hasFunctionRow(id)",
+						"description": "Whether a shipped geometry has an Esc and F row of its own.",
+						"params": [
+							{
+								"name": "id",
+								"type": "string",
+								"optional": false,
+								"description": "A GEOMETRIES id."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/geometries/index.js"
+					},
+					{
 						"name": "platformGeometry",
 						"kind": "function",
 						"signature": "platformGeometry(platform, form = 'iso')",
@@ -8110,7 +8105,7 @@
 								"name": "options.keys",
 								"type": "Object<string,object>",
 								"optional": true,
-								"description": "Key id to {legend, caption, action, tap, hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a sign over short words (soft hyphens say where one breaks), its whole name when the words shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom properties (`--name` to a string or number: a heat value the page's stylesheet turns into a colour); `name` and `description` replace the key's accessible name and description (what the key means on the page, such as its value on a heat map); `pressed` makes the key a toggle button pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the order a key is typed in), hidden from assistive technology: the page says it; `tooltip` is the text a pointer hovering the key shows (its button's SVG title)."
+								"description": "Key id to {legend, caption, action, tap, hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free text such as the layout's name, as large as fits, or with `captionSize: 'word'` the size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a sign over short words (soft hyphens say where one breaks), its whole name when the words shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom properties (`--name` to a string or number: a heat value the page's stylesheet turns into a colour); `name` and `description` replace the key's accessible name and description (what the key means on the page, such as its value on a heat map); `pressed` makes the key a toggle button pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the order a key is typed in), hidden from assistive technology: the page says it; `figure` draws the key as an image and not as a control, out of the board's arrow path: a key too small to aim at that does nothing on the page; `tooltip` is the text a pointer hovering the key shows (its button's SVG title)."
 							},
 							{
 								"name": "options.keycap",
@@ -8636,6 +8631,203 @@
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/panels.js"
+					},
+					{
+						"name": "nearestKey",
+						"kind": "function",
+						"signature": "nearestKey(keys, from, direction)",
+						"description": "The nearest key in one direction, or null.",
+						"params": [
+							{
+								"name": "keys",
+								"type": "object[]",
+								"optional": false,
+								"description": "View keys."
+							},
+							{
+								"name": "from",
+								"type": "object",
+								"optional": false,
+								"description": "The current key."
+							},
+							{
+								"name": "direction",
+								"type": "'left'|'right'|'up'|'down'",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object|null",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/navigation.js"
+					},
+					{
+						"name": "rowEdge",
+						"kind": "function",
+						"signature": "rowEdge(keys, from, edge)",
+						"description": "The first or the last key of a key's row: the keys whose centre sits within\nhalf the key's height of its own, the leftmost or the rightmost of them.",
+						"params": [
+							{
+								"name": "keys",
+								"type": "object[]",
+								"optional": false,
+								"description": "View keys."
+							},
+							{
+								"name": "from",
+								"type": "object",
+								"optional": false,
+								"description": "The current key."
+							},
+							{
+								"name": "edge",
+								"type": "'start'|'end'",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "The key itself when it is the row's edge."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/navigation.js"
+					}
+				]
+			}
+		},
+		{
+			"name": "layout-optimot",
+			"package_name": "@ergopti/layout-optimot",
+			"kind": "package",
+			"group": "layout",
+			"parent": null,
+			"dir": "packages/layout/layout-optimot",
+			"description": "The Optimot keyboard layout (French, ergonomic) as its author's own macOS .keylayout file, for a web page, a typing trainer or a converter.",
+			"version": "0.1.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"entry": "packages/layout/layout-optimot/src/common/index.js",
+			"test": "npm test --workspace @ergopti/layout-optimot",
+			"where": [],
+			"readme": {
+				"title": "@ergopti/layout-optimot",
+				"summary": "The [Optimot](https://optimot.fr) keyboard layout as its author's own macOS `.keylayout` file, for a web page, a typing trainer or a converter.\n\nOptimot is a French ergonomic layout by Patrick Jamet. This package holds his version 1.8.1, unmodified, its many\ndead keys included. To type with it, use\n[`@ergopti/layouts`](https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts), or any reader of the format.\n\n**Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so no commercial use** without the\nauthor's written agreement ([his terms](https://optimot.fr/licence.html)). Credit Patrick Jamet, and share what you make\nfrom it under the same licence. That is why it is a package of its own: the MIT packages of Ergopti never pull it in.\n\n```sh\nnpm install @ergopti/layout-optimot @ergopti/layouts\n```\n\n<!-- example -->\n\n```js\nimport { readFile } from 'node:fs/promises';\nimport { compileLayout, createTypist } from '@ergopti/layouts';\nimport { KEYCODE_CONVENTION, keylayoutUrl } from '@ergopti/layout-optimot';\n\nconst typist = createTypist(\n\tcompileLayout(await readFile(keylayoutUrl, 'utf8'), KEYCODE_CONVENTION)\n);\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);\n```\n\nIt prints:\n\n```text\nKeyA a A\nKeyS i I\nKeyD e E\n```\n\nIn a page, `fetch(keylayoutUrl)` gives the same file with any bundler that follows `new URL(…, import.meta.url)`.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "Published from the [Ergopti](https://github.com/adrienm7/ergopti) repository, whose desktop app offers Optimot as a\ndownload on Windows, macOS and Linux: [ergopti.fr](https://ergopti.fr). The author of Optimot does not endorse Ergopti."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "- `keylayoutUrl`: the `URL` of `optimot.keylayout`, also exported as `@ergopti/layout-optimot/optimot.keylayout`.\n- `KEYCODE_CONVENTION`: `'iso'`, what `compileLayout` asks for: how the file numbers the key left of 1 and the key left of Z.\n- `LAYOUT_VERSION`: Optimot's version. The package's own version changes on its own."
+					},
+					{
+						"heading": "Data",
+						"markdown": "None here. The file, its `LICENSE` and its `NOTICE` belong to the layout registry, in the `catalog/common/optimot` folder of\n`@ergopti/layouts`; `publishConfig.include` names them and `tools/ci/pack-package.cjs` copies them into the package. The\n`@ergopti/layouts` package on npm leaves that folder out."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm test --workspace @ergopti/layout-optimot\n```\n\n`tests/common/unit/` holds the entry, the licence and the included files to the registry. The repository's tarball gate\ninstalls the package and runs the example above."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- How to take a new version of Optimot: replace `optimot.keylayout`, its `meta.toml` and its `NOTICE` in the registry, run\n  `npm run build:layouts-index`, change `LAYOUT_VERSION`, and add a version to this package."
+					}
+				],
+				"examples": [
+					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/layout-optimot @ergopti/layouts"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { readFile } from 'node:fs/promises';\nimport { compileLayout, createTypist } from '@ergopti/layouts';\nimport { KEYCODE_CONVENTION, keylayoutUrl } from '@ergopti/layout-optimot';\n\nconst typist = createTypist(\n\tcompileLayout(await readFile(keylayoutUrl, 'utf8'), KEYCODE_CONVENTION)\n);\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "KeyA a A\nKeyS i I\nKeyD e E"
+					},
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm test --workspace @ergopti/layout-optimot"
+					}
+				]
+			},
+			"changelog": [
+				{
+					"version": "0.1.0",
+					"date": null,
+					"entries": [
+						"First version: Optimot 1.8.1, its author's file unmodified, with its licence and notice."
+					]
+				}
+			],
+			"api": {
+				"style": "esm",
+				"items": [
+					{
+						"name": "LAYOUT_VERSION",
+						"kind": "value",
+						"signature": "LAYOUT_VERSION",
+						"description": "The version of Optimot the file is, its author's own number.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layout-optimot/src/common/index.js"
+					},
+					{
+						"name": "KEYCODE_CONVENTION",
+						"kind": "value",
+						"signature": "KEYCODE_CONVENTION",
+						"description": "How the file numbers the two keys Apple swaps between keyboards: the key left\nof 1 is code 10 and the ISO key left of Z code 50.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layout-optimot/src/common/index.js"
+					},
+					{
+						"name": "keylayoutUrl",
+						"kind": "value",
+						"signature": "keylayoutUrl",
+						"description": "The address of the .keylayout file: read it in Node, fetch it in a page.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layout-optimot/src/common/index.js"
 					}
 				]
 			}
@@ -8722,7 +8914,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- How to add a layout: create `catalog/common/<id>/` with `<id>.keylayout`,\n  `meta.toml` and `manifest.toml` (copy `ergol/`), then run\n  `npm run build:layouts-index`.\n- How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,\n  then rebuild the `.keylayout` with `node tools/layout-source.cjs`.\n- How to publish a KLA export: add the JSON file to\n  `catalog/platforms/web/kla_iso/` or `catalog/platforms/web/kla_ergodox/`."
+						"markdown": "- How to add a layout: create `catalog/common/<id>/` with `<id>.keylayout`,\n  `meta.toml` and `manifest.toml` (copy `ergol/`), then run\n  `npm run build:layouts-index`.\n- How to add a layout whose licence refuses commercial use: the same, with\n  `distribution = \"download\"` in its `meta.toml`. The app then lists it and downloads it on request, its\n  author and licence shown first; no installer holds it, nor does this package. Such a layout ships\n  its `LICENSE` and `NOTICE`, and `tools/build/check_layout_extension_payload.py` refuses a built app that has it.\n- How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,\n  then rebuild the `.keylayout` with `node tools/layout-source.cjs`.\n- How to publish a KLA export: add the JSON file to\n  `catalog/platforms/web/kla_iso/` or `catalog/platforms/web/kla_ergodox/`."
 					},
 					{
 						"heading": "Competitors",
@@ -9121,6 +9313,10 @@
 					{
 						"heading": "Data",
 						"markdown": "`locales/<code>.json` holds every user-facing string, one flat key set per\nlocale, `en.json` the reference. `catalog/common/locale_order.json` lists\nthe locales in menu order and `catalog/common/locale_names.json` their\nnative names. The generators that project strings into the drivers (the\nLinux shell messages, the window titles, the locale tables) read them here."
+					},
+					{
+						"heading": "Words settled from the systems' own texts",
+						"markdown": "The short words of a drawn key (`layer_short.*`) follow what macOS and Windows\nalready say to the reader. Two pages, opened in each language, are the source:\nApple's \"Mac keyboard shortcuts\" (`support.apple.com/<locale>/102650`) and\nMicrosoft's \"Keyboard shortcuts in Word\". The word both use wins. Read on\n2026-12-23:\n\n- German, select to an end: both say \"bis zum Anfang / Ende der Zeile\", so\n  \"Ausw. bis Zeil.-Anf.\"; \"Zeile ausw.\" would mean the whole line. Both use\n  \"auswählen\".\n- Danish and Norwegian, select: \"Marker\" and \"Merk\", Microsoft's verbs. Apple\n  says \"Vælg\" in Danish, but both call selected text \"markeret\"; its Norwegian\n  \"Marker\" is the same word as \"Merk\", longer.\n- Danish and Norwegian, delete forward: Apple's key names \"Slet frem\" and\n  \"Slett framover\". Apple calls Backspace \"Slet\" / \"Slett\", so that word alone\n  names the wrong key there.\n- Czech arrows: \"Doleva / Doprava\", Apple's \"Šipka doleva\". Microsoft writes\n  \"šipka vlevo\", yet \"Nahoru / Dolů\" beside them are directions too.\n- Turkish, select to an end: Microsoft's \"satırın başına kadar seç\" is too long\n  for a key, so \"Satırda başa seç\" says the same in fewer letters.\n- Russian and Ukrainian, select: the whole verb, \"Выделить\" and \"Виділити\",\n  from the \"выделение\" and \"виділення\" of Microsoft's page. It fits a key, and\n  \"Выд.\" is no usual abbreviation."
 					},
 					{
 						"heading": "Tests",
@@ -9984,7 +10180,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The entry is `src/web/layout_editor/index.html`, which loads\n`editor_page.js` and, outside the app, `standalone.js`. The try page is\n`src/web/layout_try/index.html` with `try_page.js`; its typing model\n`src/common/layout_try/typing.js` is pure (no DOM). The pages load the app's\nshared UI helpers (`../i18n.js`, `../theme.css`, `../host_bridge.js`) and the\npackages' mounted scripts by relative path, which resolve in the mount."
+						"markdown": "The entry is `src/web/layout_editor/index.html`, which loads\n`editor_page.js` (what a layer shows on the drawn keys is\n`board_keys.js`) and, outside the app, `standalone.js`. The try page is\n`src/web/layout_try/index.html` with `try_page.js`; its typing model\n`src/common/layout_try/typing.js` is pure (no DOM). The pages load the app's\nshared UI helpers (`../i18n.js`, `../theme.css`, `../host_bridge.js`) and the\npackages' mounted scripts by relative path, which resolve in the mount."
 					},
 					{
 						"heading": "Data",
@@ -19480,6 +19676,7 @@
 				}
 			},
 			"subsections": [
+				"keys",
 				"pointer"
 			],
 			"settings": [
@@ -19574,6 +19771,203 @@
 			]
 		},
 		{
+			"path": "shortcuts.caps_word.keys",
+			"label": "Deactivate on these keys",
+			"label_key": "menu.caps_word.keys_header",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "shortcuts.caps_word.keys.navigation",
+					"id": "navigation",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Arrows, Home, End, Page Up, Page Down",
+					"label_key": "menu.caps_word.keys.navigation",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.shortcut",
+					"id": "shortcut",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Shortcuts with Ctrl, Alt, Win or Cmd",
+					"label_key": "menu.caps_word.keys.shortcut",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.tap_action",
+					"id": "tap_action",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Tap-hold key that runs an action (copy, switch windows…)",
+					"label_key": "menu.caps_word.keys.tap_action",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.other_key",
+					"id": "other_key",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Escape, F1 to F12 and other keys that type nothing",
+					"label_key": "menu.caps_word.keys.other_key",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.deletion",
+					"id": "deletion",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Deletions (Backspace, Delete, whole word or line)",
+					"label_key": "menu.caps_word.keys.deletion",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
 			"path": "shortcuts.caps_word.pointer",
 			"label": "Deactivate when the pointer is used",
 			"label_key": "menu.caps_word.pointer_header",
@@ -19601,12 +19995,12 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": false,
-					"label": "Trackpad gesture or touch",
+					"label": "Touch or gesture on the touchpad, the touch screen or with a pen",
 					"label_key": "menu.caps_word.pointer.gesture",
 					"platforms": {
 						"windows": {
-							"available": false,
-							"reason": "Not on Windows: the system keeps touchpad gestures to itself and passes no touch on to Ergoptia. Two-finger scrolling still counts as scrolling."
+							"available": true,
+							"reason": null
 						},
 						"macos": {
 							"available": true,
@@ -19624,7 +20018,8 @@
 						"linux": [
 							"evdev",
 							"uinput"
-						]
+						],
+						"windows": []
 					}
 				},
 				{
@@ -19795,6 +20190,285 @@
 						"macos": [
 							"karabiner"
 						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
+			"path": "shortcuts.sequences",
+			"label": "Double taps and sequences",
+			"label_key": "menu.shortcuts.sequences",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "shortcuts.sequences.release-left_ctrl-left_shift",
+					"id": "release-left_ctrl-left_shift",
+					"family": "feature",
+					"type": "action",
+					"default": "hotstring_palette",
+					"recommended": "hotstring_palette",
+					"active_by_default": true,
+					"label": "Left Ctrl and left Shift released together",
+					"label_key": "menu.shortcuts.sequences.release_ctrl_shift",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
+			"path": "shortcuts.sequence_settings",
+			"label": "Double taps and sequences",
+			"label_key": "menu.shortcuts.sequences",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "shortcuts.sequence_settings.double_tap_window_ms",
+					"id": "double_tap_window_ms",
+					"family": "setting",
+					"type": "number",
+					"default": 300,
+					"recommended": 300,
+					"active_by_default": false,
+					"label": "Time allowed between the two presses of a double tap",
+					"label_key": "menu.shortcuts.sequences.double_tap_window",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.next_key_timeout_ms",
+					"id": "next_key_timeout_ms",
+					"family": "setting",
+					"type": "number",
+					"default": 1500,
+					"recommended": 1500,
+					"active_by_default": false,
+					"label": "Time to press the next key of a sequence",
+					"label_key": "menu.shortcuts.sequences.step_timeout",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.leader",
+					"id": "leader",
+					"family": "setting",
+					"type": "string",
+					"default": "",
+					"recommended": "",
+					"active_by_default": false,
+					"label": "Leader key",
+					"label_key": "menu.shortcuts.sequences.leader",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.unknown_continuation",
+					"id": "unknown_continuation",
+					"family": "setting",
+					"type": "enum",
+					"default": "pass",
+					"recommended": "pass",
+					"enum_values": [
+						"pass",
+						"report"
+					],
+					"active_by_default": false,
+					"label": "When a sequence gets a key it does not know",
+					"label_key": "menu.shortcuts.sequences.unknown_continuation",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.show_hints",
+					"id": "show_hints",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "List the possible next keys while a sequence waits",
+					"label_key": "menu.shortcuts.sequences.show_hints",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.sequence_settings.hint_delay_ms",
+					"id": "hint_delay_ms",
+					"family": "setting",
+					"type": "number",
+					"default": 400,
+					"recommended": 400,
+					"active_by_default": false,
+					"label": "Delay before the possible next keys are listed",
+					"label_key": "menu.shortcuts.sequences.hint_delay",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
 						"linux": [
 							"evdev",
 							"uinput"
@@ -34180,6 +34854,34 @@
 			],
 			"dead_keys": 7,
 			"keys": 49
+		},
+		{
+			"id": "optimot",
+			"name": "Optimot",
+			"family": "optimot",
+			"version": "1.8.1",
+			"author": "Patrick Jamet",
+			"licence": "CC-BY-NC-SA-4.0",
+			"homepage": "https://optimot.fr",
+			"languages": [
+				"fr",
+				"en"
+			],
+			"variants": [],
+			"platforms": [
+				"linux",
+				"macos",
+				"windows"
+			],
+			"keycode_convention": "iso",
+			"layers": [
+				"base",
+				"shift",
+				"altgr",
+				"shift_altgr"
+			],
+			"dead_keys": 186,
+			"keys": 48
 		}
 	],
 	"platforms": {
@@ -43121,14 +43823,14 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 394,
+		"settings": 406,
 		"settings_per_os": {
-			"windows": 280,
-			"macos": 357,
-			"linux": 337
+			"windows": 293,
+			"macos": 369,
+			"linux": 349
 		},
-		"settings_modules": 39,
-		"layouts": 6,
+		"settings_modules": 42,
+		"layouts": 7,
 		"ui_languages": [
 			"ar",
 			"cs",
@@ -43157,10 +43859,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 950,
-			"windows_ahk_files": 2097,
-			"macos_lua_files": 2470,
-			"linux_lua_files": 1123,
+			"js_checks": 966,
+			"windows_ahk_files": 2105,
+			"macos_lua_files": 2483,
+			"linux_lua_files": 1136,
 			"shared_lua_files": 2
 		}
 	},

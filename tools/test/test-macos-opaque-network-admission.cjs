@@ -9,6 +9,7 @@
  * ============================================================================
  */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -97,7 +98,7 @@ function assertLuaLiteralEncoding(lua) {
 		'end',
 		'io.write("PASS Lua literal byte equality")'
 	].join('\n');
-	const result = spawnSync(lua, ['-'], { input: source, encoding: 'utf8', timeout: 10000 });
+	const result = spawnSync(lua, ['-'], { input: source, encoding: 'utf8', timeout: HANG_BOUND_MS });
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, result.stderr || result.stdout);
 	assert.equal(result.stderr, '');
@@ -426,7 +427,7 @@ function emittedOwners(fixturePolicy, python, binary) {
 	const generated = spawnSync(lua, ['-e', "assert(load(io.read('*a'), '=(command line)'))()"], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		input: source
 	});
 	assert.ifError(generated.error);
@@ -447,7 +448,7 @@ function receiveOwners(fixturePolicy, bytes, code, mode, owner) {
 	const received = spawnSync(lua, ['-e', "assert(load(io.read('*a'), '=(command line)'))()"], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		input: source
 	});
 	assert.ifError(received.error);
@@ -470,7 +471,7 @@ function receivePhase(chunks, code) {
 	const received = spawnSync(lua, ['-e', "assert(load(io.read('*a'), '=(command line)'))()"], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		input: source
 	});
 	assert.ifError(received.error);
@@ -495,7 +496,7 @@ const luaAdmission = spawnSync(
 		'-e',
 		'assert(_VERSION == "Lua 5.4" and jit == nil and type(table.pack) == "function", "macOS opaque-owner receiving requires standard Lua 5.4; set LUA to that interpreter"); io.write(_VERSION)'
 	],
-	{ cwd: root, encoding: 'utf8', timeout: 10000 }
+	{ cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.ifError(luaAdmission.error);
 assert.equal(luaAdmission.status, 0, luaAdmission.stderr || luaAdmission.stdout);
@@ -522,7 +523,7 @@ function emittedBootstrapPrelude(fixturePolicy, ownerRoot, interpreter) {
 	const generated = spawnSync(lua, ['-e', "assert(load(io.read('*a'), '=(command line)'))()"], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		input: source
 	});
 	assert.ifError(generated.error);
@@ -543,7 +544,7 @@ function emittedPrelude(fixturePolicy) {
 	const generated = spawnSync(lua, ['-e', "assert(load(io.read('*a'), '=(command line)'))()"], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		input: source
 	});
 	assert.ifError(generated.error);
@@ -563,7 +564,7 @@ function emittedManagedPrelude(fixturePolicy) {
 	const generated = spawnSync(lua, ['-e', "assert(load(io.read('*a'), '=(command line)'))()"], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		input: source
 	});
 	assert.ifError(generated.error);
@@ -612,7 +613,7 @@ fs.writeFileSync(
 const prepared = spawnSync(
 	bash,
 	['-c', `chmod +x ${quote(shellPath(receiverPython))} ${quote(shellPath(receiverOllama))}`],
-	{ encoding: 'utf8', timeout: 10000 }
+	{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.ifError(prepared.error);
 assert.equal(prepared.status, 0, prepared.stderr || prepared.stdout);
@@ -642,7 +643,7 @@ try {
 				caseInputs
 			)
 		],
-		{ env: caseHost, encoding: 'utf8', timeout: 10000 }
+		{ env: caseHost, encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.ifError(caseReceived.error);
 	assert.equal(caseReceived.signal, null, 'case-sensitive POSIX receiver input');
@@ -661,7 +662,7 @@ exit "$received"`;
 		const result = spawnSync(bash, ['-c', fixturePosixEnvironment(script, vector.env)], {
 			env,
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		});
 		assert.ifError(result.error);
 		assert.equal(result.signal, null, vector.id);
@@ -687,7 +688,7 @@ exit "$received"`;
 						vector.env
 					)
 				],
-				{ env, encoding: 'utf8', timeout: 10000 }
+				{ env, encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 			assert.ifError(launched.error);
 			assert.equal(launched.status, vector.code, `${vector.id}: actual Lua-emitted prelude`);
@@ -706,7 +707,7 @@ exit "$received"`;
 				{
 					env,
 					encoding: 'utf8',
-					timeout: 10000
+					timeout: HANG_BOUND_MS
 				}
 			);
 			assert.ifError(actualPull.error);
@@ -761,7 +762,7 @@ exit "$received"`;
 					{
 						env: { ...env, MANAGED_RECEIVER_CODE: '1' },
 						encoding: 'utf8',
-						timeout: 10000
+						timeout: HANG_BOUND_MS
 					}
 				);
 				assert.ifError(actualLauncher.error);
@@ -881,7 +882,7 @@ exit "$received"`;
 			{
 				env: { ...fixtureHostEnvironment(), MANAGED_RECEIVER_CODE: String(vector.nativeCode) },
 				encoding: 'utf8',
-				timeout: 10000
+				timeout: HANG_BOUND_MS
 			}
 		);
 		assert.ifError(received.error);
@@ -918,7 +919,7 @@ exit "$received"`;
 		{
 			env: { ...fixtureHostEnvironment(), MANAGED_RECEIVER_CODE: '0' },
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assert.ifError(admittedLauncher.error);
@@ -976,7 +977,11 @@ exit "$received"`;
 		const script = `log_info() { :; }; log_error() { :; }; . ${quote(shellPath(policy))};
 ${sequence.modes.map((mode) => `apply_system_network ${mode} || exit $?;`).join('\n')}
 printf '%s|%s|%s|%s|%s\\n' "$NO_PROXY" "$no_proxy" "$UV_SYSTEM_CERTS" "\${SSL_CERT_FILE:-}" "\${REQUESTS_CA_BUNDLE:-}"`;
-		const received = spawnSync(bash, ['-c', script], { env, encoding: 'utf8', timeout: 10000 });
+		const received = spawnSync(bash, ['-c', script], {
+			env,
+			encoding: 'utf8',
+			timeout: HANG_BOUND_MS
+		});
 		assert.ifError(received.error);
 		assert.equal(received.status, 0, sequence.id);
 		assert.equal(
@@ -996,7 +1001,11 @@ printf '%s|%s|%s|%s|%s\\n' "$NO_PROXY" "$no_proxy" "$UV_SYSTEM_CERTS" "\${SSL_CE
 		const script = `log_info() { printf 'INFO %s\\n' "$1"; }; log_error() { :; }; . ${quote(shellPath(policy))};
 apply_system_network ${mode} || exit $?; apply_system_network ${mode} || exit $?;
 printf '%s|%s|%s\\n' "\${SSL_CERT_FILE-unset}" "\${SSL_CERT_DIR-unset}" "$UV_SYSTEM_CERTS"`;
-		const received = spawnSync(bash, ['-c', script], { env, encoding: 'utf8', timeout: 10000 });
+		const received = spawnSync(bash, ['-c', script], {
+			env,
+			encoding: 'utf8',
+			timeout: HANG_BOUND_MS
+		});
 		assert.ifError(received.error);
 		assert.equal(received.status, 0, `inherited-trust-${mode || 'static'}`);
 		const lines = received.stdout.trim().split('\n');
@@ -1119,7 +1128,7 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 		{
 			env: fixtureHostEnvironment(),
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assert.ifError(masquerade.error);
@@ -1223,7 +1232,7 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 	);
 	const executable = spawnSync(bash, ['-c', `chmod +x ${quote(shellPath(nativeInterpreter))}`], {
 		encoding: 'utf8',
-		timeout: 10000
+		timeout: HANG_BOUND_MS
 	});
 	assert.ifError(executable.error);
 	assert.equal(executable.status, 0, executable.stderr || executable.stdout);
@@ -1297,7 +1306,7 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 						vector.env
 					)
 			],
-			{ env: fixtureHostEnvironment(), encoding: 'utf8', timeout: 10000 }
+			{ env: fixtureHostEnvironment(), encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		if (vector.missing) fs.renameSync(receiver + '.held', receiver);
 		assert.ifError(received.error);

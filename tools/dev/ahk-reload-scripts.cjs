@@ -11,8 +11,13 @@
 
 'use strict';
 
+// The letter S, which Ergopti makes another one. Neither letter, alone or beside the
+// other, is a hotstring: with Q, « qè » became « què » and five characters too many came.
+const PRESSED_KEY = 'sc01f';
 // A reload is asked once the slices that follow a boot are over.
 const SETTLE_MS = 4000;
+// The last press comes out within this.
+const LAST_PRESS_MS = 300;
 // Longer than a reload's boot, shorter than the time the last driver stays.
 const HOLD_MS = 3000;
 const HOLD_SETTLE_MS = 300;
@@ -124,11 +129,13 @@ while !FileExist(End) {
 		continue
 	}
 	Lines.Push("p " . A_TickCount)
-	SendEvent("{sc010}")
+	SendEvent("{${PRESSED_KEY}}")
 	if !Mod(++Presses, 200)
 		Field.Value := ""
 	Sleep(${every})
 }
+; The last press still has to come out.
+Sleep(${LAST_PRESS_MS})
 Flush()
 Flush() {
 	global Lines

@@ -238,7 +238,7 @@ local function post_other(engine, phase, event)
 	if type(variable) == "table" and variable.value ~= nil then
 		engine.variables[variable.name] = variable.value
 	elseif type(variable) == "table" and variable.expression ~= nil then
-		engine.variables[variable.name] = evaluate(variable.expression, engine.variables, engine.now)
+		engine.variables[variable.name] = Conditions.evaluate(variable.expression, engine.variables, engine.now)
 	end
 	record(engine, phase, event)
 end
@@ -594,7 +594,7 @@ end
 function Engine:up(key_code, within_timeout)
 	local session = assert(self.sessions[key_code], key_code .. " is not down")
 	self.sessions[key_code] = nil
-	if session.manipulator and session.manipulator.to_if_held_down then
+	if session.manipulator and session.manipulator.to_if_held_down and session.manipulator.to_if_alone then
 		local limit = session.manipulator.parameters["basic.to_if_alone_timeout_milliseconds"]
 		within_timeout = within_timeout and self.now - session.key_down_at < limit
 	end

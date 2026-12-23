@@ -63,6 +63,7 @@
 				"src": {
 					"common": {
 						"action_legend.js": true,
+						"drawing.js": true,
 						"geometries": {
 							"apple.js": true,
 							"build.js": true,
@@ -77,6 +78,7 @@
 						"keylayout.js": true,
 						"layers.js": true,
 						"legends.js": true,
+						"navigation.js": true,
 						"panels.js": true,
 						"render.js": true,
 						"text.js": true,
@@ -86,13 +88,15 @@
 						"exporter.js": true,
 						"index.js": true,
 						"keyviz.css": true,
-						"mount.js": true
+						"mount.js": true,
+						"press.js": true
 					}
 				},
 				"types": {
 					"src": {
 						"common": {
 							"action_legend.d.ts": true,
+							"drawing.d.ts": true,
 							"geometries": {
 								"apple.d.ts": true,
 								"build.d.ts": true,
@@ -107,6 +111,7 @@
 							"keylayout.d.ts": true,
 							"layers.d.ts": true,
 							"legends.d.ts": true,
+							"navigation.d.ts": true,
 							"panels.d.ts": true,
 							"render.d.ts": true,
 							"text.d.ts": true,
@@ -115,7 +120,31 @@
 						"web": {
 							"exporter.d.ts": true,
 							"index.d.ts": true,
-							"mount.d.ts": true
+							"mount.d.ts": true,
+							"press.d.ts": true
+						}
+					}
+				}
+			}
+		},
+		"@ergopti/layout-optimot": {
+			"max_bytes": 40000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"NOTICE": true,
+				"README.md": true,
+				"optimot.keylayout": true,
+				"package.json": true,
+				"src": {
+					"common": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"index.d.ts": true
 						}
 					}
 				}

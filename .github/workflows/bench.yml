@@ -57,7 +57,7 @@ jobs:
   windows-driver-bench:
     name: Windows driver (keystroke and boot, report only)
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -84,6 +84,16 @@ jobs:
           $directory = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime'
           Expand-Archive -LiteralPath $archive -DestinationPath $directory
           "ERGOPTI_AHK_EXE=$(Join-Path $directory 'AutoHotkey64.exe')" >> $env:GITHUB_ENV
+
+      - name: Keep a dump of any driver that crashes
+        shell: pwsh
+        run: |
+          $dumps = Join-Path $env:RUNNER_TEMP 'dumps'
+          New-Item -ItemType Directory -Force $dumps | Out-Null
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\AutoHotkey64.exe'
+          New-Item -Force $key | Out-Null
+          Set-ItemProperty $key DumpFolder $dumps -Type ExpandString
+          Set-ItemProperty $key DumpType 2 -Type DWord
 
       - name: Time the callbacks of a keystroke
         run: npm run bench:ahk-keystroke
@@ -112,6 +122,25 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tools/dev/try-ahk-exit-while-opening.cjs
 
+      # The driver of these steps runs on the neutral configuration, so a stack names
+      # nothing personal; the dumps themselves stay on the runner.
+      - name: Show where a driver crashed
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
+          $symbols = 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols'
+          $found = @(Get-ChildItem (Join-Path $env:RUNNER_TEMP 'dumps') -Filter *.dmp)
+          "$($found.Count) crash dump(s)"
+          $found | ForEach-Object { "$($_.Name) $($_.LastWriteTime.ToUniversalTime().ToString('HH:mm:ss'))" }
+          foreach ($dump in $found | Select-Object -First 6) {
+            "Stack of $($dump.Name)"
+            if (Test-Path $cdb) {
+              & $cdb -z $dump.FullName -y $symbols -c '.lastevent; .ecxr; kn 40; q' |
+                Select-String -Pattern '^Last event|^[0-9a-f]{2} |^AutoHotkey64\+'
+            }
+          }
+
       - name: Checkout the baseline
         if: inputs.baseline != ''
         uses: actions/checkout@v4
@@ -129,6 +158,20 @@ jobs:
           Pop-Location
           node tools/dev/bench-ahk-compare.cjs baseline --rounds=6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # The same check over the baseline's driver: whether a crash is new. An older
+      # baseline takes the last argument of createDriver as a plain Boolean.
+      - name: End the baseline while one of its windows opens
+        if: ${{ !cancelled() && inputs.baseline != '' }}
+        shell: pwsh
+        run: |
+          $check = 'tools/dev/try-ahk-exit-while-opening.cjs'
+          $text = Get-Content -Raw $check
+          if (Select-String -Quiet -SimpleMatch 'function createDriver(scratch, wine)' baseline/tools/dev/bench-ahk-reload.cjs) {
+            $text = $text.Replace('{ wine: false }', 'false')
+          }
+          Set-Content -NoNewline -Encoding utf8NoBOM (Join-Path baseline $check) $text
+          node (Join-Path baseline $check)
 
   windows-compiled-reload:
     name: Windows compiled driver (reload, report only)

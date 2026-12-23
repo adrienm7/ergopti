@@ -6,8 +6,7 @@
 // Provides makeHostBridge(name) — a factory for host-agnostic post functions
 // used by every webview app. On Windows (WebView2) the payload is sent as a
 // JSON string over window.chrome.webview; on macOS (WKWebView) and Linux
-// (WebKit2GTK) the raw payload is posted over window.webkit.messageHandlers[name]
-// — both use the same WebKit JS API, so no third probe is needed for Linux.
+// (WebKit2GTK) the raw payload is posted over window.webkit.messageHandlers[name].
 // String payloads bypass JSON.stringify so plain-string commands ('ready',
 // 'open_link', …) travel as-is.
 //
@@ -37,6 +36,7 @@
 //   numeric_prompt_bridge     — _shared/ui/numeric_prompt
 //   prompt_bridge             — _shared/ui/prompt_editor
 //   release_notes_bridge      — _shared/ui/release_notes (Windows update prompt)
+//   shortcut_sequences_bridge — _shared/ui/shortcut_sequences_editor
 //   token_bridge              — _shared/ui/token_prompt
 //   update_check_bridge       — _shared/ui/update_check
 //   healthcheck               — _shared/ui/healthcheck

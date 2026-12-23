@@ -15,8 +15,8 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
-
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -49,7 +49,7 @@ const dictionaryResult = spawnSync(
 		'-e',
 		`import dictionary from ${JSON.stringify(dictionaryUrl)}; console.log(JSON.stringify(${JSON.stringify(inventoryText)}.map(key => [key, dictionary[key] ?? null])));`
 	],
-	{ cwd: ROOT, encoding: 'utf8', timeout: 60000 }
+	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.ifError(dictionaryResult.error);
 assert.strictEqual(dictionaryResult.status, 0, dictionaryResult.stderr);
@@ -630,6 +630,15 @@ assert.strictEqual(
 const mutation = JSON.parse(JSON.stringify(evidenceConfig));
 mutation.supported_defaults.proof_tier = 'unit';
 assert.throws(() => build(mutation), /claims proof without a tracked evidence path/);
+
+// An evidence path may name its root by its manifest/paths.json id, and is
+// checked on disk once expanded.
+const absentEvidence = JSON.parse(JSON.stringify(evidenceConfig));
+absentEvidence.evidence_groups.shortcut_sequences.evidence = ['{ergoptia.linux}/tests/absent.lua'];
+assert.throws(() => build(absentEvidence), /evidence path does not exist/);
+const unknownRoot = JSON.parse(JSON.stringify(evidenceConfig));
+unknownRoot.evidence_groups.shortcut_sequences.evidence = ['{no.such.root}/tests/absent.lua'];
+assert.throws(() => build(unknownRoot), /unknown path id/);
 
 const missingField = JSON.parse(JSON.stringify(evidenceConfig));
 delete missingField.supported_defaults.applied;

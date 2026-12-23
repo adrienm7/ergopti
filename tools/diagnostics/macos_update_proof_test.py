@@ -144,14 +144,14 @@ class Identity(unittest.TestCase):
             opened = subprocess.run(
                 [
                     "openssl", "pkcs12", "-in", str(identity / "certificate.p12"),
-                    "-passin", f"pass:{password}", "-nokeys", "-legacy",
+                    "-passin", f"pass:{password}", "-nokeys",
                 ],
                 capture_output=True,
                 check=False,
                 text=True,
             )  # fmt: skip
             self.assertIn(proof.CERTIFICATE_NAME, opened.stdout + opened.stderr)
-            self.assertNotIn(b"BEGIN PRIVATE KEY", (identity / "certificate.key").read_bytes())
+            self.assertIn(b"ENCRYPTED", (identity / "certificate.key").read_bytes())
 
 
 if __name__ == "__main__":

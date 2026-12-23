@@ -218,6 +218,7 @@ function mediaFixture() {
 		'metrics_typing/_generated/keystats_tokens.js',
 		'metrics_typing/key_tokens.js',
 		'metrics_typing/state.js',
+		'metrics_typing/answers/view_drawings.js',
 		'metrics_typing/format.js',
 		'metrics_typing/filters.js',
 		'metrics_typing/modal.js',
@@ -225,11 +226,13 @@ function mediaFixture() {
 		'metrics_typing/data.js',
 		'metrics_typing/hotstring_habit.js',
 		'metrics_typing/charts.js',
-		'_generated/keyviz_bundle.js',
+		'_generated/keyviz_drawing.js',
 		'layout_analysis/board/keyviz_board.js',
+		'metrics_typing/table_rows.js',
 		'metrics_typing/table.js',
 		'metrics_typing/heatmap_win.js',
 		'metrics_typing/maintenance.js',
+		'metrics_typing/find_bar.js',
 		'metrics_typing/main.js'
 	]) {
 		vmMedia.runInContext(fs.readFileSync(p.join(mediaUi, file), 'utf8'), context, {

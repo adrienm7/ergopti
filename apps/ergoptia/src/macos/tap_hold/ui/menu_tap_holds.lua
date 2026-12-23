@@ -36,6 +36,7 @@ local LabelValue  = require("core.i18n.engine.label_value")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local Paths       = require("core.fs.engine.paths")
 local KeyCatalog  = require("tap_hold.engine.key_catalog")
+local DanceRows   = require("tap_hold.ui.dance_rows")
 local CombinationLabels = require("tap_hold.engine.combination_labels")
 local LoneTap     = require("tap_hold.engine.lone_tap")
 local Manifest    = require("menu.engine.manifest_reader")
@@ -361,6 +362,14 @@ local function short_action_label(action_index, action_id)
 	return def.short_label or def.label
 end
 
+--- The label of an action a key's tap runs, for a window that names it.
+--- @param karabiner table The keyboard module.
+--- @param action_id string
+--- @return string
+function M.action_label(karabiner, action_id)
+	return short_action_label(build_action_index(karabiner), action_id)
+end
+
 --- Formats a timeout value in ms as a human-readable string.
 --- @param ms number Milliseconds.
 --- @return string e.g. "500 ms" or "1 s" or "1,5 s".
@@ -433,11 +442,11 @@ end
 --- @param karabiner table Remap facade.
 --- @param target table { slot = "tap"|"hold"|"combo", id = remap key or pair id,
 ---   presentation_id, suffix = translated title suffix, getter, setter = facade
----   method names }.
+---   method names, field = the tap-dance slot both take after the id, or nil }.
 --- @param update_menu function|nil Menu refresh callback.
 --- @return boolean opened
 local function open_slot_picker(karabiner, target, update_menu)
-	local read_ok, current = pcall(karabiner[target.getter], target.id)
+	local read_ok, current = pcall(karabiner[target.getter], target.id, target.field)
 	if not read_ok or type(current) ~= "string" then current = NONE_ACTION_ID end
 	local items, admitted = slot_picker_items(karabiner, target.slot)
 	Logger.debug(LOG, "Opening the %s action picker for '%s' (current='%s').",
@@ -454,6 +463,7 @@ local function open_slot_picker(karabiner, target, update_menu)
 			return false
 		end
 		return commit_menu_setting(karabiner, "Action picker (" .. target.setter .. ")", function()
+			if target.field then return karabiner[target.setter](target.id, target.field, action_id) end
 			return karabiner[target.setter](target.id, action_id)
 		end, update_menu)
 	end)
@@ -513,7 +523,8 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 
 	local tap_slbl  = short_action_label(action_index, current_tap)
 	local hold_slbl = short_action_label(action_index, current_hold)
-	local is_active = (current_tap ~= "none" or current_hold ~= "none")
+	local is_bare   = current_tap == "none" and current_hold == "none"
+	local is_active = not is_bare or DanceRows.any_set(karabiner, kid)
 
 	-- Per-key tap/hold threshold: the key's own override when it has one, otherwise
 	-- the global delay (no key ships a delay of its own), so no literal is
@@ -524,9 +535,7 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 	local effective_ms = per_key_ms or global_ms
 
 	-- Show "—" when nothing is configured on this key
-	local combo_label = (current_tap == "none" and current_hold == "none")
-		and NONE_DISPLAY
-		or  (tap_slbl .. "  /  " .. hold_slbl)
+	local combo_label = is_bare and NONE_DISPLAY or (tap_slbl .. "  /  " .. hold_slbl)
 
 	local key_submenu = ManifestMenu.template_rows("tap_hold_key_rows", {
 		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = function()
@@ -590,6 +599,17 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 		["tap_hold_key_global_delay_caption"] = function() return fmt_delay(global_ms) end,
 		["tap_hold_key_delay_is_global"] = function() return per_key_ms == nil end,
 		["tap_hold_key_delay_has_override"] = function() return per_key_ms ~= nil end,
+		-- Karabiner reads every key it remaps as one key.
+		["tap_hold_key_takes_dance"] = function() return true end,
+		["tap_hold_key_lacks_dance"] = function() return false end,
+		["tap_hold_key_dance_is_risky"] = function() return DanceRows.is_risky(kid) end,
+	}, {
+		["tap_hold_key_dance_slots"] = function()
+			return DanceRows.build(karabiner, kid, function(id) return short_action_label(action_index, id) end, function(slot)
+				slot.id, slot.suffix = kid, key_label
+				return open_slot_picker(karabiner, slot, update_menu)
+			end)
+		end,
 	})
 	if not key_submenu then return nil end
 
@@ -1029,14 +1049,15 @@ local function picker_fingerprint(karabiner, enabled)
 	-- global change must invalidate the cached picker trees as well.
 	local ok_g, g = pcall(karabiner.get_tap_hold_timeout)
 	parts[#parts + 1] = (ok_g and g ~= nil) and tostring(g) or "none"
-	local function add(getter, id)
-		local ok, v = pcall(getter, id)
+	local function add(getter, id, field)
+		local ok, v = pcall(getter, id, field)
 		parts[#parts + 1] = (ok and v ~= nil) and tostring(v) or "none"
 	end
 	for _, kd in ipairs(karabiner.TAP_HOLD_KEYS or {}) do
 		add(karabiner.get_tap_action,  kd.id)
 		add(karabiner.get_hold_action, kd.id)
 		add(karabiner.get_tap_timeout, kd.id)  -- per-key delay shows in the submenu label
+		for _, field in ipairs(DanceRows.fields()) do add(karabiner.get_dance_slot, kd.id, field) end
 	end
 	for _, cd in ipairs(karabiner.MOD_COMBOS or {}) do
 		add(karabiner.get_combo_combo_action, cd.id)

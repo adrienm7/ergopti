@@ -45,7 +45,7 @@ _SICS_Case(Owner, Mode) {
 			_SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the genuine capture child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 10000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -131,7 +131,7 @@ _SICU_Case(Owner, Mode) {
 			_SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the exact native capture child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 30000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -380,7 +380,7 @@ _SNR_NativeCase(Owner, Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-edit-scalar-nontext", Owner, Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine scalar receiving child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -482,7 +482,7 @@ _OSPC_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-one-shot-controls", Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine one-shot control child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}
@@ -553,7 +553,7 @@ _OSCF_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-owned-one-shot-control-flags", Mode, _SharedDir], _SICS_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The genuine one-shot control child must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed(Started) < 10000 {
+		while !State.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

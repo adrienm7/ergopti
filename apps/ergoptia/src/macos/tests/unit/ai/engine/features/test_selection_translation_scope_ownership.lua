@@ -31,6 +31,7 @@ require("ai.engine.local_servers.fingerprint") -- pure: the local server rows id
 require("ai.engine.local_servers.menu") -- pure: the remote backend names the local server rows with it
 require("platform.input.keycodes.key_names") -- pure, with its data: the gesture actions name their chord keys with it
 require("shortcuts.engine.actions.sticky_label") -- pure: the gesture actions name their sticky holds with it
+require("core.ui.engine.window_opener") -- stateless: the gesture actions open their windows with it
 require("gestures.engine.incremental") -- pure: the gesture geometry steps an incremental swipe with it
 require("gestures.engine.contact_join") -- pure: the gesture geometry judges a third contact with it
 require("metrics.engine.view.private_window") -- pure: the hotstrings' window mode refuses a private window with it

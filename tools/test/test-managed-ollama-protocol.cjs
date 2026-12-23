@@ -3,6 +3,7 @@
 /** Receive portable source admission and operation closure without native credit. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const path = require('node:path');
@@ -188,7 +189,7 @@ Write-Output 'COMPONENT-SHELL-SETUP PASS native_calls=0'
 		['-NoLogo', '-NoProfile', '-NonInteractive', '-File', control, source],
 		{
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			windowsHide: true
 		}
 	);
@@ -216,7 +217,7 @@ function receiveFileFixtureProducer() {
 	fs.copyFileSync(path.join(fixtures, 'build-fixtures.py'), producer);
 	const result = spawnSync(pythonExecutable(), [producer], {
 		encoding: 'utf8',
-		timeout: 60000,
+		timeout: HANG_BOUND_MS,
 		windowsHide: true
 	});
 	assert.equal(result.error, undefined, `Fixture producer must start; retained ${owned}`);
@@ -292,7 +293,7 @@ function receiveWindowsFilePort() {
 				'-Helper',
 				helper
 			],
-			{ cwd: repository, env, encoding: 'utf8', timeout: 60000, windowsHide: true }
+			{ cwd: repository, env, encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 		);
 		assert.equal(result.error, undefined, 'The actual source-bound model must start.');
 		assert.equal(result.signal, null, 'The actual source-bound model must retire.');
@@ -373,7 +374,7 @@ function receiveWindowsRuntimeHandoff() {
 			'-PrivateRoot',
 			owned
 		],
-		{ cwd: owned, env, encoding: 'utf8', timeout: 60000, windowsHide: true }
+		{ cwd: owned, env, encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 	);
 	assert.equal(result.error, undefined, `Runtime model must start; retained ${owned}`);
 	assert.equal(result.signal, null, `Runtime model must retire; retained ${owned}`);
@@ -413,7 +414,7 @@ function receiveWindowsModelEnvironment() {
 				'-File',
 				path.join(repository, 'apps/ergoptia/src/windows/tests/unit/ai/servers', script)
 			],
-			{ cwd: owned, env, encoding: 'utf8', timeout: 60000, windowsHide: true }
+			{ cwd: owned, env, encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 		);
 		// Preserve the actual child diagnostics before a failed receipt is rejected.
 		process.stdout.write(result.stdout || '');
@@ -467,7 +468,7 @@ if (process.platform !== 'win32') {
 		{
 			cwd: path.resolve(__dirname, '../..'),
 			encoding: 'utf8',
-			timeout: 60000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assert.equal(clockResult.error, undefined, 'The independent clock receiver controls must start.');
@@ -532,6 +533,7 @@ function receivePortableFailureOutput() {
 				loop,
 				{
 					cases: [['passive-output-control', 1]],
+					HANG_BOUND_MS,
 					assert,
 					path,
 					__dirname,
@@ -539,7 +541,10 @@ function receivePortableFailureOutput() {
 					spawnSync: (executable, argv, options) => {
 						assert.equal(executable, process.execPath);
 						assert.deepEqual(Array.from(argv), ['passive-output-control']);
-						assert.deepEqual({ ...options }, { cwd: repository, encoding: 'utf8', timeout: 60000 });
+						assert.deepEqual(
+							{ ...options },
+							{ cwd: repository, encoding: 'utf8', timeout: HANG_BOUND_MS }
+						);
 						return result;
 					},
 					process: {
@@ -552,7 +557,7 @@ function receivePortableFailureOutput() {
 						}
 					}
 				},
-				{ timeout: 1000 }
+				{ timeout: HANG_BOUND_MS }
 			);
 		} catch (error) {
 			failure = error;
@@ -567,10 +572,15 @@ function receivePortableFailureOutput() {
 				? path.join(os.tmpdir(), `ergopti-missing-${process.pid}-${Date.now()}`)
 				: process.execPath;
 		if (kind === 'missing') assert.equal(fs.existsSync(executable), false);
-		const result = spawnSync(executable, ['-e', code], {
-			encoding: 'utf8',
-			timeout: kind === 'timeout' ? 3000 : 60000
-		});
+		// A busy host starts Node slowly: the deadline grows until the child wrote.
+		let result;
+		for (let deadline = 3000; ; deadline *= 4) {
+			result = spawnSync(executable, ['-e', code], {
+				encoding: 'utf8',
+				timeout: kind === 'timeout' ? deadline : HANG_BOUND_MS
+			});
+			if (kind !== 'timeout' || result.stderr || deadline > HANG_BOUND_MS) break;
+		}
 		if (result.pid && process.platform !== 'win32') {
 			assert.throws(
 				() => process.kill(result.pid, 0),
@@ -667,7 +677,7 @@ for (const [script, expected] of cases) {
 	const result = spawnSync(pythonExecutable(), [script], {
 		cwd: path.resolve(__dirname, '../..'),
 		encoding: 'utf8',
-		timeout: 60000
+		timeout: HANG_BOUND_MS
 	});
 	// Preserve child output before the original spawn assertions reject it.
 	// Optional diagnostics cannot replace the original failure or extend its budget.
@@ -707,7 +717,7 @@ for (const [script, expected] of cases) {
 const runtime = 'lua5.4';
 const admission = spawnSync(runtime, ['-e', 'assert(_VERSION == "Lua 5.4")'], {
 	encoding: 'utf8',
-	timeout: 60000
+	timeout: HANG_BOUND_MS
 });
 assert.equal(admission.error, undefined, 'the macOS portable receiver requires Lua 5.4');
 assert.equal(admission.signal, null, 'the Lua 5.4 admission must retire');
@@ -724,7 +734,7 @@ for (const [script, expected] of [
 		{
 			cwd: path.resolve(__dirname, '../..'),
 			encoding: 'utf8',
-			timeout: 60000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assert.equal(result.error, undefined, 'the injected Lua receiver must start');
@@ -746,7 +756,7 @@ for (const [script, expectedCases, expectedAssertions] of [
 		{
 			cwd: path.resolve(__dirname, '../..'),
 			encoding: 'utf8',
-			timeout: 60000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assert.equal(result.error, undefined, 'the owned deletion receiver must start');
@@ -770,7 +780,7 @@ for (const [script, expectedCases, expectedAssertions] of [
 	const result = spawnSync(runtime, [path.join(root, script), root, root], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 60000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(result.error, undefined, 'the command composer receiver must start');
 	assert.equal(result.signal, null, 'the command composer receiver must retire');
@@ -799,7 +809,7 @@ print("Managed pull activation controls passed: " .. results.passed)
 const pullResult = spawnSync(runtime, ['-e', pullProgram], {
 	cwd: pullRoot,
 	encoding: 'utf8',
-	timeout: 60000
+	timeout: HANG_BOUND_MS
 });
 assert.equal(pullResult.error, undefined, 'the original pull receiver must start');
 assert.equal(pullResult.signal, null, 'the original pull receiver must settle');

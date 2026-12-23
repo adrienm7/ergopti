@@ -69,7 +69,7 @@ local function environment_for(state, recorded)
 			is_paused = function() return state.paused end,
 			pause_epoch = function() return 0 end,
 		},
-		shortcuts = { is_enabled = function() return true end, configuration_admitted = function() return true end },
+		shortcuts = { is_enabled = function() return true end, is_caps_word_active = function() return false end, configuration_admitted = function() return true end },
 		keyboard_shortcuts = {
 			consume = function() return true end,
 			dispatch = function() return true end,

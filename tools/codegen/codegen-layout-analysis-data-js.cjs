@@ -577,6 +577,9 @@ function buildLibrary(model) {
 	const composer = loadComposer();
 	const out = [];
 	for (const entry of composer.INDEX.layouts) {
+		// A layout the apps only download is not embedded in their pages: the
+		// library credits its own re-encoded arrangement (layout_library.json).
+		if (entry.distribution !== undefined) continue;
 		const layout = fromComposer(
 			engine,
 			composer.SOURCES[entry.id],
@@ -611,7 +614,7 @@ function buildLibrary(model) {
 				: fromAlphaBlock(entry, composer.REFERENCE.qwerty.rows)
 		);
 	}
-	credit(out);
+	credit(out, library);
 	checkNotImported(library, new Set(out.map((layout) => layout.id)));
 	const seen = new Set();
 	for (const layout of out) {
@@ -623,12 +626,45 @@ function buildLibrary(model) {
 }
 
 /**
- * Credits each layout: a registry layout from its meta.toml, another from
- * layout_credits.json, else the collection it was taken from.
- * @param {object[]} layouts - The library entries, completed in place.
- * @throws {Error} On a credit for a layout the library does not hold.
+ * Checks the licence each collection states.
+ * @param {object} library - layout_library.json.
+ * @returns {function((string|null), string): (string|null)} Passes a licence the
+ *   table names, or null, and throws on any other.
  */
-function credit(layouts) {
+function licenceCheck(library) {
+	const known = (licence, where) => {
+		if (licence !== null && !library.licences[licence])
+			throw new Error(`${where}: layout_library.json has no licence ${licence}`);
+		return licence;
+	};
+	for (const [id, source] of Object.entries(library.sources)) {
+		if (source.licence_id === undefined || typeof source.reencoded !== 'boolean')
+			throw new Error(`layout_library.json: source ${id} needs a licence_id and reencoded`);
+		known(source.licence_id, `source ${id}`);
+	}
+	return known;
+}
+
+/** Writes on a layout what layout_credits.json says of it, if anything. */
+function creditFrom(entry, layout, known) {
+	layout.authors = entry ? entry.authors : [];
+	if (!entry) return;
+	for (const field of ['year', 'url']) if (entry[field]) layout[field] = entry[field];
+	if (entry.licence) layout.licence = known(entry.licence, layout.id);
+	layout.credit_basis = entry.basis;
+}
+
+/**
+ * Credits each layout: a registry layout from its meta.toml, another from
+ * layout_credits.json, else the collection it was taken from. Its licence is
+ * its own when one is stated, else its collection's, read from the source.
+ * @param {object[]} layouts - The library entries, completed in place.
+ * @param {object} library - layout_library.json, for its licences.
+ * @throws {Error} On a credit for a layout the library does not hold, or a
+ *   licence its table does not name.
+ */
+function credit(layouts, library) {
+	const known = licenceCheck(library);
 	const credits = JSON.parse(fs.readFileSync(CREDITS_PATH, 'utf8')).credits;
 	const ids = new Set(layouts.map((layout) => layout.id));
 	for (const id of Object.keys(credits))
@@ -643,15 +679,11 @@ function credit(layouts) {
 			);
 			layout.authors = [meta.author];
 			if (meta.homepage) layout.url = meta.homepage;
-			if (meta.licence) layout.licence = meta.licence;
+			if (meta.licence) layout.licence = known(meta.licence, layout.id);
 			layout.credit_basis = 'source';
 			continue;
 		}
-		const entry = credits[layout.id];
-		layout.authors = entry ? entry.authors : [];
-		if (entry && entry.year) layout.year = entry.year;
-		if (entry && entry.url) layout.url = entry.url;
-		if (entry) layout.credit_basis = entry.basis;
+		creditFrom(credits[layout.id], layout, known);
 	}
 }
 
@@ -1559,6 +1591,7 @@ function buildData() {
 		grades: weights.grades,
 		change_penalty: weights.change_penalty,
 		library_sources: library.sources,
+		licences: library.licences,
 		layouts: buildLibrary(model),
 		corpora: corpora.catalogue,
 		sources: buildInfoSources(engine),
@@ -1600,6 +1633,7 @@ function buildSource(data) {
 		`\t"grades": ${JSON.stringify(data.grades)},`,
 		`\t"change_penalty": ${JSON.stringify(data.change_penalty)},`,
 		`\t"library_sources": ${JSON.stringify(data.library_sources)},`,
+		`\t"licences": ${JSON.stringify(data.licences)},`,
 		`\t"corpora": ${JSON.stringify(data.corpora)},`,
 		`\t"sources": ${JSON.stringify(data.sources)},`,
 		`\t"analysers": ${JSON.stringify(data.analysers)},`,

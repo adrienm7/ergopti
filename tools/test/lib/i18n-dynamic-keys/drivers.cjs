@@ -85,7 +85,6 @@ const WIN_AGENT_ACTION = ROOT + 'windows/ai/engine/agent/action.ahk';
 const WIN_PROFILES_MENU = ROOT + 'windows/ai/ui/menu/profiles.ahk';
 const WIN_PROFILE_ORDER = ROOT + 'windows/ai/engine/api/option_validation.ahk';
 const WIN_AI_GRAPH_OFF = ROOT + 'windows/ai/graph_off.ahk';
-const WIN_SHORTCUTS_MENU = ROOT + 'windows/shortcuts/ui/menu/shortcuts.ahk';
 const WIN_API_ENTRIES = ROOT + 'windows/ai/ui/menu/api_entries.ahk';
 const WIN_STAR_SLOT = ROOT + 'windows/keyboard/engine/star_slot.ahk';
 const WIN_TAP_KEYS = ROOT + 'windows/keyboard/engine/tap_keys.ahk';
@@ -168,24 +167,6 @@ function fieldReportRows() {
 function catalogueActions() {
 	const actions = ctx.toml(ACTIONS_TOML).sg_actions;
 	return Object.keys(actions).filter((id) => actions[id].is_header !== true);
-}
-
-/**
- * The feature ids of one features-manifest section. The manifest nests
- * arrays of tables ([[features.shortcuts]] then
- * [[features.shortcuts.caps_word.pointer]]), so a TOML parser files each
- * deeper array under the last element of the one above it: every element of
- * each level is searched.
- * @param {string[]} section - The section path under [features].
- * @returns {string[]}
- */
-function manifestFeatures(section) {
-	let nodes = [ctx.toml(FEATURES_MANIFEST).features];
-	for (const name of section) nodes = nodes.flatMap((node) => [].concat(node[name] ?? []));
-	const ids = nodes.map((entry) => entry.id).filter((id) => typeof id === 'string');
-	if (ids.length === 0)
-		throw new Error(`${FEATURES_MANIFEST} declares no features.${section.join('.')}`);
-	return ids;
 }
 
 /**
@@ -467,13 +448,6 @@ module.exports = [
 			]
 				.map((id) => `llm.profile.${id}.label`)
 				.filter((key, index, keys) => keys.indexOf(key) === index)
-	},
-	{
-		prefix: 'menu.caps_word.pointer.',
-		files: [WIN_SHORTCUTS_MENU],
-		source: 'the pointer kinds of the features manifest [[features.shortcuts.caps_word.pointer]]',
-		keys: () =>
-			ctx.keysOf('menu.caps_word.pointer.', manifestFeatures(['shortcuts', 'caps_word', 'pointer']))
 	},
 	{
 		prefix: 'menu.debug.',

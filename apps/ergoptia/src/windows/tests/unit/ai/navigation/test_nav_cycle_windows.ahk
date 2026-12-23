@@ -528,7 +528,7 @@ _LNCW_ForwardedCaretInput(Key, ShouldReset, Route) {
 				PreviousCritical := Critical("Off")
 				try {
 					StartedAt := A_TickCount
-					while !Request.Aborted && A_TickCount - StartedAt < 2000
+					while !Request.Aborted && A_TickCount - StartedAt < TEST_NATIVE_SETTLE_TIMEOUT_MS
 						Sleep(10)
 				} finally Critical(PreviousCritical)
 				AssertTrue(Request.Aborted, "the deferred native owner must abort the exact canceled request")

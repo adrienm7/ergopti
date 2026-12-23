@@ -71,7 +71,7 @@ _BRP_Main() {
 		SetTimer(_BRP_ForceRelease, -1500)
 		SetTimer(_BRP_RunProducer, -1)
 		Started := A_TickCount
-		while !_BRP.Done && A_TickCount - Started < 3000
+		while !_BRP.Done && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(_BRP.Failure)
 			throw _BRP.Failure

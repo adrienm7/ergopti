@@ -400,7 +400,7 @@ Action: name the problem from that answer (compositor_focus_worker
 A physical key never waits for the focus worker (maintainer, 2026-11-25,
 re-landed 2026-12-21): the guard's key checks (`text_automation()`,
 `blocks_text()`) read `watch.snapshot()`, the last receipt the worker sent.
-Its listener sends one on every AT-SPI focus, activation, active-frame name and
+Its listener sends one on every AT-SPI focus, activation and
 focused-control role event (`object:property-change:accessible-role`: a GTK
 entry hidden into a password field keeps its object and sends no focus event),
 and its heartbeats keep that receipt's lease. Chromium and Electron answer a
@@ -741,13 +741,28 @@ can reach its key, hold that link through a `__mode = "v"` table, and test with
 `collectgarbage()` twice and a weak census. To find a leak, count table entries
 by path from the registry at two moments of the same run and compare.
 
+### project-linux-window-retitle-is-no-focus-change
+
+An editor renames its window at the first key ("\*name", modified) and a page
+counts its messages while one types. The worker used to answer that name event
+with "unknown": the guard withdrew the field, emptied the typed text and
+cancelled the prediction until a helper process had identified the application
+again, so the first letter was always lost and, when that took longer than the
+word (a slow CI host, 2026-11-25 to 2026-12-13), so was the prediction. It
+looked like our own preview window taking the focus; the event's process was
+the editor's. The worker now sends the title with its field, and the guard
+judges the private-window rule in RAM (`focus_guard` INVARIANTS 8).
+Action: to find what withdraws a field, log each AT-SPI event with the process
+of its source; to reproduce a race with the identification, delay
+`atspi_context_worker` by less than its deadline instead of repeating runs.
+
 ### project-linux-focus-confirmation-round-trips
 
 An expansion confirms its field with the application before the erase and again
 before the text, so every AT-SPI round trip is felt. Two costs are invisible in
 the code: `atspi_state_set_contains()` sends another `GetState` right after
 `atspi_accessible_get_state_set()` was answered, and libatspi waits for each
-answer before it sends the next question. `platform/focus/atspi_field_state.lua`
+answer before it sends the next question. `platform/focus/atspi/field_state.lua`
 sends the three questions of the resident check together; anything short of three
 good answers falls back to libatspi. Action: count the calls with
 `strace -e trace=sendmsg` on the focus worker before adding a question to that

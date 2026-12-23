@@ -9,7 +9,7 @@
 ; after every change, then lets it go. It reads and replaces nothing.
 Marker := A_Args[1], HoldMs := Integer(A_Args[2])
 Started := A_TickCount
-while !(Opened := DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int")) && A_TickCount - Started < 5000
+while !(Opened := DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int")) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 	Sleep(5)
 if !Opened
 	ExitApp(3)

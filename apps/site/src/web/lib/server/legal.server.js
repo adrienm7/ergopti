@@ -16,7 +16,9 @@ import { Marked } from 'marked';
 import { resolve } from '$app/paths';
 import history from '../../content/data/_history/site_history.json';
 import facts from '../../content/legal/facts.json';
+import storage from '../../content/legal/storage.json';
 import products from '#manifest/products.json' with { type: 'json' };
+import { translator } from '#lib/i18n/index.js';
 import { DISCORD, ISSUES, REPOSITORY } from '#lib/navigation.js';
 import { repoPaths } from './driver-files.server.js';
 
@@ -76,11 +78,18 @@ function required(value, name) {
 	return value;
 }
 
+/** What the site keeps in the browser: how many choices, then each of them, from their one list. */
+function stored(language) {
+	const items = storage.map((choice) => `- ${required(choice[language], choice.key)}`);
+	return [translator(language).t('legal.stored', { count: items.length }), '', ...items].join('\n');
+}
+
 /** What the placeholders of a language stand for. */
 function valuesOf(language) {
 	const { email, network } = SENTENCES[language];
 	const values = {
 		app: products.products.app.current.display,
+		stored: stored(language),
 		publisher: required(facts.publisher, 'publisher'),
 		'host.name': required(facts.host.name, 'host.name'),
 		'host.address': required(facts.host.address, 'host.address'),

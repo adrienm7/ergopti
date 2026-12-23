@@ -2769,12 +2769,20 @@ jobs:
         with:
           python-version: '3.13'
 
-      # The application bundles the proxy sign-in relay, built with Go; the
-      # module's go.mod names the floor, the runner never downloads a module.
+      # The application bundles the proxy sign-in relay, built with the one
+      # pinned Go; the runner never downloads a module.
+      - name: Read the pinned Go toolchain for the launch
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}
+        id: lot-go-pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}
         with:
-          go-version-file: apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
+          go-version: ${{ steps.lot-go-pin.outputs.version }}
           check-latest: false
           cache: false
 
@@ -2859,12 +2867,20 @@ jobs:
         with:
           python-version: '3.13'
 
-      # The application bundles the proxy sign-in relay, built with Go; the
-      # module's go.mod names the floor, the runner never downloads a module.
+      # The application bundles the proxy sign-in relay, built with the one
+      # pinned Go; the runner never downloads a module.
+      - name: Read the pinned Go toolchain for the cold application
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}
+        id: cold-go-pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}
         with:
-          go-version-file: apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
+          go-version: ${{ steps.cold-go-pin.outputs.version }}
           check-latest: false
           cache: false
 

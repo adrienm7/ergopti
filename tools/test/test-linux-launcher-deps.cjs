@@ -640,7 +640,10 @@ const preservedRequirements = {
 		...'xclip, libnotify-bin, libxkbcommon0, libxkbcommon-tools, at-spi2-core, pkexec, kmod, udev, libayatana-appindicator3-1, login, passwd, util-linux, lua-lgi, gir1.2-webkit2-4.1'.split(
 			', '
 		),
-		'libsecret-tools'
+		'libsecret-tools',
+		// The private runtime ships no certificate store: a machine without this
+		// package (a minimal Debian) starts the app and fails every HTTPS request.
+		'ca-certificates'
 	],
 	rpm: [
 		'xclip',
@@ -654,11 +657,12 @@ const preservedRequirements = {
 		'libayatana-appindicator-gtk3',
 		'shadow-utils',
 		'util-linux',
-		'libsecret'
+		'libsecret',
+		'ca-certificates'
 	],
 	// secret-tool: remote API keys are refused without the secret service, so
 	// the packages depend on it as install.sh does, never only recommend it.
-	arch: ['xclip', 'libnotify', 'libxkbcommon', 'at-spi2-core', 'libsecret'],
+	arch: ['xclip', 'libnotify', 'libxkbcommon', 'at-spi2-core', 'libsecret', 'ca-certificates'],
 	nix_library_path: ['libayatana-appindicator', 'gtk3', 'glib', 'libxkbcommon', 'at-spi2-core']
 };
 // The .deb, the .rpm and the Arch repack carry the AppImage's private runtime (owned runtimes,

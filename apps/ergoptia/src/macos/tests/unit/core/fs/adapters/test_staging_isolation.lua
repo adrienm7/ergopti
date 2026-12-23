@@ -107,7 +107,8 @@ local function make_adapter(scenario)
 				return nil, "lstat failed"
 			end,
 			mkdir = function(path)
-				if path:sub(-#LOCK_SUFFIX) ~= LOCK_SUFFIX then return true end
+				-- The folder of the write locks: it exists only if an earlier file made it
+				if path:sub(-#LOCK_SUFFIX) ~= LOCK_SUFFIX then return HOST_MKDIR(path) end
 				state.lock_attempts[#state.lock_attempts + 1] = path
 				if (scenario == true or scenario == "disappearing")
 					and #state.lock_attempts == 1 then

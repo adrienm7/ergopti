@@ -504,6 +504,29 @@ _Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
 	return ""
 }
 
+; Ends a boot whose files could not be installed, and says so twice: a line in
+; bootstrap.log, which outlives the dialog, then the dialog. The driver's own log is
+; not open yet, nor are its privacy rules, so the line holds the stage and Windows'
+; error number only: a detail may name the user's folder.
+; @param Stage {String} "folder", "workspace", "archive" or "installation".
+; @param Detail {String} What the user reads.
+; @param Err {Error} The failure, for its number; 0 without one.
+; @param Ports {Map} Test seams: "log" (Severity, Source, Text), "show" (Text), "exit" (Code).
+_Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {
+	if !(Ports is Map)
+		Ports := Map("log", LoggerAppendBootstrapLine,
+			; Fatal pre-boot errors precede i18n: its locale assets require this bundle.
+			"show", (Text) => Ui_MsgBox(Text, "", "Icon!"), "exit", ExitApp)
+	ErrorNumber := Err is OSError ? Err.Number : 0
+	try Ports["log"].Call("ERROR", "Bundle",
+		"The files of this build could not be installed (stage=" . Stage . ", error=" . ErrorNumber
+			. "); terminating without registering any hook.")
+	catch as LogErr
+		OutputDebug("[bundle] The failure could not be logged: " . LogErr.Message)
+	Ports["show"].Call("Bundle extraction failed (" . Stage . "): " . Detail)
+	Ports["exit"].Call(1)
+}
+
 ; Ensures the runtime assets are present and resolves ``_BundleDir``. Must be
 ; called before any code reads from ``_StaticDir`` or ``_VendorDir``. In dev
 ; mode it is a no-op and ``_BundleDir`` stays empty (callers must fall back
@@ -527,9 +550,7 @@ Bundle_Init() {
 	if (BundleDir == "") {
 		; Neither %LOCALAPPDATA% nor %USERPROFILE% resolved — the exe has no
 		; usable extraction root, so it cannot serve any runtime asset.
-		Ui_MsgBox("Bundle extraction failed: could not resolve the Local AppData directory.",
-			"", "Icon!")
-		ExitApp(1)
+		_Bundle_Fail("folder", "could not resolve the Local AppData directory.")
 	}
 	global _BundleDir := BundleDir
 
@@ -563,9 +584,7 @@ Bundle_Init() {
 	; Extract into a sibling staging directory.
 	try Workspace := _Bundle_AcquireWorkspace(BundleDir)
 	catch as Err {
-		; Fatal pre-boot errors precede i18n: its locale assets require this bundle.
-		Ui_MsgBox("Bundle extraction failed (workspace acquisition): " . Err.Message, "", "Icon!")
-		ExitApp(1)
+		_Bundle_Fail("workspace", Err.Message, Err)
 	}
 	TmpZip := Workspace["zip"]
 	try {
@@ -575,15 +594,11 @@ Bundle_Init() {
 	} catch as Err {
 		; The archive is private; a refused write must not adopt existing bytes.
 		_Bundle_RetireWorkspace(Workspace)
-		Ui_MsgBox("Bundle extraction failed (FileInstall): " . Err.Message,
-			"", "Icon!")
-		ExitApp(1)
+		_Bundle_Fail("archive", Err.Message, Err)
 	}
 	Failure := _Bundle_InstallArchive(BundleDir, Workspace)
-	if (Failure != "") {
-		Ui_MsgBox("Bundle extraction failed: " . Failure, "", "Icon!")
-		ExitApp(1)
-	}
+	if (Failure != "")
+		_Bundle_Fail("installation", Failure)
 	OutputDebug("[bundle] Extracted bundle version '" . BUNDLE_VERSION . "' to " . BundleDir)
 	ReloadTakeOver_Own(_Bundle_SweepAtBoot.Bind(BundleDir))
 }

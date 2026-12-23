@@ -8,3 +8,6 @@ enabled = false
 
 [shortcuts.key_combination_taps]
 alt_gr_then_left_alt = "ctrl_backspace"
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

@@ -547,6 +547,54 @@ function M.set_hold(key_id, kind, id)
 	return in_force
 end
 
+--- What the file keeps for a tap-dance slot.
+--- @param value string A hold-picker id for a hold, else a tap action; "" for none.
+--- @param is_hold boolean Whether the slot is a hold.
+--- @return string|nil stored The canonical form, nil when nothing here does it.
+local function stored_dance_slot(value, is_hold)
+	if value == "" or value == "none" then return value end
+	if is_hold then
+		-- The manager's canonical_hold knows the shipped hold picker.
+		for _, kind in ipairs({ "modifier", "layer" }) do
+			local canonical = _canonical_hold(kind, value)
+			if canonical and canonical ~= "" then return canonical end
+		end
+	end
+	return _is_tap_action(value) and value or nil
+end
+
+--- Sets one tap-dance slot of a key (a field of shared_file.toml [tap_dance]):
+--- a tap action for a tap slot; a hold-picker id (modifier combination or
+--- layer) or a tap action for a hold slot. "" removes the slot, so the key no
+--- longer waits for that count.
+--- @param key_id string
+--- @param field string One of the loader's tap_dance_fields().all.
+--- @param value string
+--- @param guard function|nil Original deferred editor, strict true required.
+--- @return boolean
+function M.set_dance_slot(key_id, field, value, guard)
+	if not valid_key(key_id, "set_dance_slot") then return false end
+	local fields = require("tap_hold.engine.loader").tap_dance_fields()
+	local slot_kind, count = require("tap_hold.engine.tap_dance_fields").classify(fields, field)
+	if count == nil or type(value) ~= "string" then
+		Logger.error(LOG, "set_dance_slot: '%s' is not a tap-dance slot — nothing written.", tostring(field))
+		return false
+	end
+	local stored = stored_dance_slot(value, slot_kind == "hold")
+	if stored == nil then
+		Logger.error(LOG, "set_dance_slot: '%s' is not an action here — nothing written.", tostring(value))
+		return false
+	end
+	return commit(key_id .. " " .. field .. " = " .. (stored == "" and "<none>" or stored), function(document, shapes)
+		local entry = key_entry(document, key_id, shapes)
+		-- An empty slot is absent, except over inherited defaults: absent, the
+		-- shipped slot would come back, as an empty hold does in set_hold.
+		local inherits = document.tap_hold.inherit_defaults == true
+		entry[field] = (stored ~= "" or inherits) and stored or nil
+		entry.enabled = nil
+	end, guard)
+end
+
 --- Makes a key itself again: its own key on a tap, no hold.
 --- @param key_id string
 --- @return boolean
