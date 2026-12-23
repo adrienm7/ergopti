@@ -72,9 +72,9 @@ modules, and the Unicode character names to the page that mounts it.
 - **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its
   modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one
   reached from another dead key.
-- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, 75 % boards, Apple's (the compact Magic
-  Keyboard, which a MacBook shares, and the one with keypad), ErgoDox, Moonlander, TypeMatrix 2030, Planck
-  (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a
+- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, and 75 % boards. Apple's are the compact
+  Magic Keyboard, which a MacBook shares, and the one with keypad. The others are ErgoDox, Moonlander, TypeMatrix
+  2030, Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a
   published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »
   board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,
   hands and fingers; never a character.
@@ -154,9 +154,10 @@ A page marks keys of its own through `options.keys`, by key id. The key `classes
 holds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say
 to assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A
 `badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says
-them in words. An `action` says what a key runs: `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start of
-the document', corner: 'q' }` draws a sign over words wrapped at a readable size, never squeezed (a soft hyphen says
-where a word breaks), and the character the key usually types in its corner. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
+them in words. An `action` says what a key runs, such as
+`{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. It draws the sign over the words,
+and the character the key usually types in its corner. The words wrap at a readable size and are never squeezed; a
+soft hyphen says where one breaks. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
 the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
 `layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
 
@@ -173,9 +174,9 @@ const keyboard = mountKeyviz(element, {
 });
 ```
 
-A page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`: the view model, the
-renderers and the moves between keys, without the shipped geometries, the `.keylayout` reader and the interactive
-board. It weighs about half, and draws the same.
+A page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`. It holds the view model,
+the renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader and the
+interactive board. It weighs about half, and draws the same.
 
 Without `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a
 page that wants the same rules).
