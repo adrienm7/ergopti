@@ -136,6 +136,9 @@ var _installedVersion = _hostString(window.__installed_version);
 // Locale key saying why this build cannot install a release (a source run, a
 // system package), or '' when it can.
 var _installBlockedKey = _hostKey(window.__install_blocked_key, INSTALL_BLOCKED_KEY);
+// The running system a release's stated minimum is compared with, { name, version }
+// (../minimum_system.js), or null when the host seeds none.
+var _runningSystem = window.__running_system || null;
 // The install the page asked for or the host reports:
 // { tag, channel, phase, reasonKey, backupPath, transfer }, or null.
 var _install = null;
@@ -772,8 +775,7 @@ function renderReleaseList() {
 
 	if (_releases.length === 0) {
 		var empty = document.createElement('li');
-		empty.style.cssText =
-			'color:' + ThemeTokens.color('grey-555') + ';font-size:12px;padding:16px 14px;';
+		empty.className = 'release-list-empty';
 		empty.textContent = _t('changelog_window.no_releases');
 		list.appendChild(empty);
 		return;
@@ -1083,14 +1085,18 @@ function _installRunning() {
  * The release of a feed-only list that the host's updater can install: the
  * newest release of the channel on screen, when the shared offer rule offers
  * it (a newer build of the installed channel, or a switch of channel). The
- * updater installs its channel's newest release only, so no other row has one.
+ * updater installs its channel's newest release this system can run, so no
+ * other row has one.
  * @return {?Object} Release record, or null.
  */
 function _handoffRelease() {
 	if (!_listFromFeed || !_feedHandoff || _installedVersion === null || _allReleases === null) {
 		return null;
 	}
-	var tags = _allReleases.map(function (release) {
+	var runnable = _allReleases.filter(function (release) {
+		return ReleaseMinimumSystem.refusal(release.body, _runningSystem) === null;
+	});
+	var tags = runnable.map(function (release) {
 		return release.tag_name;
 	});
 	var best = _channels.pickLatest(tags, _currentChannel, ReleaseVersionOrder.compare);
@@ -1102,7 +1108,14 @@ function _handoffRelease() {
 		_channels.channelForTag(_installedVersion),
 		ReleaseVersionOrder.compare
 	);
-	return offered ? _allReleases[best] : null;
+	return offered ? runnable[best] : null;
+}
+
+/** Why the selected release cannot be installed, in the page's language, or ''. */
+function _installRefusalText(release) {
+	if (_installBlockedKey !== '') return _t(_installBlockedKey) || '';
+	var template = _t('update_check.needs_system') || '';
+	return ReleaseMinimumSystem.sentence(template, release, _runningSystem);
 }
 
 /** Fills a template's {tag} and {path} placeholders. */
@@ -1157,13 +1170,14 @@ function _renderInstallControls() {
 	var offered = release !== null && release !== undefined && _installedVersion !== null;
 	var installed = offered && _isInstalled(release);
 	var handoff = offered && !installed && release === _handoffRelease();
+	var refusal = offered && !installed ? _installRefusalText(release) : '';
 	if (button) {
 		var shown = offered && !installed;
 		button.style.display = shown ? 'block' : 'none';
 		if (shown) {
 			button.textContent = _t(_installLabelKey(release)) || '';
-			button.disabled = _installBlockedKey !== '' || _installRunning();
-			button.title = _installBlockedKey !== '' ? _t(_installBlockedKey) || '' : '';
+			button.disabled = refusal !== '' || _installRunning();
+			button.title = refusal;
 		} else {
 			// Hidden, it still says what it does: an empty button has no name (WCAG 4.1.2).
 			button.textContent = _t('changelog_window.install_release') || '';
@@ -1172,19 +1186,18 @@ function _renderInstallControls() {
 	if (note) {
 		var noteKey = installed
 			? 'changelog_window.installed_note'
-			: offered && _installBlockedKey !== ''
-				? _installBlockedKey
-				: handoff
-					? 'changelog_window.install_handoff_note'
-					: '';
-		note.style.display = noteKey ? 'block' : 'none';
-		note.textContent = noteKey ? _t(noteKey) || '' : '';
+			: handoff
+				? 'changelog_window.install_handoff_note'
+				: '';
+		var noteText = refusal || (noteKey ? _t(noteKey) || '' : '');
+		note.style.display = noteText ? 'block' : 'none';
+		note.textContent = noteText;
 	}
 	var panel = document.getElementById('install-panel');
 	var text = document.getElementById('install-text');
 	var retryButton = document.getElementById('btn-install-retry');
 	if (panel) panel.style.display = _install ? 'flex' : 'none';
-	if (panel) panel.className = _install && _install.phase === 'failed' ? 'failed' : '';
+	if (panel) panel.classList.toggle('failed', _install !== null && _install.phase === 'failed');
 	var statusText = _install ? _installStatusText() : '';
 	if (text) text.textContent = statusText;
 	var status = document.getElementById('install-status');
@@ -1217,7 +1230,7 @@ function _renderInstallControls() {
 function requestInstall() {
 	var release = _selectedIndex >= 0 ? _releases[_selectedIndex] : null;
 	if (!release || _installedVersion === null || _isInstalled(release)) return;
-	if (_installBlockedKey !== '' || _installRunning()) return;
+	if (_installRefusalText(release) !== '' || _installRunning()) return;
 	if (release === _handoffRelease()) {
 		_postHandoff(release.tag_name, _currentChannel);
 		return;
@@ -1431,6 +1444,7 @@ function setInstallContext(context) {
 	if (Object.prototype.hasOwnProperty.call(context, 'backup')) {
 		_restorable = _hostBackup(context.backup);
 	}
+	if (context.system && typeof context.system === 'object') _runningSystem = context.system;
 	_adoptPendingInstall(_hostPendingInstall(context.pending));
 	renderReleaseList();
 	if (_selectedIndex >= 0) {
@@ -1466,7 +1480,7 @@ function _renderRestoreBanner() {
 	if (!banner) return;
 	var visible = _restorable !== null || _restoreState === 'failed';
 	banner.style.display = visible ? 'flex' : 'none';
-	banner.className = _restoreState === 'failed' ? 'failed' : '';
+	banner.classList.toggle('failed', _restoreState === 'failed');
 	var text = document.getElementById('restore-text');
 	if (text) {
 		var key = 'changelog_window.restore_available';

@@ -1111,7 +1111,7 @@ LayoutManager_Open(*) {
 	SessionEpoch := _LayMgrWeb_SessionEpoch
 	_LayMgrWeb_ResetDone := false
 	g := _LayMgrWeb_NewWindow()
-	g.BackColor := "0x1e1e1e"
+	g.BackColor := WebView_PageBackground()
 	g.MarginX := 0
 	g.MarginY := 0
 	Placeholder := g.Add("Text", "x0 y0 w720 h560", "")

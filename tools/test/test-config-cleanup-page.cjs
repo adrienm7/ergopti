@@ -14,14 +14,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createClassList } = require('./support/class-list.cjs');
 const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared');
 const page = path.join(shared, 'ui/config_cleanup');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const elements = {};
 
 /** Minimal DOM whose text assignment clears children, as the browser does. */
-function element() {
+function element(classes = '') {
 	return {
+		classList: createClassList(classes),
 		children: [],
 		listeners: {},
 		disabled: false,
@@ -45,7 +47,7 @@ function element() {
 	};
 }
 for (const match of html.matchAll(/<\w+[^>]*\bid="([^"]+)"[^>]*>/g)) {
-	elements[match[1]] = element();
+	elements[match[1]] = element((/\bclass="([^"]*)"/.exec(match[0]) || [])[1]);
 	elements[match[1]].disabled = /\bdisabled\b/.test(match[0]);
 }
 const messages = [];
@@ -143,16 +145,18 @@ sandbox.receiveConfigCleanup({
 assert.equal(elements.keys.children.length, 0);
 assert.equal(elements.settings.hidden, true, 'an empty list panel is not shown');
 assert.ok(elements.status.textContent.includes('/config.backup.toml'));
+assert.equal(elements.status.classList.value, 'cleanup-status removed', 'the state adds its class');
 assert.equal(elements['btn-clean'].disabled, true);
 sandbox.receiveConfigCleanup({ ...ready, status: 'empty', keys: [] });
 assert.equal(elements.settings.hidden, true, 'an empty answer is not pushed below an empty panel');
 assert.ok(elements.status.textContent.includes('/config.toml'));
+assert.equal(elements.status.classList.value, 'cleanup-status', 'the next state drops it');
 elements['btn-close'].click();
 assert.equal(messages.at(-1).action, 'close');
 // Field report 2026-12-19: « all settings are used » and « nothing to clean » sat in a scrolling box under an empty
 // panel. The status text never scrolls; the list panel shrinks instead.
 const css = fs.readFileSync(path.join(page, 'style.css'), 'utf8');
-const statusRule = /#status \{([^}]*)\}/.exec(css)[1];
+const statusRule = /\.cleanup-status \{([^}]*)\}/.exec(css)[1];
 assert.ok(!/max-height|overflow:\s*auto/.test(statusRule), 'the status message must not scroll');
 // The browser hides [hidden] unless a rule gives the element a display of its own.
 const showsPanel = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some(

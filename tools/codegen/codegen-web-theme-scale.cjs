@@ -20,6 +20,15 @@
  *    contrast below its contract for the configured hues, stops the build.
  * 2. Pure core: `buildScale()` and `contractFailures()` take the parsed source
  *    (hues overridable), so the hue-sweep test runs the generator's own code.
+ * 3. A category (red, teal, ...) is one hue in the source; its series, title,
+ *    ink and deep fill come from the shared steps, and its contracts are
+ *    measured on the tint a page lays under the text, as the eye sees it.
+ * 4. A palette validated as a set (the charts') is copied, not derived; its
+ *    contracts are measured like the others.
+ *
+ * The Windows host paints a window before its page answers: the canvas of both
+ * appearances also goes into windows/_generated/page_background.ahk, so that
+ * first colour is the page's own.
  *
  * USAGE:  node {tools.codegen}/codegen-web-theme-scale.cjs
  * ==============================================================================
@@ -32,11 +41,13 @@ const path = require('node:path');
 const toml = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { oklchToHex, contrast } = require('../lib/oklch.cjs');
+const { oklchToHex, contrast, channels, veiled } = require('../lib/oklch.cjs');
 
 const SOURCE = shared('core', 'ui', 'data', 'web_theme_scale.toml');
 const TARGET = shared('ui', '_generated', 'theme_scale.css');
+const AHK_TARGET = repoPaths.abs('ergoptia.windows', '_generated', 'page_background.ahk');
 const APPEARANCES = ['light', 'dark'];
+const HEX = /^#[0-9a-f]{6}$/;
 
 /** Reads and parses the scale source. */
 function readSource() {
@@ -74,7 +85,36 @@ function buildScale(source, hues = {}) {
 			scale[appearance][role.name] = oklchToHex(lightness, f.chroma * share, f.hue);
 		}
 	}
+	for (const [category, hue] of Object.entries(source.categories.hue))
+		for (const [step, look] of Object.entries(source.categories.steps))
+			for (const appearance of APPEARANCES) {
+				const [lightness, chroma] = look[appearance];
+				const share = source.categories.share[category] ?? 1;
+				scale[appearance][`${category}-${step}`] = oklchToHex(lightness, chroma * share, hue);
+			}
+	for (const [name, pair] of Object.entries(source.fixed)) {
+		if (pair.length !== APPEARANCES.length || !pair.every((hex) => HEX.test(hex)))
+			throw new Error(`web_theme_scale.toml: fixed "${name}" needs a light and a dark #rrggbb`);
+		APPEARANCES.forEach((appearance, index) => {
+			scale[appearance][name] = pair[index];
+		});
+	}
 	return scale;
+}
+
+/** Every contract as a pair of role names, the categories' ones spelled out. */
+function* contracts(source) {
+	for (const { fore, back, min } of source.contract)
+		for (const ground of back) yield { fore, back: ground, min };
+	for (const category of Object.keys(source.categories.hue))
+		for (const { fore, back, min, veil } of source.categories.contract)
+			for (const ground of back)
+				yield {
+					fore: `${category}-${fore}`,
+					back: ground,
+					min,
+					veil: { of: `${category}-series`, share: veil }
+				};
 }
 
 /**
@@ -85,23 +125,34 @@ function buildScale(source, hues = {}) {
  */
 function contractFailures(source, scale) {
 	const failures = [];
-	for (const appearance of APPEARANCES)
-		for (const c of source.contract)
-			for (const back of c.back) {
-				const [fg, bg] = [scale[appearance][c.fore], scale[appearance][back]];
-				if (!fg || !bg)
-					throw new Error(`web_theme_scale.toml: contract ${c.fore}/${back} names no role`);
-				const ratio = contrast(fg, bg);
-				if (ratio < c.min)
-					failures.push(`${appearance} ${c.fore} on ${back}: ${ratio.toFixed(2)} < ${c.min}`);
-			}
+	APPEARANCES.forEach((appearance, index) => {
+		const roles = scale[appearance];
+		for (const { fore, back, min, veil } of contracts(source)) {
+			if (!roles[fore] || !roles[back])
+				throw new Error(`web_theme_scale.toml: contract ${fore}/${back} names no role`);
+			const ground = veil ? veiled(roles[veil.of], roles[back], veil.share[index]) : roles[back];
+			const ratio = contrast(roles[fore], ground);
+			if (ratio < min)
+				failures.push(`${appearance} ${fore} on ${back}: ${ratio.toFixed(2)} < ${min}`);
+		}
+	});
 	return failures;
 }
 
-/** The custom properties of one appearance, one per line. */
+/** The roles whose channels are written too, for a page's translucent tints and the charts. */
+const TINTED = /^(text|on-night|shadow)$|-series$/;
+
+/**
+ * The custom properties of one appearance, one per line. A tinted role also
+ * gets « --scale-<role>-rgb: r, g, b », since no floor engine can derive a
+ * translucent colour from a hex value.
+ */
 function properties(roles, indent) {
 	return Object.entries(roles)
-		.map(([name, hex]) => `${indent}--scale-${name}: ${hex};`)
+		.flatMap(([name, hex]) => [
+			`${indent}--scale-${name}: ${hex};`,
+			...(TINTED.test(name) ? [`${indent}--scale-${name}-rgb: ${channels(hex).join(', ')};`] : [])
+		])
 		.join('\n');
 }
 
@@ -127,6 +178,25 @@ function render(scale) {
 	].join('\n');
 }
 
+/** The AutoHotkey text of the pages' canvas; its BOM is what AHK sources carry. */
+function renderAhk(scale) {
+	const colour = (appearance) => `"0x${scale[appearance].canvas.slice(1)}"`;
+	return [
+		'\uFEFF; _generated/page_background.ahk',
+		'; AUTO-GENERATED from _shared/core/ui/data/web_theme_scale.toml.',
+		'; DO NOT EDIT BY HAND: run `npm run gen` to refresh.',
+		'#Requires AutoHotkey v2.0',
+		'',
+		"; The canvas of the app's pages, as Gui.BackColor takes it.",
+		'; @param {Boolean} Dark The appearance.',
+		'; @returns {String} "0xRRGGBB".',
+		'PageBackgroundOf(Dark) {',
+		`\treturn Dark ? ${colour('dark')} : ${colour('light')}`,
+		'}',
+		''
+	].join('\n');
+}
+
 function main() {
 	const source = readSource();
 	const scale = buildScale(source);
@@ -135,6 +205,7 @@ function main() {
 		throw new Error(`web theme scale misses its contracts:\n  ${failures.join('\n  ')}`);
 	fs.mkdirSync(path.dirname(TARGET), { recursive: true });
 	fs.writeFileSync(TARGET, render(scale), 'utf8');
+	fs.writeFileSync(AHK_TARGET, renderAhk(scale), 'utf8');
 	console.log(`[codegen-web-theme-scale] wrote ${path.relative(repoPaths.REPO_ROOT, TARGET)}`);
 }
 

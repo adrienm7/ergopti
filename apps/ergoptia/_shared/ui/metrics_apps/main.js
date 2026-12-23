@@ -281,13 +281,13 @@ function updateCharts(appsArray, aggregatedData) {
 				scales: {
 					y: {
 						beginAtZero: true,
-						grid: { color: 'rgba(255,255,255,0.1)' },
-						ticks: { color: ThemeTokens.color('grey-ccc'), callback: (val) => val + 'h' }
+						grid: { color: ThemeTokens.color('metrics-border') },
+						ticks: { color: ThemeTokens.color('metrics-text-muted'), callback: (val) => val + 'h' }
 					},
 					x: {
 						grid: { display: false },
 						ticks: {
-							color: ThemeTokens.color('grey-ccc'),
+							color: ThemeTokens.color('metrics-text-muted'),
 							maxRotation: 30,
 							minRotation: 0,
 							padding: 4
@@ -326,7 +326,7 @@ function updateCharts(appsArray, aggregatedData) {
 				responsive: true,
 				maintainAspectRatio: false,
 				plugins: {
-					legend: { position: 'right', labels: { color: ThemeTokens.color('grey-ccc') } },
+					legend: { position: 'right', labels: { color: ThemeTokens.color('metrics-text-muted') } },
 					tooltip: { callbacks: { label: HHMM_TOOLTIP } }
 				}
 			}
@@ -383,12 +383,12 @@ function updateCharts(appsArray, aggregatedData) {
 					x: {
 						stacked: true,
 						grid: { display: false },
-						ticks: { color: ThemeTokens.color('grey-ccc') }
+						ticks: { color: ThemeTokens.color('metrics-text-muted') }
 					},
 					y: {
 						stacked: true,
-						grid: { color: 'rgba(255,255,255,0.1)' },
-						ticks: { color: ThemeTokens.color('grey-ccc'), callback: (val) => val + 'h' }
+						grid: { color: ThemeTokens.color('metrics-border') },
+						ticks: { color: ThemeTokens.color('metrics-text-muted'), callback: (val) => val + 'h' }
 					}
 				}
 			}
@@ -807,11 +807,14 @@ function renderDashboard() {
 						tooltip: { callbacks: { label: formatCpmTooltip } }
 					},
 					scales: {
-						x: { grid: { display: false }, ticks: { color: ThemeTokens.color('grey-ccc') } },
+						x: {
+							grid: { display: false },
+							ticks: { color: ThemeTokens.color('metrics-text-muted') }
+						},
 						y: {
 							beginAtZero: true,
-							grid: { color: 'rgba(255,255,255,0.08)' },
-							ticks: { color: ThemeTokens.color('grey-ccc') }
+							grid: { color: ThemeTokens.color('metrics-border') },
+							ticks: { color: ThemeTokens.color('metrics-text-muted') }
 						}
 					}
 				}

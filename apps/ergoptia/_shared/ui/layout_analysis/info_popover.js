@@ -161,7 +161,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		const strings = window._i18n_strings || {};
 		const values = {};
 		for (const [name, value] of Object.entries(error.values || {})) {
-			const label = Object.hasOwn(NAMED_VALUES, name)
+			const label = Object.prototype.hasOwnProperty.call(NAMED_VALUES, name)
 				? `layout_analysis.${NAMED_VALUES[name]}.${value}`
 				: null;
 			if (label !== null && typeof strings[label] === 'string') values[name] = strings[label];
@@ -329,7 +329,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	 */
 	function analyserUnit(analyser) {
 		if (analyser.unit === PERCENT) return PERCENT;
-		if (!Object.hasOwn(ANALYSER_UNITS, analyser.unit))
+		if (!Object.prototype.hasOwnProperty.call(ANALYSER_UNITS, analyser.unit))
 			throw new Error(
 				`layout_analysis: analyser ${analyser.id} has no words for unit ${analyser.unit}`
 			);
@@ -403,7 +403,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	function formulaOf(item) {
 		if (item === SCORE_ITEM) return SCORE_FORMULA;
 		const metrics = window.LAYOUT_ANALYSIS && window.LAYOUT_ANALYSIS.METRICS;
-		if (!metrics || !Object.hasOwn(metrics, item)) return null;
+		if (!metrics || !Object.prototype.hasOwnProperty.call(metrics, item)) return null;
 		if (OWN_FORMULAS.includes(item)) return item;
 		if (SHARE_FORMULAS.includes(metrics[item].of)) return metrics[item].of;
 		throw new Error(`layout_analysis: metric ${item} has no formula`);
@@ -413,7 +413,9 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	function nameOf(item) {
 		if (item === SCORE_ITEM) return t('layout_analysis.table.score');
 		const metrics = window.LAYOUT_ANALYSIS && window.LAYOUT_ANALYSIS.METRICS;
-		return metrics && Object.hasOwn(metrics, item) ? t(`layout_analysis.metric.${item}`) : null;
+		return metrics && Object.prototype.hasOwnProperty.call(metrics, item)
+			? t(`layout_analysis.metric.${item}`)
+			: null;
 	}
 
 	/** The values a formula quotes, written the page's way, from the data. */
@@ -453,8 +455,9 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	}
 
 	function build() {
-		// A non-modal dialog (show(), not showModal()): the page stays usable
-		// beside it, Escape and « Close » end it and give the focus back.
+		// A non-modal dialog: the page stays usable beside it, Escape and
+		// « Close » end it and give the focus back. Its open attribute shows it,
+		// since the WebKit of macOS 11 knows neither show() nor close().
 		popover = el('dialog', 'la-popover');
 		popover.id = POPOVER_ID;
 		popover.hidden = true;
@@ -639,7 +642,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 				ownerPlace.push({ scope, rank: twinsIn(scope, trigger).indexOf(trigger) });
 		trigger.setAttribute('aria-expanded', 'true');
 		popover.hidden = false;
-		if (!popover.open) popover.show();
+		popover.setAttribute('open', '');
 		const box = trigger.getBoundingClientRect();
 		const page = document.documentElement.clientWidth;
 		const width = Math.min(POPOVER_WIDTH_PX, page - 2 * POPOVER_GUTTER_PX);
@@ -658,7 +661,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 	function hide(restore = true) {
 		if (!popover || popover.hidden) return;
 		popover.hidden = true;
-		if (popover.open) popover.close();
+		popover.removeAttribute('open');
 		const previous = successor();
 		owner = null;
 		ownerPlace = null;

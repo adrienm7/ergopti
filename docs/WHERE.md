@@ -228,6 +228,7 @@ Finds, checks and installs the app's new releases on each update channel, with t
 - The module: [`packages/services/updater`](../packages/services/updater)
 - Add or change an update channel: [`packages/services/updater/catalog/common/channels.json`](../packages/services/updater/catalog/common/channels.json)
 - Change an updater default (check interval, budgets): [`packages/services/updater/catalog/common/defaults.json`](../packages/services/updater/catalog/common/defaults.json)
+- Raise the oldest system a release runs on: [`packages/services/updater/catalog/common/minimum_system.json`](../packages/services/updater/catalog/common/minimum_system.json)
 - Change how release versions are ordered: [`packages/services/updater/src/common/data/version.js`](../packages/services/updater/src/common/data/version.js)
 - Change the shared release parsing and install engine: [`packages/services/updater/src/common/engine`](../packages/services/updater/src/common/engine)
 

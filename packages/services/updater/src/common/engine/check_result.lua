@@ -31,6 +31,9 @@
 ---    path with Report and the log). The network side reuses the kind of the
 ---    cause in core/network/data/managed_network.json, so every OS and every
 ---    network feature reads the same table.
+--- 6. A release this system cannot run is never offered: the check answers with
+---    the newest one it can run, and names the one it withheld and what that
+---    needs (result.withheld), so the user knows why nothing newer comes.
 --- ==============================================================================
 
 local Parser = require("updater.engine.release_parser")
@@ -127,9 +130,48 @@ function M.failure_key(reason, evidence)
 	return key
 end
 
+--- Picks the release of a channel this computer is offered: the newest whose
+--- files it can install and whose minimum system it reaches. The one rule of the
+--- manual check, the macOS schedule and the Linux updater.
+--- @param chunks table Release objects JSON, in list order.
+--- @param tags table Their tags.
+--- @param opts table { registry, channel, current, installed, carries?, system_refusal?, on_skipped? }:
+---   carries(chunk) and on_skipped(tags) as for classify(); system_refusal(chunk)
+---   returns why this system cannot run a release (minimum_system.refusal), or nil.
+--- @return number|nil best Position of the offered release.
+--- @return table|nil withheld { tag, name, minimum, current }: the newest release
+---   that would have been offered but for this system.
+function M.select(chunks, tags, opts)
+	local refusals, skipped = {}, {}
+	local best, passed = opts.registry.pick_latest_with(tags, opts.channel, function(index)
+		if opts.carries and opts.carries(chunks[index]) ~= true then return false end
+		refusals[index] = opts.system_refusal and opts.system_refusal(chunks[index]) or nil
+		return refusals[index] == nil
+	end)
+	local withheld = nil
+	for _, index in ipairs(passed) do
+		local refusal, tag = refusals[index], tags[index]
+		if not refusal then
+			skipped[#skipped + 1] = tag
+		elseif not withheld and opts.registry.should_offer(tag, opts.current, opts.channel, opts.installed) then
+			withheld = { tag = tag, name = refusal.name, minimum = refusal.minimum, current = refusal.current }
+		end
+	end
+	if #skipped > 0 and opts.on_skipped then opts.on_skipped(skipped) end
+	return best, withheld
+end
+
+--- The English log line of a withheld release, the same on every Lua driver.
+--- @param withheld table M.select()'s second result.
+--- @return string
+function M.withheld_line(withheld)
+	return string.format("Release %s needs %s %s and this computer has %s: it is not offered.",
+		withheld.tag, withheld.name, withheld.minimum, withheld.current)
+end
+
 --- Classifies one release list for a manual check of one channel.
 --- @param body string Raw GitHub releases array JSON.
---- @param opts table { registry, channel, current, installed, check_only?, carries?, on_skipped? }:
+--- @param opts table { registry, channel, current, installed, check_only?, carries?, system_refusal?, on_skipped? }:
 ---   the channel interpreter, the checked channel, the installed version and
 ---   its channel. check_only marks a list read from the public Atom feed: it
 ---   names tags only, so an available release is announced but cannot be
@@ -139,9 +181,11 @@ end
 ---   (registry.pick_latest_with), the same one the driver's updater offers, and
 ---   on_skipped(tags) receives the newer tags passed over, newest first. The
 ---   other channels are listed by the same predicate. A feed list names no
----   assets, so it ignores carries.
---- @return table result { state, channel, current, latest?, release?, others, check_only? }
----   where release is the JSON object of the offered or latest release.
+---   assets, so it ignores carries. system_refusal(chunk), as for select(), is
+---   asked of both lists: the feed states each release's minimum system too.
+--- @return table result { state, channel, current, latest?, release?, others, check_only?, withheld? }
+---   where release is the JSON object of the offered or latest release and
+---   withheld is select()'s second result.
 function M.classify(body, opts)
 	local registry = opts.registry
 	-- One decode of the list gives every release's tag and date: the list is
@@ -152,24 +196,20 @@ function M.classify(body, opts)
 	-- An API list names each release's assets: the other channels are listed
 	-- by the releases this platform can install, as the checked one is offered
 	local filtered = type(opts.carries) == "function" and opts.check_only ~= true
-	local function carries(index) return opts.carries(chunks[index]) == true end
+	local function admits(index)
+		if filtered and opts.carries(chunks[index]) ~= true then return false end
+		return not (opts.system_refusal and opts.system_refusal(chunks[index]))
+	end
 	local result = {
 		channel = opts.channel,
 		current = opts.current,
-		others  = registry.newer_elsewhere(releases, opts.channel, opts.current, filtered and carries or nil),
+		others  = registry.newer_elsewhere(releases, opts.channel, opts.current, admits),
 	}
 	local best
-	if filtered then
-		local skipped
-		best, skipped = registry.pick_latest_with(tags, opts.channel, carries)
-		if #skipped > 0 and type(opts.on_skipped) == "function" then
-			local names = {}
-			for position, index in ipairs(skipped) do names[position] = tags[index] end
-			opts.on_skipped(names)
-		end
-	else
-		best = registry.pick_latest(tags, opts.channel)
-	end
+	best, result.withheld = M.select(chunks, tags, {
+		registry = registry, channel = opts.channel, current = opts.current, installed = opts.installed,
+		carries = filtered and opts.carries or nil, system_refusal = opts.system_refusal, on_skipped = opts.on_skipped,
+	})
 	if not best then
 		result.state = "no_release"
 		return result

@@ -10,7 +10,8 @@
 ; the clipboard back. All of it comes before the editor takes the focus.
 ;
 ; FEATURES & RATIONALE:
-; 1. With no text from any of the three the shortcut is the toggle it always was. Each wait is bounded
+; 1. With no text from any of the three an empty form opens, or an editor already
+;    open is toggled. Each wait is bounded
 ;    by hotstrings.editor_selection_timeout_ms, which stays under what a user feels.
 ; 2. A field that says it holds no selection is not copied from: VS Code copies
 ;    its whole line then. An empty field is not believed (VS Code shows one until
@@ -25,7 +26,7 @@
 ; Runs the shortcut that opens the editor.
 ; @param {Func} Toggle The window toggle, run when there is no text.
 ; @param {Map} Ports Test ports: "in_editor", "may_copy", "secure", "field",
-;   "capture", "arm", "typed", "open".
+;   "capture", "arm", "typed", "is_open", "open".
 HotstringEditorShortcut_Run(Toggle, Ports := 0) {
 	HotstringEditorShortcut(Toggle, (Ports is Map) ? Ports : HotstringEditorShortcut.DefaultPorts()).Start()
 }
@@ -49,6 +50,7 @@ class HotstringEditorShortcut {
 			"capture", GetSelectionAsync,
 			"arm", _HsTplArmOnce,
 			"typed", TypedWord_Find,
+			"is_open", _HSES_IsOpen,
 			"open", HsEdWeb_OpenWithIntent
 		)
 	}
@@ -106,8 +108,11 @@ class HotstringEditorShortcut {
 			Text := this.Typed, Source := "typed", HasText := true
 		try LoggerDebug("HsEditor", "Selection for a new hotstring: {1} ({2}).",
 			TooLong ? "too_long" : HasText ? Source : "none", How)
-		if !TooLong && !HasText
-			return this.Toggle.Call()
+		if !TooLong && !HasText {
+			if this.Ports["is_open"].Call()
+				return this.Toggle.Call()
+			Text := "", Source := "none"
+		}
 		this.Ports["open"].Call("{" . _HSP_Pair("kind", "create") . "," . _HSP_Pair("trigger", "") . ","
 			. _HSP_Pair("output", TooLong ? "" : Text) . "," . _HSP_Pair("source", Source)
 			. (TooLong ? ',"too_long":true' : "") . "}")
@@ -118,6 +123,11 @@ class HotstringEditorShortcut {
 _HSES_InEditor() {
 	global _HsEdWeb_Gui
 	return IsSet(_HsEdWeb_Gui) && _HsEdWeb_Gui is Gui && WIGetForegroundHwnd() == _HsEdWeb_Gui.Hwnd
+}
+
+_HSES_IsOpen() {
+	global _HsEdWeb_Gui
+	return IsSet(_HsEdWeb_Gui) && _HsEdWeb_Gui is Gui
 }
 
 ; Whether Ctrl+C takes a text in the window in front.

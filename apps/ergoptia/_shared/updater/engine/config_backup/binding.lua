@@ -1,4 +1,4 @@
---- _shared/updater/engine/config_backup_binding.lua
+--- _shared/updater/engine/config_backup/binding.lua
 
 --- ==============================================================================
 --- MODULE: Configuration Backup Binding (Shared)
@@ -6,7 +6,7 @@
 --- The assembly both drivers' updater/engine/config_backup.lua used to repeat:
 --- read the `config_backup` rules from the shared updater defaults, refuse with
 --- one logged line when they are unusable, resolve the roots, honour the test
---- seam, and hand the pieces to the shared owner (updater/engine/config_backup_core.lua).
+--- seam, and hand the pieces to the shared owner (updater/engine/config_backup/core.lua).
 --- What stays in a driver is what only it can know: how a folder is listed and a
 --- file read or published, the clock, where the shared defaults are read from,
 --- and which roots exist (macOS has the configuration folder; Linux adds the
@@ -21,7 +21,7 @@
 ---    loads in a test that builds no driver paths.
 --- ==============================================================================
 
-local Shared = require("updater.engine.config_backup_core")
+local Shared = require("updater.engine.config_backup.core")
 
 local M = {}
 

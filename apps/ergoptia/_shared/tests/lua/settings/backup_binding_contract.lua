@@ -4,7 +4,7 @@
 --- MODULE: Configuration Backup Binding Contract
 --- DESCRIPTION:
 --- Pins what both drivers' updater/engine/config_backup.lua share through
---- updater/engine/config_backup_binding.lua: the rules come from the shared updater
+--- updater/engine/config_backup/binding.lua: the rules come from the shared updater
 --- defaults, an unusable rule block or an unresolvable root is refused with one
 --- logged error and no guess, the test seam wins over the driver's own ports, and
 --- the owner is rebuilt on every call because the configuration folder can move.
@@ -24,7 +24,7 @@ local M = {}
 ---              "link_dir", "fifo", "link_fifo", "link_dangling", "link_loop") and calls body(list, root).
 --- }
 function M.register(helpers, env)
-	local Binding = require("updater.engine.config_backup_binding")
+	local Binding = require("updater.engine.config_backup.binding")
 
 	local function logger()
 		local double = { errors = {} }
