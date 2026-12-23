@@ -231,6 +231,65 @@ helpers.describe("resident focus worker: causal publication", function()
 		helpers.assert_true(subscribed["object:state-changed:focused"], "a focus change is an event")
 	end)
 
+	--- A worker whose held ordinary field silently became a password field.
+	local function silently_hidden()
+		local state = Fixture.new()
+		state.clear_handles() -- The field is found by a scan, as at startup.
+		state.publish()
+		helpers.assert_eq(state.messages[#state.messages].role, 61)
+		state.silent_role_change("A", 40)
+		return state, #state.messages
+	end
+
+	helpers.it("(focus-silent-role) the first character typed withdraws a field that became a password field without an event", function()
+		local state, before = silently_hidden()
+		state.caret_moved("A")
+		state.run_idle()
+		helpers.assert_eq(state.messages[before + 1].kind, "unknown", "the ordinary receipt is withdrawn before anything else")
+		helpers.assert_eq(state.caret_reads, 0, "no caret of a field whose verdict is unknown")
+		state.publish()
+		helpers.assert_eq(state.messages[#state.messages].role, 40, "the same object now answers as a password field")
+		local settled = #state.messages
+		state.now = state.now + 1000 -- Past the caret read interval.
+		state.caret_moved("A")
+		state.run_idle()
+		for index = settled + 1, #state.messages do
+			helpers.assert_eq(state.messages[index].kind, "caret", "the held role is the new one: no second withdrawal")
+		end
+	end)
+
+	helpers.it("(focus-silent-role) an untouched field is asked once per lease, not on every heartbeat", function()
+		local state, before = silently_hidden()
+		state.beat(250); state.beat(250); state.beat(250)
+		helpers.assert_eq(state.failed, nil, "the heartbeat runs")
+		helpers.assert_eq(state.role_reads, 0, "a heartbeat within the lease asks the application nothing")
+		state.beat(250)
+		helpers.assert_eq(state.role_reads, 1)
+		helpers.assert_eq(state.messages[#state.messages].kind, "unknown", "the stale receipt is withdrawn")
+		for index = before + 1, #state.messages - 1 do helpers.assert_eq(state.messages[index].kind, "heartbeat") end
+	end)
+
+	helpers.it("(focus-silent-role) an application too busy to answer keeps its receipt", function()
+		local state = Fixture.new()
+		state.clear_handles()
+		state.publish()
+		state.busy = true
+		state.beat(1000)
+		helpers.assert_eq(state.role_reads, 1)
+		helpers.assert_eq(state.messages[#state.messages].kind, "heartbeat", "silence is no news of the field")
+	end)
+
+	helpers.it("(focus-silent-role) a new title carries the role the field has now", function()
+		local state = Fixture.new()
+		state.publish()
+		state.role_change("A", 40)
+		state.publish()
+		state.retitle("Sign in")
+		local message = state.messages[#state.messages]
+		helpers.assert_eq(message.kind, "title")
+		helpers.assert_eq(message.role, 40, "a title must not bring back the ordinary role")
+	end)
+
 	helpers.it("(focus-publication) ignores child names and preserves an unchanged ordinary positive", function()
 		local state = Fixture.new()
 		state.during_check = state.child_name
