@@ -1148,8 +1148,8 @@
 							}
 						],
 						"returns": {
-							"type": "{layout: object, keyboard: string, metrics: Object<string, number>, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, incomplete: boolean, [part: string]: any}",
-							"description": "Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity and referenceBasis: QWERTY's measures on the same table and options, which the mark reads the score against (score())."
+							"type": "{layout: object, keyboard: string, metrics: Object<string, number>, incomplete: boolean, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, [part: string]: any}",
+							"description": "Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity and referenceBasis (QWERTY's measures on the same table and options, which the mark reads the score against: score())."
 						},
 						"throws": [],
 						"deprecated": false,
@@ -7615,8 +7615,8 @@
 							}
 						],
 						"returns": {
-							"type": "LayoutModel",
-							"description": ""
+							"type": "{name: string, convention: string, layers: {id: string, index: number, modifiers: object[]}[], combinations: Object<string, string>, keys: Object<string, Object<string, {kind: string, text?: string, state?: string, terminator?: string}>>, deadKeys: Object<string, {state: string, terminator: string, keys: Object<string, Object<string, object>>}>, unmappedCodes: number[]}",
+							"description": "keys: W3C code → layer id → cell, {kind: 'text'|'control', text} or {kind: 'dead', state, terminator}; deadKeys: by dead-key state."
 						},
 						"throws": [
 							"On an unknown convention or a broken reference."
@@ -7644,7 +7644,7 @@
 							}
 						],
 						"returns": {
-							"type": "LayoutModel",
+							"type": "ReturnType<typeof buildLayoutModel>",
 							"description": "The layout model."
 						},
 						"throws": [],

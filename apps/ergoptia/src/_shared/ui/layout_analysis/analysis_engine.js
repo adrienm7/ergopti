@@ -2950,13 +2950,11 @@ var LAYOUT_ANALYSIS = (function () {
 	 *   'best' (the default) types each character the way that costs least in
 	 *   its context and uses the multi-character outputs that save keystrokes
 	 *   (planTyping); 'fixed' types each its cheapest way out of context.
-	 * @returns {{layout: object, keyboard: string, metrics: Object<string, number>,
-	 *   score: {total: number, reference: number, mark: number,
-	 *   contributions: Object<string, number>}, incomplete: boolean, [part: string]: any}}
-	 *   Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage,
-	 *   trigramClasses, keys, typing, simplicity and referenceBasis: QWERTY's
-	 *   measures on the same table and options, which the mark reads the
-	 *   score against (score()).
+	 * @returns {{layout: object, keyboard: string, metrics: Object<string, number>, incomplete: boolean,
+	 *   score: {total: number, reference: number, mark: number, contributions: Object<string, number>},
+	 *   [part: string]: any}} Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage,
+	 *   trigramClasses, keys, typing, simplicity and referenceBasis (QWERTY's measures on the same
+	 *   table and options, which the mark reads the score against: score()).
 	 */
 	function analyse(layoutInput, ngrams, options) {
 		const opts = options || {};

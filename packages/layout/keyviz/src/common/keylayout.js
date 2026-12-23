@@ -486,31 +486,16 @@ function entryCell(index, entry, state) {
 }
 
 /**
- * What a key types in one layer: a text, a control character, or a dead key.
- * @typedef {{kind: 'text'|'control', text: string, state?: undefined, terminator?: undefined}
- *   | {kind: 'dead', state: string, terminator: string, text?: undefined}} Cell
- */
-
-/**
- * The model a keyboard view draws.
- * @typedef {object} LayoutModel
- * @property {string} name - The layout's name.
- * @property {string} convention - The key numbering it was read with.
- * @property {{id: string, index: number, modifiers: object[]}[]} layers
- * @property {Object<string, string>} combinations - Modifier combination to layer id.
- * @property {Object<string, Object<string, Cell>>} keys - W3C code to layer id to cell.
- * @property {Object<string, {state: string, terminator: string,
- *   keys: Object<string, Object<string, Cell>>}>} deadKeys - By dead-key state.
- * @property {number[]} unmappedCodes - The key codes no W3C code names.
- */
-
-/**
  * Builds the model a keyboard view draws from a canonical form.
  * @param {object} canonical - From readKeylayout.
  * @param {{convention?: 'ansi'|'iso'}} [options] - How the file numbers the two
  *   keys Apple ISO and ANSI boards swap: `ansi` (Apple's kVK names, code 50 left
  *   of 1, the default) or `iso` (code 10 left of 1).
- * @returns {LayoutModel}
+ * @returns {{name: string, convention: string, layers: {id: string, index: number, modifiers: object[]}[],
+ *   combinations: Object<string, string>, keys: Object<string, Object<string, {kind: string, text?: string,
+ *   state?: string, terminator?: string}>>, deadKeys: Object<string, {state: string, terminator: string,
+ *   keys: Object<string, Object<string, object>>}>, unmappedCodes: number[]}} keys: W3C code → layer id → cell,
+ *   {kind: 'text'|'control', text} or {kind: 'dead', state, terminator}; deadKeys: by dead-key state.
  * @throws {KeylayoutError} On an unknown convention or a broken reference.
  */
 export function buildLayoutModel(canonical, options = {}) {
@@ -600,7 +585,7 @@ export function buildLayoutModel(canonical, options = {}) {
  * Reads a .keylayout straight into the model a keyboard view draws.
  * @param {string} text - The file's text.
  * @param {{convention?: 'ansi'|'iso'}} [options] - See buildLayoutModel.
- * @returns {LayoutModel} The layout model.
+ * @returns {ReturnType<typeof buildLayoutModel>} The layout model.
  */
 export function parseKeylayout(text, options = {}) {
 	return buildLayoutModel(readKeylayout(text), options);
