@@ -194,7 +194,7 @@ function M.register(helpers, vectors_path, manifest_path, platform)
 		end)
 
 		helpers.it("names a row drawn once per entry with its entry (menu-row-entries)", function()
-			local Entries = require("menu.engine.row_entries")
+			local Entries = require("menu.engine.rows.row_entries")
 			local decoded = read_json(vectors_path)
 			local tags, ran = {}, {}
 			local function row(key, entry, title, fields)

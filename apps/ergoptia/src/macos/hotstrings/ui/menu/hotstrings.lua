@@ -17,7 +17,7 @@ local Labels        = require("menu.engine.labels")
 local Extensions    = require("hotstrings.engine.extensions")
 local KeymapLifecycle = require("menu.ui.keyboard.keymap_lifecycle")
 local ManifestMenu = require("menu.engine.manifest_menu")
-local RowEntries = require("menu.engine.row_entries")
+local RowEntries = require("menu.engine.rows.row_entries")
 local PersonalInfoSource = require("menu.engine.frames.personal_info_source")
 -- Owns the « all sections » checkbox, which the personal submenu draws too.
 local Custom        = require("hotstrings.ui.menu.custom")

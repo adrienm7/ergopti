@@ -98,7 +98,7 @@ against the manifest, pinned by
 - A row drawn once per entry takes `@<entry>` after the row, then its mode:
   `hotstring_category_menu/hotstring_category_sections@rolls/hc:off`. The entry
   is the stable key the row's provider marked it with, the keys of the rows
-  above it first (`_shared/menu/engine/row_entries.lua` and `row_entries.ahk`);
+  above it first (`_shared/menu/engine/rows/row_entries.lua` and `row_entries.ahk`);
   a list names its own entries, which have no row in the manifest. Marked
   today: hotstring languages, categories, sections and files, word delimiters,
   wrap symbols and their groups, and prompt profiles. Mark another list where
