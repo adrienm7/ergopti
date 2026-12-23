@@ -51,6 +51,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\personal_file_descriptors.ahk
+#Include %A_LineFile%\..\..\expander\typed_word.ahk
 
 
 
@@ -1240,6 +1241,7 @@ HSE_FeedChar(Char, IsPhysical := false) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_MAX_BUFFER_LEN
 		global HSE_LastMatch, HSE_LastEndChar, HSE_Suppressed
 		global HSE_FinalNoOpPending, HSE_FinalNoOpFound
+		global TypedWordTick, TypedWordField
 		HSE_LastMatch := ""
 		HSE_LastEndChar := ""
 		if ((HSE_Suppressed and !IsPhysical) or (Char == "")) {
@@ -1249,6 +1251,9 @@ HSE_FeedChar(Char, IsPhysical := false) {
 				return ""
 
 		HSE_Buffer .= Char
+		TypedWordTick := A_TickCount
+		if (TypedWordField == "unknown")
+				TypedWord_AskField()
 		if StrLen(HSE_Buffer) > HSE_MAX_BUFFER_LEN
 				_HSE_TrimBufferToCapacity()
 
@@ -1294,6 +1299,8 @@ HSE_FeedBackspace(IsPhysical := false, ErasesTypedText := false) {
 		}
 		if (HSE_StartIsLineStart and HSE_StartIsWordBoundary)
 				return
+		if ErasesTypedText
+				TypedWord_Backspace()
 		HSE_StartIsWordBoundary := false
 		HSE_StartIsLineStart := false
 }
@@ -1308,12 +1315,14 @@ HSE_FeedBackspace(IsPhysical := false, ErasesTypedText := false) {
 ;     Ctrl+V (paste), Ctrl+Z/Y (undo/redo), backspace on empty buffer.
 ; AtLineStart further declares that the caret sits at the start of an empty
 ; input line (HSE_StartIsLineStart); it holds only with a known boundary.
-HSE_FeedReset(KnownTerminatorBefore := false, IsPhysical := false, AtLineStart := false) {
+; WordCaret says what the reset means for the last word typed (TypedWord_Leave).
+HSE_FeedReset(KnownTerminatorBefore := false, IsPhysical := false, AtLineStart := false, WordCaret := "unsure") {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_Suppressed
 		global HSE_FinalNoOpPending, HSE_PrivateAncestry
 		if HSE_Suppressed and !IsPhysical {
 				return
 		}
+		TypedWord_Leave(WordCaret)
 		HSE_FinalNoOpPending := false
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
@@ -1347,6 +1356,7 @@ HSE_Suppress(YesNo) {
 HSE_HardReset() {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_FinalNoOpPending
 		global HSE_PrivateAncestry
+		TypedWord_Leave("unsure")
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := false
@@ -1365,6 +1375,7 @@ _HSE_ForgetFinalOutput(Effect) {
 		; The caret has not moved: a quotation around the output stays open.
 		if (!Effect.IsPrivate and IsSet(TypographyLayer_Hold))
 				TypographyLayer_Hold(HSE_Buffer)
+		TypedWord_Leave("here")
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := Effect.KnownBoundaryAfter
@@ -1562,6 +1573,7 @@ HSE_ApplyExpansion(Spec, Replacement, EndChar := "", ForceConsumeEndChar := fals
 		; exact left-of-caret text is therefore unknowable without duplicating AHK's
 		; parser. Clear the model rather than publishing a confidently false buffer.
 		if Effect.ClearAll {
+				TypedWord_Leave("gone")
 				HSE_Buffer := ""
 				HSE_PrivateAncestry := ""
 				HSE_StartIsWordBoundary := false
