@@ -20,9 +20,6 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
       itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
       and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
-- [ ] **[macOS, normal priority] A version picked by hand in the Versions window finds `boot_ready.lua`** at the path the
-      published swap scripts read, before the rename of 2026-12-20. Without it there is no health check, and the previous
-      app stays on disk, which refuses the next pick. Users who update through Sparkle are not concerned.
 - [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
       move to `apps/ergoptia/src/`.
 
