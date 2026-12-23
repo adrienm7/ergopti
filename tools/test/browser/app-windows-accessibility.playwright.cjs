@@ -138,7 +138,11 @@ async function focusedStop() {
 		// finished promise rejects: the look is read after its replacement.
 		await Promise.all(transitions.map((animation) => animation.finished.catch(() => null)));
 	};
-	const all = Array.from(document.querySelectorAll('*'));
+	// The rank leaves out what assistive technology never meets: a drawing that adds
+	// or drops a decoration when the focus moves does not send the reader back up.
+	const all = Array.from(
+		document.querySelectorAll('*:not([aria-hidden="true"], [aria-hidden="true"] *)')
+	);
 	const order = all.indexOf(element);
 	const label = (
 		element.getAttribute('aria-label') ||
@@ -875,6 +879,13 @@ async function selfCheck(chromium) {
 			[],
 			'Escape pressed in the shown dialog, not in the first hidden one'
 		);
+		// A decoration that goes when the focus moves on is no way back up the page.
+		const redrawn = await browser.newPage();
+		await redrawn.setContent(`<main><svg aria-hidden="true"><g><rect/><rect/><rect/></g></svg>
+			<button style="width: 44px; height: 44px">A</button>
+			<button style="width: 44px; height: 44px" onfocus="document.querySelector('g')?.remove()">B</button></main>`);
+		const { problems: moved } = await walkWindow(redrawn);
+		assert.doesNotMatch(moved.join('\n'), /goes back up/, 'A redrawn decoration');
 		// The shared judgement (lib/keyboard-operability.cjs) reads a combobox's
 		// options and a rich editor as the keyboard reaches them, and still
 		// refuses a list box nothing drives and an editor taken out of Tab.
