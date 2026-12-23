@@ -242,6 +242,32 @@ var KEYVIZ = (function(exports) {
 			name: names[id] ?? name
 		};
 	}
+	/**
+	* A functional legend's symbol and name; a list of ids is a chord, its symbols
+	* and names one after another, which stands for no single modifier.
+	* @param {string|string[]} id - A LEGENDS id, or the ids of a chord.
+	* @param {{legends: Object<string,string>}} labels - The caller's words.
+	* @param {string} look - One of LOOKS.
+	* @returns {{text: string, name: string, legend: string|null}} What a key shows and says.
+	* @throws {Error} On an unknown id or look, or an empty chord.
+	*/
+	function legendEntry(id, labels, look) {
+		if (Array.isArray(id)) {
+			if (id.length === 0) throw new Error("keyviz: a chord names at least one legend");
+			const parts = id.map((part) => legend(part, labels.legends, look));
+			return {
+				text: parts.map((part) => part.symbol).join(" "),
+				name: parts.map((part) => part.name).join(" + "),
+				legend: null
+			};
+		}
+		const { symbol, name } = legend(id, labels.legends, look);
+		return {
+			text: symbol,
+			name,
+			legend: id
+		};
+	}
 	// packages/layout/keyviz/src/common/keycodes.js
 	/**
 	* ==============================================================================
@@ -1089,7 +1115,8 @@ var KEYVIZ = (function(exports) {
 	*   Key id to the code whose outputs it shows (with `layer`, that layer only, as
 	*   its base); null shows no output there.
 	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
-	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
+	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
+	*   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
 	*   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
 	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
 	*   sign over short words (soft hyphens say where one breaks), its whole name when the words
@@ -1100,6 +1127,8 @@ var KEYVIZ = (function(exports) {
 	*   heat map); `pressed` makes the key a toggle button pressed or not (a key the
 	*   page selects); `badge` is a short mark drawn in the key's top left corner (the
 	*   order a key is typed in), hidden from assistive technology: the page says it;
+	*   `figure` draws the key as an image and not as a control, out of the board's
+	*   arrow path: a key too small to aim at that does nothing on the page;
 	*   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
 	* @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
 	*   Shift output is its capital shows the capital alone.
@@ -1201,12 +1230,12 @@ var KEYVIZ = (function(exports) {
 				if (custom.hold) view.legends.push({
 					slot: "hold",
 					kind: "function",
-					...legendOf(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels, look)
 				});
 				if (custom.tap) view.legends.push({
 					slot: "tap",
 					kind: "function",
-					...legendOf(custom.tap, labels, look)
+					...legendEntry(custom.tap, labels, look)
 				});
 				view.classes.push("keyviz-tap-hold");
 			} else if (view.legends.length === 0) {
@@ -1214,12 +1243,12 @@ var KEYVIZ = (function(exports) {
 				if (id) view.legends.push({
 					slot: "single",
 					kind: "function",
-					...legendOf(id, labels, look)
+					...legendEntry(id, labels, look)
 				});
 			}
 			if (custom.legend || custom.tap || custom.hold || key.legend) view.classes.push("keyviz-function");
 			if (options.overlay && !overlay) view.classes.push("keyviz-dimmed");
-			const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
+			const modifierLegend = Array.isArray(custom.hold) ? null : custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
 			view.modifier = modifierLegend === "control" && hasCommand ? null : MODIFIER_LEGENDS[modifierLegend] ?? null;
 			if (view.modifier && options.layerState) {
 				view.toggle = true;
@@ -1232,6 +1261,7 @@ var KEYVIZ = (function(exports) {
 			if (view.legends.length === 0) view.classes.push("keyviz-blank");
 			view.name = custom.name ?? keyName(view, labels);
 			view.description = custom.description ?? (key.hand !== void 0 ? `${labels.finger}: ${labels.fingers[key.finger]} ${labels.hands[key.hand]}` : "");
+			if (custom.figure) view.figure = true;
 			if (custom.pressed !== void 0 && !view.toggle && !view.deadState) {
 				view.toggle = true;
 				view.active = custom.pressed;
@@ -1322,7 +1352,7 @@ var KEYVIZ = (function(exports) {
 		]) if (custom[field] !== void 0 && (typeof custom[field] !== "string" || custom[field] === "")) throw new Error(`${where}.${field} must be a non-empty text`);
 		if (custom.captionSize !== void 0 && custom.captionSize !== "word") throw new Error(`${where}.captionSize must be 'word'`);
 		if (custom.action !== void 0) checkAction(`${where}.action`, custom.action);
-		if (custom.pressed !== void 0 && typeof custom.pressed !== "boolean") throw new Error(`${where}.pressed must be a boolean`);
+		for (const field of ["pressed", "figure"]) if (custom[field] !== void 0 && typeof custom[field] !== "boolean") throw new Error(`${where}.${field} must be a boolean`);
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 	}
 	/**
@@ -1374,15 +1404,6 @@ var KEYVIZ = (function(exports) {
 			span: void 0
 		}];
 		return out;
-	}
-	/** A functional legend's symbol and name. */
-	function legendOf(id, labels, look) {
-		const { symbol, name } = legend(id, labels.legends, look);
-		return {
-			text: symbol,
-			name,
-			legend: id
-		};
 	}
 	const SAYABLE = /[\p{L}\p{N}]/u;
 	/**
@@ -1827,11 +1848,12 @@ var KEYVIZ = (function(exports) {
 			key.style ? `style="${escapeXml(styleText(key.style))}"` : "",
 			`transform="${transforms.join(" ")}"`
 		].filter(Boolean);
-		const pressed = drawing.keyRole !== "button" ? null : key.deadState ? key.active : key.toggle ? key.active : null;
+		const keyRole = key.figure ? "img" : drawing.keyRole;
+		const pressed = keyRole !== "button" ? null : key.deadState ? key.active : key.toggle ? key.active : null;
 		const button = [
 			"class=\"keyviz-button\"",
-			`role="${drawing.keyRole}"`,
-			`tabindex="${key.id === focusId ? 0 : -1}"`,
+			`role="${keyRole}"`,
+			key.figure ? "" : `tabindex="${key.id === focusId ? 0 : -1}"`,
 			`aria-label="${escapeXml(key.name)}"`,
 			key.description ? `aria-description="${escapeXml(key.description)}"` : "",
 			pressed === null || pressed === void 0 ? "" : `aria-pressed="${pressed ? "true" : "false"}"`
