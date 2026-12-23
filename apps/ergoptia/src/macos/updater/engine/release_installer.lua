@@ -181,8 +181,10 @@ M.SWAP_SCRIPT = table.concat({
 	'# Successor boot-ready receiving ends',
 	'if "$launcher" "$rename_flag" move "$staged" "$app"; then',
 	'	echo "Installed."',
-	'	# A build carrying its boot reporter (updater/engine/boot_ready.lua) is checked; an older one is only opened',
-	'	if [ ! -f "$app/Contents/Resources/apps/ergoptia/src/macos/updater/engine/boot_ready.lua" ]; then',
+	'	# A build carrying its boot reporter is checked; an older one is only opened. Every build keeps it at the',
+	'	# first path (add-macos-published-update-probes.sh); v1.0.10 to v1.1.5 had the second one',
+	'	published="$app/Contents/Resources/static/ergopti_plus/macos"',
+	'	if [ ! -f "$published/updater/engine/boot_ready.lua" ] && [ ! -f "$published/infra/updater_boot_ready.lua" ]; then',
 	'		/usr/bin/open -- "$app" || { echo "The installed app could not be opened."; exit 7; }',
 	'		exit 0',
 	'	fi',
@@ -344,8 +346,10 @@ M.SWAP_WAIT_SECONDS = M.SWAP_WAIT_TICKS / 10
 M.SWAP_READY_TICKS = tonumber(M.SWAP_SCRIPT:match('%[ "%$ready_ticks" %-gt (%d+) %]'))
 assert(M.SWAP_READY_TICKS, "The release swap script names no boot-ready wait")
 -- The file a build carries when it reports its boot, read from the script.
-M.BOOT_READY_CAPABILITY = M.SWAP_SCRIPT:match('%[ ! %-f "%$app(/Contents/Resources/[^"]+)" %]')
-assert(M.BOOT_READY_CAPABILITY, "The release swap script names no boot-ready capability")
+local published = M.SWAP_SCRIPT:match('published="%$app(/Contents/Resources/[^"]+)"')
+local reporter = M.SWAP_SCRIPT:match('%[ ! %-f "%$published(/[^"]+)" %]')
+assert(published and reporter, "The release swap script names no boot-ready capability")
+M.BOOT_READY_CAPABILITY = published .. reporter
 
 --- The failure receipt of the staging script's output: the closed fact it
 --- printed, or an empty receipt (an unknown cause) when it printed none.

@@ -344,6 +344,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-table-pack.cjs"],
 			"repro": "npm run test:corpus-table-pack"
+		},
+		{
+			"id": "macos-published-update-probes",
+			"ordinal": 946,
+			"name": "the swap scripts of the published macOS releases check, restore and retire around the application this checkout builds",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-published-update-probes.cjs"],
+			"repro": "npm run test:macos-published-update-probes"
 		}
 	]
 }
