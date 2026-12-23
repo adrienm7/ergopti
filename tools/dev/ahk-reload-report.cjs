@@ -19,6 +19,8 @@ const TIMELINE_EVENTS = 24;
 const AROUND_MS = 30;
 // A driver that logs nothing for this long is worth a look.
 const SILENT_MS = 100;
+// The alarm comes when the thread is free again: what held it was logged before.
+const BEFORE_STALL_MS = 1000;
 
 /**
  * When a line of the driver's log was written.
@@ -183,7 +185,24 @@ function reloadSteps(log) {
 	return reloads;
 }
 
+/**
+ * What was logged before each stall of the keyboard hook, up to the alarm itself.
+ * @param {string} log The driver's log.
+ * @returns {string[][]} One list per stall, its alarm last.
+ */
+function beforeStalls(log) {
+	const lines = log.split(/\r?\n/).filter((line) => !Number.isNaN(loggedAt(line)));
+	return lines
+		.filter((line) => line.includes('Keyboard hook stall'))
+		.map((alarm) => {
+			const at = loggedAt(alarm);
+			const isBefore = (line) => loggedAt(line) >= at - BEFORE_STALL_MS && loggedAt(line) <= at;
+			return [...lines.filter((line) => line !== alarm && isBefore(line)), alarm];
+		});
+}
+
 module.exports = {
+	beforeStalls,
 	reloadSteps,
 	slowestPress,
 	describeReload,

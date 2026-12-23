@@ -39,6 +39,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 const {
+	beforeStalls,
 	reloadSteps,
 	slowestPress,
 	describeReload,
@@ -349,8 +350,11 @@ async function main() {
 		console.log(`  A press waited ${wait} ms, ${at} ms after the request:`);
 		meanwhile.forEach((line) => console.log(`    ${line.slice(0, SHOWN_LINE)}`));
 	});
-	const stalls = log.split(/\r?\n/).filter((line) => line.includes('Keyboard hook stall'));
-	if (stalls.length > 0) console.log(`Stalls of the driver:\n${stalls.join('\n')}`);
+	for (const lines of beforeStalls(log)) {
+		const alarm = lines.pop();
+		console.log(`The driver held a key:\n  ${alarm}\n  Before it:`);
+		lines.forEach((line) => console.log(`    ${line.slice(0, SHOWN_LINE)}`));
+	}
 }
 
 module.exports = { createDriver, parseArgs, runReloads };

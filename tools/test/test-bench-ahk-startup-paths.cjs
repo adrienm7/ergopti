@@ -279,6 +279,23 @@ assert.deepEqual(
 	[['00:000', '00:100', '01:500', '03:000', '03:010']],
 	'a slow reload is read in the order of time, whoever wrote each line'
 );
+assert.deepEqual(
+	Report.beforeStalls(
+		[
+			'2026-12-23 10:00:00:000 [INFO] long before',
+			'2026-12-23 10:00:01:500 [INFO] what held it',
+			'2026-12-23 10:00:02:000 [ERROR] [HotPath] Keyboard hook stall: held.',
+			'2026-12-23 10:00:02:001 [INFO] after'
+		].join('\n')
+	),
+	[
+		[
+			'2026-12-23 10:00:01:500 [INFO] what held it',
+			'2026-12-23 10:00:02:000 [ERROR] [HotPath] Keyboard hook stall: held.'
+		]
+	],
+	'a stall is read beside what was logged before its alarm'
+);
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
 assert.deepEqual(
 	Report.readPhases(
