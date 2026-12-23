@@ -65,6 +65,7 @@
 		"{tools}/*.ahk",
 		"{tools}/*.cmd",
 		"{tools}/*.cs",
+		"{tools}/*.css",
 		"{tools}/*.dll",
 		"{tools}/*.dof",
 		"{tools}/*.env",
@@ -79,6 +80,7 @@
 		"{tools}/*.mod",
 		"{tools}/*.nix",
 		"{tools}/*.pm",
+		"{tools}/*.png",
 		"{tools}/*.psm1",
 		"{tools}/*.sum",
 		"{tools}/*.toml",
@@ -120,7 +122,7 @@
 			"scans": []
 		},
 		"action-catalogue-word-line-deletion": {
-			"source": "3a85169bfa6bf99a",
+			"source": "746c928af94a96a2",
 			"scans": ["{i18n.package}/locales/*.json"]
 		},
 		"ahk-ai-runtime-boundary": {
@@ -147,53 +149,6 @@
 				"{ergoptia.windows}/updater/*.ahk"
 			]
 		},
-		"ahk-reload-prepared": {
-			"source": "41a169e6ac44f5e0",
-			"scans": [
-				"apps/*.bmp",
-				"apps/*.cs",
-				"apps/*.csv",
-				"apps/*.go",
-				"apps/*.sql",
-				"apps/*.toml",
-				"apps/*.woff2",
-				"{ergoptia.shared}/*.ahk",
-				"{ergoptia.shared}/*.lua",
-				"{ergoptia.shared}/*.md",
-				"{ergoptia.shared}/*.py",
-				"{ergoptia.shared}/*.txt",
-				"{ergoptia.windows}/*.c",
-				"{ergoptia.windows}/*.h",
-				"{ergoptia.windows}/*.md",
-				"{ergoptia.windows}/_generated/*.ahk",
-				"{ergoptia.windows}/ai/*.ahk",
-				"{ergoptia.windows}/ai/*.ps1",
-				"{ergoptia.windows}/apps/*.ahk",
-				"{ergoptia.windows}/core/*.ahk",
-				"{ergoptia.windows}/diagnostics/*.ahk",
-				"{ergoptia.windows}/gestures/*.ahk",
-				"{ergoptia.windows}/hotstrings/*.ahk",
-				"{ergoptia.windows}/keyboard/*.ahk",
-				"{ergoptia.windows}/layouts/*.ahk",
-				"{ergoptia.windows}/menu/*.ahk",
-				"{ergoptia.windows}/metrics/*.ahk",
-				"{ergoptia.windows}/onboarding/*.ahk",
-				"{ergoptia.windows}/platform/*.ahk",
-				"{ergoptia.windows}/settings/*.ahk",
-				"{ergoptia.windows}/shortcuts/*.ahk",
-				"{ergoptia.windows}/tap_hold/*.ahk",
-				"{ergoptia.windows}/tray/*.ahk",
-				"{ergoptia.windows}/updater/*.ahk",
-				"{ergoptia.windows}/vendor/*.ahk",
-				"{ergoptia.windows}/vendor/*.ps1",
-				"{ergoptia}/*.css",
-				"{ergoptia}/*.html",
-				"{ergoptia}/*.js",
-				"{ergoptia}/*.json",
-				"{ergoptia}/*.png",
-				"{layouts.registry}/ergopti/hotstrings/*.toml"
-			]
-		},
 		"ahk-tray-rows-read-as-text": {
 			"source": "8e1af1352f56c9df",
 			"scans": []
@@ -203,7 +158,7 @@
 			"scans": []
 		},
 		"answer-charts": {
-			"source": "e7448ab32a007da7",
+			"source": "07037a97815ec9f7",
 			"scans": []
 		},
 		"app-cloner-shared-families": {
@@ -211,7 +166,7 @@
 			"scans": []
 		},
 		"app-colour-contrast": {
-			"source": "c33de6d8777924ae",
+			"source": "8464b6c19ec8b36b",
 			"scans": ["{ergoptia}/*.html", "{lab.ui}/layout_analysis/*.css"]
 		},
 		"app-metadata": {
@@ -303,7 +258,7 @@
 			]
 		},
 		"chord-refused-actions-single-source": {
-			"source": "cceedf96ce09983e",
+			"source": "77dc39e0f6b2ff59",
 			"scans": []
 		},
 		"cognitive-checks": {
@@ -560,7 +515,7 @@
 			"scans": ["{lab.ui}/metrics_typing/*.js"]
 		},
 		"heat-scale": {
-			"source": "9d6a0286bda37247",
+			"source": "eb33be3dd604733f",
 			"scans": []
 		},
 		"host-context-menu": {
@@ -598,6 +553,10 @@
 		"hotstring-editor-trigger-sort": {
 			"source": "e321043e4707328d",
 			"scans": []
+		},
+		"hotstring-english-misspellings": {
+			"source": "08854e4635a4a21a",
+			"scans": ["{corpus.languages}/english/*.txt", "{corpus.languages}/french/*.txt"]
 		},
 		"hotstring-english-words": {
 			"source": "ac6ae06d240f81ea",
@@ -693,7 +652,7 @@
 			"scans": []
 		},
 		"hotstrings-restore-recommended-ticks": {
-			"source": "7cfc7994ffa06a31",
+			"source": "1f4525588a859426",
 			"scans": []
 		},
 		"hotstrings-web-catalogue": {
@@ -1018,7 +977,7 @@
 			"scans": []
 		},
 		"js-0019": {
-			"source": "5596cb50925a231f",
+			"source": "2c6d88aaa1297c45",
 			"scans": [
 				"apps/*.ahk",
 				"apps/*.bmp",
@@ -1085,9 +1044,8 @@
 				"{packages}/*.xkb_keymap",
 				"{packages}/*.xkb_symbols",
 				"{packages}/layout/*.jpg",
-				"{tools.test}/browser/*.cjs",
 				"{tools.test}/features/*.json",
-				"{tools}/bench/*.cjs",
+				"{tools}/*.cjs",
 				"{tools}/diagnostics/*.sh",
 				"{tools}/diagnostics/apple_shortcuts_installed_target/*.py",
 				"{tools}/diagnostics/apple_shortcuts_probe/*.py",
@@ -1113,10 +1071,6 @@
 		"js-0024": {
 			"source": "595d1a133deaa73a",
 			"scans": []
-		},
-		"js-0025": {
-			"source": "e71603538186973c",
-			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0026": {
 			"source": "5446f2a7a438140d",
@@ -1257,15 +1211,15 @@
 			]
 		},
 		"js-0042": {
-			"source": "f6c1348deda7bb86",
+			"source": "1fc923aeb51577d0",
 			"scans": ["{i18n}/*.json", "{lab.ui}/metrics_apps/*.js"]
 		},
 		"js-0043": {
-			"source": "8cf23523dd95a899",
-			"scans": ["{lab.ui}/metrics_apps/*.js"]
+			"source": "ca744c59a0687fff",
+			"scans": ["{lab.ui}/metrics_apps/*.js", "{lab.ui}/metrics_typing/*.js"]
 		},
 		"js-0044": {
-			"source": "4100156c7e73b344",
+			"source": "dcff23e618a0d302",
 			"scans": [
 				"{ergoptia.windows}/tests/fixtures/metrics/*.json",
 				"{i18n}/*.json",
@@ -1473,7 +1427,7 @@
 			"scans": []
 		},
 		"js-0057": {
-			"source": "96613038ffb91927",
+			"source": "9eda9a1e69006d8e",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0058": {
@@ -2127,7 +2081,7 @@
 			]
 		},
 		"js-0095": {
-			"source": "0ffe77d9f729a1d8",
+			"source": "0582ab90a6839a4a",
 			"scans": []
 		},
 		"js-0096": {
@@ -2901,7 +2855,7 @@
 			"scans": []
 		},
 		"js-0161": {
-			"source": "abcd9a7efd2f086c",
+			"source": "c12cdcaeaabd09b6",
 			"scans": [
 				"{ergoptia.macos}/ai/*.lua",
 				"{ergoptia.macos}/core/*.lua",
@@ -3255,7 +3209,7 @@
 			"scans": ["{ergoptia.macos}/launcher/Sources/*.swift"]
 		},
 		"js-0177": {
-			"source": "2a3954a63e1eabed",
+			"source": "7128bb0e0bdf77b3",
 			"scans": [
 				"apps/*.woff2",
 				"{ai}/*.json",
@@ -3290,7 +3244,7 @@
 			"scans": []
 		},
 		"js-0180": {
-			"source": "4823ec5c86c6bb69",
+			"source": "1615b8a87c7779ee",
 			"scans": ["apps/*.swift", "{github}/actions/*.yml"]
 		},
 		"js-0181": {
@@ -3840,82 +3794,8 @@
 			]
 		},
 		"js-0224": {
-			"source": "e11dceaac3f24d4b",
-			"scans": []
-		},
-		"js-0225": {
-			"source": "340c92668b0bced8",
-			"scans": [
-				"apps/*.csv",
-				"apps/*.go",
-				"apps/*.sql",
-				"apps/*.toml",
-				"apps/*.woff2",
-				"manifest/*.json",
-				"{ergoptia.linux}/_generated/*.lua",
-				"{ergoptia.linux}/ai/*.lua",
-				"{ergoptia.linux}/apps/*.lua",
-				"{ergoptia.linux}/clipboard/*.lua",
-				"{ergoptia.linux}/core/*.lua",
-				"{ergoptia.linux}/diagnostics/*.lua",
-				"{ergoptia.linux}/gestures/*.lua",
-				"{ergoptia.linux}/hotstrings/*.lua",
-				"{ergoptia.linux}/keyboard/*.lua",
-				"{ergoptia.linux}/layouts/*.lua",
-				"{ergoptia.linux}/menu/*.lua",
-				"{ergoptia.linux}/metrics/*.lua",
-				"{ergoptia.linux}/platform/*.lua",
-				"{ergoptia.linux}/settings/*.lua",
-				"{ergoptia.linux}/shortcuts/*.lua",
-				"{ergoptia.linux}/tap_hold/*.lua",
-				"{ergoptia.linux}/updater/*.lua",
-				"{ergoptia.macos}/_generated/*.lua",
-				"{ergoptia.macos}/ai/*.lua",
-				"{ergoptia.macos}/core/*.lua",
-				"{ergoptia.macos}/diagnostics/*.lua",
-				"{ergoptia.macos}/gestures/*.lua",
-				"{ergoptia.macos}/hotstrings/*.lua",
-				"{ergoptia.macos}/keyboard/*.lua",
-				"{ergoptia.macos}/layouts/*.lua",
-				"{ergoptia.macos}/menu/*.lua",
-				"{ergoptia.macos}/metrics/*.lua",
-				"{ergoptia.macos}/onboarding/*.lua",
-				"{ergoptia.macos}/platform/*.lua",
-				"{ergoptia.macos}/settings/*.lua",
-				"{ergoptia.macos}/shortcuts/*.lua",
-				"{ergoptia.macos}/tap_hold/*.lua",
-				"{ergoptia.macos}/updater/*.lua",
-				"{ergoptia.shared}/*.ahk",
-				"{ergoptia.shared}/*.lua",
-				"{ergoptia.shared}/*.md",
-				"{ergoptia.shared}/*.py",
-				"{ergoptia.shared}/*.txt",
-				"{ergoptia.windows}/_generated/*.ahk",
-				"{ergoptia.windows}/ai/*.ahk",
-				"{ergoptia.windows}/apps/*.ahk",
-				"{ergoptia.windows}/core/*.ahk",
-				"{ergoptia.windows}/diagnostics/*.ahk",
-				"{ergoptia.windows}/gestures/*.ahk",
-				"{ergoptia.windows}/hotstrings/*.ahk",
-				"{ergoptia.windows}/keyboard/*.ahk",
-				"{ergoptia.windows}/layouts/*.ahk",
-				"{ergoptia.windows}/menu/*.ahk",
-				"{ergoptia.windows}/metrics/*.ahk",
-				"{ergoptia.windows}/onboarding/*.ahk",
-				"{ergoptia.windows}/platform/*.ahk",
-				"{ergoptia.windows}/settings/*.ahk",
-				"{ergoptia.windows}/shortcuts/*.ahk",
-				"{ergoptia.windows}/tap_hold/*.ahk",
-				"{ergoptia.windows}/tray/*.ahk",
-				"{ergoptia.windows}/updater/*.ahk",
-				"{ergoptia.windows}/vendor/*.ahk",
-				"{ergoptia}/*.css",
-				"{ergoptia}/*.html",
-				"{ergoptia}/*.js",
-				"{ergoptia}/*.json",
-				"{ergoptia}/*.png",
-				"{tools.lib}/*.cjs"
-			]
+			"source": "ca1326c68e9f7040",
+			"scans": ["{ergoptia.macos}/launcher/Sources/*.swift"]
 		},
 		"js-0226": {
 			"source": "592cdf6dbbbba346",
@@ -4723,7 +4603,7 @@
 			"scans": []
 		},
 		"js-0254": {
-			"source": "b6ea6362599f539a",
+			"source": "03aa576cab88a165",
 			"scans": [
 				"{ergoptia.windows}/ai/*.ahk",
 				"{ergoptia.windows}/apps/*.ahk",
@@ -4892,7 +4772,7 @@
 			]
 		},
 		"js-0260": {
-			"source": "5b6c23ca09be77a6",
+			"source": "5bb85fb136cdaaa9",
 			"scans": []
 		},
 		"js-0261": {
@@ -5353,7 +5233,7 @@
 			"scans": []
 		},
 		"js-0286": {
-			"source": "e275b1384e01093f",
+			"source": "af4f87f85e69fb6c",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0287": {
@@ -5369,7 +5249,7 @@
 			"scans": ["apps/*.ahk"]
 		},
 		"js-0290": {
-			"source": "1e5a65cf8c307a6a",
+			"source": "c180fa72326da6e8",
 			"scans": []
 		},
 		"js-0291": {
@@ -5627,7 +5507,7 @@
 			"scans": []
 		},
 		"js-0315": {
-			"source": "4ae8f3833924f230",
+			"source": "b91c3bb66da2843f",
 			"scans": []
 		},
 		"js-0316": {
@@ -6008,7 +5888,7 @@
 			"scans": []
 		},
 		"js-0373": {
-			"source": "9ed15e379bb83fb8",
+			"source": "8168203e8cd33025",
 			"scans": []
 		},
 		"js-0374": {
@@ -6142,7 +6022,7 @@
 			"scans": ["{i18n}/*.json", "{lab.ui}/onboarding/*.js"]
 		},
 		"js-0382": {
-			"source": "be7b05dabc548e31",
+			"source": "7f8d8738e9cbbe65",
 			"scans": []
 		},
 		"js-0383": {
@@ -6453,7 +6333,7 @@
 			"scans": []
 		},
 		"js-0427": {
-			"source": "cbc06d744d354871",
+			"source": "d83d9de6c85db9a2",
 			"scans": []
 		},
 		"js-0428": {
@@ -6763,8 +6643,9 @@
 			"scans": []
 		},
 		"js-0462": {
-			"source": "1a14dcd6d16b7e14",
+			"source": "9416b159afad33f3",
 			"scans": [
+				"apps/*.html",
 				"apps/*.js",
 				"apps/*.svelte",
 				"apps/*.swift",
@@ -6856,7 +6737,6 @@
 				"{ergoptia.windows}/updater/*.ahk",
 				"{ergoptia.windows}/vendor/*.ahk",
 				"{ergoptia.windows}/vendor/*.ps1",
-				"{ergoptia}/*.html",
 				"{ergotype.engine}/src/*.js",
 				"{generator}/*.cjs",
 				"{generator}/src/common/*.py",
@@ -7990,15 +7870,15 @@
 			"scans": []
 		},
 		"js-0543": {
-			"source": "eb40d80e51ba5a2a",
+			"source": "81f038b5772c7244",
 			"scans": []
 		},
 		"js-0544": {
-			"source": "b5a412338b1b47e0",
+			"source": "c46aa9184fd6890b",
 			"scans": ["apps/*.svelte", "apps/site/*.css"]
 		},
 		"js-0546": {
-			"source": "97ee18caf0197006",
+			"source": "fabfe453daf3a62a",
 			"scans": []
 		},
 		"js-0547": {
@@ -8412,7 +8292,7 @@
 			"scans": ["{ergoptia.windows}/tests/*.ahk"]
 		},
 		"js-ahk-wine-suite": {
-			"source": "bb4368829fe35b65",
+			"source": "bae026002b66fa1b",
 			"scans": ["{ergoptia.windows}/tests/meta/*.ahk", "{ergoptia.windows}/tests/unit/*.ahk"]
 		},
 		"js-ai-keystroke-bench": {
@@ -9904,6 +9784,10 @@
 			"source": "bf6982a5f97ce3cb",
 			"scans": []
 		},
+		"js-windows-download-resume": {
+			"source": "0e9eb13f2031fa62",
+			"scans": []
+		},
 		"js-windows-field-report-contract": {
 			"source": "847bb2e34ab9e1aa",
 			"scans": []
@@ -9980,6 +9864,14 @@
 				"{ergoptia.windows}/vendor/*.ahk"
 			]
 		},
+		"keyboard-map-model": {
+			"source": "76a8fc176063ec51",
+			"scans": []
+		},
+		"keyboard-map-view": {
+			"source": "732803df239963e1",
+			"scans": []
+		},
 		"keyboard-operability": {
 			"source": "89b04334c19bc588",
 			"scans": []
@@ -9989,7 +9881,7 @@
 			"scans": []
 		},
 		"keyboard-walk": {
-			"source": "eaa133b7a17cb3fc",
+			"source": "000307c48b01ee7b",
 			"scans": []
 		},
 		"keyboard-web-corpora": {
@@ -10005,7 +9897,7 @@
 			"scans": ["{packages}/features/keyboard-web/*.js"]
 		},
 		"keyboards-use-keyviz": {
-			"source": "8600931b0afb3697",
+			"source": "66c398f676701971",
 			"scans": [
 				"apps/*.mjs",
 				"apps/*.svelte",
@@ -10016,7 +9908,9 @@
 				"{lab.ui}/hotstring_editor/*.js",
 				"{lab.ui}/hotstring_import/*.js",
 				"{lab.ui}/hotstring_palette/*.js",
+				"{lab.ui}/keyboard_map/*.js",
 				"{lab.ui}/metrics_apps/*.js",
+				"{lab.ui}/metrics_typing/*.js",
 				"{lab.ui}/onboarding/*.js",
 				"{lab.ui}/remap_import/*.js",
 				"{lab}/*.js",
@@ -10098,7 +9992,7 @@
 			"scans": ["{keyviz}/*.js"]
 		},
 		"lab-page-turns": {
-			"source": "b0258ac5514aaef1",
+			"source": "4f916ea4480ff629",
 			"scans": []
 		},
 		"lab-strings": {
@@ -10130,8 +10024,8 @@
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-comparer-page": {
-			"source": "261b1adc44244eb7",
-			"scans": ["{i18n}/*.json"]
+			"source": "926e2ec9998969eb",
+			"scans": ["{i18n}/*.json", "{lab.ui}/layout_analysis/comparer/*.js"]
 		},
 		"layout-context-keys": {
 			"source": "7f222c0465740b04",
@@ -10567,11 +10461,11 @@
 			"scans": ["{lab.ui}/metrics_typing/*.js"]
 		},
 		"metrics-number-locale": {
-			"source": "29f4488ea74025ee",
+			"source": "0234fcfd7295f5ce",
 			"scans": []
 		},
 		"metrics-passive-partition": {
-			"source": "dbcfe91ebabca3a4",
+			"source": "56dfcf2df52b6c90",
 			"scans": ["{lab.ui}/metrics_apps/*.js", "{lab.ui}/metrics_typing/*.js"]
 		},
 		"metrics-shared-purity": {
@@ -10579,7 +10473,7 @@
 			"scans": ["{metrics}/src/common/*.lua"]
 		},
 		"metrics-view-states": {
-			"source": "005d8ae66d645524",
+			"source": "ca050e4fb05413b3",
 			"scans": ["{lab.ui}/metrics_apps/*.js", "{lab.ui}/metrics_typing/*.js"]
 		},
 		"metrics-web-recorder": {
@@ -10587,7 +10481,7 @@
 			"scans": ["{keyviz}/src/common/*.js", "{metrics}/tests/*.js"]
 		},
 		"metrics-words": {
-			"source": "9dc0b68bc6c9ac71",
+			"source": "1fc9032ec56084fb",
 			"scans": ["{i18n}/*.json", "{lab.ui}/metrics_typing/*.js"]
 		},
 		"metrics-wpm-canon": {
@@ -10833,7 +10727,7 @@
 			"scans": ["{ergoptia}/*.html", "{lab.ui}/*.js"]
 		},
 		"shared-ui-theme": {
-			"source": "f59151e52e4bd4f5",
+			"source": "eba1d05a63715670",
 			"scans": [
 				"{ergoptia.shared}/core/ui/*.js",
 				"{ergoptia}/*.html",
@@ -10841,8 +10735,12 @@
 				"{lab.ui}/hotstring_editor/*.js",
 				"{lab.ui}/hotstring_import/*.js",
 				"{lab.ui}/hotstring_palette/*.js",
+				"{lab.ui}/keyboard_map/*.js",
+				"{lab.ui}/layout_analysis/*.css",
 				"{lab.ui}/layout_analysis/board/*.js",
+				"{lab.ui}/layout_analysis/comparer/*.js",
 				"{lab.ui}/metrics_apps/*.js",
+				"{lab.ui}/metrics_typing/*.js",
 				"{lab.ui}/onboarding/*.js",
 				"{lab.ui}/remap_import/*.js"
 			]
@@ -10970,7 +10868,7 @@
 			]
 		},
 		"site-content-generators": {
-			"source": "ee19d1d037980c41",
+			"source": "04630946b5a4fc62",
 			"scans": [
 				"{ai}/*.lua",
 				"{ergoptia.linux}/ai/*.lua",
@@ -11050,7 +10948,7 @@
 			]
 		},
 		"site-directory-redirect": {
-			"source": "caa4a9496581ef4a",
+			"source": "6c53dfdffa37991c",
 			"scans": []
 		},
 		"site-downloads": {
@@ -11118,12 +11016,16 @@
 			"source": "7c0341377ab0311a",
 			"scans": []
 		},
+		"site-reference-layouts": {
+			"source": "faec02b9d84dccc7",
+			"scans": ["{keyviz}/src/*.js", "{layouts.registry}/*.keylayout", "{site.routes}/*.svelte"]
+		},
 		"site-semantic-html": {
 			"source": "0d0440ad2e625e40",
 			"scans": ["apps/*.svelte"]
 		},
 		"site-seo-builders": {
-			"source": "9445b36f541bb622",
+			"source": "a9ae0595671a0a4f",
 			"scans": []
 		},
 		"site-seo-gate": {
@@ -11303,7 +11205,7 @@
 			"scans": []
 		},
 		"webview-host-pause-census": {
-			"source": "f9cb50befc46145b",
+			"source": "4ea8623366f19308",
 			"scans": [
 				"{ergoptia.windows}/_generated/*.ahk",
 				"{ergoptia.windows}/ai/*.ahk",

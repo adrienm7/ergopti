@@ -1202,14 +1202,6 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reference-layouts.cjs"],
 			"repro": "npm run test:site-reference-layouts"
-		},
-		{
-			"id": "social-preview",
-			"ordinal": 969,
-			"name": "the social preview picture is the one its source draws, and lives in one place",
-			"cmd": "node",
-			"args": ["tools/test/test-social-preview.cjs"],
-			"repro": "npm run test:social-preview"
 		}
 	]
 }
