@@ -812,7 +812,7 @@
 		},
 		{
 			"id": "js-stress-plan",
-			"ordinal": 943,
+			"ordinal": 944,
 			"name": "a stress run is replayable from its seed, runs every file and names the tests that give two answers",
 			"cmd": "node",
 			"args": ["tools/test/test-stress-plan.cjs"],
@@ -820,7 +820,7 @@
 		},
 		{
 			"id": "js-unstable-tests",
-			"ordinal": 945,
+			"ordinal": 947,
 			"name": "no test gains a wait, a budget or a sleep that answers for the host instead of the code (ratchet)",
 			"cmd": "node",
 			"args": ["tools/test/find-unstable-tests.cjs"],
@@ -829,7 +829,7 @@
 		},
 		{
 			"id": "js-unstable-tests-detector",
-			"ordinal": 947,
+			"ordinal": 949,
 			"name": "the unstable-test detector finds each shape that failed a correct driver and leaves its replacement alone",
 			"cmd": "node",
 			"args": ["tools/test/test-find-unstable-tests.cjs"],
