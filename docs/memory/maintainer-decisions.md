@@ -5,6 +5,16 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The release stage of a system is one value (2026-12-23)
+
+Decided by the maintainer on 2026-12-23: whether the app is alpha, beta or stable
+on Windows, macOS or Linux is one value, `manifest/platforms.json`, never typed.
+The README files said alpha while the site said beta. Action: change the value,
+run `npm run gen:platform-stages` and `npm run gen`, commit. The README files hold it between `<!-- stage:… -->`
+marks; an article writes `{{data:platforms.ergoptia.linux.badge}}` right after
+the name; the release notes and the Linux packages print its sentence. Stable
+shows nothing. `test-platform-stages.cjs` refuses a stage typed beside a system.
+
 ## Tap dance: five taps, two shipped double taps, none on Backspace (2026-12-22)
 
 Decided by the maintainer on 2026-12-22.
