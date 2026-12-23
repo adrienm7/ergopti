@@ -52,5 +52,6 @@ export {
 	validateDraft,
 	type DraftProblem,
 	type EditorLabels,
+	type HotstringEditorProps,
 	type ImportResult
 } from './editor_model.js';

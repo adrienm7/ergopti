@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "hotstrings-web",
 	"kind": "package",
-	"description": "The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract.",
+	"description": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.",
 	"entry": "src/web/index.ts",
 	"test": "npm run test:hotstrings-web",
 	"platforms": {
