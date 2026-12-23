@@ -555,7 +555,7 @@ async function exerciseEditorOptimizerHelp(browser, origin) {
 		'Optimiser help: opened by keyboard'
 	);
 	assert.deepEqual(
-		await page.$$eval('#lo-help h3', (hs) => hs.map((h) => h.textContent)),
+		await page.$$eval('#lo-help h4', (hs) => hs.map((h) => h.textContent)),
 		['setup', 'move', 'run', 'result', 'get', 'shelf'].map(
 			(id) => EN[`layout_optimizer.help.${id}_title`]
 		),

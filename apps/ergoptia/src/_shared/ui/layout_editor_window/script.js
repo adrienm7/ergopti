@@ -929,14 +929,18 @@ let _comparerMounted = false;
 let _optimizerMounted = false;
 // The mounted optimizer (LAYOUT_OPTIMIZER_PAGE.mount), once its tab has opened.
 let _optimizer = null;
-// The Studio's tabs in their order on the menu bar.
-const STUDIO_TABS = ['edit', 'compare', 'optimize'];
+// The Studio's tabs in their order on the menu bar; the Optimiser is a tab of
+// the analyser's own bar (layout_analysis/comparer/tabs_markup.js).
+const STUDIO_TABS = ['edit', 'compare'];
+// The analyser's page last shown: its tab on the menu bar comes back to it.
+let _analyserPage = 'compare';
 
 /**
- * Shows one of the three tabs.
+ * Shows the editor, or one of the analyser's two pages.
  * @param {'edit'|'compare'|'optimize'} tab
  */
 function showTab(tab) {
+	if (tab !== 'edit') _analyserPage = tab;
 	const compare = tab === 'compare';
 	const optimize = tab === 'optimize';
 	const comparer = document.getElementById('studio-comparer');
@@ -944,8 +948,9 @@ function showTab(tab) {
 	// One tab in the Tab order, the chosen one (the ARIA tabs pattern).
 	for (const id of STUDIO_TABS) {
 		const button = document.getElementById('studio-tab-' + id);
-		button.setAttribute('aria-selected', String(id === tab));
-		button.tabIndex = id === tab ? 0 : -1;
+		const chosen = (id === 'edit') === (tab === 'edit');
+		button.setAttribute('aria-selected', String(chosen));
+		button.tabIndex = chosen ? 0 : -1;
 	}
 	document.getElementById('layout-editor').hidden = tab !== 'edit';
 	comparer.hidden = !compare;
@@ -959,6 +964,7 @@ function showTab(tab) {
 				host: {
 					openEditor: editOptimized,
 					openComparer: compareEdited,
+					openAnalyser: openAnalyser,
 					openScoreSettings: showScoreSettings,
 					// « Get it »: « Éditer » downloads, installs or emulates the
 					// optimized layout through this window's own host actions.
@@ -975,6 +981,8 @@ function showTab(tab) {
 	if (!compare) return;
 	if (!_comparerMounted) {
 		_comparerMounted = true;
+		// Its « Optimiser » tab shows this window's own.
+		window.LAYOUT_ANALYSIS_HOST.openOptimizer = openOptimizer;
 		window.LAYOUT_ANALYSIS_COMPARER.mount(comparer, { host: window.LAYOUT_ANALYSIS_HOST });
 	} else {
 		// Its charts lay out again once visible.
@@ -1005,6 +1013,26 @@ function optimizeEdited(layout) {
 }
 
 /**
+ * Opens a tab of the analyser that the Comparer holds, on the text and the
+ * keyboard the Optimiser was on.
+ * @param {{view: string, corpus: string, keyboard: string}} shared
+ */
+function openAnalyser(shared) {
+	showTab('compare');
+	window.LAYOUT_ANALYSIS_COMPARER.useShared(shared);
+}
+
+/**
+ * Opens the analyser's « Optimiser » tab on the text and the keyboard the
+ * Comparer was on.
+ * @param {{view: string, corpus: string, keyboard: string}} shared
+ */
+function openOptimizer(shared) {
+	showTab('optimize');
+	_optimizer.useShared(shared);
+}
+
+/**
  * Shows the Comparer's score settings: the optimizer's
  * « Edit in Compare » (one set of score settings for every Studio score).
  */
@@ -1030,10 +1058,7 @@ function editOptimized(layout, intent) {
 }
 
 document.getElementById('studio-tab-compare').addEventListener('click', function () {
-	showTab('compare');
-});
-document.getElementById('studio-tab-optimize').addEventListener('click', function () {
-	showTab('optimize');
+	showTab(_analyserPage);
 });
 // Arrows, Home and End move between the Studio's tabs (the ARIA tabs pattern).
 for (const id of STUDIO_TABS)

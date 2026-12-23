@@ -36,6 +36,7 @@ const SWAPS = LA + 'board/best_swaps.js';
 const IMAGE = LA + 'board/board_image.js';
 const EDITOR = UI + 'layout_editor/editor_page.js';
 const OPTIMIZER = LO + 'optimizer_page.js';
+const OPTIMIZER_ANSWERS = LO + 'optimizer_answers.js';
 const OPTIMIZER_CORE = LO + 'optimizer_core.js';
 const OPTIMIZER_RUNNER = LO + 'optimizer_runner.js';
 // The data and model scripts of the analysis pages, in page order: they only
@@ -546,6 +547,22 @@ module.exports = [
 		files: [WORST],
 		source: 'the ternary arms of worst_groups.js',
 		keys: () => ctx.keysOf('layout_analysis.worst.', ternaryArms(WORST, 'layout_analysis.worst.'))
+	},
+	{
+		prefix: 'layout_optimizer.answer.',
+		files: [OPTIMIZER_ANSWERS],
+		source: 'the sentences optimizer_answers.js names in say(), the library verdicts among them',
+		keys: () =>
+			ctx.keysOf(
+				'layout_optimizer.answer.',
+				ctx
+					.matches(OPTIMIZER_ANSWERS, /\bsay\('(\w+)'/g)
+					.concat(
+						quoted(capture(OPTIMIZER_RUNNER, /const verdict =([^;]*);/)).map(
+							(id) => `library.${id}`
+						)
+					)
+			)
 	},
 	{
 		prefix: 'layout_optimizer.error.',

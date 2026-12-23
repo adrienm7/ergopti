@@ -7,7 +7,7 @@
  * The elements comparer_page.js mounts and fills: the bar of tabs and filters,
  * one side sheet per filter, the answer block and the views. A view answers
  * one question of its tab (answer_page.js); its words are locale keys.
- * Needs sheets_markup.js and views_markup.js.
+ * Needs tabs_markup.js, sheets_markup.js and views_markup.js.
  * ==============================================================================
  */
 
@@ -16,22 +16,7 @@ window.LAYOUT_ANALYSIS_MARKUP = (function () {
 
 	return `<header class="page-top">
 	<h1 id="la-title" data-i18n="layout_analysis.title"></h1>
-	<nav class="page-tabs" aria-labelledby="la-title">
-		<ul id="la-tabs">
-			<li class="subject-blue">
-				<button type="button" id="la-group-ranking" data-view="overview" data-tab-of="ranking" data-i18n="layout_analysis.group.ranking"></button>
-			</li>
-			<li class="subject-yellow">
-				<button type="button" id="la-group-layout" data-view="details" data-tab-of="layout" data-i18n="layout_analysis.group.layout"></button>
-			</li>
-			<li class="subject-violet">
-				<button type="button" id="la-group-duel" data-view="duel" data-tab-of="duel" data-i18n="layout_analysis.group.duel"></button>
-			</li>
-			<li class="subject-red">
-				<button type="button" id="la-group-measures" data-view="fingers" data-tab-of="measures" data-i18n="layout_analysis.group.measures"></button>
-			</li>
-		</ul>
-	</nav>
+	${window.LAYOUT_ANALYSIS_TABS('la', null)}
 	<section class="page-search search-field" role="search" aria-labelledby="measure_search_label">
 		<label id="measure_search_label" for="measure_search" data-i18n="ui_typing.page_search"></label>
 		<input type="search" id="measure_search" autocomplete="off" aria-describedby="measure_search_status" />
