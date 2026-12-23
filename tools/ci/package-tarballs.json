@@ -1,4 +1,34 @@
 {
 	"_comment": "What each prepared package (a package.json with a publishConfig) puts on npm: the exact files of its tarball and the size it may not exceed. tools/test/test-package-tarballs.cjs packs every one and compares, so a file never enters or leaves a published package unnoticed.",
-	"packages": {}
+	"packages": {
+		"@ergopti/tap-hold": {
+			"max_bytes": 30000,
+			"files": [
+				"CHANGELOG.md",
+				"LICENSE",
+				"README.md",
+				"_generated/web/tap_hold_data.js",
+				"package.json",
+				"src/web/bindings.js",
+				"src/web/engine.js",
+				"src/web/events.js",
+				"src/web/index.js",
+				"src/web/keys.js",
+				"src/web/one_shot.js",
+				"src/web/output.js",
+				"src/web/strokes.js",
+				"src/web/taps.js",
+				"types/_generated/web/tap_hold_data.d.ts",
+				"types/src/web/bindings.d.ts",
+				"types/src/web/engine.d.ts",
+				"types/src/web/events.d.ts",
+				"types/src/web/index.d.ts",
+				"types/src/web/keys.d.ts",
+				"types/src/web/one_shot.d.ts",
+				"types/src/web/output.d.ts",
+				"types/src/web/strokes.d.ts",
+				"types/src/web/taps.d.ts"
+			]
+		}
+	}
 }

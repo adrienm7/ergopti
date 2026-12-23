@@ -5847,8 +5847,8 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/tap-hold",
-			"description": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
-			"version": "0.0.0",
+			"description": "Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -5877,7 +5877,7 @@
 			"where": [],
 			"readme": {
 				"title": "@ergopti/tap-hold",
-				"summary": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
+				"summary": "Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.\n\n![Caps Lock tapped types Enter; Caps Lock held with C gives Ctrl + C.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/features/tap-hold/docs/tap-or-hold.svg)\n\nCustom keyboards have had this for years: Caps Lock that is Enter when tapped\nand Ctrl when held, or a Space that opens a layer. This package takes the\ndecision in JavaScript, with no dependency and no DOM: you give it key presses\nand their times, it returns what applications would receive. Use it to build a\ndemo, a typing trainer, a remapping preview or a test of your own settings. It\nonly sees the page's own events: it cannot remap the keyboard of the system.\n\n```sh\nnpm install @ergopti/tap-hold\n```\n\n<!-- example -->\n\n```js\nimport {\n\tTAP_HOLD_DATA,\n\tcreateKeyNames,\n\tcreateStrokeReader,\n\tcreateTapHoldEngine,\n\tspellStroke\n} from '@ergopti/tap-hold';\n\n// Caps Lock: Enter when tapped, Ctrl when held.\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: { caps_lock: { tap: 'enter', hold: 'ctrl', threshold_ms: 200 } }\n});\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst strokes = createStrokeReader(TAP_HOLD_DATA);\n\n/**\n * @param {'down' | 'up'} type\n * @param {string} code A KeyboardEvent.code.\n * @param {number} at Milliseconds.\n */\nfunction send(type, code, at) {\n\tconst events = [...engine.tick(at), ...engine.process({ type, key: names.keyOfCode(code), at })];\n\tfor (const stroke of strokes.read(events)) console.log(`${at} ms: ${spellStroke(stroke)}`);\n}\n\nsend('down', 'CapsLock', 0);\nsend('up', 'CapsLock', 80); // released alone and quickly: a tap\n\nsend('down', 'CapsLock', 1000);\nsend('down', 'KeyC', 1050); // another key while it is down: a hold\nsend('up', 'KeyC', 1100);\nsend('up', 'CapsLock', 1150);\n```\n\nIt prints:\n\n```text\n80 ms: enter\n1050 ms: ctrl+KeyC\n```\n\nIn a page, pass `event.code` and `event.timeStamp` from the `keydown` and `keyup`\nevents, and call `engine.tick(performance.now())` from a timer.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says\nhow. The engine comes from [Ergopti](https://github.com/adrienm7/ergopti), whose\ndesktop app does the same on Windows, macOS and Linux:\n[ergopti.fr](https://ergopti.fr).",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -5885,7 +5885,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`.\n\n- `createTapHoldEngine(options)` returns an engine. Options:\n  - `defaults` (required): `TAP_HOLD_DATA`.\n  - `bindings` (required): catalogue id to `{ tap?, hold?, hold_layer?, threshold_ms, enabled? }`,\n    the shape of the shared decision corpus. `tap` is a key (`enter`, `tab`, `backspace`,\n    `escape`, `delete`, `space`, `caps_lock`), `one_shot_shift`, `none` or a catalogue\n    action id; absent, the key types itself. `hold` joins hold-picker modifiers with `+`.\n  - `loneTapMaxMs` (`tap_holds.lone_modifier_tap_max_ms`), `oneShotTimeoutMs`\n    (`tap_holds.sticky_timeout_ms`, 0 = no limit): absent, the shared defaults.\n  - `keyText(key)`, `planText(text)`, `oneShotResult(char)`: required by a one-shot\n    Shift binding. `planText` returns `[{ key, mods: ['shift'|'altgr'] }]` or `null`.\n  - optional `layerMaps(layer, key)`, `tapBlocked(action)`, `capsLocked()`, `titleCase(text)`.\n- `engine.process({ type: 'down'|'up'|'repeat', key, at })` and `engine.tick(at)` return\n  an array of events: `{ type: 'down'|'up'|'repeat', key, handoff? }` (keys that reach\n  applications, the holds' modifiers among them), `{ type: 'action', action, binding }`,\n  `{ type: 'text', text }` (text the layout cannot type), `{ type: 'layer', layer, active }`,\n  `{ type: 'layer_key', layer, key, edge }`, `{ type: 'one_shot_shift', until }` and\n  `{ type: 'mask' }` (where the drivers tap F24 so a lone Alt opens no menu).\n  Call `tick(at)` before each event and from a timer; `at` never goes back.\n- `engine.activity()` (a click or the wheel), `engine.releaseAll()`, `engine.snapshot(at)`,\n  `engine.handles(key)`.\n- `createKeyNames(TAP_HOLD_DATA)`: `keyOfCode(KeyboardEvent.code)`, `codeOfKey(key)`,\n  `modifierRole(key)`. A catalogue key is named by its catalogue id, any other key by its code.\n- `createStrokeReader(TAP_HOLD_DATA).read(events)` gives `{ key, mods }` strokes;\n  `spellStroke` writes them as the corpus does (`ctrl+shift+KeyA`).\n- `recommendedBindings()` (the shipped Ergopti preset), `createOneShotResult(data, magicChar)`,\n  `TAP_HOLD_DATA`, `tapMaxMs`, `titleCase`.\n\n```js\nimport {\n\tTAP_HOLD_DATA,\n\tcreateTapHoldEngine,\n\tcreateKeyNames,\n\trecommendedBindings\n} from '@ergopti/tap-hold';\n\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: recommendedBindings(),\n\tkeyText,\n\tplanText,\n\toneShotResult\n});\nwindow.addEventListener('keydown', (e) => {\n\tconst at = e.timeStamp;\n\tconst key = names.keyOfCode(e.code);\n\tshow([...engine.tick(at), ...engine.process({ type: e.repeat ? 'repeat' : 'down', key, at })]);\n});\nsetInterval(() => show(engine.tick(performance.now())), 20);\n```"
+						"markdown": "The public entry is `src/web/index.js`.\n\n- `createTapHoldEngine(options)` returns an engine. Options:\n  - `defaults` (required): `TAP_HOLD_DATA`.\n  - `bindings` (required): catalogue id to `{ tap?, hold?, hold_layer?, threshold_ms, enabled? }`,\n    the shape of the shared decision corpus. `tap` is a key (`enter`, `tab`, `backspace`,\n    `escape`, `delete`, `space`, `caps_lock`), `one_shot_shift`, `none` or a catalogue\n    action id; absent, the key types itself. `hold` joins hold-picker modifiers with `+`.\n  - `loneTapMaxMs` (`tap_holds.lone_modifier_tap_max_ms`), `oneShotTimeoutMs`\n    (`tap_holds.sticky_timeout_ms`, 0 = no limit): absent, the shared defaults.\n  - `keyText(key)`, `planText(text)`, `oneShotResult(char)`: required by a one-shot\n    Shift binding. `planText` returns `[{ key, mods: ['shift'|'altgr'] }]` or `null`.\n  - optional `layerMaps(layer, key)`, `tapBlocked(action)`, `capsLocked()`, `titleCase(text)`.\n- `engine.process({ type: 'down'|'up'|'repeat', key, at })` and `engine.tick(at)` return\n  an array of events: `{ type: 'down'|'up'|'repeat', key, handoff? }` (keys that reach\n  applications, the holds' modifiers among them), `{ type: 'action', action, binding }`,\n  `{ type: 'text', text }` (text the layout cannot type), `{ type: 'layer', layer, active }`,\n  `{ type: 'layer_key', layer, key, edge }`, `{ type: 'one_shot_shift', until }` and\n  `{ type: 'mask' }` (where the drivers tap F24 so a lone Alt opens no menu).\n  Call `tick(at)` before each event and from a timer; `at` never goes back.\n- `engine.activity()` (a click or the wheel), `engine.releaseAll()`, `engine.snapshot(at)`,\n  `engine.handles(key)`.\n- `createKeyNames(TAP_HOLD_DATA)`: `keyOfCode(KeyboardEvent.code)`, `codeOfKey(key)`,\n  `modifierRole(key)`. A catalogue key is named by its catalogue id, any other key by its code.\n- `createStrokeReader(TAP_HOLD_DATA).read(events)` gives `{ key, mods }` strokes;\n  `spellStroke` writes them as the corpus does (`ctrl+shift+KeyA`).\n- `recommendedBindings()` (the shipped Ergopti preset), `createOneShotResult(data, magicChar)`,\n  `TAP_HOLD_DATA`, `tapMaxMs`, `titleCase`.\n\nA key whose hold is a modifier still types its tap when it is released alone\nbefore `loneTapMaxMs` (500 ms by default), even past its `threshold_ms`: nobody\nholds Ctrl alone on purpose. Pass `loneTapMaxMs: 0` for the strict threshold.\n\n`recommendedBindings()` includes a one-shot Shift, so an engine that uses it needs\n`keyText`, `planText` and `oneShotResult`."
 					},
 					{
 						"heading": "Data",
@@ -5906,9 +5906,19 @@
 				],
 				"examples": [
 					{
-						"section": "Public API",
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/tap-hold"
+					},
+					{
+						"section": "",
 						"language": "js",
-						"code": "import {\n\tTAP_HOLD_DATA,\n\tcreateTapHoldEngine,\n\tcreateKeyNames,\n\trecommendedBindings\n} from '@ergopti/tap-hold';\n\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: recommendedBindings(),\n\tkeyText,\n\tplanText,\n\toneShotResult\n});\nwindow.addEventListener('keydown', (e) => {\n\tconst at = e.timeStamp;\n\tconst key = names.keyOfCode(e.code);\n\tshow([...engine.tick(at), ...engine.process({ type: e.repeat ? 'repeat' : 'down', key, at })]);\n});\nsetInterval(() => show(engine.tick(performance.now())), 20);"
+						"code": "import {\n\tTAP_HOLD_DATA,\n\tcreateKeyNames,\n\tcreateStrokeReader,\n\tcreateTapHoldEngine,\n\tspellStroke\n} from '@ergopti/tap-hold';\n\n// Caps Lock: Enter when tapped, Ctrl when held.\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: { caps_lock: { tap: 'enter', hold: 'ctrl', threshold_ms: 200 } }\n});\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst strokes = createStrokeReader(TAP_HOLD_DATA);\n\n/**\n * @param {'down' | 'up'} type\n * @param {string} code A KeyboardEvent.code.\n * @param {number} at Milliseconds.\n */\nfunction send(type, code, at) {\n\tconst events = [...engine.tick(at), ...engine.process({ type, key: names.keyOfCode(code), at })];\n\tfor (const stroke of strokes.read(events)) console.log(`${at} ms: ${spellStroke(stroke)}`);\n}\n\nsend('down', 'CapsLock', 0);\nsend('up', 'CapsLock', 80); // released alone and quickly: a tap\n\nsend('down', 'CapsLock', 1000);\nsend('down', 'KeyC', 1050); // another key while it is down: a hold\nsend('up', 'KeyC', 1100);\nsend('up', 'CapsLock', 1150);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "80 ms: enter\n1050 ms: ctrl+KeyC"
 					},
 					{
 						"section": "Tests",
@@ -5919,10 +5929,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created."
+						"First version: the tap-hold engine, the key names, the stroke reader and the shared data of the Ergoptia app, with type declarations."
 					]
 				}
 			],

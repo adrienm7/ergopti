@@ -217,7 +217,7 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 
 ### tap-hold
 
-The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate. (package, `@ergopti/tap-hold`)
+Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events. (package, `@ergopti/tap-hold`)
 
 - The module: [`packages/features/tap-hold`](../packages/features/tap-hold)
 
