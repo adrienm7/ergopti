@@ -2331,7 +2331,7 @@
 		},
 		"menu.metrics.wpm_unit": {
 			"reason": "unit-or-abbreviation",
-			"locales": ["it", "nl"]
+			"locales": ["de", "nl"]
 		},
 		"menu.shortcuts.right_opt_back": {
 			"reason": "keyboard-key-name",
@@ -3609,7 +3609,7 @@
 		},
 		"ui_typing.unit_mpm": {
 			"reason": "unit-or-abbreviation",
-			"locales": ["de", "fr", "it", "nl", "pl", "pt"]
+			"locales": ["de", "nl"]
 		},
 		"ui_typing.unit_triggers": {
 			"reason": "loanword-or-cognate",

@@ -5907,7 +5907,7 @@
 	"ui_typing.unit_keyspressed": "keys pressed",
 	"ui_typing.unit_keystrokes": "keystrokes",
 	"ui_typing.unit_km": "km",
-	"ui_typing.unit_mpm": "MPM",
+	"ui_typing.unit_mpm": "WPM",
 	"ui_typing.unit_per_1000_chars": "per 1,000 characters",
 	"ui_typing.unit_richness": "% richness",
 	"ui_typing.unit_sessions": "sessions",

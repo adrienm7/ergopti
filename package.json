@@ -869,6 +869,7 @@
 		"test:metrics-cards-explained": "node ./tools/test/test-metrics-cards-explained.cjs",
 		"test:metrics-windows-weight": "node ./tools/test/test-metrics-windows-weight.cjs",
 		"test:metrics-hands": "node ./tools/test/test-metrics-hands.cjs",
+		"test:metrics-words": "node ./tools/test/test-metrics-words.cjs",
 		"test:metrics-passive-partition": "node ./tools/test/test-metrics-passive-partition.cjs",
 		"test:metrics-rebuild-banner": "node ./tools/test/test-metrics-rebuild-banner.cjs",
 		"test:metrics-freshness-banner": "node ./tools/test/test-metrics-freshness-banner.cjs",

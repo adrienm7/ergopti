@@ -635,6 +635,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hands.cjs"],
 			"repro": "npm run test:metrics-hands"
+		},
+		{
+			"id": "metrics-words",
+			"ordinal": 948,
+			"name": "metrics: one name per speed unit, in every language",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-words.cjs"],
+			"repro": "npm run test:metrics-words"
 		}
 	]
 }
