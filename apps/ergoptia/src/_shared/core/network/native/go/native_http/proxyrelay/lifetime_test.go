@@ -37,6 +37,19 @@ func written(t *testing.T, path string) string {
 	return ""
 }
 
+// started waits for the child, then for the relay's own event: only the event's
+// lock orders what this goroutine reads of the server after Run wrote it.
+func started(t *testing.T, ready string, events *recorder) {
+	t.Helper()
+	written(t, ready)
+	for deadline := time.Now().Add(30 * time.Second); events.all() == ""; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Error("the relay never said it started")
+			return
+		}
+	}
+}
+
 func TestVariableNamesAreIdentifiers(t *testing.T) {
 	for name, valid := range map[string]bool{
 		"A": true, "_a9": true, strings.Repeat("a", 64): true, strings.Repeat("a", 65): false,
@@ -91,7 +104,7 @@ func TestLostListenerStopsTheChildByName(t *testing.T) {
 	folder := t.TempDir()
 	ready, stopped := filepath.Join(folder, "ready"), filepath.Join(folder, "stopped")
 	go func() {
-		written(t, ready)
+		started(t, ready, events)
 		server.listener.Close()
 	}()
 	code, err := Run(server, []string{"RELAY"}, shell(strings.Replace(signalledChild, "exit 9", `echo TERM >"$1"; exit 9`, 1), ready, stopped))
@@ -109,7 +122,7 @@ func TestClosedRelayLetsItsChildFinish(t *testing.T) {
 	folder := t.TempDir()
 	ready, proceed := filepath.Join(folder, "ready"), filepath.Join(folder, "proceed")
 	go func() {
-		written(t, ready)
+		started(t, ready, events)
 		server.Close()
 		time.Sleep(200 * time.Millisecond)
 		os.WriteFile(proceed, nil, 0o600)

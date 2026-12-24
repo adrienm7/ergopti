@@ -1,4 +1,4 @@
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response_bounds_test.go
+// range_response_bounds_test.go
 package nativehttp
 
 import (

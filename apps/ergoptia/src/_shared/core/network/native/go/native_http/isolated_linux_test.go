@@ -1,4 +1,4 @@
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/isolated_linux_test.go
+// isolated_linux_test.go
 package nativehttp
 
 import (

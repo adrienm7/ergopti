@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/anchor_sources_test.go
+// anchor_sources_test.go
 package nativehttp
 
 import (

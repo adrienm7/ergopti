@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/private_race_test.go
+// private_race_test.go
 package nativehttp
 
 import (
