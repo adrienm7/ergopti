@@ -69,6 +69,7 @@ _LACD_Refusals() {
 		"2027-1-10T10:20", "2027-01-10t10:20", "2027/01/10T10:20", "12027-01-10T10:20"]
 		AssertEqual("", LLM_Agent_ParseDatetime(Text), "<" . Text . "> is not written as a local time")
 	AssertEqual("", LLM_Agent_ParseDatetime(202701101020), "a number is no local time")
+	AssertEqual("", LLM_Agent_ParseDatetime(["2027-01-10T10:20"]), "nor is a list")
 }
 Test("LLM agent dates: a day, an hour or a spelling the calendar lacks is refused", _LACD_Refusals)
 
