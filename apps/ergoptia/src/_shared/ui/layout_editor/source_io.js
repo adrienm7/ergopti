@@ -750,7 +750,8 @@ var LayoutSourceIO = (function () {
 	/**
 	 * A new editable source that starts as another layout: a registry layout
 	 * through the generator's exact importer, else (the importer refuses it, or
-	 * a built-in reference with no .keylayout) its five character levels.
+	 * a built-in reference with no .keylayout) its five character levels. The copy
+	 * is another layout: it takes no macOS file name or keyboard id from the original.
 	 * @param {{id: string, name: string, parsed: object, text?: string, convention?: string}} entry
 	 *   One of fillSources.
 	 * @param {string} id - The new layout's identifier.
@@ -762,6 +763,10 @@ var LayoutSourceIO = (function () {
 			try {
 				const exact = convertImport(importKeylayout(entry.text, id, entry.convention)).doc;
 				exact.layout = Object.assign({}, exact.layout, { id, name });
+				// macOS tells layouts apart by these two: without them the compiler
+				// derives the copy's from its own id, so both layouts can be installed.
+				delete exact.exports.macos.internal_name;
+				delete exact.exports.macos.keyboard_id;
 				return { doc: LayoutSource.validate(exact), lost: [] };
 			} catch (error) {
 				if (!(error instanceof LayoutSource.SourceError)) throw error;
