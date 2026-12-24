@@ -669,7 +669,7 @@ body {
 .le-group > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 0.125rem 0;
+	padding: var(--theme-target-room) 0;
 }
 
 .le-group[open] > summary {
@@ -832,7 +832,7 @@ body {
 .le-board-table > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 0.25rem 0;
+	padding: var(--theme-target-room) 0;
 }
 
 .le-board-table-wrap {
