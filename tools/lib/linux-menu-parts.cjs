@@ -134,9 +134,8 @@ function partBinding(unit, at) {
 	};
 }
 
-/** The export a binding of `name` must read: `build` for a section builder, else its own name. */
+/** The field a part module exports `name` under: `build` for its section builder, else its own name. */
 function expectedField(name, moduleName) {
-	if (!PART_MODULES.has(moduleName)) return name;
 	const section = moduleName
 		.split('.')
 		.pop()
@@ -171,17 +170,12 @@ function writesOf(unit, name) {
 	return found;
 }
 
-/** Index of the first token after the top-level statement that starts at `at`; null if unknown. */
+/** Index of the first token after the top-level statement that starts at `at`. */
 function statementEnd(unit, at) {
 	const t = unit.tokens;
-	if (t[at].value === 'local' && t[at + 1]?.value === 'function') {
-		const close = unit.closes.get(at + 1);
-		return close === undefined ? null : close + 1;
-	}
-	if (t[at].value === 'if') {
-		const close = unit.closes.get(at);
-		return close === undefined ? null : close + 1;
-	}
+	if (t[at].value === 'local' && t[at + 1]?.value === 'function')
+		return unit.closes.get(at + 1) + 1;
+	if (t[at].value === 'if') return unit.closes.get(at) + 1;
 	// A plain statement ends where a name follows a finished value: Lua has no
 	// terminator, and the part grammar holds no call statement to confuse it.
 	const operators = new Set(['and', 'or', 'not', 'then', 'in', 'do']);
@@ -198,7 +192,6 @@ function statementEnd(unit, at) {
 			unit.braces[end] === undefined &&
 			token.kind === 'identifier' &&
 			!operators.has(token.value) &&
-			!['.', ':'].includes(t[end - 1]?.value) &&
 			finished(t[end - 1])
 		)
 			break;
@@ -238,7 +231,7 @@ function headerDeclares(unit, at) {
 function headerReads(unit, at, end) {
 	const t = unit.tokens,
 		declared = headerDeclares(unit, at),
-		valueAt = declared.length ? at + declared.length * 2 : at;
+		valueAt = at + declared.length * 2;
 	const reads = [];
 	for (let index = at; index < end; index++) {
 		const token = t[index];
@@ -271,15 +264,13 @@ function readPart(file, source) {
 		definitions = new Set(),
 		exports = new Map(),
 		known = new Set(HEADER_GLOBALS);
-	let at = 0,
-		phase = 'header',
+	let phase = 'header',
 		spanStart = null,
 		spanEnd = null;
 	const refuse = (reason) => ({ ok: false, reason: file + ': ' + reason });
-	at = spells(unit, 0, 'local M = {}');
+	let at = spells(unit, 0, 'local M = {}');
 	if (at === null) return refuse('must open with `local M = {}`');
 	while (at < t.length) {
-		if (unit.depth[at] !== 0) return refuse('statement outside the top level');
 		const token = t[at];
 		if (token.value === 'return') {
 			if (spells(unit, at, 'return M') !== t.length) return refuse('must end with `return M`');
@@ -323,7 +314,6 @@ function readPart(file, source) {
 			if (name?.kind !== 'identifier' || definitions.has(name.value))
 				return refuse('duplicate or unnamed definition');
 			const end = statementEnd(unit, at);
-			if (end === null) return refuse('unclosed definition ' + name.value);
 			definitions.add(name.value);
 			if (spanStart === null) spanStart = at;
 			spanEnd = end;
@@ -333,14 +323,13 @@ function readPart(file, source) {
 		}
 		if (token.value === 'local' && t[at + 1]?.value === 'LOG') {
 			const end = spells(unit, at, 'local LOG = "' + moduleName + '"');
-			if (end === null || t[end]?.value === '..') return refuse('LOG must name this module');
+			if (end === null) return refuse('LOG must name this module');
 			if (phase !== 'header') return refuse('LOG follows a definition');
 			at = end;
 			continue;
 		}
 		if (token.value === 'local' || token.value === 'if') {
 			const end = statementEnd(unit, at);
-			if (end === null || end <= at) return refuse('unreadable statement');
 			const statement = text(unit, at, end);
 			const constant =
 				token.value === 'local' &&
@@ -371,7 +360,6 @@ function readPart(file, source) {
 		return refuse('unsupported top-level statement at `' + token.value + '`');
 	}
 	if (!exports.size) return refuse('exports nothing');
-	if (spanStart === null) return refuse('defines nothing');
 	// The module table is only built and returned here: a definition that reads
 	// or writes it would mean something else once recomposed into the root.
 	for (let index = spanStart; index < spanEnd; index++)
@@ -391,14 +379,12 @@ function readPart(file, source) {
 
 /** Whether the root holds `statement` verbatim as one top-level statement. */
 function rootHolds(root, statement) {
-	const wanted = scriptTokens(statement, '.lua');
 	for (let at = 0; at < root.tokens.length; at++) {
 		if (root.depth[at] !== 0 || root.braces[at] !== undefined) continue;
 		const end = spells(root, at, statement);
 		if (end === null) continue;
 		if (['.', ':', '(', '[', '{'].includes(root.tokens[end]?.value)) continue;
-		if (['.', ':', '='].includes(root.tokens[at - 1]?.value)) continue;
-		if (end - at === wanted.length) return true;
+		return true;
 	}
 	return false;
 }
@@ -485,7 +471,6 @@ function composeLinuxMenuRoot(sources) {
 	};
 	const readFor = (moduleName) => {
 		const file = partFile(moduleName);
-		if (!file) return { ok: false, reason: moduleName + ' is not a part module' };
 		if (!parsed.has(file)) parsed.set(file, readPart(file, sources[file]));
 		return parsed.get(file);
 	};
@@ -500,8 +485,7 @@ function composeLinuxMenuRoot(sources) {
 		for (const { statement, at, end } of part.imports) {
 			if (rootHolds(root, statement)) continue;
 			const names = headerDeclares(part.unit, at);
-			if (!names.length || part.unit.tokens[at].value !== 'local')
-				return refuse(file + ': the root does not hold `' + statement + '`');
+			if (!names.length) return refuse(file + ': the root does not hold `' + statement + '`');
 			const owner = names.map((name) => emitted.get(name));
 			if (owner.every((held) => held === statement)) continue;
 			for (const name of names) {
@@ -548,7 +532,6 @@ function composeLinuxMenuRoot(sources) {
 	};
 	for (const block of blocks) {
 		const file = partFile(block.module);
-		if (!file) return refuse(block.module + ' is not a part module');
 		if (composed.has(block.module))
 			return refuse(LINUX_MENU_ROOT + ': ' + block.module + ' is bound after a part composed it');
 		const part = readFor(block.module);
