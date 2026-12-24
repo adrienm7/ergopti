@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/xkb_converter_symbols_contract.lua
+--- _shared/tests/lua/layouts/xkb/xkb_converter_symbols_contract.lua
 
 --- ==============================================================================
 --- MODULE: XKB Symbols Contract
@@ -6,12 +6,12 @@
 --- What `layouts.engine.composer.xkb_converter` writes in the symbols file: which
 --- keyMap each XKB level reads, the keysym of each character, the keysyms borrowed
 --- for longer texts, the hints of the layout, and the template lines it replaces.
---- The dead-key triggers have their own contract (xkb_converter_dead_keys_contract.lua).
+--- The dead-key triggers have their own contract (xkb/xkb_converter_dead_keys_contract.lua).
 --- ==============================================================================
 
 local M = {}
 
-local Builder = require("tests.lua.layouts.xkb_layout_builder")
+local Builder = require("tests.lua.layouts.xkb.xkb_layout_builder")
 
 -- Keysyms XKB defines and no layout types, in the order they are borrowed.
 local BORROWED = {
@@ -43,11 +43,11 @@ local function describe_levels(helpers)
 			template = 'partial\nxkb_symbols   "old" {\n\n\tname[Group1]=  "Old name";\n'
 				.. "\tkey <AC01> { [ q ] }; // q; kept\n\tkey <AC02>\t{ [ w ] };\n\tinclude \"level3\"\n};\n",
 		})
-		helpers.assert_eq(result.symbols_text, 'partial\nxkb_symbols "my_layout" {\n\n\tname[Group1] = "100% mine";\n'
-			.. '\tkey <AC01> { type[group1] = "ERGOPTI_SEVEN_LEVEL", [a, NoSymbol, A, NoSymbol, NoSymbol, NoSymbol, NoSymbol] };'
+		helpers.assert_eq(result.symbols_text, Builder.named('partial\nxkb_symbols "my_layout" {\n\n\tname[Group1] = "100% mine";\n'
+			.. '\tkey <AC01> { type[group1] = "SEVEN_TYPE", [a, NoSymbol, A, NoSymbol, NoSymbol, NoSymbol, NoSymbol] };'
 			.. " // a  A     kept\n"
-			.. '\tkey <AC02> { type[group1] = "ERGOPTI_SEVEN_LEVEL", [fiveeighths, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol] };'
-			.. ' // "xy"      \n\tinclude "level3"\n};\n')
+			.. '\tkey <AC02> { type[group1] = "SEVEN_TYPE", [fiveeighths, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol] };'
+			.. ' // "xy"      \n\tinclude "level3"\n};\n'))
 	end)
 
 	helpers.it("reads each level from the keyMap its modifiers select", function()
@@ -178,7 +178,7 @@ local function describe_borrowed(helpers)
 	end)
 end
 
--- Ergopti+'s magic key: its star stands on the base level alone, and the other
+-- A layout's magic key: its star stands on the base level alone, and the other
 -- levels type the letter its action is named after.
 local function describe_base_level_only(helpers)
 	helpers.it("keeps a base-level-only character on the base level of its key", function()
@@ -227,7 +227,7 @@ local function describe_template(helpers)
 	helpers.it("replaces a key's line that ends the file, up to its last semicolon", function()
 		local result = convert(helpers, spec, 1, { template = "key <AC01> { [ x ] };" })
 		helpers.assert_eq(result.symbols_text,
-			'key <AC01> { type[group1] = "ERGOPTI_SEVEN_LEVEL", [a, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol] }; // a      ')
+			Builder.named('key <AC01> { type[group1] = "SEVEN_TYPE", [a, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol] }; // a      '))
 	end)
 
 	-- The JIS and ABNT keys: a layout that does not type on them keeps its file.
@@ -238,8 +238,8 @@ local function describe_template(helpers)
 			actions = { { "mute", { "s", output = "x" } } } }, 5,
 			{ keycodes = keycodes, template = template })
 		local text = result.symbols_text
-		helpers.assert_contains(text, '\tinclude "level3"\n};\n\n\tkey <AE13> { type[group1] = "ERGOPTI_SEVEN_LEVEL", '
-			.. "[NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, b] }; //       b\n};\n")
+		helpers.assert_contains(text, Builder.named('\tinclude "level3"\n};\n\n\tkey <AE13> { type[group1] = "SEVEN_TYPE", '
+			.. "[NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, NoSymbol, b] }; //       b\n};\n"))
 		helpers.assert_eq(text:sub(1, 21), 'xkb_symbols "small" {')
 		helpers.assert_nil(text:find("AB11", 1, true), "nothing types on it")
 		helpers.assert_nil(text:find("AE14", 1, true), "its action is silent at rest")

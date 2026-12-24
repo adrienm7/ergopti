@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/composer_store_contract.lua
+--- _shared/tests/lua/layouts/xkb/composer_store_contract.lua
 
 --- ==============================================================================
 --- MODULE: Layout Composer Store Contract
@@ -10,7 +10,7 @@
 
 local M = {}
 
-local Fixture = require("tests.lua.layouts.composer_fixture")
+local Fixture = require("tests.lua.layouts.xkb.composer_fixture")
 
 local function composer() return require("layouts.engine.composer.composer") end
 

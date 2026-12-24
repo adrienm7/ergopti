@@ -1,4 +1,4 @@
---- _shared/tests/lua/layouts/xkb_converter_rows_contract.lua
+--- _shared/tests/lua/layouts/xkb/xkb_converter_rows_contract.lua
 
 --- ==============================================================================
 --- MODULE: XKB Number Row Contract
@@ -11,7 +11,7 @@
 
 local M = {}
 
-local Builder = require("tests.lua.layouts.xkb_layout_builder")
+local Builder = require("tests.lua.layouts.xkb.xkb_layout_builder")
 
 local ROW = { "AE01", "AE02", "AE03", "AE04", "AE05", "AE06", "AE07", "AE08", "AE09", "AE10", "TLDE", "AE11", "AE12" }
 local SYMBOLS = { "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m" }
