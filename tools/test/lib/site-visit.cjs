@@ -96,6 +96,18 @@ async function openSitePage(context, inflight, address) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await loadSitePage(page, inflight, address);
+	return { page, errors };
+}
+
+/**
+ * Loads an address in an open page and waits until its frames and requests
+ * settle, the lazy frames included.
+ * @param {object} page - The page.
+ * @param {Set} inflight - Its context's requests in flight.
+ * @param {string} address - The page's whole address.
+ */
+async function loadSitePage(page, inflight, address) {
 	const response = await page.goto(address, { waitUntil: 'networkidle' });
 	assert.ok(response?.ok(), 'Address refused: ' + address);
 	await page.locator('main').first().waitFor({ state: 'visible' });
@@ -109,7 +121,6 @@ async function openSitePage(context, inflight, address) {
 	await smoke.settleFrames(page);
 	await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 	await page.evaluate(() => window.scrollTo(0, 0));
-	return { page, errors };
 }
 
-module.exports = { FRAME_QUIET_MS, openSitePage, withSite, withSiteContext };
+module.exports = { FRAME_QUIET_MS, loadSitePage, openSitePage, withSite, withSiteContext };
