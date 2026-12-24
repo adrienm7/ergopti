@@ -381,6 +381,11 @@
 		padding-block: 0.375rem;
 	}
 
+	/* An original is quoted with the marks of its own language, whatever the page's. */
+	.sources q {
+		quotes: '“' '”' '‘' '’';
+	}
+
 	@media (min-width: 64rem) {
 		.reading {
 			grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
