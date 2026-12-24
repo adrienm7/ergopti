@@ -70415,43 +70415,43 @@
 			"unit": null
 		},
 		"examples.top_letters.en_books_words": {
-			"value": "e,t,a,i,o,n,s,r,h,l",
+			"value": "E, T, A, I, O, N, S, R, H, L",
 			"unit": null
 		},
 		"examples.top_letters.en_news_1m": {
-			"value": "e,t,a,i,o,n,s,r,h,l",
+			"value": "E, T, A, I, O, N, S, R, H, L",
 			"unit": null
 		},
 		"examples.top_letters.en_subtitles_words": {
-			"value": "e,t,o,a,i,n,h,s,r,l",
+			"value": "E, T, O, A, I, N, H, S, R, L",
 			"unit": null
 		},
 		"examples.top_letters.en_tatoeba_all": {
-			"value": "e,t,o,a,i,n,s,h,r,d",
+			"value": "E, T, O, A, I, N, S, H, R, D",
 			"unit": null
 		},
 		"examples.top_letters.en_wikipedia_1m": {
-			"value": "e,t,a,i,o,n,s,r,h,l",
+			"value": "E, T, A, I, O, N, S, R, H, L",
 			"unit": null
 		},
 		"examples.top_letters.fr_books_words": {
-			"value": "e,s,a,i,n,t,r,u,l,o",
+			"value": "E, S, A, I, N, T, R, U, L, O",
 			"unit": null
 		},
 		"examples.top_letters.fr_news_1m": {
-			"value": "e,s,a,n,i,r,t,u,l,o",
+			"value": "E, S, A, N, I, R, T, U, L, O",
 			"unit": null
 		},
 		"examples.top_letters.fr_subtitles_words": {
-			"value": "e,s,a,i,t,u,n,r,o,l",
+			"value": "E, S, A, I, T, U, N, R, O, L",
 			"unit": null
 		},
 		"examples.top_letters.fr_tatoeba_all": {
-			"value": "e,s,a,i,t,n,u,r,o,l",
+			"value": "E, S, A, I, T, N, U, R, O, L",
 			"unit": null
 		},
 		"examples.top_letters.fr_wikipedia_1m": {
-			"value": "e,s,a,n,t,i,r,l,u,o",
+			"value": "E, S, A, N, T, I, R, L, U, O",
 			"unit": null
 		},
 		"exchange.el.azerty.fr_wikipedia_1m.hand_change": {
@@ -70946,6 +70946,638 @@
 			"value": 9.3,
 			"unit": "%"
 		},
+		"letters.en.a.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.en.a.finger_share": {
+			"value": 37,
+			"unit": "%"
+		},
+		"letters.en.a.resting": {
+			"value": 95,
+			"unit": "%"
+		},
+		"letters.en.b.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.b.finger_share": {
+			"value": 63,
+			"unit": "%"
+		},
+		"letters.en.b.resting": {
+			"value": 2,
+			"unit": "%"
+		},
+		"letters.en.c.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.c.finger_share": {
+			"value": 39,
+			"unit": "%"
+		},
+		"letters.en.c.resting": {
+			"value": 18,
+			"unit": "%"
+		},
+		"letters.en.count": {
+			"value": 682,
+			"unit": null
+		},
+		"letters.en.d.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.d.finger_share": {
+			"value": 62,
+			"unit": "%"
+		},
+		"letters.en.d.resting": {
+			"value": 16,
+			"unit": "%"
+		},
+		"letters.en.e.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.en.e.finger_share": {
+			"value": 71,
+			"unit": "%"
+		},
+		"letters.en.e.resting": {
+			"value": 91,
+			"unit": "%"
+		},
+		"letters.en.f.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.f.finger_share": {
+			"value": 63,
+			"unit": "%"
+		},
+		"letters.en.f.resting": {
+			"value": 6,
+			"unit": "%"
+		},
+		"letters.en.g.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.g.finger_share": {
+			"value": 71,
+			"unit": "%"
+		},
+		"letters.en.g.resting": {
+			"value": 3,
+			"unit": "%"
+		},
+		"letters.en.h.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.h.finger_share": {
+			"value": 57,
+			"unit": "%"
+		},
+		"letters.en.h.resting": {
+			"value": 49,
+			"unit": "%"
+		},
+		"letters.en.i.finger": {
+			"value": "ring",
+			"unit": null
+		},
+		"letters.en.i.finger_share": {
+			"value": 41,
+			"unit": "%"
+		},
+		"letters.en.i.resting": {
+			"value": 87,
+			"unit": "%"
+		},
+		"letters.en.j.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.j.finger_share": {
+			"value": 48,
+			"unit": "%"
+		},
+		"letters.en.j.resting": {
+			"value": 4,
+			"unit": "%"
+		},
+		"letters.en.k.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.k.finger_share": {
+			"value": 60,
+			"unit": "%"
+		},
+		"letters.en.k.resting": {
+			"value": 5,
+			"unit": "%"
+		},
+		"letters.en.l.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.en.l.finger_share": {
+			"value": 34,
+			"unit": "%"
+		},
+		"letters.en.l.resting": {
+			"value": 9,
+			"unit": "%"
+		},
+		"letters.en.m.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.m.finger_share": {
+			"value": 60,
+			"unit": "%"
+		},
+		"letters.en.m.resting": {
+			"value": 3,
+			"unit": "%"
+		},
+		"letters.en.n.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.n.finger_share": {
+			"value": 44,
+			"unit": "%"
+		},
+		"letters.en.n.resting": {
+			"value": 87,
+			"unit": "%"
+		},
+		"letters.en.o.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.en.o.finger_share": {
+			"value": 40,
+			"unit": "%"
+		},
+		"letters.en.o.resting": {
+			"value": 37,
+			"unit": "%"
+		},
+		"letters.en.p.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.p.finger_share": {
+			"value": 58,
+			"unit": "%"
+		},
+		"letters.en.p.resting": {
+			"value": 3,
+			"unit": "%"
+		},
+		"letters.en.q.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.en.q.finger_share": {
+			"value": 54,
+			"unit": "%"
+		},
+		"letters.en.q.resting": {
+			"value": 2,
+			"unit": "%"
+		},
+		"letters.en.r.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.en.r.finger_share": {
+			"value": 31,
+			"unit": "%"
+		},
+		"letters.en.r.resting": {
+			"value": 73,
+			"unit": "%"
+		},
+		"letters.en.s.finger": {
+			"value": "ring",
+			"unit": null
+		},
+		"letters.en.s.finger_share": {
+			"value": 43,
+			"unit": "%"
+		},
+		"letters.en.s.resting": {
+			"value": 92,
+			"unit": "%"
+		},
+		"letters.en.t.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.t.finger_share": {
+			"value": 54,
+			"unit": "%"
+		},
+		"letters.en.t.resting": {
+			"value": 91,
+			"unit": "%"
+		},
+		"letters.en.u.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.en.u.finger_share": {
+			"value": 39,
+			"unit": "%"
+		},
+		"letters.en.u.resting": {
+			"value": 8,
+			"unit": "%"
+		},
+		"letters.en.v.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.v.finger_share": {
+			"value": 62,
+			"unit": "%"
+		},
+		"letters.en.v.resting": {
+			"value": 1,
+			"unit": "%"
+		},
+		"letters.en.w.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.w.finger_share": {
+			"value": 43,
+			"unit": "%"
+		},
+		"letters.en.w.resting": {
+			"value": 3,
+			"unit": "%"
+		},
+		"letters.en.x.finger": {
+			"value": "ring",
+			"unit": null
+		},
+		"letters.en.x.finger_share": {
+			"value": 37,
+			"unit": "%"
+		},
+		"letters.en.x.resting": {
+			"value": 1,
+			"unit": "%"
+		},
+		"letters.en.y.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.en.y.finger_share": {
+			"value": 41,
+			"unit": "%"
+		},
+		"letters.en.y.resting": {
+			"value": 4,
+			"unit": "%"
+		},
+		"letters.en.z.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.en.z.finger_share": {
+			"value": 49,
+			"unit": "%"
+		},
+		"letters.en.z.resting": {
+			"value": 1,
+			"unit": "%"
+		},
+		"letters.fr.a.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.fr.a.finger_share": {
+			"value": 81,
+			"unit": "%"
+		},
+		"letters.fr.a.resting": {
+			"value": 93,
+			"unit": "%"
+		},
+		"letters.fr.b.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.b.finger_share": {
+			"value": 79,
+			"unit": "%"
+		},
+		"letters.fr.b.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.c.finger": {
+			"value": "ring",
+			"unit": null
+		},
+		"letters.fr.c.finger_share": {
+			"value": 42,
+			"unit": "%"
+		},
+		"letters.fr.c.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.count": {
+			"value": 43,
+			"unit": null
+		},
+		"letters.fr.d.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.d.finger_share": {
+			"value": 63,
+			"unit": "%"
+		},
+		"letters.fr.d.resting": {
+			"value": 14,
+			"unit": "%"
+		},
+		"letters.fr.e.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.fr.e.finger_share": {
+			"value": 81,
+			"unit": "%"
+		},
+		"letters.fr.e.resting": {
+			"value": 88,
+			"unit": "%"
+		},
+		"letters.fr.f.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.f.finger_share": {
+			"value": 65,
+			"unit": "%"
+		},
+		"letters.fr.f.resting": {
+			"value": 7,
+			"unit": "%"
+		},
+		"letters.fr.g.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.g.finger_share": {
+			"value": 65,
+			"unit": "%"
+		},
+		"letters.fr.g.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.h.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.h.finger_share": {
+			"value": 56,
+			"unit": "%"
+		},
+		"letters.fr.h.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.i.finger": {
+			"value": "ring",
+			"unit": null
+		},
+		"letters.fr.i.finger_share": {
+			"value": 58,
+			"unit": "%"
+		},
+		"letters.fr.i.resting": {
+			"value": 91,
+			"unit": "%"
+		},
+		"letters.fr.j.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.fr.j.finger_share": {
+			"value": 49,
+			"unit": "%"
+		},
+		"letters.fr.j.resting": {
+			"value": 7,
+			"unit": "%"
+		},
+		"letters.fr.k.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.k.finger_share": {
+			"value": 56,
+			"unit": "%"
+		},
+		"letters.fr.k.resting": {
+			"value": 7,
+			"unit": "%"
+		},
+		"letters.fr.l.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.fr.l.finger_share": {
+			"value": 56,
+			"unit": "%"
+		},
+		"letters.fr.l.resting": {
+			"value": 9,
+			"unit": "%"
+		},
+		"letters.fr.m.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.m.finger_share": {
+			"value": 47,
+			"unit": "%"
+		},
+		"letters.fr.m.resting": {
+			"value": 2,
+			"unit": "%"
+		},
+		"letters.fr.n.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.fr.n.finger_share": {
+			"value": 44,
+			"unit": "%"
+		},
+		"letters.fr.n.resting": {
+			"value": 93,
+			"unit": "%"
+		},
+		"letters.fr.o.finger": {
+			"value": "middle",
+			"unit": null
+		},
+		"letters.fr.o.finger_share": {
+			"value": 67,
+			"unit": "%"
+		},
+		"letters.fr.o.resting": {
+			"value": 12,
+			"unit": "%"
+		},
+		"letters.fr.p.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.p.finger_share": {
+			"value": 56,
+			"unit": "%"
+		},
+		"letters.fr.p.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.q.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.fr.q.finger_share": {
+			"value": 60,
+			"unit": "%"
+		},
+		"letters.fr.q.resting": {
+			"value": 2,
+			"unit": "%"
+		},
+		"letters.fr.r.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.fr.r.finger_share": {
+			"value": 40,
+			"unit": "%"
+		},
+		"letters.fr.r.resting": {
+			"value": 86,
+			"unit": "%"
+		},
+		"letters.fr.s.finger": {
+			"value": "ring",
+			"unit": null
+		},
+		"letters.fr.s.finger_share": {
+			"value": 51,
+			"unit": "%"
+		},
+		"letters.fr.s.resting": {
+			"value": 98,
+			"unit": "%"
+		},
+		"letters.fr.t.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.t.finger_share": {
+			"value": 67,
+			"unit": "%"
+		},
+		"letters.fr.t.resting": {
+			"value": 93,
+			"unit": "%"
+		},
+		"letters.fr.u.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.u.finger_share": {
+			"value": 58,
+			"unit": "%"
+		},
+		"letters.fr.u.resting": {
+			"value": 84,
+			"unit": "%"
+		},
+		"letters.fr.v.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.v.finger_share": {
+			"value": 77,
+			"unit": "%"
+		},
+		"letters.fr.v.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.w.finger": {
+			"value": "index",
+			"unit": null
+		},
+		"letters.fr.w.finger_share": {
+			"value": 60,
+			"unit": "%"
+		},
+		"letters.fr.w.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.x.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.fr.x.finger_share": {
+			"value": 47,
+			"unit": "%"
+		},
+		"letters.fr.x.resting": {
+			"value": 2,
+			"unit": "%"
+		},
+		"letters.fr.y.finger": {
+			"value": "ring",
+			"unit": null
+		},
+		"letters.fr.y.finger_share": {
+			"value": 49,
+			"unit": "%"
+		},
+		"letters.fr.y.resting": {
+			"value": 0,
+			"unit": "%"
+		},
+		"letters.fr.z.finger": {
+			"value": "pinky",
+			"unit": null
+		},
+		"letters.fr.z.finger_share": {
+			"value": 58,
+			"unit": "%"
+		},
+		"letters.fr.z.resting": {
+			"value": 0,
+			"unit": "%"
+		},
 		"one_hand.azerty.fr_wikipedia_1m.share": {
 			"value": 5.5,
 			"unit": "%"
@@ -71108,6 +71740,14 @@
 		},
 		"platforms.ergoptia.linux.gaps.count": {
 			"value": 3,
+			"unit": null
+		},
+		"real_words.en_wikipedia_1m": {
+			"value": 47,
+			"unit": null
+		},
+		"real_words.fr_wikipedia_1m": {
+			"value": 46,
 			"unit": null
 		},
 		"rolls.azerty.fr_wikipedia_1m.all": {
@@ -73621,6 +74261,14 @@
 		"typed.qwertz_ch_fr.Space.shift": {
 			"value": " ",
 			"unit": null
+		},
+		"word_length.en_wikipedia_1m": {
+			"value": 6.4,
+			"unit": null
+		},
+		"word_length.fr_wikipedia_1m": {
+			"value": 6.5,
+			"unit": null
 		}
 	},
 	"sources": {
@@ -73657,9 +74305,11 @@
 		"key_use": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
 		"layout": "packages/layout/layouts/catalog/common/index.json",
 		"letter_pairs": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"letters": "packages/analysis/analyzer/catalog/common/layout_library.json",
 		"one_hand": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"pinky": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
+		"real_words": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"rolls": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"same_finger": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml",
@@ -73668,6 +74318,7 @@
 		"typed.qwerty": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
 		"typed.qwerty_spanish": "packages/analysis/analyzer/catalog/common/layout_library.json",
 		"typed.qwertz": "packages/analysis/analyzer/catalog/common/layout_library.json",
-		"typed.qwertz_ch_fr": "packages/analysis/analyzer/catalog/common/layout_library.json"
+		"typed.qwertz_ch_fr": "packages/analysis/analyzer/catalog/common/layout_library.json",
+		"word_length": "packages/analysis/analyzer/src/common/analysis_engine.js"
 	}
 }

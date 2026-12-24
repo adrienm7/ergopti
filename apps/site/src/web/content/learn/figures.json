@@ -19,5 +19,9 @@
 	"fingers": {
 		"description": "A layout with each key colored by the finger that types it, and a table of the keys of each finger.",
 		"options": ["layout"]
+	},
+	"letters": {
+		"description": "How often the layouts made for a language (en, fr) put each letter under a resting finger, most often first.",
+		"options": ["layouts"]
 	}
 }

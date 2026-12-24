@@ -466,6 +466,15 @@
 				"finger": "Doigt",
 				"rest": "Touche de repos",
 				"others": "Tape aussi"
+			},
+			"letters": {
+				"table": "Présence de chaque lettre sous un doigt au repos, dans {layouts}",
+				"letter": "Lettre",
+				"resting": "Dispositions",
+				"sets": {
+					"en": "{count} dispositions pour l’anglais",
+					"fr": "{count} dispositions pour le français"
+				}
 			}
 		},
 		"demos": {

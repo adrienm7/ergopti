@@ -58,10 +58,12 @@ const SHARE_DIGITS = Object.freeze({
 	exchange: 2,
 	key_use: 2,
 	letter_pairs: 1,
+	letters: 0,
 	one_hand: 2,
 	pinky: 0,
 	rolls: 1,
-	same_finger: 2
+	same_finger: 2,
+	word_length: 1
 });
 
 /**

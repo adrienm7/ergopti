@@ -29,6 +29,7 @@ import {
 	figure,
 	keycap,
 	layoutOf,
+	measureCells,
 	table,
 	tinted
 } from './learn-keyboards.server.js';
@@ -38,6 +39,10 @@ const SHIFT = 'Shift';
 const SPACE = 'Space';
 /** How many keys the table lists. */
 const LISTED = 10;
+/** How many letters the table of their places lists: the eight resting keys, and those left out. */
+const LISTED_LETTERS = 14;
+const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
+const WHOLE = 100;
 /** One attribute of a figure's line. */
 const ATTRIBUTE = /(\w+)="([^"]*)"/g;
 
@@ -218,12 +223,35 @@ function fingers({ layout }, id, { language, t }) {
 	);
 }
 
+/** The letters most often under a resting finger, in the layouts made for a language. */
+function letterPlaces({ layouts }, id, { t, number }) {
+	const count = requiredValue(`letters.${layouts}.count`);
+	const ranked = LETTERS.map((letter) => ({
+		letter,
+		share: requiredValue(`letters.${layouts}.${letter}.resting`)
+	}))
+		.sort((a, b) => b.share - a.share)
+		.slice(0, LISTED_LETTERS);
+	const cells = measureCells(
+		ranked.map(({ share }) => share / WHOLE),
+		(share) => number(share, { style: 'percent' })
+	);
+	return table(
+		t('learn.figures.letters.table', {
+			layouts: t(`learn.figures.letters.sets.${layouts}`, { count: number(count) })
+		}),
+		[t('learn.figures.letters.letter'), t('learn.figures.letters.resting')],
+		ranked.map(({ letter }, i) => [letter.toUpperCase(), cells[i]])
+	);
+}
+
 const FIGURES = Object.freeze({
 	'key-use': keyUse,
 	changes,
 	'same-finger': sameFinger,
 	vowels,
-	fingers
+	fingers,
+	letters: letterPlaces
 });
 
 /**

@@ -25,6 +25,7 @@ const repoPaths = require('./repo-paths.cjs');
 const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('./hand-use.cjs');
 const { keyUse } = require('./key-use.cjs');
 const { LETTERS, againstChance } = require('./letter-chance.cjs');
+const { letterPlaces } = require('./letter-places.cjs');
 const { loadComposer } = require('./layout-composer.cjs');
 const { ANALYZER_ENGINE } = require('./site-analyzer-data.cjs');
 
@@ -73,6 +74,22 @@ const ONE_HAND = Object.freeze({
 });
 /** The board the usual layouts are thrown at random on, and how each result is written. */
 const CHANCE_BOARD = 'iso';
+const PLACES_BOARD = 'iso';
+/** The languages whose layouts the letters' places are counted on. */
+const PLACES_LANGUAGES = Object.freeze(['en', 'fr']);
+/** The fingers in the analyzer's order, left hand then right hand. */
+const FINGER_NAMES = Object.freeze([
+	'pinky',
+	'ring',
+	'middle',
+	'index',
+	'thumb',
+	'thumb',
+	'index',
+	'middle',
+	'ring',
+	'pinky'
+]);
 const CHANCE_PRINT = Object.freeze({
 	distance: { digits: 1, unit: null },
 	distance_random: { digits: 1, unit: null },
@@ -80,6 +97,9 @@ const CHANCE_PRINT = Object.freeze({
 	same_finger_random: { digits: 1, unit: '%' },
 	same_finger_beaten: { digits: 0, unit: '%', family: 'chance_rank' }
 });
+/** The characters a typing test counts as a word, and the speed an article translates. */
+const TEST_WORD = 5;
+const GOOD_SPEED = 60;
 /** The keys the pinkies rest on. */
 const PINKY_REST = Object.freeze({ left: 'KeyA', right: 'Semicolon' });
 /** The shortest word that says something about alternation. */
@@ -146,6 +166,41 @@ function putExchanges(put, engine, tables) {
 				ANALYZER_ENGINE,
 				'exchange'
 			);
+	}
+}
+
+/** Where the layouts made for a language put each letter. */
+function putLetterPlaces(put, engine) {
+	const boards = new Map();
+	const fingerOf = (layout, code) => {
+		if (!boards.has(layout)) boards.set(layout, engine.layoutKeyboard(layout, PLACES_BOARD));
+		const board = boards.get(layout);
+		return FINGER_NAMES[board.finger[board.index.get(code)] % FINGER_NAMES.length];
+	};
+	for (const language of PLACES_LANGUAGES) {
+		const { count, letters } = letterPlaces(
+			engine.libraryLayouts().filter((layout) => layout.language === language),
+			fingerOf
+		);
+		put(`letters.${language}.count`, count, null, LAYOUT_LIBRARY, 'letters');
+		for (const [letter, place] of Object.entries(letters)) {
+			const name = `letters.${language}.${letter}`;
+			put(`${name}.resting`, Math.round(place.resting), '%', LAYOUT_LIBRARY, 'letters');
+			put(`${name}.finger`, place.finger, null, LAYOUT_LIBRARY, 'letters');
+			put(`${name}.finger_share`, Math.round(place.finger_share), '%', LAYOUT_LIBRARY, 'letters');
+		}
+	}
+}
+
+/** How many characters a word of a text takes, the space after it included. */
+function putWordLength(put, tables) {
+	for (const corpus of Object.keys(ONE_HAND)) {
+		const { chars } = tables[corpus];
+		const total = Object.values(chars).reduce((sum, count) => sum + count, 0);
+		const length = Number((total / chars[' ']).toFixed(PAIR_DIGITS));
+		put(`word_length.${corpus}`, length, null, ANALYZER_ENGINE, 'word_length');
+		const words = Math.round((GOOD_SPEED * TEST_WORD) / (total / chars[' ']));
+		put(`real_words.${corpus}`, words, null, ANALYZER_ENGINE, 'real_words');
 	}
 }
 
@@ -273,6 +328,8 @@ function putKeyboardFacts(put, engine, tables) {
 	putExchanges(put, engine, tables);
 	putHands(put, engine, tables);
 	putChance(put, engine, tables);
+	putLetterPlaces(put, engine);
+	putWordLength(put, tables);
 }
 
 module.exports = Object.freeze({ putKeyboardFacts });

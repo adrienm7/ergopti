@@ -1556,6 +1556,658 @@
 		"key_use.azerty.fr_wikipedia_1m.KeyA": {
 			"description": "Share (%) of the presses of fr_wikipedia_1m on azerty that go to KeyA.",
 			"status": "generated"
+		},
+		"letters.en.a.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter a, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.a.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter a, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.a.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter a, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.b.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter b, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.b.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter b, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.b.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter b, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.c.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter c, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.c.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter c, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.c.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter c, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.count": {
+			"description": "Layouts of the library made for en, identical ones once: how many.",
+			"status": "generated"
+		},
+		"letters.en.d.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter d, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.d.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter d, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.d.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter d, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.e.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter e, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.e.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter e, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.e.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter e, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.f.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter f, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.f.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter f, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.f.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter f, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.g.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter g, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.g.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter g, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.g.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter g, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.h.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter h, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.h.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter h, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.h.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter h, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.i.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter i, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.i.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter i, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.i.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter i, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.j.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter j, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.j.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter j, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.j.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter j, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.k.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter k, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.k.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter k, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.k.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter k, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.l.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter l, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.l.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter l, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.l.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter l, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.m.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter m, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.m.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter m, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.m.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter m, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.n.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter n, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.n.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter n, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.n.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter n, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.o.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter o, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.o.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter o, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.o.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter o, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.p.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter p, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.p.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter p, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.p.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter p, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.q.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter q, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.q.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter q, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.q.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter q, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.r.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter r, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.r.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter r, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.r.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter r, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.s.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter s, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.s.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter s, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.s.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter s, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.t.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter t, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.t.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter t, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.t.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter t, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.u.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter u, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.u.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter u, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.u.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter u, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.v.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter v, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.v.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter v, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.v.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter v, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.w.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter w, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.w.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter w, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.w.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter w, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.x.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter x, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.x.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter x, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.x.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter x, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.y.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter y, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.y.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter y, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.y.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter y, `resting`.",
+			"status": "generated"
+		},
+		"letters.en.z.finger": {
+			"description": "Layouts of the library made for en, identical ones once: letter z, `finger`.",
+			"status": "generated"
+		},
+		"letters.en.z.finger_share": {
+			"description": "Layouts of the library made for en, identical ones once: letter z, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.en.z.resting": {
+			"description": "Layouts of the library made for en, identical ones once: letter z, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.a.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter a, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.a.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter a, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.a.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter a, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.b.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter b, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.b.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter b, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.b.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter b, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.c.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter c, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.c.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter c, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.c.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter c, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.count": {
+			"description": "Layouts of the library made for fr, identical ones once: how many.",
+			"status": "generated"
+		},
+		"letters.fr.d.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter d, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.d.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter d, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.d.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter d, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.e.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter e, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.e.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter e, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.e.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter e, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.f.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter f, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.f.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter f, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.f.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter f, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.g.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter g, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.g.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter g, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.g.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter g, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.h.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter h, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.h.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter h, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.h.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter h, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.i.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter i, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.i.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter i, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.i.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter i, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.j.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter j, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.j.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter j, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.j.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter j, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.k.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter k, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.k.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter k, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.k.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter k, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.l.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter l, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.l.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter l, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.l.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter l, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.m.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter m, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.m.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter m, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.m.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter m, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.n.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter n, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.n.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter n, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.n.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter n, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.o.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter o, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.o.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter o, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.o.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter o, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.p.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter p, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.p.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter p, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.p.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter p, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.q.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter q, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.q.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter q, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.q.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter q, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.r.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter r, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.r.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter r, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.r.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter r, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.s.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter s, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.s.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter s, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.s.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter s, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.t.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter t, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.t.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter t, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.t.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter t, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.u.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter u, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.u.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter u, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.u.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter u, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.v.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter v, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.v.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter v, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.v.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter v, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.w.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter w, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.w.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter w, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.w.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter w, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.x.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter x, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.x.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter x, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.x.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter x, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.y.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter y, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.y.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter y, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.y.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter y, `resting`.",
+			"status": "generated"
+		},
+		"letters.fr.z.finger": {
+			"description": "Layouts of the library made for fr, identical ones once: letter z, `finger`.",
+			"status": "generated"
+		},
+		"letters.fr.z.finger_share": {
+			"description": "Layouts of the library made for fr, identical ones once: letter z, `finger_share`.",
+			"status": "generated"
+		},
+		"letters.fr.z.resting": {
+			"description": "Layouts of the library made for fr, identical ones once: letter z, `resting`.",
+			"status": "generated"
+		},
+		"real_words.en_wikipedia_1m": {
+			"description": "Real words of en_wikipedia_1m typed in a minute at 60 test words per minute.",
+			"status": "generated"
+		},
+		"real_words.fr_wikipedia_1m": {
+			"description": "Real words of fr_wikipedia_1m typed in a minute at 60 test words per minute.",
+			"status": "generated"
+		},
+		"word_length.en_wikipedia_1m": {
+			"description": "Characters a word of en_wikipedia_1m takes on average, the space after it included.",
+			"status": "generated"
+		},
+		"word_length.fr_wikipedia_1m": {
+			"description": "Characters a word of fr_wikipedia_1m takes on average, the space after it included.",
+			"status": "generated"
+		},
+		"examples.top_letters.en_wikipedia_1m": {
+			"description": "The ten most frequent letters of en_wikipedia_1m, in order.",
+			"status": "generated"
 		}
 	}
 }

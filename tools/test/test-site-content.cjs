@@ -317,7 +317,7 @@ for (const corpus of metrics.corpora) {
 		'The left index finger types less than on AZERTY'
 	);
 	assert.ok(load('ergopti').rm > load('azerty').rm, 'The right middle finger types more');
-	const top = table.keys[`examples.top_letters.${corpus.id}`].value.split(',');
+	const top = table.keys[`examples.top_letters.${corpus.id}`].value.toLowerCase().split(', ');
 	const letterShare = (letter) =>
 		Object.entries(table.keys)
 			.filter(([key]) => key.startsWith(`corpus.${corpus.id}.char_share.`))

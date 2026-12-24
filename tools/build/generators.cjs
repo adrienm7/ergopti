@@ -630,6 +630,7 @@ const GENERATORS = [
 			'{tools.lib}/hand-use.cjs',
 			'{tools.lib}/key-use.cjs',
 			'{tools.lib}/letter-chance.cjs',
+			'{tools.lib}/letter-places.cjs',
 			'{tools.lib}/site-keyboard-facts.cjs',
 			'{tools.lib}/site-analyzer-data.cjs'
 		],

@@ -466,6 +466,15 @@
 				"finger": "Finger",
 				"rest": "Rests on",
 				"others": "Also types"
+			},
+			"letters": {
+				"table": "How often each letter is under a resting finger, in {layouts}",
+				"letter": "Letter",
+				"resting": "Layouts",
+				"sets": {
+					"en": "{count} English layouts",
+					"fr": "{count} French layouts"
+				}
 			}
 		},
 		"demos": {

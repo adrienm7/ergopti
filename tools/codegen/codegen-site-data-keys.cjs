@@ -170,7 +170,7 @@ function putCorpus(put, id, { chars, bigrams }) {
 		);
 	const ranked = rankedLetters(chars);
 	const topKey = `examples.top_letters.${id}`;
-	put(topKey, ranked.slice(0, TOP_LETTERS).join(','), null, source, topKey);
+	put(topKey, ranked.slice(0, TOP_LETTERS).join(', ').toUpperCase(), null, source, topKey);
 	// The share of bigram occurrences holding a lower-case letter, either case typed.
 	const bigramTotal = totalOf(bigrams);
 	const holding = new Map(ranked.map((letter) => [letter, 0]));

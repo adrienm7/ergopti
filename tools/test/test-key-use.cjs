@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Key Use Test
  * DESCRIPTION:
- * Holds key-use.cjs, hand-use.cjs and letter-chance.cjs to counts worked out by hand.
+ * Holds key-use.cjs, hand-use.cjs, letter-chance.cjs and letter-places.cjs to counts worked out by hand.
  *
  * ROOT CAUSE ENCODED:
  * A letter's share of a text is not its key's share of the presses: a capital
@@ -20,6 +20,7 @@
 const assert = require('node:assert/strict');
 const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('../lib/hand-use.cjs');
 const { LETTERS, againstChance } = require('../lib/letter-chance.cjs');
+const { letterPlaces } = require('../lib/letter-places.cjs');
 const { keyUse } = require('../lib/key-use.cjs');
 
 {
@@ -94,6 +95,23 @@ const { keyUse } = require('../lib/key-use.cjs');
 	assert.equal(shared.same_finger_beaten, 0);
 	assert.ok(shared.same_finger_random < 2);
 	assert.throws(() => againstChance(line, { 'a ': 1 }), /no pair/);
+}
+
+{
+	const codes = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => `Key${letter}`);
+	const typing = (letters) => ({
+		rows: Object.fromEntries(codes.map((code, i) => [code, [letters[i]]]))
+	});
+	const usual = typing('abcdefghijklmnopqrstuvwxyz');
+	const other = typing('ebcdafghijklmnopqrstuvwxyz');
+	const lacking = typing('abcdefghijklmnopqrstuvwxyé');
+	const { count, letters } = letterPlaces([usual, usual, other, lacking], (_, code) =>
+		code === 'KeyA' ? 'pinky' : 'middle'
+	);
+	assert.equal(count, 2);
+	assert.deepEqual(letters.a, { resting: 50, finger: 'pinky', finger_share: 50 });
+	assert.deepEqual(letters.b, { resting: 0, finger: 'middle', finger_share: 100 });
+	assert.throws(() => letterPlaces([lacking], () => 'index'), /no layout/);
 }
 
 console.log('key use: Shift, dead keys, curly apostrophes and missing characters are counted');
