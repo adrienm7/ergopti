@@ -1457,6 +1457,8 @@
 			);
 			state.best = null;
 			state.bestLayout = null;
+			// The metrics shown are the previous run's: the first layout replaces them.
+			state.lastMetrics = 0;
 			state.tablesInUse = tables;
 			state.analysisInUse = analysis;
 			state.startInUse = start;

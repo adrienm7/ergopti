@@ -15,8 +15,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun } = require('../support/answered_run.js');
-const { change, said } = require('../support/optimizer_page.js');
+const { startRun, traded } = require('../support/answered_run.js');
+const { change, openPage, said } = require('../support/optimizer_page.js');
 const { launch, open, run, status } = require('../support/search_launch.js');
 
 test('a text on which QWERTY costs nothing is refused in words, with a way to try again', async () => {
@@ -74,4 +74,16 @@ test('an emptied limit of changes, or seed, takes its default', async () => {
 	const { options, seed } = page.workers[0].sent[0].request;
 	assert.deepEqual([options.maxChanges, seed], [6, 1]);
 	assert.deepEqual([page.$('lo-change-max').value, page.$('lo-seed').value], ['6', '1']);
+});
+
+test('a run begun right after another shows its own metrics from the start', async () => {
+	const page = openPage({ workers: true, threads: 2 });
+	await startRun(page);
+	const metrics = () => page.$('lo-metrics').textContent;
+	const start = metrics();
+	page.done(110, { layout: traded(page.start, ['KeyF', 'KeyP'], ['KeyJ', 'KeyA']) });
+	assert.notEqual(metrics(), start);
+	page.$('lo-run').click();
+	await page.clock.advance(0);
+	assert.equal(metrics(), start);
 });
