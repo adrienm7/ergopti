@@ -1518,8 +1518,9 @@ function fromSource(source, options) {
 		...layer,
 		keys: { ...layer.keys, ...(layer.platform_keys || {}).windows }
 	}));
+	const flags = (source.windows && source.windows.flags) || [];
 	const altgr =
-		((source.windows && source.windows.flags) || []).includes('altgr') ||
+		flags.includes('altgr') ||
 		layers.some((layer) => layer.required.includes('alt_right') || layer.required.includes('alt'));
 	const { byCode } = scanTable(options.physicalKeys);
 	const omitted = [];
@@ -1797,7 +1798,7 @@ function fromSource(source, options) {
 		version_string: '1.0',
 		copyright: windows.copyright || '',
 		company: windows.company || '',
-		flags: altgr ? ['altgr'] : [],
+		flags: altgr && !flags.includes('altgr') ? [...flags, 'altgr'] : flags.slice(),
 		...(jis ? { keyboard_type: 'jis' } : {}),
 		columns,
 		scancodes,
