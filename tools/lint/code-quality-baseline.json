@@ -5565,9 +5565,6 @@
 		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/clipboard/adapters/unicode_carrier.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/core/events/timer_scheduler.lua": {
 			"complex_function": 2,
 			"duplicate_block": 2,
@@ -6379,6 +6376,9 @@
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 2
+		},
+		"apps/ergoptia/src/macos/platform/input/unicode_carrier.lua": {
+			"dead_export": 1
 		},
 		"apps/ergoptia/src/macos/platform/system/auto_click_ports.lua": {
 			"import_cycle": 1
