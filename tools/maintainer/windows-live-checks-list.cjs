@@ -22,6 +22,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { app } = require('../lib/identifiers.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const { spawnSync } = require('child_process');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
@@ -33,6 +34,8 @@ const notExecuted = (detail) => ({ state: 'NOT EXECUTED', detail });
 const ENGLISH = "[script]\nlocale = 'en'\n";
 const RELOAD_ROW = 're:Reload$';
 const SUSPEND_ROW = 're:Suspend$';
+// A modifier group counts its assigned slots: « Win shortcuts (3) ».
+const WIN_GROUP = 're:^Win shortcuts \\(';
 
 /**
  * Boots an English driver, optionally over a seeded configuration.
@@ -572,7 +575,8 @@ const CHECKS = [
 	},
 	{
 		id: 'tap-delay-row',
-		title: 'Tap-Hold > a key > "Tap delay: N ms" opens the input box with N; OK saves and reloads',
+		title:
+			'Tap-Hold > a key > "Tap delay: N ms" opens the input box with N; OK saves it and the row follows without a restart',
 		async run(context) {
 			const { session, pid } = await bootEnglish(context, 'delay');
 			// The row reads « global (200 ms) » until the key has a delay of its own.
@@ -591,14 +595,17 @@ const CHECKS = [
 			if (seen.initial !== before[1])
 				return fail(`the input box opened with "${seen.initial}", the row showed ${before[1]} ms`);
 			const settled = await session.quiesce(pid);
-			if (!settled.reloaded) return fail('OK did not reload the driver');
-			const after = await session.run('rows', ['^Tap delay: ', 'Escape']);
-			if (!after.includes(`Tap delay: ${answer} ms`))
-				return fail(`after the reload the row reads: ${after}`);
+			if (settled.reloaded) return fail('OK restarted the driver, the delay applies live');
+			for (const moment of ['OK', 'a new start']) {
+				if (moment !== 'OK') await session.restart();
+				const after = await session.run('rows', ['^Tap delay: ', 'Escape']);
+				if (!after.includes(`Tap delay: ${answer} ms`))
+					return fail(`after ${moment} the row reads: ${after}`);
+			}
 			const errors = session.loggedErrors();
 			if (errors.length > 0) return fail(`the log holds an error: ${errors[0]}`);
 			return pass(
-				`opened with ${before[1]}, saved ${answer} ms, reloaded (pid ${pid} -> ${settled.pid}), row re-read`
+				`opened with ${before[1]}, saved ${answer} ms; the row shows it at once and after a new start`
 			);
 		}
 	},
@@ -617,7 +624,7 @@ const CHECKS = [
 			if (winKeys.length < 3)
 				return notExecuted(`the recommended preset set ${winKeys.length} Win slots`);
 
-			await session.run('click', ['re:Shortcuts$', 're:Win shortcuts$', 're:Clear all']);
+			await session.run('click', ['re:Shortcuts$', WIN_GROUP, 're:Clear all']);
 			pid = (await session.quiesce(pid)).pid;
 			const cleared = live.configSnapshot(session);
 			const clearChanges = live.diffSnapshots(recommended, cleared);
@@ -628,7 +635,7 @@ const CHECKS = [
 			if (stray.length > 0)
 				return fail(`Clear all outside its group: ${stray.map((c) => c.key).join(', ')}`);
 
-			await session.run('click', ['re:Shortcuts$', 're:Win shortcuts$', 're:Restore recommended']);
+			await session.run('click', ['re:Shortcuts$', WIN_GROUP, 're:Restore recommended']);
 			pid = (await session.quiesce(pid)).pid;
 			const restored = live.configSnapshot(session);
 			const leftover = live.diffSnapshots(recommended, restored);
@@ -1023,7 +1030,7 @@ const CHECKS = [
 	},
 	{
 		id: 'keycombo-pair-saved',
-		title: 'A key-combination pair assignment is saved and still shown after the reload',
+		title: 'A key-combination pair assignment shows at once and still after a new start',
 		async run(context) {
 			const { session, pid: first } = await bootEnglish(context, 'pairsave');
 			// Since c0a80da57f a pair row joins its pair and its action through
@@ -1038,8 +1045,8 @@ const CHECKS = [
 			await session.run('pair_assign', ['escape', 'tab', 'tap', 'caps_word'], 180000, {
 				followReload: true
 			});
-			let pid = (await session.quiesce(first)).pid;
-			if (pid === first) return fail('the assignment did not reload the driver');
+			if ((await session.quiesce(first)).reloaded)
+				return fail('the assignment restarted the driver, it applies live');
 			const config = live.configSnapshot(session);
 			const saved = Object.entries(config).filter(
 				([key, value]) => /key_combination/.test(key) && value.includes('caps_word')
@@ -1048,17 +1055,18 @@ const CHECKS = [
 				return fail('no key-combination entry of the configuration holds caps_word');
 			const after = await session.run('rows', row);
 			if (after === before || !/caps/i.test(after))
-				return fail(`the pair row reads "${after}" after the reload (before: "${before}")`);
+				return fail(`the pair row reads "${after}" after the assignment (before: "${before}")`);
 
 			await session.run('pair_assign', ['escape', 'tab', 'hold'], 180000, { followReload: true });
-			pid = (await session.quiesce(pid)).pid;
+			await session.quiesce(first);
+			await session.restart();
 			const final = await session.run('rows', row);
 			if (final === after)
 				return fail(`the pair row did not change after its hold was assigned: "${final}"`);
 			const errors = session.loggedErrors();
 			if (errors.length > 0) return fail(`the log holds an error: ${errors[0]}`);
 			return pass(
-				`tap saved (${saved.map(([key]) => key).join(', ')}) and shown after a reload: ${after.replace(/ \| $/, '')}; hold added: ${final.replace(/ \| $/, '')}`
+				`tap saved (${saved.map(([key]) => key).join(', ')}) and shown: ${after.replace(/ \| $/, '')}; with its hold after a new start: ${final.replace(/ \| $/, '')}`
 			);
 		}
 	},
@@ -1067,12 +1075,12 @@ const CHECKS = [
 		title: 'CapsWord ends on each default delimiter, a pointer click and its delay, from real keys',
 		async run(context) {
 			// CapsWord writes the real CapsLock state, which every keyboard hook of the
-			// desktop sees: with another ErgoptiPlus driver there, its CapsLock tap-hold
+			// desktop sees: with another driver there, its CapsLock tap-hold
 			// would act on this test. No flag overrides that.
 			const others = context.otherDriverPids();
 			if (others.length > 0)
 				return notExecuted(
-					`another ErgoptiPlus driver runs on this desktop (pid ${others.join(', ')}); CapsWord toggles the real CapsLock, which that driver would see`
+					`another driver runs on this desktop (pid ${others.join(', ')}); CapsWord toggles the real CapsLock, which that driver would see`
 				);
 			const { session } = await bootEnglish(
 				context,
@@ -1194,13 +1202,13 @@ const CHECKS = [
 			const seen = fields(await session.run('window_titles'));
 			const locale = englishLocale();
 			const expected = {
-				unused: `ErgoptiPlus — ${locale['dialog.unused_keys.title']}`,
-				api: `ErgoptiPlus — ${locale['menu.llm.api_dialog_title']}`
+				unused: `${app.display_name} — ${locale['dialog.unused_keys.title']}`,
+				api: `${app.display_name} — ${locale['menu.llm.api_dialog_title']}`
 			};
 			for (const [name, title] of Object.entries(expected)) {
 				if (seen[name] !== title)
 					return fail(`${name}: the window is titled "${seen[name]}", expected "${title}"`);
-				if (seen[name].split('ErgoptiPlus').length !== 2)
+				if (seen[name].split(app.display_name).length !== 2)
 					return fail(`${name}: the brand is not shown once`);
 			}
 			return pass(`"${seen.unused}" and "${seen.api}"`);
@@ -2028,7 +2036,7 @@ const CHECKS = [
 	{
 		id: 'layout-emulation-row',
 		title:
-			'Layouts and emulation > Layout to emulate: lists None, Ergopti, Ergopti➕ and the registry; a choice restarts on it; None types the system layout; a missing stored layout stays named',
+			'Layouts and emulation > Layout to emulate: None, the layouts chosen last and « Others… », whose picker lists Ergopti, Ergopti➕ and the registry; a choice restarts on it; None types the system layout; a missing stored layout stays named',
 		async run(context) {
 			const skip = context.otherDriverReason();
 			if (skip) return notExecuted(skip);
@@ -2101,19 +2109,25 @@ const CHECKS = [
 			let pid = (await session.quiesce(booted, { quietMs: 8000 })).pid;
 			const listed = await choices(session);
 			const captions = listed.map((row) => shown(row.path[2]));
-			if (captions.slice(0, 3).join('|') !== builtIn.join('|'))
-				problems.push(`the list starts ${captions.slice(0, 3).join(', ')}`);
-			const missing = registry.filter((name) => !captions.slice(3).includes(name));
+			const expected = [none, locale['menu.layout.emulation_others']];
+			if (captions.join('|') !== expected.join('|'))
+				problems.push(`a fresh profile's menu lists ${captions.join(', ')}`);
+			const offered = JSON.parse(await session.run('emulation_choices'));
+			const offeredNames = offered.map((choice) => choice.label);
+			if (offeredNames.slice(0, 2).join('|') !== builtIn.slice(1).join('|'))
+				problems.push(`the picker starts ${offeredNames.slice(0, 2).join(', ')}`);
+			const missing = registry.filter((name) => !offeredNames.includes(name));
 			if (missing.length > 0)
-				problems.push(`the registry layouts ${missing.join(', ')} are not listed`);
+				problems.push(`the picker does not list the registry layouts ${missing.join(', ')}`);
 			if (ticked(listed) !== none) problems.push(`a fresh profile ticks "${ticked(listed)}"`);
 
 			const choose = async (caption) => {
-				const answer = fields(
-					await session.run('click_confirming', ['.', ...menu, choiceRow(caption)], 180000, {
-						followReload: true
-					})
-				);
+				// « None » is a row of the menu; a layout never chosen is in the picker.
+				const [command, args] =
+					caption === none
+						? ['click_confirming', ['.', ...menu, choiceRow(caption)]]
+						: ['emulation_choose', [offered.find((choice) => choice.label === caption)?.id]];
+				const answer = fields(await session.run(command, args, 180000, { followReload: true }));
 				if (answer.dialog && answer.dialog !== 'none')
 					problems.push(`choosing ${caption} showed the dialog "${answer.dialog}"`);
 				const settled = await session.quiesce(pid, { quietMs: 4000 });
@@ -2182,7 +2196,7 @@ const CHECKS = [
 				problems.push('the boot dropped the absent stored layout');
 			if (problems.length > 0) return fail(problems.join('; '));
 			return pass(
-				`${captions.length} choices (${captions.join(', ')}); Ergopti typed "${emulated.typed}", None typed "${native.typed}" like ${native.hkl}; ${absent} stays named and ticked`
+				`${offered.length} layouts offered (${offeredNames.join(', ')}); Ergopti typed "${emulated.typed}", None typed "${native.typed}" like ${native.hkl}; ${absent} stays named and ticked`
 			);
 		}
 	},
@@ -2202,6 +2216,8 @@ const CHECKS = [
 				context,
 				'preview',
 				[
+					// The detailed log names the reason when no bubble is painted.
+					"log_level = 'DEBUG'",
 					'[category_enabled]',
 					'hotstrings = true',
 					'autocorrection = true',
@@ -2598,10 +2614,10 @@ const CHECKS = [
 		async run(context) {
 			const skip = context.otherDriverReason();
 			if (skip) return notExecuted(skip);
-			const adn = shippedRule('autocorrection.toml', 'adn');
+			const asa = shippedRule('autocorrection.toml', 'asa');
 			const cest = shippedRule('french/magickey.toml', 'c★');
-			if (!adn || !/output = "ADN"/.test(adn.line) || !cest)
-				return notExecuted('the shipped data no longer holds adn -> ADN and c★ -> c’est');
+			if (!asa || !/output = "ASA"/.test(asa.line) || !cest)
+				return notExecuted('the shipped data no longer holds asa -> ASA and c★ -> c’est');
 			const config = (enabled) =>
 				[
 					'[category_enabled]',
@@ -2611,7 +2627,7 @@ const CHECKS = [
 					'[hotstrings]',
 					'trigger_char = "★"',
 					`backspace_restore_enabled = ${enabled}`,
-					`[hotstrings.autocorrection.${adn.section}]`,
+					`[hotstrings.autocorrection.${asa.section}]`,
 					'enabled = true',
 					'time_activation_seconds = 0',
 					`[hotstrings.french_magickey.${cest.section}]`,
@@ -2624,30 +2640,30 @@ const CHECKS = [
 			// The typist waits 120 ms after each key: a Backspace right after the
 			// expansion lands well inside the 500 ms window.
 			const on = [
-				{ name: 'adn Space', steps: [['text', 'adn'], space, backspace], expected: 'adn ' },
-				{ name: 'adn comma', steps: [['text', 'adn,'], backspace], expected: 'adn,' },
+				{ name: 'asa Space', steps: [['text', 'asa'], space, backspace], expected: 'asa ' },
+				{ name: 'asa comma', steps: [['text', 'asa,'], backspace], expected: 'asa,' },
 				{
-					name: 'adn Enter',
-					steps: [['text', 'adn'], ['key', '{SC01C}'], backspace],
-					expected: 'adn\\n'
+					name: 'asa Enter',
+					steps: [['text', 'asa'], ['key', '{SC01C}'], backspace],
+					expected: 'asa\\n'
 				},
 				{ name: 'c★', steps: [['text', 'c★'], backspace], expected: 'c' },
 				{
-					name: 'adn Space, a Backspace 1.5 s later',
-					steps: [['text', 'adn'], space, ['wait', '1500'], backspace],
-					expected: 'ADN'
+					name: 'asa Space, a Backspace 1.5 s later',
+					steps: [['text', 'asa'], space, ['wait', '1500'], backspace],
+					expected: 'ASA'
 				},
 				{
-					name: 'adn Space, Escape, Backspace',
-					steps: [['text', 'adn'], space, ['key', '{SC001}'], backspace],
-					expected: 'ADN'
+					name: 'asa Space, Escape, Backspace',
+					steps: [['text', 'asa'], space, ['key', '{SC001}'], backspace],
+					expected: 'ASA'
 				}
 			];
 			const off = [
 				{
-					name: 'option off, adn Space',
-					steps: [['text', 'adn'], space, backspace],
-					expected: 'ADN'
+					name: 'option off, asa Space',
+					steps: [['text', 'asa'], space, backspace],
+					expected: 'ASA'
 				},
 				{ name: 'option off, c★', steps: [['text', 'c★'], backspace], expected: 'c’es' }
 			];

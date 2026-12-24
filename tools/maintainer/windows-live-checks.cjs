@@ -13,7 +13,7 @@
  * logs the driver wrote, and prints one verdict per check: pass, fail, or not
  * executed with the reason. Run it on the maintainer's PC:
  *
- *   node tools/maintainer/windows-live-checks.cjs [--list] [--only a,b] [--keep]
+ *   node tools/maintainer/windows-live-checks.cjs [--list] [--only a,b] [--keep] [--strict]
  *
  * FEATURES & RATIONALE:
  * 1. Never touches the maintainer's driver or profile. It starts a private
@@ -22,7 +22,9 @@
  * 2. Says which other AutoHotkey scripts were running: AutoHotkey's SendInput
  *    falls back to SendEvent while another script holds a keyboard hook, so a
  *    measurement is only meaningful next to that list.
- * 3. Not part of CI and not a test-*.cjs gate: it needs a desktop session.
+ * 3. Not a test-*.cjs gate: it needs a desktop session. The complete CI runs it
+ *    on a hosted one with --strict, where a check that could not judge is red:
+ *    nobody reads « not executed » there.
  * ==============================================================================
  */
 
@@ -34,6 +36,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const crypto = require('node:crypto');
 const { app } = require('../lib/identifiers.cjs');
+const { formerFolders } = require('../lib/products.cjs');
 const { parse: parseToml } = require('smol-toml');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const {
@@ -50,6 +53,11 @@ const AHK_CANDIDATES = [
 	'C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey.exe',
 	'C:\\Program Files (x86)\\AutoHotkey\\v2\\AutoHotkey.exe'
 ];
+// A driver runs as its script under AutoHotkey or as its own executable; an
+// installed one may still carry a name the application had before.
+const DRIVER_FILES = [app.name, ...formerFolders().map((former) => former.file_stem)].flatMap(
+	(stem) => [`${stem}.ahk`.toLowerCase(), `${stem}.exe`.toLowerCase()]
+);
 const COMMAND_TIMEOUT_MS = 180000;
 // Driver sources replaced in every private copy (--without-fix-of); relative to windows/.
 let overlay = {};
@@ -107,15 +115,18 @@ function runningAutoHotkeyScripts() {
 }
 
 /**
- * The other ErgoptiPlus drivers on this desktop (the maintainer's own, a build
+ * The other drivers on this desktop (the maintainer's own, a build
  * under test), not the private ones this tool starts.
  * @param {string} scratch This run's scratch folder.
  * @returns {number[]} Their pids.
  */
 function otherDriverPids(scratch) {
-	return processesMatching('ErgoptiPlus')
+	return processesMatching('')
 		.filter(
-			(p) => /AutoHotkey|ErgoptiPlus/i.test(p.name) && !p.command.includes(path.basename(scratch))
+			(p) =>
+				DRIVER_FILES.some((file) => p.command.toLowerCase().includes(file)) &&
+				(/^AutoHotkey/i.test(p.name) || DRIVER_FILES.includes(p.name.toLowerCase())) &&
+				!p.command.includes(path.basename(scratch))
 		)
 		.map((p) => p.pid);
 }
@@ -630,7 +641,9 @@ async function main() {
 		console.error('No check matches --only.');
 		return 2;
 	}
-	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-live-'));
+	// The long spelling of a TEMP given as a short one (RUNNER~1): the driver writes
+	// long paths in its logs, with the user's folder as « ~ ».
+	const scratch = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-live-')));
 	const others = runningAutoHotkeyScripts();
 	console.log(`Other AutoHotkey processes during this run (${others.length}):`);
 	for (const line of others) console.log(`  ${line}`);
@@ -643,7 +656,7 @@ async function main() {
 				ahk,
 				scratch,
 				/**
-				 * A check that types real keys asks whether another ErgoptiPlus driver
+				 * A check that types real keys asks whether another driver
 				 * shares the desktop: its hooks see the same keys and expand or remap
 				 * them too, so the screen would hold the work of two drivers.
 				 * @returns {string|null} The reason to skip, or null when the desktop is quiet.
@@ -652,9 +665,9 @@ async function main() {
 					const drivers = otherDriverPids(scratch);
 					return drivers.length === 0
 						? null
-						: `another ErgoptiPlus driver runs on this desktop (pid ${drivers.join(', ')}) and a session beside it stays paused; close it to run this check`;
+						: `another driver runs on this desktop (pid ${drivers.join(', ')}) and a session beside it stays paused; close it to run this check`;
 				},
-				/** The pids of other ErgoptiPlus drivers. */
+				/** The pids of the other drivers. */
 				otherDriverPids: () => otherDriverPids(scratch),
 				newSession: (name) => {
 					const session = new LiveSession(ahk, scratch, `${check.id}-${name}`);
@@ -693,7 +706,8 @@ async function main() {
 		path.join(os.tmpdir(), 'ergopti-live-checks-report.json'),
 		JSON.stringify({ others, results }, null, 2)
 	);
-	return results.some((r) => r.state === 'FAIL') ? 1 : 0;
+	const red = args.includes('--strict') ? (r) => r.state !== 'PASS' : (r) => r.state === 'FAIL';
+	return results.some(red) ? 1 : 0;
 }
 
 if (require.main === module) {
