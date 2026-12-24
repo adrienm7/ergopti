@@ -49,6 +49,9 @@ local function removal_cases()
 	helpers.it("says which part of a removal is not done, and frees the slot", function()
 		for index, case in ipairs({
 			{ "write_failed", "unavailable", false, function(deps) deps.remove_exact = nil end },
+			{ "foreign_file", "verification is unavailable", false, function(deps) deps.inspect_file = nil end },
+			{ "foreign_file", "verification is unavailable", false, function(deps) deps.read_status = nil end },
+			{ "foreign_file", "verification is unavailable", false, function(deps) deps.digest = nil end },
 			{ "foreign_file", COPY, false, function(_, mac) mac.files[COPY] = "edited" end },
 			{ "write_failed", "device busy", true, function(deps) deps.remove_exact = function() return false, "device busy" end end },
 			{ "write_failed", COPY, true, function(deps) deps.remove_exact = function() return "yes" end end },
@@ -68,7 +71,7 @@ local function removal_cases()
 				helpers.assert_eq({ answer[1], answer[2], answer.dispatched }, { false, case[1], case[3] }, "case " .. index)
 				helpers.assert_contains(answer[3], case[2])
 				helpers.assert_nil(registry.snapshot(deps).busy, "case " .. index)
-				if index <= 6 then helpers.assert_true(recorded(mac), "case " .. index) end
+				if index <= 9 then helpers.assert_true(recorded(mac), "case " .. index) end
 			end)
 		end
 	end)
@@ -99,6 +102,7 @@ local function slot_cases()
 				arguments[#arguments + 1] = deps
 				local answer = call(attempt[1], table.unpack(arguments))
 				helpers.assert_eq({ answer[1], answer[2], answer.dispatched }, { false, "busy", false })
+				helpers.assert_contains(answer[3], "still running")
 			end
 			helpers.assert_eq(Scope.count(lines, "warn"), 3)
 			finish(true)

@@ -19,7 +19,7 @@ local Fixture = require("tests.support.layouts.registry_fixture")
 local function record(mac, entries)
 	local layouts = {}
 	for _, item in ipairs(entries) do
-		layouts[item[1]] = Fixture.entry(mac.text, { id = item[1], name = item[2], keyboard_name = item[3],
+		layouts[item[1]] = Fixture.entry(mac.text, { id = item[1], name = item[2], keyboard_name = item[3] or 0,
 			file = item[1] .. "/" .. item[1] .. ".keylayout" })
 		mac.files[Fixture.INSTALLED .. item[1] .. ".keylayout"] = mac.text
 	end
@@ -41,6 +41,8 @@ local function picker_cases()
 			mac.files[Fixture.INSTALLED .. "bepo.keylayout"] = nil
 			picker = registry.picker(deps)
 			helpers.assert_eq({ #picker.layouts, picker.active }, { 2, "" }, "a layout whose file is gone is not offered")
+			record(mac, { { "older", "Older", false } })
+			helpers.assert_eq(#registry.picker(deps).layouts, 1, "a record of a version without keyboard names")
 		end)
 	end)
 
@@ -131,7 +133,7 @@ local function active_cases()
 	helpers.it("names the layout typing now by its identifier, then its names, never by guess", function()
 		Fixture.run({ shipped = true }, function(registry, deps, mac)
 			local entries = { { "one", "Shared", "Shared Keys" }, { "two", "Shared", "Shared Keys" },
-				{ "plus", "Sample", "Ergopti_v2_2_2" } }
+				{ "plus", "Sample", "Ergopti_v2_2_2" }, { "blank", "", "Blank Keys" } }
 			for _, entry in ipairs(INSTALLED) do entries[#entries + 1] = entry end
 			record(mac, entries)
 			for index, case in ipairs(ACTIVE) do
@@ -143,6 +145,18 @@ local function active_cases()
 			for _, active in ipairs({ function() error("TIS refused") end, function() return 0 end }) do
 				deps.active_sources = active
 				helpers.assert_eq(registry.snapshot(deps).active, "")
+			end
+		end)
+	end)
+
+	helpers.it("recognizes an installed layout the catalogue lists too", function()
+		Fixture.run({ installed = true }, function(registry, deps, mac)
+			registry.refresh(nil, deps)
+			for _, source in ipairs({ { id = "Demo Keyboard" }, { id = "x", name = "Demo" } }) do
+				source.selected = true
+				mac.active = { source }
+				local snapshot = registry.snapshot(deps)
+				helpers.assert_eq({ snapshot.active, snapshot.active_error }, { "demo" })
 			end
 		end)
 	end)

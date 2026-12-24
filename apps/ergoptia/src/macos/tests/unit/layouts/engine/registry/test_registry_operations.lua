@@ -60,6 +60,7 @@ local function install_cases()
 			{ "foreign_file", LOCAL_COPY, true, function(_, mac) mac.files[LOCAL_COPY] = "an older copy" end },
 			{ "bundle_scan_failed", "", true, function(deps) deps.bundle_names = function() error("refused") end end },
 			{ "bundle_scan_failed", "", true, function(_, mac) mac.provided = nil end },
+			{ "bundle_scan_failed", "", true, function(_, mac) mac.provided = "text" end },
 			{ "provided_by_bundle", "Demo Keyboard", true, function(_, mac) mac.provided = { ["Demo Keyboard"] = true } end },
 			{ "write_failed", "no folder", true, function(deps) deps.prepare_parent = function() return false, "no folder" end end },
 			{ "write_failed", "disk full", true, function(deps) deps.create = function() return false, "error", "disk full" end end },
@@ -73,6 +74,7 @@ local function install_cases()
 				refused(registry, answer, case[1], case[2], case[3], label)
 				helpers.assert_eq({ mac.files[COPY], mac.files[LOCAL_COPY], mac.files[Fixture.RECORD] }, kept, label)
 				helpers.assert_eq(mac.calls, {}, label)
+				if case[1] == "bundle_scan_failed" then helpers.assert_eq(Scope.count(lines, "warn"), 1, "and why") end
 				if case[5] ~= "../demo" then helpers.assert_true(Scope.count(lines, "error") >= 1, label) end
 			end)
 		end

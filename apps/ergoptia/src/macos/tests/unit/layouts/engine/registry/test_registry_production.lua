@@ -86,6 +86,7 @@ local function request_cases()
 				local answers = {}
 				deps.transport.get("https://x", {}, 1, function(...) answers[#answers + 1] = table.pack(...) end)
 				helpers.assert_eq({ #answers, answers[1][1], answers[1][2], answers[1][4], answers[1][5] }, { 1, 0, nil, {} })
+				helpers.assert_contains(answers[1][3], "the registry request was refused: ")
 				helpers.assert_contains(answers[1][3], case[2])
 			end)
 		end
@@ -99,7 +100,8 @@ local function request_cases()
 			helpers.assert_eq(answer, { n = 2, "abc", nil })
 			world.digest = ""
 			deps.transport.sha256("text", done)
-			helpers.assert_eq({ answer[1], type(answer[2]) }, { nil, "string" })
+			helpers.assert_nil(answer[1])
+			helpers.assert_contains(answer[2], "digest is unavailable")
 		end)
 	end)
 
@@ -171,7 +173,7 @@ local function folder_cases()
 			world.listing = { {}, false, "denied" }
 			helpers.assert_eq(table.pack(deps.list_names("/there")), { n = 2, nil, "denied" })
 			world.listing = { {}, false }
-			helpers.assert_contains(select(2, deps.list_names("/there")), "/there")
+			helpers.assert_eq(select(2, deps.list_names("/there")), "cannot list /there")
 		end)
 	end)
 end
@@ -190,7 +192,8 @@ local function corpus_cases()
 			end
 			helpers.assert_eq(table.pack(corpus.ensure_dir("/caches/ok")), { n = 2, true, nil })
 			local made, why = corpus.ensure_dir("/caches/no")
-			helpers.assert_eq({ made, type(why) }, { false, "string" })
+			helpers.assert_eq(made, false)
+			helpers.assert_contains(why, "could not be created")
 			local source = os.tmpname()
 			helpers.assert_eq((corpus.rename(source, source .. ".moved")), true)
 			helpers.assert_eq((os.remove(source .. ".moved")), true)
@@ -207,16 +210,17 @@ local function corpus_cases()
 			for _, case in ipairs({
 				{ { status = 200, body = "12345" }, "/a", true, nil, { "/a", "12345" } },
 				{ { status = 200, body = "123456" }, "/a", false, "6 bytes", nil },
-				{ { status = 200, body = nil }, "/a", false, "HTTP 200", nil },
+				{ { status = 200, body = nil }, "/a", false, "HTTP 200 ", nil },
 				{ { status = 404, body = "no", error = "gone" }, "/a", false, "HTTP 404 gone", nil },
-				{ { status = 200, body = "1" }, "/readonly", false, "denied", { "/readonly", "1" } },
+				{ { status = 200, body = "1" }, "/readonly", false, "cannot write /readonly: denied", { "/readonly", "1" } },
 			}) do
 				written = nil
 				world.get = function(done) done(case[1]); return true end
 				local answers = {}
 				deps.studio_corpus_text.download("https://x/a", case[2], 5, function(...) answers[#answers + 1] = { ... } end)
 				helpers.assert_eq({ #answers, answers[1][1] }, { 1, case[3] })
-				if case[4] then helpers.assert_contains(answers[1][2], case[4]) end
+				if case[4] and case[4]:find("bytes") then helpers.assert_contains(answers[1][2], case[4])
+				else helpers.assert_eq(answers[1][2], case[4]) end
 				helpers.assert_eq(written, case[5])
 			end
 			helpers.assert_eq(world.request, { "https://x/a", {} })
@@ -247,7 +251,7 @@ local function store_cases()
 	helpers.it("hands the composer its page, a composition and its removal", function()
 		Fixture.run({ shipped = true }, function(registry, deps)
 			local page = Fixture.call(registry.composer_open, deps)
-			helpers.assert_eq({ page.dispatched, type(page[1]) }, { true, "table" })
+			helpers.assert_eq({ page.dispatched, page[1].shortcuts }, { true, "full" })
 			for _, name in ipairs({ "composer_save", "composer_emulate" }) do
 				local answer = Fixture.call(registry[name], { declaration = "{", keylayout = "" }, deps)
 				helpers.assert_eq({ answer[1], type(answer[2]), answer.dispatched }, { false, "string", true }, name)
@@ -255,9 +259,43 @@ local function store_cases()
 			helpers.assert_eq(Fixture.call(registry.composer_remove, deps).dispatched, true)
 			helpers.assert_eq(table.pack(registry.composer_copy(deps)), { n = 2, nil, nil }, "none is stored")
 			local settings = registry.composer_settings()
-			deps.config_dir = nil
-			helpers.assert_nil((registry.composer_copy(deps)), "the driver's own configuration folder")
 			helpers.assert_type(settings.id, "string")
+		end)
+	end)
+
+	helpers.it("keeps its stores in the driver's configuration folder and reads the installed copy", function()
+		Fixture.run({ installed = true, scope = { [PATHS] = over(PATHS, { get_config_dir = function() return "/own/" end }) } },
+			function(registry, deps, mac)
+				deps.config_dir = nil
+				helpers.assert_eq(Fixture.call(registry.source_save, { filename = "mine.toml", text = "a = 1\n" }, deps)[1], true)
+				helpers.assert_eq(mac.files["/own/layout_sources/mine.toml"], "a = 1\n")
+				local settings = registry.composer_settings()
+				mac.files["/own/" .. settings.folder .. "/" .. settings.keylayout_file] = "<keyboard/>"
+				local read = deps.read
+				deps.read = function(path) mac.last_read = path; return read(path) end
+				registry.composer_copy(deps)
+				helpers.assert_contains(mac.last_read, "/own/" .. settings.folder)
+				helpers.assert_eq(registry.read_local_copy("demo", deps), mac.text)
+			end)
+	end)
+
+	helpers.it("works on the driver's own collaborators when a caller gives none", function()
+		with_production({ files = { read = function(path)
+			if path:sub(1, 8) == "/config/" then return "{" end
+			return require("tests.support.source_file").read(path)
+		end, exists = function() return true end } }, function(_, registry)
+			local function answer(operation, ...)
+				local result
+				local arguments = table.pack(...)
+				arguments[arguments.n + 1] = function(...) result = { ... } end
+				operation(table.unpack(arguments, 1, arguments.n + 1))
+				return result[2]
+			end
+			helpers.assert_eq({ answer(registry.install, "demo"), answer(registry.uninstall, "demo"),
+				answer(registry.install_local, { id = "demo" }, "text") }, { "record_failed", "record_failed", "record_failed" })
+			helpers.assert_eq({ answer(registry.select, "demo"), answer(registry.add_source, "demo") }, { "not_installed", "not_installed" })
+			helpers.assert_eq(registry.picker(), { layouts = {}, active = "" })
+			helpers.assert_type(registry.snapshot().record_error, "string")
 		end)
 	end)
 end
