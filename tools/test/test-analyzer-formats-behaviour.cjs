@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Analysis Behaviour Tests
  * DESCRIPTION:
- * Runs every tools/test/analyzer-formats/*.test.cjs: what the layout readers,
+ * Runs every *.test.cjs of the analyzer-formats folder beside it: what the layout readers,
  * the PDF reader, the corpus list and the analysis page's widgets promise.
  *
  * FEATURES & RATIONALE:
