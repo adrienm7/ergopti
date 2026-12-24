@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Python Network Adapter Test Runner
  * DESCRIPTION:
- * Runs every unit test of tools/test/python-network from one command: the
+ * Runs every unit test of the python-network folder from one command: the
  * shared proxy policy and relay readers, and the macOS adapters that talk to
  * the signed native HTTP worker. No test opens a network connection.
  *
