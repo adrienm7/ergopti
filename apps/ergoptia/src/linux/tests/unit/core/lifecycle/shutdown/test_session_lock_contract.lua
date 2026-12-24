@@ -197,7 +197,9 @@ helpers.describe("session lock: taken by the daemon", function()
 			helpers.assert_contains(why, "must be absolute")
 		end)
 	end)
+end)
 
+helpers.describe("session lock: native refusals", function()
 	helpers.it("accepts folders that exist, and names the one it cannot create", function()
 		with_kernel(DIRECT, function(lock, kernel)
 			kernel.answer.mkdir, kernel.errno, kernel.stats[21] = -1, EEXIST, { type = "file" }

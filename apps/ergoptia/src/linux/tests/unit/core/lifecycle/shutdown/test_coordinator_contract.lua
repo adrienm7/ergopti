@@ -195,7 +195,9 @@ helpers.describe("shutdown coordinator: owners", function()
 			helpers.assert_eq({ native.calls, seen.loops, coordinator.is_pending() }, { 2, 1, false }, registry)
 		end
 	end)
+end)
 
+helpers.describe("shutdown coordinator: order of the owners", function()
 	helpers.it("starts the final owners only after every earlier one acknowledged", function()
 		local first, last = owner({ false, true }, { wait_for_ack = true }), owner({ true })
 		local opts, seen = options({ pre_wait = { first }, final_wait = { last } })
