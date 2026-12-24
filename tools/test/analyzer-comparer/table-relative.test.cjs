@@ -27,11 +27,10 @@ const {
 /** A page with QWERTY not compared, counting how often it is analysed. */
 async function mountRelative() {
 	let corpora;
-	const ids = ['bepo', 'ergol', 'ergopti'];
 	let referenceRuns = 0;
 	let restore = () => {};
 	const page = await mount({
-		saved: { selected: ids, table: { relative: true } },
+		saved: { table: { relative: true } },
 		before: () => {
 			corpora = [corpusOf('sample'), corpusOf('other', 'abracadabra '.repeat(30))];
 			globalThis.LAYOUT_ANALYSIS_HOST.corpora = corpora;
