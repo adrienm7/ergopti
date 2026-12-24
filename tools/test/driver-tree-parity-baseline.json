@@ -98,7 +98,7 @@
 	"tests:support/ai": "linux+macos+windows",
 	"tests:support/apps": "macos",
 	"tests:support/core": "linux+macos+windows",
-	"tests:support/diagnostics": "linux",
+	"tests:support/diagnostics": "linux+macos",
 	"tests:support/e2e": "linux",
 	"tests:support/fixtures": "linux",
 	"tests:support/gestures": "linux+macos",
