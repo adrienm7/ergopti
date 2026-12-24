@@ -125,6 +125,7 @@ return {
 	"tests.unit.ai.engine.settings.entries.test_api_key_migration_ownership_behaviour",
 	"tests.unit.ai.engine.settings.entries.test_api_token_store_background_behaviour",
 	"tests.unit.ai.engine.settings.entries.test_api_token_store_exchange_behaviour",
+	"tests.unit.ai.engine.settings.entries.test_api_token_store_lock_probe_behaviour",
 	"tests.unit.ai.engine.settings.entries.test_api_token_store_lookup_behaviour",
 	"tests.unit.ai.engine.settings.entries.test_profiles_initialization_behaviour",
 	"tests.unit.ai.engine.settings.entries.test_profiles_state_behaviour",
