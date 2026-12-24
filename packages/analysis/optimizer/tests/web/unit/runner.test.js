@@ -299,19 +299,16 @@ test('stop waits for the queued slice, which ends the run with the best found', 
 	assert.equal(seen[1].result.engineScore, engineScore(seen[1].result.layout, asked));
 });
 
-test('stop asked while a slice reports ends the run before it returns', () => {
+test('stop asked while a slice reports lets that slice end the run', () => {
 	reset({ step: 40 });
 	const seen = [];
-	let afterStop = null;
 	const run = RUNNER.start(request({ iterations: 1000 }), (message) => {
 		seen.push(message.type);
-		if (seen.length > 1) return;
 		run.stop();
-		afterStop = seen.slice();
 	});
 	slice();
 
-	assert.deepEqual(afterStop, ['progress', 'progress', 'done']);
+	assert.deepEqual(seen, ['progress', 'done']);
 	assert.equal(timers.length, 0);
 });
 

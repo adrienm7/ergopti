@@ -92,10 +92,8 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 		}
 		let lastBest = -Infinity;
 		let lastPost = 0;
-		let timer = null;
 
 		function tick() {
-			timer = null;
 			let state;
 			try {
 				const until = Date.now() + SEARCH_SLICE_MS;
@@ -114,7 +112,7 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 					lastBest = state.best;
 				}
 				if (!search.done()) {
-					timer = setTimeout(tick, 0);
+					setTimeout(tick, 0);
 					return;
 				}
 				const result = search.result(request.identity);
@@ -134,12 +132,12 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 				});
 			}
 		}
-		timer = setTimeout(tick, 0);
+		setTimeout(tick, 0);
 		return {
+			// The slice queued or under way ends the run and posts its result; a
+			// run that has ended has no slice left, and says nothing more.
 			stop() {
 				search.stop();
-				// A slice already queued finishes the run; otherwise end it now.
-				if (timer === null) tick();
 			}
 		};
 	}
