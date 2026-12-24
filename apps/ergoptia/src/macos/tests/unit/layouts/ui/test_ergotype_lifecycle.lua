@@ -27,12 +27,13 @@ local STUBBED = {
 --- @param world table
 --- @return table view
 local function new_view(world)
-	local view = { scripts = {}, deleted = 0 }
-	function view:evaluateJavaScript(js)
-		if world.refuse_script then error("page gone") end
-		self.scripts[#self.scripts + 1] = js
-	end
-	function view:delete() self.deleted = self.deleted + 1 end
+	local view = { scripts = {}, deleted = 0,
+		evaluateJavaScript = function(self, js)
+			if world.seen.refuse_script then error("page gone") end
+			self.scripts[#self.scripts + 1] = js
+		end,
+		delete = function(self) self.deleted = self.deleted + 1 end,
+	}
 	world.views[#world.views + 1] = view
 	return view
 end
@@ -41,12 +42,11 @@ local function stub_native(world)
 	package.loaded["core.ui.adapters.webview_channel"] = {
 		new = function()
 			if world.refuse_channel then return nil, "no channel" end
-			local channel = { detached = 0 }
-			function channel:setCallback(callback)
+			local channel = { detached = 0, setCallback = function(self, callback)
 				self.callback = callback
 				if callback == nil then self.detached = self.detached + 1 end
 				return self
-			end
+			end }
 			world.channels[#world.channels + 1] = channel
 			return channel
 		end,
@@ -75,13 +75,13 @@ end
 --- @param run function Receives the module and the world.
 local function with_world(run)
 	helpers.with_stub_scope(STUBBED, function()
-		local world = { views = {}, channels = {}, deferred = {}, errors = 0, focus_result = true,
+		local world = { views = {}, channels = {}, deferred = {}, errors = 0, focus_result = true, seen = {},
 			assets = "/shared/ui/ergotype" }
 		local logger = helpers.make_logger_stub()
 		logger.error = function() world.errors = world.errors + 1 end
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.fs.engine.paths"] = { shared = function(relative)
-			world.asked_path = relative
+			world.seen.asked_path = relative
 			return world.assets
 		end }
 		package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, callback, name)
@@ -95,18 +95,17 @@ local function with_world(run)
 			return world.status or { active = true, id = "ergopti" }
 		end }
 		package.loaded["layouts.engine.registry.registry"] = {
-			studio_corpus = function(payload, on_done)
-				world.corpus_done = on_done
-				world.corpus_id = payload.id
+			studio_corpus = function(_, on_done)
+				world.seen.corpus_done = on_done
 			end,
 			studio_corpus_text = function(payload, on_done)
-				world.text_asked = payload.path
+				world.seen.text_path = payload.path
 				on_done(true, "abc")
 			end,
 		}
 		stub_native(world)
-		function world.send(body) world.channels[#world.channels].callback({ body = body }) end
-		function world.scripts(index) return world.views[index or #world.views].scripts end
+		world.send = function(body) world.channels[#world.channels].callback({ body = body }) end
+		world.scripts = function(index) return world.views[index or #world.views].scripts end
 		run(require("layouts.ui.ergotype"), world)
 	end)
 end
@@ -159,7 +158,7 @@ helpers.describe("typing trainer window (macOS): the open window", function()
 	helpers.it("is built from the manifest geometry and dropped with its content", function()
 		with_world(function(window, world)
 			helpers.assert_eq(window.open(), true)
-			helpers.assert_eq(world.asked_path, "ui/ergotype")
+			helpers.assert_eq(world.seen.asked_path, "ui/ergotype")
 			helpers.assert_eq(world.opts.assets_dir, "/shared/ui/ergotype/")
 			helpers.assert_eq(world.opts.delete_on_close, true)
 			helpers.assert_eq(world.opts.style_masks, 11)
@@ -245,13 +244,26 @@ helpers.describe("typing trainer window (macOS): deferred work and late callback
 		end)
 	end)
 
+	helpers.it("opens from its menu command once the menu has closed", function()
+		with_world(function(window, world)
+			window.menu_command()()
+			helpers.assert_nil(window.window(), "not inside the menu callback")
+			helpers.assert_eq(world.deferred[1].delay, 7)
+			helpers.assert_eq(world.deferred[1].name, "ergotype.open")
+			world.deferred[1].run()
+			helpers.assert_true(window.window() ~= nil)
+		end)
+	end)
+end)
+
+helpers.describe("typing trainer window (macOS): corpus answers and refused pushes", function()
 	helpers.it("drops a corpus that arrives after its window closed", function()
 		with_world(function(window, world)
 			window.open()
 			world.send({ action = "studio_corpus", request = 1, id = "fr" })
 			window.close()
 			window.open()
-			world.corpus_done(true, "window.X=1")
+			world.seen.corpus_done(true, "window.X=1")
 			helpers.assert_eq(#world.scripts(1), 0)
 			helpers.assert_eq(#world.scripts(2), 0)
 		end)
@@ -261,11 +273,11 @@ helpers.describe("typing trainer window (macOS): deferred work and late callback
 		with_world(function(window, world)
 			window.open()
 			world.send({ action = "studio_corpus_text", request = 2, path = "fr/a.txt", sha256 = "00", bytes = 3 })
-			helpers.assert_nil(world.text_asked, "nothing is read inside the message")
+			helpers.assert_nil(world.seen.text_path, "nothing is read inside the message")
 			helpers.assert_eq(world.deferred[1].name, "ergotype.read_corpus_text")
 			helpers.assert_eq(world.deferred[1].delay, 0)
 			world.deferred[1].run()
-			helpers.assert_eq(world.text_asked, "fr/a.txt")
+			helpers.assert_eq(world.seen.text_path, "fr/a.txt")
 			helpers.assert_eq(#world.scripts(), 1)
 		end)
 	end)
@@ -273,12 +285,12 @@ helpers.describe("typing trainer window (macOS): deferred work and late callback
 	helpers.it("reports a page that refuses a push or a corpus script", function()
 		with_world(function(window, world)
 			window.open()
-			world.refuse_script = true
+			world.seen.refuse_script = true
 			world.send("ready")
 			helpers.assert_eq(world.errors, 1, "the refused push")
 			world.send({ action = "studio_corpus", request = 1, id = "fr" })
 			local before = world.errors
-			world.corpus_done(true, "window.X=1")
+			world.seen.corpus_done(true, "window.X=1")
 			helpers.assert_true(world.errors - before >= 2, "the refused script and the refused answer")
 		end)
 	end)
@@ -289,17 +301,6 @@ helpers.describe("typing trainer window (macOS): deferred work and late callback
 			world.status = { active = true }
 			world.send("ready")
 			helpers.assert_contains(world.scripts()[1], '"layout":""')
-		end)
-	end)
-
-	helpers.it("opens from its menu command once the menu has closed", function()
-		with_world(function(window, world)
-			window.menu_command()()
-			helpers.assert_nil(window.window(), "not inside the menu callback")
-			helpers.assert_eq(world.deferred[1].delay, 7)
-			helpers.assert_eq(world.deferred[1].name, "ergotype.open")
-			world.deferred[1].run()
-			helpers.assert_true(window.window() ~= nil)
 		end)
 	end)
 end)
