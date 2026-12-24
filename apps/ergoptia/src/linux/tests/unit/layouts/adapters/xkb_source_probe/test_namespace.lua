@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_source_probe_namespace.lua
+--- tests/unit/layouts/adapters/xkb_source_probe/test_namespace.lua
 
 --- ==============================================================================
 --- MODULE: Number Row Namespace Snapshots Of The X11 Source Probe
@@ -16,10 +16,10 @@ local MAP, OTHER = Fixture.keymap("us"), Fixture.keymap("fr")
 local HELD = "context,display"
 local LIMIT = 1048576
 
---- Runs a body on a server whose second group, ergopti, is active.
+--- Runs a body on a server whose second group, sample, is active.
 local function served(body)
 	Fixture.with({}, function(probe, x)
-		x.publish_names("evdev", "pc105", "us,ergopti", ",bepo", "caps:none")
+		x.publish_names("evdev", "pc105", "us,sample", ",bepo", "caps:none")
 		x.state.group = 1
 		body(probe, x)
 	end)
@@ -28,7 +28,7 @@ end
 --- Runs a body with a snapshot already taken.
 local function snapshot(body)
 	served(function(probe, x)
-		body(probe, x, probe.capture_number_row_namespace("ergopti", MAP, 2))
+		body(probe, x, probe.capture_number_row_namespace("sample", MAP, 2))
 	end)
 end
 
@@ -42,7 +42,7 @@ local function after_names(x, rank, action)
 	end
 end
 
-local function rename(x) x.publish_names("evdev", "pc104", "us,ergopti", ",bepo", "caps:none") end
+local function rename(x) x.publish_names("evdev", "pc104", "us,sample", ",bepo", "caps:none") end
 local function flicker(x) x.send({ kind = 2, changed = 0x10 }) end
 
 local function capture_cases()
@@ -50,9 +50,9 @@ local function capture_cases()
 		snapshot(function(probe, x, taken)
 			local generation = probe.read(MAP, 2).generation
 			helpers.assert_eq(probe.number_row_namespace_view(taken), { rules = "evdev", model = "pc105",
-				layout = "us,ergopti", variant = ",bepo", options = "caps:none", generation = generation, group = 1 })
+				layout = "us,sample", variant = ",bepo", options = "caps:none", generation = generation, group = 1 })
 			probe.number_row_namespace_view(taken).layout = "forged"
-			helpers.assert_eq(probe.number_row_namespace_view(taken).layout, "us,ergopti")
+			helpers.assert_eq(probe.number_row_namespace_view(taken).layout, "us,sample")
 			helpers.assert_eq(x:leaks(), HELD)
 		end)
 	end)
@@ -63,14 +63,14 @@ local function capture_cases()
 			helpers.assert_eq(getmetatable(taken), false)
 			local written, failure = pcall(function() taken.group = 0 end)
 			helpers.assert_eq(written, false)
-			helpers.assert_contains(failure, "test_xkb_source_probe_namespace.lua", "the writer is blamed")
+			helpers.assert_contains(failure, "test_namespace.lua", "the writer is blamed")
 			helpers.assert_nil(probe.number_row_namespace_view({}))
 		end)
 	end)
 
 	helpers.it("takes none for a layout that is not the active one", function()
 		served(function(probe, x)
-			for _, id in ipairs({ "us", "bepo", "Ergopti", "", 5 }) do
+			for _, id in ipairs({ "us", "bepo", "Sample", "", 5 }) do
 				helpers.assert_nil(probe.capture_number_row_namespace(id, MAP, 2), tostring(id))
 			end
 			x.state.group = 0
@@ -92,7 +92,7 @@ local function capture_cases()
 		for name, prepare in pairs(cases) do
 			served(function(probe, x)
 				prepare(x, probe)
-				helpers.assert_nil(probe.capture_number_row_namespace("ergopti", MAP, 2), name)
+				helpers.assert_nil(probe.capture_number_row_namespace("sample", MAP, 2), name)
 				helpers.assert_eq(x:leaks(), HELD, name)
 			end)
 		end
@@ -185,7 +185,9 @@ local function projection_cases()
 			helpers.assert_eq(x.count.xkb_keymap_new_from_string, parsed)
 		end)
 	end)
+end
 
+local function failed_projection_cases()
 	helpers.it("releases a parse that failed anywhere", function()
 		for _, name in ipairs({ "xkb_context_new", "xkb_context_set_log_level", "xkb_keymap_new_from_string",
 			"xkb_keymap_get_as_string", "string" }) do
@@ -230,3 +232,4 @@ end
 helpers.describe("xkb source probe: namespace snapshot", capture_cases)
 helpers.describe("xkb source probe: namespace view", view_cases)
 helpers.describe("xkb source probe: namespace projection", projection_cases)
+helpers.describe("xkb source probe: refused namespace projection", failed_projection_cases)

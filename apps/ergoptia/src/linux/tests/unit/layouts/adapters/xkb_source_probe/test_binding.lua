@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_source_probe_binding.lua
+--- tests/unit/layouts/adapters/xkb_source_probe/test_binding.lua
 
 --- ==============================================================================
 --- MODULE: Native Library Binding Of The X11 Source Probe
