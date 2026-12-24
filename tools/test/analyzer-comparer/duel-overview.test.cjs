@@ -12,7 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { LEADERS, page$, t, measured, awful, openEight, run } = require('./duel-helpers.cjs');
+const { HOUSE, LEADERS, page$, t, measured, awful, openEight, run } = require('./duel-helpers.cjs');
 
 async function checkOverview(page) {
 	const rows = page.chartRows();
@@ -33,7 +33,7 @@ async function checkOverview(page) {
 		assert.equal(row.title, flag ? `${name}: ${value} (${flag.textContent})` : `${name}: ${value}`);
 		assert.equal(Boolean(flag), result.layout.id === 'u_partial' || result.layout.id === 'u_awful');
 		assert.equal(row.classList.contains('la-incomplete'), Boolean(flag));
-		assert.equal(row.classList.contains('la-selected'), result.layout.id === 'ergopti');
+		assert.equal(row.classList.contains('la-selected'), result.layout.id === HOUSE);
 		assert.equal(row.classList.contains('la-versus'), result.layout.id === 'bepo');
 		const cell = row.querySelector('.la-chart-value');
 		assert.equal(cell.textContent, value);
