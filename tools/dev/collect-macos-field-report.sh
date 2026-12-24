@@ -374,7 +374,7 @@ warn_multiple_drivers() {
 	[ "${launchers:-0}" -gt 1 ] || [ "${engines:-0}" -gt 1 ] || return 0
 	log "⚠️  Two Ergopti drivers are running at once (see $1.txt): quit the one you are not testing."
 	grep -E "^fact	instance	.*	role=(driver|engine)	" "${out}/$1.txt" \
-		| sed -n 's/.*	name=\([^	]*\)	pid=\([0-9]*\).*	origin=\([a-z_]*\)	path=\([^	]*\).*/[field-report]    \1 pid \2 (\3): \4/p'
+		| LC_ALL=C sed -n 's/.*	name=\([^	]*\)	pid=\([0-9]*\).*	origin=\([a-z_]*\)	path=\([^	]*\).*/[field-report]    \1 pid \2 (\3): \4/p'
 }
 
 # ===========================================
@@ -432,7 +432,7 @@ step trackpad_gestures sh -c '
 # wake reads against them.
 step power sh -c 'uptime; pmset -g batt | head -2; pmset -g log | grep -E " (Sleep|Wake|DarkWake) " | grep "$(date +%Y-%m-%d)" | tail -40'
 # Whether a proxy or a PAC file is set, never its address.
-step proxy sh -c 'scutil --proxy | sed -nE "s/^ *([A-Za-z]+Enable) : ([0-9]+)$/\1: \2/p; s/^ *([A-Za-z]*(Proxy|URLString)) : .+$/\1: set/p"; for v in HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy; do eval "x=\${$v:-}"; [ -n "$x" ] && echo "$v: set" || echo "$v: unset"; done'
+step proxy sh -c 'scutil --proxy | LC_ALL=C sed -nE "s/^ *([A-Za-z]+Enable) : ([0-9]+)$/\1: \2/p; s/^ *([A-Za-z]*(Proxy|URLString)) : .+$/\1: set/p"; for v in HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy; do eval "x=\${$v:-}"; [ -n "$x" ] && echo "$v: set" || echo "$v: unset"; done'
 # Crash reports of the day of the processes Ergopti runs or drives: named, not copied.
 step crash_reports sh -c 'names="$(find "${HOME}/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -maxdepth 2 -type f -mtime -1 2>/dev/null | sed "s#.*/##" | grep -iE "^($1|$2|ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|python|uv)[-_. ]")"; [ -n "$names" ] && printf "%s\n" "$names" || echo "no crash report today"' \
 	sh "${ERGOPTI_APP_NAME}" "${ERGOPTI_APP_ENGINE_EXECUTABLE}"

@@ -836,6 +836,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-find-unstable-tests.cjs"],
 			"repro": "npm run test:unstable-tests:detector"
+		},
+		{
+			"id": "js-letters-in-every-language",
+			"ordinal": 978,
+			"name": "no shell script or shared page compares letters by the user's language (Turkish leaves i out of a-z and turns I into ı)",
+			"cmd": "node",
+			"args": ["tools/test/test-letters-in-every-language.cjs"],
+			"repro": "npm run test:letters-in-every-language",
+			"always": true
 		}
 	]
 }

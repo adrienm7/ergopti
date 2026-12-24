@@ -546,13 +546,7 @@ function buildStub() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kbd-stub-'));
 	try {
 		fs.writeFileSync(path.join(dir, 'stub.nsi'), script);
-		const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', 'stub.nsi'], {
-			cwd: dir,
-			encoding: 'utf8'
-		});
-		if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
-		if (run.status !== 0)
-			throw new Error(`kbd_installer_build: ${(run.stdout + run.stderr).trim().slice(-2000)}`);
+		compile(dir, 'stub.nsi');
 		return { script, file: STUB_FILE, bytes: fs.readFileSync(path.join(dir, STUB_FILE)) };
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
@@ -562,6 +556,24 @@ function buildStub() {
 /** Whether makensis can be run. */
 function makensisAvailable() {
 	return spawnSync(MAKENSIS, ['-VERSION'], { encoding: 'utf8' }).status === 0;
+}
+
+/**
+ * Builds a script of a folder. In Turkish, makensis no longer reads its own keywords,
+ * which it compares without their case.
+ * @param {string} dir
+ * @param {string} script Its file name.
+ * @throws {Error} When makensis cannot be run or refuses the script.
+ */
+function compile(dir, script) {
+	const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', script], {
+		cwd: dir,
+		env: { ...process.env, LC_ALL: 'C.UTF-8' },
+		encoding: 'utf8'
+	});
+	if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
+	if (run.status !== 0)
+		throw new Error(`kbd_installer_build: ${(run.stdout + run.stderr).trim().slice(-2000)}`);
 }
 
 /**
@@ -596,13 +608,7 @@ function buildInstaller(model, dlls) {
 			fs.writeFileSync(path.join(dir, arch, `${model.dll_name}.dll`), bytes);
 		}
 		fs.writeFileSync(path.join(dir, 'installer.nsi'), script);
-		const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', 'installer.nsi'], {
-			cwd: dir,
-			encoding: 'utf8'
-		});
-		if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
-		if (run.status !== 0)
-			throw new Error(`kbd_installer_build: ${(run.stdout + run.stderr).trim().slice(-2000)}`);
+		compile(dir, 'installer.nsi');
 		return { script, file, bytes: fs.readFileSync(path.join(dir, file)) };
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });

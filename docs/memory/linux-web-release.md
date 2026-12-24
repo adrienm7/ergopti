@@ -1633,3 +1633,20 @@ check lives in `HKCU\Software\<application>\Storage`, whatever LOCALAPPDATA
 says, so a second version on the same machine never checks unless the key is
 removed; and port 80 is taken on the runners, so the certificate's revocation
 list needs another one. The macOS proof is `macos_update_proof.py`.
+
+### project-letters-follow-the-language-in-shell-and-in-pages
+
+Measured on 2026-12-24 with a Turkish language, where I and i are two letters:
+
+- Follow the language: Bash's `=~ [a-z]` (it leaves i out), `${x,,}` and `${x^^}`
+  (I becomes ı), the ranges of grep and sed, makensis reading its own keywords, a
+  browser's `toLocaleLowerCase()`, PowerShell's `-match` and `-like` when the case
+  differs, and PowerShell's `.ToLower()`.
+- Do not: a Bash glob (`case x in [a-z]`), awk on Ubuntu, LuaJIT's `string.lower`,
+  AutoHotkey (`StrLower`, `=`, `i)`, a Map without case; under Wine), PowerShell's
+  `-eq`, `-in` and tables.
+
+Lua 5.4 follows it only once something calls `setlocale`, and nothing here does.
+`[:alnum:]` is no replacement, it accepts é: only `LC_ALL=C` on the comparison is.
+What a Mac's own Bash, grep and awk do was not measured.
+`npm run test:letters-in-every-language` refuses the shell and page forms.
