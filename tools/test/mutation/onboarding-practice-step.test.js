@@ -147,3 +147,13 @@ test('each placeholder of a text takes its own value', () => {
 	assert.equal(page.text('practice-title'), `${S}two${E}|${S}one${E}|${S}two${E}`);
 	assert.deepEqual(plain([view.ISOLATE_START, view.ISOLATE_END]), [S, E]);
 });
+
+test('a text the step gives no value keeps its braces', () => {
+	const page = load();
+	const step = page.context.OnboardingPracticeStep;
+	step.reset(EXERCISE);
+	step.render(() => '{1}', ';');
+	for (const id of ['practice-title', 'practice-label', 'practice-note']) {
+		assert.equal(page.text(id), '{1}', id);
+	}
+});
