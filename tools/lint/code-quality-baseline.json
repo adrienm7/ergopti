@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4192,
+		"total": 18464,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 866,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -12191,7 +12191,6 @@
 			"dead_export": 1
 		},
 		"packages/services/ai/src/common/engine/benchmark_core.lua": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/bootstrap/budget.lua": {
@@ -12267,21 +12266,12 @@
 			"complex_function": 1,
 			"long_file": 1
 		},
-		"packages/services/ai/src/common/engine/prediction/rewrite.lua": {
-			"dead_export": 2
-		},
 		"packages/services/ai/src/common/engine/prediction/test_prediction.lua": {
-			"dead_export": 1
-		},
-		"packages/services/ai/src/common/engine/prediction/tone.lua": {
 			"dead_export": 1
 		},
 		"packages/services/ai/src/common/engine/prediction/vision.lua": {
 			"complex_function": 1,
 			"dead_export": 1
-		},
-		"packages/services/ai/src/common/engine/request_plan/agent.lua": {
-			"dead_export": 3
 		},
 		"packages/services/ai/src/common/engine/request_plan/debounce.lua": {
 			"complex_function": 1
