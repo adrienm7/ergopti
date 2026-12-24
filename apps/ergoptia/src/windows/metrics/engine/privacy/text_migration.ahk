@@ -24,7 +24,9 @@
 ; abandoned staging file is discarded on the next attempt. The ingest tick is
 ; held off for the duration (KL_Mig_IsActive), so no append can be lost in the
 ; window between the last read and the move; today.log keeps buffering meanwhile,
-; exactly as it already does during a typing burst.
+; exactly as it already does during a typing burst. Before the move the stage is
+; read back whole beside data.sql (text_migration_check.ahk) and flushed to disk;
+; a refusal of either leaves data.sql in place.
 ;
 ; THE VAULT PASS:
 ; Once a metrics vault exists (vault.ahk) it alone decides: a pass seals every
@@ -139,6 +141,10 @@ class KLMigration {
 		static readFh := ""
 		static writeFh := ""
 		static stageBytesWritten := 0
+		; The part of them after the last statement, which a resumed pass writes again.
+		static stageTailBytes := 0
+		; The check of the finished stage, a KLMigrationCheck once every row is in it.
+		static check := 0
 
 		; Re-entrancy guard for KL_Mig_Slice.
 		;
@@ -195,174 +201,7 @@ class KLMigration {
 
 ; ==============================================================================
 ; ==============================================================================
-; ======= 3/ SQL Tokenising ====================================================
-; ==============================================================================
-; ==============================================================================
-
-; Returns the position of the `;` that ends the first statement in `s`, or 0
-; when `s` does not contain a complete one yet.
-; Quoting is tracked because the typed text this ledger carries can contain a
-; semicolon, a double-dash, or an escaped quote - splitting on a bare `;` would
-; cut a statement in half and corrupt the row.
-_KL_Mig_StatementEnd(s) {
-		i := 1
-		while RegExMatch(s, "['/;\-]", &Found, i) {
-				i := Found.Pos[0]
-				c := Found[0]
-				if (c = ";")
-						return i
-				if (c = "'") {
-						i := _KL_Mig_LiteralEnd(s, i)
-						if !i
-								return 0
-						continue
-				}
-				; A -- comment runs to end of line. It is copied through like everything
-				; else, but its content must not be parsed: a comment holding an odd
-				; number of quotes would otherwise flip the literal state for the rest of
-				; the file.
-				if (c = "-" && SubStr(s, i + 1, 1) = "-") {
-						nl := InStr(s, "`n", , i)
-						if (!nl)
-								return 0
-						i := nl + 1
-						continue
-				}
-				if (c = "/" && SubStr(s, i + 1, 1) = "*") {
-						closed := InStr(s, "*/", , i + 2)
-						if !closed
-								return 0
-						i := closed + 2
-						continue
-				}
-				i += 1
-		}
-		return 0
-}
-
-; Position after the string literal that opens at `start`, or 0 when it is cut.
-; '' inside a literal is an escaped quote, not its end.
-_KL_Mig_LiteralEnd(s, start) {
-		quote := InStr(s, "'", true, start + 1)
-		while (quote && SubStr(s, quote + 1, 1) = "'")
-				quote := InStr(s, "'", true, quote + 2)
-		return quote ? quote + 1 : 0
-}
-
-; Locate SQL tokens without allowing comment text to impersonate an INSERT.
-; Possessive repetition prevents a long whitespace tail from backtracking.
-_KL_Mig_StatementStart(s) {
-		RegExMatch(s, "s)\A(?:[\x00\x09-\x0D\x20]++|--[^\n]*+(?:\n|\z)"
-				. "|/\*(?:[^*]++|\*(?!/))*+(?:\*/|\z))*+", &Prefix)
-		return Prefix.Len[0] + 1
-}
-
-; EOF may preserve comments and padding, but never an unconverted SQL fragment.
-_KL_Mig_TailIsTrivia(s) {
-		return _KL_Mig_StatementStart(s) > StrLen(s)
-}
-
-; Returns the position of the `)` closing the `(` at `openPos`, or 0.
-_KL_Mig_MatchingParen(s, openPos) {
-		i := openPos + 1
-		depth := 1
-		while RegExMatch(s, "['()]", &Found, i) {
-				i := Found.Pos[0]
-				if (Found[0] = "'") {
-						i := _KL_Mig_LiteralEnd(s, i)
-						if !i
-								return 0
-						continue
-				}
-				depth += Found[0] = "(" ? 1 : -1
-				if (depth = 0)
-						return i
-				i += 1
-		}
-		return 0
-}
-
-; Splits a VALUES tuple body into its fields, keeping each one's exact text.
-; Commas inside a quoted literal are part of the typed text, not separators.
-_KL_Mig_SplitTuple(inner) {
-		fields := []
-		start := 1
-		i := 1
-		depth := 0
-		while RegExMatch(inner, "['(),]", &Found, i) {
-				i := Found.Pos[0]
-				if (Found[0] = "'") {
-						i := _KL_Mig_LiteralEnd(inner, i)
-						if !i
-								break
-						continue
-				}
-				if (Found[0] = "(")
-						depth += 1
-				else if (Found[0] = ")")
-						depth -= 1
-				else if (depth = 0) {
-						fields.Push(SubStr(inner, start, i - start))
-						start := i + 1
-				}
-				i += 1
-		}
-		fields.Push(SubStr(inner, start))
-		return fields
-}
-
-; 1-based index of `name` in a column-name list, or 0.
-_KL_Mig_IndexOf(columns, name) {
-		for index, column in columns {
-				if (Trim(column) = name)
-						return index
-		}
-		return 0
-}
-
-; Decodes only the quoted segments and control-byte joins emitted by SQLite_Q.
-; Data resembling SQL stays inside its segment; arbitrary expressions are refused.
-_KL_Mig_Unquote(literal) {
-		if !(literal is String) || RegExMatch(literal, "[\x00\r]")
-				throw ValueError("Migration requires a canonical SQLite text literal.")
-		; Derive the two joins from their one production encoder. Each expression
-		; is two empty quoted segments around the exact control-byte join.
-		static nulExpression := SQLite_Q(Chr(0)), crExpression := SQLite_Q(Chr(13))
-		static nulJoin := SubStr(nulExpression, 3, StrLen(nulExpression) - 4)
-		static crJoin := SubStr(crExpression, 3, StrLen(crExpression) - 4)
-		position := 1, length := StrLen(literal), value := ""
-		loop {
-				if (SubStr(literal, position, 1) != "'")
-						throw ValueError("Migration requires a quoted SQLite text segment.")
-				start := position + 1
-				finish := InStr(literal, "'", true, start)
-				; A doubled quote belongs to this segment, not to a control join.
-				while finish && SubStr(literal, finish + 1, 1) = "'"
-						finish := InStr(literal, "'", true, finish + 2)
-				if !finish
-						throw ValueError("Migration cannot decode an unfinished SQLite text segment.")
-				value .= StrReplace(SubStr(literal, start, finish - start), "''", "'")
-				position := finish + 1
-				if position > length
-						return value
-				if (SubStr(literal, position, StrLen(nulJoin)) == nulJoin) {
-						value .= Chr(0)
-						position += StrLen(nulJoin)
-				} else if (SubStr(literal, position, StrLen(crJoin)) == crJoin) {
-						value .= Chr(13)
-						position += StrLen(crJoin)
-				} else {
-						throw ValueError("Migration cannot decode an unsupported SQLite text expression.")
-				}
-		}
-}
-
-
-
-
-; ==============================================================================
-; ==============================================================================
-; ======= 4/ Statement Conversion ==============================================
+; ======= 3/ Statement Conversion ==============================================
 ; ==============================================================================
 ; ==============================================================================
 
@@ -377,35 +216,10 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 		unchanged := Map("ok", true, "sql", sql, "changed", false)
 		failed    := Map("ok", false, "sql", sql, "changed", false)
 
-		markerPos := _KL_Mig_StatementStart(sql)
-		if !RegExMatch(SubStr(sql, markerPos, 64), "\A\Q" . KL_MIG_INSERT_PREFIX . "\E(events_\w+) ", &Head)
-				|| !KL_MIG_TABLES.Has(Head[1]) || (mode != KL_MIG_MODE_VAULT && Head[1] != KL_MIG_TYPED_TABLE)
-				return unchanged
-
-		columnsOpen := InStr(sql, "(", , markerPos)
-		if (!columnsOpen)
-				return failed
-		columnsClose := _KL_Mig_MatchingParen(sql, columnsOpen)
-		if (!columnsClose)
-				return failed
-		columns := StrSplit(SubStr(sql, columnsOpen + 1, columnsClose - columnsOpen - 1), ",", " `t`r`n")
-
-		valuesPos := InStr(sql, "VALUES", , columnsClose)
-		if (!valuesPos)
-				return failed
-		valuesOpen := InStr(sql, "(", , valuesPos)
-		if (!valuesOpen)
-				return failed
-		valuesClose := _KL_Mig_MatchingParen(sql, valuesOpen)
-		if (!valuesClose)
-				return failed
-
-		fields := _KL_Mig_SplitTuple(SubStr(sql, valuesOpen + 1, valuesClose - valuesOpen - 1))
-		; A tuple that does not line up with the column list is a statement this
-		; parser does not understand. Rewriting it blind could put an envelope in the
-		; wrong column, so the pass stops instead.
-		if (fields.Length != columns.Length)
-				return failed
+		Row := _KL_Mig_ParseRow(sql, mode)
+		if !IsObject(Row)
+				return Row = 0 ? unchanged : failed
+		columns := Row.columns, fields := Row.fields
 
 		deviceIndex := _KL_Mig_IndexOf(columns, "device_id")
 		idIndex     := _KL_Mig_IndexOf(columns, "id")
@@ -420,7 +234,7 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 
 		rowId := Trim(fields[idIndex])
 		changed := false
-		for _, spec in KL_MIG_TABLES[Head[1]] {
+		for _, spec in KL_MIG_TABLES[Row.table] {
 				columnIndex := _KL_Mig_IndexOf(columns, spec[1])
 				if (!columnIndex)
 						continue
@@ -479,7 +293,7 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 		for index, field in fields
 				rebuilt .= (index = 1 ? "" : ",") . field
 		return Map("ok", true,
-				"sql", SubStr(sql, 1, valuesOpen) . rebuilt . SubStr(sql, valuesClose),
+				"sql", SubStr(sql, 1, Row.valuesOpen) . rebuilt . SubStr(sql, Row.valuesClose),
 				"changed", true)
 }
 
@@ -534,7 +348,7 @@ _KL_Mig_SealValue(eventId, value, &keep) {
 
 ; ==============================================================================
 ; ==============================================================================
-; ======= 5/ Ledger Rewrite ====================================================
+; ======= 4/ Ledger Rewrite ====================================================
 ; ==============================================================================
 ; ==============================================================================
 
@@ -724,6 +538,9 @@ _KL_Mig_Release() {
 				try KLMigration.readFh.Close()
 		if IsObject(KLMigration.writeFh)
 				try KLMigration.writeFh.Close()
+		if IsObject(KLMigration.check)
+				KLMigration.check.Close()
+		KLMigration.check := 0
 		KLMigration.readFh := ""
 		KLMigration.writeFh := ""
 		KLMigration.buffer := ""
@@ -802,7 +619,8 @@ _KL_Mig_Checkpoint(force := false) {
 				return false
 		KLMigration.checkpointBytes := KLMigration.sourceBytesDone
 		try {
-				Text := KLMigration.posture . "|" . KLMigration.sourceBytesDone . "|" . KLMigration.stageBytesWritten
+				Text := KLMigration.posture . "|" . KLMigration.sourceBytesDone
+						. "|" . (KLMigration.stageBytesWritten - KLMigration.stageTailBytes)
 						. "|" . KLMigration.scanned . "|" . KLMigration.converted . "|" . KLMigration.kept
 						. "|" . _KL_Mig_Origin(KLMigration.sourcePath, KLMigration.sourceBytesDone)
 				if _KL_Vault_Replace(_KL_Mig_CheckpointPath(), Text, &Detail)
@@ -838,6 +656,32 @@ _KL_Mig_ReadCheckpoint(posture) {
 _KL_Mig_DiscardStage(stage) {
 		FSDelete(stage)
 		FSDelete(_KL_Mig_CheckpointPath())
+}
+
+; Copies what follows the last statement, then opens the check of the whole stage.
+_KL_Mig_StartCheck() {
+		written := KLMigration.stageBytesWritten
+		if (KLMigration.buffer != "" && !_KL_Mig_WriteStage(KLMigration.buffer))
+				return _KL_Mig_Abort("the staging ledger write was incomplete")
+		KLMigration.stageTailBytes := KLMigration.stageBytesWritten - written
+		KLMigration.buffer := ""
+		try KLMigration.check := KLMigrationCheck(KLMigration.sourcePath, KLMigration.stagePath, KLMigration.mode)
+		catch as err
+				return _KL_Mig_Abort("the staging ledger could not be read back: " . err.Message)
+		return true
+}
+
+; Reads one slice of the stage back; the pass publishes only a whole one.
+_KL_Mig_CheckSlice() {
+		try Status := KLMigration.check.Step(KL_MIG_STATEMENTS_PER_SLICE)
+		catch
+				Status := "failed"
+		; A cancel dispatched during the reads has already released the pass
+		if !KLMigration.active
+				return false
+		if (Status = "failed")
+				return _KL_Mig_Abort("the staging ledger does not hold what data.sql does")
+		return Status = "more" ? true : _KL_Mig_Finish()
 }
 
 ; Publishes the converted ledger over the original with a single move - the one
@@ -932,6 +776,8 @@ KL_Mig_Slice() {
 ; The body of one slice. Split out so the re-entrancy guard above wraps every
 ; exit path, including the early returns for end-of-pass and abort.
 _KL_Mig_SliceBody() {
+		if IsObject(KLMigration.check)
+				return _KL_Mig_CheckSlice()
 		deviceIdLit := Keystats._device_id_lit
 		processed := 0
 		while (processed < KL_MIG_STATEMENTS_PER_SLICE) {
@@ -946,13 +792,7 @@ _KL_Mig_SliceBody() {
 										return _KL_Mig_Abort("the source ledger ended inside an incomplete SQL statement")
 								if _KL_Mig_PauseRequested()
 										return true
-				if (KLMigration.buffer != ""
-						&& !_KL_Mig_WriteStage(KLMigration.buffer))
-						return _KL_Mig_Abort("the staging ledger write was incomplete")
-								KLMigration.buffer := ""
-								if _KL_Mig_PauseRequested()
-										return true
-								return _KL_Mig_Finish()
+								return _KL_Mig_StartCheck()
 						}
 						if _KL_Mig_PauseRequested()
 								return true
@@ -1011,7 +851,7 @@ KL_Mig_Tick() {
 
 ; ==============================================================================
 ; ==============================================================================
-; ======= 6/ Public API ========================================================
+; ======= 5/ Public API ========================================================
 ; ==============================================================================
 ; ==============================================================================
 
@@ -1126,6 +966,7 @@ KL_Mig_Start(mode, schedule := true) {
 		KLMigration.scanned := 0
 		KLMigration.converted := 0
 		KLMigration.stageBytesWritten := 0
+		KLMigration.stageTailBytes := 0
 		KLMigration.kept := 0
 		KLMigration.sourceBytesDone := 0
 		KLMigration.checkpointBytes := 0
