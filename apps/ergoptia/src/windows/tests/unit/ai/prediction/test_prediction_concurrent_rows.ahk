@@ -355,13 +355,13 @@ _LXG_InterruptedReading() {
 _LXG_AssertInterrupted(Newer, World, State, Calls) {
 	Partial := "REWRITE: Ailleurs.`n===`nmarché"
 	Calls[1]["partial"].Call(Partial)
-	AssertEqual(" marché@1", _LXD_Paints(World), "precondition: the partial is readable")
+	AssertEqual("marché@1", _LXD_Paints(World), "precondition: the partial is readable")
 	Calls[1]["fail"].Call("boom")
 	World.Clear()
 	Settle := (Line) => (World.DuringLog := 0, Calls[2]["ok"].Call("parc"))
 	World.DuringLog := Newer ? (Line) => _LXD_Supersede() : Settle
 	Calls[2]["partial"].Call(Partial)
-	AssertEqual(Newer ? "" : " parc@1", _LXD_Paints(World), "the partial comes too late")
+	AssertEqual(Newer ? "" : "parc@1", _LXD_Paints(World), "the partial comes too late")
 	AssertEqual(0, State["partials"].Count)
 }
 Test("LLM together: a partial overtaken while it is read is dropped", _LXG_InterruptedReading)
