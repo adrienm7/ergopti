@@ -1263,7 +1263,8 @@ body:has(> main.layout-optimizer) {
 /* ============================== */
 
 /* The change penalty: its presets, the slider and its value, the hard limit. */
-.lo-change {
+.lo-change,
+.lo-change-exact {
 	border: 0;
 	margin: 0;
 	min-width: 0;

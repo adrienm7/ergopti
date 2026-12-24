@@ -148,9 +148,9 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 				<fieldset id="lo-change-presets" class="lo-radios lo-change-presets">
 					<legend data-i18n="layout_optimizer.change.presets"></legend>
 				</fieldset>
-				<section class="lo-change-exact" aria-labelledby="lo-change-title">
+				<fieldset class="lo-change-exact" aria-labelledby="lo-change-weight-label">
 				<p class="lo-change-row">
-					<label for="lo-change-weight" data-i18n="layout_optimizer.change.weight"></label>
+					<label id="lo-change-weight-label" for="lo-change-weight" data-i18n="layout_optimizer.change.weight"></label>
 					<input id="lo-change-weight" type="range" min="0" step="0.1" aria-describedby="lo-change-weight-help" />
 					<output id="lo-change-weight-value" for="lo-change-weight"></output>
 				</p>
@@ -163,7 +163,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 					<label id="lo-change-max-unit" for="lo-change-max" data-i18n="layout_optimizer.change.limit_unit"></label>
 				</p>
 				<p class="lo-muted lo-note" data-i18n="layout_optimizer.change.limit_help"></p>
-				</section>
+				</fieldset>
 			</fieldset>
 		</section>
 		<details id="lo-help" class="page-card lo-help">
