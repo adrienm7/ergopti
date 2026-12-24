@@ -359,6 +359,18 @@ function M.register(helpers)
 			end
 		end)
 
+		helpers.it("publishes a leaf that is not a number", function()
+			local source, nan = "[t]\nv = 1\nk = 1e2\n", 0 / 0
+			helpers.assert_eq(written(source, { set(nan, "t", "v") }), "[t]\nv = nan\nk = 1e2\n", "a replaced leaf")
+			helpers.assert_eq(written(source, { set(nan, "t", "n") }), "[t]\nn = nan\nv = 1\nk = 1e2\n", "a new leaf")
+			for _, case in ipairs({ { nan, 1 }, { 1, nan }, { nan, nil } }) do
+				local row = LeafRows.prepare(source, { set(case[1], "t", "v") })[1]
+				row.value = case[2]
+				refuses("TOML source-shape row ownership changed", "a value changed to or from NaN",
+					LeafRows.publication_literal, row, source)
+			end
+		end)
+
 		helpers.it("changes only the planned bytes of the file", function()
 			helpers.assert_eq(written(BOM .. "[t]\r\ng = { f = 1.0, e = [], m = {} }\r\nk = 0x1F # hex\r\n",
 				{ set(2, "t", "g", "x:y") }),
