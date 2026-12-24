@@ -53,7 +53,6 @@ module.exports = {
 	fingering_editor: target('fingering_editor.js', ...PAGES, 'test-keyboards-use-keyviz.cjs'),
 	info_popover: target(
 		'info_popover.js',
-		...PAGES,
 		'test-layout-manager-page.cjs',
 		'test-lab-strings.cjs',
 		'test-studio-try.cjs'
