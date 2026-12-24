@@ -110,6 +110,25 @@ _TSM_EmptyStringIsBareKey() {
 }
 Test("TextPressKey: empty modifier string -> bare key", _TSM_EmptyStringIsBareKey)
 
+; AltGr has no prefix symbol of its own: without its own case the modifier was
+; dropped and the bare key typed. On a Kana-style layout it is sent by the
+; virtual key the layout probe read.
+_TSM_AltGrIsNeverDropped() {
+	global _ALTGR_KANA_FIXUP, _ALTGR_LAYOUT_PROBE, _TextSenderKeyIsDown
+	SavedKana := _ALTGR_KANA_FIXUP, SavedProbe := _ALTGR_LAYOUT_PROBE, SavedDown := _TextSenderKeyIsDown
+	try {
+		_TextSenderKeyIsDown := (*) => false
+		_ALTGR_KANA_FIXUP := false
+		AssertEqual("<^>!{e}", _TSM_Capture("e", ["AltGr"]), "a layout whose right Alt is AltGr")
+		AssertEqual("<^>!+{e}", _TSM_Capture("e", ["AltGr", "Shift"]), "AltGr keeps the other modifiers")
+		_ALTGR_KANA_FIXUP := true
+		_ALTGR_LAYOUT_PROBE := Map("altgr_vk", 0xDF)
+		AssertEqual("{vkDF down}{e}{vkDF up}", _TSM_Capture("e", ["AltGr"]), "a Kana-style layout")
+	} finally
+		_ALTGR_KANA_FIXUP := SavedKana, _ALTGR_LAYOUT_PROBE := SavedProbe, _TextSenderKeyIsDown := SavedDown
+}
+Test("TextPressKey: AltGr reaches the keystroke on both kinds of layout", _TSM_AltGrIsNeverDropped)
+
 _TSM_DownStillSustained() {
 	AssertEqual("{LCtrl Down}", _TSM_Capture("LCtrl", "Down"),
 		"Down must still emit a sustained key-down event")
