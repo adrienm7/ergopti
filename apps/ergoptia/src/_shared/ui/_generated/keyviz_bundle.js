@@ -4976,7 +4976,7 @@ var KEYVIZ = (function(exports) {
 			left = Math.max(0, Math.min(left, rootBox.width - box.width));
 			let top = keyBox.top - rootBox.top - box.height - MAGNIFIER_GAP;
 			if (top < 0) top = keyBox.bottom - rootBox.top + MAGNIFIER_GAP;
-			magnifier.style.left = `${Math.round(left)}px`;
+			magnifier.style.left = `${Math.floor(left)}px`;
 			magnifier.style.top = `${Math.round(top)}px`;
 		}
 		function showMagnifier(keyId) {
