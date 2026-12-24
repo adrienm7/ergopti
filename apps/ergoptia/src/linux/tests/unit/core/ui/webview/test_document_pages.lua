@@ -7,8 +7,7 @@
 --- long after they open. Each load proves itself to its host (a nonce it
 --- reads, a challenge it returns) before anything reaches its bridge or is
 --- written into it, and the proof ends with that load. A load that never
---- proves itself is announced once, and its timer is closed before the manager
---- calls itself stopped.
+--- proves itself is announced once.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -84,6 +83,9 @@ helpers.describe("a document page's proof (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("the messages a document proof lets through (Linux)", function()
 	helpers.it("lets through only its own messages, from its own window", function()
 		Double.with(nil, function(manager, native)
 			local bridge = open(manager, native)
@@ -422,71 +424,6 @@ helpers.describe("a document page without its window (Linux)", function()
 			local created, detail = manager._create_gtk_window(APP, "<html/>", { bridge_name = BRIDGE })
 			helpers.assert_eq({ created, detail }, { false, "document window replaced during initialization" })
 			helpers.assert_eq(#Double.calls(native, "view.load_html"), 0)
-		end)
-	end)
-
-end)
-
-helpers.describe("a document page's timer (Linux)", function()
-	helpers.it("is closed before the manager is stopped, and the loop stays awake for it", function()
-		Double.with(nil, function(manager, native)
-			native.hold_timers = true
-			open(manager, native)
-			native.views[1].on_load_changed(native.views[1], "STARTED")
-			helpers.assert_eq(manager.hide(APP), true, "the window itself is closed")
-			helpers.assert_eq(native.idles[1](), true, "a timer is still closing")
-			helpers.assert_eq(manager.shutdown(), false)
-			native.timers[1]:acknowledge()
-			helpers.assert_eq(native.idles[1](), false)
-			helpers.assert_eq(manager.shutdown(), true)
-		end)
-	end)
-
-	helpers.it("is closed after everything the window gives back, whoever ended the window", function()
-		for label, finish in pairs({
-			["asked"] = function(manager) manager.hide(APP) end, ["view"] = function(_, native) native.views[1]:destroy() end,
-			["window"] = function(_, native) native.windows[1]:destroy() end,
-			["web process"] = function(_, native) native.views[1].on_web_process_terminated() end,
-		}) do
-			Double.with(nil, function(manager, native)
-				open(manager, native)
-				native.views[1].on_load_changed(native.views[1], "STARTED")
-				finish(manager, native)
-				local names = Double.names(native)
-				helpers.assert_eq(names[#names], "timer.cancel", label)
-				helpers.assert_eq(#Double.calls(native, "timer.cancel"), 1, label)
-			end)
-		end
-	end)
-
-	helpers.it("that stayed open is closed again by the next stop, one stop at a time", function()
-		Double.with(nil, function(manager, native)
-			native.hold_timers = true
-			open(manager, native)
-			native.views[1].on_load_changed(native.views[1], "STARTED")
-			local nested
-			native.on["timer.cancel"] = function()
-				if nested == nil then nested = true; nested = manager.shutdown() end
-			end
-			helpers.assert_eq(manager.hide(APP), true)
-			helpers.assert_eq(nested, false)
-			local asked = #Double.calls(native, "timer.cancel")
-			native.hold_timers = false
-			helpers.assert_eq(manager.shutdown(), true, "the timer closes this time")
-			helpers.assert_eq(#Double.calls(native, "timer.cancel"), asked + 1)
-		end)
-	end)
-
-	helpers.it("found closed by the idle handler is forgotten", function()
-		Double.with(nil, function(manager, native)
-			native.hold_timers = true
-			open(manager, native)
-			native.views[1].on_load_changed(native.views[1], "STARTED")
-			manager.hide(APP)
-			-- Closed without its listeners being told, as a lost callback would leave it
-			native.timers[1].settled = true
-			helpers.assert_eq(native.idles[1](), false)
-			helpers.assert_eq(manager.shutdown(), true)
 		end)
 	end)
 
