@@ -1176,13 +1176,11 @@ function M.set_llm_debounce(seconds)
 		Logger.error(LOG, "Debounce '%s' refused (%s).", tostring(seconds), checked.reason)
 		return false
 	end
-	inactivity_debounce_sec = seconds
-	if _inactivity_timer then
-		if stop_inactivity_timer() ~= true then
-			Logger.error(LOG, "Debounce update rejected because the active timer could not be stopped.")
-			return false
-		end
+	if _inactivity_timer and stop_inactivity_timer() ~= true then
+		Logger.error(LOG, "Debounce update rejected because the active timer could not be stopped.")
+		return false
 	end
+	inactivity_debounce_sec = seconds
 	Logger.debug(LOG, "Inactivity timer delay updated: %.3fs.", inactivity_debounce_sec)
 	return true
 end
