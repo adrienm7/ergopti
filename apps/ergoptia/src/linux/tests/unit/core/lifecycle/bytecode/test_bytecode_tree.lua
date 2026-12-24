@@ -98,20 +98,23 @@ end
 helpers.describe("bytecode compiler: success", function()
 	helpers.it("publishes the sorted chunks of the sources, readable by every user", function()
 		with_tree(function(world)
+			write(world.root .. "/linux/beta.lua", "return 'beta'\n")
+			table.insert(world.sources, 3, { relative = "linux/beta.lua", digest = DIGEST })
 			helpers.assert_eq({ world.compile() }, { true })
 			helpers.assert_eq(still_open(world), 0)
 			helpers.assert_nil(uv.fs_stat(world.stage), "the stage took the published name")
 			local plan = assert(world.package.parse(read(world.live .. "/manifest"), world.root, world.package.runtime(), 64))
 			local bundle = read(world.live .. "/bundle")
-			helpers.assert_eq({ plan.count, plan.size }, { 3, #bundle })
+			helpers.assert_eq({ plan.count, plan.size }, { 4, #bundle })
 			local order = {}
 			for relative, offset in pairs(plan.offsets) do
 				order[#order + 1] = { offset, relative }
 				helpers.assert_eq(loadstring(bundle:sub(offset + 1, offset + plan.lengths[relative]))(), relative:match("([%w_]+)%.lua$"))
 			end
 			table.sort(order, function(a, b) return a[1] < b[1] end)
-			helpers.assert_eq({ order[1][2], order[2][2], order[3][2] },
-				{ "_shared/alpha.lua", "linux/runtime_tool.lua", "linux/zeta.lua" }, "one tree always gives one bundle")
+			for index, row in ipairs(order) do order[index] = row[2] end
+			helpers.assert_eq(order, { "_shared/alpha.lua", "linux/beta.lua", "linux/runtime_tool.lua", "linux/zeta.lua" },
+				"one tree always gives one bundle")
 		end)
 	end)
 
@@ -182,9 +185,14 @@ helpers.describe("bytecode compiler: refusals", function()
 			write(world.root .. "/linux/ze ta.lua", "return 1")
 			world.sources[1].relative = "linux/ze ta.lua"
 		end)
+		refuses("shared tree", "cannot compile _shared/alpha.lua", function(world)
+			os.remove(world.root .. "/_shared/core/i18n/data/locales/en.json")
+		end)
 		refuses("digest", "cannot compile linux/zeta.lua", function(world) world.sources[1].digest = DIGEST .. "a" end)
 	end)
+end)
 
+helpers.describe("bytecode compiler: stage and publication", function()
 	helpers.it("closes and removes a manifest it could not write", function()
 		with_tree(function(world)
 			local closes = 0
@@ -250,7 +258,10 @@ helpers.describe("bytecode searcher", function()
 				end
 				helpers.assert_eq(world.package.state(), { used = true, loaded = 3, chunks = 3 })
 				local lines = {}
-				world.package.report(function(_, ...) lines[#lines + 1] = { "info", ... } end, function() lines[#lines + 1] = "warn" end)
+				world.package.report(function(fmt, ...)
+					lines[#lines + 1] = { "info", ... }
+					helpers.assert_eq(select(2, fmt:format(...):gsub("%f[%d]3%f[%D]", "")), 2, "both counts are written")
+				end, function() lines[#lines + 1] = "warn" end)
 				helpers.assert_eq(lines, { { "info", 3, 3 } })
 			end)
 		end)
@@ -277,6 +288,7 @@ helpers.describe("bytecode searcher", function()
 					local ok, detail = pcall(search, "zeta")
 					helpers.assert_eq({ ok, world.package.state().loaded }, { false, 0 }, label)
 					helpers.assert_contains(detail, case[3], label)
+					helpers.assert_true(label ~= "corrupted" or detail:find(case[3], 1, true) == 1, "the text is for the user, without a position")
 				end)
 			end)
 		end
@@ -345,6 +357,7 @@ helpers.describe("bytecode searcher: decision", function()
 
 	helpers.it("decides once, for a named driver folder", function()
 		local Package = helpers.fresh_module(MODULE)
+		helpers.assert_eq(Package.state(), { used = false, loaded = 0, chunks = 0 }, "nothing is decided yet")
 		for _, directory in ipairs({ "", 7 }) do
 			local ok, detail = pcall(Package.install, directory)
 			helpers.assert_eq(ok, false)

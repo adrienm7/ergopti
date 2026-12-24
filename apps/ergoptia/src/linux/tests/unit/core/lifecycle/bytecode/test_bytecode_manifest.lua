@@ -118,10 +118,14 @@ helpers.describe("bytecode manifest: rendering and parsing", function()
 			lengths = { ["linux/a.lua"] = 1, ["_shared/longer.lua"] = 20 } })
 	end)
 
+	helpers.it("counts no byte in an empty bundle", function()
+		helpers.assert_contains(rendered({}), "\nbundle 0 0\n")
+	end)
+
 	helpers.it("refuses a text that is not whole", function()
 		local text = rendered()
 		for label, partial in pairs({ ["no text"] = false, ["no last line end"] = text:sub(1, -2),
-			["carriage return"] = changed(text, "\nchunk", "\r\nchunk"), ["zero byte"] = changed(text, "beef", "be\0ef"),
+			["carriage return"] = changed(text, "\nchunk", "\r\nchunk"), ["leading carriage return"] = "\r" .. text, ["leading zero byte"] = "\0" .. text, ["zero byte"] = changed(text, "beef", "be\0ef"),
 			["no end marker"] = text:gsub("\n[^\n]*\n$", "\n"), ["longer end marker"] = text:gsub("\n([^\n]*)\n$", "\nx%1\n") }) do
 			helpers.assert_eq({ Package.parse(partial, ROOT, RUNTIME, HEX) }, { nil, "manifest is partial" }, label)
 		end
@@ -162,7 +166,7 @@ helpers.describe("bytecode manifest: rendering and parsing", function()
 	end)
 
 	helpers.it("admits only Lua files below the two application trees", function()
-		for _, relative in ipairs({ "linux/a.lua", "linux/a/b.lua", "_shared/a.lua", "_shared/init.lua", "linux/a..b.lua" }) do
+		for _, relative in ipairs({ "linux/a.lua", "linux/a/b.lua", "linux/ab/c.lua", "_shared/a.lua", "_shared/init.lua", "linux/a..b.lua" }) do
 			helpers.assert_eq((Package.parse(single(relative), ROOT, RUNTIME, HEX) or {}).count, 1, relative)
 		end
 		for _, relative in ipairs({ "linux/a b.lua", "linux/a\tb.lua", "linux/a\\b.lua", "linux/./a.lua", "linux/../a.lua",
@@ -178,7 +182,7 @@ helpers.describe("bytecode manifest: rendering and parsing", function()
 		for label, tampered in pairs({
 			size = changed(text, "bundle 21 2", "bundle 20 2"), count = changed(text, "bundle 21 2", "bundle 21 1"),
 			missing = changed(text, "bundle 21 2\n", ""), extra = changed(text, "bundle 21 2\n", "bundle 21 2\nbundle 21 2\n"),
-			empty = rendered({}),
+			["text after the end"] = changed(text, "bundle 21 2\n", "bundle 21 2\nend\n"), empty = rendered({}),
 		}) do
 			helpers.assert_eq({ Package.parse(tampered, ROOT, RUNTIME, HEX) },
 				{ nil, "manifest totals do not match its chunks" }, label)
