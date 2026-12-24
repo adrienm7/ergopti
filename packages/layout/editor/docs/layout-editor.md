@@ -31,7 +31,8 @@ report as it is.
 copy of every layout the host lists (`loadSources`: the registry index on the site, `composer_open` in
 ErgoptiPlus, so Bépo, Ergo-L and Ergopti). `LayoutSourceIO.startFrom` takes a registry `.keylayout` through the
 generator's exact importer and falls back to its five character levels, listing what it drops; the copy is named
-« My <layout> » with the id `<id>_custom`. The current system layout is not offered: no OS hands a page its active
+« My <layout> » with the id `<id>_custom`, from which its macOS file name and keyboard id derive, so it installs
+beside the original. The current system layout is not offered: no OS hands a page its active
 layout as a file (Apple's built-in layouts have no `.keylayout`, an XKB keymap has no importer here, a Windows DLL
 is read only by `packages/layout/generator/src/common/kbd-dll/reader.cjs`), so the panel says to open its `.keylayout` or `.toml` instead.
 Decided by the coordinator on 2026-11-11, to review by the maintainer.
