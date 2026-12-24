@@ -166,10 +166,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
-  - macOS launcher error dialogs (Swift `fail()`, `EmbeddedFatalReport`) still say Hammerspoon or ErgoptiPlus.
-    They need a Swift rebuild.
-  - The macOS console title and About credits still name Hammerspoon.
-  - The login shortcut's description is « Ergopti login startup ».
   - [ ] **Rename the embedded Hammerspoon.app, with its TCC migration (maintainer decision, 2026-12-21).** The
         macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.
         Rename them after the app and carry the users' grants over (the TCC identity changes, so the app guides the
