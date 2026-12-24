@@ -388,8 +388,10 @@ var LayoutComposer = (function () {
 						keys.set(code, { kind: 'action', value: attrs.action });
 				}
 			} else if (tag === 'action') {
-				if (!model.actions.has(attrs.id)) model.actions.set(attrs.id, new Map());
-				currentAction = selfClosing ? null : model.actions.get(attrs.id);
+				// A repeated id keeps the first action: the later one reads into nowhere.
+				const whens = new Map();
+				if (!model.actions.has(attrs.id)) model.actions.set(attrs.id, whens);
+				currentAction = selfClosing ? null : whens;
 			} else if (tag === 'when') {
 				const state = attrs.state === undefined ? NEUTRAL_STATE : attrs.state;
 				if (currentAction) {
