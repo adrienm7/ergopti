@@ -2156,7 +2156,7 @@
 			]
 		},
 		"js-0095": {
-			"source": "b5b347c1d19f233e",
+			"source": "a194293316e70a56",
 			"scans": []
 		},
 		"js-0096": {
@@ -8465,7 +8465,7 @@
 			"scans": ["apps/*.ahk"]
 		},
 		"js-0571": {
-			"source": "aa92f5d731776b96",
+			"source": "f3e7daf6dd57135f",
 			"scans": []
 		},
 		"js-ahk-local-same-as-global": {
@@ -11161,7 +11161,7 @@
 			]
 		},
 		"site-design": {
-			"source": "17f835b3dd597526",
+			"source": "c631828a7c3ae5b6",
 			"scans": [
 				"apps/*.svelte",
 				"apps/site/*.js",
