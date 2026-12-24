@@ -12,6 +12,7 @@
  *               the reason of a module nothing compares with, and `edits`, the
  *               replacements in the files that name a moved one by its place in
  *               the repository (a generator, a test), applied after the move;
+ *               `needs` names the package another branch must bring first;
  *   README.md   a new package's README;
  *   README.fr.md  its French page, whose prints are written here;
  *   competitors.json  for a user-facing package (manifest/competitors.schema.json),
@@ -55,6 +56,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules.cjs');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
+const identifiers = require('../lib/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/products.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
 const {
@@ -65,6 +67,7 @@ const {
 	takenBy,
 	ignoreMounts,
 	rewriteProse,
+	repointLinks,
 	repointQuoted,
 	rekey,
 	refuseIgnored,
@@ -87,6 +90,9 @@ const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-nam
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
 const MOUNT_BASELINE = 'hex-literal-baseline.json';
+/** Where the repository's owner and name are written, and the branch links read. */
+const REPOSITORY_FILE = Object.freeze(['updater', 'data', 'defaults.json']);
+const DEV_BRANCH = 'dev';
 /** Prepared files copied to the package root when present. */
 const OPTIONAL_FILES = Object.freeze(['README.fr.md', 'competitors.json', 'competitors.fr.json']);
 
@@ -143,12 +149,22 @@ function writeJson(rel, value) {
 }
 
 /**
+ * Whether the tree holds what a move was prepared on.
+ * @param {{needs?: string}} move The move.
+ * @returns {boolean} False while the package it needs is on another branch.
+ */
+function isReady({ needs }) {
+	return !needs || needs in repoPaths.resolveIds(repoPaths.manifest);
+}
+
+/**
  * Refuses a move the tree is not ready for, before anything is written.
  * @param {{dir: string, module?: object, rules: {from: string}[]}} move The move.
  * @param {{to: string}[]} files The planned file moves.
  * @returns {void}
  */
 function checkReady(move, files) {
+	if (!isReady(move)) throw new Error(`apply it once the tree holds the package "${move.needs}".`);
 	if (move.module && fs.existsSync(path.join(ROOT, move.dir)))
 		throw new Error(`${move.dir} already exists.`);
 	const inside = (a, b) => a === b || a.startsWith(`${b}/`);
@@ -258,6 +274,15 @@ function followReferences(move, files, tracked) {
 		fs.writeFileSync(path.join(ROOT, file), next);
 		written.push(file);
 	}
+	const { owner, repo } = JSON.parse(
+		fs.readFileSync(repoPaths.abs(...REPOSITORY_FILE), 'utf8')
+	).github;
+	const holds = (file) => fs.existsSync(path.join(ROOT, file));
+	for (const { from, to } of files.filter((file) => file.to.endsWith('.md'))) {
+		const text = fs.readFileSync(path.join(ROOT, to), 'utf8');
+		const web = `https://${identifiers.hosts.github}/${owner}/${repo}/blob/${DEV_BRANCH}/`;
+		fs.writeFileSync(path.join(ROOT, to), repointLinks(text, from, to, holds, web));
+	}
 	const pages = inStep.map((file) => path.posix.dirname(file));
 	return [...written, ...pages.filter(tieFrenchPage).map((dir) => `${dir}/${FRENCH_README}`)];
 }
@@ -269,6 +294,7 @@ function followReferences(move, files, tracked) {
  * @returns {string[]} The files edited.
  */
 function applyChanges(move) {
+	const spelled = (text) => text.replace(/@\{([\w.]+)\}/g, (_, id) => repoPaths.rel(id));
 	const edited = [];
 	const edit = (file, change) => {
 		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -281,7 +307,9 @@ function applyChanges(move) {
 		);
 	for (const { file, replace } of move.edits ?? []) {
 		const target = repoPaths.expand(file);
-		edit(target, (text) => editText(text, replace, target));
+		// @{id} is the place of a path id, where the text spells it whole.
+		const texts = replace.map(([old, next]) => [spelled(old), next]);
+		edit(target, (text) => editText(text, texts, target));
 	}
 	return edited;
 }
@@ -352,6 +380,7 @@ function main(argv) {
 	const prepared = path.resolve(folders[0]);
 	const move = readMove(prepared);
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
+	if (!isReady(move)) checkReady(move, []);
 	// A folder may hold the mount of another package: those copies stay where they are.
 	const files = assignFiles(
 		move.rules,
@@ -424,4 +453,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { readMove };
+module.exports = { checkReady, isReady, readMove };
