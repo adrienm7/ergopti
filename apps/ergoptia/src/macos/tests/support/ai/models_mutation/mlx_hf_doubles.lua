@@ -83,6 +83,7 @@ local function install_scheduler(fx)
 			local result = table.pack(fx.observe_hook(handle, observer))
 			if result.n > 0 then return table.unpack(result, 1, result.n) end
 		end
+		if type(handle) ~= "table" then return false end
 		if handle.timer == nil then
 			observer()
 		else
@@ -92,7 +93,7 @@ local function install_scheduler(fx)
 	end
 	function scheduler.cancel(handle)
 		fx.event("cancel")
-		assert(type(handle) == "table", "cancel needs a handle")
+		if type(handle) ~= "table" then return true end
 		if handle.record then handle.record.cancels = handle.record.cancels + 1 end
 		if fx.cancel_hook then
 			local result = table.pack(fx.cancel_hook(handle))

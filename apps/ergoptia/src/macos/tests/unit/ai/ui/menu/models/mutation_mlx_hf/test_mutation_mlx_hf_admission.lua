@@ -16,7 +16,7 @@ local TIMER_REFUSAL = "HuggingFace prompt timer start refusal"
 local function breakage(path)
 	return function(provenance)
 		if path == "owner" then provenance.owner = "me"
-		elseif path == "lifecycle" then provenance.lifecycle = "none"
+		elseif path == "lifecycle" then provenance.lifecycle = 7
 		elseif path == "is_authorized" then provenance.is_authorized = true
 		else provenance.lifecycle[path] = nil end
 	end
@@ -76,9 +76,7 @@ helpers.describe("MLX HuggingFace prompt admission (1)", function()
 			fx.obj.prompt_hf_login(fx.on_done)
 			fx.timers[1].fire()
 			fx.send("cancel")
-			helpers.assert_true(fx.messages()[1]:find(
-				"HuggingFace direct terminal raised: ", 1, true) == 1)
-			helpers.assert_true(fx.messages()[1]:find("finish boom", 1, true) ~= nil)
+			fixture.assert_logged(fx.messages(), "HuggingFace direct terminal raised: ", "finish boom")
 			helpers.assert_eq(fx.settles, 1)
 		end)
 	end)
@@ -212,8 +210,7 @@ helpers.describe("MLX HuggingFace prompt admission (4)", function()
 				fx.open_prompt()
 				fx.send("cancel")
 				helpers.assert_eq(fx.terminals, { false })
-				helpers.assert_true(fx.messages()[1]:find(
-					"HuggingFace auth-flow settlement refused: ", 1, true) == 1)
+				fixture.assert_logged(fx.messages(), "HuggingFace auth-flow settlement refused: ")
 				fx.settle_hook = nil
 				helpers.assert_eq(fx.prompt(), true, "the retry settles the old flow first")
 				helpers.assert_eq(fx.settles, 1)
@@ -333,12 +330,7 @@ helpers.describe("MLX HuggingFace prompt timer (2)", function()
 			with(nil, function(fx)
 				fx.after_hook, fx.observe_hook = case.after, case.observe
 				helpers.assert_eq(fx.prompt(), false)
-				local message = fx.messages()[1]
-				helpers.assert_true(message:find(
-					"HuggingFace prompt timer start refused: ", 1, true) == 1)
-				if case.detail then
-					helpers.assert_true(message:find(case.detail, 1, true) ~= nil, message)
-				end
+				fixture.assert_logged(fx.messages(), "HuggingFace prompt timer start refused: ", case.detail)
 				helpers.assert_eq(#fx.of("cancel"), case.cancels or 0)
 				helpers.assert_eq(fx.terminals, { false })
 				helpers.assert_eq(fx.of("callback")[1][3], TIMER_REFUSAL)

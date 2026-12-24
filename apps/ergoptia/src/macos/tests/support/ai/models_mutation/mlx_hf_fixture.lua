@@ -90,6 +90,7 @@ local function install_services(fx)
 	package.loaded["ai.adapters.python_interpreter"] = { resolve = function() return fx.python end }
 	package.loaded["platform.focus.running_application"] = {
 		current = function()
+			fx.event("app_lookup")
 			if fx.app_hook then return fx.app_hook() end
 			return { activate = function(_, all) fx.event("activate", all) end }
 		end,
@@ -218,7 +219,8 @@ end
 --- @param detail string|nil Text the same message must contain.
 function M.assert_logged(list, prefix, detail)
 	for _, text in ipairs(list) do
-		if text:find(prefix, 1, true) == 1 and (not detail or text:find(detail, 1, true)) then return end
+		if text:find(prefix, 1, true) == 1 and text:sub(-1) == "."
+			and (not detail or text:find(detail, 1, true)) then return end
 	end
 	error("no log starting with " .. prefix .. " in " .. helpers.inspect(list), 2)
 end

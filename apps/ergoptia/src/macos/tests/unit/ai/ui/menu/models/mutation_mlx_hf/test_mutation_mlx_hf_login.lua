@@ -247,14 +247,18 @@ helpers.describe("MLX HuggingFace login task (2)", function()
 				helpers.assert_eq(fx.notes(), {})
 				helpers.assert_eq(fx.settles, 1)
 				helpers.assert_eq(#fx.of("start"), 0)
+				helpers.assert_eq(#fx.of("setInput"), 0)
+				helpers.assert_eq(#fx.of("terminate"), 0)
+				helpers.assert_eq(fx.errors, {})
+				helpers.assert_eq(fx.terminals, { false })
 			end)
 		end)
 
 		helpers.it("uses the first completion of a " .. refusal.label .. " construction", function()
 			with(nil, function(fx)
 				fx.native_hook = function(task)
-					task.done(1)
 					task.done(0)
+					task.done(1)
 					helpers.assert_eq(#fx.finishes, 0, "buffered until construction returns")
 					return refusal.value
 				end
@@ -303,9 +307,11 @@ helpers.describe("MLX HuggingFace login task (3)", function()
 						return case.hook()
 					end
 					helpers.assert_eq(process(fx, "hf_x"), false)
-					helpers.assert_true(fx.messages()[1]:find(
-						"HuggingFace login stdin setup refused: ", 1, true) == 1)
-					helpers.assert_true(fx.messages()[1]:find(case.detail, 1, true) ~= nil)
+					local message = fx.messages()[1]
+					fixture.assert_logged({ message }, "HuggingFace login stdin setup refused: ", case.detail)
+					if case.detail == "no task returned" then
+						helpers.assert_eq(message, "HuggingFace login stdin setup refused: no task returned.")
+					end
 					helpers.assert_eq(#fx.of("start"), 0)
 					if running then
 						helpers.assert_eq(fx.of("terminate"),

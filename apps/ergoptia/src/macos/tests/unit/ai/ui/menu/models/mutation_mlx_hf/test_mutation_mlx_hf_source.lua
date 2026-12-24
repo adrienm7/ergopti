@@ -67,7 +67,7 @@ end)
 
 local incomplete = {
 	["a raising factory"] = function() error("factory") end,
-	["a non-table operation"] = function() return "operation" end,
+	["a non-table operation"] = function() return 7 end,
 }
 
 local function operation_without(path)
@@ -77,7 +77,7 @@ local function operation_without(path)
 			is_authorized = function() return true end,
 			finish = function() return true end,
 		}
-		if path == "lifecycle" then operation.lifecycle = "none"
+		if path == "lifecycle" then operation.lifecycle = 7
 		elseif path == "adopt" then operation.lifecycle.adopt = nil
 		elseif path == "settle" then operation.lifecycle.settle = nil
 		else operation[path] = nil end
@@ -98,7 +98,7 @@ local revocations = {
 		fx.authorized_hook = function() return "yes" end
 	end,
 	["PAUSE revokes the boundary"] = function(fx)
-		helpers.assert_eq(fx.pause_join(), false)
+		fx.paused_during = fx.pause_join()
 	end,
 }
 
@@ -206,6 +206,7 @@ helpers.describe("MLX model-source navigation ownership (2)", function()
 			with(nil, function(fx)
 				fx.open_url_hook = function() revoke(fx) end
 				helpers.assert_eq(fx.obj.open_model_source_page("org/model"), false)
+				helpers.assert_true(fx.paused_during ~= true, "PAUSE stays pending on-stack")
 				helpers.assert_eq(fx.notes(), {})
 				helpers.assert_eq(fx.of("finish")[1][2],
 					"HuggingFace model-source navigation refusal")
