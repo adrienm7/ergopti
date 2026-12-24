@@ -36,6 +36,7 @@ const TEST_NAME = /^(?:test[_-].*|.*_test)\.(?:py|cjs|sh)$/;
 const SOURCE_NAME = /\.(?:py|sh|json|toml)$/;
 const MIN_LIMIT_S = 10;
 const LIMIT_FACTOR = 12;
+const SLOW_MS = 1000;
 const CONTROL = '\n# The same program: only a test reading this text can see it.\n';
 const REQUIREMENT = 'import os, sys; os.fork; sys.monitoring';
 
@@ -174,7 +175,7 @@ class PythonLane {
 		if (green.length > 0) this.coverage.set(file, { green, ms, library, loading: sets(lines) });
 	}
 
-	/** The tests that reach a mutant, by file, the quickest file first. */
+	/** The tests that reach a mutant, by file: the slow ones only after all the others. */
 	reaching(paths, { span: [first, last] }) {
 		const digests = paths.map((file) => this.digests.get(file));
 		const hit = (lines) =>
@@ -185,18 +186,23 @@ class PythonLane {
 		const plans = [];
 		for (const [file, { green, ms, library, loading }] of this.coverage) {
 			// What loading the file executes can change any of its tests.
-			const units = (hit(loading) ? green : green.filter(({ lines }) => hit(lines)))
-				.filter(({ name }) => !this.readers.has(JSON.stringify([paths[0], file, name])))
-				.map((unit) => [unit.name, limitOf(unit.ms)]);
-			const total = units.reduce((sum, [, limit]) => sum + limit, limitOf(ms));
-			if (units.length > 0) plans.push({ file, library, units, limit: limitOf(ms), total });
+			const units = (hit(loading) ? green : green.filter(({ lines }) => hit(lines))).filter(
+				({ name }) => !this.readers.has(JSON.stringify([paths[0], file, name]))
+			);
+			for (const slow of [false, true]) {
+				const part = units.filter((unit) => unit.ms > SLOW_MS === slow);
+				if (part.length === 0) continue;
+				const total = part.reduce((sum, unit) => sum + unit.ms, ms);
+				const limits = part.map((unit) => [unit.name, limitOf(unit.ms)]);
+				plans.push({ file, library, units: limits, limit: limitOf(ms), slow, total });
+			}
 		}
-		return plans.sort((left, right) => left.total - right.total);
+		return plans.sort((left, right) => left.slow - right.slow || left.total - right.total);
 	}
 
 	/** The test files reaching a mutant. */
 	select(paths, mutant) {
-		return this.reaching(paths, mutant).map(({ file }) => file);
+		return [...new Set(this.reaching(paths, mutant).map(({ file }) => file))];
 	}
 
 	/** The server answers « invalid » for a mutant that does not compile. */
@@ -213,7 +219,8 @@ class PythonLane {
 		const key = JSON.stringify([paths[0], file, unit]);
 		if (!this.controls.has(key)) {
 			const plan = plans.find((candidate) => candidate.file === file);
-			const units = plan.units.filter(([name]) => name === unit);
+			const all = plans.flatMap((candidate) => (candidate.file === file ? candidate.units : []));
+			const units = all.filter(([name]) => name === unit);
 			this.write(worker, paths, source + CONTROL);
 			const request = { paths, files: [{ ...plan, units }] };
 			const { state } = await this.server(worker, 'judge').request(request);
@@ -243,8 +250,7 @@ class PythonLane {
 
 	/** Stops using a test for a source it reads; a file that does not load loses them all. */
 	leaveOut(source, plans, { file, unit }) {
-		const { units } = plans.find((plan) => plan.file === file);
-		for (const [name] of units)
+		for (const [name] of plans.flatMap((plan) => (plan.file === file ? plan.units : [])))
 			if (unit === null || name === unit) this.readers.add(JSON.stringify([source, file, name]));
 	}
 
