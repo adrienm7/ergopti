@@ -43,7 +43,6 @@ body {
 	background: var(--scale-head);
 }
 
-/* A choice that is on says it with a mark, not by its colour alone. */
 .filter-btn.active {
 	font-weight: 600;
 }

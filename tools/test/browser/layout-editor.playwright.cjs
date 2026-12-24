@@ -37,6 +37,7 @@ const studioNumbers = require('./studio-numbers.cjs');
 const studioTabRestore = require('./studio-tab-restore.cjs');
 // The ranking's compact headers and their popovers (studio-header-popovers).
 const studioHeaders = require('./studio-headers.cjs');
+const studioLargeText = require('./studio-large-text.cjs');
 const studioManage = require('./layout-studio-manage.cjs');
 const {
 	compared,
@@ -4644,6 +4645,7 @@ const SCENARIOS = [
 	studioUx.exerciseOptimizeThisLayout,
 	studioUx.exerciseWorstNgramsMore,
 	studioHeaders.exerciseHeaderPopovers,
+	studioLargeText.exerciseLargeText,
 	studioManage.exerciseEditorPasteImport,
 	studioManage.exerciseComparerPasteImport,
 	studioManage.exerciseManageLayoutsSite,

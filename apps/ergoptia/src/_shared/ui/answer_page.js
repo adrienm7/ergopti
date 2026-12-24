@@ -26,6 +26,7 @@ var AnswerPage = (function () {
 	// The letters of an all-large block are this much wider (answer_page.css).
 	var LARGE_LETTERS = 1.45;
 	var MAX_RESULTS = 12;
+	var NARROW = 520;
 
 	/** Text without case or accents, for the search. */
 	function plain(text) {
@@ -101,15 +102,8 @@ var AnswerPage = (function () {
 		function refresh() {
 			var width = Math.round(block.clientWidth - 48);
 			if (width <= 0) return;
-			// A reader may space the letters out.
-			var spacing = parseFloat(getComputedStyle(block).letterSpacing) || 0;
-			var size = {
-				width: width,
-				height: DRAWING_HEIGHT,
-				letters:
-					(block.classList.contains('subject-orange') ? LARGE_LETTERS : 1) +
-					spacing / AnswerDrawing.LETTER
-			};
+			block.classList.toggle('is-narrow', width < NARROW);
+			var size = sizeOf(block, width);
 			var answer = options.answer(shown, size);
 			if (!answer) return;
 			var markup = answer.draw ? answer.draw(size) : '';
@@ -149,6 +143,17 @@ var AnswerPage = (function () {
 			current: function () {
 				return shown;
 			}
+		};
+	}
+
+	/** A drawing's room; readers may space letters. */
+	function sizeOf(block, width) {
+		var spacing = parseFloat(getComputedStyle(block).letterSpacing) || 0;
+		var letters = block.classList.contains('subject-orange') ? LARGE_LETTERS : 1;
+		return {
+			width: width,
+			height: DRAWING_HEIGHT,
+			letters: letters + spacing / AnswerDrawing.LETTER
 		};
 	}
 

@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
 
 const paths = require('#paths');
 const { pageHtml } = require(paths.abs('tools', 'social-preview', 'page.cjs'));
-const { findMisfits, openPreview, render } = require(
+const { findMisfits, launchPreview, openPreview, render } = require(
 	paths.abs('tools', 'social-preview', 'render.cjs')
 );
 
@@ -50,7 +50,7 @@ const PLANTED = [
 ];
 
 (async () => {
-	const browser = await chromium.launch();
+	const browser = await launchPreview(chromium);
 	try {
 		// The render refuses a picture that does not fit or is too heavy.
 		await render(browser);

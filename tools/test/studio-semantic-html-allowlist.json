@@ -478,6 +478,20 @@
 		},
 		{
 			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
+			"element": "div.lo-change",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The two halves of the change cost, side by side on a wide window; the section around them has the title."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
+			"element": "div.lo-change-exact",
+			"count": 1,
+			"kind": "aria-widget",
+			"reason": "The group of the exact settings (role=group, named by its first slider). A fieldset would need a legend, and every text it could show already labels a control."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_optimizer/optimizer_markup.js",
 			"element": "div.lo-board-box",
 			"count": 5,
 			"kind": "layout",

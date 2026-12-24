@@ -508,9 +508,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       the whole `test:js`, the format of the changed files only, the Lua suites in WSL in the background, and an
       interrupted run aborts the push (the Lua e2e runners stay CI-only on Windows: 10 to 52 min through WSL). Left:
       (b) the Lua suites through WSL read the checkout over the slow Windows file bridge (Linux tap-hold: 25 modules
-      in 13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL; (c) two
-      Linux FIFO tests (`test_loader.lua:56`, `test_manager_lifecycle.lua:79`) give a child Lua 2 s to start, which a
-      loaded WSL exceeds — measure the start-up there and widen the deadline or prepare the child. (d) Done on 2026-12-17: a red
+      in 13 min, macOS: 16 in 11 min on this PC); find a fast path that keeps no repository copy in WSL. (d) Done on 2026-12-17: a red
       blocks only when the change introduced it (prerequisite probes, re-run alone, re-run on the base); declare
       `"requires"` on the other host-dependent checks (the Ahk2Exe resource check, the AppleEvent Homebrew fixtures).
 - [ ] **Every app-meaning « Ergopti » takes the application's name** (maintainer, 2026-12-17: check every

@@ -2370,6 +2370,7 @@
 			wrap.tabIndex = 0;
 			wrap.setAttribute('aria-labelledby', summaryId);
 			const table = el('table', 'la-table');
+			table.dataset.words = '2 3 4';
 			const head = el('tr');
 			for (const label of [
 				t('layout_analysis.trace.char'),
@@ -3019,13 +3020,14 @@
 				const info =
 					column.info && DATA.sources.items[column.info] ? infoButton(column.info) : null;
 				if (column.name) {
-					// The « i » stays beside the header's last line, never on a line of its own.
+					// The « i » stays beside the header's last line, never on a line of its
+					// own, and before the words, which end where their numbers end.
 					const head = el('span', 'la-th-head');
-					head.append(button, info);
+					head.append(info, button);
 					th.append(head);
 				} else {
+					if (info) th.append(info, ' ');
 					th.append(button);
-					if (info) th.append(' ', info);
 				}
 				if (applied.key === column.key)
 					th.setAttribute('aria-sort', applied.descending ? 'descending' : 'ascending');
@@ -4362,6 +4364,7 @@
 
 		/** The heatmap's numbers of one choice as a table (renderHeatTable), into any table. */
 		function heatTableInto(table, layout, rows, metric, signed) {
+			table.dataset.words = '2 3';
 			const unit = heatUnit(metric);
 			const head = el('tr');
 			for (const label of [

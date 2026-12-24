@@ -20,7 +20,8 @@ const RUNNER_IMPORTS = [
 	'./lib/host-capabilities.cjs',
 	'./lib/bound-measurements.cjs',
 	'./lib/job-slots.cjs',
-	'./lib/unit-durations.cjs'
+	'./lib/unit-durations.cjs',
+	'./lib/read-guard.cjs'
 ];
 const inventory = loadInventory(ROOT);
 for (const platform of ['win32', 'linux', 'darwin']) {

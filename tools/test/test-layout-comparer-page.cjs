@@ -1486,6 +1486,9 @@ check(
 			this.attributes[name] = value;
 		}
 		addEventListener() {}
+		contains(node) {
+			return this.all((own) => own === node).length > 0;
+		}
 		get tHead() {
 			return this.children.find((c) => c.tagName === 'THEAD') || null;
 		}

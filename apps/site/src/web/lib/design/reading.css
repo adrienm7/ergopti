@@ -38,6 +38,8 @@
 
 	.crumb {
 		font-weight: 600;
+		hyphens: auto;
+		overflow-wrap: anywhere;
 	}
 
 	.crumb a {
