@@ -1,7 +1,6 @@
 {
 	"name": "@ergopti/analyzer",
 	"version": "0.1.0",
-	"private": true,
 	"description": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.",
 	"keywords": [
 		"keyboard",

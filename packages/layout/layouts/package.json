@@ -1,7 +1,6 @@
 {
 	"name": "@ergopti/layouts",
 	"version": "0.1.0",
-	"private": true,
 	"description": "Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.",
 	"keywords": [
 		"keyboard",

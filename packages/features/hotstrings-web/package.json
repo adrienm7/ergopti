@@ -1,7 +1,6 @@
 {
 	"name": "@ergopti/hotstrings-web",
 	"version": "0.1.0",
-	"private": true,
 	"description": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.",
 	"keywords": [
 		"hotstring",

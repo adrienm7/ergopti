@@ -42,10 +42,10 @@
 			"dir": "packages/analysis/analyzer",
 			"description": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.",
 			"version": "0.1.0",
-			"published": false,
+			"published": true,
 			"install": {
-				"npm": null,
-				"reason": "Private: not published to npm yet (package.json \"private\")."
+				"npm": "npm install @ergopti/analyzer",
+				"reason": null
 			},
 			"platforms": {
 				"windows": {
@@ -173,7 +173,8 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"First version: the analysis engine as one ES module with type declarations, its keyboards and weights, and the QWERTY and Ergopti layouts."
+						"First version: the analysis engine as one ES module with type declarations, its keyboards and weights, and the QWERTY and Ergopti layouts.",
+						"Every public name has a type: the layouts, the results of an analysis and the errors."
 					]
 				}
 			],
@@ -4702,10 +4703,10 @@
 			"dir": "packages/features/hotstrings-web",
 			"description": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.",
 			"version": "0.1.0",
-			"published": false,
+			"published": true,
 			"install": {
-				"npm": null,
-				"reason": "Private: not published to npm yet (package.json \"private\")."
+				"npm": "npm install @ergopti/hotstrings-web",
+				"reason": null
 			},
 			"platforms": {
 				"windows": {
@@ -6259,10 +6260,10 @@
 			"dir": "packages/features/tap-hold",
 			"description": "Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.",
 			"version": "0.1.0",
-			"published": false,
+			"published": true,
 			"install": {
-				"npm": null,
-				"reason": "Private: not published to npm yet (package.json \"private\")."
+				"npm": "npm install @ergopti/tap-hold",
+				"reason": null
 			},
 			"platforms": {
 				"windows": {
@@ -6373,7 +6374,8 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"First version: the tap-hold engine, the key names, the stroke reader and the shared data of the Ergoptia app, with type declarations."
+						"First version: the tap-hold engine, the key names, the stroke reader and the shared data of the Ergoptia app, with type declarations.",
+						"The shared data is typed, and the engine's own state is private."
 					]
 				}
 			],
@@ -7810,10 +7812,10 @@
 			"dir": "packages/layout/keyviz",
 			"description": "Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.",
 			"version": "0.1.0",
-			"published": false,
+			"published": true,
 			"install": {
-				"npm": null,
-				"reason": "Private: not published to npm yet (package.json \"private\")."
+				"npm": "npm install @ergopti/keyviz",
+				"reason": null
 			},
 			"platforms": {
 				"windows": {
@@ -7986,7 +7988,8 @@
 					"date": null,
 					"entries": [
 						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board with its two looks, and the SVG and PNG exports, with type declarations.",
-						"`@ergopti/keyviz/drawing`: the drawing alone, for a page that shows a board of its own, at less than half the weight."
+						"`@ergopti/keyviz/drawing`: the drawing alone, for a page that shows a board of its own, at less than half the weight.",
+						"Every public name has a type: the geometries, the legends and the layout reader."
 					]
 				}
 			],
@@ -9641,10 +9644,10 @@
 			"dir": "packages/layout/layouts",
 			"description": "Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.",
 			"version": "0.1.0",
-			"published": false,
+			"published": true,
 			"install": {
-				"npm": null,
-				"reason": "Private: not published to npm yet (package.json \"private\")."
+				"npm": "npm install @ergopti/layouts",
+				"reason": null
 			},
 			"platforms": {
 				"windows": {

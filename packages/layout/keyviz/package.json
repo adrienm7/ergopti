@@ -1,7 +1,6 @@
 {
 	"name": "@ergopti/keyviz",
 	"version": "0.1.0",
-	"private": true,
 	"description": "Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.",
 	"keywords": [
 		"keyboard",

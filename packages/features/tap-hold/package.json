@@ -1,7 +1,6 @@
 {
 	"name": "@ergopti/tap-hold",
 	"version": "0.1.0",
-	"private": true,
 	"description": "Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.",
 	"keywords": [
 		"keyboard",
