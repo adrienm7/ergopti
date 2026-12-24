@@ -11,8 +11,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.support.core.logger_sink_world")
 
 local MAIN, ERRORS, DIR = World.MAIN, World.ERRORS, World.DIR
-local NEW_MAIN = "/moved/Ergoptia_" .. World.DAY .. ".log"
-local NEW_ERRORS = "/moved/Ergoptia_errors_" .. World.DAY .. ".log"
+local NEW_MAIN, NEW_ERRORS = World.main_file("/moved"), World.errors_file("/moved")
 local PROBE = "/probe/.ergopti-log-probe-a1B2c3"
 
 --- Runs a case with mktemp answered by the case.
@@ -48,8 +47,8 @@ helpers.describe("linux-logger-sink-names", function()
 			W.logs_dir = "/configured"
 			helpers.assert_eq(Sink.log_dir(), "/configured")
 			helpers.assert_eq(Sink.crash_reports_dir(), "/configured/crash_reports")
-			helpers.assert_eq(Sink.main_log_path(), "/configured/Ergoptia_2030-03-15.log")
-			helpers.assert_eq(Sink.errors_log_path(), "/configured/Ergoptia_errors_2030-03-15.log")
+			helpers.assert_eq(Sink.main_log_path(), World.main_file("/configured"))
+			helpers.assert_eq(Sink.errors_log_path(), World.errors_file("/configured"))
 			World.install(Sink, W)
 			helpers.assert_eq(Sink.log_dir(), DIR)
 			helpers.assert_eq(Sink.main_log_path(), MAIN)
@@ -129,7 +128,7 @@ helpers.describe("linux-logger-sink-prepare", function()
 			W.dir_kind, W.mkdir_result = nil, false
 			local ready, reason = Sink.prepare_dir("/probe")
 			helpers.assert_eq(ready, false)
-			helpers.assert_contains(reason, "/probe")
+			helpers.assert_eq(reason, "the logs folder '/probe' could not be created")
 			helpers.assert_eq(#calls, 0)
 			helpers.assert_eq(#W.opens, 0)
 		end)
@@ -160,7 +159,7 @@ helpers.describe("linux-logger-sink-prepare", function()
 			with_mktemp(answer, function(Sink, W)
 				local ready, reason = Sink.prepare_dir("/probe")
 				helpers.assert_eq(ready, false, label)
-				helpers.assert_contains(reason, "not writable", label)
+				helpers.assert_eq(reason, "the logs folder '/probe' is not writable", label)
 				helpers.assert_eq(#W.opens, 0, label)
 				helpers.assert_eq(#W.removed, 0, label)
 			end)
@@ -176,7 +175,7 @@ helpers.describe("linux-logger-sink-prepare", function()
 				else W.fail[PROBE] = case end
 				local ready, reason = Sink.prepare_dir("/probe")
 				helpers.assert_eq(ready, false, case)
-				helpers.assert_contains(reason, "write probe", case)
+				helpers.assert_eq(reason, "the logs folder '/probe' could not complete a write probe", case)
 				helpers.assert_eq(#W.removed, 1, case)
 			end)
 		end
@@ -235,6 +234,9 @@ helpers.describe("linux-logger-sink-repoint", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("linux-logger-sink-repoint-refusals", function()
 	helpers.it("a folder that cannot be created or written keeps the sink where it was", function()
 		for _, case in ipairs({
 			{ "could not be created", function(W) W.dir_kind, W.mkdir_result = nil, false end },
@@ -245,8 +247,7 @@ helpers.describe("linux-logger-sink-repoint", function()
 				case[2](W)
 				local ok, reason = Sink.repoint()
 				helpers.assert_eq(ok, false)
-				helpers.assert_contains(reason, "/moved")
-				helpers.assert_contains(reason, case[1])
+				helpers.assert_eq(reason, "the logs folder '/moved' " .. case[1])
 				for _, handle in ipairs(W.on(NEW_ERRORS)) do helpers.assert_eq(handle.closes, 1, "no candidate leaks") end
 				helpers.assert_eq(Sink.log_dir(), DIR)
 				helpers.assert_eq(W.on(MAIN)[1].closes, 0)

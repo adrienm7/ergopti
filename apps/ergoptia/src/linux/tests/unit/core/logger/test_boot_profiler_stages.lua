@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Doubles = require("tests.support.core.module_doubles")
 
 local MODULE = "core.logger.engine.boot_profiler"
 
@@ -16,10 +17,7 @@ local MODULE = "core.logger.engine.boot_profiler"
 --- @param body function Receives (Profiler, world).
 local function with_profiler(body)
 	local W = { clock = 5000, cpu = 300, age = 700, log = {}, phases = {}, judged = {}, budget = 2500 }
-	local logger = {}
-	for _, level in ipairs({ "info", "warn", "error", "start", "success", "evidence" }) do
-		logger[level] = function(tag, format, ...) W.log[#W.log + 1] = { level, format:format(...), tag } end
-	end
+	local logger = Doubles.logger(W.log, { "info", "warn", "error", "start", "success", "evidence" })
 	local doubles = {
 		["core.logger.engine.shim"] = logger,
 		["core.logger.engine.monotonic"] = { now_ms = function() return W.clock end },
@@ -32,29 +30,18 @@ local function with_profiler(body)
 			return W.budget
 		end },
 	}
-	local saved, previous = {}, package.loaded[MODULE]
-	for name, double in pairs(doubles) do saved[name] = package.loaded[name]; package.loaded[name] = double end
-	package.loaded[MODULE] = nil
-	local ok, err = xpcall(function()
-		local Profiler = require(MODULE)
+	Doubles.run(MODULE, doubles, function(Profiler)
 		Profiler._use_cpu_clock(function() return W.cpu end)
 		Profiler._use_process_age(function() return W.age end)
 		body(Profiler, W)
-	end, debug.traceback)
-	package.loaded[MODULE] = previous
-	for name in pairs(doubles) do package.loaded[name] = saved[name] end
-	if not ok then error(err, 0) end
+	end)
 end
 
 --- The messages of one level.
 --- @param W table
 --- @param level string
 --- @return table
-local function logged(W, level)
-	local found = {}
-	for _, line in ipairs(W.log) do if line[1] == level then found[#found + 1] = line[2] end end
-	return found
-end
+local function logged(W, level) return Doubles.messages(W.log, level) end
 
 helpers.describe("linux-boot-profiler-figures", function()
 	helpers.it("answers nothing measured before begin", function()
@@ -126,6 +113,9 @@ helpers.describe("linux-boot-profiler-figures", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("linux-boot-profiler-total", function()
 	helpers.it("the total is the load plus the stages, judged against the boot budget, once", function()
 		with_profiler(function(Profiler, W)
 			Profiler.begin()

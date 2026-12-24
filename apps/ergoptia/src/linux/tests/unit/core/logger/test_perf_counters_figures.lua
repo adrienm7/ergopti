@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Doubles = require("tests.support.core.module_doubles")
 
 local MODULE = "core.logger.engine.perf_counters"
 
@@ -32,13 +33,7 @@ local function with_perf(body)
 		end },
 		luv = { gettimeofday = function() return W.wall[1], W.wall[2] end },
 	}
-	local saved, previous = {}, package.loaded[MODULE]
-	for name, double in pairs(doubles) do saved[name] = package.loaded[name]; package.loaded[name] = double end
-	package.loaded[MODULE] = nil
-	local ok, err = xpcall(function() body(require(MODULE), W) end, debug.traceback)
-	package.loaded[MODULE] = previous
-	for name in pairs(doubles) do package.loaded[name] = saved[name] end
-	if not ok then error(err, 0) end
+	Doubles.run(MODULE, doubles, function(Perf) body(Perf, W) end)
 end
 
 --- Times one span of a given duration.
@@ -138,6 +133,9 @@ helpers.describe("linux-perf-figures", function()
 		end
 	end)
 
+end)
+
+helpers.describe("linux-perf-debug-lines", function()
 	helpers.it("writes the TRACE and DONE pair at DEBUG and below only", function()
 		for level, expected in pairs({ [0] = 1, [10] = 1, [11] = 0, [20] = 0, none = 0, no_reader = 0 }) do
 			with_perf(function(Perf, W)
