@@ -18,6 +18,7 @@ import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
+const repoPaths = require('#paths');
 const { BUILD, load, tmp } = harness;
 const closure = require(path.join(BUILD, 'check-elf-needed-closure.cjs'));
 
@@ -353,7 +354,7 @@ test('the command without a root prints the usage', () => {
 	const got = cli([]);
 	assert.equal(got.proc.exitCode, 2);
 	assert.deepEqual(got.err, [
-		'Usage: node tools/build/check-elf-needed-closure.cjs <file or directory>...'
+		`Usage: node ${repoPaths.rel('tools.build', 'check-elf-needed-closure.cjs')} <file or directory>...`
 	]);
 });
 

@@ -89,7 +89,7 @@ const EXPECTED = `// ${rel(OUT)}
 // AUTO-GENERATED — do not edit manually
 // Sources: ${rel(KEYCODES)}, ${rel(PHYSICAL)},
 //          ${rel(MANIFEST)}, ${rel(INDEX)}
-// Run: node tools/build/${TOOL}
+// Run: node ${repoPaths.rel('tools.build', TOOL)}
 // ==========================================
 
 // The macOS key code of every physical key, per keycode convention.

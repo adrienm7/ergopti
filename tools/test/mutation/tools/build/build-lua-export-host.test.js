@@ -16,11 +16,12 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
+const repoPaths = require('#paths');
 const { ExitError, fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
 const { fakeFs } = require('./lib/fake-tree.cjs');
 
 const NAME = 'build-lua-export-host.cjs';
-const NATIVE = '/repo/apps/ergoptia/src/windows/shortcuts/native';
+const NATIVE = `/repo/${repoPaths.rel('ergoptia.windows')}/shortcuts/native`;
 const HOST_C = `${NATIVE}/ergopti_lua_export.c`;
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const ARCHIVE = 'archive bytes';

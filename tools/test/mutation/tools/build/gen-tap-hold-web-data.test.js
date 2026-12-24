@@ -15,6 +15,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
+const repoPaths = require('#paths');
 const { ExitError, fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
 const { fakeFs, fakePaths, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 const { KEY, LEAF } = require('../../../../lib/_generated/config_keys.cjs');
@@ -27,10 +28,10 @@ const P = {
 	manifest: '/repo/shared/settings/data/features/manifest.toml',
 	oneShot: '/repo/shared/tap_hold/data/one_shot_shift.json',
 	keys: '/repo/shared/layouts/data/keycodes/physical_keys.json',
-	engine: '/repo/ergoptia.linux/tap_hold/engine/engine.lua'
+	engine: `${fakeRepoPaths.abs('ergoptia.linux')}/tap_hold/engine/engine.lua`
 };
 const OUT = '/repo/packages/features/tap-hold/_generated/web/tap_hold_data.js';
-const OUT_REL = 'packages/features/tap-hold/_generated/web/tap_hold_data.js';
+const OUT_REL = repoPaths.rel('packages', 'features/tap-hold/_generated/web/tap_hold_data.js');
 const MODIFIERS = ['ctrl', 'shift', 'alt', 'alt_gr', 'win'];
 
 /**

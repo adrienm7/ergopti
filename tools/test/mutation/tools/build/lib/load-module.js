@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: In-Memory Loader For The Build Tool Mutation Suites
  * DESCRIPTION:
- * Runs a tools/build source in this realm with a fake require, process and
+ * Runs a {tools.build} source in this realm with a fake require, process and
  * console, so a test drives it without touching the repository, the network or
  * a child process. The in-memory filesystem is the only one the tool sees.
  * ==============================================================================
@@ -63,7 +63,7 @@ export function memoryFs(files = {}) {
 
 /**
  * Loads one tool.
- * @param {string} name File name in tools/build.
+ * @param {string} name File name in {tools.build}.
  * @param {object} [options] Fakes.
  * @param {Object<string, object>} [options.modules] require id to replacement.
  * @param {string[]} [options.argv] process.argv.

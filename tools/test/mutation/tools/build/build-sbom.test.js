@@ -20,8 +20,8 @@ import harness from './lib/linux-release-harness.cjs';
 const require = createRequire(import.meta.url);
 const { BUILD, ROOT, load, tmp } = harness;
 const sbom = require(path.join(BUILD, 'build-sbom.cjs'));
-const repoPaths = require(path.join(ROOT, 'tools/lib/repo-paths.cjs'));
-const products = require(path.join(ROOT, 'tools/lib/products.cjs'));
+const repoPaths = require('#paths');
+const products = require('#products');
 
 const HASH = 'f'.repeat(64);
 const pkg = (name, version, source = 'source = { registry = "https://pypi.org" }') =>
@@ -93,7 +93,7 @@ test('npm packages are the run-time ones, once each, sorted', () => {
 		lockfileVersion: 3,
 		packages: {
 			'': { version: '0' },
-			'packages/w': { version: '0' },
+			'workspaces/w': { version: '0' },
 			'node_modules/b': { version: '2.0.0' },
 			'node_modules/a': { version: '2.0.0' },
 			'node_modules/z/node_modules/a': { version: '1.0.0' },

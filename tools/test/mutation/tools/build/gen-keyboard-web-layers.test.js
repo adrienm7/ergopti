@@ -15,12 +15,14 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
+const repoPaths = require('#paths');
 const { load } = require('./lib/load-source.cjs');
 const { fakeFs, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 
 const NAME = 'gen-keyboard-web-layers.cjs';
 const DIR = '/repo/packages/features/keyboard-web/_generated/web';
 const OUT = `${DIR}/nav_layers.js`;
+const OUT_REL = repoPaths.rel('packages', 'features/keyboard-web/_generated/web/nav_layers.js');
 
 const VOCABULARY = {
 	editor: { groups: ['move', 'edit'] },
@@ -94,7 +96,7 @@ const PROJECTION = {
 };
 
 const TEXT = [
-	'// packages/features/keyboard-web/_generated/web/nav_layers.js',
+	`// ${OUT_REL}`,
 	'',
 	'// ==========================================',
 	'// AUTO-GENERATED — do not edit manually',
@@ -168,7 +170,5 @@ test('the command line writes the module, loading alone does not', () => {
 		['write', OUT, 'utf8']
 	]);
 	assert.equal(fs.files.get(OUT), TEXT);
-	assert.deepEqual(console.logs, [
-		'[gen] packages/features/keyboard-web/_generated/web/nav_layers.js'
-	]);
+	assert.deepEqual(console.logs, [`[gen] ${OUT_REL}`]);
 });
