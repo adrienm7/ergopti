@@ -78,6 +78,57 @@ end
 -- =================================
 -- =================================
 
+--- Builds the scripted profile engine, with the malformed entries it must skip.
+--- @param terminal function Journals a port call and answers from its script.
+--- @return table engine
+local function engine_ports(terminal)
+	return {
+		BUILTIN_PROFILES = {
+			true,
+			{},
+			{id = 7},
+			{id = "basic", label = "Basic"},
+			{id = "advanced", label = "Advanced"},
+			{id = "unlabelled"},
+			{id = "shared", label = "Built-in shared"},
+			{id = "shared", label = "Second built-in shared"},
+		},
+		set_active_profile = function(id) return terminal("profile", "profile " .. tostring(id)) end,
+	}
+end
+
+--- Builds the scripted native hotkey registrar.
+--- @param terminal function Journals a port call and answers from its script.
+--- @param handles table Receives every handle bound.
+--- @return table registrar
+local function registrar_ports(terminal, handles)
+	return {
+		bind = function(chord, callback)
+			local result = terminal("bind", "bind " .. chord)
+			if result ~= true then return result end
+			local handle = {id = "h" .. (#handles + 1), chord = chord, callback = callback, enabled = true}
+			handles[#handles + 1] = handle
+			return handle
+		end,
+		setEnabled = function(handle, enabled)
+			local port = enabled and "enable" or "disable"
+			local result = terminal(port, port .. " " .. handle.id)
+			if result == true then handle.enabled = enabled end
+			return result
+		end,
+		unbind = function(handle)
+			local result = terminal("unbind", "unbind " .. handle.id)
+			if result == "pending" then
+				handle.enabled, handle.deleting = false, true
+				return false
+			end
+			if result == true then handle.enabled, handle.deleting, handle.released = false, false, true end
+			return result
+		end,
+		release_pending = function(handle) return handle.deleting == true end,
+	}
+end
+
 --- Runs one scenario against a fresh orchestrator.
 --- @param options table|nil `state`, `omit` (context fields to drop) and `keymap`.
 --- @param body function Receives the fixture.
@@ -107,44 +158,8 @@ function M.with_orchestrator(options, body)
 		fixture.state = state
 
 		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["ai.engine"] = {
-			BUILTIN_PROFILES = {
-				true,
-				{},
-				{id = 7},
-				{id = "basic", label = "Basic"},
-				{id = "advanced", label = "Advanced"},
-				{id = "unlabelled"},
-				{id = "shared", label = "Built-in shared"},
-				{id = "shared", label = "Second built-in shared"},
-			},
-			set_active_profile = function(id) return terminal("profile", "profile " .. tostring(id)) end,
-		}
-		package.loaded["platform.input.hotkey_registrar"] = {
-			bind = function(chord, callback)
-				local result = terminal("bind", "bind " .. chord)
-				if result ~= true then return result end
-				local handle = {id = "h" .. (#handles + 1), chord = chord, callback = callback, enabled = true}
-				handles[#handles + 1] = handle
-				return handle
-			end,
-			setEnabled = function(handle, enabled)
-				local port = enabled and "enable" or "disable"
-				local result = terminal(port, port .. " " .. handle.id)
-				if result == true then handle.enabled = enabled end
-				return result
-			end,
-			unbind = function(handle)
-				local result = terminal("unbind", "unbind " .. handle.id)
-				if result == "pending" then
-					handle.enabled, handle.deleting = false, true
-					return false
-				end
-				if result == true then handle.enabled, handle.deleting, handle.released = false, false, true end
-				return result
-			end,
-			release_pending = function(handle) return handle.deleting == true end,
-		}
+		package.loaded["ai.engine"] = engine_ports(terminal)
+		package.loaded["platform.input.hotkey_registrar"] = registrar_ports(terminal, handles)
 
 		local keymap = options.keymap or {
 			reset_predictions = function() return terminal("reset", "reset") end,
