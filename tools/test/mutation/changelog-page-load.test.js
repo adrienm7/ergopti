@@ -454,6 +454,7 @@ test('a Linux release error names only a changelog error key', () => {
 		['changelog_window.error_parse', 'E-parse'],
 		['x.changelog_window.error_parse', 'E-network'],
 		['changelog_window.error_parse9', 'E-network'],
+		['button.confirm', 'E-network'],
 		[undefined, 'E-network']
 	];
 	for (const [key, text] of cases) {

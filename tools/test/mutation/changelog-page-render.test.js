@@ -98,6 +98,12 @@ test('a label the catalogue lacks leaves what the page already says', () => {
 	);
 });
 
+test('a refusal the catalogue cannot word leaves the banner line empty', () => {
+	const page = loadPage({ strings: {} });
+	page.g.setSubscribedChannel('main', false);
+	assert.equal(page.text('subscribe-text'), '');
+});
+
 test('the hidden release heading is named after the window, a shown one is not', () => {
 	const page = loadPage();
 	page.g.injectReleases([release('v2.0.0')], 'main');
