@@ -8,9 +8,14 @@
  * a module mount at each old folder (restructure plan section 9.12), from a
  * prepared folder that holds the move as data:
  *   move.json   the path id and the folders to move; for a new package also its
- *               folder and the module.json fields it declares;
+ *               folder and the module.json fields it declares, and `internal`,
+ *               the reason of a module nothing compares with;
  *   README.md   a new package's README;
- *   competitors.json  for a user-facing package (manifest/competitors.schema.json).
+ *   README.fr.md  its French page, whose prints are written here;
+ *   competitors.json  for a user-facing package (manifest/competitors.schema.json),
+ *               and competitors.fr.json;
+ *   changes.patch  the edits of the files that name a moved one by its place in
+ *               the repository (a generator, a test), applied after the move.
  * The move is prepared while branches still edit the feature, then applied to
  * the dev of the day in minutes. move-folder.cjs moves a folder whose readers
  * follow; this tool moves code whose readers keep the old path.
@@ -26,11 +31,12 @@
  * 4. Fail fast before any write: an unknown path id, a dirty source, an
  *    existing package or two files landing on one path.
  *
- * MOVE RULES (move.json `moves`): { from, to, only?, except? }. `from` is a
+ * MOVE RULES (move.json `moves`): { from, to, only?, except?, generated? }. `from` is a
  * folder or a file of the app tree, `to` its place inside the package, whose
  * code folder is written {src}; `only`
  * and `except` are globs relative to `from` that split a mixed folder, whose
- * parts are then mounted back merged.
+ * parts are then mounted back merged. A `generated` rule takes files a generator
+ * writes: each gets its own mount, copied after the generators have run.
  *
  * USAGE:
  *   node move-to-package.cjs <prepared folder>            # dry run
@@ -50,153 +56,36 @@ const modules = require('../lib/modules.cjs');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
+const {
+	assignFiles,
+	declareInternal,
+	mountsOf,
+	takenBy,
+	ignoreMounts,
+	rewriteProse,
+	rekey,
+	refuseIgnored,
+	withoutMounted
+} = require('../lib/package-move.cjs');
+const { readmeParts } = require('../lib/site-content.cjs');
+const { GENERATED, stampReadme } = require('../lib/readme-translation.cjs');
+const { README_BEGIN, README_END } = require('../lib/competitors-readme.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MOVE_FILE = 'move.json';
 const IGNORE_FILE = '.prettierignore';
 const README_FILE = 'README.md';
+const FRENCH_README = 'README.fr.md';
+const COMPETITORS_FILE = 'competitors.json';
+const CHANGES_FILE = 'changes.patch';
+/** The ratchets that count paths and names: a move lowers them, never raises them. */
+const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-name-literals.cjs']);
 /** The package's code folder, written {src} in move.json. */
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
 const MOUNT_BASELINE = 'hex-literal-baseline.json';
 /** Prepared files copied to the package root when present. */
 const OPTIONAL_FILES = Object.freeze(['README.fr.md', 'competitors.json', 'competitors.fr.json']);
-
-/**
- * Assigns every tracked file of the moved folders its place in the package.
- * @param {{from: string, to: string, only?: string[], except?: string[]}[]} moves
- *   The expanded rules, `to` relative to the package.
- * @param {string} dir The package folder.
- * @param {string[]} tracked Repository-relative tracked files.
- * @returns {{from: string, to: string}[]} One entry per file, sorted by source.
- * @throws {Error} When a rule takes nothing, or a file has no or two places.
- */
-function assignFiles(moves, dir, tracked) {
-	const targets = new Map();
-	const owners = new Map();
-	for (const move of moves) {
-		const matches = (globs, rel) => globs.some((glob) => globToRegExp(glob).test(rel));
-		let taken = 0;
-		for (const file of tracked) {
-			if (file !== move.from && !file.startsWith(`${move.from}/`)) continue;
-			const rel = file.slice(move.from.length + 1);
-			if (move.only && !matches(move.only, rel)) continue;
-			if (move.except && matches(move.except, rel)) continue;
-			if (targets.has(file)) throw new Error(`${file}: taken by two move rules.`);
-			const to = [dir, move.to, rel].filter(Boolean).join('/');
-			if (owners.has(to)) throw new Error(`${file} and ${owners.get(to)} both land on ${to}.`);
-			targets.set(file, to);
-			owners.set(to, file);
-			taken++;
-		}
-		if (!taken) throw new Error(`the move of ${move.from} takes no tracked file.`);
-	}
-	for (const file of tracked)
-		if (!targets.has(file) && moves.some((move) => file.startsWith(`${move.from}/`)))
-			throw new Error(`${file}: no move rule takes it.`);
-	return [...targets]
-		.map(([from, to]) => ({ from, to }))
-		.sort((a, b) => (a.from < b.from ? -1 : 1));
-}
-
-/**
- * The mounts that serve the old folders: one per moved folder, the parts of a
- * split folder merged in rule order.
- * @param {{from: string, to: string}[]} moves The rules as written (templates kept).
- * @param {string} id The package's path id.
- * @returns {{to: string, from: string[]}[]} Manifest entries.
- */
-function mountsOf(moves, id) {
-	const mounts = new Map();
-	for (const { from, to } of moves) {
-		if (!mounts.has(from)) mounts.set(from, []);
-		mounts.get(from).push(`{${id}}/${to}`);
-	}
-	return [...mounts].map(([to, from]) => ({ to, from }));
-}
-
-/**
- * Adds the new mounts to the mount block of .prettierignore: a copy is
- * formatted at its package source, and reformatting it would make it drift.
- * @param {string} text The ignore file.
- * @param {string[]} mounts The mounted folders, each ending with « / », and files.
- * @param {string} appDir The app folder, left out of an entry.
- * @returns {string} The new text.
- * @throws {Error} When the file lost its mount block.
- */
-function ignoreMounts(text, mounts, appDir) {
-	const lines = text.split('\n');
-	const start = lines.findIndex((line) => line.startsWith('# Package mounts'));
-	if (start === -1) throw new Error('.prettierignore: no « # Package mounts » block.');
-	let end = start;
-	while (lines[end]?.startsWith('#')) end++;
-	while (lines[end]?.startsWith('**/')) end++;
-	const entries = mounts.map((mount) => `**/${mount.slice(appDir.length + 1)}`);
-	lines.splice(end, 0, ...entries.filter((entry) => !lines.includes(entry)));
-	return lines.join('\n');
-}
-
-/**
- * Points prose at the package: every moved file, and every moved folder that
- * was not split, named by its full path or from its app folder (`_shared/…`,
- * `windows/…`), as the READMEs and the memory write them.
- * @param {string} text A Markdown text.
- * @param {{from: string, to: string}[]} files The file moves.
- * @param {{from: string, to: string}[]} folders The whole-folder moves.
- * @param {string} appDir The app folder the short form starts from.
- * @returns {string} The rewritten text.
- */
-function rewriteProse(text, files, folders, appDir) {
-	const map = new Map();
-	for (const { from, to } of [...folders, ...files]) {
-		map.set(from, to);
-		if (from.startsWith(`${appDir}/`)) map.set(from.slice(appDir.length + 1), to);
-	}
-	const names = [...map.keys()].filter((name) => text.includes(name));
-	if (!names.length) return text;
-	names.sort((a, b) => b.length - a.length);
-	const alternatives = names.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-	// Whole paths only: neither the tail of a longer path nor the head of a longer name.
-	const pattern = new RegExp(`(?<![\\w@$.\\-/])(?:${alternatives})(?![\\w-]|\\.\\w)`, 'g');
-	return text.replace(pattern, (name) => map.get(name));
-}
-
-/**
- * Gives moved files their counts in a ratchet baseline: every table keyed by
- * path, at any depth, since a baseline may hold one table per rule.
- * @param {object} body A baseline.
- * @param {Map<string, string>} moved Old path to new path.
- * @returns {object | null} The new baseline, or null when no key moved.
- */
-function rekey(body, moved) {
-	let changed = false;
-	const visit = (value) => {
-		if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
-		const keys = Object.keys(value);
-		const entries = keys.map((key) => [moved.get(key) ?? key, visit(value[key])]);
-		if (!keys.some((key) => moved.has(key))) return Object.fromEntries(entries);
-		changed = true;
-		const sorted = keys.every((key, index) => !index || keys[index - 1] < key);
-		if (sorted) entries.sort(([a], [b]) => (a < b ? -1 : 1));
-		return Object.fromEntries(entries);
-	};
-	const next = visit(body);
-	return changed ? next : null;
-}
-
-/**
- * Refuses a tracked file that Git ignores: a mount skips what Git ignores, so
- * the application would lose it without a word.
- * @param {string[]} ignored The tracked files an ignore rule matches.
- * @param {{from: string}[]} files The planned file moves.
- * @returns {void}
- * @throws {Error} When a moved file is ignored.
- */
-function refuseIgnored(ignored, files) {
-	const lost = files.map(({ from }) => from).filter((file) => ignored.includes(file));
-	if (lost.length)
-		throw new Error(`tracked but ignored, so no mount would hold it: ${lost.join(', ')}.`);
-}
 
 /**
  * Reads and checks a prepared move.
@@ -261,7 +150,7 @@ function checkReady(move, files) {
 		throw new Error(`${move.dir} already exists.`);
 	const inside = (a, b) => a === b || a.startsWith(`${b}/`);
 	for (const { from } of move.rules)
-		if (mountList().some(({ to }) => inside(from, to) || inside(to, from)))
+		if (mountList().some(({ to }) => inside(from, to)))
 			throw new Error(`${from} is a module mount already.`);
 	for (const { to } of files)
 		if (fs.existsSync(path.join(ROOT, to))) throw new Error(`${to} already exists.`);
@@ -298,6 +187,12 @@ function writeModuleFiles({ dir, module, changelog }, prepared) {
 		(file) => file === README_FILE || fs.existsSync(path.join(prepared, file))
 	);
 	for (const file of copied) fs.copyFileSync(path.join(prepared, file), path.join(ROOT, dir, file));
+	if (copied.includes(COMPETITORS_FILE)) {
+		const readme = path.join(ROOT, dir, README_FILE);
+		const text = fs.readFileSync(readme, 'utf8').trimEnd();
+		if (!text.includes(README_BEGIN))
+			fs.writeFileSync(readme, `${text}\n\n## ${GENERATED}\n\n${README_BEGIN}\n${README_END}\n`);
+	}
 	return [modules.MODULE_FILE, 'package.json', 'CHANGELOG.md', ...copied].map((f) => `${dir}/${f}`);
 }
 
@@ -336,6 +231,10 @@ function followReferences(move, files, tracked) {
 	const kept = [...history, '{docs.plans}/**', '**/CHANGELOG.md', '.claude/**'].map((glob) =>
 		globToRegExp(repoPaths.expand(glob))
 	);
+	// A new path changes no sentence: a French page in step with its README stays so.
+	const inStep = tracked
+		.filter((file) => path.posix.basename(file) === FRENCH_README && !byFile.has(file))
+		.filter((file) => tiedFrenchPage(path.posix.dirname(file)).current);
 	for (const file of tracked) {
 		if (!file.endsWith('.md') || byFile.has(file) || kept.some((re) => re.test(file))) continue;
 		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -344,7 +243,72 @@ function followReferences(move, files, tracked) {
 		fs.writeFileSync(path.join(ROOT, file), next);
 		written.push(file);
 	}
-	return written;
+	const pages = inStep.map((file) => path.posix.dirname(file));
+	return [...written, ...pages.filter(tieFrenchPage).map((dir) => `${dir}/${FRENCH_README}`)];
+}
+
+/**
+ * Applies the prepared edits of the files that stay, and the reason of a module
+ * that has no comparison file.
+ * @param {object} move The move.
+ * @param {string} prepared The prepared folder.
+ * @returns {string[]} The files edited.
+ */
+function applyChanges(move, prepared) {
+	const declared = [];
+	if (move.internal) {
+		const list = repoPaths.rel('tools.lib', 'competitors.cjs');
+		const text = fs.readFileSync(path.join(ROOT, list), 'utf8');
+		const name = path.posix.basename(move.dir);
+		fs.writeFileSync(path.join(ROOT, list), declareInternal(text, name, move.internal));
+		declared.push(list);
+	}
+	const patch = path.join(prepared, CHANGES_FILE);
+	if (!fs.existsSync(patch)) return declared;
+	const edited = run('git', ['apply', '--numstat', patch])
+		.split('\n')
+		.filter(Boolean)
+		.map((line) => line.split('\t')[2]);
+	run('git', ['apply', patch]);
+	return [...declared, ...edited];
+}
+
+/**
+ * Reads the French page of a package, with the prints of its README of today.
+ * @param {string} dir The package folder.
+ * @returns {{current: boolean, tied: string}} Whether it holds them already.
+ */
+function tiedFrenchPage(dir) {
+	const text = fs.readFileSync(path.join(ROOT, dir, FRENCH_README), 'utf8');
+	const readme = fs.readFileSync(path.join(ROOT, dir, README_FILE), 'utf8');
+	const english = readmeParts(readme, `${dir}/${README_FILE}`);
+	const tied = stampReadme(english, text, `${dir}/${FRENCH_README}`);
+	return { current: tied === text, tied };
+}
+
+/**
+ * Ties the French page of a package to its README.
+ * @param {string} dir The package folder.
+ * @returns {boolean} Whether the page changed.
+ */
+function tieFrenchPage(dir) {
+	const { current, tied } = tiedFrenchPage(dir);
+	if (!current) fs.writeFileSync(path.join(ROOT, dir, FRENCH_README), tied);
+	return !current;
+}
+
+/**
+ * Lowers the ratchets that count paths and names to what the moved tree holds.
+ * They read the index, so this runs once the move is staged.
+ * @param {string} prettier Prettier's command file.
+ * @returns {void}
+ */
+function lowerRatchets(prettier) {
+	for (const test of RATCHETS)
+		run(process.execPath, [repoPaths.abs('tools.test', test), '--shrink']);
+	const lint = repoPaths.rel('tools.lint');
+	run(process.execPath, [prettier, '--write', '--log-level', 'warn', `${lint}/*-baseline.json`]);
+	run('git', ['add', '-u', '--', lint]);
 }
 
 /**
@@ -353,6 +317,7 @@ function followReferences(move, files, tracked) {
  */
 function regenerate() {
 	run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']);
+	run(process.execPath, [repoPaths.abs('tools.codegen', 'codegen-competitors-readme.cjs')]);
 	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
 	run('npm', ['run', '-s', 'sync:agent-skills']);
 	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';
@@ -374,7 +339,15 @@ function main(argv) {
 	const prepared = path.resolve(folders[0]);
 	const move = readMove(prepared);
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
-	const files = assignFiles(move.rules, move.dir, tracked);
+	// A folder may hold the mount of another package: those copies stay where they are.
+	const files = assignFiles(
+		move.rules,
+		move.dir,
+		withoutMounted(
+			tracked,
+			mountList().map(({ to }) => to)
+		)
+	);
 	checkReady(move, files);
 	refuseIgnored(gitPaths(ROOT, ['ls-files', '-z', '-i', '-c', '--exclude-standard']), files);
 	console.log(`${files.length} files into ${move.dir}:`);
@@ -387,13 +360,17 @@ function main(argv) {
 	}
 	const manifest = structuredClone(repoPaths.manifest);
 	if (move.module) manifest.anchors[move.id] = move.dirTemplate;
-	manifest.mounts.push(...mountsOf(move.moves, move.id));
+	const rules = move.moves.map((rule, index) =>
+		rule.generated ? { ...rule, files: takenBy(move.rules[index], move.dir, files) } : rule
+	);
+	manifest.mounts.push(...mountsOf(rules, move.id));
 	writeJson(repoPaths.MANIFEST_REL, manifest);
 	// Never the moved files: they stay byte-identical, so only these are formatted.
 	const written = [
 		repoPaths.MANIFEST_REL,
 		...(move.module ? writeModuleFiles(move, prepared) : []),
-		...followReferences(move, files, tracked)
+		...followReferences(move, files, tracked),
+		...applyChanges(move, prepared)
 	];
 	const prettier = require.resolve('prettier/bin/prettier.cjs');
 	run(process.execPath, [
@@ -401,14 +378,17 @@ function main(argv) {
 		'--write',
 		'--log-level',
 		'warn',
-		...written.filter((file) => /\.(json|md)$/.test(file))
+		...written.filter((file) => /\.(json|md|cjs)$/.test(file))
 	]);
+	if (move.module && fs.existsSync(path.join(ROOT, move.dir, FRENCH_README)))
+		tieFrenchPage(move.dir);
 	const outputs = regenerate();
 	const preparedRel = path.relative(ROOT, prepared).split(path.sep).join('/');
 	fs.rmSync(prepared, { recursive: true });
 	if (tracked.some((file) => file.startsWith(`${preparedRel}/`))) written.push(preparedRel);
 	const moved = files.flatMap(({ from, to }) => [from, to]);
 	run('git', ['add', '-A', '--', ...new Set([...moved, ...written, ...outputs])]);
+	lowerRatchets(prettier);
 	console.log('Staged the move; run the gates, then commit it as one commit.');
 }
 
@@ -421,12 +401,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = {
-	readMove,
-	assignFiles,
-	mountsOf,
-	ignoreMounts,
-	rewriteProse,
-	rekey,
-	refuseIgnored
-};
+module.exports = { readMove };
