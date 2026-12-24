@@ -288,7 +288,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   reload waits for it. At a typing pace a reload loses none (0 in 1600, 2026-12-24, half of them with keys that took 100
   ms; 224 in 1450 before), prepared or not. A driver run from its sources (never the executable) once reloaded again by
   itself 2 s after a start, its AI-off menu snapshot judged stale: seen once in 76 benches of 3 reloads under load, not
-  since; the log now names what differs. Linux may open its error window while its daemon stops, as Windows did: not
+  since; the log now names what differs. An ordinary reload still takes more than 2 s to end on a slow disk (4 of 800,
+  5.6 s at worst): the exit writes the statistics and the configuration, « ingest_and_state » alone up to 1.1 s without
+  processor. AutoHotkey then asks « Could not close the previous instance », which takes the focus. To do: write before
+  the next driver asks for the keys. Linux may open its error window while its daemon stops, as Windows did: not
   measured. Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited

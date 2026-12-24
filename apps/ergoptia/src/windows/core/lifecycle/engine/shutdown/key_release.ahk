@@ -87,6 +87,16 @@ ExitKeysServeAgain(RestoreFn := KeyboardHookGuard_RestoreHooks, State := _ExitKe
 }
 
 /**
+ * Whether an exit has given the keys back and not taken them again: a hook installed now
+ * would take a key that nobody serves.
+ * @param {Map} State The process's own by default.
+ * @returns {Boolean}
+ */
+ExitKeysAreOut(State := _ExitKeyReleaseState()) {
+	return State["let_through"]
+}
+
+/**
  * Whether an exit asked from outside may have interrupted a key being served. Its own
  * thread cannot be seen from here: input this recent says there may be one.
  * @param {Func} IdleFn Test seam: ms since the last input.
