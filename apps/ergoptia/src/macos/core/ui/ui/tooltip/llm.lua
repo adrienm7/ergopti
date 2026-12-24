@@ -1329,7 +1329,9 @@ local function hide_impl(log_callsite, expected_session, commit_guard)
 		-- Debug lens for the "prediction vanished the instant it appeared" class of
 		-- bug: record WHO hid the tooltip. The action-epoch path uses hide_silent()
 		-- because Logger.debug may write synchronously from the keyboard eventtap.
-		local info = debug.getinfo(3, "Sl")
+		-- M.hide and M.hide_session return this call as a tail call, which leaves no
+		-- frame of theirs: the caller is the second level, not the third.
+		local info = debug.getinfo(2, "Sl")
 		local caller = info and (tostring(info.short_src) .. ":" .. tostring(info.currentline)) or "?"
 		Logger.debug(LOG, "HIDE predictions tooltip (was showing %d) — caller %s.",
 			type(_state.raw_predictions) == "table" and #_state.raw_predictions or 0, caller)
