@@ -72,6 +72,9 @@ local ENTRY_RECORDS = {
 	{ '"a" = {is_word=true,auto_expand=false,output="b"}', record("a", { output = "b", is_word = true }) },
 	{ '"a" = { template = falseis_word = true, enabled = truepriority = 5, output = "b" }',
 		record("a", { output = "b", is_word = true, priority = 5 }) },
+	-- A value that spans lines belongs to its entry, its comments left out.
+	{ '"a" = { conflicts = [ # "xx",\n\t"de",\r\n\n\t# "yy",\n\t"en"# "zz"\n], output = "b" } # note',
+		record("a", { output = "b", conflicts = { "de", "en" } }) },
 	-- The closing brace ends the entry: text after it is never a member.
 	{ '"a" = { output = "b"} priority = 5', record("a", { output = "b" }) },
 	{ '"a" = { output = "b\\\\"} priority = 5', record("a", { output = "b\\" }) },
@@ -126,6 +129,9 @@ local PLAIN_VALUES = {
 	{ 'k = {a=false}', "k", { a = false } },
 	{ 'k = { a = "}", b = 12 }', "k", { a = "}", b = 12 } },
 	{ 'k = { a = "x" } b = 1', "k", { a = "x" } },
+	-- A table that spans lines is read whole, its comments left out.
+	{ 'k = {\n a = 1, # }, a = 3\n b = "#"\n}', "k", { a = 1, b = "#" } },
+	{ 'k = { # a = 3\n a = 1\n}', "k", { a = 1 } },
 	-- A member written without a value is dropped, the others stay.
 	{ 'k = { b = 1, a = }', "k", { b = 1 } },
 	-- Lines that hold no readable value leave the section as it was.
@@ -141,8 +147,6 @@ local PLAIN_VALUES = {
 	{ 'k = { a = word }', nil },
 	{ 'k = { a = word, b = 1 }', nil },
 	{ 'k = { a = 1 b }', nil },
-	{ 'k = {\n a = 1\n}', nil },
-	{ 'k = { a = 1\n}', nil },
 }
 
 -- Lines of a plain section that refuse the whole document.

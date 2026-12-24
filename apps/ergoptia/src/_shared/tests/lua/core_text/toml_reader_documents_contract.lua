@@ -279,6 +279,9 @@ function M.register(helpers)
 				{ '[ "c" , "unknown","b" ] # note', { "c", "unknown", "b" }, { "c", "b", "a" } },
 				{ "[]", {}, { "b", "a", "c" } },
 				{ '["a", b, "c"]', { "a" }, { "a", "b", "c" } },
+				-- One name per line, as an editor or a hand may write a long list.
+				{ '[\n\t"c", # "b",\n\n\t# "a",\n\t"a"\n]', { "c", "a" }, { "c", "a", "b" } },
+				{ '[ # note\r\n"c"\r\n] # note', { "c" }, { "c", "b", "a" } },
 			}) do
 				local document = accepted("[_meta]\nsections_order = " .. case[1] .. "\n" .. sections)
 				helpers.assert_eq(document.meta.sections_order, case[2], "declared: " .. case[1])
@@ -286,6 +289,13 @@ function M.register(helpers)
 			end
 			helpers.assert_eq(accepted('[_meta]\nsections_order=["c"]\n' .. sections).sections_order, { "c", "b", "a" })
 			helpers.assert_eq(accepted(sections).sections_order, { "b", "a", "c" }, "no declaration keeps the file's order")
+		end)
+
+		helpers.it("(toml-reader-documents) reads the short forms of a section declared over several lines", function()
+			local document = accepted('[_meta]\nsections_order = [\n\t"one",\n]\n[[one]]\n"q" = "t"\n')
+			helpers.assert_eq(document.sections.one.entries[1].output, "t", "the declaration makes the line an entry")
+			helpers.assert_nil(document.sections.one.q, "and not a plain value")
+			assert_refused('[_meta]\nsections_order = [\n\t"one\\q",\n]\n[[one]]\n' .. ENTRY)
 		end)
 
 		helpers.it("(toml-reader-documents) gives a described section without a block an empty placeholder", function()
