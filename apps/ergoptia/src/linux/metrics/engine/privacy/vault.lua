@@ -13,9 +13,11 @@
 --- 1. The device key reaches secret-tool on its standard input, never in an
 ---    argument; the opaque reference the store returns lives in the driver's
 ---    state folder, outside the synced metrics folder.
---- 2. Without a running Secret Service the vault cannot be created or opened
----    on this device: the refusal names that reason (store.unavailable) for the
----    menu, and the cipher keeps refusing typed text while a vault exists.
+--- 2. The key is cached: the keyring reads it at once, and only reload() and
+---    provision() ask the Secret Service, off the event loop where they can and
+---    never through a locked one, whose password prompt nobody asked for. Until
+---    it answers a vault that exists is « pending ». Without a Secret Service the
+---    refusal names the reason, and the statistics are recorded in clear.
 --- 3. The vault file is replaced whole and synced (core/fs/engine/private_file.lua),
 ---    so a crash never leaves a half-written vault.key, and this device keeps
 ---    its own copy of it in the driver's state folder.
@@ -33,6 +35,7 @@ local Random = require("core.crypto.engine.random_source")
 local Sha256 = require("core.crypto.engine.sha256")
 local NativeCipher = require("core.network.engine.openssl_cipher")
 local PrivateFile = require("core.fs.engine.private_file")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "metrics.engine.privacy.vault"
 
@@ -43,10 +46,22 @@ local DEVICE_REFERENCE_FILE = Data.device.reference_file
 --- This device's copy of the vault file, beside that reference.
 local COPY_FILE = Data.device.copy_file
 
+--- The file that names the vault whose recovery code was noted, there too.
+local NOTED_FILE = Data.device.noted_file
+
 --- The secret-tool entry id of this device's key.
 local DEVICE_ENTRY_ID = Data.device.entry_id
 
+--- Longest the Secret Service may take to answer at a start or to store a key.
+local STORE_TIMEOUT_MS = Timings.ms("keystats", "vault_store_timeout_ms")
+
 local _keyring = nil
+-- This device's key once the Secret Service answered: raw bytes, false when none
+-- was ever stored, nil while unknown, for _device_reason.
+local _device_key = nil
+local _device_reason = Keyring.PENDING
+-- Whether a service that cannot say if it is locked was already asked
+local _asked_blind = false
 local _store_override = nil
 local _state_folder_override = nil
 
@@ -95,26 +110,67 @@ local function aes_decrypt(key_hex, iv_hex, payload)
 	return NativeCipher.decrypt(key_hex, iv_hex, bytes)
 end
 
---- This device's key from the Secret Service: raw bytes, nil when never
---- stored, or nil and the reason the store refused.
 local function store_get()
-	local reference, read_reason = read_text(state_path(DEVICE_REFERENCE_FILE))
-	if reference == false then return nil, read_reason end
-	if reference == nil then return nil end
-	reference = reference:gsub("%s+$", "")
-	local tokens, reasons = token_store().lookup_many({ reference })
-	local key = Codec.from_hex(tokens[reference])
-	if key then return key end
-	return nil, tostring(reasons[reference] or "the Secret Service returned no key")
+	if _device_key then return _device_key end
+	if _device_key == false then return nil end
+	return nil, _device_reason
 end
 
-local function store_put(_, raw)
-	local reference, reason = token_store().store(DEVICE_ENTRY_ID, Codec.to_hex(raw))
+local function store_put()
+	return nil, "the device key is stored by provision() before a vault is created or opened"
+end
+
+--- Whether the Secret Service can be asked without opening a password prompt.
+--- @param on_answer function Receives (ready, reason).
+local function probe(on_answer)
+	local reason = M.unavailable()
+	if reason then return on_answer(false, reason) end
+	token_store().probe_lock_async(STORE_TIMEOUT_MS, function(state, detail)
+		if state == "locked" then return on_answer(false, "the system's key store is locked") end
+		-- One that cannot say is asked once a start: a prompt may follow
+		if state == "unknown" and _asked_blind then return on_answer(false, tostring(detail or state)) end
+		_asked_blind = _asked_blind or state == "unknown"
+		on_answer(true)
+	end)
+end
+
+--- Reads this device's key from the Secret Service into the cache.
+--- @param on_answer function Called without arguments once it is known or refused.
+local function ask_store(on_answer)
+	local reference, read_reason = read_text(state_path(DEVICE_REFERENCE_FILE))
 	if not reference then
-		return nil, "no Secret Service accepted the device key (is GNOME Keyring or KWallet running?): "
-			.. tostring(reason)
+		-- Absent, no key was ever stored; unreadable, nothing is known
+		if reference == nil then _device_key, _device_reason = false, nil else _device_key, _device_reason = nil, read_reason end
+		return on_answer()
 	end
-	return PrivateFile.replace(state_path(DEVICE_REFERENCE_FILE), reference .. "\n")
+	reference = reference:gsub("%s+$", "")
+	probe(function(ready, reason)
+		_device_key, _device_reason = nil, reason
+		if ready then
+			local tokens, reasons = token_store().lookup_many({ reference })
+			_device_key = Codec.from_hex(tokens[reference])
+			_device_reason = tostring(reasons[reference] or "the Secret Service returned no key")
+			-- The entry was deleted: a new key may take its place
+			if reasons[reference] == "absent" then _device_key, _device_reason = false, nil end
+		end
+		on_answer()
+	end)
+end
+
+--- Stores a new device key in the Secret Service, which holds none.
+local function store_fresh_key(callback)
+	local fresh = Random.bytes(Codec.KEY_BYTES)
+	if not fresh then return callback(false, "no random source") end
+	probe(function(ready, refusal)
+		if not ready then return callback(false, refusal) end
+		token_store().store_async(DEVICE_ENTRY_ID, Codec.to_hex(fresh), STORE_TIMEOUT_MS, function(reference, reason)
+			if not reference then return callback(false, tostring(reason)) end
+			local kept, write_reason = PrivateFile.replace(state_path(DEVICE_REFERENCE_FILE), reference .. "\n")
+			if not kept then return callback(false, tostring(write_reason)) end
+			_device_key, _device_reason = fresh, nil
+			callback(true)
+		end)
+	end)
 end
 
 
@@ -127,13 +183,13 @@ end
 -- =============================
 -- =============================
 
---- Builds the keyring over the metrics folder, loads it and attaches it to the
---- typed-text cipher. Once per process.
+--- Builds the keyring over the metrics folder and attaches it to the typed-text
+--- cipher. A vault that exists is pending until the Secret Service answers. Once
+--- per process.
 --- @param metrics_dir string The metrics folder (vault.key lives at its root).
 --- @param cipher table The driver's text cipher (attach_vault).
---- @return string state "absent", "locked" or "unlocked"
---- @return string|nil reason Why the vault stays locked.
-function M.open(metrics_dir, cipher)
+--- @param on_done function Receives (state, reason) once the vault settled, possibly before this returns.
+function M.open(metrics_dir, cipher, on_done)
 	assert(_keyring == nil, "the metrics vault is already open")
 	assert(type(metrics_dir) == "string" and metrics_dir ~= "", "the metrics vault needs its folder")
 	local path = metrics_dir:gsub("/+$", "") .. "/" .. Keyring.FILE_NAME
@@ -151,14 +207,40 @@ function M.open(metrics_dir, cipher)
 		warn = function(message) Logger.warn(LOG, "%s", message) end,
 	})
 	Logger.start(LOG, "Opening the metrics vault…")
-	local state, reason = _keyring.load()
-	if state == "locked" then
-		Logger.warn(LOG, "Metrics vault locked on this device (%s); typed text is not stored.", tostring(reason))
-	else
-		Logger.success(LOG, "Metrics vault %s.", state)
-	end
+	local state = _keyring.load()
 	cipher.attach_vault(_keyring)
-	return state, reason
+	if state == "absent" then
+		Logger.success(LOG, "Metrics vault absent.")
+		return on_done(state)
+	end
+	M.reload(function(settled, reason)
+		if settled == "unlocked" then
+			Logger.success(LOG, "Metrics vault open.")
+		else
+			Logger.warn(LOG, "Metrics vault locked on this device (%s); statistics are recorded in clear.", tostring(reason))
+		end
+		on_done(settled, reason)
+	end)
+end
+
+--- Asks the Secret Service again, then reads the vault file.
+--- @param on_done function Receives (state, reason).
+function M.reload(on_done)
+	ask_store(function() on_done(_keyring.load()) end)
+end
+
+--- Makes sure this device has its key before a vault is created or opened with a
+--- code. A key the Secret Service already holds is kept: a new one would orphan
+--- the copies of the folder key wrapped before.
+--- @param callback function Receives (ok, reason).
+function M.provision(callback)
+	if _device_key then return callback(true) end
+	if _device_key == false then return store_fresh_key(callback) end
+	ask_store(function()
+		if _device_key then return callback(true) end
+		if _device_key == false then return store_fresh_key(callback) end
+		callback(false, _device_reason)
+	end)
 end
 
 --- Why the vault cannot be used on this device, or nil when it can be tried.
@@ -172,6 +254,14 @@ function M.unavailable()
 	return nil
 end
 
+--- The id of the vault whose recovery code was noted, or nil.
+--- @return string|nil
+function M.read_mark() return read_text(state_path(NOTED_FILE)) or nil end
+
+--- Records the id of the vault whose recovery code was noted.
+--- @return boolean recorded
+function M.write_mark(id) return PrivateFile.replace(state_path(NOTED_FILE), id) == true end
+
 --- The open keyring, or nil before open().
 function M.keyring() return _keyring end
 
@@ -182,7 +272,7 @@ end
 
 --- Forgets the keyring (test seam: open() is once per process).
 function M._reset_for_test()
-	_keyring = nil
+	_keyring, _device_key, _device_reason, _asked_blind = nil, nil, Keyring.PENDING, false
 end
 
 return M

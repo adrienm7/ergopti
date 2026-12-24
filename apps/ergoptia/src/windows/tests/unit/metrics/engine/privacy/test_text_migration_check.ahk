@@ -31,7 +31,7 @@ _KLMigCheck_Damage(Path, Offset) {
 		File.WriteUChar(Byte ^ 1)
 	} finally File.Close()
 	KLMigration.check.Close()
-	KLMigration.check := KLMigrationCheck(KLMigration.sourcePath, Path, KLMigration.mode)
+	KLMigration.check := KLMigrationCheck(KLMigration.sourcePath, Path)
 }
 
 _KLMigCheck_RefusesDamage() {
@@ -44,7 +44,7 @@ _KLMigCheck_RefusesDamageBody() {
 	loop {
 		try FileDelete(Keystats.data_sql_path)
 		Original := _KLMig_WriteLedger(["one; text", "two"], "from elsewhere")
-		AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+		AssertTrue(KL_Mig_Start(false))
 		_KLMigCheck_FinishStage()
 		if (Offset >= FileGetSize(Stage))
 			break
@@ -62,32 +62,6 @@ _KLMigCheck_RefusesDamageBody() {
 }
 Test("KL_Mig check: a stage damaged on disk never replaces data.sql (ledger-rewrite)", _KLMigCheck_RefusesDamage)
 
-_KLMigCheck_RefusesDamageOfOptionPasses() {
-	_KLMig_Reset()
-	Stage := Keystats.data_sql_path . KL_MIG_STAGING_SUFFIX
-	try {
-		for _, Mode in [KL_MIG_MODE_ENCRYPT, KL_MIG_MODE_DECRYPT] {
-			KL_Enc_SetEnabled(Mode = KL_MIG_MODE_DECRYPT)
-			try FileDelete(Keystats.data_sql_path)
-			Original := _KLMig_WriteLedger(["typed text"])
-			KL_Enc_SetEnabled(Mode = KL_MIG_MODE_ENCRYPT)
-			AssertTrue(KL_Mig_Start(Mode, false))
-			_KLMigCheck_FinishStage()
-			Text := FileRead(Stage, "UTF-8")
-			AssertFalse(Text == Original, Mode . " converts the row")
-			_KLMigCheck_Damage(Stage, InStr(Text, _KLMig_FieldOf(Text, 1, "text")) + 60 * (Mode = KL_MIG_MODE_ENCRYPT))
-			_KLMig_Drain()
-			AssertTrue(Original == FileRead(Keystats.data_sql_path, "UTF-8"), Mode . " keeps data.sql")
-		}
-	} finally {
-		KL_Mig_Cancel()
-		KL_Enc_SetEnabled(false)
-		_KLMig_Reset()
-	}
-}
-Test("KL_Mig check: the option's two passes read their stage back (ledger-rewrite)",
-	_KLMigCheck_RefusesDamageOfOptionPasses)
-
 _KLMigCheck_SurvivesEveryCut() {
 	_KLMig_WithVault(_KLMigCheck_SurvivesEveryCutBody)
 }
@@ -103,7 +77,7 @@ _KLMigCheck_SurvivesEveryCutBody() {
 				Cut := A_Index
 				try FileDelete(Keystats.data_sql_path)
 				Original := _KLMig_WriteLedger(Texts)
-				AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+				AssertTrue(KL_Mig_Start(false))
 				loop Cut
 					Running := KL_Mig_Slice()
 				; A clean stop records its place; a killed process only loses its handles
@@ -116,7 +90,7 @@ _KLMigCheck_SurvivesEveryCutBody() {
 					AssertTrue(Stored == Original, "data.sql is untouched before the move, cut " . Cut)
 				FileAppend("BEGIN TRANSACTION;`n" . _KLMig_TypingSql("after") . "`nCOMMIT;`n",
 					Keystats.data_sql_path, "UTF-8")
-				AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+				AssertTrue(KL_Mig_Start(false))
 				_KLMig_Drain()
 				Stored := FileRead(Keystats.data_sql_path, "UTF-8")
 				for Index, Text in [Texts[1], Texts[2], Texts[3], "after"]

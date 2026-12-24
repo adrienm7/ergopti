@@ -459,7 +459,6 @@ helpers.describe("owned SQLite collector flush", function()
 			helpers.assert_eq(k.configuration_snapshot(), nil, "scope preparation must refuse before acquiring runtime rollback")
 			assert_false(k.clear_cache())
 			assert_false(k.set_app_category("owned", "productive", 1))
-			assert_false(k.set_encrypt_enabled(true))
 			assert_false(k.migrate_stored_text())
 			ops[1].outcome, ops[1].physical = "abort", true
 			k.pump_flush()

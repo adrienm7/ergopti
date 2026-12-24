@@ -1081,10 +1081,9 @@ FSOpenReadStrict(Path) {
 ; Opens a file for STREAMED reading and hands the handle back.
 ; FSRead loads a whole file; the at-rest migration walks data.sql, which can be
 ; hundreds of megabytes, and would have to hold all of it in memory to rewrite
-; two columns of a few statements. The handle is UTF-8-RAW so a byte-exact
-; passthrough is possible: the byte-order mark, if any, arrives as content and
-; leaves as content instead of being stripped on one side and re-added on the
-; other.
+; two columns of a few statements. The handle stands after the byte order mark,
+; if any: its Pos, not 0, is where the content starts. The writer opened by
+; FSOpenWrite adds none.
 ; @param Path {String} Absolute path to the file.
 ; @return {Object|String} An AHK file object, or "" on any error.
 FSOpenRead(Path) {

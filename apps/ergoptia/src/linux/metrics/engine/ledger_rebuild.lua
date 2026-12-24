@@ -25,9 +25,12 @@
 ---    utc_offset_min (keystats.local_time, maintainer decision KMD-1). A Linux
 ---    row recorded before the column held UTC and is read with this device's
 ---    current offset, which the log notes; a macOS or Windows one held local time.
---- 4. Refusals are loud. A typing row whose events cannot be read (another
----    machine's encrypted text, a malformed array) refuses the whole rebuild,
----    as on macOS: certifying a partial walk would show wrong totals forever.
+--- 4. A sealed row no key opens here (another computer's vault, before its code
+---    is typed) counts for nothing, is counted, and the device is read again once
+---    a key was added. Refusing the rebuild instead would hide that whole device.
+--- 5. Other refusals are loud. A readable row whose events are malformed refuses
+---    the whole rebuild, as on macOS: certifying a partial walk would show wrong
+---    totals forever.
 --- ==============================================================================
 
 local M = {}
@@ -161,12 +164,12 @@ local function walk_system(batch, date, action, meta, timestamp)
 end
 
 --- Walks every raw row of one device into a fresh walker batch.
---- @param opts table { store, device_id, decrypt fun(value):string }
---- @return table batch
+--- @param opts table { store, device_id, decrypt fun(value, quiet):string }
+--- @return table batch, number unread Sealed rows no key opens here.
 function M.walk_device(opts)
 	local store, device_id, decrypt = opts.store, opts.device_id, opts.decrypt
 	local batch = require("metrics.engine.aggregator.helpers").new_batch()
-	local contexts = {}
+	local contexts, unread = {}, 0
 	local os_rows = store.query_rows(string.format("SELECT hex(os) FROM devices WHERE device_id='%s';",
 		SqliteCommand.escape_literal(device_id)))
 	if os_rows == nil or #os_rows ~= 1 then error("cannot read the imported device's OS", 0) end
@@ -179,11 +182,10 @@ function M.walk_device(opts)
 		return LocalTime.local_ts(row.ts, offset, legacy_utc, current_offset)
 	end
 	for _, row in ipairs(read_rows(store, "events_typing", { "ts", "date", "app", "layout", "events_json", "utc_offset_min" }, device_id)) do
-		local plaintext = decrypt(row.events_json)
-		if type(plaintext) ~= "string" or (plaintext == "" and row.events_json ~= "") then
-			error("typing event decryption failed", 0)
-		end
-		local events = typing_events(plaintext)
+		local plaintext = decrypt(row.events_json, true)
+		local sealed = plaintext == "" and row.events_json ~= ""
+		if sealed then unread = unread + 1 end
+		local events = sealed and {} or typing_events(plaintext)
 		if #events > 0 then
 			local date = row.date:match("^%d%d%d%d%-%d%d%-%d%d$") and row.date or row.ts:sub(1, 10)
 			contexts[row.app] = contexts[row.app] or {}
@@ -236,7 +238,7 @@ function M.walk_device(opts)
 			"%d row(s) of Linux device %s predate the UTC offset column; read with this device's offset (%+d min).",
 			legacy_rows, device_id, current_offset)
 	end
-	return batch
+	return batch, unread
 end
 
 
@@ -265,8 +267,9 @@ end
 --- then the rows of a fresh walk.
 --- @param opts table { store, device_id, decrypt, schema, statement fun(kind, device_id, ...):string|nil }
 --- @return string sql Statements without BEGIN/COMMIT.
+--- @return number unread Sealed rows no key opens here.
 function M.render(opts)
-	local batch = M.walk_device(opts)
+	local batch, unread = M.walk_device(opts)
 	local device_id, statement = opts.device_id, opts.statement
 	local out = {}
 	local quoted = SqliteCommand.escape_literal(device_id)
@@ -290,7 +293,7 @@ function M.render(opts)
 	for _, row in pairs(batch.titles) do add(statement("title", device_id, row)) end
 	for _, row in pairs(batch.switches_to or {}) do add(statement("switch_to", device_id, row)) end
 	for _, row in pairs(batch.system_day) do add(statement("system_day", device_id, row)) end
-	return table.concat(out, "\n")
+	return table.concat(out, "\n"), unread
 end
 
 return M

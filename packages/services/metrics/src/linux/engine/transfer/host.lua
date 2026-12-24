@@ -93,17 +93,20 @@ local function dialogs(changed)
 	local function home(name) return Paths.home():gsub("/+$", "") .. "/" .. name end
 	return {
 		text = text,
-		-- The keyring creates this device's key itself, on the first use
-		provision = function(on_done)
-			local reason = require("metrics.engine.privacy.vault").unavailable()
-			on_done(reason == nil, reason)
+		provision = function(on_done) require("metrics.engine.privacy.vault").provision(on_done) end,
+		remind = function()
+			require("platform.system.notifier").send(text("dialog.metrics.vault_reminder"),
+				{ title = text("dialog.metrics.vault_title"), level = "warning" })
 		end,
 		opened = function() engine().vault_opened() end,
 		confirm = function(title, body, on_answer)
 			Dialog.confirm(title, body, text("common.ok"), text("common.cancel"), on_answer)
 		end,
-		show_code = function(title, body, copy_label, on_copy)
-			Dialog.confirm_secret(title, body, copy_label, text("common.close"), function(copy) if copy then on_copy() end end)
+		show_code = function(title, body, copy_label, on_copy, on_closed)
+			Dialog.confirm_secret(title, body, copy_label, text("common.close"), function(copy)
+				if copy then on_copy() end
+				on_closed()
+			end)
 		end,
 		copy = function(value)
 			if require("clipboard.adapters.clipboard").write_transient(value) ~= true then
@@ -147,8 +150,14 @@ local function build(changed)
 		size = ledger_ports.size,
 		read_state = function() return FileHead.read(Paths.state(STATE_FILE)) end,
 		write_state = function(text) return PrivateFile.replace(Paths.state(STATE_FILE), text) == true end,
+		wanted = function() return engine().is_enabled() end,
+		reload = function(on_done) require("metrics.engine.privacy.vault").reload(on_done) end,
+		read_mark = function() return require("metrics.engine.privacy.vault").read_mark() end,
+		write_mark = function(id) return require("metrics.engine.privacy.vault").write_mark(id) end,
+		now_ms = require("core.logger.engine.monotonic").now_ms,
 		clock = os.time,
 		is_sealed = function() return engine().is_vault_sealed() end,
+		is_sealing = function() return require("metrics.engine.privacy.text_cipher").is_sealing() end,
 		date = function() return os.date("%Y-%m-%d") end,
 	}
 end
@@ -157,7 +166,8 @@ end
 local M = Service.owner(build, keyring)
 
 --- Names what the metrics engine answers for.
---- @param engine_ports table { vault_opened = function(), is_vault_sealed = function() -> boolean }
+--- @param engine_ports table { vault_opened = function(), is_vault_sealed = function() -> boolean,
+---   is_enabled = function() -> boolean }
 function M.attach(engine_ports) _engine = engine_ports end
 
 return M

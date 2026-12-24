@@ -166,12 +166,12 @@ local KEY_MAP = {
 
 	-- ── Metrics (formerly Keystats) ───────────────────────────────────────
 	[MetricsState.ENABLED]                    = { sec = "metrics", key = "enabled"                       },
-	[MetricsState.ENCRYPT]                    = { sec = "metrics", key = "encrypt"                       },
 	[MetricsState.FLOAT_COLORS]               = { sec = "metrics", key = ConfigKeys.LEAF.WPM_WIDGET_COLORS             },
 	[MetricsState.FLOAT_GRAPH]                = { sec = "metrics", key = ConfigKeys.LEAF.WPM_WIDGET_GRAPH              },
 	[MetricsState.FLOAT_WPM]                  = { sec = "metrics", key = ConfigKeys.LEAF.WPM_WIDGET_VISIBLE            },
 	[MetricsState.MENUBAR_COLORS]             = { sec = "metrics", key = ConfigKeys.LEAF.WPM_MENUBAR_COLORS            },
 	[MetricsState.MENUBAR_WPM]                = { sec = "metrics", key = ConfigKeys.LEAF.WPM_MENUBAR_VISIBLE           },
+	keystats_never_clear                      = { sec = "metrics", key = ConfigKeys.LEAF.NEVER_CLEAR                   },
 	[MetricsState.PRIVATE_FILTER_ENABLED]     = { sec = "metrics", key = ConfigKeys.LEAF.PRIVATE_FILTER_ENABLED        },
 	[MetricsState.SECURE_FILTER_ENABLED]      = { sec = "metrics", key = ConfigKeys.LEAF.SECURE_FILTER_ENABLED         },
 	[MetricsState.SYSTEM_AUTH_FILTER_ENABLED] = { sec = "metrics", key = ConfigKeys.LEAF.SYSTEM_AUTH_FILTER_ENABLED   },
@@ -1250,39 +1250,6 @@ end
 -- full-document model long after boot. A last-moment check inside the adapter
 -- cannot detect an external edit that landed before save() was called.
 local _source_snapshots = {}
-local _roi_encryption_requests = {}
-local _active_source_path = nil
-
---- Qualifies only encryption's canonical scalar, without changing ordinary defaults.
---- Unknown parents, arrays and non-booleans must never become a plaintext grant.
-local function roi_encryption_request(source)
-	if type(source) ~= "table" then return nil end
-	if source.status == "absent" then return false end
-	if source.status ~= "ok" or type(source.content) ~= "string" then return nil end
-	local called, document, shapes = pcall(require("core.text.engine.toml_codec.leaf_rows").decode_source, source.content)
-	if not called or type(document) ~= "table" or type(shapes) ~= "table" then return nil end
-	local metrics = rawget(document, "metrics")
-	if metrics == nil then return false end
-	if type(metrics) ~= "table" or shapes.arrays[metrics] then return nil end
-	local requested = rawget(metrics, "encrypt")
-	if requested == nil then return false end
-	if type(requested) == "boolean" then return requested end
-	return nil
-end
-
---- Publishes the ROI verdict without granting any preference overwrite authority.
-local function set_roi_encryption_request(path, requested)
-	_roi_encryption_requests[path] = requested
-	if path == _active_source_path and requested ~= false then
-		local cipher = package.loaded["metrics.engine.privacy.text_cipher"]
-		if type(cipher) == "table" and type(cipher.prepare_roi_encryption) == "function" then
-			local called, settled = pcall(cipher.prepare_roi_encryption)
-			if not called or settled ~= true then
-				Logger.error(LOG, "Canonical encryption policy closed textual ROI while prior journal work remains pending.")
-			end
-		end
-	end
-end
 
 -- Whether config.toml on disk still holds the acknowledged source, per path.
 -- The physical-shortcut admission used to read config.toml on every keystroke
@@ -1324,7 +1291,7 @@ local function revise_disk_agreement(path, source, proved)
 	end
 end
 
---- Publishes source and its ROI admission together, outside input callbacks.
+--- Publishes source, outside input callbacks.
 --- Existing source adoption, publication and rollback keep their own authority.
 --- @param path string Configuration path.
 --- @param source table|nil Classified source.
@@ -1332,17 +1299,9 @@ end
 ---   exact bytes; any other source is checked against the disk on a later turn.
 local function set_source_snapshot(path, source, proved)
 	_source_snapshots[path] = source
-	set_roi_encryption_request(path, roi_encryption_request(source))
 	revise_disk_agreement(path, source, proved)
 end
 
---- Returns the adopted source's cached scalar; this getter performs no I/O or parsing.
---- A failed reload revokes the earlier source before native reads can reenter.
---- @return boolean|nil requested Nil means no known canonical policy.
-function M.roi_encryption_requested()
-	if _active_source_path == nil then return nil end
-	return _roi_encryption_requests[_active_source_path]
-end
 local _save_receipts = {}
 local _owned_publications = {}
 -- Paths load() judged outdated, per destination: never read into the state,
@@ -1474,8 +1433,6 @@ end
 --- @return table The decoded preferences (empty when the file is absent or invalid).
 --- @return string "ok" | "absent" | "corrupt"
 function M.load(prefs_file)
-	_active_source_path = prefs_file
-	set_roi_encryption_request(prefs_file, nil)
 	assert(not _owned_publications[prefs_file], "preference publication is still active")
 	local schema_check = capture_schema_read(prefs_file, FileSystem)
 	if schema_check == false then
@@ -1550,7 +1507,6 @@ end
 function M.current_view(prefs_file, tolerate_outdated)
 	if type(prefs_file) ~= "string" or prefs_file == "" then return nil, nil, "invalid_path" end
 	if _owned_publications[prefs_file] then
-		if prefs_file == _active_source_path then set_roi_encryption_request(prefs_file, nil) end
 		return nil, nil, "publication_in_flight"
 	end
 	local called, values, source, reason, key_path = pcall(function()
@@ -1568,13 +1524,6 @@ function M.current_view(prefs_file, tolerate_outdated)
 		end
 		return flat, current
 	end)
-	if prefs_file == _active_source_path then
-		local requested
-		if called and values ~= nil then requested = roi_encryption_request(source) end
-		-- A read-only observation may revoke text but cannot adopt a source or
-		-- reopen capture. OFF needs the existing load/publication acknowledgement.
-		if requested ~= false then set_roi_encryption_request(prefs_file, requested) end
-	end
 	if not called then return nil, nil, "raised" end
 	if values == nil then return nil, nil, reason, key_path end
 	return values, source

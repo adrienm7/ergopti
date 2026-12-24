@@ -169,10 +169,10 @@ _KL_Mig_Unquote(literal) {
 ; Reads the row of a statement that inserts into a table this pass converts.
 ; @return Object|Integer {table, columns, fields, valuesOpen, valuesClose}, 0 for
 ;   any other statement, or -1 for a row this parser does not understand.
-_KL_Mig_ParseRow(sql, mode) {
+_KL_Mig_ParseRow(sql) {
 		markerPos := _KL_Mig_StatementStart(sql)
 		if !RegExMatch(SubStr(sql, markerPos, 64), "\A\Q" . KL_MIG_INSERT_PREFIX . "\E(events_\w+) ", &Head)
-				|| !KL_MIG_TABLES.Has(Head[1]) || (mode != KL_MIG_MODE_VAULT && Head[1] != KL_MIG_TYPED_TABLE)
+				|| !KL_MIG_TABLES.Has(Head[1])
 				return 0
 
 		columnsOpen := InStr(sql, "(", , markerPos)

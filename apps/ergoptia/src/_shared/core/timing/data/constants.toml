@@ -812,6 +812,17 @@ ingest_tick_ms = 5000
 # LX: metrics/engine/keystats.lua pump_import.
 ledger_import_interval_ms = 60000
 
+# How long the metrics vault waits before it asks the system's key store again,
+# when it could be neither created nor opened. Statistics are recorded in clear
+# meanwhile, so it stays short; an attempt opens no password prompt.
+# HS and LX: metrics/engine/privacy/vault_keeper.lua. AHK: metrics/engine/privacy/vault_keeper.ahk.
+vault_retry_interval_ms = 60000
+
+# Linux: longest the Secret Service may take to say whether it is locked, or to
+# store this device's key. The rows typed meanwhile wait in memory.
+# LX: metrics/engine/privacy/vault.lua.
+vault_store_timeout_ms = 5000
+
 # Windows: the first ingest after the ingest timers arm, so a fresh start or a
 # deferred boot shows today's keys without waiting a whole ingest tick.
 # AHK: keystats.ahk KL_Init and the deferred ingest start.

@@ -4,10 +4,9 @@
 ; MODULE: Typed-Text At-Rest Migration (AutoHotkey)
 ; DESCRIPTION:
 ; Windows counterpart of {linux,macos}/modules/keystats/text_migration.lua.
-; Converts the typed-text columns of rows that were ALREADY stored before the
-; at-rest setting changed: ticking the box encrypted only what was written from
-; that point on, so a machine with a year of logs enabled a setting that left
-; every earlier row in clear. Unticking it had the mirror defect.
+; Seals the texts of the rows stored before the metrics vault opened, in clear or
+; under the former key: the history of a former version, and what was recorded
+; while the vault could not be opened.
 ;
 ; WHY THIS ONE REWRITES A FILE AND THE OTHER TWO REWRITE A DATABASE:
 ; This driver never opens db.sqlite. Its store on disk is data.sql, an
@@ -29,11 +28,11 @@
 ; a refusal of either leaves data.sql in place.
 ;
 ; THE VAULT PASS:
-; Once a metrics vault exists (vault.ahk) it alone decides: a pass seals every
-; clear or version 1 value under its folder key and opens each new envelope
-; again before the old form is dropped. A version 1 value this machine's key
-; does not open is kept as it is and counted. The marker file then names the
-; vault, so another vault or a ledger restored by a sync is sealed again.
+; A pass seals every clear or version 1 value under the open vault's folder key
+; (vault.ahk) and opens each new envelope again before the old form is dropped. A
+; version 1 value this machine's key does not open is kept as it is and counted.
+; The marker file then names the vault, so another vault or a ledger restored by a
+; sync is sealed again. A row recorded in clear removes that marker first.
 ;
 ; WHY IT RESUMES:
 ; A ledger of several gigabytes takes longer than one session. Every
@@ -58,31 +57,21 @@
 ; events_* INSERT - is copied through byte for byte.
 global KL_MIG_INSERT_PREFIX := "INSERT OR IGNORE INTO "
 
-; KL_MIG_TYPED_TABLE, the table of the typed rows and the one the version 1 option
-; seals, the vault mode and the resume point's sizes.
+; KL_MIG_TYPED_TABLE, the posture's name and the resume point's sizes.
 #Include ../../../_generated/metrics_vault.ahk
 
-; The columns a conversion may rewrite in each table, with the suffix each one's
-; IV input carries. A vault seals the four tables, the version 1 option the typed
-; rows only. MUST match KL_BuildInsertTyping and the shared Lua plan
-; (_shared/metrics/engine/privacy/text_migration_core.lua): the IV is not stored, it is
-; recomputed from the row identity, so a suffix that drifts produces rows that
-; decrypt to garbage. The aggregates are deliberately absent - the dashboard
-; computes over them, and an encrypted blob in one would break every query while
-; protecting nothing.
+; The columns that hold a text in each table, as the shared Lua plan lists them
+; (_shared/metrics/engine/privacy/text_migration_core.lua). The aggregates are
+; deliberately absent - the dashboard computes over them, and a sealed value in one
+; would break every query while protecting nothing.
 global KL_MIG_TABLES := Map(
-		KL_MIG_TYPED_TABLE, [["text", ""], ["events_json", "j"]],
-		"events_hotstring", [["trigger", "t"], ["replacement", "p"]],
-		"events_roi", [["meta_json", "m"]],
-		"events_llm", [["context", "c"], ["predictions_json", "l"], ["prediction", "q"],
-				["all_predictions_json", "a"], ["deleted_text", "d"]])
-
-; The directions a pass can run in, with KL_MIG_MODE_VAULT. A vault pass is the only one once a vault exists.
-global KL_MIG_MODE_ENCRYPT := "encrypt"
-global KL_MIG_MODE_DECRYPT := "decrypt"
+		KL_MIG_TYPED_TABLE, ["text", "events_json"],
+		"events_hotstring", ["trigger", "replacement"],
+		"events_roi", ["meta_json"],
+		"events_llm", ["context", "predictions_json", "prediction", "all_predictions_json", "deleted_text"])
 
 ; Posture written by a vault pass, completed by the vault's folder key id.
-global KL_MIG_VAULT_POSTURE := "vault:"
+global KL_MIG_VAULT_POSTURE := KL_MIG_MODE_VAULT . ":"
 
 ; Suffix of the resume point beside the stage; KL_MIG_CHECKPOINT_BYTES of ledger
 ; separate two. KL_MIG_ORIGIN_BYTES of the ledger's start prove it is still the same file.
@@ -91,8 +80,8 @@ global KL_MIG_CHECKPOINT_SUFFIX := ".migrating.state"
 ; Suffix of the staging ledger built beside the original.
 global KL_MIG_STAGING_SUFFIX := ".migrating"
 
-; Name of the file recording which posture the ledger has been fully converted
-; to. Without it every launch would rewrite the whole ledger to change nothing.
+; Name of the file recording which vault the ledger has been fully sealed for. A
+; former version wrote "on" or "off" there, which no vault matches. Without it every launch would rewrite the whole ledger to change nothing.
 global KL_MIG_MARKER_FILE := "encrypt_migrated.txt"
 
 ; Statements converted per timer slice, and the gap between slices. Each value
@@ -133,7 +122,6 @@ class KLMigration {
 		; is true so no append can be lost between the last read and the move.
 		static active := false
 
-		static mode := ""
 		; The posture the pass in flight brings the ledger to.
 		static posture := ""
 		static sourcePath := ""
@@ -208,22 +196,20 @@ class KLMigration {
 ; Converts one statement.
 ; @param sql          String One complete statement, terminator included.
 ; @param deviceIdLit  String The LOCAL device id, already SQL-quoted.
-; @param mode         String One of the KL_MIG_MODE_* directions.
 ; @return Map ok / sql / changed. ok=false means the crypto failed and the
 ;   caller must abandon the pass rather than write anything: the original file
 ;   is still intact at that point, so nothing is lost.
-KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
+KL_Mig_ConvertStatement(sql, deviceIdLit) {
 		unchanged := Map("ok", true, "sql", sql, "changed", false)
 		failed    := Map("ok", false, "sql", sql, "changed", false)
 
-		Row := _KL_Mig_ParseRow(sql, mode)
+		Row := _KL_Mig_ParseRow(sql)
 		if !IsObject(Row)
 				return Row = 0 ? unchanged : failed
 		columns := Row.columns, fields := Row.fields
 
 		deviceIndex := _KL_Mig_IndexOf(columns, "device_id")
-		idIndex     := _KL_Mig_IndexOf(columns, "id")
-		if (!deviceIndex || !idIndex)
+		if !deviceIndex
 				return failed
 
 		; A row imported from another device belongs to that device's key domain:
@@ -232,10 +218,9 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 		if (Trim(fields[deviceIndex]) != deviceIdLit)
 				return unchanged
 
-		rowId := Trim(fields[idIndex])
 		changed := false
-		for _, spec in KL_MIG_TABLES[Row.table] {
-				columnIndex := _KL_Mig_IndexOf(columns, spec[1])
+		for _, name in KL_MIG_TABLES[Row.table] {
+				columnIndex := _KL_Mig_IndexOf(columns, name)
 				if (!columnIndex)
 						continue
 				raw := Trim(fields[columnIndex])
@@ -252,36 +237,17 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 				if (StrLen(value) = 0)
 						continue
 
-				wrapped := KL_Enc_IsEncrypted(value)
-				if (mode = KL_MIG_MODE_VAULT) {
-						if KL_Vault_IsEnvelope(value)
-								continue
-						converted := _KL_Mig_SealValue(rowId . spec[2], value, &keep)
-						if keep {
-								KLMigration.kept += 1
-								continue
-						}
-						if (converted = "")
-								return failed
-				} else if (mode = KL_MIG_MODE_ENCRYPT) {
-						; Already an envelope: wrapping it again would make it undecryptable
-						; in one pass. This is what makes a restarted migration converge.
-						if (wrapped)
-								continue
-						converted := KL_Enc_Encrypt(Keystats.device_id, rowId . spec[2], value)
-						; KL_Enc_Encrypt returns the plaintext untouched when the toggle is
-						; off, so only the envelope marker proves anything happened.
-						if (StrLen(converted) = 0 || !KL_Enc_IsEncrypted(converted))
-								return failed
-				} else {
-						if (!wrapped)
-								continue
-						converted := KL_Enc_Decrypt(value)
-						; An envelope never wraps an empty value, so an empty result means the
-						; decryption failed. Writing it would erase the row for good.
-						if (StrLen(converted) = 0)
-								return failed
+				; Sealed already: sealing it again would make it unreadable in one
+				; pass. This is what makes a restarted migration converge.
+				if KL_Vault_IsEnvelope(value)
+						continue
+				converted := _KL_Mig_SealValue(value, &keep)
+				if keep {
+						KLMigration.kept += 1
+						continue
 				}
+				if (converted = "")
+						return failed
 				fields[columnIndex] := KL_SqlStr(converted)
 				changed := true
 		}
@@ -300,23 +266,29 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 
 
 
-; Seals a new row's texts before it is written, when a vault exists.
+; Seals a new row's texts before it is written.
 ; @param Slots {Map} The row's column values, changed in place.
 ; @param Table {String} One of KL_MIG_TABLES.
-; @throws {Error} When a text cannot be sealed: the ingest keeps its journal
-;   checkpoint rather than store it in clear or lose it.
-KL_Mig_SealSlots(Slots, Table, id) {
-		if !_KL_Enc_VaultPresent()
-				return
-		for _, spec in KL_MIG_TABLES[Table] {
-				value := Slots.Get(spec[1], "")
+KL_Mig_SealSlots(Slots, Table) {
+		clear := false
+		for _, name in KL_MIG_TABLES[Table] {
+				value := Slots.Get(name, "")
 				if !(value is String) || (value = "")
 						continue
-				sealed := KL_Enc_Encrypt(Keystats.device_id, id . spec[2], value)
-				if !KL_Vault_IsEnvelope(sealed)
-						throw Error("At-rest encryption could not seal a " . Table . " row; journal retry required.")
-				Slots[spec[1]] := sealed
+				Slots[name] := KL_Enc_Encrypt(value)
+				clear := clear || !KL_Vault_IsEnvelope(Slots[name])
 		}
+		if clear
+				_KL_Mig_NoteClearRow()
+}
+
+; Removes the marker that says every stored row is sealed, before a row goes in in
+; clear: the next opening of the vault then runs a pass again.
+; @throws {Error} When it stays: the ingest keeps its journal checkpoint.
+_KL_Mig_NoteClearRow() {
+		path := KL_Mig_MarkerPath()
+		if FSExists(path) && !FSDelete(path)
+				throw Error("The marker of a sealed ledger could not be removed; journal retry required.")
 }
 
 ; Seals one clear or version 1 value under the vault, and proves it: the new
@@ -324,7 +296,7 @@ KL_Mig_SealSlots(Slots, Table, id) {
 ; @param keep VarRef True for a version 1 value this machine's key does not open:
 ;   rewriting it would lose it, so it stays as it is.
 ; @return String The envelope, or "" when the value cannot be sealed.
-_KL_Mig_SealValue(eventId, value, &keep) {
+_KL_Mig_SealValue(value, &keep) {
 		keep := false
 		plain := value
 		if KL_Enc_IsVersion1(value) {
@@ -336,7 +308,7 @@ _KL_Mig_SealValue(eventId, value, &keep) {
 						return ""
 				}
 		}
-		sealed := KL_Enc_Encrypt(Keystats.device_id, eventId, plain)
+		sealed := KL_Enc_Encrypt(plain)
 		if !KL_Vault_IsEnvelope(sealed)
 				return ""
 		opened := KL_Enc_Decrypt(sealed)
@@ -352,21 +324,10 @@ _KL_Mig_SealValue(eventId, value, &keep) {
 ; ==============================================================================
 ; ==============================================================================
 
-; The posture the ledger must be brought to: "on", "off", or "vault:" and the
-; folder key id. "" while the vault is locked: no pass can run then.
+; The posture the ledger must be brought to: "vault:" and the folder key id, or ""
+; while the vault is not open: no pass can run then.
 _KL_Mig_WantedPosture() {
-		if (KL_VAULT_State == "unlocked")
-				return KL_MIG_VAULT_POSTURE . KL_VAULT_FolderId
-		if _KL_Enc_VaultPresent()
-				return ""
-		return KL_Enc_IsEnabled() ? "on" : "off"
-}
-
-; The direction that reaches a posture.
-_KL_Mig_ModeFor(posture) {
-		if (SubStr(posture, 1, StrLen(KL_MIG_VAULT_POSTURE)) == KL_MIG_VAULT_POSTURE)
-				return KL_MIG_MODE_VAULT
-		return posture = "on" ? KL_MIG_MODE_ENCRYPT : KL_MIG_MODE_DECRYPT
+		return KL_Enc_IsEnabled() ? KL_MIG_VAULT_POSTURE . KL_VAULT_FolderId : ""
 }
 
 ; Path of the file recording the posture the ledger is fully converted to.
@@ -390,7 +351,7 @@ _KL_Mig_ArmTimer(callback, period) {
 		}
 }
 
-; Reads that marker: "on", "off", "vault:<id>", or "" when no pass has ever completed.
+; Reads that marker, or "" when no pass has ever completed.
 KL_Mig_ReadMarker() {
 		try {
 				if FSExists(KL_Mig_MarkerPath())
@@ -402,8 +363,7 @@ KL_Mig_ReadMarker() {
 ; Records the posture the ledger is now fully converted to.
 ; Written through the same adapter that reads it, so the two agree on encoding:
 ; a writer that emits a byte-order mark and a reader that does not strip one
-; would compare "﻿on" against "on" and rewrite the whole ledger at every
-; single launch.
+; would see another posture and rewrite the whole ledger at every single launch.
 _KL_Mig_CommitMarker(path, posture) {
 		static WriteSeq := 0
 		if _KL_Mig_PauseRequested()
@@ -428,7 +388,7 @@ _KL_Mig_CommitMarker(path, posture) {
 }
 
 KL_Mig_WriteMarker(posture) {
-		if !RegExMatch(posture, "\A(?:on|off|vault:[0-9a-f]{16})\z")
+		if !RegExMatch(posture, "\A" . KL_MIG_VAULT_POSTURE . "[0-9a-f]{16}\z")
 				return false
 		commit := IsObject(KLMigration.marker_commit_fn)
 				? KLMigration.marker_commit_fn : _KL_Mig_CommitMarker
@@ -484,8 +444,8 @@ KL_Mig_RetryMarker() {
 				return false
 		}
 
-		; A setting change invalidates an older marker retry. Do not publish stale
-		; posture over a ledger that now needs the reverse conversion.
+		; Another vault invalidates an older marker retry: do not publish its posture
+		; over a ledger that needs a new pass.
 		want := _KL_Mig_WantedPosture()
 		if (posture != want) {
 				KLMigration.syncPending := true
@@ -515,7 +475,7 @@ KL_Mig_RetryMarker() {
 ; leaves the next boot the ledger proof scan, so the new ledger stays usable.
 KL_Mig_RecordNewLedgerPosture() {
 		posture := _KL_Mig_WantedPosture()
-		; A locked vault stores nothing yet; the pass that follows its opening decides
+		; Without an open vault the rows go in in clear, and its opening starts a pass
 		if (posture = "")
 				return true
 		if KL_Mig_WriteMarker(posture)
@@ -611,7 +571,7 @@ _KL_Mig_Origin(path, length) {
 ; @param force Boolean Record now, because the pass stops here.
 ; @return Boolean True when the stage can be resumed from this very point.
 _KL_Mig_Checkpoint(force := false) {
-		if (KLMigration.mode != KL_MIG_MODE_VAULT || KLMigration.sourceBytesDone <= 0)
+		if (KLMigration.stageBytesWritten <= 0)
 				return false
 		if (!force && KLMigration.sourceBytesDone - KLMigration.checkpointBytes < KL_MIG_CHECKPOINT_BYTES)
 				return false
@@ -665,7 +625,7 @@ _KL_Mig_StartCheck() {
 				return _KL_Mig_Abort("the staging ledger write was incomplete")
 		KLMigration.stageTailBytes := KLMigration.stageBytesWritten - written
 		KLMigration.buffer := ""
-		try KLMigration.check := KLMigrationCheck(KLMigration.sourcePath, KLMigration.stagePath, KLMigration.mode)
+		try KLMigration.check := KLMigrationCheck(KLMigration.sourcePath, KLMigration.stagePath)
 		catch as err
 				return _KL_Mig_Abort("the staging ledger could not be read back: " . err.Message)
 		return true
@@ -814,7 +774,7 @@ _KL_Mig_SliceBody() {
 
 				statement := SubStr(KLMigration.buffer, 1, endPos)
 				KLMigration.buffer := SubStr(KLMigration.buffer, endPos + 1)
-				result := KL_Mig_ConvertStatement(statement, deviceIdLit, KLMigration.mode)
+				result := KL_Mig_ConvertStatement(statement, deviceIdLit)
 				if (!result["ok"])
 						return _KL_Mig_Abort("a row could not be converted")
 				; Suspend can interrupt the crypto call above. Put the statement back
@@ -905,8 +865,7 @@ KL_Mig_OnResume() {
 }
 
 ; Stops the pass. The original ledger was never touched, so this reverts
-; nothing. A vault pass records where it stops and the next attempt goes on from
-; there; any other starts over, and the idempotent conversion makes both converge.
+; nothing. The pass records where it stops and the next attempt goes on from there.
 KL_Mig_Cancel() {
 		wasActive := KLMigration.active
 		stage := KLMigration.stagePath
@@ -932,15 +891,10 @@ KL_Mig_Cancel() {
 }
 
 ; Starts a pass over the ledger.
-; @param mode String One of the KL_MIG_MODE_* directions.
 ; @param schedule Boolean Arm the slice timer. A test drives KL_Mig_Slice itself.
 ; @return Boolean True when a pass is now in flight.
-KL_Mig_Start(mode, schedule := true) {
+KL_Mig_Start(schedule := true) {
 		KL_Mig_Cancel()
-		if (mode != KL_MIG_MODE_ENCRYPT && mode != KL_MIG_MODE_DECRYPT && mode != KL_MIG_MODE_VAULT) {
-				try LoggerError("Keystats", "At-rest migration: unknown mode '{1}'.", mode)
-				return false
-		}
 		if A_IsSuspended {
 				KLMigration.syncPending := true
 				KLMigration.paused := true
@@ -950,14 +904,10 @@ KL_Mig_Start(mode, schedule := true) {
 				return false
 		if !FSExists(Keystats.data_sql_path)
 				return false
-		if (mode != KL_MIG_MODE_DECRYPT && !KL_Enc_IsAvailable()) {
-				try LoggerError("Keystats",
-						"At-rest migration requested but no key can be derived - data.sql left unchanged.")
+		if !KL_Enc_IsEnabled()
 				return false
-		}
 
-		KLMigration.mode := mode
-		KLMigration.posture := mode = KL_MIG_MODE_VAULT ? _KL_Mig_WantedPosture() : mode = KL_MIG_MODE_ENCRYPT ? "on" : "off"
+		KLMigration.posture := _KL_Mig_WantedPosture()
 		KLMigration.commitPending := 0
 		KLMigration.sourcePath := Keystats.data_sql_path
 		KLMigration.stagePath := Keystats.data_sql_path . KL_MIG_STAGING_SUFFIX
@@ -974,8 +924,10 @@ KL_Mig_Start(mode, schedule := true) {
 		KLMigration.readFh := FSOpenRead(KLMigration.sourcePath)
 		; Admit the source before creating output that a failed start cannot use.
 		if IsObject(KLMigration.readFh) {
+				; Opening moves past a byte order mark, which no statement counts.
+				KLMigration.sourceBytesDone := KLMigration.checkpointBytes := KLMigration.readFh.Pos
 				; Only a stage with a resume point over this same ledger goes on.
-				if !(mode = KL_MIG_MODE_VAULT && _KL_Mig_Resume()) {
+				if !_KL_Mig_Resume() {
 						_KL_Mig_DiscardStage(KLMigration.stagePath)
 						KLMigration.writeFh := FSOpenWrite(KLMigration.stagePath)
 				}
@@ -987,7 +939,7 @@ KL_Mig_Start(mode, schedule := true) {
 		}
 
 		KLMigration.active := true
-		try LoggerStart("Keystats", "At-rest migration ({1}) over data.sql...", mode)
+		try LoggerStart("Keystats", "At-rest migration over data.sql...")
 		if schedule && !_KL_Mig_ArmTimer(KL_Mig_Tick, -KL_MIG_SLICE_INTERVAL_MS)
 				return _KL_Mig_Abort("the slice timer could not be scheduled")
 		return true
@@ -1011,7 +963,7 @@ _KL_Mig_Resume() {
 		} catch as err {
 				if IsObject(Stage)
 						try Stage.Close()
-				try KLMigration.readFh.Pos := 0
+				try KLMigration.readFh.Pos := KLMigration.sourceBytesDone
 				try LoggerWarn("Keystats", "At-rest migration starts over: {1}.", err.Message)
 				return false
 		}
@@ -1063,9 +1015,9 @@ _KL_Mig_RetainPostureSync() {
 				-KL_MIG_POSTURE_RETRY_MS)
 }
 
-_KL_Mig_StartForPosture(Mode) {
+_KL_Mig_StartPass() {
 		MarkerReceipt := _KL_Mig_PendingMarkerReceipt()
-		if KL_Mig_Start(Mode) {
+		if KL_Mig_Start() {
 				KLMigration.syncPending := false
 				return true
 		}
@@ -1091,9 +1043,6 @@ KL_Mig_SyncToPosture() {
 				_KL_Mig_RetainPostureSync()
 				return false
 		}
-		; The cipher's own flag IS the posture in force — the config loader drives it
-		; at boot and the menu drives it on a toggle. Reading it here rather than the
-		; settings object keeps the ledger aligned with what actually encrypts.
 		want := _KL_Mig_WantedPosture()
 		if (want = "") {
 				KLMigration.syncPending := false
@@ -1108,13 +1057,13 @@ KL_Mig_SyncToPosture() {
 						return false
 				}
 				; The pending marker is the only trustworthy description of the ledger
-				; after its move succeeded. If the setting flipped, force the reverse
-				; pass even when an older on-disk marker happens to equal `want`.
-				return _KL_Mig_StartForPosture(_KL_Mig_ModeFor(want))
+				; after its move succeeded: another vault needs a pass even when an
+				; older on-disk marker happens to equal `want`.
+				return _KL_Mig_StartPass()
 		}
 		if (KL_Mig_ReadMarker() = want) {
 				KLMigration.syncPending := false
 				return false
 		}
-		return _KL_Mig_StartForPosture(_KL_Mig_ModeFor(want))
+		return _KL_Mig_StartPass()
 }

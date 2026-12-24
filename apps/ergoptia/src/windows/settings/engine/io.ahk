@@ -1699,7 +1699,6 @@ _ConfigCollectFullSaveUpdates(FeaturesSource := unset, MenuSource := unset) {
 		Updates.Push({ Section: "metrics", Key: ConfigLeaf.PRIVATE_FILTER_ENABLED, Value: TOML_Bool(MetricsFilters.private_browsing) })
 		Updates.Push({ Section: "metrics", Key: ConfigLeaf.SECURE_FILTER_ENABLED, Value: TOML_Bool(MetricsFilters.secure_field) })
 		Updates.Push({ Section: "metrics", Key: ConfigLeaf.SYSTEM_AUTH_FILTER_ENABLED, Value: TOML_Bool(MetricsFilters.system_auth) })
-		Updates.Push({ Section: "metrics", Key: "encrypt", Value: TOML_Bool(MetricsFilters.encrypt) })
 		Updates.Push({ Section: "metrics", Key: ConfigLeaf.DISABLED_APPS, Value: apps })
 		Updates.Push({ Section: "metrics", Key: WPMWidgetConst.CFG_VISIBLE, Value: WPMWidget.visible })
 		Updates.Push({ Section: "metrics", Key: WPMWidgetConst.CFG_COLORS, Value: WPMWidget.use_colors })

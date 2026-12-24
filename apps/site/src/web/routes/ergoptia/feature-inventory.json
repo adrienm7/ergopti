@@ -2724,11 +2724,11 @@
 		"reason": null
 	},
 	{
-		"path": "metrics.encrypt",
+		"path": "metrics.never_clear",
 		"family": "setting",
 		"labels": {
-			"fr": "Chiffrer le texte saisi (il ne peut plus être relu ; seuls les totaux restent)",
-			"en": "Encrypt typed text (it can no longer be read back; only totals stay)"
+			"fr": "Ne jamais écrire le texte tapé en clair",
+			"en": "Never write the typed text in clear"
 		},
 		"platforms": {
 			"windows": true,

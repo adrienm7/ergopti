@@ -57,7 +57,7 @@ _KLMig_Reset() {
     try FileDelete(Keystats.by_device_dir . KL_MIG_MARKER_FILE)
     try FileDelete(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX)
     KL_Enc_SetMachineIdOverride(_KLMigMachineId)
-    KL_Enc_SetEnabled(false)
+    OpenVault_Detach()
     return Keystats.data_sql_path
 }
 
@@ -199,7 +199,7 @@ Test("KL_Mig: the tuple splitter respects quoted literals", _KLMig_SplitsOnTopLe
 
 ; ==============================================================================
 ; ==============================================================================
-; ======= 3/ Enabling Converts The Ledger ======================================
+; ======= 3/ Opening The Vault Seals The Ledger ================================
 ; ==============================================================================
 ; ==============================================================================
 
@@ -213,8 +213,8 @@ _KLMig_EncryptsStoredRows() {
     _KLMig_WriteLedger(texts)
     before := FileRead(Keystats.data_sql_path, "UTF-8")
 
-    KL_Enc_SetEnabled(true)
-    AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false), "the pass must start")
+    OpenVault_Attach()
+    AssertTrue(KL_Mig_Start(false), "the pass must start")
     _KLMig_Drain()
 
     after := FileRead(Keystats.data_sql_path, "UTF-8")
@@ -229,16 +229,16 @@ _KLMig_EncryptsStoredRows() {
     for _, text in texts
         AssertTrue(!InStr(after, text), "the typed text must not survive anywhere in the ledger")
     AssertTrue(before != after, "the ledger must actually have been rewritten")
-    KL_Enc_SetEnabled(false)
+    OpenVault_Detach()
 }
 
-Test("KL_Mig: enabling encrypts the rows already in data.sql", _KLMig_EncryptsStoredRows)
+Test("KL_Mig: an open vault seals the rows already in data.sql", _KLMig_EncryptsStoredRows)
 
 _KLMig_LeavesAggregatesAlone() {
     _KLMig_Reset()
     _KLMig_WriteLedger(["measured text"])
-    KL_Enc_SetEnabled(true)
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    OpenVault_Attach()
+    KL_Mig_Start(false)
     _KLMig_Drain()
 
     after := FileRead(Keystats.data_sql_path, "UTF-8")
@@ -252,7 +252,7 @@ _KLMig_LeavesAggregatesAlone() {
     AssertContains(after, "'ctrl+s'", "another table's text must not be encrypted")
     AssertContains(after, "PRAGMA foreign_keys = OFF;", "the ledger header must survive")
     AssertContains(after, "COMMIT;", "the transaction framing must survive")
-    KL_Enc_SetEnabled(false)
+    OpenVault_Detach()
 }
 
 Test("KL_Mig: only the two typed-text columns are rewritten", _KLMig_LeavesAggregatesAlone)
@@ -260,17 +260,16 @@ Test("KL_Mig: only the two typed-text columns are rewritten", _KLMig_LeavesAggre
 _KLMig_LeavesForeignRowsAlone() {
     _KLMig_Reset()
     _KLMig_WriteLedger(["mine"], "theirs")
-    KL_Enc_SetEnabled(true)
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    OpenVault_Attach()
+    KL_Mig_Start(false)
     _KLMig_Drain()
 
     after := FileRead(Keystats.data_sql_path, "UTF-8")
     AssertTrue(KL_Enc_IsEncrypted(_KLMig_FieldOf(after, 1, "text")), "the local row must be converted")
-    ; The key derives from the machine id, so this machine could not decrypt a
-    ; foreign row — and encrypting it would lock its owner out of its own data.
+    ; A foreign row is under its own device's key: this machine rewrites none.
     AssertEqual("theirs", _KLMig_FieldOf(after, 2, "text"),
         "a row imported from another device must be left exactly as it arrived")
-    KL_Enc_SetEnabled(false)
+    OpenVault_Detach()
 }
 
 Test("KL_Mig: another device's rows are never touched", _KLMig_LeavesForeignRowsAlone)
@@ -280,91 +279,21 @@ Test("KL_Mig: another device's rows are never touched", _KLMig_LeavesForeignRows
 
 ; ==============================================================================
 ; ==============================================================================
-; ======= 4/ Disabling Reverts The Ledger ======================================
-; ==============================================================================
-; ==============================================================================
-
-_KLMig_DecryptsBackToTheOriginal() {
-    _KLMig_Reset()
-    texts := ["secret sentence", "accentu" . Chr(0xE9) . " text", "multi`nline"]
-    _KLMig_WriteLedger(texts)
-
-    KL_Enc_SetEnabled(true)
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
-    _KLMig_Drain()
-
-    ; The user unticks the box. Decryption does not consult the toggle.
-    KL_Enc_SetEnabled(false)
-    AssertTrue(KL_Mig_Start(KL_MIG_MODE_DECRYPT, false), "the reverse pass must start")
-    _KLMig_Drain()
-
-    after := FileRead(Keystats.data_sql_path, "UTF-8")
-    loop texts.Length {
-        AssertEqual(texts[A_Index], _KLMig_FieldOf(after, A_Index, "text"),
-            "row " . A_Index . " must come back byte for byte")
-    }
-    AssertTrue(!InStr(after, KL_ENC_MARKER), "no envelope may be left behind")
-}
-
-Test("KL_Mig: disabling decrypts the stored rows in place", _KLMig_DecryptsBackToTheOriginal)
-
-; Typed text that merely looks like an envelope is sealed at ingress, so the
-; reverse pass completes and restores it literally instead of refusing a row
-; it cannot decrypt (WCR-001).
-_KLMig_DecryptsMarkerPrefixedTypedText() {
-    global _KLMigSuccesses
-    oldSuccess := KLMigration.success_fn
-    _KLMig_Reset()
-    canary := "SENTINEL-PRIVATE-CONTENT"
-    texts := [KL_ENC_MARKER . KL_ENC_SEPARATOR . canary,
-        KL_ENC_MARKER . KL_ENC_SEPARATOR . "00000000000000000000000000000000" . KL_ENC_SEPARATOR . canary]
-    KLMigration.success_fn := _KLMig_RecordSuccess
-    _KLMigSuccesses := []
-    try {
-        KL_Enc_SetEnabled(true)
-        _KLMig_WriteLedger(texts)
-        AssertTrue(!InStr(FileRead(Keystats.data_sql_path, "UTF-8"), canary),
-            "encrypted ingress must not write the marker-prefixed literal in clear")
-
-        KL_Enc_SetEnabled(false)
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_DECRYPT, false), "the reverse pass must start")
-        _KLMig_Drain()
-        AssertEqual(1, _KLMigSuccesses.Length, "the reverse pass must complete")
-        after := FileRead(Keystats.data_sql_path, "UTF-8")
-        loop texts.Length {
-            AssertTrue(texts[A_Index] == _KLMig_FieldOf(after, A_Index, "text"),
-                "row " . A_Index . " must come back as the literal typed text")
-        }
-    } finally {
-        KL_Mig_Cancel()
-        KLMigration.success_fn := oldSuccess
-        KL_Enc_SetEnabled(false)
-    }
-}
-
-Test("KL_Mig: disabling restores marker-prefixed typed text literally (WCR-001)",
-    _KLMig_DecryptsMarkerPrefixedTypedText)
-
-
-
-
-; ==============================================================================
-; ==============================================================================
-; ======= 5/ Restart And Idempotence ===========================================
+; ======= 4/ Restart And Idempotence ===========================================
 ; ==============================================================================
 ; ==============================================================================
 
 _KLMig_SecondPassChangesNothing() {
     _KLMig_Reset()
     _KLMig_WriteLedger(["one", "two", "three"])
-    KL_Enc_SetEnabled(true)
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    OpenVault_Attach()
+    KL_Mig_Start(false)
     _KLMig_Drain()
     once := FileRead(Keystats.data_sql_path, "UTF-8")
 
     ; Exactly what an interrupted-then-restarted pass does: run it again over a
     ; ledger that is already in the target state.
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    KL_Mig_Start(false)
     _KLMig_Drain()
     twice := FileRead(Keystats.data_sql_path, "UTF-8")
 
@@ -378,7 +307,7 @@ _KLMig_SecondPassChangesNothing() {
     ; so the second pass must report no conversions at all.
     AssertEqual(0, KLMigration.converted,
         "an already-converted row must be skipped, not converted again")
-    KL_Enc_SetEnabled(false)
+    OpenVault_Detach()
 }
 
 Test("KL_Mig: a second pass over a converted ledger is a no-op", _KLMig_SecondPassChangesNothing)
@@ -386,13 +315,13 @@ Test("KL_Mig: a second pass over a converted ledger is a no-op", _KLMig_SecondPa
 _KLMig_ConvergesFromAHalfConvertedLedger() {
     _KLMig_Reset()
     _KLMig_WriteLedger(["alpha", "beta"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
 
     ; Convert both rows, then put the SECOND one back in clear. That is exactly
     ; the state an interruption leaves behind: a prefix of the ledger converted,
     ; the rest untouched. Both of row 1's columns stay converted, so the count
     ; below can be sharp about what the resumed pass is allowed to touch.
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    KL_Mig_Start(false)
     _KLMig_Drain()
     converted := FileRead(Keystats.data_sql_path, "UTF-8")
     firstEnvelope := _KLMig_FieldOf(converted, 1, "text")
@@ -402,7 +331,7 @@ _KLMig_ConvergesFromAHalfConvertedLedger() {
     try FileDelete(Keystats.data_sql_path)
     FileAppend(mixed, Keystats.data_sql_path, "UTF-8")
 
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    KL_Mig_Start(false)
     _KLMig_Drain()
 
     after := FileRead(Keystats.data_sql_path, "UTF-8")
@@ -413,7 +342,7 @@ _KLMig_ConvergesFromAHalfConvertedLedger() {
         "the row the interrupted pass never reached must be converted now")
     AssertEqual(1, KLMigration.converted,
         "exactly the one unconverted row may be touched — the other must be skipped")
-    KL_Enc_SetEnabled(false)
+    OpenVault_Detach()
 }
 
 Test("KL_Mig: a half-converted ledger converges without double-wrapping", _KLMig_ConvergesFromAHalfConvertedLedger)
@@ -421,17 +350,25 @@ Test("KL_Mig: a half-converted ledger converges without double-wrapping", _KLMig
 _KLMig_SyncRunsOnlyOnDisagreement() {
     _KLMig_Reset()
     _KLMig_WriteLedger(["some text"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
 
     AssertTrue(KL_Mig_SyncToPosture(), "a ledger that disagrees with the posture must be converted")
     _KLMig_Drain()
     AssertFalse(KL_Mig_SyncToPosture(),
         "rewriting the whole ledger at every launch to change nothing is the cost this marker avoids")
 
-    KL_Enc_SetEnabled(false)
-    AssertTrue(KL_Mig_SyncToPosture(), "turning the setting off must schedule the reverse pass")
+    ; A row recorded in clear while the vault is closed asks for a new pass
+    _KL_Vault_Lock("store-corrupt")
+    FileAppend(_KLMig_TypingSql("typed while locked") . "`n", Keystats.data_sql_path, "UTF-8")
+    AssertEqual("", KL_Mig_ReadMarker(), "nothing claims a sealed ledger any more (vault-always)")
+    AssertFalse(KL_Mig_SyncToPosture(), "a closed vault runs no pass")
+    OpenVault_Attach()
+    AssertTrue(KL_Mig_SyncToPosture(), "the opening seals what was recorded meanwhile")
     _KLMig_Drain()
-    AssertEqual("some text", _KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text"))
+    after := FileRead(Keystats.data_sql_path, "UTF-8")
+    AssertTrue(!InStr(after, "typed while locked"), "no clear text is left")
+    AssertEqual("typed while locked", KL_Enc_Decrypt(_KLMig_FieldOf(after, 2, "text")))
+    OpenVault_Detach()
 }
 
 Test("KL_Mig: the posture sync converts once and then stays quiet", _KLMig_SyncRunsOnlyOnDisagreement)
@@ -441,37 +378,17 @@ Test("KL_Mig: the posture sync converts once and then stays quiet", _KLMig_SyncR
 
 ; ==============================================================================
 ; ==============================================================================
-; ======= 6/ Failure Loses Nothing =============================================
+; ======= 5/ Failure Loses Nothing =============================================
 ; ==============================================================================
 ; ==============================================================================
 
-_KLMig_RefusesToStartWithoutAKey() {
-    _KLMig_Reset()
-    _KLMig_WriteLedger(["still secret"])
-    before := FileRead(Keystats.data_sql_path, "UTF-8")
-
-    ; An empty machine id makes the key underivable.
-    KL_Enc_SetMachineIdOverride("")
-    KL_Enc_SetEnabled(true)
-    AssertFalse(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false),
-        "a pass that cannot encrypt must not start rewriting the ledger")
-    AssertEqual(before, FileRead(Keystats.data_sql_path, "UTF-8"),
-        "data.sql must be byte-identical when the pass refuses to run")
-    AssertFalse(FileExist(Keystats.data_sql_path . KL_MIG_STAGING_SUFFIX),
-        "no staging file may be left behind")
-
-    KL_Enc_SetEnabled(false)
-    KL_Enc_SetMachineIdOverride(_KLMigMachineId)
-}
-
-Test("KL_Mig: no key means no rewrite at all", _KLMig_RefusesToStartWithoutAKey)
-
-_KLMig_RefusedReverseStartRetainsTrustedPosture() {
+_KLMig_RefusedStartRetainsTrustedPosture() {
     global _KLMigTimers
     _KLMig_Reset()
     _KLMig_WriteLedger(["trusted posture"])
-    FileAppend("off", KL_Mig_MarkerPath(), "UTF-8")
-    KLMigration.pendingMarker := "on"
+    FileAppend("on", KL_Mig_MarkerPath(), "UTF-8")
+    OpenVault_Attach()
+    KLMigration.pendingMarker := "vault:0123456789abcdef"
     KLMigration.pendingMarkerScanned := 41
     KLMigration.pendingMarkerConverted := 17
     KLMigration.pendingMarkerAnnounceSuccess := true
@@ -481,11 +398,11 @@ _KLMig_RefusedReverseStartRetainsTrustedPosture() {
     Keystats.device_id := ""
     try {
         AssertFalse(KL_Mig_SyncToPosture(),
-            "a refused reverse pass must keep posture synchronization non-terminal")
+            "a refused pass must keep posture synchronization non-terminal")
         AssertTrue(KLMigration.syncPending,
             "a refused migration start must retain the posture-sync debt")
-        AssertEqual("on", KLMigration.pendingMarker,
-            "the trusted RAM posture must survive a refused reverse-pass start")
+        AssertEqual("vault:0123456789abcdef", KLMigration.pendingMarker,
+            "the trusted RAM posture must survive a refused start")
         AssertEqual(41, KLMigration.pendingMarkerScanned)
         AssertEqual(17, KLMigration.pendingMarkerConverted)
         AssertTrue(KLMigration.pendingMarkerAnnounceSuccess)
@@ -502,50 +419,51 @@ _KLMig_RefusedReverseStartRetainsTrustedPosture() {
 
         Keystats.device_id := "test-device"
         AssertTrue(KL_Mig_SyncToPosture(),
-            "the retained trusted posture must start the reverse pass once I/O recovers")
+            "the retained trusted posture must start the pass once I/O recovers")
         AssertFalse(KLMigration.syncPending,
-            "a started reverse pass owns convergence and may retire syncPending")
+            "a started pass owns convergence and may retire syncPending")
         AssertEqual("", KLMigration.pendingMarker,
-            "only an accepted reverse pass may supersede the trusted RAM posture")
+            "only an accepted pass may supersede the trusted RAM posture")
         AssertTrue(KLMigration.active)
     } finally {
         Keystats.device_id := "test-device"
         KL_Mig_Cancel()
         KLMigration.timer_fn := 0
-        KL_Enc_SetEnabled(false)
+        OpenVault_Detach()
     }
 }
 
-Test("KL_Mig posture sync: refused reverse start retains trusted RAM posture "
+Test("KL_Mig posture sync: a refused start retains trusted RAM posture "
     . "(migration-posture-start-refusal-debt)",
-    _KLMig_RefusedReverseStartRetainsTrustedPosture)
+    _KLMig_RefusedStartRetainsTrustedPosture)
 
 _KLMig_AbortsWithoutTouchingTheLedger() {
     _KLMig_Reset()
-    texts := ["recoverable one", "recoverable two"]
-    _KLMig_WriteLedger(texts)
-    KL_Enc_SetEnabled(true)
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
-    _KLMig_Drain()
-    encrypted := FileRead(Keystats.data_sql_path, "UTF-8")
-
-    ; The dangerous direction: KL_Enc_Decrypt returns "" when it has no key, and
-    ; writing that would erase the rows for good.
+    ; A former row whose key cannot be derived any more: it may be readable again
+    ; one day, so the pass stops rather than decide
+    ledger := StrReplace(_KLMig_WriteLedger(["recoverable one", "recoverable two"]),
+        KL_SqlStr("recoverable one"), KL_SqlStr(OpenVault_FormerSeal(1, "recoverable one")))
+    FileDelete(Keystats.data_sql_path)
+    FileAppend(ledger, Keystats.data_sql_path, "UTF-8")
+    before := FileRead(Keystats.data_sql_path, "UTF-8")
     KL_Enc_SetMachineIdOverride("")
-    KL_Enc_SetEnabled(false)
-    KL_Mig_Start(KL_MIG_MODE_DECRYPT, false)
+    OpenVault_Attach()
+    KL_Mig_Start(false)
     _KLMig_Drain()
-
-    AssertEqual(encrypted, FileRead(Keystats.data_sql_path, "UTF-8"),
-        "an undecryptable ledger must be left exactly as it was, never emptied")
+    AssertEqual(before, FileRead(Keystats.data_sql_path, "UTF-8"),
+        "a ledger that cannot be read must be left exactly as it was, never emptied")
     AssertFalse(FileExist(Keystats.data_sql_path . KL_MIG_STAGING_SUFFIX),
         "the abandoned staging file must be cleaned up")
     AssertFalse(KL_Mig_IsActive(), "a failed pass must stop rather than keep slicing")
 
     KL_Enc_SetMachineIdOverride(_KLMigMachineId)
-    AssertEqual("recoverable one",
-        KL_Enc_Decrypt(_KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text")),
+    AssertTrue(KL_Mig_Start(false))
+    _KLMig_Drain()
+    after := FileRead(Keystats.data_sql_path, "UTF-8")
+    AssertTrue(KL_Vault_IsEnvelope(_KLMig_FieldOf(after, 1, "text")))
+    AssertEqual("recoverable one", KL_Enc_Decrypt(_KLMig_FieldOf(after, 1, "text")),
         "and the rows must still be recoverable once the key is back")
+    OpenVault_Detach()
 }
 
 Test("KL_Mig: a failure mid-pass leaves data.sql untouched", _KLMig_AbortsWithoutTouchingTheLedger)
@@ -553,9 +471,9 @@ Test("KL_Mig: a failure mid-pass leaves data.sql untouched", _KLMig_AbortsWithou
 _KLMig_HoldsOffTheIngestWhileRewriting() {
     _KLMig_Reset()
     _KLMig_WriteLedger(["held"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
     try {
-        KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+        KL_Mig_Start(false)
         ; An append landing between the pass's last read and its single publishing
         ; move would be overwritten and lost, so the ingest tick must see this flag.
         AssertTrue(KL_Mig_IsActive(), "the ingest guard must be raised for the whole pass")
@@ -565,7 +483,7 @@ _KLMig_HoldsOffTheIngestWhileRewriting() {
         ; Force the exact old data-loss window: handles have closed (active=false),
         ; but the staged ledger has not yet been moved because suspend interrupted
         ; the commit continuation. Ingest must remain fenced by commitPending.
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+        AssertTrue(KL_Mig_Start(false))
         KLMigration.paused := true
         _KL_Mig_Finish()
         AssertFalse(KLMigration.active,
@@ -577,7 +495,7 @@ _KLMig_HoldsOffTheIngestWhileRewriting() {
             "the real ingest entry point must consume the full scan-or-commit predicate")
     } finally {
         KL_Mig_Cancel()
-        KL_Enc_SetEnabled(false)
+        OpenVault_Detach()
     }
 }
 
@@ -589,7 +507,7 @@ Test("KL_Mig: the ingest guard is raised for the duration of the pass", _KLMig_H
 
 ; =============================================================
 ; =============================================================
-; ======= 8/ A tick landing mid-slice must not re-enter =======
+; ======= 6/ A tick landing mid-slice must not re-enter =======
 ; =============================================================
 ; =============================================================
 
@@ -607,9 +525,9 @@ Test("KL_Mig: the ingest guard is raised for the duration of the pass", _KLMig_H
 _KLMig_ReentrantSliceIsRefused() {
     _KLMig_Reset()
     _KLMig_WriteLedger(["alpha", "beta", "gamma"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
     try {
-        KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+        KL_Mig_Start(false)
 
         ; Stand where a dispatched tick stands: a pass is active and a slice is
         ; notionally in flight.
@@ -630,7 +548,7 @@ _KLMig_ReentrantSliceIsRefused() {
             "and it must have converted the ledger exactly as an uninterrupted pass would")
     } finally {
         KLMigration.inSlice := false
-        KL_Enc_SetEnabled(false)
+        OpenVault_Detach()
     }
 }
 
@@ -641,7 +559,7 @@ Test("KL_Mig: a tick landing mid-slice yields instead of re-entering", _KLMig_Re
 
 ; ============================================================================
 ; ============================================================================
-; ======= 9/ Suspend, durable completion, and new-ledger posture =============
+; ======= 7/ Suspend, durable completion, and new-ledger posture =============
 ; ============================================================================
 ; ============================================================================
 
@@ -650,11 +568,11 @@ _KLMig_SuspendTickDoesNoIoAndResumeContinuesOnce() {
     oldTimer := KLMigration.timer_fn
     _KLMig_Reset()
     _KLMig_WriteLedger(["alpha", "beta", "gamma"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
     KLMigration.timer_fn := _KLMig_RecordTimer
     _KLMigTimers := []
     try {
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false),
+        AssertTrue(KL_Mig_Start(false),
             "the lifecycle fixture must own an active resumable pass")
         AssertTrue(KL_Mig_OnSuspend(),
             "suspend must claim and disarm an active migration")
@@ -697,7 +615,7 @@ _KLMig_SuspendTickDoesNoIoAndResumeContinuesOnce() {
     } finally {
         KL_Mig_Cancel()
         KLMigration.timer_fn := oldTimer
-        KL_Enc_SetEnabled(false)
+        OpenVault_Detach()
     }
 }
 
@@ -711,20 +629,20 @@ _KLMig_MarkerFailureRetainsCheapRetryAndNoSuccess() {
     oldSuccess := KLMigration.success_fn
     _KLMig_Reset()
     _KLMig_WriteLedger(["durable secret"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
     KLMigration.timer_fn := _KLMig_RecordTimer
     KLMigration.marker_commit_fn := _KLMig_FailMarkerCommit
     KLMigration.success_fn := _KLMig_RecordSuccess
     _KLMigTimers := []
     _KLMigSuccesses := []
     try {
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false),
+        AssertTrue(KL_Mig_Start(false),
             "the marker-failure fixture must start a real ledger conversion")
         _KLMig_Drain()
         scanned := KLMigration.scanned
         AssertFalse(KL_Mig_IsActive(),
             "the safely published ledger no longer needs to block ingest")
-        AssertEqual("on", KLMigration.pendingMarker,
+        AssertEqual("vault:" . KL_VAULT_FolderId, KLMigration.pendingMarker,
             "failed marker commit must retain the ledger's known posture for retry")
         AssertEqual(0, _KLMigSuccesses.Length,
             "migration SUCCESS is forbidden until the marker commit is durable")
@@ -736,7 +654,7 @@ _KLMig_MarkerFailureRetainsCheapRetryAndNoSuccess() {
         KLMigration.marker_commit_fn := 0
         AssertTrue(KL_Mig_RetryMarker(),
             "a later writable marker commit must finish without rescanning data.sql")
-        AssertEqual("on", KL_Mig_ReadMarker(),
+        AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker(),
             "the retry must durably publish the posture")
         AssertEqual("", KLMigration.pendingMarker,
             "successful marker retry must retire its pending state")
@@ -751,7 +669,7 @@ _KLMig_MarkerFailureRetainsCheapRetryAndNoSuccess() {
         KLMigration.timer_fn := oldTimer
         KLMigration.marker_commit_fn := oldCommit
         KLMigration.success_fn := oldSuccess
-        KL_Enc_SetEnabled(false)
+        OpenVault_Detach()
     }
 }
 
@@ -762,9 +680,12 @@ _KLMig_NewLedgerPublishesUniformPostureWithoutScan() {
     _KLMig_Reset()
     FileAppend("-- brand-new uniform ledger`n", Keystats.data_sql_path, "UTF-8")
     KLMigration.scanned := 777
+    AssertTrue(KL_Mig_RecordNewLedgerPosture(), "a new ledger without a vault is usable")
+    AssertEqual("", KL_Mig_ReadMarker(), "and claims no vault")
+    OpenVault_Attach()
     AssertTrue(KL_Mig_RecordNewLedgerPosture(),
         "new-ledger bootstrap must commit posture metadata after the header")
-    AssertEqual("off", KL_Mig_ReadMarker(),
+    AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker(),
         "a new uniform ledger must record the cipher posture already in force")
     AssertFalse(KL_Mig_SyncToPosture(),
         "matching creation metadata must take the O(1) no-scan path")
@@ -775,6 +696,7 @@ _KLMig_NewLedgerPublishesUniformPostureWithoutScan() {
     bootstrap := _DriverFuncBody("KL_BootstrapDataSql")
     AssertContains(bootstrap, "KL_Mig_RecordNewLedgerPosture",
         "the real data.sql creation path must publish the tested O(1) posture fact")
+    OpenVault_Detach()
 }
 
 Test("KL_Mig lifecycle: a new uniform ledger records posture and skips proof scan",
@@ -791,17 +713,18 @@ _KLMig_PausedNewLedgerDefersItsMarker() {
     KLMigration.timer_fn := _KLMig_RecordTimer
     _KLMigTimers := []
     KLMigration.paused := true
+    OpenVault_Attach()
     try {
         AssertTrue(KL_Mig_RecordNewLedgerPosture(),
             "a paused boot must keep its new ledger usable instead of aborting startup")
         AssertEqual("", KL_Mig_ReadMarker(),
             "a paused boot must not write the marker")
-        AssertEqual("off", KLMigration.pendingMarker,
+        AssertEqual("vault:" . KL_VAULT_FolderId, KLMigration.pendingMarker,
             "the posture must be retained for the resume")
         KLMigration.paused := false
         AssertTrue(KL_Mig_RetryMarker(),
             "the retained retry must publish the marker once the pause ends")
-        AssertEqual("off", KL_Mig_ReadMarker(),
+        AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker(),
             "the resumed retry must commit the posture of the new ledger")
         ; The boot's posture sync is refused the same way while paused; KL_Init
         ; must keep it for the resume instead of rolling keystats back.
@@ -812,6 +735,7 @@ _KLMig_PausedNewLedgerDefersItsMarker() {
         KL_Mig_Cancel()
         KLMigration.paused := false
         KLMigration.timer_fn := oldTimer
+        OpenVault_Detach()
     }
 }
 
@@ -894,10 +818,10 @@ Test("KL_Mig durability: short stage writes never acquire publish ownership (AHK
 _KLMig_FailedStableFlushPreservesSource() {
     _KLMig_Reset()
     original := _KLMig_WriteLedger(["durable source"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
     KLMigration.flush_fn := (*) => false
     try {
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+        AssertTrue(KL_Mig_Start(false))
         _KLMig_Drain()
         AssertEqual(original, FileRead(Keystats.data_sql_path, "UTF-8"),
             "a stage without a stable flush receipt must leave data.sql byte-for-byte unchanged")
@@ -906,7 +830,7 @@ _KLMig_FailedStableFlushPreservesSource() {
     } finally {
         KLMigration.flush_fn := 0
         KL_Mig_Cancel()
-        KL_Enc_SetEnabled(false)
+        OpenVault_Detach()
     }
 }
 Test("KL_Mig durability: failed FlushFileBuffers cannot publish a stage (AHK-077)",
@@ -916,10 +840,10 @@ Test("KL_Mig durability: failed FlushFileBuffers cannot publish a stage (AHK-077
 _KLMig_ClosedStageSizeMismatchPreservesSource() {
     _KLMig_Reset()
     original := _KLMig_WriteLedger(["validated source"])
-    KL_Enc_SetEnabled(true)
+    OpenVault_Attach()
     KLMigration.size_fn := (*) => 0
     try {
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false))
+        AssertTrue(KL_Mig_Start(false))
         _KLMig_Drain()
         AssertEqual(original, FileRead(Keystats.data_sql_path, "UTF-8"),
             "a closed stage whose size disagrees with counted writes must not replace data.sql")
@@ -928,7 +852,7 @@ _KLMig_ClosedStageSizeMismatchPreservesSource() {
     } finally {
         KLMigration.size_fn := 0
         KL_Mig_Cancel()
-        KL_Enc_SetEnabled(false)
+        OpenVault_Detach()
     }
 }
 Test("KL_Mig durability: closed-stage validation gates the atomic move (AHK-077)",
@@ -959,7 +883,6 @@ _KLMig_WithVault(Body) {
     } finally {
         try KL_Mig_Cancel()
         KL_Vault_ResetForTest()
-        KL_Enc_SetEnabled(false)
         _KLMig_Reset()
         DirDelete(Root, true)
     }
@@ -970,17 +893,14 @@ _KLMig_VaultSealsEveryForm() {
 }
 _KLMig_VaultSealsEveryFormBody() {
     texts := ["hello world", "it's a; test -- (really), 'x'", "line one`nline two"]
-    _KLMig_WriteLedger(texts)
-    ; The first pass leaves version 1, as a driver without a vault wrote it
-    KL_Enc_SetEnabled(true)
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
-    _KLMig_Drain()
-    AssertTrue(InStr(FileRead(Keystats.data_sql_path, "UTF-8"), KL_ENC_MARKER . KL_ENC_SEPARATOR) > 0)
+    ledger := _KLMig_WriteLedger(texts)
+    ; The first row is version 1, as a driver without a vault wrote it
+    ledger := StrReplace(ledger, KL_SqlStr(texts[1]), KL_SqlStr(OpenVault_FormerSeal(1, texts[1])))
+    FileDelete(Keystats.data_sql_path)
+    FileAppend(ledger, Keystats.data_sql_path, "UTF-8")
+    FileAppend("on", KL_Mig_MarkerPath(), "UTF-8")
     AssertTrue(KL_Vault_Create(&Reason) != "", "the vault is created: " . Reason)
-    KL_Enc_SetEnabled(false)
-    AssertTrue(KL_Enc_IsEnabled(), "a vault stays on whatever the toggle says")
     AssertTrue(KL_Mig_SyncToPosture(), "the posture sync starts the vault pass")
-    AssertEqual(KL_MIG_MODE_VAULT, KLMigration.mode)
     _KLMig_Drain()
     after := FileRead(Keystats.data_sql_path, "UTF-8")
     AssertTrue(!InStr(after, KL_ENC_MARKER . KL_ENC_SEPARATOR), "no version 1 value is left")
@@ -999,14 +919,13 @@ _KLMig_VaultKeepsForeignKeys() {
     _KLMig_WithVault(_KLMig_VaultKeepsForeignKeysBody)
 }
 _KLMig_VaultKeepsForeignKeysBody() {
-    _KLMig_WriteLedger(["from another machine"])
-    KL_Enc_SetEnabled(true)
-    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
-    _KLMig_Drain()
-    stored := _KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text")
+    stored := OpenVault_FormerSeal(1, "from another machine")
+    ledger := StrReplace(_KLMig_WriteLedger(["from another machine"]), KL_SqlStr("from another machine"), KL_SqlStr(stored))
+    FileDelete(Keystats.data_sql_path)
+    FileAppend(ledger, Keystats.data_sql_path, "UTF-8")
     KL_Enc_SetMachineIdOverride("11111111-1111-1111-1111-111111111111")
     KL_Vault_Create(&Reason)
-    AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+    AssertTrue(KL_Mig_Start(false))
     _KLMig_Drain()
     AssertEqual(stored, _KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text"),
         "a value this machine cannot open is kept, not lost")
@@ -1027,17 +946,18 @@ _KLMig_VaultResumesBody() {
     Saved := KL_MIG_STATEMENTS_PER_SLICE
     try {
         KL_MIG_STATEMENTS_PER_SLICE := 5
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+        AssertTrue(KL_Mig_Start(false))
         AssertTrue(KL_Mig_Slice(), "the pass is not finished")
         KL_Mig_Cancel()
         AssertTrue(FileExist(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX) != "", "the stop is recorded")
         ; The ledger grows between the two sessions
         FileAppend("BEGIN TRANSACTION;`n" . _KLMig_TypingSql("after the stop") . "`nCOMMIT;`n",
             Keystats.data_sql_path, "UTF-8")
-        AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
-        AssertTrue(KLMigration.sourceBytesDone > 0, "the second session goes on from the first")
+        AssertTrue(KL_Mig_Start(false))
+        AssertTrue(KLMigration.scanned > 0, "the second session goes on from the first")
         _KLMig_Drain()
     } finally KL_MIG_STATEMENTS_PER_SLICE := Saved
+    AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker(), "the second session ends the pass")
     after := FileRead(Keystats.data_sql_path, "UTF-8")
     for index, text in texts
         AssertEqual(text, KL_Enc_Decrypt(_KLMig_FieldOf(after, index, "text")), "row " . index)
@@ -1059,15 +979,15 @@ _KLMig_VaultRestartsOnAnotherLedgerBody() {
     try {
         ; PRAGMA, BEGIN and three rows, so the resume point covers typed text
         KL_MIG_STATEMENTS_PER_SLICE := 5
-        KL_Mig_Start(KL_MIG_MODE_VAULT, false)
+        KL_Mig_Start(false)
         KL_Mig_Slice()
         KL_Mig_Cancel()
         AssertTrue(FileExist(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX) != "", "the stop is recorded")
         ; A sync tool puts another generation of the file in place
         FileDelete(Keystats.data_sql_path)
         _KLMig_WriteLedger(["other one", "other two", "other three", "other four"])
-        KL_Mig_Start(KL_MIG_MODE_VAULT, false)
-        AssertEqual(0, KLMigration.sourceBytesDone, "the resume point of another file is not used")
+        KL_Mig_Start(false)
+        AssertEqual(0, KLMigration.scanned, "the resume point of another file is not used")
         _KLMig_Drain()
     } finally KL_MIG_STATEMENTS_PER_SLICE := Saved
     AssertEqual("other one", KL_Enc_Decrypt(_KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text")))
@@ -1082,7 +1002,7 @@ _KLMig_LockedVaultRunsNoPassBody() {
     before := FileRead(Keystats.data_sql_path, "UTF-8")
     _KL_Vault_Lock("needs-recovery")
     AssertFalse(KL_Mig_SyncToPosture())
-    AssertFalse(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+    AssertFalse(KL_Mig_Start(false))
     AssertEqual(before, FileRead(Keystats.data_sql_path, "UTF-8"))
 }
 Test("KL_Mig vault: a locked vault runs no pass (vault-migration)", _KLMig_LockedVaultRunsNoPass)

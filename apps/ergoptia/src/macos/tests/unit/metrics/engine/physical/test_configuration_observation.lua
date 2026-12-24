@@ -8,14 +8,13 @@ local function with_core(callback)
 		"metrics.engine.capture.physical_accounting_mode", "shortcuts.adapters.physical_observation_clock",
 		"metrics.engine.capture.physical_configuration_observation", "metrics.engine.privacy.text_cipher",
 		"metrics.engine.privacy.text_migration", "metrics.adapters.kc_bridge" }, function()
-		local encrypted, available, migrating = false, true, false
+		local migrating = false
 		package.loaded["metrics.engine.privacy.text_cipher"] = {
 			vault_state = function() return "absent" end,
-			set_enabled = function(value) encrypted = value; return true end,
-			prepare_roi_encryption = function() return true end,
-			abandon_roi_encryption = function() return true end,
-			is_enabled = function() return encrypted end,
-			is_available = function() return available end,
+			is_enabled = function() return false end,
+			is_waiting = function() return false end,
+			is_sealing = function() return false end,
+			set_never_clear = function() end,
 		}
 		package.loaded["metrics.engine.privacy.text_migration"] = { is_running = function() return migrating end }
 		package.loaded["metrics.adapters.kc_bridge"] = { init = function() return true end }
@@ -24,7 +23,6 @@ local function with_core(callback)
 		hs.timer.absoluteTime = function() now, reads = now + 1, reads + 1; return now end
 		local controls = { time = function(value) now = value end, reads = function() return reads end,
 			clock = function(reader) hs.timer.absoluteTime = reader end,
-			available = function(value) available = value end,
 			migrating = function(value) migrating = value end }
 		callback(core, controls)
 	end)
@@ -105,12 +103,9 @@ helpers.describe("dormant physical configuration observations", function()
 			local ok, token = subscribe(core, owner, function(record) records[#records + 1] = record; return true end)
 			helpers.assert_true(ok)
 			local config = core.configuration_snapshot()
-			config.options.encrypt, config.cipher_enabled = true, true
 			config.disabled_apps = {{ bundleID = "scope.app" }}
 			config.private_filter_enabled, config.secure_field_filter_enabled, config.system_auth_filter_enabled = false, false, false
-			controls.available(false)
-			helpers.assert_eq(core.apply_configuration(config), false); helpers.assert_eq(#records, 1)
-			controls.available(true); controls.migrating(true)
+			controls.migrating(true)
 			helpers.assert_eq(core.apply_configuration(config), false); helpers.assert_eq(#records, 1)
 			controls.migrating(false)
 			helpers.assert_true(core.apply_configuration(config)); helpers.assert_eq(#records, 2)
@@ -364,28 +359,23 @@ helpers.describe("physical configuration validated bound transactions", function
 	end
 
 	for _, kind in ipairs({ "cycle", "selector", "metatable" }) do
-		helpers.it("refuses bound apply " .. kind .. " before foreign posture work or partial option mutation", function()
+		helpers.it("refuses bound apply " .. kind .. " before any partial option mutation", function()
 			with_core(function(core)
-				local calls, owner, posture_calls = 0, {}, 0
+				local calls, owner = 0, {}
 				local ok, token = subscribe(core, owner, function() calls = calls + 1; return true end)
 				helpers.assert_true(ok)
 				local prior, candidate = core.configuration_snapshot(), core.configuration_snapshot()
-				candidate.options.encrypt, candidate.cipher_enabled = true, true
 				candidate.options.marker = "must.not.commit"
 				if kind == "cycle" then
 					local cycle = {}; cycle.self = cycle
 					candidate.disabled_apps = {{ bundleID = "invalid", extra = cycle }}
 				elseif kind == "selector" then candidate.disabled_apps = {{ bundleID = 42 }}
 				else
-					candidate.options = setmetatable({ encrypt = true }, {
+					candidate.options = setmetatable({ marker = true }, {
 						__pairs = function() error("caller options metamethod must not execute") end })
 				end
-				local cipher = package.loaded["metrics.engine.privacy.text_cipher"]
-				local original_set = cipher.set_enabled
-				cipher.set_enabled = function(value) posture_calls = posture_calls + 1; original_set(value) end
 				local accepted = pcall(core.apply_configuration, candidate)
 				helpers.assert_eq(accepted, false)
-				helpers.assert_eq(posture_calls, 0, "Invalid candidate must be refused before encryption changes")
 				helpers.assert_eq(core.configuration_snapshot(), prior)
 				helpers.assert_eq(calls, 1)
 				core.set_private_filter_enabled(false)
@@ -395,38 +385,35 @@ helpers.describe("physical configuration validated bound transactions", function
 		end)
 	end
 
-	for _, foreign in ipairs({ "set_enabled", "is_available", "is_running" }) do
-		helpers.it("copies its bound apply candidate before foreign " .. foreign .. " can mutate caller aliases", function()
-			with_core(function(core)
-				local records, owner = {}, {}
-				local ok, token = subscribe(core, owner, function(record) records[#records + 1] = record; return true end)
-				helpers.assert_true(ok)
-				local candidate = core.configuration_snapshot()
-				candidate.options.encrypt, candidate.cipher_enabled = true, true
-				candidate.disabled_apps = {{ name = "Entry label", bundleID = "entry.app" }}
-				candidate.private_filter_enabled, candidate.secure_field_filter_enabled, candidate.system_auth_filter_enabled = false, false, false
-				local object = package.loaded[foreign == "is_running" and "metrics.engine.privacy.text_migration" or "metrics.engine.privacy.text_cipher"]
-				local original = object[foreign]
-				object[foreign] = function(...)
-					candidate.disabled_apps[1].bundleID = "mutated.by.foreign.callback"
-					candidate.options.encrypt = false
-					candidate.private_filter_enabled, candidate.secure_field_filter_enabled, candidate.system_auth_filter_enabled = true, true, true
-					return original(...)
-				end
-				helpers.assert_true(core.apply_configuration(candidate))
-				helpers.assert_eq(#records, 2)
-				helpers.assert_eq(records[2], { kind = "physical_configuration", revision = 2, at = 102,
-					private_filter_enabled = false, secure_field_filter_enabled = false,
-					system_auth_filter_enabled = false, disabled_apps = {{ bundleID = "entry.app" }} })
-				local committed = core.configuration_snapshot()
-				helpers.assert_eq(committed.options.encrypt, true)
-				helpers.assert_eq(committed.cipher_enabled, true)
-				helpers.assert_eq(committed.disabled_apps[1].bundleID, "entry.app")
-				helpers.assert_eq(committed.disabled_apps[1].name, "Entry label")
-				helpers.assert_true(core.unbind_physical_configuration_observer(owner, token))
-			end)
+	helpers.it("copies its bound apply candidate before foreign work can mutate caller aliases", function()
+		with_core(function(core)
+			local records, owner = {}, {}
+			local ok, token = subscribe(core, owner, function(record) records[#records + 1] = record; return true end)
+			helpers.assert_true(ok)
+			local candidate = core.configuration_snapshot()
+			candidate.options.marker = "requested"
+			candidate.disabled_apps = {{ name = "Entry label", bundleID = "entry.app" }}
+			candidate.private_filter_enabled, candidate.secure_field_filter_enabled, candidate.system_auth_filter_enabled = false, false, false
+			local object = package.loaded["metrics.engine.privacy.text_migration"]
+			local original = object.is_running
+			object.is_running = function(...)
+				candidate.disabled_apps[1].bundleID = "mutated.by.foreign.callback"
+				candidate.options.marker = "mutated"
+				candidate.private_filter_enabled, candidate.secure_field_filter_enabled, candidate.system_auth_filter_enabled = true, true, true
+				return original(...)
+			end
+			helpers.assert_true(core.apply_configuration(candidate))
+			helpers.assert_eq(#records, 2)
+			helpers.assert_eq(records[2], { kind = "physical_configuration", revision = 2, at = 102,
+				private_filter_enabled = false, secure_field_filter_enabled = false,
+				system_auth_filter_enabled = false, disabled_apps = {{ bundleID = "entry.app" }} })
+			local committed = core.configuration_snapshot()
+			helpers.assert_eq(committed.options.marker, "requested")
+			helpers.assert_eq(committed.disabled_apps[1].bundleID, "entry.app")
+			helpers.assert_eq(committed.disabled_apps[1].name, "Entry label")
+			helpers.assert_true(core.unbind_physical_configuration_observer(owner, token))
 		end)
-	end
+	end)
 end)
 
 

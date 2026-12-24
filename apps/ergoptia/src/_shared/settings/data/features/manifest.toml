@@ -2420,14 +2420,16 @@ family = "setting"
 type = "boolean"
 description_key = "menu.metrics.system_auth_filter_enabled"
 
+# No menu row: the update sets it for whoever had turned encryption on before the
+# metrics vault existed (config migration v31_to_v32).
 [[features.metrics]]
-id = "encrypt"
+id = "never_clear"
 requires = { macos = ["karabiner"], linux = ["evdev"], windows = ["webview2"] }
 default = false
 recommended = false
 family = "setting"
 type = "boolean"
-description_key = "menu.metrics.encrypt_toggle"
+description_key = "menu.metrics.never_clear"
 
 # Applications whose typing is never recorded. The element is that OS's own
 # application identity (executable name, bundle identifier), so only the key

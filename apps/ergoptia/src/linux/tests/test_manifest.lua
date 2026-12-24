@@ -805,7 +805,6 @@ local MODULES = {
 	"tests.unit.metrics.engine.privacy.test_text_crypto",
 	"tests.unit.metrics.engine.privacy.test_vault",
 	"tests.unit.metrics.engine.privacy.test_vault_migration",
-	"tests.unit.metrics.engine.privacy.test_cipher_posture",
 	"tests.unit.metrics.engine.privacy.test_text_migration",
 	"tests.unit.metrics.engine.privacy.test_transfer_host",
 	"tests.unit.metrics.engine.privacy.test_window_titles",

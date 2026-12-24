@@ -483,7 +483,7 @@
 				"metrics.private_filter_enabled",
 				"metrics.secure_filter_enabled",
 				"metrics.system_auth_filter_enabled",
-				"metrics.encrypt",
+				"metrics.never_clear",
 				"metrics.wpm_widget_visible",
 				"metrics.wpm_widget_colors",
 				"metrics.wpm_widget_graph",

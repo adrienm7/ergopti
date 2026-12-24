@@ -38,10 +38,6 @@ global _MET_STATE_GETTERS := Map(
 	"metrics_filter_private",  () => MetricsFilters.private_browsing,
 	"metrics_filter_secure",   () => MetricsFilters.secure_field,
 	"metrics_filter_sysauth",  () => MetricsFilters.system_auth,
-	; The encryption row became `check` on 2026-08-07, so its tick is read here
-	; instead of being set by a handler.
-	"metrics_encrypt_enabled", () => KL_Enc_IsEnabled(),
-	"metrics_vault_absent",    () => KL_VaultMenu_Absent(),
 )
 
 ; Build the « 📊 Métriques » submenu. The caller publishes the completed tree
@@ -72,7 +68,6 @@ BuildMetricsMenu() {
 		MenuCommand.FILTER_PRIVATE,  ToggleFilterPrivate,
 		MenuCommand.FILTER_SECURE,   ToggleFilterSecureField,
 		MenuCommand.FILTER_SYSAUTH,  ToggleFilterSystemAuth,
-		"encryption",         ToggleAtRestEncryption,
 		MenuCommand.VAULT_SHOW_CODE, KL_VaultMenu_ShowNewCode,
 		MenuCommand.VAULT_TRANSFER, KL_VaultMenu_Transfer,
 		MenuCommand.VAULT_IMPORT,   KL_VaultMenu_Import,
@@ -84,9 +79,10 @@ BuildMetricsMenu() {
 	)
 		Commands[Id] := Handler
 
-	; Only the app-exclusion count requires a computed label.
+	; Rows whose label, or whose presence, is computed.
 	ListProviders := Map(
-		"exclude_apps", (*) => _MET_ExcludeAppsRows(_MET_STATE_GETTERS)
+		"exclude_apps", (*) => _MET_ExcludeAppsRows(_MET_STATE_GETTERS),
+		MenuCommand.VAULT_NOTICE, (*) => KL_VaultMenu_NoticeRows()
 	)
 
 	return MenuRenderer_Build("metrics_menu", "Metrics", DynHandlers, "", ListProviders, Commands, _MET_STATE_GETTERS)

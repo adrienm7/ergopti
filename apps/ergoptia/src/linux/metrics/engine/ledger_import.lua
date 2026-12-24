@@ -68,6 +68,10 @@ M.IMPORT_BYTES_PER_STEP = Timings.count("limits", "ledger_import_step_bytes")
 --- Meta key marking a device whose raw rows are ahead of its aggregates.
 M.PENDING_PREFIX = "linux_ledger_import_pending:"
 
+--- Meta key of a device with sealed rows no key opens here; its value is the keys
+--- that were tried (text_cipher.readable_keys).
+M.UNREAD_PREFIX = "linux_ledger_unread:"
+
 local DIGEST_PATTERN = "^" .. string.rep("%x", 64) .. "$"
 
 --- The OS names the shared devices table admits.
@@ -283,7 +287,7 @@ end
 ---   store { query_rows, exec_sql },
 ---   fs { list(path), read(path) -> content, status, stat(path) -> { size, ino, mtime }|nil,
 ---        read_range(path, offset, length) -> string|nil },
----   digest_stream fun():table|nil, rebuild fun(device_id):string|nil,string|nil,
+---   digest_stream fun():table|nil, rebuild fun(device_id):string,number, readable_keys fun():string,
 ---   now_ts fun():string, logger table }
 --- @return table importer
 function M.new(opts)
@@ -415,12 +419,20 @@ function M.new(opts)
 		local is_pending, readable = pending(device_id)
 		if not readable then return "failed" end
 		if not is_pending then return "idle" end
-		local ok, sql, reason = pcall(opts.rebuild, device_id)
+		local ok, sql, unread = pcall(opts.rebuild, device_id)
 		if not ok or type(sql) ~= "string" then
-			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and reason or sql) .. ")")
+			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and unread or sql) .. ")")
 			return "failed"
 		end
-		local script = "BEGIN IMMEDIATE;\n" .. sql .. "\n"
+		local unread_key = SqliteCommand.escape_literal(M.UNREAD_PREFIX .. device_id)
+		local mark = string.format("DELETE FROM meta WHERE key='%s';\n", unread_key)
+		if unread > 0 then
+			logger.warn(LOG, "Device %s: %d sealed row(s) no key opens here; the recovery code of its vault opens them.",
+				device_id, unread)
+			mark = string.format("INSERT OR REPLACE INTO meta(key,value) VALUES('%s','%s');\n", unread_key,
+				SqliteCommand.escape_literal(opts.readable_keys()))
+		end
+		local script = "BEGIN IMMEDIATE;\n" .. sql .. "\n" .. mark
 			.. string.format("DELETE FROM meta WHERE key='%s';\n", SqliteCommand.escape_literal(M.PENDING_PREFIX .. device_id))
 			.. Queries.render("meta.rev_bump", "cli_json") .. "\nCOMMIT;"
 		if store.exec_sql(script) ~= true then
@@ -447,6 +459,15 @@ function M.new(opts)
 		return { name = obj.name == nil and "?" or text(obj.name), os = obj.os,
 			os_version = text(obj.os_version), host_signature = text(obj.host_signature),
 			created_at = type(obj.created_at) == "string" and obj.created_at or opts.now_ts() }
+	end
+
+	--- Asks for another reading of the devices with sealed rows, when this device
+	--- holds other keys than at the last one.
+	--- @return boolean asked False when the store refused.
+	function self:reread()
+		return store.exec_sql(string.format("INSERT OR REPLACE INTO meta(key,value) SELECT '%s'||substr(key,%d),'1' FROM meta "
+			.. "WHERE substr(key,1,%d)='%s' AND value<>'%s';", M.PENDING_PREFIX, #M.UNREAD_PREFIX + 1, #M.UNREAD_PREFIX,
+			M.UNREAD_PREFIX, SqliteCommand.escape_literal(opts.readable_keys()))) == true
 	end
 
 	--- Advances every foreign device by one bounded slice.

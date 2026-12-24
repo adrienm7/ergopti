@@ -381,7 +381,7 @@
 				"private_filter_enabled": { "type": "boolean" },
 				"secure_filter_enabled": { "type": "boolean" },
 				"system_auth_filter_enabled": { "type": "boolean" },
-				"encrypt": { "type": "boolean" },
+				"never_clear": { "type": "boolean" },
 				"disabled_apps": { "type": "array", "items": { "type": "string" } },
 				"wpm_widget_visible": { "type": "boolean" },
 				"wpm_widget_colors": { "type": "boolean" },

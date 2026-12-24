@@ -465,36 +465,6 @@
 			"verdict": "self_explained",
 			"why": "nested under the widget it places; the widget itself shows the done button"
 		},
-		"metrics_menu.encryption": {
-			"verdict": "needs_help",
-			"why": "« ROI » is jargon, and the row does not say that the typed text can no longer be read back",
-			"help": {
-				"label_key": "menu.metrics.encrypt_toggle",
-				"before": {
-					"ar": "تشفير النص المكتوب (ROI: المجاميع العددية فقط)",
-					"cs": "Šifrovat psaný text (ROI: pouze číselné součty)",
-					"da": "Kryptér indtastet tekst (ROI: kun numeriske summer)",
-					"de": "Eingabetext verschlüsseln (ROI: nur numerische Summen)",
-					"en": "Encrypt typing text (ROI: numeric totals only)",
-					"es": "Cifrar texto escrito (ROI: solo totales numéricos)",
-					"fr": "Chiffrer le texte saisi (ROI : totaux numériques uniquement)",
-					"he": "הצפנת טקסט מוקלד (ROI: סכומים מספריים בלבד)",
-					"hi": "टाइप किए गए पाठ को एन्क्रिप्ट करें (ROI: केवल संख्यात्मक कुल)",
-					"it": "Cifra il testo digitato (ROI: solo totali numerici)",
-					"ja": "入力テキストを暗号化（ROI：数値の合計のみ）",
-					"ko": "입력 텍스트 암호화 (ROI: 숫자 합계만)",
-					"nl": "Getypte tekst versleutelen (ROI: alleen numerieke totalen)",
-					"no": "Krypter skrevet tekst (ROI: kun numeriske summer)",
-					"pl": "Szyfruj wpisywany tekst (ROI: tylko sumy liczbowe)",
-					"pt": "Criptografar texto digitado (ROI: só totais numéricos)",
-					"ru": "Шифровать вводимый текст (ROI: только числовые итоги)",
-					"sv": "Kryptera skriven text (ROI: endast numeriska totalsummor)",
-					"tr": "Yazılan metni şifrele (ROI: yalnızca sayısal toplamlar)",
-					"uk": "Шифрувати введений текст (ROI: лише числові підсумки)",
-					"zh": "加密输入文本（ROI：仅数值合计）"
-				}
-			}
-		},
 		"metrics_menu.filter_private": {
 			"verdict": "self_explained",
 			"why": "names what is not counted"

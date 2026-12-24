@@ -53,8 +53,7 @@ class KLMigrationReader {
 
 ; The check of one finished stage, which lives in KLMigration.check.
 class KLMigrationCheck {
-	__New(sourcePath, stagePath, mode) {
-		this.mode := mode
+	__New(sourcePath, stagePath) {
 		this.source := KLMigrationReader(sourcePath)
 		try this.stage := KLMigrationReader(stagePath)
 		catch as err {
@@ -72,7 +71,7 @@ class KLMigrationCheck {
 				; Both ended: what follows the last statement is copied as it is
 				return StrLen(original) = StrLen(staged)
 					&& FSSameText(this.source.buffer, this.stage.buffer) ? "done" : "failed"
-			if !FSSameText(original, staged) && !_KL_Mig_Holds(original, staged, this.mode)
+			if !FSSameText(original, staged) && !_KL_Mig_Holds(original, staged)
 				return "failed"
 		}
 		return "more"
@@ -84,36 +83,31 @@ class KLMigrationCheck {
 }
 
 ; Whether a converted statement holds everything the ledger's one does.
-; @param mode String The direction of the pass, one of the KL_MIG_MODE_*.
-_KL_Mig_Holds(original, staged, mode) {
-	Old := _KL_Mig_ParseRow(original, mode), New := _KL_Mig_ParseRow(staged, mode)
+_KL_Mig_Holds(original, staged) {
+	Old := _KL_Mig_ParseRow(original), New := _KL_Mig_ParseRow(staged)
 	if (!IsObject(Old) || !IsObject(New) || Old.fields.Length != New.fields.Length
 			|| !FSSameText(SubStr(original, 1, Old.valuesOpen), SubStr(staged, 1, New.valuesOpen))
 			|| !FSSameText(SubStr(original, Old.valuesClose), SubStr(staged, New.valuesClose)))
 		return false
 	Converted := Map()
-	for _, spec in KL_MIG_TABLES[Old.table]
-		Converted[_KL_Mig_IndexOf(Old.columns, spec[1])] := true
+	for _, name in KL_MIG_TABLES[Old.table]
+		Converted[_KL_Mig_IndexOf(Old.columns, name)] := true
 	for index, field in Old.fields {
 		if !FSSameText(field, New.fields[index])
-				&& !(Converted.Has(index) && _KL_Mig_OpensTo(New.fields[index], field, mode))
+				&& !(Converted.Has(index) && _KL_Mig_OpensTo(New.fields[index], field))
 			return false
 	}
 	return true
 }
 
-; Whether one of two literals is the sealed form a pass gives or removes, and opens
-; to the text of the other.
-_KL_Mig_OpensTo(staged, original, mode) {
-	try after := _KL_Mig_Unquote(Trim(staged)), before := _KL_Mig_Unquote(Trim(original))
+; Whether the first literal is the sealed form of the text the second one holds.
+_KL_Mig_OpensTo(staged, original) {
+	try sealed := _KL_Mig_Unquote(Trim(staged)), plain := _KL_Mig_Unquote(Trim(original))
 	catch
 		return false
-	Reverse := mode = KL_MIG_MODE_DECRYPT
-	sealed := Reverse ? before : after, plain := Reverse ? after : before
-	if !(mode = KL_MIG_MODE_VAULT ? KL_Vault_IsEnvelope(sealed) : KL_Enc_IsEncrypted(sealed))
+	if !KL_Vault_IsEnvelope(sealed)
 		return false
-	; What a reverse pass restored can look like an envelope and is still plain text
-	if (!Reverse && KL_Enc_IsVersion1(plain))
+	if KL_Enc_IsVersion1(plain)
 		plain := KL_Enc_Decrypt(plain)
 	return StrLen(plain) > 0 && FSSameText(plain, KL_Enc_Decrypt(sealed))
 }

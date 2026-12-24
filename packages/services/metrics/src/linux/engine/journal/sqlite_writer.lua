@@ -351,12 +351,9 @@ end
 --- @param name string Catalogue name of the INSERT.
 --- @param table_name string One of the plan's sealed tables.
 --- @param params table The row's values, changed in place.
---- @return string|nil sql nil when a text cannot be sealed: the row is not written in clear.
+--- @return string sql
 local function _render_sealed(name, table_name, params)
-	if not MigrationPlan.seal_row(TextCipher, table_name, params.device_id, params.id, params) then
-		Logger.error(LOG, "At-rest encryption failed — %s row %d dropped rather than stored in clear.", table_name, params.id)
-		return nil
-	end
+	MigrationPlan.seal_row(TextCipher, table_name, params.device_id, params.id, params)
 	return _render_event(name, "cli_json", params)
 end
 
@@ -1039,13 +1036,6 @@ _raw_sql.typing = function(device_id, events, first_id, derived)
 		if not text_id or not json_id then return nil end
 		local enc_text = TextCipher.encrypt(device_id, text_id, raw_text)
 		local enc_json = TextCipher.encrypt(device_id, json_id, raw_json)
-		if enc_text == nil or enc_json == nil then
-			-- Encryption is on but could not run. Storing the plaintext would
-			-- silently defeat the setting the user turned on, so drop the batch.
-			Logger.error(LOG, "At-rest encryption failed — %d typing event(s) dropped rather than stored in clear.",
-				#events)
-			return false
-		end
 
 		-- WPM is a fractional rate in a REAL column, not an integer counter. The
 		-- pointer activity is since the application's previous row (pointer_metrics).
@@ -2157,13 +2147,6 @@ function M.start_flush(device_id, payload)
 	payload.raw.av = payload.raw.av or {}
 	payload.raw.roi = payload.raw.roi or {}
 	array(payload.raw.roi)
-	-- New ROI text cannot enter an owned persistence operation under encryption.
-	-- Historical ledger rows keep the capture policy under which they were saved.
-	if not require("metrics.engine.privacy.roi_policy").current() then
-		for index = #payload.raw.roi, 1, -1 do
-			if payload.raw.roi[index].kind ~= "roi_snapshot" then table.remove(payload.raw.roi, index) end
-		end
-	end
 	-- Media rows need the admitted policy and the tap threshold their holds are split by.
 	if #payload.raw.media > 0 and (not M.media_available() or type(payload.media_threshold_ms) ~= "number") then
 		return nil
