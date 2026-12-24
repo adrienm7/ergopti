@@ -553,3 +553,72 @@ helpers.describe("LLM setting pause reads", function()
 		end
 	end)
 end)
+
+helpers.describe("LLM setting diagnostics ownership", function()
+	helpers.it("logs every line under the settings module", function()
+		H.run({}, function(env)
+			env.manager.apply_setting_transaction(opts(12))
+			env.manager.apply_setting_transaction(nil)
+			local names = {}
+			for name in pairs(env.modules) do names[#names + 1] = name end
+			helpers.assert_eq(table.concat(names, ","), "menu_llm.settings")
+		end)
+	end)
+
+	helpers.it("stops at the first refusal without reaching for the missing owner", function()
+		H.run({}, function(env)
+			env.keymap.get_llm_runtime_setting = nil
+			env.manager.apply_setting_transaction(opts(3))
+			helpers.assert_eq(#env.logs, 1)
+			helpers.assert_eq(#env.labels, 0)
+			helpers.assert_eq(env.manager.setting_snapshot(KEY), nil)
+			helpers.assert_eq(#env.labels, 0)
+		end)
+		H.run({ deps = { save_prefs = false } }, function(env)
+			env.manager.apply_setting_transaction(opts(12))
+			for _, label in ipairs(env.labels) do
+				helpers.assert_true(label:find("preference", 1, true) == nil, label)
+			end
+		end)
+		H.run({}, function(env)
+			env.manager.setting_snapshot(KEY)
+			helpers.assert_eq(env.labels[1], "LLM display runtime snapshot")
+		end)
+	end)
+
+	helpers.it("admits an odd context length", function()
+		H.run({}, function(env)
+			helpers.assert_eq(env.manager.apply_setting_transaction(
+				{ key = "llm_context_length", value = 301, runtime_fn = "set_llm_context_length" }), true)
+		end)
+	end)
+
+	helpers.it("retries only the boundary still owed, not the ones already settled", function()
+		H.run({}, function(env)
+			local broken = true
+			env.behaviour.menu = function() return false end
+			env.behaviour[SETTER] = function(value)
+				env.runtime.llm_max_words = value
+				return not broken or value == 12
+			end
+			env.behaviour.menu = function() env.behaviour.menu = nil; return false end
+			helpers.assert_eq(env.manager.apply_setting_transaction(opts(12)), false)
+			broken = false
+			env.clear()
+			helpers.assert_eq(env.manager.apply_setting_transaction(opts(nil, { publish_setting = false })), true)
+			helpers.assert_eq(table.concat(env.events, ","), "set_llm_max_words,set_llm_max_words,save,menu")
+		end)
+	end)
+
+	helpers.it("retires each compensation once it settles while another boundary stays owed", function()
+		H.run({}, function(env)
+			env.native.llm_max_words = 5
+			local menus = 0
+			env.behaviour.menu = function() menus = menus + 1; return false end
+			helpers.assert_eq(env.manager.apply_setting_transaction(opts(12)), false)
+			env.clear()
+			helpers.assert_eq(env.manager.apply_setting_transaction(opts(3)), false)
+			helpers.assert_eq(table.concat(env.events, ","), "menu", "only the menu is still owed")
+		end)
+	end)
+end)

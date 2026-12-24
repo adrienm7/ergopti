@@ -66,7 +66,7 @@ function M.run(options, body)
 	options = options or {}
 	helpers.with_fresh_modules(MODULES, function()
 		local env = {
-			events = {}, logs = {}, labels = {}, prompts = {}, notes = {}, deleted = {},
+			events = {}, logs = {}, labels = {}, modules = {}, prompts = {}, notes = {}, deleted = {},
 			native = options.storage or {}, raw = options.raw, button = options.button or "button.ok",
 			behaviour = {},
 		}
@@ -82,13 +82,17 @@ function M.run(options, body)
 		package.loaded["ai.engine"] = { DEFAULT_STATE = defaults }
 
 		local logger = {
-			callback = function(_, label, fn, ...)
+			callback = function(module, label, fn, ...)
+				env.modules[module] = true
 				env.labels[#env.labels + 1] = label
 				return pcall(fn, ...)
 			end,
 		}
 		for _, level in ipairs({ "debug", "info", "warn", "error", "start", "success", "trace", "done" }) do
-			logger[level] = function(_, ...) log(level, ...) end
+			logger[level] = function(module, ...)
+				env.modules[module] = true
+				log(level, ...)
+			end
 		end
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.i18n.engine.i18n"] = {
@@ -110,7 +114,8 @@ function M.run(options, body)
 			end,
 		}
 		package.loaded["core.fs.adapters.storage"] = {
-			get = function(key) return copy(env.native[key]) end,
+			-- Returned as stored: a copy would not preserve an array border.
+			get = function(key) return env.native[key] end,
 			read_exact = function(key)
 				event("read", key)
 				if env.behaviour.read then return env.behaviour.read(key) end

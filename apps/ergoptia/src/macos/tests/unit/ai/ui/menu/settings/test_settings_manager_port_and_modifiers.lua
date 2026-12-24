@@ -272,3 +272,28 @@ helpers.describe("modifier pickers", function()
 		end)
 	end)
 end)
+
+helpers.describe("modifier array edges and reset settlement", function()
+	helpers.it("refuses a non-integer or non-positive index even when the count matches the length", function()
+		for _, extra in ipairs({ 1.5, 0, -1 }) do
+			local stored = { "cmd", nil, "shift" }
+			stored[extra] = "alt"
+			picker("build_nav_modifier_menu", { storage = { llm_nav_modifiers = stored } }, function(env, rows)
+				helpers.assert_eq(checked_indexes(rows), "5=true", tostring(extra))
+				helpers.assert_eq(#env.logs, 1)
+			end)
+		end
+		picker("build_nav_modifier_menu", { storage = { llm_nav_modifiers = { "cmd", nil, "shift" } } }, function(env)
+			helpers.assert_eq(#env.logs, 1)
+		end)
+	end)
+
+	helpers.it("keeps a refused reset write refused on a repeated commit", function()
+		port({ set_result = function() return false end }, function(env)
+			local commit
+			env.manager.reset_mlx_port(function(_, c) commit = c; return true end)
+			helpers.assert_eq(commit(), false)
+			helpers.assert_eq(commit(), false)
+		end)
+	end)
+end)

@@ -411,6 +411,70 @@ helpers.describe("startup settlement: a requirement task that retires later", fu
 		end)
 	end)
 
+	helpers.it("keeps the predictions locked until the task retired", function()
+		with_startup(function(f)
+			f.boot()
+			f.fire(1)
+			f.forget()
+			f.answers.pause_requirements = false
+			f.arguments.mlx_check[3]("exit 3")
+			helpers.assert_eq(f.take_calls(),
+				{ "timer.cancel 0.5", "timer.cancel 3", "pause_requirements", "observe" })
+			f.answers.pause_requirements = nil
+			f.retired()
+			f.answers["lock.release"] = Fixture.raises("lease lost")
+			f.forget()
+			f.fire(0)
+			helpers.assert_eq(f.take_calls(), { "timer.cancel 0", "pause_requirements", "lock.release" })
+			helpers.assert_eq(f.take_lines(),
+				{ "error Startup timer 'settlement' callback failed: lease lost." })
+		end)
+	end)
+
+	helpers.it("cancels the handoff timer of a pause, and finishes on resume", function()
+		with_startup(function(f)
+			fail_unsettled(f)
+			f.answers.pause_requirements = nil
+			f.retired()
+			f.forget()
+			helpers.assert_eq(f.owner.pause(), true)
+			helpers.assert_eq(f.take_calls(), { "timer.cancel 0", "pause_requirements" })
+			helpers.assert_eq(f.owner.resume(), true)
+			helpers.assert_eq(f.idle(), true)
+		end)
+	end)
+
+	helpers.it("arms no handoff for a retirement that lands under a pause", function()
+		with_startup(function(f)
+			fail_unsettled(f)
+			f.answers.unobserve = false
+			helpers.assert_eq(f.owner.pause(), false)
+			f.answers.unobserve = nil
+			f.forget()
+			f.retired()
+			helpers.assert_eq(f.take_calls(), { "unobserve" })
+			helpers.assert_eq(f.take_lines(), {})
+		end)
+	end)
+
+	helpers.it("refuses a pause that re-enters an observation in flight", function()
+		with_startup(function(f)
+			fail_unsettled(f)
+			f.owner.pause()
+			local during
+			f.answers.observe = function()
+				f.answers.pause_requirements = nil
+				during = f.owner.pause()
+				return { cancel = f.port("unobserve", true) }, true
+			end
+			helpers.assert_eq(f.owner.resume(), false)
+			helpers.assert_eq(during, false, "the lease in flight is not removed yet")
+			helpers.assert_eq(f.owner.pause(), true)
+			helpers.assert_eq(f.owner.resume(), true)
+			helpers.assert_eq(f.idle(), true)
+		end)
+	end)
+
 	helpers.it("drops the observer when a retry settles first", function()
 		with_startup(function(f)
 			fail_unsettled(f)
@@ -657,6 +721,50 @@ helpers.describe("startup timers: exact custody", function()
 				f.answers["timer.cancel"] = nil
 				helpers.assert_eq(f.owner.pause(), true)
 				helpers.assert_eq(f.live(), {})
+				helpers.assert_eq(f.idle(), true)
+			end)
+		end
+		with_startup(function(f)
+			f.state.llm_model = nil
+			f.answers["timer.onSettled"] = false
+			f.build()
+			helpers.assert_eq(f.check(), true)
+			helpers.assert_eq(f.idle(), true, "a timer that did stop is owned no more")
+		end)
+	end)
+
+	helpers.it("arms no sibling beside a timer of the previous boot that will not stop", function()
+		with_startup(function(f)
+			f.boot()
+			f.answers["timer.cancel"] = false
+			helpers.assert_eq(f.check(), false)
+			helpers.assert_eq(#f.timers, 3)
+		end)
+	end)
+
+	helpers.it("runs nothing when a timer settles without firing", function()
+		with_startup(function(f)
+			f.boot()
+			f.scheduler.cancel(f.timer(1))
+			helpers.assert_eq(f.take_calls(), { "timer.cancel 1" })
+		end)
+	end)
+
+	helpers.it("runs nothing for an acquisition that fired before it was refused", function()
+		for _, results in ipairs({ { false }, { nil }, { true } }) do
+			with_startup(function(f)
+				f.state.llm_model = nil
+				f.answers["timer.after"] = function(handle)
+					handle.callback()
+					handle.timer = nil
+					return results[1] == true and "timer" or handle, results[1]
+				end
+				f.build()
+				helpers.assert_eq(f.check(), true)
+				helpers.assert_eq(f.arguments.reattach, nil)
+				local errors = f.take_lines("error")
+				helpers.assert_eq(errors[#errors], "error Download reattachment timer could not be armed.")
+				helpers.assert_eq(f.idle(), true)
 			end)
 		end
 	end)
