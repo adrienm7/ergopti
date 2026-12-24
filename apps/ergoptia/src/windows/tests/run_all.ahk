@@ -1428,6 +1428,13 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/actions/test_tone_step_outcomes.ahk
 #Include unit/ai/actions/test_tone_answer_outcomes.ahk
 #Include unit/ai/actions/test_vision.ahk
+#Include unit/ai/actions/test_vision_capture_custody.ahk
+#Include unit/ai/actions/test_vision_trigger_admission.ahk
+#Include unit/ai/actions/test_vision_request_routing.ahk
+#Include unit/ai/actions/test_vision_requester_currency.ahk
+#Include unit/ai/actions/test_vision_answer_flow.ahk
+#Include unit/ai/vision/test_request_bodies.ahk
+#Include unit/ai/vision/test_binding_and_configuration.ahk
 #Include unit/ai/actions/test_translate.ahk
 #Include unit/ai/actions/test_translate_language_boundaries.ahk
 #Include unit/ai/actions/test_translate_request_outcomes.ahk
