@@ -380,8 +380,8 @@ _LXE_ReadingDefaults() {
 		AssertEqual("marché", _LXE_Read(Map("ctx", LXD_CONTEXT, "requested", 2, "is_batch", false), "marché`n===`nparc"))
 		AssertEqual("marché|parc", _LXE_Read(Map("ctx", LXD_CONTEXT, "requested", 2, "is_batch", true),
 			"marché`n===`nparc`n===`nRome"))
-		AssertEqual(" marché", _LXE_Read(Map("ctx", LXD_CONTEXT, "ctx_tail", "au", "requested", 1), "marché"),
-			"the tail decides the space")
+		AssertEqual("marché", _LXE_Read(Map("ctx", LXD_CONTEXT, "ctx_tail", "au", "requested", 1), "marché"),
+			"the context already ends with the space")
 		Limited := Map("ctx", LXD_CONTEXT, "requested", 1, "min_words", 2, "max_words", 2)
 		AssertEqual("", _LXE_Read(Limited, "marché"))
 		AssertEqual("a b", _LXE_Read(Limited, "a b c"))
@@ -412,7 +412,7 @@ _LXE_SupersededWhileReading() {
 		Answer := "REWRITE: Ailleurs.`n===`nmarché"
 		State := Map("request_id", 40, "semantic_signature", "current", "ctx", LXD_CONTEXT, "ctx_tail", "ailleurs",
 			"requested", 2, "is_batch", true)
-		AssertEqual(" marché", _LXE_Read(State, Answer), "precondition: one block is refused, the other read")
+		AssertEqual("marché", _LXE_Read(State, Answer), "precondition: one block is refused, the other read")
 		AssertEqual(1, World.Logged("Rewrite refused"))
 		_LLM_Engine_ForgetSlotDisplays()
 		for Key in ["request_id", "semantic_signature"] {

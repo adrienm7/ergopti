@@ -154,7 +154,7 @@ _LXB_PartialReading() {
 	AssertEqual("a b", _LLM_Engine_ParsePartialRow(Limited, Long)["text"])
 	AssertEqual("", _LLM_Engine_ParsePartialRow(Limited, "marché"), "below the word floor")
 	; The tail decides the leading space; without one the context does.
-	AssertEqual(" marché", _LLM_Engine_ParsePartialRow(Map("ctx", LXD_CONTEXT, "ctx_tail", "au", "requested", 1), "marché")["text"])
+	AssertEqual("marché", _LLM_Engine_ParsePartialRow(Map("ctx", LXD_CONTEXT, "ctx_tail", "au", "requested", 1), "marché")["text"])
 	; Only a batch holds several predictions; the last one is growing.
 	Several := "marché`n===`nparc`n===`ncinéma"
 	AssertEqual("parc", _LLM_Engine_ParsePartialRow(Map("ctx", LXD_CONTEXT, "requested", 2, "is_batch", true), Several)["text"])
