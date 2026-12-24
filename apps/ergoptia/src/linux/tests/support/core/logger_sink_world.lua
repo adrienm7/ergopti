@@ -14,14 +14,33 @@
 ---    raises.
 --- ==============================================================================
 
+local Doubles = require("tests.support.core.module_doubles")
+local AppDirs = require("core.fs.engine.app_dirs")
+
 local M = {}
 
 M.DIR = "/logs"
 M.DAY = "2030-03-15"
 M.USER = "fixtureuser"
 M.HOME = "/home/fixtureuser"
-M.MAIN = M.DIR .. "/Ergoptia_" .. M.DAY .. ".log"
-M.ERRORS = M.DIR .. "/Ergoptia_errors_" .. M.DAY .. ".log"
+--- The daily file of a folder and day, named as the sink's own owner names it.
+--- @param dir string
+--- @param day string|nil
+--- @return string
+function M.main_file(dir, day)
+	return dir .. "/" .. AppDirs.files.unified_prefix .. (day or M.DAY) .. AppDirs.files.extension
+end
+
+--- The errors mirror of a folder and day.
+--- @param dir string
+--- @param day string|nil
+--- @return string
+function M.errors_file(dir, day)
+	return dir .. "/" .. AppDirs.files.errors_prefix .. (day or M.DAY) .. AppDirs.files.extension
+end
+
+M.MAIN = M.main_file(M.DIR)
+M.ERRORS = M.errors_file(M.DIR)
 
 local SINK = "core.logger.engine.sink"
 
@@ -55,7 +74,7 @@ local function new_world()
 		policy = M.shipped_policy(), policy_close = true,
 		refuse = {}, fail = {}, files = {}, handles = {}, opens = {}, console = {}, stderr = {},
 		commands = {}, removed = {}, mkdir_result = true, dir_kind = "directory",
-		entries = {}, stats = {}, logs_dir = M.DIR, config_dir = M.HOME .. "/.config/ergopti",
+		entries = {}, stats = {}, logs_dir = M.DIR, config_dir = M.HOME .. "/.config/fixture",
 		shared_root = nil, console_flushes = 0,
 	}
 	W.logger = fake_logger()
@@ -115,9 +134,11 @@ end
 --- @return table modules Name to double.
 local function ports(W)
 	local real_paths = require("core.fs.engine.paths")
+	-- Resolved before the doubles are in place: the lookup reads the real tree.
+	local root = assert(real_paths.shared_root_from(real_paths.driver_root()), "the shared tree is missing")
 	return {
 		["core.fs.engine.paths"] = setmetatable({
-			shared_root_from = function(root) return W.shared_root or real_paths.shared_root_from(root) end,
+			shared_root_from = function() return W.shared_root or root end,
 		}, { __index = real_paths }),
 		["core.fs.engine.regular_file_writer"] = { open = function(path, mode)
 			W.opens[#W.opens + 1] = { path = path, mode = mode }
@@ -175,26 +196,30 @@ local function ports(W)
 	}
 end
 
---- Runs one case against a freshly loaded sink in a closed world.
---- @param body function Receives (Sink, world).
-function M.run(body)
-	local W = new_world()
-	local saved, modules = {}, ports(W)
-	for name, double in pairs(modules) do saved[name] = package.loaded[name]; package.loaded[name] = double end
-	local previous_sink = package.loaded[SINK]
-	package.loaded[SINK] = nil
-	local stdout, stderr = io.stdout, io.stderr
-	local date, execute, remove = os.date, os.execute, os.remove
+--- Replaces both console streams by the world's records.
+--- @param W table
+local function take_console(W)
 	io.stdout = {
 		write = function(_, ...) W.console[#W.console + 1] = table.concat({ ... }); return true end,
 		flush = function() W.console_flushes = W.console_flushes + 1; return true end,
 	}
 	io.stderr = { write = function(_, text) W.stderr[#W.stderr + 1] = text; return true end }
+end
+
+--- Makes the undated calendar calls answer the world's day.
+--- @param W table
+--- @param date function The real os.date.
+local function take_calendar(W, date)
 	os.date = function(format, ...)
 		if select("#", ...) == 0 and format == "%Y-%m-%d" then return W.day end
 		if select("#", ...) == 0 and format == "%Y-%m-%d %H:%M:%S" then return W.day .. " 12:34:56" end
 		return date(format, ...)
 	end
+end
+
+--- Records process commands and file removals instead of running them.
+--- @param W table
+local function take_processes(W)
 	os.execute = function(command) W.commands[#W.commands + 1] = command; return W.mkdir_result end
 	os.remove = function(path)
 		W.removed[#W.removed + 1] = path
@@ -202,17 +227,30 @@ function M.run(body)
 		if W.remove_refused then return nil, "remove refused" end
 		return true
 	end
-	local Sink
-	local ok, err = xpcall(function()
-		Sink = require(SINK)
-		body(Sink, W)
-	end, debug.traceback)
-	if Sink then pcall(Sink.uninstall, W.logger) end
+end
+
+--- Runs a case with the console, calendar and process calls taken from the world.
+--- @param Sink table The freshly loaded sink.
+--- @param W table
+--- @param body function Receives (Sink, world).
+local function run_over(Sink, W, body)
+	local stdout, stderr = io.stdout, io.stderr
+	local date, execute, remove = os.date, os.execute, os.remove
+	take_console(W)
+	take_calendar(W, date)
+	take_processes(W)
+	local ok, err = xpcall(function() body(Sink, W) end, debug.traceback)
+	pcall(Sink.uninstall, W.logger)
 	io.stdout, io.stderr = stdout, stderr
 	os.date, os.execute, os.remove = date, execute, remove
-	package.loaded[SINK] = previous_sink
-	for name in pairs(modules) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end
+end
+
+--- Runs one case against a freshly loaded sink in a closed world.
+--- @param body function Receives (Sink, world).
+function M.run(body)
+	local W = new_world()
+	Doubles.run(SINK, ports(W), function(Sink) run_over(Sink, W, body) end)
 end
 
 --- Installs the world's sink with the fixture identity.
