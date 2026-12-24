@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Mutation Operators
  * DESCRIPTION:
- * Lists every mutant of a Lua or AutoHotkey source file: one replaced range,
- * its line and the operator that made it.
+ * Lists every mutant of a Lua, AutoHotkey or Python source file: one replaced
+ * range, its line and the operator that made it.
  *
  * FEATURES & RATIONALE:
  * 1. The operators change what the program does: conditions, comparisons,
@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { listPythonMutants } = require('./python-mutants.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const COMPARISONS = {
@@ -360,17 +361,18 @@ function recorder(source, tokens, raw, mutants) {
 		const original = source.slice(start, end);
 		if (original === replacement || raw.has(tokens[first].line)) return;
 		const [line, endLine] = [tokens[first].line, tokens[last].line];
-		mutants.push({ start, end, line, endLine, original, replacement, operator });
+		mutants.push({ start, end, line, endLine, original, replacement, operator, token: true });
 	};
 }
 
 /**
  * Lists the mutants of one source file, in source order.
  * @param {string} source File text.
- * @param {'lua'|'ahk'} language Its language.
+ * @param {'lua'|'ahk'|'python'} language Its language.
  * @returns {{start: number, end: number, line: number, endLine: number, original: string, replacement: string, operator: string}[]}
  */
 function listMutants(source, language) {
+	if (language === 'python') return listPythonMutants(source);
 	const rules = LANGUAGES[language];
 	if (!rules) throw new Error(`no mutation operators for ${language}`);
 	const tokens = tokenize(source, language);
@@ -402,8 +404,10 @@ function join(left, right) {
 
 /** Applies one mutant to its source. */
 function applyMutant(source, mutant) {
-	const before = join(source.slice(0, mutant.start), mutant.replacement);
-	return join(before, source.slice(mutant.end));
+	const [before, after] = [source.slice(0, mutant.start), source.slice(mutant.end)];
+	// A piece inside a literal keeps its exact text.
+	if (!mutant.token) return before + mutant.replacement + after;
+	return join(join(before, mutant.replacement), after);
 }
 
 module.exports = { listMutants, applyMutant };
