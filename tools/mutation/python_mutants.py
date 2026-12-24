@@ -15,7 +15,8 @@ FEATURES & RATIONALE:
    the words of a log line. The call writing the line is still removed.
 3. Offsets count UTF-16 units, since the JavaScript side cuts the text.
 4. A mutant carries the lines of the statement holding it: the interpreter
-   reports a multi-line statement at some of its lines only.
+   reports a multi-line statement at some of its lines only. One that defines a
+   name carries the lines reading that name too: its tests are found there.
 ==============================================================================
 """
 
@@ -48,6 +49,7 @@ LOGGER = re.compile(r"(?:logger|log|_?log(?:ger)?_?\w*)", re.IGNORECASE)
 # Read by a type checker, never by the program.
 TYPING_FIELDS = {"annotation", "returns", "type_params", "type_comment"}
 TYPING_FLAG = "TYPE_CHECKING"
+SCOPES = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 
 
 class Source:
@@ -105,6 +107,24 @@ def header_lines(node: ast.AST) -> tuple[int, int]:
     return first, node.end_lineno
 
 
+def lines_reading(tree: ast.AST) -> dict[str, set[int]]:
+    """The lines that read each name, as a variable or as a member."""
+    lines: dict[str, set[int]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load):
+            name = node.id if isinstance(node, ast.Name) else node.attr
+            lines.setdefault(name, set()).add(node.lineno)
+    return lines
+
+
+def names_defined(node: ast.stmt) -> list[str]:
+    """The names a statement defines."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return [node.name]
+    targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, "target", node)]
+    return [item.id for item in targets if isinstance(item, ast.Name)]
+
+
 def names_called(node: ast.AST) -> list[str]:
     """Every name of a call chain such as ``a.b(...).c``."""
     names = []
@@ -131,9 +151,13 @@ class Finder:
 
     def __init__(self, text: str) -> None:
         self.source = Source(text)
+        self.tree = ast.parse(text)
+        self.reading = lines_reading(self.tree)
+        self.uses: list[int] = []
         self.found: dict[tuple[int, int, str], dict] = {}
         self.span = (1, 1)
         self.logging = False
+        self.bound: set[str] = set()
 
     def add(self, start: int, end: int, replacement: str, operator: str) -> None:
         """Records one replaced range."""
@@ -148,6 +172,7 @@ class Finder:
                 "line": self.source.line_of(start),
                 "endLine": self.source.line_of(end),
                 "span": list(self.span),
+                "uses": self.uses,
                 "original": original,
                 "replacement": replacement,
                 "operator": operator,
@@ -169,18 +194,22 @@ class Finder:
         """Records the mutants of a node, then those of what it contains."""
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
             return
-        outer = (self.span, self.logging)
+        outer = (self.span, self.logging, self.uses, self.bound)
         if isinstance(node, ast.stmt):
             self.span = header_lines(node)
+            read = [self.reading.get(name, set()) for name in names_defined(node)]
+            self.uses = sorted(set().union(*read))
         elif isinstance(node, ast.match_case):
             first = node.pattern.lineno
             self.span = (first, max(first, node.body[0].lineno - 1))
         operator = getattr(self, f"on_{type(node).__name__.lower()}", None)
         if operator:
             operator(node)
+        if isinstance(node, SCOPES):
+            self.bound = set()
         for child in self.children(node):
             self.visit(child)
-        self.span, self.logging = outer
+        self.span, self.logging, self.uses, self.bound = outer
 
     def children(self, node: ast.AST) -> list[ast.AST]:
         """What a node contains, without what only a type checker reads."""
@@ -218,7 +247,39 @@ class Finder:
         if text in ARITHMETIC:
             self.add(start, end, ARITHMETIC[text], "arithmetic")
 
+    def on_name(self, node: ast.Name) -> None:
+        if isinstance(node.ctx, ast.Store):
+            self.bound.add(node.id)
+
+    def on_arg(self, node: ast.arg) -> None:
+        self.bound.add(node.arg)
+
+    def on_global(self, node: ast.Global | ast.Nonlocal) -> None:
+        self.bound.update(node.names)
+
+    on_nonlocal = on_global
+
+    def assigned(self, node: ast.stmt, targets: list[ast.expr]) -> None:
+        """Removes an assignment; the first one of a name stays, since it declares it."""
+        names = {
+            item.id
+            for target in targets
+            for item in ast.walk(target)
+            if isinstance(item, ast.Name) and isinstance(item.ctx, ast.Store)
+        }
+        # Without its function, every call of the name would fail.
+        if names <= self.bound and not isinstance(node.value, ast.Lambda):
+            self.add_node(node, "pass", "assignment")
+
+    def on_assign(self, node: ast.Assign) -> None:
+        self.assigned(node, node.targets)
+
+    def on_annassign(self, node: ast.AnnAssign) -> None:
+        if node.value:
+            self.assigned(node, [node.target])
+
     def on_augassign(self, node: ast.AugAssign) -> None:
+        self.add_node(node, "pass", "assignment")
         start, end, text = self.between(node.target, node.value)
         if text[:-1] in ARITHMETIC:
             self.add(start, end, ARITHMETIC[text[:-1]] + "=", "arithmetic")
@@ -287,7 +348,7 @@ class Finder:
 def list_mutants(text: str) -> list[dict]:
     """Every mutant of a source, in its order."""
     finder = Finder(text)
-    finder.visit(ast.parse(text))
+    finder.visit(finder.tree)
     return sorted(finder.found.values(), key=lambda mutant: (mutant["start"], -mutant["end"]))
 
 

@@ -37,6 +37,7 @@ const SOURCE_NAME = /\.(?:py|sh|json|toml)$/;
 const MIN_LIMIT_S = 10;
 const LIMIT_FACTOR = 12;
 const SLOW_MS = 1000;
+const RANKS = [0, 1, 2];
 const CONTROL = '\n# The same program: only a test reading this text can see it.\n';
 const REQUIREMENT = 'import os, sys; os.fork; sys.monitoring';
 
@@ -175,29 +176,32 @@ class PythonLane {
 		if (green.length > 0) this.coverage.set(file, { green, ms, library, loading: sets(lines) });
 	}
 
-	/** The tests that reach a mutant, by file: the slow ones only after all the others. */
-	reaching(paths, { span: [first, last] }) {
+	/**
+	 * The tests that reach a mutant, by file: first those reading the name its
+	 * statement defines, and the slow ones only after all the others.
+	 */
+	reaching(paths, { span: [first, last], uses }) {
 		const digests = paths.map((file) => this.digests.get(file));
-		const hit = (lines) =>
-			digests.some((digest) => {
-				for (let line = first; line <= last; line += 1) if (lines[digest]?.has(line)) return true;
-				return false;
-			});
+		const statement = Array.from({ length: last - first + 1 }, (_, index) => first + index);
+		const runs = (chosen) => (lines) =>
+			digests.some((digest) => chosen.some((line) => lines[digest]?.has(line)));
+		const [hit, reads] = [runs(statement), runs(uses)];
+		const rankOf = ({ ms, lines }) => (ms > SLOW_MS ? 2 : reads(lines) ? 0 : 1);
 		const plans = [];
 		for (const [file, { green, ms, library, loading }] of this.coverage) {
 			// What loading the file executes can change any of its tests.
 			const units = (hit(loading) ? green : green.filter(({ lines }) => hit(lines))).filter(
 				({ name }) => !this.readers.has(JSON.stringify([paths[0], file, name]))
 			);
-			for (const slow of [false, true]) {
-				const part = units.filter((unit) => unit.ms > SLOW_MS === slow);
+			for (const rank of RANKS) {
+				const part = units.filter((unit) => rankOf(unit) === rank);
 				if (part.length === 0) continue;
 				const total = part.reduce((sum, unit) => sum + unit.ms, ms);
 				const limits = part.map((unit) => [unit.name, limitOf(unit.ms)]);
-				plans.push({ file, library, units: limits, limit: limitOf(ms), slow, total });
+				plans.push({ file, library, units: limits, limit: limitOf(ms), rank, total });
 			}
 		}
-		return plans.sort((left, right) => left.slow - right.slow || left.total - right.total);
+		return plans.sort((left, right) => left.rank - right.rank || left.total - right.total);
 	}
 
 	/** The test files reaching a mutant. */
