@@ -18,6 +18,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local FileHead = require("core.fs.engine.file_head")
 
 -- Always start from a clean locale.core — tests may have left mock state
 -- in the module cache (Core.init is idempotent and won't overwrite it).
@@ -44,6 +45,7 @@ end
 
 -- Wire the shared module at require-time.
 Core.init({
+	read_file = FileHead.read,
 	json_decode = json.decode,
 	resolve_locale_path = resolve_locale_path,
 	log_debug = function(section, fmt, ...) Logger.debug(section, fmt, ...) end,

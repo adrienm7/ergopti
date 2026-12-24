@@ -36,6 +36,15 @@ function kbdDll(name) {
 	return require(repoPaths.abs('generator.kbd_dll', name));
 }
 
+/**
+ * Requires one module of the generator's Windows build, which runs a compiler.
+ * @param {string} name The module file, such as 'build.cjs'.
+ * @returns {object} Its exports.
+ */
+function windowsBuild(name) {
+	return require(repoPaths.abs('generator', 'src', 'windows', 'kbd-dll', name));
+}
+
 /** The physical-key registry the source converter maps keys through. */
 function physicalKeys() {
 	return JSON.parse(
@@ -54,4 +63,4 @@ const kbdSource = Object.freeze({
 		Source.fromSource(source, { physicalKeys: physicalKeys(), ...options })
 });
 
-module.exports = Object.freeze({ generator, kbdDll, kbdSource, physicalKeys });
+module.exports = Object.freeze({ generator, kbdDll, kbdSource, physicalKeys, windowsBuild });

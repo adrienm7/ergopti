@@ -10972,7 +10972,7 @@
 						"name": "init",
 						"kind": "function",
 						"signature": "init(opts)",
-						"description": "Initialises the locale module with driver-specific dependencies.\nMust be called once before any other method. Idempotent — warns on\nduplicate calls.\n  .json_decode          function (raw_json_string) → table (required)\n  .resolve_locale_path  function (code) → absolute_path_string | \"\" (required)\n  .log_debug            function|nil (fmt, ...)\n  .log_warn             function|nil (fmt, ...)\n  .log_error            function|nil (fmt, ...)\n  .read_file            function|nil  (path) → string|nil  Injected file reader for\n                        tests — when present, io.open is bypassed entirely.\n                        Return nil to signal a missing file.",
+						"description": "Initialises the locale module with driver-specific dependencies.\nMust be called once before any other method. Idempotent — warns on\nduplicate calls.\n  .json_decode          function (raw_json_string) → table (required)\n  .resolve_locale_path  function (code) → absolute_path_string | \"\" (required)\n  .log_debug            function|nil (fmt, ...)\n  .log_warn             function|nil (fmt, ...)\n  .log_error            function|nil (fmt, ...)\n  .read_file            function (path) → string|nil, the driver's file reader\n                        (required); nil signals a file that cannot be read.",
 						"params": [
 							{
 								"name": "opts",

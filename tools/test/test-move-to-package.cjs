@@ -21,15 +21,24 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
+const { readmeParts } = require('../lib/site-content.cjs');
+const { pairReadme, printOf, stampReadme } = require('../lib/readme-translation.cjs');
+const { checkReady, isReady, readMove } = require('../maintainer/move-to-package.cjs');
 const {
-	readMove,
 	assignFiles,
+	declareInternal,
+	editText,
 	mountsOf,
+	takenBy,
 	ignoreMounts,
 	rewriteProse,
+	repointLinks,
+	repointQuoted,
 	rekey,
-	refuseIgnored
-} = require('../maintainer/move-to-package.cjs');
+	refuseIgnored,
+	refuseStrangers,
+	withoutMounted
+} = require('../lib/package-move.cjs');
 
 const TRACKED = ['app/_shared/f/data/a.json', 'app/_shared/f/data/b.ahk', 'app/win/f/engine/x.ahk'];
 const SPLIT = [
@@ -76,6 +85,72 @@ assert.deepEqual(mountsOf(SPLIT, 'f'), [
 	{ to: 'app/win/f/engine', from: ['{f}/code/windows/engine'] }
 ]);
 
+// Generated files get one mount each, copied after the generators.
+const MIXED = [
+	{ from: 'app/_shared/f/engine', to: 'code/common', except: ['*_data.lua'] },
+	{ from: 'app/_shared/f/engine', to: '_generated', only: ['*_data.lua'], generated: true }
+];
+const mixed = assignFiles(MIXED, 'pkg/f', [
+	'app/_shared/f/engine/rule.lua',
+	'app/_shared/f/engine/list_data.lua'
+]);
+assert.deepEqual(takenBy(MIXED[0], 'pkg/f', mixed), ['rule.lua']);
+assert.deepEqual(takenBy(MIXED[1], 'pkg/f', mixed), ['list_data.lua']);
+assert.deepEqual(mountsOf([MIXED[0], { ...MIXED[1], files: ['list_data.lua'] }], 'f'), [
+	{ to: 'app/_shared/f/engine', from: ['{f}/code/common'] },
+	{
+		to: 'app/_shared/f/engine/list_data.lua',
+		from: ['{f}/_generated/list_data.lua'],
+		generated: true
+	}
+]);
+
+// A moved folder may hold another package's mount: its copies are no file to move.
+assert.deepEqual(
+	withoutMounted(
+		['app/s/a.lua', 'app/s/w/b.lua', 'app/s/one.lua', 'app/s/w2.lua'],
+		['app/s/w', 'app/s/one.lua']
+	),
+	['app/s/a.lua', 'app/s/w2.lua']
+);
+
+// A module no user chooses gives its reason where the comparison files are required.
+const LIST = "const INTERNAL_MODULES = Object.freeze({\n\tcorpus: 'Texts.'\n});\n";
+assert.equal(
+	declareInternal(LIST, 'tap-x', "The app's own keys."),
+	"const INTERNAL_MODULES = Object.freeze({\n\t'tap-x': \"The app's own keys.\",\n\tcorpus: 'Texts.'\n});\n"
+);
+assert.throws(() => declareInternal('nothing', 'x', 'y'), /no INTERNAL_MODULES/);
+
+// A prepared replacement holds wherever its lines moved, and stops when they are gone.
+assert.equal(
+	editText('// new\nout(a); out(a);', [['out(a)', 'out(b)']], 'g'),
+	'// new\nout(b); out(b);'
+);
+assert.throws(
+	() => editText('out(b);', [['out(a)', 'out(b)']], 'g'),
+	/g: « out\(a\) » is not there/
+);
+
+// The French page prepared before its package takes the prints of the README.
+const english = readmeParts('# p\n\nWhat it is.\n\n## Purpose\n\nWhy.\n', 'README.md');
+const page =
+	'# p\n\n<!-- translates: 0 -->\n\nLe rôle.\n\n## Rôle\n\n<!-- translates: 0 -->\n\nPourquoi.\n';
+const stamped = stampReadme(english, page, 'README.fr.md');
+assert.ok(
+	pairReadme(english, stamped, 'p').every((p) => p.translated.print === printOf(p.english))
+);
+assert.throws(() => stampReadme(english, page.replace(/<!-- .* -->/, ''), 'p'), /1 prints/);
+
+// A mount copies its whole source folder: nothing else may land there.
+const LONE = [
+	{ from: 'app/x', to: 'code' },
+	{ from: 'app/y/b.lua', to: 'code/b.lua' }
+];
+const landed = assignFiles(LONE, 'pkg/f', ['app/x/a.lua', 'app/y/b.lua']);
+assert.throws(() => refuseStrangers(LONE, 'pkg/f', landed), /app\/y\/b.lua would also be served/);
+refuseStrangers(SPLIT, 'pkg/f', files);
+
 const IGNORE =
 	'# Package mounts: copies\n# of a package.\n**/_shared/a/\n# Owned elsewhere.\nb.md\n';
 assert.equal(
@@ -98,6 +173,23 @@ for (const kept of [
 	assert.equal(prose(kept), kept, 'only whole moved paths are rewritten');
 
 const moved = new Map(files.map(({ from, to }) => [from, to]));
+assert.equal(
+	repointQuoted('["app/win/f/engine/x.ahk", "app/win/f/engine/x.ahk2"]', moved),
+	'["pkg/f/code/windows/engine/x.ahk", "app/win/f/engine/x.ahk2"]'
+);
+assert.equal(prose('`src/\\win/f/engine/x.ahk`'), '`src/\\win/f/engine/x.ahk`');
+// A link that led out of the moved folder leads to the web, any other stays.
+const onDisk = new Set(['app/docs/a.md', 'pkg/f/near.md', 'app/win/near.md']);
+assert.equal(
+	repointLinks(
+		'[a](../docs/a.md#x) [n](near.md) [w](https://x.org) [lost](gone.md)',
+		'app/win/README.md',
+		'pkg/f/README.md',
+		(file) => onDisk.has(file),
+		'https://host/'
+	),
+	'[a](https://host/app/docs/a.md#x) [n](near.md) [w](https://x.org) [lost](gone.md)'
+);
 const baseline = { note: 'n', files: { 'app/_shared/f/data/b.ahk': { slash: 2 }, 'app/z': 1 } };
 assert.deepEqual(rekey(baseline, moved), {
 	note: 'n',
@@ -121,10 +213,22 @@ assert.doesNotThrow(() => refuseIgnored(['old.md'], files));
 // Every prepared move still plans on today's tree.
 const prepared = repoPaths.abs('tools.maintainer', 'package-moves');
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
-const waiting = fs.existsSync(prepared) ? fs.readdirSync(prepared) : [];
-for (const name of waiting) {
+const waiting = fs.existsSync(prepared)
+	? fs.readdirSync(prepared, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+	: [];
+const order = waiting.length ? fs.readFileSync(path.join(prepared, 'README.md'), 'utf8') : '';
+const later = [];
+for (const { name } of waiting) {
+	assert.ok(order.includes(`\`${name}\``), `${name}: its README gives no order for this move`);
 	const move = readMove(path.join(prepared, name));
-	const planned = assignFiles(move.rules, move.dir, tracked);
+	// A move that needs a package still on its branch is planned once it is here.
+	if (!isReady(move)) {
+		later.push(`${name} waits for ${move.needs}`);
+		assert.throws(() => checkReady(move, []), /apply it once the tree holds/);
+		continue;
+	}
+	const mounts = repoPaths.manifest.mounts.map(({ to }) => repoPaths.expand(to));
+	const planned = assignFiles(move.rules, move.dir, withoutMounted(tracked, mounts));
 	if (move.module)
 		assert.ok(
 			planned.some(({ to }) => to === `${move.dir}/${move.module.entry}`),
@@ -132,4 +236,4 @@ for (const name of waiting) {
 		);
 }
 
-console.log(`move-to-package: OK (${waiting.length} prepared move(s))`);
+console.log(`move-to-package: OK (${[`${waiting.length} prepared move(s)`, ...later].join('; ')})`);

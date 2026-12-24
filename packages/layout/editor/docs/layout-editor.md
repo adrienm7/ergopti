@@ -168,7 +168,7 @@ emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 '"')`. This is the one UAC prompt. A refused prompt (`RunWait` throws, or exit code 1223) answers
    `composerResult {ok: false, code: "elevation_refused"}`.
 3. **`kbd_register.ahk install` (elevated, new file).** The same steps as the NSIS installer of
-   `packages/layout/generator/src/common/kbd-dll/installer.cjs`, in this order:
+   `packages/layout/generator/src/windows/kbd-dll/installer.cjs`, in this order:
    - Read `HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\Ergopti_kbd_<dll>` `KLID`. When present, it is
      an upgrade: keep that KLID and its `Layout Id`.
    - Otherwise, take the first free KLID `a0nn<lcid>`, with `nn` from `01` to `ff` and no `Layout File` under

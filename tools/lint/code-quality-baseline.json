@@ -12122,7 +12122,7 @@
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
+		"packages/layout/generator/src/windows/kbd-dll/installer.cjs": {
 			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 2

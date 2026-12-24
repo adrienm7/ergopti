@@ -1,5 +1,4 @@
 {
-	"$schema": "../../../manifest/competitors.schema.json",
 	"schema": 1,
 	"ergopti": [
 		{
@@ -12,18 +11,7 @@
 	"competitors": [
 		{
 			"id": "bettertouchtool",
-			"product": {
-				"name": "BetterTouchTool",
-				"url": "https://folivora.ai/",
-				"version": "BetterTouchTool 6.1247",
-				"version_source": "https://folivora.ai/releases",
-				"vendor": "folivora.AI",
-				"platforms": ["macos"],
-				"licence": "proprietary",
-				"price": "one-time purchase",
-				"source": "https://folivora.ai/buy",
-				"checked": "2026-12-21"
-			},
+			"product_ref": "{ergoptia}",
 			"features": [
 				{
 					"key": "touchpad-gestures",
