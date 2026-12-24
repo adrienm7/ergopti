@@ -35,8 +35,11 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { STARTUP_SCRATCH_REMOVAL } = require('../test/lib/ahk-startup-fixture.cjs');
-const { LiveSession, otherDriverPids } = require('./windows-live-checks-session.cjs');
+const {
+	LiveSession,
+	otherDriverPids,
+	removeScratch
+} = require('./windows-live-checks-session.cjs');
 const { CHECKS } = require('./windows-live-checks-list.cjs');
 
 const AHK_CANDIDATES = [
@@ -192,7 +195,7 @@ async function main() {
 			session.release();
 		}
 		if (!args.includes('--keep')) {
-			fs.rmSync(scratch, STARTUP_SCRATCH_REMOVAL);
+			removeScratch(scratch);
 		} else console.log(`Scratch kept at ${scratch}`);
 	}
 	console.log(`\n${table(results)}`);
