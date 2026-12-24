@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
-		"complex_function": 3172,
-		"dead_export": 873,
+		"files": 4193,
+		"total": 18446,
+		"complex_function": 3170,
+		"dead_export": 857,
 		"long_function": 4941,
-		"duplicate_block": 3369,
-		"long_file": 5798,
+		"duplicate_block": 3365,
+		"long_file": 5795,
 		"import_cycle": 318
 	},
 	"files": {
@@ -3311,7 +3311,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/runtime/test_repair.lua": {
-			"dead_export": 4,
+			"dead_export": 3,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/runtime/test_scope_native_ack.lua": {
@@ -12178,17 +12178,12 @@
 			"complex_function": 2
 		},
 		"packages/services/ai/src/common/engine/api/parser_core.lua": {
-			"complex_function": 3,
-			"duplicate_block": 2,
-			"long_file": 8,
+			"complex_function": 1,
+			"long_file": 5,
 			"long_function": 1
 		},
-		"packages/services/ai/src/common/engine/api/remote_formats.lua": {
-			"dead_export": 1
-		},
 		"packages/services/ai/src/common/engine/api/token_exchange.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"packages/services/ai/src/common/engine/benchmark_core.lua": {
 			"dead_export": 1,
@@ -12217,13 +12212,8 @@
 		"packages/services/ai/src/common/engine/local_servers/model_catalogue.lua": {
 			"complex_function": 2
 		},
-		"packages/services/ai/src/common/engine/local_servers/model_identifier.lua": {
-			"dead_export": 2
-		},
 		"packages/services/ai/src/common/engine/local_servers/ports_core.lua": {
 			"complex_function": 2,
-			"dead_export": 7,
-			"duplicate_block": 2,
 			"long_file": 3
 		},
 		"packages/services/ai/src/common/engine/local_servers/runtime_repair.lua": {
@@ -12294,7 +12284,6 @@
 		},
 		"packages/services/ai/src/common/engine/runtimes/server_lifecycle.lua": {
 			"complex_function": 1,
-			"dead_export": 4,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/settings/profile_selector.lua": {
