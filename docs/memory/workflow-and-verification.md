@@ -756,6 +756,17 @@ child directly. The launcher may install only the pinned, checksum-verified
 user-local binary and never modifies persistent `PATH` or global hooks. CI
 must retain the raw-command fallback and never download RTK.
 
+### project-a-walk-in-a-language-must-prove-it
+
+The site pins its Lab frames to `?lang=fr`, and the typing trainer reads only
+the locale its host seeds (`window._i18n_locale`). A browser context in another
+language therefore measures the framed screens in French again: the visual
+geometry gate gave the same 77 defects in English and German before it set
+both. Action: a walk that claims a language changes the frame's address and the
+seeded locale, then asserts `document.documentElement.lang`. The fixtures of
+the app windows also receive the catalogue as it is on disk, so `{@app}` shows
+there though every real host fills it.
+
 ### project-structure-step-runner
 
 The phase 2 structure migration is complete (S01 to S38 on dev); its

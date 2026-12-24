@@ -54,6 +54,15 @@ moves toward the rule, never away from it.
   specificity, no ID selectors, no dependence on file order, no dead CSS. One
   token file per UI surface is the single source of its scales.
 
+- Blocks of one column share their edge, a control stands level with its label,
+  gaps and paddings of one kind are equal, numbers line up. The visual geometry
+  gate (`visual-geometry.playwright.cjs`, `npm run test:browser:app-geometry`
+  and `test:browser:site-geometry`) measures it on every window and page;
+  `--only=<screen> --shots=<folder>` shows one screen's defects framed. Write a
+  departure made on purpose on its element, with its reason, as
+  `data-geometry-intended="<rule>: <reason>"`. `visual-geometry-left.json`
+  lists what is left to fix and only shrinks (`--shrink`).
+
 ## Accessibility, performance and robustness
 
 - WCAG 2.2 AAA for every user interface, native menus and dialogs included as

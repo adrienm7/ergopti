@@ -1,0 +1,171 @@
+// tools/test/test-visual-geometry.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Visual Geometry Gate Contract
+ * DESCRIPTION:
+ * The visual geometry gate (browser/visual-geometry.playwright.cjs) opens a
+ * browser in CI; this check runs everywhere, without one, and proves what a
+ * passing walk cannot: every rule has its planted page, a defect seen in many
+ * renderings is one row, a new defect and a fixed one both fail, an exception
+ * that excuses nothing is told, the list of what is left names screens that
+ * are walked and rules that exist, and every exception written in the source
+ * names its rule and gives a reason.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { LEFT_PATH, readArguments } = require('./browser/visual-geometry.playwright.cjs');
+const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
+const { AUDITED_ROUTES } = require('./browser/site-accessibility.playwright.cjs');
+const { RULES } = require('./lib/visual-geometry/index.cjs');
+const { PROOFS } = require('./lib/visual-geometry/proofs.cjs');
+const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
+const {
+	REPEATED,
+	collector,
+	compareWithList,
+	listOf
+} = require('./lib/visual-geometry/findings.cjs');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const ALL_RULES = [...RULES, ...TEXT_CHECKS];
+const INTENDED = 'data-geometry-intended';
+
+const finding = (over = {}) => ({
+	rule: 'shared-edge',
+	element: 'details#help',
+	region: 'page',
+	text: 'How it works',
+	detail: 'starts 22 px beside « header »',
+	boxes: [],
+	...over
+});
+const seenIn = (view, over = {}) => ({
+	screen: 'layout_optimizer',
+	state: 'loaded',
+	language: 'fr',
+	view,
+	...over
+});
+
+function checkProofs() {
+	assert.deepEqual(Object.keys(PROOFS).sort(), [...RULES].sort(), 'One planted page per rule');
+	for (const [rule, { bad, good }] of Object.entries(PROOFS))
+		assert.notEqual(bad, good, rule + ' plants a defect');
+}
+
+function checkGathering() {
+	const defects = collector();
+	const first = defects.add(seenIn('computer'), { found: [finding()], excuses: [] });
+	const again = defects.add(seenIn('phone', { language: 'de' }), {
+		found: [finding({ detail: 'starts 20 px beside « header »', text: 'So geht es' })],
+		excuses: []
+	});
+	assert.equal(first.length, 1, 'A defect is told the first time');
+	assert.equal(again.length, 0, 'and not again in another language and size');
+	assert.deepEqual(defects.rows()[0].seen, ['loaded/fr/computer', 'loaded/de/phone']);
+	defects.add(seenIn('phone', { screen: '/learn' }), {
+		found: [finding({ region: 'header' })],
+		excuses: []
+	});
+	defects.add(seenIn('phone', { screen: '/compare' }), {
+		found: [finding({ region: 'header' })],
+		excuses: []
+	});
+	const screens = defects.rows().map((row) => row.screen);
+	assert.deepEqual(screens, ['layout_optimizer', REPEATED.header], 'The site bar is one screen');
+}
+
+function checkExcuses() {
+	const defects = collector();
+	const id = 'two-looks|select#move';
+	defects.add(seenIn('computer'), { found: [], excuses: [{ id, used: false }] });
+	assert.deepEqual(defects.staleExcuses(), ['layout_optimizer | ' + id], 'Of no use so far');
+	defects.add(seenIn('phone'), { found: [], excuses: [{ id, used: true }] });
+	defects.add(seenIn('tablet'), { found: [], excuses: [{ id, used: false }] });
+	assert.deepEqual(defects.staleExcuses(), [], 'Of use in one view is of use');
+}
+
+function checkList() {
+	const defects = collector();
+	defects.add(seenIn('computer'), { found: [finding()], excuses: [] });
+	const rows = defects.rows();
+	const left = listOf(rows);
+	assert.deepEqual(left, { layout_optimizer: ['shared-edge | details#help'] });
+	assert.deepEqual(compareWithList(rows, left), { added: [], fixed: [] });
+	assert.deepEqual(compareWithList(rows, {}).added.length, 1, 'A new defect is refused');
+	assert.deepEqual(compareWithList([], left).fixed.length, 1, 'A fixed one leaves the list');
+}
+
+function checkArguments() {
+	const listOfRun = (...args) => readArguments(args).list;
+	assert.equal(listOfRun('app'), 'app');
+	assert.equal(listOfRun('app', '--language=fr'), null, 'The app is judged in every language');
+	assert.equal(listOfRun('app', '--only=changelog'), null);
+	assert.equal(listOfRun('site', 'build', '--language=de'), 'site-de');
+	assert.equal(listOfRun('site', 'build'), null, 'The site is judged one language at a time');
+	assert.throws(() => readArguments(['app', '--language=xx']), /Unknown language/);
+	assert.throws(() => readArguments(['site']), /site directory/);
+}
+
+/** The committed list names only screens that are walked and rules that exist. */
+function checkCommittedList() {
+	const left = JSON.parse(fs.readFileSync(LEFT_PATH, 'utf8'));
+	const parts = ['app', ...Object.keys(LANGUAGES).map((language) => 'site-' + language)];
+	assert.deepEqual(Object.keys(left).sort(), parts.sort(), 'One list per judged walk');
+	const windows = new Set(WINDOWS.map((target) => target.id));
+	const pages = fs.readdirSync(path.join(ROOT, 'apps/ergoptia/src/_shared/ui'));
+	const known = new Set([...windows, ...pages, ...AUDITED_ROUTES, ...Object.values(REPEATED)]);
+	for (const [part, screens] of Object.entries(left))
+		for (const [screen, entries] of Object.entries(screens)) {
+			assert.ok(known.has(screen), `${part}: unknown screen ${screen}`);
+			assert.ok(part !== 'app' || windows.has(screen), `${part}: ${screen} is not a window`);
+			assert.ok(entries.length > 0, `${part}: ${screen} has nothing left, remove it`);
+			for (const entry of entries)
+				assert.ok(ALL_RULES.includes(entry.split(' | ')[0]), `${part}, ${screen}: ${entry}`);
+		}
+}
+
+/** Every exception of the source names a rule and says why. */
+function checkWrittenExceptions() {
+	const files = execFileSync('git', ['grep', '-l', INTENDED, '--', 'apps', 'packages'], {
+		cwd: ROOT,
+		encoding: 'utf8'
+	});
+	const found = files
+		.split('\n')
+		.filter(Boolean)
+		.flatMap((file) =>
+			Array.from(
+				fs
+					.readFileSync(path.join(ROOT, file), 'utf8')
+					.matchAll(/data-geometry-intended="([^"]*)"/g),
+				([, written]) => ({ file, written })
+			)
+		);
+	assert.ok(found.length > 0, 'The search reads the source');
+	for (const { file, written } of found)
+		for (const part of written.split(';')) {
+			const [, rule, reason] = /^\s*([a-z-]+):\s*(\S.*)$/.exec(part) || [];
+			assert.ok(ALL_RULES.includes(rule), `${file}: « ${part} » names no rule`);
+			assert.ok(reason.split(' ').length > 3, `${file}: « ${part} » gives no reason`);
+		}
+}
+
+for (const check of [
+	checkProofs,
+	checkGathering,
+	checkExcuses,
+	checkList,
+	checkArguments,
+	checkCommittedList,
+	checkWrittenExceptions
+])
+	check();
+console.log(`Visual geometry: ${ALL_RULES.length} rules, their proofs and the list hold.`);
