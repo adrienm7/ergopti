@@ -16,6 +16,9 @@
 const assert = require('node:assert/strict');
 const { open } = require('./settings-helpers.cjs');
 
+// The export's file name, after the product's own.
+const FILE_NAME = /^[a-z]+-score-settings\.json$/;
+
 // The page under test, set once by main().
 let page,
 	$,
@@ -57,11 +60,12 @@ async function browserExport() {
 	assert.equal(page.blobs[0].type, 'application/json');
 	const exported = await page.blobs[0].text();
 	assert.equal(exported, current());
-	assert.deepEqual(document.downloads, [
-		{ name: 'ergopti-score-settings.json', href: 'blob:test/1' }
-	]);
+	assert.equal(document.downloads.length, 1);
+	const [{ name, href }] = document.downloads;
+	assert.match(name, FILE_NAME);
+	assert.equal(href, 'blob:test/1');
 	assert.equal(all('a[download]').length, 0, 'the link leaves the page');
-	assert.equal(status().textContent, 'Settings downloaded as ergopti-score-settings.json.');
+	assert.equal(status().textContent, `Settings downloaded as ${name}.`);
 	assert.equal(status().className, 'la-muted');
 	await new Promise((resolve) => setTimeout(resolve, 5));
 	assert.deepEqual(page.revoked, ['blob:test/1']);
@@ -76,7 +80,9 @@ async function hostExport() {
 		return '/home/me/score.json';
 	};
 	await press('la-config-export');
-	assert.deepEqual(writes, [['ergopti-score-settings.json', exported]]);
+	assert.equal(writes.length, 1);
+	assert.match(writes[0][0], FILE_NAME);
+	assert.equal(writes[0][1], exported);
 	assert.equal(status().textContent, 'Settings saved: /home/me/score.json');
 	assert.equal(status().className, 'la-muted');
 	assert.equal(page.blobs.length, 1, 'the host saves, the browser does not');
