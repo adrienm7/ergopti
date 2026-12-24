@@ -254,17 +254,18 @@ local function selects()
 	end)
 end
 
-local function rows()
-	local CHOICE = { order = "digits", edges = true }
-	local REPORT = { order = "digits" }
-	local function result() return { { unplaced = {}, conflicts = {}, unheld_states = {}, symbols_text = "s", compose_text = "c", rows = REPORT } } end
-	local function apply(id) return function(R, done, deps) return R.apply_rows(id, CHOICE, done, deps) end end
+-- The rows chosen, what the conversion reports of them, and the call that applies them.
+local CHOICE = { order = "digits", edges = true }
+local ROWS_REPORT = { order = "digits" }
+local function converted_rows() return { { unplaced = {}, conflicts = {}, unheld_states = {}, symbols_text = "s", compose_text = "c", rows = ROWS_REPORT } } end
+local function applying(id) return function(R, done, deps) return R.apply_rows(id, CHOICE, done, deps) end end
 
+local function rows()
 	helpers.it("loads the converted rows through the desktop, with the layout's languages", function()
 		for _, case in ipairs({ { "gnome", false }, { "hyprland", true } }) do
-			local stage, R, deps = answered({ installed = { "ergol" }, desktop = case[1], result = result(),
-				answers = { Stage.report({ ok = true, slot = "live_b" }) } }, apply("ergol"),
-				{ true, { id = "ergol", rows = REPORT, slot = "live_b" } }, case[1])
+			local stage, R, deps = answered({ installed = { "ergol" }, desktop = case[1], result = converted_rows(),
+				answers = { Stage.report({ ok = true, slot = "live_b" }) } }, applying("ergol"),
+				{ true, { id = "ergol", rows = ROWS_REPORT, slot = "live_b" } }, case[1])
 			helpers.assert_eq({ stage.dispatched, stage.converted.options.rows }, { true, CHOICE })
 			helpers.assert_eq(asked(stage), { "apply-wayland", "--layout-id", "ergol", "--display-name", "Layout ergol", "--source-dir",
 				DIR .. "ergol", "--language", "fr", "--language", "en" })
@@ -273,15 +274,15 @@ local function rows()
 	end)
 
 	helpers.it("installs, loads, remembers and keeps the converted rows on X11", function()
-		local stage, R, deps = answered({ installed = { "ergol" }, session = "x11", result = result() }, apply("ergol"),
-			{ true, { id = "ergol", rows = REPORT } })
+		local stage, R, deps = answered({ installed = { "ergol" }, session = "x11", result = converted_rows() }, applying("ergol"),
+			{ true, { id = "ergol", rows = ROWS_REPORT } })
 		helpers.assert_eq(asked(stage, 1), { "install", "--layout-id", "ergol", "--display-name", "Layout ergol", "--source-dir",
 			DIR .. "ergol", "--allow-xorg" })
 		helpers.assert_eq(asked(stage, 2), { "apply-x11", "--layout-id", "ergol" })
 		helpers.assert_eq({ stage.trace[6], stage.trace[7], #stage.trace }, { "write " .. Stage.SELECTION, "keep ergol", 7 })
 		helpers.assert_eq(R.snapshot(deps).active, "ergol")
-		answered({ installed = { "ergol" }, session = "x11", result = result(), change = function(deps) deps.keep_x11_layout = nil end },
-			apply("ergol"), { true, { id = "ergol", rows = REPORT } })
+		answered({ installed = { "ergol" }, session = "x11", result = converted_rows(), change = function(deps) deps.keep_x11_layout = nil end },
+			applying("ergol"), { true, { id = "ergol", rows = ROWS_REPORT } })
 	end)
 
 	helpers.it("applies to the layout named, else the active one, else the only one", function()
@@ -289,17 +290,19 @@ local function rows()
 			local outcome = Stage.ask(function(done) return R.apply_rows(id, CHOICE, done, deps) end)
 			return outcome.answers[1][1] and outcome.answers[1][2].id or outcome.answers[1][2]
 		end
-		local R, deps, stage = Stage.new({ installed = { "ergol", "bepo" }, result = result() })
+		local R, deps, stage = Stage.new({ installed = { "ergol", "bepo" }, result = converted_rows() })
 		helpers.assert_eq(applied(R, deps, nil), "no_source_layout", "two layouts, none active")
 		R.select("bepo", function() end, deps)
 		helpers.assert_eq({ applied(R, deps, nil), applied(R, deps, "ergol") }, { "bepo", "ergol" })
 		-- An active layout someone removed from the record is no source.
 		stage.files[Stage.RECORD] = Json.encode({ schema_version = 1, layouts = { bepo = Stage.entry("bepo") } })
 		helpers.assert_eq(applied(R, deps, nil), "bepo")
-		R, deps = Stage.new({ installed = { "ergol" }, result = result() })
+		R, deps = Stage.new({ installed = { "ergol" }, result = converted_rows() })
 		helpers.assert_eq(applied(R, deps, nil), "ergol")
 	end)
+end
 
+local function row_refusals()
 	helpers.it("refuses before it converts what it cannot load", function()
 		for name, case in pairs({
 			sway = { { installed = { "ergol" }, desktop = "sway" }, "ergol", { false, "session_unsupported", "wayland" } },
@@ -308,9 +311,11 @@ local function rows()
 			none = { nil, nil, { false, "no_source_layout", "no Ergopti layout is installed or selected" } },
 			absent = { { installed = { "ergol" } }, "bepo", { false, "not_installed", "the layout 'bepo' is not installed" } },
 		}) do
-			local stage = answered(case[1], apply(case[2]), case[3], name)
+			local stage = answered(case[1], applying(case[2]), case[3], name)
 			helpers.assert_eq({ stage.dispatched, stage.trace, stage.converted }, { false, {} }, name)
-			helpers.assert_eq(#stage.logged.warn, case[3][2] == "session_unsupported" and 1 or 0, name)
+			local session = case[3][2] == "session_unsupported" and (case[3][3] == "" and "'unknown'" or "'" .. case[3][3] .. "'")
+			helpers.assert_eq(#stage.logged.warn, session and 1 or 0, name)
+			if session then helpers.assert_contains(stage.logged.warn[1], session, name) end
 		end
 	end)
 
@@ -328,7 +333,7 @@ local function rows()
 				{ false, "python_missing", "declined: no", "translated layouts.linux_needs_python" } },
 		}) do
 			case[1].installed = { "ergol" }
-			local stage, R, deps = answered(case[1], apply("ergol"), case[2], name)
+			local stage, R, deps = answered(case[1], applying("ergol"), case[2], name)
 			helpers.assert_eq({ R.snapshot(deps).active, stage.files[Stage.SELECTION], #stage.logged.error }, { "", nil, 1 }, name)
 		end
 	end)
@@ -340,3 +345,4 @@ helpers.describe("layout registry operations: composed install", composed)
 helpers.describe("layout registry operations: uninstall", uninstalls)
 helpers.describe("layout registry operations: select", selects)
 helpers.describe("layout registry operations: number-row options", rows)
+helpers.describe("layout registry operations: refused number-row options", row_refusals)
