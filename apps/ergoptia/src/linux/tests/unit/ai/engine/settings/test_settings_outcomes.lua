@@ -62,7 +62,10 @@ local function with(options, body)
 	world.port = preferences(options.stored)
 	package.loaded[outdated_name] = { REFUSED = "refused",
 		report = function(path, detail) world.reports[#world.reports + 1] = { path, detail } end }
-	package.loaded[logger_name] = setmetatable({ error = function(_, message) world.errors[#world.errors + 1] = message end },
+	package.loaded[logger_name] = setmetatable({ error = function(_, message, ...)
+		world.errors[#world.errors + 1] = message
+		world.error_arguments = { ... }
+	end },
 		{ __index = function() return function() end end })
 	if options.manifest then package.loaded["menu.engine.manifest_reader"] = options.manifest end
 	if options.no_storage then
@@ -359,5 +362,46 @@ helpers.describe("generation settings: menu and configuration ports", function()
 		port.stored = { [TEMP] = 0.8 }
 		settings._reset()
 		helpers.assert_eq(settings.get("temperature"), 0.8)
+	end)
+end)
+
+helpers.describe("generation settings: missing shipped answers and boundaries", function()
+	it("does not serve a stored value for a setting without a shipped answer", {
+		stored = { [TEMP] = 0.5 }, manifest = { default_for = function() error("no default") end },
+	}, function(settings)
+		helpers.assert_nil(settings.get("temperature"))
+	end)
+
+	it("refuses a word bound whose opposite has no shipped answer", {
+		manifest = { default_for = function(path) if path == MIN then return 3 end error("no default") end },
+	}, function(settings, port)
+		local accepted, reason = settings.set_with_reason("min_words", 2)
+		helpers.assert_eq(accepted, false)
+		helpers.assert_eq(reason, "persistence")
+		helpers.assert_eq(#port.writes(), 0)
+	end)
+
+	it("applies the relation from a bound of one word", { stored = { [MAX] = 1 } }, function(settings, port)
+		helpers.assert_eq(settings.set("min_words", 2), false)
+		port.stored = { [MIN] = 3 }
+		helpers.assert_eq(settings.set("max_words", 1), false)
+	end)
+
+	it("names what was expected in the refusal", {}, function(settings, _, world)
+		settings.set("context_length", 5)
+		helpers.assert_eq(world.error_arguments, { "context_length", "5", "80..4000" })
+		settings.set("reset_on_nav", 1)
+		helpers.assert_eq(world.error_arguments, { "reset_on_nav", "1", "a boolean" })
+	end)
+
+	it("resolves the shipped answers again after a reset", { manifest = (function()
+		local shipped = { value = 0.2 }
+		shipped.default_for = function(path) if path == TEMP then return shipped.value end return true end
+		return shipped
+	end)() }, function(settings)
+		helpers.assert_eq(settings.get("temperature"), 0.2)
+		require("menu.engine.manifest_reader").value = 0.4
+		settings._reset()
+		helpers.assert_eq(settings.get("temperature"), 0.4)
 	end)
 end)

@@ -286,8 +286,7 @@ end)
 -- ===========================================
 -- ===========================================
 
-for name, change in pairs({ ["was dropped"] = function(w) w.engine.drop_vision("typing") end,
-	["outlived the engine"] = function(w) w.close() end, ["met a settings transaction"] = function(w) w.take_scope() end }) do
+for name, change in pairs(World.SCREEN_ENDINGS) do
 	it("gives back a capture that " .. name .. ", and sends nothing", {}, function(w)
 		region(w)
 		change(w)

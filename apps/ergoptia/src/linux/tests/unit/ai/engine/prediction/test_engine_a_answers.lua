@@ -344,8 +344,7 @@ it("tells the user when the token is refused, and forgets the action", {}, funct
 	w.assert_logged("info", "Screen reading dropped", 0)
 end)
 
-for name, change in pairs({ ["was dropped"] = function(w) w.engine.drop_vision("typing") end,
-	["outlived the engine"] = function(w) w.close() end, ["met a settings transaction"] = function(w) w.take_scope() end }) do
+for name, change in pairs(World.SCREEN_ENDINGS) do
 	it("captures nothing for a token whose action " .. name, {}, function(w)
 		local settle = wait_for_token(w)
 		change(w)
