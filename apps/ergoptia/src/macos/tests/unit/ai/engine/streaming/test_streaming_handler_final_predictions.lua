@@ -124,7 +124,9 @@ helpers.describe("streaming handler: filtering answers", function()
 		{ name = "next words alone", first = diff("a", {}, "one"), second = diff("b", { "one" }), kept = 1 },
 		{ name = "different next words", first = diff("a", { "one" }, "two"), second = diff("b", { "one" }, "three"), kept = 2 },
 		{ name = "an empty diff", first = diff("a", {}), second = diff("b", { "" }, ""), kept = 2 },
-		{ name = "a missing chunk list", first = { to_type = "a", chunks = "foreign", nw = "one" }, second = diff("b", { "one" }), kept = 1 },
+		{ name = "a last chunk of several words", first = diff("a", { "one a" }, "two"), second = diff("b", { "one a two" }), kept = 1 },
+		{ name = "an empty last chunk", first = diff("a", { "one", "" }, "two"), second = diff("b", { "one two" }), kept = 1 },
+		{ name = "a foreign chunk list", first = { to_type = "a", chunks = 5, nw = "one" }, second = diff("b", { "one" }), kept = 1 },
 		{ name = "a chunk without text", first = { to_type = "a", chunks = { {}, { text = "one" } } }, second = diff("b", { "one" }), kept = 1 },
 	}) do
 		helpers.it("compares two answers by " .. case.name, function()

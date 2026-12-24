@@ -30,6 +30,18 @@ local function batch(world, request)
 	return ok, fail
 end
 
+--- Runs one scenario without a loadable metrics engine.
+--- @param body function Receives the world.
+local function without_metrics(body)
+	World.run({ configure = function(loaded)
+		loaded["metrics.engine"] = nil
+		package.preload["metrics.engine"] = function() error("no metrics engine") end
+	end }, function(world)
+		package.preload["metrics.engine"] = nil
+		body(world)
+	end)
+end
+
 
 
 
@@ -89,6 +101,9 @@ helpers.describe("Ollama buffered request body", function()
 			{ system = "Write TAIL_CORRECTED", user = "typed context", stops = BATCH_STOPS },
 			{ system = "Write NEXT_WORDS", user = "typed context", stops = BATCH_STOPS },
 			{ system = "Read {context}, {context}.", sent = "Read , .", user = "typed context", stops = LINE_STOPS },
+			{ system = "{context} read", sent = " read", user = "typed context", stops = LINE_STOPS },
+			{ system = "TAIL_CORRECTED first", user = "typed context", stops = BATCH_STOPS },
+			{ system = "NEXT_WORDS first", user = "typed context", stops = BATCH_STOPS },
 			{ system = "", none = true, user = "typed context", stops = LINE_STOPS },
 			{ none = true, user = "typed context", stops = LINE_STOPS },
 		}
@@ -121,6 +136,20 @@ helpers.describe("Ollama buffered request body", function()
 			helpers.assert_true(text:sub(-251) == " " .. string.rep("a", 249) .. "b", text)
 		end)
 	end)
+
+	helpers.it("sends no stop sequence when the shared list cannot be read", function()
+		for _, read in ipairs({ function() return nil end, function() error("no data") end, 3 }) do
+			World.run({ configure = function()
+				require("ai.engine.api.common").get_stop_sequences = read
+			end }, function(world)
+				batch(world, {})
+				batch(world, { profile = { system = "x", batch = true } })
+				for _, request in ipairs(world.infer.requests) do
+					helpers.assert_eq(World.decode(request.body).options.stop, {})
+				end
+			end)
+		end
+	end)
 end)
 
 
@@ -138,12 +167,12 @@ helpers.describe("Ollama buffered answers", function()
 		World.run(nil, function(world)
 			local ok, fail = batch(world, {})
 			world.expect_logs({ "debug: PROMPT" })
-			world.clock = 100.2506
+			world.clock = 102.5006
 			world.infer.answer(World.chat("<think>hidden</think>and more words"))
 			helpers.assert_eq(#ok.calls, 1)
 			helpers.assert_eq(#ok.calls[1][1], 1)
 			helpers.assert_eq(ok.calls[1][1][1].nw, " and more words")
-			helpers.assert_eq({ ok.calls[1][2], ok.calls[1][3] }, { 250, true })
+			helpers.assert_eq({ ok.calls[1][2], ok.calls[1][3] }, { 2500, true })
 			helpers.assert_eq(#fail.calls, 0)
 			helpers.assert_eq(#world.metrics, 1)
 			local metric = world.metrics[1]
@@ -151,7 +180,7 @@ helpers.describe("Ollama buffered answers", function()
 			helpers.assert_true(metric[3] == ok.calls[1][1], "the metrics read the published predictions")
 			helpers.assert_eq(metric[5], { backend = "ollama", model = "llama3:1b", system_prompt = "Continue.",
 				user_prompt = "typed context" })
-			world.expect_logs({ "debug: HTTP_RESPONSE status=200, body_len=", "debug: RAW (250ms, 14 chars) -> and more words",
+			world.expect_logs({ "debug: HTTP_RESPONSE status=200, body_len=", "debug: RAW (2500ms, 14 chars) -> and more words",
 				"debug: PARSED -> 1 result(s)",
 				"info: Résumé prédictions [batch]: demandées=1, candidates=1, doublons=0, retenues=1" })
 		end)
@@ -284,6 +313,24 @@ helpers.describe("Ollama buffered answers", function()
 			helpers.assert_eq(#unnamed.calls, 1, "a request without an initial identifier is not fenced")
 		end)
 	end)
+
+	helpers.it("answers when the metrics engine cannot be loaded", function()
+		without_metrics(function(world)
+			local ok = batch(world, {})
+			world.infer.answer(World.chat("and more"))
+			local _, fail = batch(world, {})
+			world.infer.answer({ status = 500 })
+			helpers.assert_eq({ #ok.calls, #fail.calls }, { 1, 1 })
+		end)
+	end)
+
+	helpers.it("reads one prediction from an answer of a profile that is not a batch", function()
+		World.run(nil, function(world)
+			local ok = batch(world, { count = 2 })
+			world.infer.answer(World.chat("one\n===\ntwo"))
+			helpers.assert_eq({ #ok.calls, #ok.calls[1][1], #world.reveals }, { 1, 1, 0 })
+		end)
+	end)
 end)
 
 
@@ -342,6 +389,13 @@ helpers.describe("Ollama raw requests", function()
 			helpers.assert_eq(pcall(world.api.set_inference_client, { post = posted.fn }), false)
 			batch(world, {})
 			helpers.assert_eq(#posted.calls, 2, "a refused client replaces nothing")
+		end)
+	end)
+
+	helpers.it("asks for one answer", function()
+		World.run(nil, function(world)
+			world.api.request_raw("m", "Give {n}", "question", "", 0.7, 50, World.recorder().fn, nil)
+			helpers.assert_eq(World.decode(world.infer.requests[1].body).messages[1].content, "Give 1")
 		end)
 	end)
 end)

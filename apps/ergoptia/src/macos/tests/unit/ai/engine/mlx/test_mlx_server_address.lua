@@ -63,10 +63,16 @@ helpers.describe("MLX server address resolution", function()
 
 	for _, port in ipairs({ "1023", "65536", '"5000"' }) do
 		helpers.it("refuses to load with registry port " .. port, function()
-			local loaded, detail = pcall(World.run, { registry = '{"port":' .. port .. "}" }, function() end)
+			local world
+			local options = {
+				registry = '{"port":' .. port .. "}",
+				on_world = function(created) world = created end,
+			}
+			local loaded, detail = pcall(World.run, options, function() end)
+			local expected = "Shared MLX registry port '" .. port:gsub('"', "") .. "' is outside [1024, 65535]."
 			helpers.assert_eq(loaded, false)
-			helpers.assert_contains(detail,
-				"Shared MLX registry port '" .. port:gsub('"', "") .. "' is outside [1024, 65535].")
+			helpers.assert_eq(detail:sub(1, #expected), expected, "the message carries no source position")
+			helpers.assert_eq(world.logged("error", expected), 1)
 		end)
 	end
 

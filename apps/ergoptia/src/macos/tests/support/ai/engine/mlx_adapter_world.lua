@@ -17,6 +17,12 @@
 
 local helpers = require("tests.helpers")
 
+-- Loaded once per test file: they only serve the shared JSON the modules read,
+-- and parsing them again for every scenario would dominate its duration.
+local RealPaths = require("core.fs.engine.paths")
+local RealFileSystem = require("core.fs.adapters.file_system")
+local RealJson = require("core.fs.adapters.json_codec")
+
 local M = {}
 
 local OWNED = {
@@ -335,11 +341,11 @@ local function new_world()
 		return entry
 	end
 
-	--- Counts log lines of one level holding one literal fragment.
+	--- Counts log lines of the MLX channel, of one level, holding one literal fragment.
 	function world.logged(level, needle)
 		local count = 0
 		for _, line in ipairs(world.lines) do
-			if line.level == level and line.text:find(needle, 1, true) then count = count + 1 end
+			if line.channel == "llm.api_mlx" and line.level == level and line.text:find(needle, 1, true) then count = count + 1 end
 		end
 		return count
 	end
@@ -368,18 +374,19 @@ end
 -- ==========================
 
 --- Runs one scenario against freshly loaded real modules.
---- @param options table|nil { registry, stored, discovery, only_discovery, before_load }.
+--- @param options table|nil { registry, registry_path, stored, discovery, only_discovery, on_world }.
 --- `registry` is the text of mlx_server.json (false: no resolvable path),
---- `discovery` replaces the discovery module, `only_discovery` skips the controller.
+--- `discovery` replaces the discovery module, `only_discovery` skips the controller,
+--- `on_world` receives the world before any module loads.
 --- @param scenario function Receives (world, api, discovery).
 function M.run(options, scenario)
 	options = options or {}
 	helpers.with_fresh_modules(OWNED, function()
 		local world = new_world()
+		if options.on_world then options.on_world(world) end
 		package.loaded["core.logger.engine.logger"] = make_logger(world)
 		helpers.provide_timings()
 
-		local real_paths = require("core.fs.engine.paths")
 		local registry_path = nil
 		if type(options.registry) == "string" then
 			registry_path = os.tmpname()
@@ -391,10 +398,10 @@ function M.run(options, scenario)
 		end
 		package.loaded["core.fs.engine.paths"] = setmetatable({
 			shared = function(relative)
-				if relative ~= "ai/data/mlx_server.json" then return real_paths.shared(relative) end
+				if relative ~= "ai/data/mlx_server.json" then return RealPaths.shared(relative) end
 				return registry_path
 			end,
-		}, { __index = real_paths })
+		}, { __index = RealPaths })
 		package.loaded["settings.engine.paths"] = {
 			get = function(key)
 				assert(key == "MlxActiveModelPath", "unexpected path key " .. tostring(key))
@@ -420,15 +427,14 @@ function M.run(options, scenario)
 			set = function(key, value) world.stored[key] = value end,
 		}
 		package.loaded["core.fs.adapters.file_system"] =
-			make_file_system(world, require("core.fs.adapters.file_system"))
-		local real_json = require("core.fs.adapters.json_codec")
+			make_file_system(world, RealFileSystem)
 		package.loaded["core.fs.adapters.json_codec"] = setmetatable({
 			encode = function(value)
 				world.last_encoded = value
 				if next_outcome(world.encode_outcomes, "ok") ~= "ok" then return nil, "SCRIPTED_ENCODE" end
-				return real_json.encode(value)
+				return RealJson.encode(value)
 			end,
-		}, { __index = real_json })
+		}, { __index = RealJson })
 		package.loaded["core.events.timer_scheduler"] = make_scheduler(world)
 		package.loaded["core.process.adapters.shell_runner"] = make_runner(world)
 		package.loaded["core.network.adapters.http_client"] = {

@@ -194,6 +194,8 @@ helpers.describe("MLX stream abandoned by its server", function()
 		["malformed JSON"] = "data: {broken\n\n",
 		["a scalar"] = "data: 5\n\n",
 		["no choices"] = "data: {}\n\n",
+		["an object of choices"] = 'data: {"choices":{}}\n\n',
+		["a null choice"] = 'data: {"choices":[null]}\n\n',
 		["a scalar choice"] = 'data: {"choices":["x"]}\n\n',
 	}) do
 		helpers.it("fails after " .. name .. " and shows no later text", function()

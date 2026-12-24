@@ -180,6 +180,46 @@ helpers.describe("MLX warmup intention across a pause", function()
 		helpers.assert_eq({ cycle(function(_, _, double) double.is_active = nil end) }, { 0, true })
 	end)
 
+	helpers.it("invents no model for work it never named", function()
+		with_routes(function(world, api)
+			world.warmup_client.active = true
+			api.pause_warmup()
+			api.resume_warmup()
+			helpers.assert_nil(Json.decode(world.warmup_client.requests[1].body).model)
+			helpers.assert_eq(#world.profile_calls, 0)
+		end)
+	end)
+
+	helpers.it("forgets every timer a declared failure released", function()
+		for _, delay in ipairs({ 30, 2 }) do
+			with_routes(function(world, api)
+				api.warmup("m", nil)
+				if delay == 2 then world.warmup_client.requests[1].answer(500) end
+				api.mark_load_failed("m", false)
+				world.warmup_client.active = false
+				api.pause_warmup()
+				helpers.assert_eq(api.resume_warmup(), true, "nothing was left to restart")
+			end)
+		end
+	end)
+
+	helpers.it("forgets a refused timer that settled on its own", function()
+		for _, delay in ipairs({ 30, 2 }) do
+			with_routes(function(world, api)
+				if delay == 30 then world.after_outcomes = { "debt" } end
+				api.warmup("m", nil)
+				if delay == 2 then
+					world.after_outcomes = { "debt" }
+					world.warmup_client.requests[1].answer(500)
+				end
+				world.settle_timer(world.live(delay)[1].handle)
+				api.mark_load_failed("m", false)
+				api.pause_warmup()
+				helpers.assert_eq(api.resume_warmup(), true, "nothing was left to restart")
+			end)
+		end
+	end)
+
 	helpers.it("counts a timer its refused arming left alive", function()
 		helpers.assert_eq({ cycle(function(world, api)
 			world.after_outcomes = { "debt" }
@@ -219,6 +259,14 @@ helpers.describe("MLX warmup intention across a pause", function()
 			helpers.assert_eq(double.calls.resume, 1)
 			helpers.assert_eq(api.warmup("m", nil), true)
 		end)
+	end)
+
+	helpers.it("remembers nothing of a warmup stopped before a resume", function()
+		helpers.assert_eq({ cycle(function(_, api)
+			api.warmup("m", nil)
+			api.stop_warmup()
+			helpers.assert_eq(api.resume_warmup(), true)
+		end) }, { 0, true })
 	end)
 
 	helpers.it("lets a stop during the pause win over the later resume", function()
@@ -475,7 +523,8 @@ helpers.describe("MLX warmup staged resume", function()
 				helpers.assert_eq(api.resume_warmup(), false)
 				helpers.assert_eq(world.after_calls, arms + 1)
 				helpers.assert_eq(#world.live(0), outcome == "debt" and 1 or 0)
-				helpers.assert_eq(world.logged("error", "Warmup resume staging did not commit"), 1)
+				helpers.assert_eq(world.logged("error", "Warmup resume staging did not commit: "), 1)
+				helpers.assert_eq(world.logged("error", "SCRIPTED_AFTER"), outcome == "throw" and 1 or 0)
 				helpers.assert_eq(api.resume_warmup(), true)
 				helpers.assert_eq(#world.live(0), 1)
 				commit_resume(world)

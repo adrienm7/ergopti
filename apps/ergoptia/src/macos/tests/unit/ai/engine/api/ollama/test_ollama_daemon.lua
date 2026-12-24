@@ -204,8 +204,19 @@ helpers.describe("Ollama daemon start", function()
 					{ false, { false, "server task acquisition refused" } })
 				helpers.assert_eq({ world.daemons[1].starts, world.daemons[1].terminations, world.api.startup_idle() },
 					{ 0, 1, true })
+				world.expect_logs({ "error: server task acquisition refused did not commit (result: false)",
+					"error: ensure_running() did not commit" })
 			end)
 		end
+		World.run(nil, function(world)
+			local options = supervised({ on_acquired = function()
+				world.api.stop_owned_server()
+				return world.api.ensure_running()
+			end })
+			helpers.assert_eq(world.api.ensure_running(options), false)
+			helpers.assert_eq({ #world.daemons, world.daemons[1].starts, world.daemons[2].starts, world.daemons[2].terminations },
+				{ 2, 0, 1, 0 }, "the replaced daemon is never started")
+		end)
 	end)
 
 	helpers.it("asks the supervisor's authority at each boundary", function()
@@ -226,6 +237,10 @@ helpers.describe("Ollama daemon start", function()
 					end })
 					helpers.assert_eq({ world.api.ensure_running(options), outcome(options) }, { false, { false, case[2] } })
 					helpers.assert_eq({ #world.daemons, world.api.startup_idle() }, { case.daemons, true })
+					local refused = world.logs[#world.logs - 1].text
+					if case[1] > 1 then
+						helpers.assert_true(refused:find(case[2] .. " did not commit (result: false)", 1, true) ~= nil, refused)
+					end
 					if case.daemons == 1 then
 						helpers.assert_eq({ world.daemons[1].starts, world.daemons[1].terminations }, { case.starts, 1 })
 					end
@@ -363,8 +378,14 @@ helpers.describe("Ollama daemon start", function()
 			local daemon = world.daemons[1]
 			daemon.on_terminate = function() return true, "pending" end
 			daemon.callbacks.on_debt(daemon, "protocol")
+			world.expect_logs({ "error: left unsettled native ownership",
+				"error: native lifecycle receipt unsettled did not commit (result: false)" })
 			helpers.assert_eq(outcome(options), { false, "native lifecycle receipt unsettled" })
 			helpers.assert_eq({ world.api.startup_idle(), world.api.ensure_running(), #world.daemons }, { false, false, 1 })
+			local terminations = daemon.terminations
+			world.logs = {}
+			daemon.ready()
+			helpers.assert_eq({ daemon.terminations, #world.logs }, { terminations, 0 }, "a retained daemon has no late READY")
 			daemon.exit()
 			helpers.assert_eq(world.api.startup_idle(), true)
 			world.logs = {}
@@ -395,6 +416,11 @@ helpers.describe("Ollama daemon start", function()
 						or "owned server retirement" })
 					helpers.assert_eq(world.daemons[1].terminations, 1)
 					helpers.assert_eq(world.daemons[1].starts, boundary == "start" and 1 or 0)
+					helpers.assert_eq(#world.timers, action == "pause_warmup" and 1 or 0,
+						"only a pause owes the start, staged once its daemon is joined")
+					for _, line in ipairs(world.logs) do
+						helpers.assert_eq(line.text:find("launch remains retryable", 1, true), nil, line.text)
+					end
 				end)
 			end
 		end
@@ -413,6 +439,30 @@ helpers.describe("Ollama daemon start", function()
 				helpers.assert_eq({ #world.daemons, world.daemons[1].starts }, { 1, 1 })
 			end)
 		end
+	end)
+
+	helpers.it("leaves the supervisor of a start in flight when a paused caller joins it", function()
+		World.run(nil, function(world)
+			local options = supervised()
+			world.api.ensure_running(options)
+			world.paused = true
+			helpers.assert_eq({ world.api.ensure_running(), outcome(options) }, { true, nil })
+			world.daemons[1].ready()
+			helpers.assert_eq(outcome(options), { true, "daemon published" })
+		end)
+	end)
+
+	helpers.it("launches nothing beside the start that replaced it", function()
+		World.run(nil, function(world)
+			world.on_resolve = function()
+				world.on_resolve = nil
+				world.api.stop_owned_server()
+				world.api.ensure_running()
+			end
+			helpers.assert_eq({ world.api.ensure_running(), #world.daemons, world.daemons[1].terminations }, { false, 1, 0 })
+			world.daemons[1].ready()
+			helpers.assert_eq(world.api.startup_idle(), true)
+		end)
 	end)
 
 	helpers.it("starts when the pause state cannot be read, or its owner is absent", function()
@@ -444,10 +494,13 @@ helpers.describe("Ollama daemon start", function()
 			helpers.assert_eq(before(), true)
 			world.api.ensure_running()
 			helpers.assert_eq(before(), false)
-			local running = world.api.capture_service_owner()
-			world.daemons[1].ready()
-			helpers.assert_eq(running(), true)
 			world.daemons[1].exit()
+			helpers.assert_eq(before(), false, "a start that ended does not restore the earlier generation")
+			world.api.ensure_running()
+			local running = world.api.capture_service_owner()
+			world.daemons[2].ready()
+			helpers.assert_eq(running(), true)
+			world.daemons[2].exit()
 			helpers.assert_eq(running(), false, "the same generation without its daemon is another service")
 		end)
 	end)

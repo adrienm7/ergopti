@@ -206,6 +206,12 @@ helpers.describe("local server probe: superseded settings", function()
 		helpers.assert_eq(#outcome.settled, 1)
 		helpers.assert_nil(outcome.settled[1][1])
 		helpers.assert_eq(#w.sent, 0)
+
+		local lost, changed = world_of({ token = STORED })
+		probe(lost)
+		changed.base_url = "http://127.0.0.1:1111/v1"
+		lost.reads[1].finish(false, nil, "locked")
+		helpers.assert_eq(lost.logged("warn", "key is unreadable"), 0, "the key of an older target is nobody's concern")
 	end)
 end)
 

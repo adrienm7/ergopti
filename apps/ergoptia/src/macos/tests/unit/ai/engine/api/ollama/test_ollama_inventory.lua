@@ -90,6 +90,14 @@ helpers.describe("Ollama endpoint and model names", function()
 			helpers.assert_eq(#world.check.requests, asked)
 		end)
 	end)
+
+	helpers.it("exposes the shared name rule and missing-model reason", function()
+		World.run(nil, function(world)
+			helpers.assert_eq({ world.api.normalize_model_name("Phi"), world.api.normalize_model_name("PHI:2b") },
+				{ "phi:latest", "phi:2b" })
+			helpers.assert_eq(world.api.MODEL_MISSING, "model_missing")
+		end)
+	end)
 end)
 
 
@@ -269,6 +277,67 @@ helpers.describe("Ollama model listing", function()
 			helpers.assert_eq(#world.listing.requests, 0)
 		end)
 	end)
+
+	helpers.it("reads no endpoint for a replaced module or a retired daemon", function()
+		World.run(nil, function(world)
+			refresh(world)
+			world.listing.answer(World.tags("phi"))
+			local reads = 0
+			world.on_origin = function() reads = reads + 1 end
+			package.loaded[World.MODULE] = {}
+			helpers.assert_eq({ world.api.local_model_installed("phi"), reads }, { nil, 0 })
+			package.loaded[World.MODULE] = world.api
+			world.api.stop_owned_server()
+			reads = 0
+			helpers.assert_eq({ world.api.local_model_installed("phi"), reads }, { nil, 0 })
+		end)
+	end)
+
+	helpers.it("announces the recovery of a single failed read", function()
+		World.run(nil, function(world)
+			refresh(world)
+			world.listing.answer({ status = 0, error = "refused" })
+			refresh(world)
+			world.listing.answer(World.tags("phi"))
+			world.expect_logs({ "error: unavailable: HTTP 0 (refused)", "info: available again after 1 failed read(s)",
+				"debug: readable" })
+			refresh(world)
+			world.listing.answer(World.tags("phi"))
+			world.expect_logs({ "debug: readable" })
+		end)
+	end)
+
+	-- The endpoint is read again at each fence: whichever read sees it move, the
+	-- waiter gets one refusal and nothing is described afterwards.
+	helpers.it("refuses once whichever fence sees the endpoint move", function()
+		for _, answer in ipairs({ World.tags("phi"), { status = 200, body = "{" }, { status = 500, body = "{}" } }) do
+			local fence, reached = 0, true
+			while reached do
+				fence, reached = fence + 1, false
+				World.run(nil, function(world)
+					local done = refresh(world)
+					local reads, logged, decoded = 0, nil, nil
+					local decodes = 0
+					world.on_decode = function() decodes = decodes + 1 end
+					world.on_origin = function()
+						reads = reads + 1
+						if reads ~= fence then return end
+						reached = true
+						world.origin = "http://127.0.0.1:12000"
+						logged, decoded = #world.logs, decodes
+					end
+					world.listing.answer(answer)
+					helpers.assert_eq(#done.calls, 1, "fence " .. fence)
+					if not reached then return end
+					helpers.assert_eq({ #world.logs, decodes }, { logged, decoded }, "work after fence " .. fence)
+					if answer.status == 200 and answer.body ~= "{" then
+						helpers.assert_eq(outcomes(done), { { false, STALE } }, "fence " .. fence)
+					end
+				end)
+			end
+			helpers.assert_true(fence > 2, "the answer crosses at least two fences")
+		end
+	end)
 end)
 
 
@@ -318,6 +387,7 @@ helpers.describe("Ollama menu inventory", function()
 			helpers.assert_eq({ outcomes(first), #second.calls, #world.listing.requests }, { { { false, STALE } }, 0, 2 })
 			world.listing.requests[1].callback(World.tags("old"))
 			helpers.assert_eq({ #first.calls, #second.calls }, { 1, 0 })
+			helpers.assert_eq(world.api.local_model_installed("old"), nil, "a replaced read records nothing")
 			world.listing.answer(World.tags("phi"), 2)
 			helpers.assert_eq(outcomes(second), { { true, nil } })
 		end)
@@ -356,6 +426,16 @@ helpers.describe("Ollama menu inventory", function()
 					tostring(message))
 			end
 			helpers.assert_eq(#world.listing.requests, 0)
+		end)
+	end)
+
+	helpers.it("gives every waiter the reason of a failed read", function()
+		World.run(nil, function(world)
+			local later = World.recorder()
+			world.api.refresh_local_models(function() world.api.forget_local_models() end)
+			world.api.refresh_local_models(later.fn)
+			world.listing.answer({ status = 503 })
+			helpers.assert_eq(outcomes(later), { { false, "http_503" } })
 		end)
 	end)
 end)

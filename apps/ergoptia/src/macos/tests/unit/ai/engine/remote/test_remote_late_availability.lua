@@ -52,6 +52,7 @@ helpers.describe("remote availability: verdicts", function()
 		assert_counts(outcome, 1, 0, 0)
 		w.sent[1].answer({ ok = false, status = 500 })
 		assert_counts(outcome, 1, 0, 0)
+		helpers.assert_eq(w.logged("warn", ""), 0, "an answered check hears nothing more")
 	end)
 
 	helpers.it("tells an unreachable endpoint from one that refused", function()
@@ -95,6 +96,7 @@ helpers.describe("remote availability: verdicts", function()
 		assert_counts(outcome, 0, 1, 0)
 		helpers.assert_eq(outcome.missing[1][1], true)
 		helpers.assert_eq(outcome.missing[1][2], 0)
+		w.assert_logged("warn", "Availability check failed: provider 'backboard' answered HTTP 0.")
 	end)
 
 	helpers.it("reports each refusal before the network", function()
@@ -206,6 +208,26 @@ helpers.describe("remote availability: lost checks", function()
 			assert_counts(outcome, 0, 0, 1)
 			helpers.assert_eq(outcome.cancelled[1][1], "dispatch_refused")
 			helpers.assert_eq(w.logged("error", "Remote availability GET acquisition " .. case.line), 1)
+		end
+	end)
+
+	helpers.it("refuses a resolution that failed, lost its entry or gave no key", function()
+		for _, case in ipairs({
+			{ resolved = false, entry = Fixture.entry(), line = "active API entry could not be resolved" },
+			{ resolved = true, entry = nil, line = "active API entry could not be resolved" },
+			{ resolved = true, entry = Fixture.entry({ token = "" }), line = "provider 'openai' needs a key for this endpoint." },
+		}) do
+			local w = world_of()
+			w.api.resolve_active_entry = function(callback)
+				callback(case.resolved, case.entry, "why")
+				return { cancel = function() return true end }
+			end
+			local outcome = check(w)
+			helpers.assert_eq(outcome.started, false)
+			assert_counts(outcome, 0, 1, 0)
+			helpers.assert_eq(outcome.missing[1][1], true)
+			helpers.assert_eq(#w.sent, 0)
+			w.assert_logged("warn", case.line)
 		end
 	end)
 

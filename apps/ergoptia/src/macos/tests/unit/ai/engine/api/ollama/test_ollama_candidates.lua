@@ -87,11 +87,13 @@ helpers.describe("Ollama candidate strategies", function()
 	helpers.it("require the temperature ladder and fill the prompt for one answer", function()
 		World.run(nil, function(world)
 			for _, strategy in ipairs({ "fetch_parallel", "fetch_sequential" }) do
-				local ok, message = pcall(world.api[strategy], "f", "t", "m", 0.1, 8, 1, {}, nil, nil, nil, false, nil, nil)
+				local ok, message = pcall(function()
+					world.api[strategy]("f", "t", "m", 0.1, 8, 1, {}, nil, nil, nil, false, nil, nil)
+				end)
 				helpers.assert_eq(ok, false)
 				helpers.assert_true(tostring(message):find(strategy .. " needs the candidate temperature ladder", 1, true) ~= nil,
 					tostring(message))
-				helpers.assert_true(tostring(message):find("ollama.lua", 1, true) == nil,
+				helpers.assert_true(tostring(message):find("test_ollama_candidates.lua:", 1, true) ~= nil,
 					"the caller is blamed: " .. tostring(message))
 			end
 			fetch(world, "fetch_parallel", { count = 2 })
@@ -228,6 +230,32 @@ helpers.describe("Ollama candidate strategies", function()
 			end
 		end)
 	end)
+
+	helpers.it("stream each candidate as one line-mode answer", function()
+		World.run(nil, function(world)
+			for index, strategy in ipairs({ "fetch_sequential", "fetch_parallel" }) do
+				fetch(world, strategy, { count = 2, streaming = true })
+				local handle = assert(io.open(world.payload_paths[#world.payload_paths], "rb"))
+				local body = World.decode(handle:read("*a"))
+				handle:close()
+				helpers.assert_eq({ #world.tasks, body.messages[1].content, #body.options.stop },
+					{ index == 1 and 1 or 3, "Continue 1.", 13 }, strategy)
+			end
+		end)
+	end)
+
+	helpers.it("send one attempt each without a readable retry policy", function()
+		World.run({ configure = function()
+			require("ai.engine.api.common").get_retry_policy = function() return nil, 0.5, 7 end
+		end }, function(world)
+			local sequential = fetch(world, "fetch_sequential")
+			world.infer.answer({ status = 500 })
+			local parallel = fetch(world, "fetch_parallel")
+			world.candidate1.answer({ status = 500 })
+			helpers.assert_eq({ #world.infer.requests, #sequential.fail.calls }, { 1, 1 })
+			helpers.assert_eq({ #world.candidate1.requests, #parallel.fail.calls }, { 1, 1 })
+		end)
+	end)
 end)
 
 
@@ -277,6 +305,7 @@ helpers.describe("Ollama fetch_parallel", function()
 			helpers.assert_eq({ #world.candidate1.requests, #calls.fail.calls }, { 3, 0 }, "the budget of four is spent")
 			world.candidate2.answer({ status = 500 })
 			helpers.assert_eq({ #world.candidate2.requests, #calls.fail.calls, #calls.ok.calls }, { 1, 1, 0 })
+			helpers.assert_eq(#calls.partial.calls, 0, "a buffered candidate has no row to withdraw")
 		end)
 	end)
 
@@ -493,6 +522,44 @@ helpers.describe("Ollama fetch_parallel", function()
 			helpers.assert_eq(#world.tasks, 2)
 		end)
 	end)
+
+	helpers.it("keeps a replaced group silent in front of its successor", function()
+		World.run(nil, function(world)
+			local first = fetch(world, "fetch_parallel")
+			local second = fetch(world, "fetch_parallel")
+			world.candidate1.requests[1].callback(World.chat("old words"))
+			helpers.assert_eq({ #first.ok.calls, #first.fail.calls, #second.ok.calls }, { 0, 0, 0 })
+			world.candidate1.answer(World.chat("new words"))
+			helpers.assert_eq({ #first.ok.calls, second.ok.calls[1].texts }, { 0, { " new words" } })
+		end)
+	end)
+
+	helpers.it("counts a native answer repeated for one attempt once", function()
+		World.run(nil, function(world)
+			local calls = fetch(world, "fetch_parallel", { count = 2 })
+			local request = world.candidate1.requests[1]
+			request.callback(World.chat("first words"))
+			request.callback(World.chat("repeated words"))
+			request.callback({ status = 500 })
+			helpers.assert_eq({ #calls.ok.calls, #calls.fail.calls, #world.candidate1.requests }, { 1, 0, 1 })
+			request = world.candidate2.requests[1]
+			request.callback({ status = 500 })
+			request.callback({ status = 500 })
+			request.callback(World.chat("repeated words"))
+			helpers.assert_eq({ #calls.ok.calls, #calls.fail.calls }, { 1, 0 })
+			helpers.assert_eq(sent(world.candidate2), { { 0.2, 8 }, { 0.2 + RETRY_STEP, 13 } }, "one retry")
+		end)
+	end)
+
+	helpers.it("fails when the only candidate meets a refused credential", function()
+		World.run({ configure = function()
+			require("ai.engine.api.common").is_authentication_failure = function(failure) return failure == nil end
+		end }, function(world)
+			local calls = fetch(world, "fetch_parallel")
+			world.candidate1.answer({ status = 401 })
+			helpers.assert_eq({ #calls.fail.calls, #calls.ok.calls, #world.candidate1.requests }, { 1, 0, 1 })
+		end)
+	end)
 end)
 
 
@@ -624,6 +691,17 @@ helpers.describe("Ollama fetch_sequential", function()
 				function() return 0.1 end)
 			world.infer.answer(World.chat("first words"))
 			helpers.assert_eq({ delivered, #world.infer.requests }, { 1, 1 })
+		end)
+	end)
+
+	helpers.it("announces no end for a request replaced by its last result", function()
+		World.run(nil, function(world)
+			local id, finals = 1, {}
+			world.api.fetch_sequential("typed context", "context", "m", 0.1, 8, 1, { system = "x" },
+				function(_, _, final) finals[#finals + 1] = final; id = 2 end, nil, function() return id end, false, nil,
+				function() return 0.1 end)
+			world.infer.answer(World.chat("first words"))
+			helpers.assert_eq(finals, { false })
 		end)
 	end)
 end)

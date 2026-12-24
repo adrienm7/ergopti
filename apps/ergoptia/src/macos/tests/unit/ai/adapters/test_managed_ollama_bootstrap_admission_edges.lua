@@ -314,4 +314,153 @@ helpers.describe("native bootstrap continuation edges", function()
 	end)
 end)
 
+helpers.describe("native bootstrap refusal ordering", function()
+	helpers.it("asks for no candidate on a foreign model store and keeps the choice on drift", function()
+		receiving(function(_, world)
+			local listed = 0
+			world.on_candidates = function() listed = listed + 1 end
+			refused(world.prepare(nil, nil, "/other/models"))
+			refused(world.prepare(nil, "/foreign/target"))
+			helpers.assert_eq(listed, 0)
+		end)
+		for _, field in ipairs({ "target", "home" }) do
+			receiving(function(adapter, world)
+				local previous = world[field]
+				world.on_candidates = function() world[field] = "/moved" end
+				local decision = world.decision()
+				refused(adapter.prepare(decision, SOURCE, "app", TARGET, nil, 1000))
+				world[field], world.on_candidates = previous, nil
+				helpers.assert_eq(select(2, adapter.prepare(decision, SOURCE, "app", TARGET, nil, 1000)), true, field)
+			end)
+		end
+	end)
+
+	helpers.it("prepares nothing when consent is withdrawn right after consumption", function()
+		receiving(function(adapter, world)
+			local decision = world.decision()
+			local asked = 0
+			world.on_current = function()
+				asked = asked + 1
+				if asked > 1 then world.current = false end
+			end
+			refused(adapter.prepare(decision, SOURCE, "app", TARGET, nil, 1000))
+			helpers.assert_eq(#world.calls, 0)
+		end)
+	end)
+
+	--- Prepares once and hands the continuation to the body.
+	local function continuation(body)
+		receiving(function(_, world)
+			local _, _, context = world.prepare()
+			body(context, world)
+		end)
+	end
+
+	helpers.it("poisons the context on reentry from the task getter", function()
+		for _, bound in ipairs({ false, true }) do
+			continuation(function(context, world)
+				local task = world.task({ HOME = "/x" })
+				if bound then helpers.assert_true(context.bind_environment(task)) end
+				local nested, entered = nil, false
+				world.task_read = function(stored)
+					if not entered then entered = true; nested = context.is_current() end
+					local copy = {}
+					for key, value in pairs(stored.env) do copy[key] = value end
+					return copy
+				end
+				local outer
+				if bound then outer = context.is_current() else outer = context.bind_environment(task) end
+				helpers.assert_eq(nested, false, "the reentrant call is refused")
+				helpers.assert_eq(outer, false, "and so is the interrupted one")
+			end)
+		end
+	end)
+
+	helpers.it("binds only the first task", function()
+		continuation(function(context, world)
+			local first = world.task({ HOME = "/x" })
+			local second, stored = world.task({ HOME = "/x" })
+			helpers.assert_true(context.bind_environment(first))
+			helpers.assert_eq(context.bind_environment(second), false)
+			helpers.assert_eq(stored.env, { HOME = "/x" })
+		end)
+	end)
+
+	helpers.it("refuses a bound task whose readback turns foreign", function()
+		for _, answer in ipairs({
+			function() return { HOME = "/x" } end,
+			function() return setmetatable({ HOME = HOME }, {}) end,
+			function(world) world.current = false; return { HOME = HOME } end,
+		}) do
+			continuation(function(context, world)
+				local task = world.task({ HOME = "/x" })
+				helpers.assert_true(context.bind_environment(task))
+				world.task_read = function() return answer(world) end
+				helpers.assert_eq(context.is_current(), false)
+			end)
+		end
+	end)
+
+	helpers.it("writes nothing once the setter is replaced during the read", function()
+		continuation(function(context, world)
+			local task, stored = world.task({ HOME = "/x" })
+			world.task_read = function()
+				task.setEnvironment = function() end
+				return { HOME = "/x" }
+			end
+			helpers.assert_eq(context.bind_environment(task), false)
+			helpers.assert_eq(stored.env, { HOME = "/x" })
+		end)
+	end)
+
+	helpers.it("calls no task getter once consent is withdrawn while resolving its methods", function()
+		continuation(function(context, world)
+			local task = world.task({ HOME = "/x" })
+			local reads = 0
+			local setter = task.setEnvironment
+			task.setEnvironment = nil
+			world.task_read = function() reads = reads + 1; return { HOME = "/x" } end
+			setmetatable(task, { __index = function(_, name)
+				if name == "setEnvironment" then world.current = false; return setter end
+			end })
+			helpers.assert_eq(context.bind_environment(task), false)
+			helpers.assert_eq(reads, 0)
+		end)
+	end)
+
+	helpers.it("refuses a bind whose readbacks are interrupted", function()
+		local function readback(on_second)
+			continuation(function(context, world)
+				local task = world.task({ HOME = "/x" })
+				local reads = 0
+				world.task_read = function(stored)
+					reads = reads + 1
+					if reads == 2 then on_second(world) end
+					local copy = {}
+					for key, value in pairs(stored.env) do copy[key] = value end
+					return copy
+				end
+				helpers.assert_eq(context.bind_environment(task), false)
+			end)
+		end
+		readback(function(world) world.current = false end)
+		for _, change in ipairs({ function(world) world.home = "/moved" end,
+			function(world) rawset(world.meta, "environment", function() end) end }) do
+			continuation(function(context, world)
+				local task = world.task({ HOME = "/x" })
+				local reads = 0
+				world.native_read = function(_, stored)
+					reads = reads + 1
+					local copy = {}
+					for key, value in pairs(stored.env) do copy[key] = value end
+					if reads == 2 then change(world) end
+					return copy
+				end
+				helpers.assert_eq(context.bind_environment(task), false)
+				helpers.assert_eq(reads, 2)
+			end)
+		end
+	end)
+end)
+
 return true

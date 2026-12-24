@@ -135,10 +135,42 @@ helpers.describe("native PTY preparation input", function()
 				{ { "A", "1" }, [3] = { "B", "1" } },
 			}
 			for index, environment in ipairs(bad) do
-				local handle = adapter.prepare(SOURCE, environment, 1000)
+				local handle, prepared = adapter.prepare(SOURCE, environment, 1000)
 				helpers.assert_nil(handle, "environment " .. index)
+				helpers.assert_eq(prepared, false, "environment " .. index)
 			end
 			helpers.assert_eq(select(2, prepare(adapter, { { "A", "" }, { "B", "2" } })), true)
+		end)
+	end)
+
+	helpers.it("refuses holes, stray indexes, non table pairs and a leading NUL", function()
+		with_pty(function(adapter)
+			-- Each table holds as many entries as its length reports, so only the
+			-- per index checks can see the stray key.
+			local fraction = { { "A", "1" }, nil, { "B", "2" }, [1.5] = { "C", "3" } }
+			local zero = { nil, { "A", "1" }, [0] = { "B", "2" } }
+			helpers.assert_eq(#fraction, 3, "the fixture must report as many entries as it holds")
+			helpers.assert_eq(#zero, 2, "the fixture must report as many entries as it holds")
+			local bad = { fraction, zero, { { "A", "1" }, nil, { "B", "2" } }, { 5 }, { true },
+				{ { "\0A", "1" } }, { { "A", "\0" } } }
+			for index, environment in ipairs(bad) do
+				local handle, prepared = adapter.prepare(SOURCE, environment, 1000)
+				helpers.assert_nil(handle, "environment " .. index)
+				helpers.assert_eq(prepared, false, "environment " .. index)
+			end
+		end)
+	end)
+
+	helpers.it("keeps the owner unprepared when the private input cannot be encoded", function()
+		helpers.with_stub_scope({ "core.text.engine.json" }, function()
+			package.loaded["core.text.engine.json"] = { array = Json.array, decode = Json.decode,
+				encode = function() error("refused") end }
+			with_pty(function(adapter)
+				local handle, prepared = prepare(adapter)
+				helpers.assert_true(handle ~= nil)
+				helpers.assert_eq(prepared, false)
+				helpers.assert_nil(handle.input)
+			end)
 		end)
 	end)
 
@@ -302,6 +334,33 @@ helpers.describe("native PTY ownership", function()
 			world.bytes = valid .. string.rep(" ", Receipt.maximum_bytes - #valid)
 			helpers.assert_eq(handle.settle(0), true)
 			helpers.assert_eq(world.removals[1].expected.content, world.bytes)
+		end)
+	end)
+
+	helpers.it("settles no receipt before dispatch and reads no replaced one", function()
+		with_pty(function(adapter, world)
+			local handle = prepare(adapter)
+			world.bytes = proof()
+			helpers.assert_eq(handle.settle(0), false)
+			helpers.assert_eq(#world.removals, 0)
+			handle.mark_start_attempted()
+			local reads = 0
+			world.on_read = function() reads = reads + 1 end
+			world.inode = 10
+			helpers.assert_eq(handle.settle(0), false)
+			helpers.assert_eq(reads, 0)
+		end)
+	end)
+
+	helpers.it("ignores a removal capability that is not a function", function()
+		with_pty(function(adapter, world)
+			local handle = prepare(adapter)
+			handle.mark_start_attempted()
+			world.bytes = proof()
+			world.remove = function() return false, "pending", nil, "not callable" end
+			helpers.assert_eq(handle.settle(0), false)
+			world.remove = function() return true end
+			helpers.assert_eq(handle.settle(0), true)
 		end)
 	end)
 

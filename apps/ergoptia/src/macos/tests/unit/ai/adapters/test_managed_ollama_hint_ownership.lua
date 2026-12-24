@@ -61,13 +61,16 @@ local function with_hint(body)
 		}
 		package.loaded["core.events.timer_scheduler"] = {
 			awake_time = function()
-				if world.clock == "raise" then error("refused") end
-				return world.clock
+				local value = world.clock
+				if world.clock_sequence then value = table.remove(world.clock_sequence, 1) or world.clock end
+				if value == "raise" then error("refused") end
+				return value
 			end,
 			after = function(delay, fn)
 				if world.after_raise then error("refused") end
 				local timer = { delay = delay, fn = fn, cancels = 0 }
 				world.timers[#world.timers + 1] = timer
+				if world.fire_at_once then fn() end
 				return timer, world.committed
 			end,
 			cancel = function(timer)
@@ -530,6 +533,173 @@ helpers.describe("metadata interpreter preflight", function()
 			helpers.assert_eq(#world.spawns, 0)
 			helpers.assert_eq(world.timers[1].cancels, 1)
 		end)
+	end)
+end)
+
+helpers.describe("metadata reentrancy and clock edges", function()
+	helpers.it("needs a native file system", function()
+		for _, arrange in ipairs({ function() hs.fs = nil end, function() hs.fs.symlinkAttributes = nil end }) do
+			with_hint(function(hint, world)
+				arrange()
+				helpers.assert_nil(get(hint))
+				helpers.assert_eq(#world.files, 0)
+			end)
+		end
+	end)
+
+	helpers.it("probes nothing on an infinite clock", function()
+		with_hint(function(hint, world)
+			world.clock = math.huge
+			helpers.assert_nil(get(hint))
+			helpers.assert_eq(#world.files, 0)
+			helpers.assert_eq(#world.resolves, 0)
+		end)
+	end)
+
+	helpers.it("cancels from a clock failure observed while the start dispatches", function()
+		with_hint(function(hint, world)
+			world.start_hook = function()
+				world.clock = -1
+				get(hint)
+				world.clock = 1000
+			end
+			get(hint)
+			helpers.assert_eq(#world.terminated, 1)
+		end)
+	end)
+
+	helpers.it("ignores a late observer of a retired task", function()
+		with_hint(function(hint, world)
+			get(hint)
+			local first = world.spawns[1]
+			finish(world)
+			world.attributes.size = 2
+			get(hint)
+			first.observer()
+			helpers.assert_eq(hint.cancel(), false, "the successor is still owned")
+		end)
+	end)
+
+	helpers.it("waits for the timer handle when it fires while being armed", function()
+		with_hint(function(hint, world)
+			world.fire_at_once = true
+			get(hint)
+			helpers.assert_eq(#world.resolves, 0)
+			helpers.assert_eq(world.timers[1].cancels, 1)
+		end)
+	end)
+
+	helpers.it("does not advance again from inside its own preflight", function()
+		with_hint(function(hint, world)
+			local nested = false
+			world.resolve_hook = function()
+				if not nested then nested = true; get(hint) end
+				return "/native/python3"
+			end
+			get(hint)
+			helpers.assert_eq(#world.resolves, 1)
+			helpers.assert_eq(#world.spawns, 1)
+		end)
+	end)
+
+	helpers.it("consumes each preflight settlement once and cancels none while waiting", function()
+		with_hint(function(hint, world)
+			world.preflight_now = true
+			world.resolve_hook = function()
+				if #world.resolves < 4 then return nil, "pending" end
+				return "/native/python3"
+			end
+			get(hint)
+			helpers.assert_eq(#world.resolves, 2)
+			get(hint)
+			helpers.assert_eq(#world.resolves, 3)
+			helpers.assert_eq(world.cancels, 0)
+		end)
+	end)
+
+	helpers.it("cancels the preflight once, and only when one is pending", function()
+		with_hint(function(hint, world)
+			world.python, world.python_state = nil, "pending"
+			get(hint)
+			world.cancel_result = false
+			helpers.assert_eq(hint.cancel(), false)
+			world.cancel_result = true
+			helpers.assert_eq(hint.cancel(), true)
+			helpers.assert_eq(world.cancels, 1)
+		end)
+		with_hint(function(hint, world)
+			get(hint)
+			hint.cancel()
+			helpers.assert_eq(world.cancels, 0)
+		end)
+	end)
+
+	helpers.it("settles a task that was never started", function()
+		with_hint(function(hint, world)
+			world.observed = false
+			get(hint)
+			world.spawns[1].settled = true
+			helpers.assert_eq(hint.cancel(), true)
+		end)
+	end)
+
+	helpers.it("terminates at once when the deadline passes during the start", function()
+		with_hint(function(hint, world)
+			world.start_hook = function() world.clock = 1000 + Settings.admission_seconds end
+			get(hint)
+			helpers.assert_eq(#world.terminated, 1)
+		end)
+	end)
+
+	helpers.it("arms the timer with the exact remainder", function()
+		with_hint(function(hint, world)
+			world.clock_sequence = { 1000, 1000 + Settings.admission_seconds - 0.5 }
+			get(hint)
+			helpers.assert_eq(world.timers[1].delay, 0.5)
+		end)
+	end)
+
+	helpers.it("asks for an interpreter only while budget remains", function()
+		for _, last in ipairs({ 1000 + Settings.admission_seconds, "raise" }) do
+			with_hint(function(hint, world)
+				-- admission, timer, expiry check, then the interpreter budget.
+				world.clock_sequence = { 1000, 1000, 1000, last }
+				get(hint)
+				helpers.assert_eq(#world.resolves, 0, tostring(last))
+			end)
+		end
+		with_hint(function(hint, world)
+			world.clock_sequence = { 1000, 1000, 1000, 1000 + Settings.admission_seconds - 0.5 }
+			get(hint)
+			helpers.assert_eq(world.resolves, { 0.5 })
+		end)
+	end)
+
+	helpers.it("launches only while budget remains after the preflight", function()
+		with_hint(function(hint, world)
+			world.resolve_hook = function() world.clock = 1000 + Settings.admission_seconds; return "/native/python3" end
+			get(hint)
+			helpers.assert_eq(#world.spawns, 0)
+		end)
+		with_hint(function(hint, world)
+			world.resolve_hook = function() world.clock = 1000 + Settings.admission_seconds - 0.5; return "/native/python3" end
+			get(hint)
+			helpers.assert_eq(world.spawns[1].args[4], "0.5")
+		end)
+	end)
+
+	helpers.it("retries after a refused processor or construction once the refusal was served", function()
+		for _, arrange in ipairs({ function() hs.processInfo = { arch = "i386" } end,
+			function(w) w.spawn_result = 5 end }) do
+			with_hint(function(hint, world)
+				arrange(world)
+				get(hint)
+				get(hint)
+				helpers.assert_eq(#world.resolves, 1)
+				get(hint)
+				helpers.assert_eq(#world.resolves, 2)
+			end)
+		end
 	end)
 end)
 

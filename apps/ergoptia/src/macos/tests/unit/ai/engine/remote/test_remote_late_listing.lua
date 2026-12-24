@@ -61,7 +61,7 @@ helpers.describe("remote model listing", function()
 
 	helpers.it("requires a callback", function()
 		local w = world_of()
-		helpers.assert_throws(function() w.api.list_active_models(nil) end, "requires on_done")
+		Fixture.assert_raises(function() w.api.list_active_models(nil) end, "api_remote.list_active_models requires on_done")
 		helpers.assert_eq(#w.sent, 0)
 	end)
 
@@ -82,6 +82,20 @@ helpers.describe("remote model listing", function()
 		local calls, on_done = Fixture.recorder()
 		helpers.assert_eq(w.api.list_active_models(on_done), true)
 		assert_done(calls, false, "no_active_entry")
+	end)
+
+	helpers.it("answers at once for a resolution that failed or lost its entry", function()
+		for _, case in ipairs({ { false, Fixture.entry() }, { true, nil } }) do
+			local w = world_of()
+			w.api.resolve_active_entry = function(callback)
+				callback(case[1], case[2], "why")
+				return { cancel = function() return true end }
+			end
+			local calls, on_done = Fixture.recorder()
+			w.api.list_active_models(on_done)
+			assert_done(calls, false, "no_active_entry")
+			helpers.assert_eq(#w.sent, 0)
+		end
 	end)
 
 	helpers.it("names a provider it cannot list", function()

@@ -102,6 +102,9 @@ helpers.describe("MLX chat request", function()
 			})
 		end)
 
+	on_both("empties a context slot that opens the instructions", { system = "{context}Go", batch = true },
+		function(payload) helpers.assert_eq(payload.messages[1].content, "Go\n\ntyped context") end)
+
 	on_both("inserts a count holding a pattern escape as it is",
 		{ system = "Give {n}", batch = true, count = "5%" },
 		function(payload) helpers.assert_eq(payload.messages[1].content, "Give 5%\n\ntyped context") end)
@@ -119,7 +122,7 @@ helpers.describe("MLX chat request", function()
 		function(payload) helpers.assert_eq(payload.messages[1].content, "Go\n\n") end)
 
 	for _, case in ipairs({
-		{ name = "a correction prompt", system = "Answer TAIL_CORRECTED", chat = true },
+		{ name = "a correction prompt", system = "TAIL_CORRECTED please", chat = true },
 		{ name = "a rewrite prompt", system = "Answer REWRITE:", chat = true },
 		{ name = "a plain prompt", system = "Answer", chat = false },
 		{ name = "missing instructions", system = false, chat = false },

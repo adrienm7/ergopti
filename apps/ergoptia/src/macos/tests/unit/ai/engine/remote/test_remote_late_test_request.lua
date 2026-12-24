@@ -46,11 +46,11 @@ helpers.describe("remote API test: a chat provider", function()
 		helpers.assert_eq(body.messages[2].content, "ping")
 		helpers.assert_eq(body.temperature, 0)
 		helpers.assert_eq(body.max_tokens, 16)
-		w.clock = 1000.5
+		w.clock = 1002
 		w.sent[1].answer(Fixture.chat_answer("  OK \n"))
 		helpers.assert_eq(#outcome.oks, 1)
 		helpers.assert_eq(outcome.oks[1][1], "OK")
-		helpers.assert_eq(outcome.oks[1][2], 500)
+		helpers.assert_eq(outcome.oks[1][2], 2000)
 		helpers.assert_eq(#outcome.failures, 0)
 	end)
 
@@ -89,6 +89,36 @@ helpers.describe("remote API test: a chat provider", function()
 		entry.provider, entry.model = "backboard", "openai/x"
 		test(w, entry, SPEC)
 		helpers.assert_eq(w.sent[3].url, "https://app.backboard.io/api/assistants")
+		helpers.assert_nil(w.sent[3].headers["X-API-Key"])
+		entry.provider, entry.model = "openrouter", "m"
+		test(w, entry, SPEC)
+		w.fire_timers()
+		for _, request in ipairs(w.sent) do
+			helpers.assert_nil(request.headers.Authorization)
+			helpers.assert_nil(request.url:find("mutant", 1, true))
+		end
+		helpers.assert_eq(w.sent[#w.sent].url, "https://openrouter.ai/api/v1/models")
+	end)
+
+	helpers.it("asks for one prediction with an empty tail", function()
+		local w = Fixture.new()
+		test(w, Fixture.entry(), { system_prompt = "Give {n}: PREFIX, TAIL", user_text = "ping", temperature = 0, max_tokens = 16 })
+		local body = Fixture.body(w.sent[1])
+		helpers.assert_eq(body.messages[1].content, "Give 1: PREFIX, TAIL")
+		helpers.assert_eq(body.messages[2].content, 'PREFIX: "ping"\nTAIL: ""')
+	end)
+
+	helpers.it("contains a callback that raises, and names it", function()
+		local function run(spec, response)
+			local w = Fixture.new()
+			w.api.test_request(Fixture.entry(), spec, Fixture.raiser(), Fixture.raiser())
+			if response then w.sent[1].answer(response) end
+			return w
+		end
+		run("none").assert_logged("error", "Callback 'test_request_fail' raised: ")
+		run(SPEC, { ok = false, status = 500 }).assert_logged("error", "Callback 'test_request_fail' raised: ")
+		run(SPEC, Fixture.chat_answer(" ")).assert_logged("error", "Callback 'test_request_fail' raised: ")
+		run(SPEC, Fixture.chat_answer("OK")).assert_logged("error", "Callback 'test_request_ok' raised: ")
 	end)
 
 	helpers.it("refuses a missing entry and an incomplete probe", function()
@@ -315,6 +345,28 @@ helpers.describe("remote API test: a decisions provider", function()
 			helpers.assert_eq(outcome.failures[1][2].status, case.status)
 			helpers.assert_eq(outcome.failures[1][2].message, case.message)
 		end
+	end)
+
+	helpers.it("names a body that does not encode", function()
+		local w = Fixture.new()
+		package.loaded["core.network.adapters.managed_http_worker"] = {
+			new = function() return { get = function(_, _, callback) callback({ ok = true, status = 200 }); return true end } end,
+		}
+		require("core.fs.adapters.json_codec").encode = function() return nil, "bad value" end
+		local outcome = test(w, decisions_entry())
+		package.loaded["core.network.adapters.managed_http_worker"] = nil
+		assert_failed(outcome, "encode_failed")
+		helpers.assert_eq(outcome.failures[1][2].reason, "encode_failed")
+		helpers.assert_eq(#w.sent, 0)
+	end)
+
+	helpers.it("contains a callback that raises, and names it", function()
+		local w = Fixture.new()
+		w.api.test_request(decisions_entry(), nil, Fixture.raiser(), Fixture.raiser())
+		w.sent[1].answer(Fixture.json_answer({ answers = { ok = true } }))
+		w.assert_logged("error", "Callback 'test_request_ok' raised: ")
+		w.api.test_request(decisions_entry({ token = "" }), nil, Fixture.raiser(), Fixture.raiser())
+		w.assert_logged("error", "Callback 'test_request_fail' raised: ")
 	end)
 
 	helpers.it("needs no success callback", function()

@@ -110,6 +110,7 @@ helpers.describe("MLX answer text", function()
 		{ name = "the parts of a message in order",
 			choice = { message = { content = { { text = "he" }, 5, { text = 5 }, "ll", { type = "image" }, { text = "o" } } } },
 			text = "hello" },
+		{ name = "the only part of a message", choice = { message = { content = { { text = "hello" } } } }, text = "hello" },
 		{ name = "the completion text beside parts without text",
 			choice = { message = { content = { { type = "image" } } }, text = "hello" }, text = "hello" },
 		{ name = "the answer after its reasoning", choice = { text = "<think>hmm</think> hello" }, text = "hello" },

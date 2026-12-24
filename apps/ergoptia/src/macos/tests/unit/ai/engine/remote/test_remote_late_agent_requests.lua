@@ -104,6 +104,13 @@ helpers.describe("remote agent request: whose key", function()
 		helpers.assert_eq(w.sent[2].headers.Authorization, "Bearer typed")
 	end)
 
+	helpers.it("names the server when its pending address is invalid", function()
+		local w = Fixture.new()
+		w.servers.set_pending("lmstudio", { base_url = "ftp://x.test" })
+		assert_failed(chat(w, { provider = "lmstudio" }), "invalid_endpoint")
+		w.assert_logged("error", "for provider 'lmstudio' (entry 'local:lmstudio'): ")
+	end)
+
 	helpers.it("borrows the key of a local server's own settings", function()
 		local w = Fixture.new()
 		w.servers.set_port_scans({ lmstudio = { running = true, base_url = "http://127.0.0.1:4242/v1", api_key = "file-key",
@@ -194,6 +201,16 @@ helpers.describe("remote agent request: an exchanged key", function()
 		helpers.assert_eq(#outcome.failures, 0)
 	end)
 
+	helpers.it("exchanges no key of an entry that is gone", function()
+		local w = world_of(Fixture.entry({ provider = "watsonx", base_url = WATSONX.base_url, token = STORED }))
+		local outcome = chat(w, { provider = "watsonx" })
+		w.api.set_entries({})
+		w.reads[1].finish(true, "ibm-key")
+		while #w.timers > 0 do w.fire_timers() end
+		assert_failed(outcome, "stale_identity")
+		helpers.assert_eq(#w.sent, 0)
+	end)
+
 	helpers.it("fails when the exchange is refused", function()
 		local w, outcome = exchange()
 		w.sent[1].answer({ ok = false, status = 500, body = "" })
@@ -282,17 +299,42 @@ helpers.describe("remote agent request: the body", function()
 		local noop = function() end
 		local api = w.api
 		for _, case in ipairs({
-			{ function() api.request_chat("openai", "m", {}, nil, noop) end, "Agent request: on_text and on_fail must be functions" },
-			{ function() api.request_chat("openai", "m", {}, noop, nil) end, "on_text and on_fail must be functions" },
-			{ function() api.request_vision("openai", "m", {}, noop, nil) end, "Vision request: on_text and on_fail must be functions" },
-			{ function() api.request_chat("openai", "m", {}, noop, noop, nil, true) end, "Agent request: current must be a function" },
-			{ function() api.request_chat("openai", "", {}, noop, noop) end, "Agent request: a model and a body are required" },
+			{ function() api.request_chat("openai", "m", {}, nil, noop) end, "api_remote.Agent request: on_text and on_fail must be functions" },
+			{ function() api.request_chat("openai", "m", {}, noop, nil) end, "api_remote.Agent request: on_text and on_fail must be functions" },
+			{ function() api.request_vision("openai", "m", {}, noop, nil) end,  "api_remote.Vision request: on_text and on_fail must be functions" },
+			{ function() api.request_chat("openai", "m", {}, noop, noop, nil, true) end, "api_remote.Agent request: current must be a function" },
+			{ function() api.request_chat("openai", "", {}, noop, noop) end, "api_remote.Agent request: a model and a body are required" },
 			{ function() api.request_chat("openai", nil, {}, noop, noop) end, "a model and a body are required" },
 			{ function() api.request_chat("openai", "m", nil, noop, noop) end, "a model and a body are required" },
 		}) do
-			helpers.assert_throws(case[1], case[2])
+			Fixture.assert_raises(case[1], case[2])
 		end
 		helpers.assert_eq(#w.sent, 0)
+	end)
+
+	helpers.it("refuses a wrong authority before it reads the key", function()
+		local w = world_of(Fixture.entry({ token = STORED }), Fixture.entry({ id = "b", provider = "backboard", token = STORED }),
+			Fixture.entry({ id = "t", provider = "typesafe", token = STORED }))
+		local noop = function() end
+		for _, call in ipairs({
+			function() w.api.request_chat("openai", "m", {}, noop, noop, nil, true) end,
+			function() w.api.request_backboard("backboard", { model = "a/b" }, noop, noop, nil, true) end,
+			function() w.api.request_decisions("typesafe", "m", "s", {}, noop, noop, true) end,
+		}) do Fixture.assert_raises(call, "current must be a function") end
+		helpers.assert_eq(#w.reads, 0)
+	end)
+
+	helpers.it("names an authority it cannot read, and contains a callback that raises", function()
+		local broken = function() error("no state") end
+		local w = world_of(Fixture.entry(), Fixture.entry({ id = "t", provider = "typesafe" }))
+		assert_failed(chat(w, { current = broken }), "cancelled")
+		helpers.assert_eq(w.logged("error", "Agent request authority check failed: "), 1)
+		w.api.request_decisions("typesafe", "m", "s", { ok = {} }, function() end, Fixture.raiser(), broken)
+		helpers.assert_eq(w.logged("error", "Decisions request authority check failed: "), 1)
+		w.assert_logged("error", "Callback 'on_fail' raised: ")
+		w.api.request_chat("openai", "m1", { model = "m1" }, Fixture.raiser(), function() end)
+		w.sent[1].answer(Fixture.chat_answer("Yes"))
+		w.assert_logged("error", "Callback 'on_text' raised: ")
 	end)
 
 	helpers.it("answers false with the reason when nothing can be sent", function()
@@ -461,6 +503,14 @@ helpers.describe("remote Backboard request", function()
 		w.assert_logged("warn", "Over budget: llm.remote took 4000 ms (budget 3000 ms).")
 	end)
 
+	helpers.it("contains a callback that raises", function()
+		local w = world_of(Fixture.entry({ provider = "backboard" }))
+		w.api.request_backboard("backboard", SPEC, Fixture.raiser(), function() end)
+		w.sent[1].answer(Fixture.json_answer({ assistant_id = "as-1" }))
+		w.sent[2].answer(Fixture.json_answer({ content = "Yes" }))
+		w.assert_logged("error", "Callback 'on_answer' raised: ")
+	end)
+
 	helpers.it("counts no bytes for a missing text", function()
 		local w = world_of(Fixture.entry({ provider = "backboard" }))
 		backboard(w, { model = "openai/gpt-x" })
@@ -513,6 +563,7 @@ helpers.describe("remote Backboard request", function()
 		local asked
 		board.api.provider_status = function(_, use) asked = use; return false, "no_entry" end
 		assert_failed(backboard(board), "no_entry")
+		board.assert_logged("error", "Agent request refused for provider 'backboard': no_entry.")
 		helpers.assert_eq(asked, "system2")
 	end)
 
@@ -523,9 +574,9 @@ helpers.describe("remote Backboard request", function()
 			function() w.api.request_backboard("backboard", SPEC, nil, noop) end,
 			function() w.api.request_backboard("backboard", SPEC, noop, nil) end,
 			function() w.api.request_backboard("backboard", "spec", noop, noop) end,
-		}) do helpers.assert_throws(call, "a spec, on_answer and on_fail are required") end
-		helpers.assert_throws(function() w.api.request_backboard("backboard", SPEC, noop, noop, nil, true) end,
-			"request_backboard: current must be a function")
+		}) do Fixture.assert_raises(call, "api_remote.request_backboard: a spec, on_answer and on_fail are required") end
+		Fixture.assert_raises(function() w.api.request_backboard("backboard", SPEC, noop, noop, nil, true) end,
+			"api_remote.request_backboard: current must be a function")
 		helpers.assert_eq(#w.sent, 0)
 	end)
 end)
@@ -586,6 +637,16 @@ helpers.describe("remote decisions request", function()
 		end
 	end)
 
+	helpers.it("refuses a missing entry, and contains a callback that raises", function()
+		local missing = Fixture.new()
+		assert_failed(decide(missing), "no_entry")
+		missing.assert_logged("error", "Agent request refused for provider 'typesafe': no_entry.")
+		local w = world_of(Fixture.entry({ provider = "typesafe" }))
+		w.api.request_decisions("typesafe", "m", "s", QUESTIONS, Fixture.raiser(), function() end)
+		w.sent[1].answer(Fixture.json_answer({ answers = { ok = true } }))
+		w.assert_logged("error", "Callback 'on_answers' raised: ")
+	end)
+
 	helpers.it("sends nothing without an encodable body or an authority", function()
 		local w = world_of(Fixture.entry({ provider = "typesafe" }))
 		assert_failed(decide(w, function() return false end), "cancelled")
@@ -602,12 +663,12 @@ helpers.describe("remote decisions request", function()
 		helpers.assert_eq(w.api.request_decisions("openai", "m", "s", QUESTIONS, noop, on_fail), false)
 		helpers.assert_eq(failures[1][1], "unsupported")
 		w.assert_logged("error", "Decisions request refused: provider 'openai' is not a decisions provider.")
-		helpers.assert_throws(function() w.api.request_decisions("typesafe", "m", "s", QUESTIONS, nil, noop) end,
+		Fixture.assert_raises(function() w.api.request_decisions("typesafe", "m", "s", QUESTIONS, nil, noop) end,
+			"api_remote.request_decisions: on_answers and on_fail must be functions")
+		Fixture.assert_raises(function() w.api.request_decisions("typesafe", "m", "s", QUESTIONS, noop, nil) end,
 			"on_answers and on_fail must be functions")
-		helpers.assert_throws(function() w.api.request_decisions("typesafe", "m", "s", QUESTIONS, noop, nil) end,
-			"on_answers and on_fail must be functions")
-		helpers.assert_throws(function() w.api.request_decisions("typesafe", "m", "s", QUESTIONS, noop, noop, true) end,
-			"request_decisions: current must be a function")
+		Fixture.assert_raises(function() w.api.request_decisions("typesafe", "m", "s", QUESTIONS, noop, noop, true) end,
+			"api_remote.request_decisions: current must be a function")
 		helpers.assert_eq(#w.sent, 0)
 	end)
 end)

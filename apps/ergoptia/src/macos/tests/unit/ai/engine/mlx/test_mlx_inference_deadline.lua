@@ -101,7 +101,8 @@ helpers.describe("MLX POST without a committed deadline", function()
 				helpers.assert_eq({ world.failures, #world.posts }, { 1, 0 })
 				helpers.assert_eq(world.logged("error",
 					"MLX request timeout did not commit — HTTP dispatch refused: "), 1)
-				helpers.assert_eq(world.logged("error", "SCRIPTED_AFTER"), outcome == "throw" and 1 or 0)
+				local detail = outcome == "throw" and "SCRIPTED_AFTER" or tostring(world.timers[1].handle)
+				helpers.assert_eq(world.logged("error", detail), 1)
 				world.post()
 				helpers.assert_eq({ world.failures, #world.posts, #world.cancels }, { 1, 1, 0 },
 					"a settled refusal leaves no debt")

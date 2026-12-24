@@ -148,6 +148,22 @@ helpers.describe("managed daemon preparation", function()
 		end)
 	end)
 
+	helpers.it("ignores late output of a refused lifecycle and acknowledges early output", function()
+		with_daemon(function(daemon, world)
+			world.lifecycle_result = false
+			local early
+			world.on_spawn = function(_, chunk) early = chunk(nil, "x", "") end
+			prepare(daemon, world)
+			helpers.assert_eq(early, true)
+		end)
+		with_daemon(function(daemon, world)
+			world.lifecycle_result = false
+			prepare(daemon, world)
+			world.spawn[3](0, "x", "")
+			helpers.assert_eq(world.spawn[4](nil, "x", ""), true)
+		end)
+	end)
+
 	helpers.it("feeds only real stdout and completes with status and remainder", function()
 		with_daemon(function(daemon, world)
 			prepare(daemon, world)

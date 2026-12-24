@@ -406,6 +406,7 @@ helpers.describe("MLX warmup hard timeout", function()
 				helpers.assert_eq(#posts(world), 0)
 				helpers.assert_eq(#world.live(30), outcome == "debt" and 1 or 0)
 				helpers.assert_eq(world.logged("error", "hard-timeout timer did not commit; POST dispatch refused"), 1)
+				helpers.assert_eq(world.logged("error", "SCRIPTED_AFTER"), outcome == "throw" and 1 or 0)
 				if outcome ~= "debt" then
 					helpers.assert_eq(keeps_intention(world, api, double), false)
 				end
@@ -446,6 +447,25 @@ helpers.describe("MLX warmup retry chain", function()
 		api.warmup("m", nil)
 		last_post(world).answer(500)
 	end
+
+	helpers.it("is an ordinary event that logs no error", function()
+		with_routes(function(world, api)
+			fail_once(world, api)
+			world.fire(2)
+			helpers.assert_eq(#posts(world), 2)
+			helpers.assert_eq(world.logged("error", ""), 0)
+		end)
+	end)
+
+	helpers.it("ends when the retried request cannot be dispatched", function()
+		with_routes(function(world, api, double)
+			fail_once(world, api)
+			world.warmup_client.post_outcomes = { "false" }
+			world.fire(2)
+			helpers.assert_eq({ #posts(world), #world.live() }, { 2, 0 })
+			helpers.assert_eq(keeps_intention(world, api, double), false)
+		end)
+	end)
 
 	helpers.it("keeps one retry when another failure arrives first", function()
 		with_routes(function(world, api)
@@ -508,7 +528,8 @@ helpers.describe("MLX warmup retry chain", function()
 					api.warmup("m", nil)
 					world.after_outcomes = { outcome }
 					if trigger == "answer" then last_post(world).answer(500) else world.fire(30) end
-					helpers.assert_eq(world.logged("error", "Warmup retry timer did not commit"), 1)
+					helpers.assert_eq(world.logged("error", "Warmup retry timer did not commit: "), 1)
+					helpers.assert_eq(world.logged("error", "SCRIPTED_AFTER"), outcome == "throw" and 1 or 0)
 					helpers.assert_eq(#world.live(2), outcome == "debt" and 1 or 0)
 					world.warmup_client.active = false
 					helpers.assert_eq(keeps_intention(world, api, double), outcome == "debt",

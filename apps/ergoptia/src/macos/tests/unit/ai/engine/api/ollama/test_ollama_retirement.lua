@@ -44,10 +44,25 @@ helpers.describe("Ollama owned server retirement", function()
 		World.run(nil, function(world)
 			publish(world, true)
 			helpers.assert_eq({ world.api.stop_owned_server(), world.api.startup_idle() }, { false, false })
+			helpers.assert_eq({ world.api.ensure_running(), #world.daemons }, { false, 1 }, "no sibling starts beside it")
 			world.daemons[1].exit()
 			helpers.assert_eq({ world.api.stop_owned_server(), world.api.startup_idle(), world.daemon_exits }, { true, true, 0 })
 			world.warmup.on_cancel = function() return false, "busy" end
 			helpers.assert_eq(world.api.stop_owned_server(), false)
+		end)
+	end)
+
+	helpers.it("owes no start after a retirement, and leaves no warmup active after an exit", function()
+		World.run(nil, function(world)
+			world.paused = true
+			world.api.ensure_running()
+			helpers.assert_eq({ world.api.startup_idle(), world.api.stop_owned_server(), world.api.startup_idle() },
+				{ false, true, true })
+			world.paused = false
+			local daemon = publish(world)
+			world.api.warmup("phi")
+			daemon.exit()
+			helpers.assert_eq(world.api.migration_idle(), true)
 		end)
 	end)
 
@@ -97,7 +112,9 @@ helpers.describe("Ollama owned server retirement", function()
 			helpers.assert_eq({ world.api.retire_owned_server(settled.fn) }, { true, "pending" })
 			helpers.assert_eq(#settled.calls, 0)
 			local observer = daemon.observers[#daemon.observers]
+			world.logs = {}
 			daemon.settle()
+			for _, line in ipairs(world.logs) do helpers.assert_eq(line.level, "debug", line.text) end
 			observer()
 			helpers.assert_eq({ #settled.calls, settled.calls[1][1], settled.calls[1][2] },
 				{ 1, true, "owned Ollama daemon retired" })

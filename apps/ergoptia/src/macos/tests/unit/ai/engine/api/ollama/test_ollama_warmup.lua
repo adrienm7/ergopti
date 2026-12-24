@@ -109,6 +109,12 @@ helpers.describe("Ollama warmup", function()
 					end
 					helpers.assert_eq(warm(world, "phi"), { false, false }, name .. " at read " .. read)
 					helpers.assert_eq(#world.warmup.requests, 1)
+					local retained = false
+					for _, line in ipairs(world.logs) do
+						retained = retained or line.text:find("retains the pending", 1, true) ~= nil
+					end
+					helpers.assert_eq(retained, read == 3,
+						"a revoked request is not said to be retained")
 				end)
 			end
 			World.run(nil, function(world)
@@ -132,6 +138,18 @@ helpers.describe("Ollama warmup", function()
 			warm(world, "phi")
 			world.on_log = function() world.origin = OTHER_ORIGIN end
 			helpers.assert_eq({ warm(world, "phi"), #world.warmup.requests }, { { false, false }, 1 })
+		end)
+	end)
+
+	helpers.it("posts again when the endpoint moved while the pending one was checked", function()
+		World.run(nil, function(world)
+			warm(world, "phi")
+			local reads = 0
+			world.on_origin = function()
+				reads = reads + 1
+				world.origin = reads == 2 and OTHER_ORIGIN or World.ORIGIN
+			end
+			helpers.assert_eq({ warm(world, "phi"), #world.warmup.requests }, { { true, true }, 2 })
 		end)
 	end)
 
@@ -187,18 +205,24 @@ helpers.describe("Ollama warmup", function()
 
 	helpers.it("admits one acquisition at a time", function()
 		World.run(nil, function(world)
-			local nested, nested_acquired = nil, World.recorder()
+			-- Assertions raised inside the POST would read as its own failure: record, then check
+			local nested_acquired = World.recorder()
+			local nested, stopped, resumed, logs
 			world.warmup.on_send = function()
 				world.logs = {}
 				nested = warm(world, "llama", nested_acquired.fn)
-				world.expect_logs({ "error: Warmup acquisition refused while the original transaction remains on-stack." })
-				helpers.assert_eq(world.api.stop_warmup(), false)
-				world.expect_logs({ "error: waiting for the original POST acquisition to unwind." })
-				helpers.assert_eq(world.api.resume_warmup(), false)
+				stopped = world.api.stop_warmup()
+				local cancels = world.warmup.cancels
+				resumed = { world.api.resume_warmup(), world.warmup.cancels - cancels }
+				logs = world.logs
 				return true, true
 			end
 			helpers.assert_eq(warm(world, "phi"), { false, false }, "stopped during its own acquisition")
 			helpers.assert_eq({ nested, nested_acquired.calls[1][1], #world.warmup.requests }, { { false, false }, false, 1 })
+			helpers.assert_eq({ stopped, resumed }, { false, { false, 0 } })
+			world.logs = { logs[1], logs[2] }
+			world.expect_logs({ "error: Warmup acquisition refused while the original transaction remains on-stack.",
+				"error: waiting for the original POST acquisition to unwind." })
 			world.warmup.on_send = nil
 			local chained
 			helpers.assert_eq(warm(world, "phi", function() chained = warm(world, "llama") end), { true, true })
@@ -208,12 +232,14 @@ helpers.describe("Ollama warmup", function()
 
 	helpers.it("applies an answer delivered inside the POST only once accepted", function()
 		World.run(nil, function(world)
+			local early
 			world.warmup.on_send = function(request)
 				request.callback(OK)
-				helpers.assert_eq(world.api.is_ready(), false)
+				early = world.api.is_ready()
 				return true, true
 			end
 			helpers.assert_eq({ warm(world, "phi"), world.api.is_ready(), #world.notifications }, { { true, true }, true, 1 })
+			helpers.assert_eq(early, false)
 			world.api.reset_ready()
 			world.warmup.on_send = function(request)
 				request.callback(OK)

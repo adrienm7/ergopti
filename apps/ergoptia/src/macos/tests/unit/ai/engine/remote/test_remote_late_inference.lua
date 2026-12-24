@@ -62,6 +62,14 @@ helpers.describe("remote inference: the request", function()
 		helpers.assert_eq(w.logged("debug", "[plain-model] #2 POST -> "), 1, "each request has its own number")
 	end)
 
+	helpers.it("puts Gemini's model and key in the address", function()
+		local w = world_of(Fixture.entry({ provider = "gemini", model = "g-1" }))
+		ask(w)
+		helpers.assert_eq(w.sent[1].url,
+			"https://generativelanguage.googleapis.com/v1beta/models/g-1:generateContent?key=sk-one")
+		helpers.assert_nil(w.sent[1].headers.Authorization)
+	end)
+
 	helpers.it("prefers the asked model, then the entry's, then the provider's default", function()
 		for _, case in ipairs({
 			{ asked = "asked", entry = "own", sent = "asked" },
@@ -119,6 +127,12 @@ helpers.describe("remote inference: the request", function()
 		helpers.assert_eq(body.messages[2].content, "Hello")
 	end)
 
+	helpers.it("empties a context that opens the instructions", function()
+		local w = world_of()
+		ask(w, { system = "{context}Go." })
+		helpers.assert_eq(Fixture.body(w.sent[1]).messages[1].content, "Go.")
+	end)
+
 	helpers.it("sends no system message without a system prompt", function()
 		local w = world_of()
 		w.api.request_raw(nil, nil, "Hello", "lo", 0, 1, function() end, function() end)
@@ -157,11 +171,11 @@ helpers.describe("remote inference: the request", function()
 	helpers.it("requires its callbacks and options to have their types", function()
 		local w = world_of()
 		local noop = function() end
-		helpers.assert_throws(function() w.api.request_raw(nil, "s", "f", "t", 0, 1, nil, noop) end, "on_raw must be a function")
-		helpers.assert_throws(function() w.api.request_raw(nil, "s", "f", "t", 0, 1, noop, noop, "chat") end,
-			"options must be a table or nil")
-		helpers.assert_throws(function() w.api.request_raw(nil, "s", "f", "t", 0, 1, noop, noop, { current = true }) end,
-			"current must be a function or nil")
+		Fixture.assert_raises(function() w.api.request_raw(nil, "s", "f", "t", 0, 1, nil, noop) end, "api_remote.request_raw: on_raw must be a function")
+		Fixture.assert_raises(function() w.api.request_raw(nil, "s", "f", "t", 0, 1, noop, noop, "chat") end,
+			"api_remote.request_raw: options must be a table or nil")
+		Fixture.assert_raises(function() w.api.request_raw(nil, "s", "f", "t", 0, 1, noop, noop, { current = true }) end,
+			"api_remote.request_raw: current must be a function or nil")
 		helpers.assert_eq(#w.sent, 0)
 	end)
 end)
@@ -177,6 +191,17 @@ helpers.describe("remote inference: refusals before the network", function()
 		helpers.assert_eq(failures[1][1].message, "")
 		w.api.request_raw(nil, "s", "f", "t", 0, 1, function() end, nil)
 		helpers.assert_eq(w.logged("error", ""), 0)
+	end)
+
+	helpers.it("names the missing credential of a resolution that failed or lost its entry", function()
+		for _, case in ipairs({ { false, Fixture.entry() }, { true, nil } }) do
+			local w = world_of()
+			w.api.resolve_active_entry = function(callback) callback(case[1], case[2], "why") end
+			local _, failures = ask(w)
+			assert_failure(failures, 1)
+			helpers.assert_eq(failures[1][1].reason, "no_credential")
+			helpers.assert_eq(#w.sent, 0)
+		end
 	end)
 
 	helpers.it("fails for a retired provider, an invalid endpoint, a missing use and an empty model path", function()
@@ -217,6 +242,70 @@ helpers.describe("remote inference: refusals before the network", function()
 		local granted = world_of()
 		ask(granted, { options = { current = function() return true end } })
 		helpers.assert_eq(#granted.sent, 1)
+	end)
+end)
+
+helpers.describe("remote inference: a callback that raises", function()
+
+	--- Asserts that the failure callback raised once, contained and named.
+	local function assert_contained(w)
+		w.assert_logged("error", "Callback 'on_fail' raised: ")
+		helpers.assert_eq(w.logged("error", "Exception"), 0)
+	end
+
+	--- Sends a request whose failure callback raises.
+	local function fail_loudly(w, options)
+		w.api.request_raw(nil, "s", "f", "t", 0, 1, function() end, Fixture.raiser(), options)
+	end
+
+	helpers.it("is contained on every refusal", function()
+		for _, fields in ipairs({ { token = "" }, { provider = "ghost" }, { base_url = "ftp://x.test" }, { provider = "typesafe" },
+			{ provider = "gemini", model = "models/" }, { provider = "openai_compat", base_url = "https://x.test/v1", model = "" } }) do
+			local w = world_of(Fixture.entry(fields))
+			fail_loudly(w)
+			assert_contained(w)
+		end
+		local w = world_of()
+		require("core.fs.adapters.json_codec").encode = function() return nil, "bad value" end
+		fail_loudly(w)
+		assert_contained(w)
+	end)
+
+	helpers.it("is contained on every failed answer", function()
+		for _, response in ipairs({ { ok = false, status = 500 }, Fixture.chat_answer("") }) do
+			local w = world_of()
+			fail_loudly(w)
+			w.sent[1].answer(response)
+			assert_contained(w)
+		end
+		local w = world_of(Fixture.entry({ provider = "backboard", model = "openai/x" }))
+		fail_loudly(w)
+		w.sent[1].answer({ ok = false, status = 401 })
+		assert_contained(w)
+	end)
+
+	helpers.it("is contained when the authority is refused or cannot be read", function()
+		local w = world_of()
+		fail_loudly(w, { current = function() return false end })
+		assert_contained(w)
+
+		local broken = world_of(Fixture.entry({ model = "gpt-6" }))
+		local readable = true
+		fail_loudly(broken, { current = function() if readable then return true end error("no state") end })
+		readable = false
+		broken.sent[1].answer({ ok = false, status = 400, body = '{"message":"Unknown parameter: reasoning_effort"}' })
+		helpers.assert_eq(#broken.sent, 1)
+		helpers.assert_eq(broken.logged("error", "Raw text request authority check failed: "), 1)
+		helpers.assert_true(broken.logged("error", "Callback 'on_fail' raised: ") >= 1)
+		fail_loudly(broken, { current = function() error("no state") end })
+		helpers.assert_eq(broken.logged("error", "Raw text request authority check failed: "), 2)
+	end)
+
+	helpers.it("is contained for the answer itself", function()
+		local w = world_of()
+		w.api.request_raw(nil, "s", "f", "t", 0, 1, Fixture.raiser(), function() end)
+		w.sent[1].answer(Fixture.chat_answer("Done"))
+		w.assert_logged("error", "Callback 'on_raw' raised: ")
 	end)
 end)
 

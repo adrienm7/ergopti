@@ -59,12 +59,12 @@ helpers.describe("Ollama prebuilt requests", function()
 				helpers.assert_eq(World.decode(sent.body), { model = "PHI", messages = {} })
 				world.expect_logs({ "debug: readable", "info: " .. label .. " request to the local server (model PHI, "
 					.. #sent.body .. " byte(s))." })
-				world.clock = 100.2506
+				world.clock = 102.5006
 				world.vision.answer(World.chat("<think>x</think>the answer"))
 				helpers.assert_eq({ calls.text.calls[1][1], #calls.text.calls, #calls.fail.calls }, { "the answer", 1, 0 })
-				world.expect_logs({ "info: " .. label .. " answer of the local server received in 250ms (10 char(s))." })
+				world.expect_logs({ "info: " .. label .. " answer of the local server received in 2500ms (10 char(s))." })
 				local budget = world.budgets[1]
-				helpers.assert_eq({ budget[2], budget[3], budget[4], #world.budgets }, { "llm.api_ollama", "llm.local", 250, 1 })
+				helpers.assert_eq({ budget[2], budget[3], budget[4], #world.budgets }, { "llm.api_ollama", "llm.local", 2500, 1 })
 				helpers.assert_eq(budget[1] == package.loaded["core.logger.engine.logger"], true)
 				helpers.assert_eq(budget[5](), require("core.timing.engine.timings").ms("budgets", "llm_local_request_ms"))
 			end)
@@ -96,9 +96,9 @@ helpers.describe("Ollama prebuilt requests", function()
 
 	helpers.it("explains each failed answer", function()
 		local cases = {
-			{ { status = 500, body = "boom" }, "http_500", "error: Agent request to the local server failed in 250ms: HTTP 500 (boom)." },
+			{ { status = 500, body = "boom" }, "http_500", "error: Agent request to the local server failed in 2500ms: HTTP 500 (boom)." },
 			{ {}, "http_unknown", "error: HTTP nil (no body)" },
-			{ World.chat(""), "empty_answer", "warn: Agent answer of the local server holds no text (250ms)." },
+			{ World.chat(""), "empty_answer", "warn: Agent answer of the local server holds no text (2500ms)." },
 			{ World.chat("<think>x</think>"), "empty_answer", "warn: holds no text" },
 			{ World.chat(3), "empty_answer", "warn: holds no text" },
 			{ { status = 200, body = "3" }, "empty_answer", "warn: holds no text" },
@@ -110,7 +110,7 @@ helpers.describe("Ollama prebuilt requests", function()
 				world.clock = 100
 				local calls = chat(world)
 				world.logs = {}
-				world.clock = 100.2506
+				world.clock = 102.5006
 				world.vision.answer(case[1])
 				assert_refused(calls, case[2], "case " .. index)
 				world.expect_logs({ case[3] })
@@ -280,6 +280,105 @@ helpers.describe("Ollama prebuilt requests", function()
 			world.logs = {}
 			world.vision.answer(World.chat("x"))
 			world.expect_logs({ "error: Exception: " })
+		end)
+	end)
+
+	helpers.it("posts once when its listing is answered twice", function()
+		World.run(nil, function(world)
+			local calls = chat(world)
+			local listing = world.vision.requests[1]
+			listing.callback(World.tags("phi"))
+			listing.callback(World.tags("phi"))
+			helpers.assert_eq({ #world.vision.requests, #calls.fail.calls }, { 2, 0 })
+		end)
+	end)
+
+	helpers.it("names no missing model from a listing replaced while it was recorded", function()
+		World.run(nil, function(world)
+			local calls = chat(world, { model = "absent" })
+			world.logs = {}
+			world.on_log = function() world.on_log = nil; world.api.refresh_local_models(nil) end
+			world.vision.answer(World.tags("phi"))
+			assert_refused(calls, STALE)
+			world.expect_logs({ "debug: readable" })
+		end)
+	end)
+
+	--- Moves the endpoint at its nth read from now (0: at once) and counts what
+	--- the request still does afterwards.
+	--- @param world table
+	--- @param fence number
+	--- @return table seen { reached, work }: work counts later logs, clocks, decodes.
+	local function move_endpoint(world, fence)
+		local seen = { reached = false, work = 0 }
+		local reads = 0
+		local function move()
+			seen.reached = true
+			world.origin = OTHER_ORIGIN
+		end
+		local function work() if seen.reached then seen.work = seen.work + 1 end end
+		world.on_log, world.on_now, world.on_decode = work, work, work
+		world.on_origin = function()
+			reads = reads + 1
+			if reads == fence then move() end
+		end
+		if fence == 0 then move() end
+		return seen
+	end
+
+	helpers.it("does nothing more at whichever fence sees the endpoint move", function()
+		local phases = {
+			{ listed = true, answer = World.chat("late") }, { listed = true, answer = World.chat("") },
+			{ listed = true, answer = { status = 500, body = "{}" } },
+			{ listed = false, answer = World.tags("phi") }, { listed = false, answer = World.tags("other") },
+		}
+		for index, phase in ipairs(phases) do
+			local fence, reached = -1, true
+			while reached do
+				fence = fence + 1
+				World.run(nil, function(world)
+					if phase.listed then list(world) end
+					local calls = chat(world)
+					local sent = #world.vision.requests
+					local seen = move_endpoint(world, fence)
+					world.vision.answer(phase.answer)
+					reached = seen.reached
+					if not reached then return end
+					local label = "phase " .. index .. ", fence " .. fence
+					assert_refused(calls, STALE, label)
+					helpers.assert_eq({ seen.work, #world.vision.requests }, { 0, sent }, label)
+				end)
+			end
+			helpers.assert_true(fence > 3, "the answer crosses several fences")
+		end
+	end)
+
+	helpers.it("refuses a listing whose request was replaced by one that never left", function()
+		for _, answer in ipairs({ { status = 500, body = "down" }, World.tags("other") }) do
+			World.run(nil, function(world)
+				local calls = chat(world)
+				world.encode_error = "not text"
+				assert_refused(chat(world), "encode_failed")
+				world.encode_error = nil
+				world.vision.answer(answer)
+				assert_refused(calls, STALE)
+				for _, line in ipairs(world.logs) do
+					helpers.assert_eq(line.text:find("not sent", 1, true), nil, line.text)
+				end
+			end)
+		end
+	end)
+
+	helpers.it("reads no answer once revoked by the clock", function()
+		World.run(nil, function(world)
+			list(world)
+			local calls = chat(world)
+			local decodes = 0
+			world.on_decode = function() decodes = decodes + 1 end
+			world.on_now = function() world.origin = OTHER_ORIGIN end
+			world.vision.answer(World.chat("late"))
+			assert_refused(calls, STALE)
+			helpers.assert_eq(decodes, 0)
 		end)
 	end)
 end)

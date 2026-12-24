@@ -339,6 +339,18 @@ function M.recorder()
 	return calls, function(...) calls[#calls + 1] = table.pack(...) end
 end
 
+--- Asserts that a call raises an error holding a plain text.
+--- @param call function
+--- @param text string
+function M.assert_raises(call, text)
+	local raised = tostring(helpers.assert_throws(call, "expected an error holding: " .. text))
+	helpers.assert_true(raised:find(text, 1, true) ~= nil, "expected an error holding " .. text .. ", got " .. raised)
+end
+
+--- Returns a callback that raises: its caller must contain and name it.
+--- @return function
+function M.raiser() return function() error("callback broke") end end
+
 --- Decodes the body of a recorded request.
 --- @param request table
 --- @return table body

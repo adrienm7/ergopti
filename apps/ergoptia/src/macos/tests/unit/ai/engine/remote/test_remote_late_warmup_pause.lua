@@ -51,6 +51,7 @@ helpers.describe("remote warmup: stop and pause", function()
 		helpers.assert_eq(w.clients.warmup.cancels, cancels + 1)
 		helpers.assert_eq(w.clients.check.cancels, checks, "a stop leaves the availability check alone")
 		helpers.assert_eq(w.logged("debug", "Remote warmup stopped (generation "), 1)
+		helpers.assert_eq(w.logged("error", ""), 0)
 		w.sent[1].answer(Fixture.models_answer("a"))
 		helpers.assert_eq(w.api.is_ready(), false)
 		w.api.pause_warmup()
@@ -69,6 +70,43 @@ helpers.describe("remote warmup: stop and pause", function()
 		w.api.is_ready()
 		w.fire_timers()
 		helpers.assert_eq(#w.sent, 1)
+	end)
+
+	helpers.it("a stop outlives a request the HTTP client still counts as active", function()
+		local w = world_of()
+		w.api.warmup("m")
+		w.api.stop_warmup()
+		w.clients.warmup.active = true
+		Fixture.assert_nothing_to_resume(w)
+	end)
+
+	helpers.it("a stop leaves nothing for the readiness check to restart", function()
+		for _, order in ipairs({ { "pause_warmup", "stop_warmup" }, { "stop_warmup", "pause_warmup" } }) do
+			local w = world_of()
+			w.api.warmup("m")
+			for _, action in ipairs(order) do w.api[action]() end
+			w.api.is_ready()
+			helpers.assert_eq(#w.timers, 0, order[1] .. " then " .. order[2])
+		end
+	end)
+
+	helpers.it("two pauses of an answered warmup bring nothing back", function()
+		local w = world_of()
+		w.api.warmup("m")
+		w.sent[1].answer(Fixture.models_answer("a"))
+		Fixture.assert_nothing_to_resume(w)
+		Fixture.assert_nothing_to_resume(w)
+	end)
+
+	helpers.it("a key read it settles tells its waiter nothing", function()
+		for _, action in ipairs({ "stop_warmup", "pause_warmup", "resume_warmup" }) do
+			local w = world_of(Fixture.entry({ token = STORED }))
+			local calls, on_resolved = Fixture.recorder()
+			w.api.resolve_active_entry(on_resolved)
+			helpers.assert_eq(w.api[action](), true)
+			helpers.assert_eq(w.reads[1].cancels, 1, action)
+			helpers.assert_eq(#calls, 0, action)
+		end
 	end)
 
 	helpers.it("answers false while the HTTP client refuses its cancellation", function()
@@ -274,6 +312,16 @@ helpers.describe("remote warmup: resume", function()
 		helpers.assert_eq(#w.sent, 2)
 	end)
 
+	helpers.it("sends a refused restart directly when no timer can be armed", function()
+		local w = world_of()
+		w.api.warmup("m")
+		w.api.pause_warmup()
+		w.refuse_timers = true
+		w.clients.warmup.accept = false
+		w.api.resume_warmup()
+		helpers.assert_eq(#w.sent, 3, "one restart, then one direct attempt")
+	end)
+
 	helpers.it("reports a restart the HTTP client refuses", function()
 		local w = world_of()
 		w.api.warmup("m")
@@ -349,6 +397,16 @@ helpers.describe("remote warmup: readiness recovers a pending resume", function(
 		helpers.assert_eq(#w.timers, 0)
 		w.clients.warmup.observers[1]()
 		helpers.assert_eq(#w.timers, 1)
+	end)
+
+	helpers.it("keeps its wait through a pause the client did not settle", function()
+		local w = pending_world()
+		w.clients.warmup.settled = false
+		w.api.is_ready()
+		w.clients.warmup.cancel_result = false
+		helpers.assert_eq(w.api.pause_warmup(), false)
+		w.api.is_ready()
+		helpers.assert_eq(#w.clients.warmup.observers, 1)
 	end)
 
 	helpers.it("leaves a restart already reading its key alone", function()

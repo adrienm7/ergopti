@@ -54,6 +54,9 @@ helpers.describe("streaming handler: the view of a partial frame", function()
 			eq(view.reserved_count, 3)
 			eq(view.session_id, 7)
 			eq(view.commit_guard(), true)
+			f.runtime = false
+			eq(view.commit_guard(), false, "a runtime closed after the paint started must refuse the commit")
+			f.runtime = true
 			f.supersede()
 			eq(view.commit_guard(), false)
 			eq(f.pending.value, view.predictions)
@@ -153,9 +156,9 @@ helpers.describe("streaming handler: which blocks become rows", function()
 				if block == "nil" then row.to_type = nil end
 				return row
 			end
-			f.pending.value = { prediction("") }
+			f.pending.value = { prediction(""), { nw = "finished without typed text" } }
 			f.partial("one===two===nil===nil")
-			eq(#f.pending.value, 5)
+			eq(#f.pending.value, 6)
 		end)
 	end)
 
@@ -259,6 +262,8 @@ helpers.describe("streaming handler: a partial frame belongs to its request", fu
 			f.hooks.parse = function(block) f.supersede(); return { to_type = block, nw = block } end
 			f.partial("answer")
 			eq(#f.shows, 0)
+			eq(#f.pending.value, 0)
+			eq(f.visible.value, false)
 			eq(#f.ui_failures, 0)
 		end)
 	end)

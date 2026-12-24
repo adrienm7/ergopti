@@ -103,11 +103,11 @@ helpers.describe("Ollama streamed request", function()
 				{ "and ", "and more", 2 })
 			helpers.assert_eq(payload_exists(world, 1), true)
 
-			world.clock = 100.2506
+			world.clock = 102.5006
 			finish(task, 0, "", "")
 			helpers.assert_eq({ #calls.ok.calls, #calls.fail.calls }, { 1, 0 })
 			local results, ms, final = table.unpack(calls.ok.calls[1], 1, 3)
-			helpers.assert_eq({ #results, results[1].nw, ms, final }, { 1, " and more", 250, true })
+			helpers.assert_eq({ #results, results[1].nw, ms, final }, { 1, " and more", 2500, true })
 			helpers.assert_eq(payload_exists(world, 1), false, "the payload leaves with its curl")
 			helpers.assert_eq(world.api.migration_idle(), true)
 			helpers.assert_eq(#world.metrics, 1)
@@ -115,7 +115,7 @@ helpers.describe("Ollama streamed request", function()
 				world.metrics[1][4] }, { "ok", "typed context", true, nil })
 			helpers.assert_eq(world.metrics[1][5], { backend = "ollama", model = "llama3:1b",
 				system_prompt = "Continue.", user_prompt = "typed context" })
-			world.expect_logs({ "debug: STREAM_DONE (250ms) -> and more", "debug: STREAM: 1 result(s).", "info: [batch]" })
+			world.expect_logs({ "debug: STREAM_DONE (2500ms) -> and more", "debug: STREAM: 1 result(s).", "info: [batch]" })
 		end)
 	end)
 
@@ -186,6 +186,48 @@ helpers.describe("Ollama streamed request", function()
 				helpers.assert_eq(#calls.ok.calls, 1)
 			end)
 		end
+	end)
+
+	helpers.it("keeps the payload of a curl that still runs when the cleanup timer fires", function()
+		World.run(nil, function(world)
+			stream(world)
+			world.fire()
+			helpers.assert_eq(payload_exists(world, 1), true, "curl may still read it")
+			finish(world.tasks[1], 0, World.record("one", true), "")
+			helpers.assert_eq(payload_exists(world, 1), false)
+		end)
+	end)
+
+	helpers.it("refuses a late chunk of a finished stream once its successor started", function()
+		World.run(nil, function(world)
+			local first = stream(world)
+			finish(world.tasks[1], 0, World.record("one", true), "")
+			local published = #first.partial.calls
+			local second = stream(world)
+			helpers.assert_eq(world.tasks[1].on_chunk(world.tasks[1], World.record("late", false), ""), false)
+			helpers.assert_eq({ #first.partial.calls, #second.partial.calls }, { published, 0 })
+			helpers.assert_eq(world.tasks[2].on_chunk(world.tasks[2], World.record("two", false), ""), true)
+		end)
+	end)
+
+	helpers.it("answers when the metrics engine cannot be loaded", function()
+		World.run({ configure = function(loaded)
+			loaded["metrics.engine"] = nil
+			package.preload["metrics.engine"] = function() error("no metrics engine") end
+		end }, function(world)
+			package.preload["metrics.engine"] = nil
+			local calls = stream(world)
+			finish(world.tasks[1], 0, World.record("one", true), "")
+			helpers.assert_eq(#calls.ok.calls, 1)
+		end)
+	end)
+
+	helpers.it("reads one prediction from a stream of a profile that is not a batch", function()
+		World.run(nil, function(world)
+			local calls = stream(world, { count = 2 })
+			finish(world.tasks[1], 0, World.record("one\n===\ntwo", true), "")
+			helpers.assert_eq({ #calls.ok.calls, #calls.ok.calls[1][1] }, { 1, 1 })
+		end)
 	end)
 end)
 
@@ -443,6 +485,9 @@ helpers.describe("Ollama stream admission", function()
 			helpers.assert_eq({ world.api.migration_idle(), payload_exists(world, 1) }, { false, true })
 			world.expect_logs({ "debug: STREAM_PROMPT", "error: cancellation remains unsettled",
 				"error: start did not commit" })
+			helpers.assert_eq(task.on_chunk(task, World.record("late", false), ""), false,
+				"a retained start publishes no later chunk")
+			helpers.assert_eq(#calls.partial.calls, 0)
 			task.settle()
 			helpers.assert_eq({ world.api.migration_idle(), payload_exists(world, 1) }, { true, false })
 			helpers.assert_eq({ #calls.fail.calls, #calls.ok.calls }, { 1, 0 })
@@ -515,5 +560,24 @@ helpers.describe("Ollama stream admission", function()
 				helpers.assert_eq({ #calls.ok.calls, world.api.cancel_streaming() }, { 0, false })
 			end)
 		end
+	end)
+
+	helpers.it("leaves a successor started inside a refused start alone", function()
+		World.run(nil, function(world)
+			local successor
+			world.on_spawn = function(task)
+				world.on_spawn = nil
+				task.on_start = function()
+					successor = stream(world)
+					return false
+				end
+				return task
+			end
+			local refused = stream(world)
+			helpers.assert_eq({ #refused.fail.calls, #world.tasks, world.tasks[2].terminations }, { 1, 2, 0 })
+			helpers.assert_eq(world.api.migration_idle(), false, "the successor stays owned")
+			finish(world.tasks[2], 0, World.record("one", true), "")
+			helpers.assert_eq({ #successor.ok.calls, #successor.fail.calls, #refused.ok.calls }, { 1, 0, 0 })
+		end)
 	end)
 end)

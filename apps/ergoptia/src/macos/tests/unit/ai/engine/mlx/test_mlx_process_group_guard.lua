@@ -69,6 +69,7 @@ helpers.describe("MLX stray-server sweep", function()
 			local task = world.tasks[1]
 			helpers.assert_eq({ task.executable, task.args[1], #task.args, task.start_calls },
 				{ "/bin/bash", "-c", 2, 1 })
+			helpers.assert_nil(task.on_chunk, "the sweep streams nothing")
 			output, killed = run_sweep(task.args[2], processes)
 		end)
 		return output, killed
@@ -243,6 +244,25 @@ helpers.describe("MLX cold-launch window", function()
 		end)
 	end
 
+	helpers.it("closes at the PGID report", function()
+		World.run(nil, function(world, api)
+			api.reset_endpoints(AWAITING)
+			api.set_active_server_pgid(400)
+			helpers.assert_eq(#world.live(), 0)
+		end)
+	end)
+
+	helpers.it("never revives a reported guard for the next launch", function()
+		World.run(nil, function(world, api)
+			api.reset_endpoints(AWAITING)
+			world.cancel_outcomes = { "false", "false" }
+			api.set_active_server_pgid(400)
+			helpers.assert_eq(api.reset_endpoints(AWAITING), false)
+			world.fire(15)
+			helpers.assert_eq(world.logged("warn", "PGID pending timeout"), 0)
+		end)
+	end)
+
 	helpers.it("stays silent when a reported PGID could not cancel its guard", function()
 		World.run(nil, function(world, api)
 			api.reset_endpoints(AWAITING)
@@ -271,6 +291,7 @@ helpers.describe("MLX cold-launch window", function()
 				world.after_outcomes = { outcome }
 				helpers.assert_eq(api.reset_endpoints(AWAITING), false)
 				helpers.assert_eq(world.logged("error", "PGID pending timeout did not commit"), 1)
+				helpers.assert_eq(world.logged("error", "SCRIPTED_AFTER"), outcome == "throw" and 1 or 0)
 				helpers.assert_eq(api.is_load_failed(), true, "a refused launch gives no fresh verdict")
 				helpers.assert_eq(#world.live(15), outcome == "debt" and 1 or 0)
 				helpers.assert_eq(api.reset_endpoints(), true)

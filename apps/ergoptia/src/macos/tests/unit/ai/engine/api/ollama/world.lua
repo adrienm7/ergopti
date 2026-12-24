@@ -75,17 +75,20 @@ local function new_client(name)
 	function client.isActive() return client.active end
 	function client.isSettled() return client.settled end
 	function client.onSettled(observer)
+		-- Like the real owner, a settled client reports at once
+		if client.settled then observer(); return true end
 		client.observers[#client.observers + 1] = observer
 		return true
 	end
 	--- Answers one request, the newest by default.
 	function client.answer(response, index)
 		local request = client.requests[index or #client.requests]
-		client.active = false
+		client.active, client.settled = false, true
 		request.callback(response)
 	end
 	--- Reports the physical settlement to every waiting observer.
 	function client.settle()
+		client.settled = true
 		local observers = client.observers
 		client.observers = {}
 		for _, observer in ipairs(observers) do observer() end
@@ -143,10 +146,11 @@ local function new_scheduler(world)
 	function scheduler.cancel(handle)
 		handle.cancels = handle.cancels + 1
 		if world.on_timer_cancel then return world.on_timer_cancel(handle) end
-		handle.timer = nil
+		world.settle_handle(handle)
 		return true
 	end
 	function scheduler.onSettled(handle, observer)
+		if handle.timer == nil then observer(); return true end
 		handle.observers[#handle.observers + 1] = observer
 		return true
 	end
@@ -264,6 +268,7 @@ local function install(world)
 		read_port_override = function() return world.port_override end,
 	}
 	loaded["ai.engine.ollama.binary"] = { resolve = function()
+		if world.on_resolve then world.on_resolve() end
 		return table.unpack(world.binary, 1, 3)
 	end }
 	loaded["ai.engine.ollama.server_command"] = { build = function(...)
@@ -339,8 +344,9 @@ function M.run(options, body)
 			handle.callback()
 		end
 		--- Settles one retained timer and reports it to its observers.
-		function world.settle_timer(index)
-			local handle = world.timers[index or #world.timers]
+		function world.settle_timer(index) world.settle_handle(world.timers[index or #world.timers]) end
+		--- Clears one native timer, then reports it, as the real scheduler's stop does.
+		function world.settle_handle(handle)
 			handle.timer = nil
 			local observers = handle.observers
 			handle.observers = {}
