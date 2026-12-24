@@ -782,6 +782,8 @@ function M.install(ctx)
 			if running
 				and lifecycle.stop_requested ~= true
 				and lifecycle.startup_closed ~= true
+				-- A revoked probe never retries: nobody would answer a new waiter
+				and (obj._server_ready or lifecycle.readiness_revoked ~= true)
 				and same_server_identity(lifecycle.identity, target_identity) then
 				-- isRunning() means the PROCESS is alive, not that the model is loaded.
 				-- Resolving on it fired the second caller's on_success while the first
