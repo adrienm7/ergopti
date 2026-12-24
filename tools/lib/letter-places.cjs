@@ -31,6 +31,20 @@ function placesOf({ rows }) {
 }
 
 /**
+ * The layouts that give each letter a key, those with the same letters on the same keys once.
+ * @param {{rows: Record<string, unknown[]>}[]} layouts The layouts.
+ * @returns {{layout: object, places: string[]}[]} Each one with the key of each letter, a to z.
+ */
+function distinctLayouts(layouts) {
+	const seen = new Map();
+	for (const layout of layouts) {
+		const places = placesOf(layout);
+		if (places && !seen.has(places.join())) seen.set(places.join(), { layout, places });
+	}
+	return [...seen.values()];
+}
+
+/**
  * Where the letters sit in a set of layouts.
  * @param {{rows: Record<string, unknown[]>}[]} layouts The layouts.
  * @param {(layout: object, code: string) => string} fingerOf The finger of a key: « middle ».
@@ -39,19 +53,15 @@ function placesOf({ rows }) {
  *   that put it under a resting finger, its most common finger and the share that gives it.
  */
 function letterPlaces(layouts, fingerOf) {
-	const seen = new Map();
-	for (const layout of layouts) {
-		const places = placesOf(layout);
-		if (places && !seen.has(places.join())) seen.set(places.join(), { layout, places });
-	}
-	const count = seen.size;
+	const distinct = distinctLayouts(layouts);
+	const count = distinct.length;
 	if (count === 0) throw new Error('letter places: no layout has a key for each letter');
 	const share = (part) => (part / count) * PERCENT;
 	const letters = {};
 	LETTERS.forEach((letter, i) => {
 		const fingers = {};
 		let resting = 0;
-		for (const { layout, places } of seen.values()) {
+		for (const { layout, places } of distinct) {
 			const finger = fingerOf(layout, places[i]);
 			fingers[finger] = (fingers[finger] ?? 0) + 1;
 			if (RESTING.has(places[i])) resting++;
@@ -62,4 +72,4 @@ function letterPlaces(layouts, fingerOf) {
 	return { count, letters };
 }
 
-module.exports = Object.freeze({ letterPlaces });
+module.exports = Object.freeze({ distinctLayouts, letterPlaces });

@@ -45,6 +45,7 @@ const { writeOrCheck } = require('../lib/generated-file.cjs');
 const toml = require('smol-toml');
 const products = require('../lib/products.cjs');
 const { putKeyboardFacts } = require('../lib/site-keyboard-facts.cjs');
+const { CODE_CORPORA, putLayoutFacts } = require('../lib/site-layout-facts.cjs');
 const { ANALYZER_ENGINE, loadAnalyzer } = require('../lib/site-analyzer-data.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -280,11 +281,12 @@ function buildKeys() {
 	const content = readGenerated('site_content.json');
 	const slug = products.name('app', 'slug');
 	const corpusIds = metrics.corpora.map((corpus) => corpus.id);
-	const { engine, data, tables } = loadAnalyzer(corpusIds);
+	const { engine, data, tables } = loadAnalyzer([...corpusIds, ...CODE_CORPORA]);
 	const { keys, sources, put } = newTable();
 	putLayoutMetrics(put, metrics);
 	for (const id of corpusIds) putCorpus(put, id, tables[id]);
 	putKeyboardFacts(put, engine, tables);
+	putLayoutFacts(put, engine, tables);
 	putScoreDefaults(put, engine);
 	putModel(put, engine, data.model);
 	putDriverData(put, slug);

@@ -51,10 +51,13 @@ export function dataValue(key) {
 
 /** A measure of a layout on a text, as its data key names it. */
 const MEASURE_KEY = /^analysis\.[^.]+\.([^.]+)\.[^.]+$/;
+/** Where the other families of measures name theirs, after the family. */
+const MEASURE_PART = Object.freeze({ code: 2, first: 1 });
 /** The key families that hold shares, with the decimals each is printed with. */
 const SHARE_DIGITS = Object.freeze({
 	chance: 1,
 	chance_rank: 0,
+	code_symbols: 1,
 	exchange: 2,
 	key_use: 2,
 	letter_pairs: 1,
@@ -72,11 +75,10 @@ const SHARE_DIGITS = Object.freeze({
  * @returns {number|undefined} The decimals, undefined for a value printed as it is.
  */
 export function dataDigits(key) {
-	const [, measure] = MEASURE_KEY.exec(key) ?? [];
-	return (
-		metrics.metrics.find((metric) => metric.id === measure)?.digits ??
-		SHARE_DIGITS[key.split('.')[0]]
-	);
+	const [family, ...rest] = key.split('.');
+	const [, measure] =
+		MEASURE_KEY.exec(key) ?? (family in MEASURE_PART ? [key, rest[MEASURE_PART[family]]] : []);
+	return metrics.metrics.find((metric) => metric.id === measure)?.digits ?? SHARE_DIGITS[family];
 }
 
 /**

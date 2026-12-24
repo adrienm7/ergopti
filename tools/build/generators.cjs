@@ -629,9 +629,11 @@ const GENERATORS = [
 			'{tools}/codegen/codegen-site-data-keys.cjs',
 			'{tools.lib}/hand-use.cjs',
 			'{tools.lib}/key-use.cjs',
+			'{tools.lib}/layout-ranks.cjs',
 			'{tools.lib}/letter-chance.cjs',
 			'{tools.lib}/letter-places.cjs',
 			'{tools.lib}/site-keyboard-facts.cjs',
+			'{tools.lib}/site-layout-facts.cjs',
 			'{tools.lib}/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/data_keys.json']

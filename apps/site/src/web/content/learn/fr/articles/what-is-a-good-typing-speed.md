@@ -65,7 +65,7 @@ réels : avant de comparer deux résultats, mieux vaut vérifier leur façon de 
 
 ## Quelle vitesse faut-il pour travailler ?
 
-Aucun chiffre officiel actuel n’a été trouvé pour les secrétaires ou les métiers de bureau, et les seuils
+Nous n’avons trouvé aucun chiffre officiel actuel pour les secrétaires ou les métiers de bureau, et les seuils
 que l’on lit partout citent rarement leur source. L’étude de 2018 donne un point de comparaison : les
 dactylos de métier suivis dans les travaux plus anciens tapaient entre 60 et 75 mots par minute.
 

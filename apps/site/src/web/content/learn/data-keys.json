@@ -2208,6 +2208,446 @@
 		"examples.top_letters.en_wikipedia_1m": {
 			"description": "The ten most frequent letters of en_wikipedia_1m, in order.",
 			"status": "generated"
+		},
+		"code.javascript.azerty.distance": {
+			"description": "azerty `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty.modifier_usage": {
+			"description": "azerty `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.azerty.sfb": {
+			"description": "azerty `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.bepo.distance": {
+			"description": "bepo `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.bepo.modifier_usage": {
+			"description": "bepo `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.bepo.sfb": {
+			"description": "bepo `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak.distance": {
+			"description": "colemak `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak.modifier_usage": {
+			"description": "colemak `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.colemak.sfb": {
+			"description": "colemak `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.dvorak.distance": {
+			"description": "dvorak `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.dvorak.modifier_usage": {
+			"description": "dvorak `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.dvorak.sfb": {
+			"description": "dvorak `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergol.distance": {
+			"description": "ergol `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergol.modifier_usage": {
+			"description": "ergol `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergol.sfb": {
+			"description": "ergol `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergopti.distance": {
+			"description": "ergopti `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergopti.modifier_usage": {
+			"description": "ergopti `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.ergopti.sfb": {
+			"description": "ergopti `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.optimot.distance": {
+			"description": "optimot `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.optimot.modifier_usage": {
+			"description": "optimot `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.optimot.sfb": {
+			"description": "optimot `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.qwerty.distance": {
+			"description": "qwerty `distance` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.qwerty.modifier_usage": {
+			"description": "qwerty `modifier_usage` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.javascript.qwerty.sfb": {
+			"description": "qwerty `sfb` on the javascript sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty.distance": {
+			"description": "azerty `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty.modifier_usage": {
+			"description": "azerty `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.azerty.sfb": {
+			"description": "azerty `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.bepo.distance": {
+			"description": "bepo `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.bepo.modifier_usage": {
+			"description": "bepo `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.bepo.sfb": {
+			"description": "bepo `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak.distance": {
+			"description": "colemak `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak.modifier_usage": {
+			"description": "colemak `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.colemak.sfb": {
+			"description": "colemak `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.dvorak.distance": {
+			"description": "dvorak `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.dvorak.modifier_usage": {
+			"description": "dvorak `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.dvorak.sfb": {
+			"description": "dvorak `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergol.distance": {
+			"description": "ergol `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergol.modifier_usage": {
+			"description": "ergol `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergol.sfb": {
+			"description": "ergol `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergopti.distance": {
+			"description": "ergopti `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergopti.modifier_usage": {
+			"description": "ergopti `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.ergopti.sfb": {
+			"description": "ergopti `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.optimot.distance": {
+			"description": "optimot `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.optimot.modifier_usage": {
+			"description": "optimot `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.optimot.sfb": {
+			"description": "optimot `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.qwerty.distance": {
+			"description": "qwerty `distance` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.qwerty.modifier_usage": {
+			"description": "qwerty `modifier_usage` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.python.qwerty.sfb": {
+			"description": "qwerty `sfb` on the python sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty.distance": {
+			"description": "azerty `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty.modifier_usage": {
+			"description": "azerty `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.azerty.sfb": {
+			"description": "azerty `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.bepo.distance": {
+			"description": "bepo `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.bepo.modifier_usage": {
+			"description": "bepo `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.bepo.sfb": {
+			"description": "bepo `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak.distance": {
+			"description": "colemak `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak.modifier_usage": {
+			"description": "colemak `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.colemak.sfb": {
+			"description": "colemak `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.dvorak.distance": {
+			"description": "dvorak `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.dvorak.modifier_usage": {
+			"description": "dvorak `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.dvorak.sfb": {
+			"description": "dvorak `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergol.distance": {
+			"description": "ergol `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergol.modifier_usage": {
+			"description": "ergol `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergol.sfb": {
+			"description": "ergol `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergopti.distance": {
+			"description": "ergopti `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergopti.modifier_usage": {
+			"description": "ergopti `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.ergopti.sfb": {
+			"description": "ergopti `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.optimot.distance": {
+			"description": "optimot `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.optimot.modifier_usage": {
+			"description": "optimot `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.optimot.sfb": {
+			"description": "optimot `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.qwerty.distance": {
+			"description": "qwerty `distance` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.qwerty.modifier_usage": {
+			"description": "qwerty `modifier_usage` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code.rust.qwerty.sfb": {
+			"description": "qwerty `sfb` on the rust sample, ISO, default settings.",
+			"status": "generated"
+		},
+		"code_symbols.javascript": {
+			"description": "Share (%) of the characters of the javascript sample that are neither letters, digits nor blanks.",
+			"status": "generated"
+		},
+		"code_symbols.python": {
+			"description": "Share (%) of the characters of the python sample that are neither letters, digits nor blanks.",
+			"status": "generated"
+		},
+		"code_symbols.rust": {
+			"description": "Share (%) of the characters of the rust sample that are neither letters, digits nor blanks.",
+			"status": "generated"
+		},
+		"first.en.distance.name": {
+			"description": "The first of the layouts made for en on `distance`: its name.",
+			"status": "generated"
+		},
+		"first.en.distance.value": {
+			"description": "The first of the layouts made for en on `distance`: its value.",
+			"status": "generated"
+		},
+		"first.en.lsb.name": {
+			"description": "The first of the layouts made for en on `lsb`: its name.",
+			"status": "generated"
+		},
+		"first.en.lsb.value": {
+			"description": "The first of the layouts made for en on `lsb`: its value.",
+			"status": "generated"
+		},
+		"first.en.pinky_load.name": {
+			"description": "The first of the layouts made for en on `pinky_load`: its name.",
+			"status": "generated"
+		},
+		"first.en.pinky_load.value": {
+			"description": "The first of the layouts made for en on `pinky_load`: its value.",
+			"status": "generated"
+		},
+		"first.en.redirect.name": {
+			"description": "The first of the layouts made for en on `redirect`: its name.",
+			"status": "generated"
+		},
+		"first.en.redirect.value": {
+			"description": "The first of the layouts made for en on `redirect`: its value.",
+			"status": "generated"
+		},
+		"first.en.scissors.name": {
+			"description": "The first of the layouts made for en on `scissors`: its name.",
+			"status": "generated"
+		},
+		"first.en.scissors.value": {
+			"description": "The first of the layouts made for en on `scissors`: its value.",
+			"status": "generated"
+		},
+		"first.en.sfb.name": {
+			"description": "The first of the layouts made for en on `sfb`: its name.",
+			"status": "generated"
+		},
+		"first.en.sfb.value": {
+			"description": "The first of the layouts made for en on `sfb`: its value.",
+			"status": "generated"
+		},
+		"first.fr.distance.name": {
+			"description": "The first of the layouts made for fr on `distance`: its name.",
+			"status": "generated"
+		},
+		"first.fr.distance.value": {
+			"description": "The first of the layouts made for fr on `distance`: its value.",
+			"status": "generated"
+		},
+		"first.fr.lsb.name": {
+			"description": "The first of the layouts made for fr on `lsb`: its name.",
+			"status": "generated"
+		},
+		"first.fr.lsb.value": {
+			"description": "The first of the layouts made for fr on `lsb`: its value.",
+			"status": "generated"
+		},
+		"first.fr.pinky_load.name": {
+			"description": "The first of the layouts made for fr on `pinky_load`: its name.",
+			"status": "generated"
+		},
+		"first.fr.pinky_load.value": {
+			"description": "The first of the layouts made for fr on `pinky_load`: its value.",
+			"status": "generated"
+		},
+		"first.fr.redirect.name": {
+			"description": "The first of the layouts made for fr on `redirect`: its name.",
+			"status": "generated"
+		},
+		"first.fr.redirect.value": {
+			"description": "The first of the layouts made for fr on `redirect`: its value.",
+			"status": "generated"
+		},
+		"first.fr.scissors.name": {
+			"description": "The first of the layouts made for fr on `scissors`: its name.",
+			"status": "generated"
+		},
+		"first.fr.scissors.value": {
+			"description": "The first of the layouts made for fr on `scissors`: its value.",
+			"status": "generated"
+		},
+		"first.fr.sfb.name": {
+			"description": "The first of the layouts made for fr on `sfb`: its name.",
+			"status": "generated"
+		},
+		"first.fr.sfb.value": {
+			"description": "The first of the layouts made for fr on `sfb`: its value.",
+			"status": "generated"
+		},
+		"ranks.en.count": {
+			"description": "Different layouts made for en in the library: how many.",
+			"status": "generated"
+		},
+		"ranks.en.unbeaten": {
+			"description": "Different layouts made for en in the library: how many no other beats or equals on every measure at once (same finger, distance, redirects, scissors, stretches, pinky load).",
+			"status": "generated"
+		},
+		"ranks.fr.count": {
+			"description": "Different layouts made for fr in the library: how many.",
+			"status": "generated"
+		},
+		"ranks.fr.unbeaten": {
+			"description": "Different layouts made for fr in the library: how many no other beats or equals on every measure at once (same finger, distance, redirects, scissors, stretches, pinky load).",
+			"status": "generated"
+		},
+		"analysis.ergopti.home_row.en_wikipedia_1m": {
+			"description": "Ergopti `home_row` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.distance.fr_wikipedia_1m": {
+			"description": "AZERTY `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.distance.fr_wikipedia_1m": {
+			"description": "Bépo `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.distance.fr_wikipedia_1m": {
+			"description": "Optimot `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.home_row.fr_wikipedia_1m": {
+			"description": "Optimot `home_row` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.distance.fr_wikipedia_1m": {
+			"description": "Ergopti `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.distance.fr_wikipedia_1m": {
+			"description": "Ergo-L `distance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
 		}
 	}
 }

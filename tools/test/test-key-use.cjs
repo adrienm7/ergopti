@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Key Use Test
  * DESCRIPTION:
- * Holds key-use.cjs, hand-use.cjs, letter-chance.cjs and letter-places.cjs to counts worked out by hand.
+ * Holds key-use.cjs, hand-use.cjs, letter-chance.cjs, letter-places.cjs and layout-ranks.cjs to counts worked out by hand.
  *
  * ROOT CAUSE ENCODED:
  * A letter's share of a text is not its key's share of the presses: a capital
@@ -20,6 +20,7 @@
 const assert = require('node:assert/strict');
 const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('../lib/hand-use.cjs');
 const { LETTERS, againstChance } = require('../lib/letter-chance.cjs');
+const { ranks } = require('../lib/layout-ranks.cjs');
 const { letterPlaces } = require('../lib/letter-places.cjs');
 const { keyUse } = require('../lib/key-use.cjs');
 
@@ -112,6 +113,24 @@ const { keyUse } = require('../lib/key-use.cjs');
 	assert.deepEqual(letters.a, { resting: 50, finger: 'pinky', finger_share: 50 });
 	assert.deepEqual(letters.b, { resting: 0, finger: 'middle', finger_share: 100 });
 	assert.throws(() => letterPlaces([lacking], () => 'index'), /no layout/);
+}
+
+{
+	const layouts = [
+		{ name: 'low', metrics: { sfb: 1, rolls: 1 } },
+		{ name: 'high', metrics: { sfb: 2, rolls: 9 } },
+		{ name: 'beaten', metrics: { sfb: 2, rolls: 5 } }
+	];
+	const measures = [
+		{ id: 'sfb', better: 'lower' },
+		{ id: 'rolls', better: 'higher' }
+	];
+	assert.deepEqual(ranks(layouts, measures), {
+		count: 3,
+		unbeaten: 2,
+		first: { sfb: { name: 'low', value: 1 }, rolls: { name: 'high', value: 9 } }
+	});
+	assert.throws(() => ranks(layouts, [{ id: 'sfb', better: 'none' }]), /neither/);
 }
 
 console.log('key use: Shift, dead keys, curly apostrophes and missing characters are counted');

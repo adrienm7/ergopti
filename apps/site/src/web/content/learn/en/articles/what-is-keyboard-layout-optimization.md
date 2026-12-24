@@ -240,7 +240,11 @@ to see how much a "best layout" depends on choices.
 
 ## Is there a best keyboard layout?
 
-No single layout wins for everyone. Several trade-offs get in the way:
+No single layout wins for everyone. We compared the {{data:ranks.en.count}} layouts for English in our library on six
+measures: same-finger pairs, distance, redirects, scissors, stretches and pinky load. For {{data:ranks.en.unbeaten}} of them, no
+other layout does at least as well on all six. Each of these is the best choice for somebody.
+
+Several trade-offs get in the way:
 
 - **Language.** Letter frequencies differ. A layout tuned for English puts
   rare French letters, accents and [guillemets](term:guillemets) in awkward

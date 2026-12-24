@@ -52158,6 +52158,306 @@
 			"value": 93,
 			"unit": "%"
 		},
+		"code.javascript.azerty.distance": {
+			"value": 20.3,
+			"unit": null
+		},
+		"code.javascript.azerty.modifier_usage": {
+			"value": 10.26,
+			"unit": "%"
+		},
+		"code.javascript.azerty.sfb": {
+			"value": 10.32,
+			"unit": "%"
+		},
+		"code.javascript.bepo.distance": {
+			"value": 15.5,
+			"unit": null
+		},
+		"code.javascript.bepo.modifier_usage": {
+			"value": 10.17,
+			"unit": "%"
+		},
+		"code.javascript.bepo.sfb": {
+			"value": 5.79,
+			"unit": "%"
+		},
+		"code.javascript.colemak.distance": {
+			"value": 13.4,
+			"unit": null
+		},
+		"code.javascript.colemak.modifier_usage": {
+			"value": 10.66,
+			"unit": "%"
+		},
+		"code.javascript.colemak.sfb": {
+			"value": 4.77,
+			"unit": "%"
+		},
+		"code.javascript.dvorak.distance": {
+			"value": 14.2,
+			"unit": null
+		},
+		"code.javascript.dvorak.modifier_usage": {
+			"value": 10.66,
+			"unit": "%"
+		},
+		"code.javascript.dvorak.sfb": {
+			"value": 6.72,
+			"unit": "%"
+		},
+		"code.javascript.ergol.distance": {
+			"value": 13.9,
+			"unit": null
+		},
+		"code.javascript.ergol.modifier_usage": {
+			"value": 11.31,
+			"unit": "%"
+		},
+		"code.javascript.ergol.sfb": {
+			"value": 1.61,
+			"unit": "%"
+		},
+		"code.javascript.ergopti.distance": {
+			"value": 16,
+			"unit": null
+		},
+		"code.javascript.ergopti.modifier_usage": {
+			"value": 14.27,
+			"unit": "%"
+		},
+		"code.javascript.ergopti.sfb": {
+			"value": 4.19,
+			"unit": "%"
+		},
+		"code.javascript.optimot.distance": {
+			"value": 13.3,
+			"unit": null
+		},
+		"code.javascript.optimot.modifier_usage": {
+			"value": 7.42,
+			"unit": "%"
+		},
+		"code.javascript.optimot.sfb": {
+			"value": 5.37,
+			"unit": "%"
+		},
+		"code.javascript.qwerty.distance": {
+			"value": 17.9,
+			"unit": null
+		},
+		"code.javascript.qwerty.modifier_usage": {
+			"value": 10.66,
+			"unit": "%"
+		},
+		"code.javascript.qwerty.sfb": {
+			"value": 9.58,
+			"unit": "%"
+		},
+		"code.python.azerty.distance": {
+			"value": 15.5,
+			"unit": null
+		},
+		"code.python.azerty.modifier_usage": {
+			"value": 6.02,
+			"unit": "%"
+		},
+		"code.python.azerty.sfb": {
+			"value": 8.3,
+			"unit": "%"
+		},
+		"code.python.bepo.distance": {
+			"value": 11.6,
+			"unit": null
+		},
+		"code.python.bepo.modifier_usage": {
+			"value": 7.36,
+			"unit": "%"
+		},
+		"code.python.bepo.sfb": {
+			"value": 5.59,
+			"unit": "%"
+		},
+		"code.python.colemak.distance": {
+			"value": 11,
+			"unit": null
+		},
+		"code.python.colemak.modifier_usage": {
+			"value": 9.56,
+			"unit": "%"
+		},
+		"code.python.colemak.sfb": {
+			"value": 4.35,
+			"unit": "%"
+		},
+		"code.python.dvorak.distance": {
+			"value": 11.7,
+			"unit": null
+		},
+		"code.python.dvorak.modifier_usage": {
+			"value": 9.56,
+			"unit": "%"
+		},
+		"code.python.dvorak.sfb": {
+			"value": 5.52,
+			"unit": "%"
+		},
+		"code.python.ergol.distance": {
+			"value": 11.1,
+			"unit": null
+		},
+		"code.python.ergol.modifier_usage": {
+			"value": 8.31,
+			"unit": "%"
+		},
+		"code.python.ergol.sfb": {
+			"value": 1.58,
+			"unit": "%"
+		},
+		"code.python.ergopti.distance": {
+			"value": 13.2,
+			"unit": null
+		},
+		"code.python.ergopti.modifier_usage": {
+			"value": 10.81,
+			"unit": "%"
+		},
+		"code.python.ergopti.sfb": {
+			"value": 3.01,
+			"unit": "%"
+		},
+		"code.python.optimot.distance": {
+			"value": 11.2,
+			"unit": null
+		},
+		"code.python.optimot.modifier_usage": {
+			"value": 5.88,
+			"unit": "%"
+		},
+		"code.python.optimot.sfb": {
+			"value": 4.15,
+			"unit": "%"
+		},
+		"code.python.qwerty.distance": {
+			"value": 15.3,
+			"unit": null
+		},
+		"code.python.qwerty.modifier_usage": {
+			"value": 9.56,
+			"unit": "%"
+		},
+		"code.python.qwerty.sfb": {
+			"value": 8.27,
+			"unit": "%"
+		},
+		"code.rust.azerty.distance": {
+			"value": 19.4,
+			"unit": null
+		},
+		"code.rust.azerty.modifier_usage": {
+			"value": 8.24,
+			"unit": "%"
+		},
+		"code.rust.azerty.sfb": {
+			"value": 8.99,
+			"unit": "%"
+		},
+		"code.rust.bepo.distance": {
+			"value": 15.8,
+			"unit": null
+		},
+		"code.rust.bepo.modifier_usage": {
+			"value": 10.65,
+			"unit": "%"
+		},
+		"code.rust.bepo.sfb": {
+			"value": 7.76,
+			"unit": "%"
+		},
+		"code.rust.colemak.distance": {
+			"value": 14.3,
+			"unit": null
+		},
+		"code.rust.colemak.modifier_usage": {
+			"value": 12.64,
+			"unit": "%"
+		},
+		"code.rust.colemak.sfb": {
+			"value": 5.41,
+			"unit": "%"
+		},
+		"code.rust.dvorak.distance": {
+			"value": 15,
+			"unit": null
+		},
+		"code.rust.dvorak.modifier_usage": {
+			"value": 12.64,
+			"unit": "%"
+		},
+		"code.rust.dvorak.sfb": {
+			"value": 4.71,
+			"unit": "%"
+		},
+		"code.rust.ergol.distance": {
+			"value": 14.4,
+			"unit": null
+		},
+		"code.rust.ergol.modifier_usage": {
+			"value": 12.02,
+			"unit": "%"
+		},
+		"code.rust.ergol.sfb": {
+			"value": 2.54,
+			"unit": "%"
+		},
+		"code.rust.ergopti.distance": {
+			"value": 17.2,
+			"unit": null
+		},
+		"code.rust.ergopti.modifier_usage": {
+			"value": 16.34,
+			"unit": "%"
+		},
+		"code.rust.ergopti.sfb": {
+			"value": 5.02,
+			"unit": "%"
+		},
+		"code.rust.optimot.distance": {
+			"value": 13.5,
+			"unit": null
+		},
+		"code.rust.optimot.modifier_usage": {
+			"value": 6.46,
+			"unit": "%"
+		},
+		"code.rust.optimot.sfb": {
+			"value": 3.64,
+			"unit": "%"
+		},
+		"code.rust.qwerty.distance": {
+			"value": 18.5,
+			"unit": null
+		},
+		"code.rust.qwerty.modifier_usage": {
+			"value": 12.64,
+			"unit": "%"
+		},
+		"code.rust.qwerty.sfb": {
+			"value": 10.3,
+			"unit": "%"
+		},
+		"code_symbols.javascript": {
+			"value": 15.3,
+			"unit": "%"
+		},
+		"code_symbols.python": {
+			"value": 11.2,
+			"unit": "%"
+		},
+		"code_symbols.rust": {
+			"value": 16,
+			"unit": "%"
+		},
 		"corpus.en_books_words.bigram_share_with.a": {
 			"value": 13.616,
 			"unit": "%"
@@ -70486,6 +70786,102 @@
 			"value": 7.27,
 			"unit": "%"
 		},
+		"first.en.distance.name": {
+			"value": "VCKB2",
+			"unit": null
+		},
+		"first.en.distance.value": {
+			"value": 6.1,
+			"unit": null
+		},
+		"first.en.lsb.name": {
+			"value": "Caster",
+			"unit": null
+		},
+		"first.en.lsb.value": {
+			"value": 0.26,
+			"unit": "%"
+		},
+		"first.en.pinky_load.name": {
+			"value": "One-handed Dvorak (Left)",
+			"unit": null
+		},
+		"first.en.pinky_load.value": {
+			"value": 5.96,
+			"unit": "%"
+		},
+		"first.en.redirect.name": {
+			"value": "VCKB",
+			"unit": null
+		},
+		"first.en.redirect.value": {
+			"value": 1.66,
+			"unit": "%"
+		},
+		"first.en.scissors.name": {
+			"value": "X2",
+			"unit": null
+		},
+		"first.en.scissors.value": {
+			"value": 0.02,
+			"unit": "%"
+		},
+		"first.en.sfb.name": {
+			"value": "Full R2 Rt162 25 2ec2c1",
+			"unit": null
+		},
+		"first.en.sfb.value": {
+			"value": 0.79,
+			"unit": "%"
+		},
+		"first.fr.distance.name": {
+			"value": "BEO",
+			"unit": null
+		},
+		"first.fr.distance.value": {
+			"value": 7.9,
+			"unit": null
+		},
+		"first.fr.lsb.name": {
+			"value": "Navarre 2023 (ZHJAYSCPG)",
+			"unit": null
+		},
+		"first.fr.lsb.value": {
+			"value": 0.3,
+			"unit": "%"
+		},
+		"first.fr.pinky_load.name": {
+			"value": "Navarre 1907 (ZHJAYSCPG)",
+			"unit": null
+		},
+		"first.fr.pinky_load.value": {
+			"value": 12.73,
+			"unit": "%"
+		},
+		"first.fr.redirect.name": {
+			"value": "Navarre 1907 (ZHJAYSCPG)",
+			"unit": null
+		},
+		"first.fr.redirect.value": {
+			"value": 1.95,
+			"unit": "%"
+		},
+		"first.fr.scissors.name": {
+			"value": "Ergaie (miroir)",
+			"unit": null
+		},
+		"first.fr.scissors.value": {
+			"value": 0.03,
+			"unit": "%"
+		},
+		"first.fr.sfb.name": {
+			"value": "Erglace",
+			"unit": null
+		},
+		"first.fr.sfb.value": {
+			"value": 0.72,
+			"unit": "%"
+		},
 		"hotstrings.ergoptia.count": {
 			"value": 8145,
 			"unit": null
@@ -71740,6 +72136,22 @@
 		},
 		"platforms.ergoptia.linux.gaps.count": {
 			"value": 3,
+			"unit": null
+		},
+		"ranks.en.count": {
+			"value": 682,
+			"unit": null
+		},
+		"ranks.en.unbeaten": {
+			"value": 241,
+			"unit": null
+		},
+		"ranks.fr.count": {
+			"value": 43,
+			"unit": null
+		},
+		"ranks.fr.unbeaten": {
+			"value": 31,
 			"unit": null
 		},
 		"real_words.en_wikipedia_1m": {
@@ -74279,6 +74691,8 @@
 		"analysis.weights": "packages/analysis/analyzer/_generated/analysis_data.js",
 		"chance": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"chance_rank": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"code": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"code_symbols": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"corpus.en_books_words": "packages/analysis/analyzer/_generated/corpus_en_books_words.js",
 		"corpus.en_news_1m": "packages/analysis/analyzer/_generated/corpus_en_news_1m.js",
 		"corpus.en_subtitles_words": "packages/analysis/analyzer/_generated/corpus_en_subtitles_words.js",
@@ -74301,6 +74715,7 @@
 		"examples.top_letters.fr_tatoeba_all": "packages/analysis/analyzer/_generated/corpus_fr_tatoeba_all.js",
 		"examples.top_letters.fr_wikipedia_1m": "packages/analysis/analyzer/_generated/corpus_fr_wikipedia_1m.js",
 		"exchange": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"first": "packages/analysis/analyzer/catalog/common/layout_library.json",
 		"hotstrings": "apps/site/src/web/content/data/_generated/site_content.json",
 		"key_use": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
 		"layout": "packages/layout/layouts/catalog/common/index.json",
@@ -74309,6 +74724,7 @@
 		"one_hand": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"pinky": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
+		"ranks": "packages/analysis/analyzer/catalog/common/layout_library.json",
 		"real_words": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"rolls": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"same_finger": "packages/analysis/analyzer/src/common/analysis_engine.js",

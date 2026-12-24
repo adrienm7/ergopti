@@ -2,7 +2,7 @@
 type: article
 slug: what-is-keyboard-layout-optimization
 locale: fr
-translates: '0ecc6ad54c69'
+translates: 'bb03b479ba2b'
 title: Comment optimise-t-on une disposition de clavier ?
 summary: Optimiser une disposition de clavier, c’est choisir la place de chaque lettre pour taper ses textes habituels avec moins d’effort. On compte les suites de deux et trois lettres d’un grand texte et on donne un coût à chaque type de mouvement. On cherche ensuite la disposition au total le plus bas.
 description: Comment on mesure et optimise les dispositions de clavier, de l’histoire de QWERTY et du brevet de Dvorak aux analyseurs, mesures et méthodes d’aujourd’hui.
@@ -129,7 +129,12 @@ de voir à quel point la « meilleure disposition » dépend des choix que l’o
 
 ## La meilleure disposition existe-t-elle ?
 
-Aucune ne l’emporte pour tout le monde, car il faut faire des compromis sur plusieurs plans :
+Aucune ne l’emporte pour tout le monde. Nous avons comparé les {{data:ranks.en.count}} dispositions pour l’anglais de
+notre bibliothèque sur six mesures. Ce sont les bigrammes de même doigt, la distance, les redirections, les
+ciseaux, les extensions latérales et la charge des auriculaires. Pour {{data:ranks.en.unbeaten}} d’entre elles, aucune autre ne fait au
+moins aussi bien sur les six à la fois. Chacune de celles-là est donc le meilleur choix de quelqu’un.
+
+Il faut faire des compromis sur plusieurs plans :
 
 - **La langue.** La fréquence des lettres varie d’une langue à l’autre. Une disposition réglée pour l’anglais met les
   lettres rares du français, les accents et les [guillemets](term:guillemets) à des places peu commodes, et l’inverse
