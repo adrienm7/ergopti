@@ -643,6 +643,7 @@
 			"analyzers": "Analyseurs",
 			"optimizers": "Optimiseurs",
 			"expanders": "Abréviations",
+			"remappers": "Remappage",
 			"apps": "Applications",
 			"trainers": "Entraînement"
 		},
@@ -653,6 +654,7 @@
 			"analyzers": "Ils mesurent une disposition sur un texte.",
 			"optimizers": "Ils cherchent une meilleure disposition.",
 			"expanders": "Ils remplacent une abréviation par un texte entier.",
+			"remappers": "Ils changent ce que fait une touche.",
 			"apps": "Elles remplacent du texte, changent des touches ou automatisent.",
 			"trainers": "Ils apprennent une disposition et entraînent les doigts."
 		},
@@ -718,6 +720,14 @@
 			"ours": "Toutes les abréviations de {@app}",
 			"next": "Toutes les applications pour le clavier"
 		},
+		"remappers": {
+			"title": "Remapper son clavier : Kanata, Karabiner, QMK",
+			"description": "Les outils qui changent l’effet d’une touche sur Windows, macOS et Linux : ce que chacun fait bien, ce qui lui manque et lequel choisir selon l’usage.",
+			"heading": "Les outils qui changent l’effet d’une touche.",
+			"lead": "Certains tournent sur l’ordinateur et acceptent tous les claviers. D’autres vivent dans un clavier programmable.",
+			"ours": "Tout ce que fait {@app}",
+			"next": "Toutes les applications pour le clavier"
+		},
 		"family": {
 			"choose": {
 				"kicker": "En bref",
@@ -777,6 +787,7 @@
 			"key_remapping": "Remappe les touches",
 			"layers": "Couches",
 			"tap_hold": "Tap-hold (appui bref ou long)",
+			"home_row_mods": "Tap-hold sur les lettres",
 			"combos_chords": "Combinaisons",
 			"per_application_rules": "Règles par application",
 			"text_expansion": "Abréviations",

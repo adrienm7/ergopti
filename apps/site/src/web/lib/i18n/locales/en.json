@@ -643,6 +643,7 @@
 			"analyzers": "Analyzers",
 			"optimizers": "Optimizers",
 			"expanders": "Text expansion",
+			"remappers": "Remapping",
 			"apps": "Apps",
 			"trainers": "Typing trainers"
 		},
@@ -653,6 +654,7 @@
 			"analyzers": "They measure a layout on a text.",
 			"optimizers": "They search for a better layout.",
 			"expanders": "They replace an abbreviation with a whole text.",
+			"remappers": "They change what a key does.",
 			"apps": "They expand text, remap keys or automate.",
 			"trainers": "They teach a layout and train the fingers."
 		},
@@ -718,6 +720,14 @@
 			"ours": "All the abbreviations of {@app}",
 			"next": "All the keyboard apps"
 		},
+		"remappers": {
+			"title": "Keyboard remappers compared: Kanata, Karabiner, QMK",
+			"description": "Programs and firmware that change what a key does on Windows, macOS and Linux: what each does well, what it lacks, and which one suits which use.",
+			"heading": "Tools that change what a key does.",
+			"lead": "Some run on the computer and work with any keyboard. Others live inside a programmable keyboard.",
+			"ours": "Everything {@app} does",
+			"next": "All the keyboard apps"
+		},
 		"family": {
 			"choose": {
 				"kicker": "In short",
@@ -777,6 +787,7 @@
 			"key_remapping": "Remaps keys",
 			"layers": "Layers",
 			"tap_hold": "Tap-hold",
+			"home_row_mods": "Tap-hold on letters",
 			"combos_chords": "Key combos",
 			"per_application_rules": "Rules per app",
 			"text_expansion": "Text expansion",

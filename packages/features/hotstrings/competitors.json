@@ -1542,7 +1542,7 @@
 		{
 			"id": "autohotkey",
 			"product": {
-				"name": "AutoHotkey (hotstrings)",
+				"name": "AutoHotkey",
 				"url": "https://www.autohotkey.com/",
 				"version": "AutoHotkey v2.0.35 (git tag)",
 				"version_source": "https://github.com/AutoHotkey/AutoHotkey/tags",

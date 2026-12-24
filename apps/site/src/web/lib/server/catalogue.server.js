@@ -98,11 +98,14 @@ export function catalogueEntries(lang, categories, shown = []) {
 
 const COMPUTERS = ['windows', 'macos', 'linux'];
 const IN_LAB = { product: 'lab', platforms: ['web', ...COMPUTERS] };
+/** The module of the app itself, which holds the tools that change what a key does. */
+const APP_MODULE = products.products.app.current.folder;
 /** The product of ours each family of tools compares with, by its module, and where it runs. */
 const OURS = {
 	analyzer: IN_LAB,
 	optimizer: IN_LAB,
-	hotstrings: { product: 'app', platforms: COMPUTERS }
+	hotstrings: { product: 'app', platforms: COMPUTERS },
+	[APP_MODULE]: { product: 'app', platforms: COMPUTERS }
 };
 /** Every tool of ours is free and its source is public. */
 const OUR_TERMS = { licence: 'open-source', price: 'free' };
@@ -154,13 +157,16 @@ export function familyTools(lang, module, shown) {
 	const tools = content.comparisons.flatMap((product) => {
 		const said = product.modules.find((entry) => entry.module === module);
 		if (!said || !product.description) return [];
+		const features = supportOf(said.features, shown);
+		// A module may note a detail of a product of another family: it is not one of this one.
+		if (Object.values(features).every((support) => support === null)) return [];
 		return {
 			...judgementOf(product, say),
 			id: product.id,
 			name: product.name,
 			url: product.url,
 			systems: product.platforms.map((platform) => t(`compare.os.${platform}`)),
-			features: supportOf(said.features, shown),
+			features,
 			licence: product.licence ?? null,
 			price: say(product.price),
 			activity: product.activity ?? null,

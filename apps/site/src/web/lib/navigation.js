@@ -38,6 +38,7 @@ export const ROUTES = Object.freeze({
 	compareAnalyzers: '/compare/analyzers',
 	compareOptimizers: '/compare/optimizers',
 	compareExpanders: '/compare/text-expanders',
+	compareRemappers: '/compare/remappers',
 	download: '/download',
 	downloadWindows: '/download/windows',
 	downloadMacos: '/download/macos',
@@ -61,6 +62,7 @@ export const COMPARISONS = Object.freeze({
 	optimizers: ROUTES.compareOptimizers,
 	apps: ROUTES.compareApps,
 	expanders: ROUTES.compareExpanders,
+	remappers: ROUTES.compareRemappers,
 	trainers: ROUTES.compareTrainers
 });
 

@@ -4665,7 +4665,7 @@
 					},
 					{
 						"heading": "Competitors",
-						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).\n  - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.\n  - [Testimonials](https://circut.app/fr/testimonials/): What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.\n  - [Changelog](https://circut.app/versions/): Anchored changelog; 1.0 (build 2000) ended the private beta.\n  - [Launch article](https://jonathanlefevre.com/articles/circut-beta): Why the product exists and how the beta was run (October 2026).\n  - Does better: Craft and polish: 100+ small details documented in one place, each one line.\n  - Does better: The missed-opportunity reminder turns existing snippets into habits.\n  - Does better: Didactic onboarding and migration from nine other tools.\n  - Does better: No truncation in WhatsApp, Messages and Things (reported by users).\n  - Taken: Typing reliability details (branch circut-typing)\n  - Taken: Palette behaviour (branch circut-palette)\n  - Taken: Editor details (branch circut-editor)\n  - Taken: App polish (branch circut-polish)\n  - Taken: Importers from other text expanders (branch migration-importers)\n  - Taken: Shortcut sequences (branch shortcut-sequences)\n  - Deliberate difference: Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.\n  - Deliberate difference: Circut is macOS-only; Ergoptia covers Windows, macOS and Linux.\n- **[Espanso](https://espanso.org/)**, compared with Espanso 2.4.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free (donations)).\n  - The leading open-source cross-platform text expander.\n  - [Match basics](https://espanso.org/docs/matches/basics/): Trigger, word boundary and case propagation rules\n  - [Configuration options](https://espanso.org/docs/configuration/options/): Separators, Backspace handling, backends and timing defaults\n  - [Regex triggers](https://espanso.org/docs/matches/regex-triggers/): Regex buffer limit and named groups\n  - [Linux install](https://espanso.org/docs/install/linux/): evdev and Wayland caveats\n  - Does better: One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.\n  - Does better: Counts the no-break space U+00A0 as a word separator, so a word trigger fires after it.\n  - Does better: Offers fill-in forms that ask for fields during expansion.\n  - Does better: Has a search bar to pick a snippet by name.\n  - Does better: Supports regex triggers.\n  - Does better: Switches automatically to clipboard paste for long replacements.\n  - Does better: A shared package hub and plain YAML files that are easy to version and share.\n  - Does better: Forms, scripts and per-app configurations for advanced snippets.\n  - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)\n  - Deliberate difference: Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.\n  - Deliberate difference: Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.\n  - Deliberate difference: The output of an expansion never triggers another match.\n  - Deliberate difference: Linux support reads evdev and writes uinput, and Wayland is labelled experimental.\n  - Deliberate difference: Non-US layouts must be declared in keyboard_layout on Linux.\n  - Deliberate difference: Ergoptia ships curated French and English hotstring catalogues and autocorrection out of the box, tuned for typing flow rather than snippet libraries.\n  - Deliberate difference: It also handles keys (tap-holds, layers) and gestures, which Espanso does not.\n- **[TextExpander](https://textexpander.com/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, web, iOS, Android; proprietary, free (5 active snippets); Pro $6/user/month and Business $12/user/month billed annually).\n  - A commercial snippet manager aimed at teams.\n  - [Expansion settings](https://textexpander.com/learn/using/preferences/expansion-settings): Expansion modes, delimiters, case and app scope\n  - [Preventing expansion](https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion): Key log reset rules\n  - [Advanced functions](https://textexpander.com/learn/using/snippets/more-advanced-functions): Cursor macro, fill-ins and script snippets\n  - Does better: Team libraries and sharing for companies.\n  - Does better: Offers fill-in fields inside snippets.\n  - Does better: Has a snippet search UI.\n  - Does better: Team sharing, administration and a polished cross-device experience, including mobile.\n  - Does better: Built-in AI help to write and find snippets.\n  - Deliberate difference: TextExpander is a cloud subscription; Ergopti is free and local.\n  - Deliberate difference: It is a cloud-account product aimed at teams.\n  - Deliberate difference: Ergoptia is free, open source and local-first: no account, and typing data stays on the machine.\n  - Deliberate difference: It runs on Linux, which TextExpander does not.\n- **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).\n  - A very low-cost text expander.\n  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour\n  - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features\n  - [Third-party listing](https://techyorker.com/products/atext/): Price figures\n  - Does better: Can insert long text through the clipboard automatically.\n  - Does better: Has a snippet search hotkey.\n  - Does better: Inexpensive and simple on both Windows and macOS.\n  - Deliberate difference: Boundary and expansion rules are set per group rather than per entry.\n  - Deliberate difference: Ergoptia is free, open source, available on Linux, and ships curated catalogues instead of an empty snippet list.\n- **[Typinator](https://www.ergonis.com/products/typinator/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, iOS; proprietary, from $39.99; Basic one-time Mac-only, Advanced/Business yearly).\n  - A commercial text expander for Mac, Windows and iOS.\n  - [Word break or match](https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match): Boundary options (search extract of the help centre)\n  - [Case options](https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180): Case matching modes (search extract)\n  - [Set settings](https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator): Per-set defaults (search extract)\n  - [Typinator 6.0 (TidBITS)](https://tidbits.com/?p=14842): Regex abbreviations\n  - Does better: Supports regex abbreviations on Mac.\n  - Does better: Imports snippets from aText and TextExpander.\n  - Does better: Offers fill-in forms.\n  - Does better: Expands rich content (images, formulas, dates) and runs on iOS.\n  - Deliberate difference: The Windows release is new, and its feature parity with the Mac version is not documented.\n  - Deliberate difference: Ergoptia is free and open source, runs on Linux, and also handles keys and gestures.\n- **[Beeftext](https://beeftext.org/)**, compared with Beeftext 16.0 (git tag) on 2026-12-21 (Windows; open-source, free).\n  - A free, simple text expander for Windows.\n  - [Beeftext wiki](https://github.com/xmichelo/Beeftext/wiki): Matching modes and clipboard variable\n  - [Maintenance mode notice](https://github.com/xmichelo/Beeftext/wiki/Beeftext-is-now-in-maintenance-mode): Project status\n  - [PCWorld review](https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html): Summary of the user manual and release notes\n  - Does better: Very simple GUI for a personal snippet list.\n  - Deliberate difference: It never types the output, unlike Ergoptia which types keystrokes.\n  - Deliberate difference: Ergoptia adds curated catalogues, autocorrection and key features, and runs on macOS and Linux.\n- **[PhraseExpress](https://www.phraseexpress.com/)**, compared with PhraseExpress v18 on 2026-12-21 (Windows, macOS, iOS; proprietary, free for personal use; lifetime Standard/Professional/Enterprise licences).\n  - A feature-rich commercial text expander.\n  - [Autotext trigger options](https://phraseexpress.com/doc/edit/trigger): Length limit, boundary, confirmation and case options\n  - [FAQ](https://phraseexpress.com/faq): Output methods and licensing (search extract)\n  - Does better: Can ask for confirmation before expanding.\n  - Does better: Offers fill-in forms.\n  - Does better: Free for personal use with many integrations, including cloud and local AI models.\n  - Does better: Mature tooling for organisations.\n  - Deliberate difference: The macOS edition supports only a subset of the Windows features.\n  - Deliberate difference: Ergoptia is open source, local-first and also on Linux, with keyboard features beyond text.\n- **[Text Blaze](https://blaze.today/)**, compared with web, no version on 2026-12-21 (web, Windows, macOS; proprietary, free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly).\n- **[Rocket Typist](https://witt-software.com/rockettypist/)**, compared with Rocket Typist 3.0 on 2026-12-21 (macOS, iOS; proprietary, free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)).\n- **[Alfred (snippets)](https://www.alfredapp.com/)**, compared with Alfred 6 on 2026-12-21 (macOS; proprietary, core free; snippets need the Powerpack (£40)).\n  - [Snippets help](https://www.alfredapp.com/help/features/snippets/): Auto-expansion, keyword case and secure fields\n  - [Powerpack](https://www.alfredapp.com/powerpack/): Price of the paid tier that includes auto-expansion\n  - Does better: Never expands in secure password fields on its platform.\n  - Does better: Has a snippet search window.\n  - Deliberate difference: Snippets are part of a launcher rather than a keyboard driver.\n- **[Raycast](https://www.raycast.com/)**, compared with Raycast for Windows v2.18.1.0; Mac version not shown on 2026-12-21 (macOS, Windows, iOS; proprietary, free (snippets included); Pro from $8/month).\n  - A launcher whose snippets come free with it.\n  - [Snippets manual](https://manual.raycast.com/snippets.md): Expansion modes, timing, exclusions and import\n  - [Windows changelog v0.58](https://www.raycast.com/changelog/windows/4): Removal of the expand-within-words toggle on Windows\n  - [Windows 2.0](https://www.raycast.com/changelog/windows/2-0): Windows general availability\n  - [Pricing](https://www.raycast.com/pricing): Free and Pro plans\n  - Does better: Imports snippets from several other expanders.\n  - Does better: Excludes password managers by default.\n  - Does better: Has a snippet search window.\n  - Does better: Snippets live inside a launcher with many other productivity extensions.\n  - Does better: Dynamic placeholders and per-app exclusions with no setup.\n  - Deliberate difference: Snippets are part of a launcher, and in-word expansion differs between Mac and Windows.\n  - Deliberate difference: Ergoptia focuses on typing itself: hotstrings, autocorrection, predictions, tap-holds and metrics.\n  - Deliberate difference: It is open source and runs on Linux.\n- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).\n  - The Windows automation language Ergoptia itself uses on Windows.\n  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules\n  - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset\n  - [Changelog](https://www.autohotkey.com/docs/v2/ChangeLog.htm): Hotstring fixes useful as test cases\n  - [Buffered hotstrings (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479): Community workaround for keys typed during expansion\n  - [TapHoldManager](https://github.com/evilC/TapHoldManager): Community tap-hold library used by the remapper entry\n  - Does better: A complete scripting language: anything scriptable on Windows can be built with it.\n  - Does better: A very large community and decades of examples.\n  - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)\n  - Deliberate difference: The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.\n  - Deliberate difference: The ending-character set is global rather than per entry.\n  - Deliberate difference: Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.\n  - Deliberate difference: It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver.\n  - Deliberate difference: Ergoptia is a finished, tested application on top of it: no script to write, and the same features on macOS and Linux.\n- **[macOS text replacements](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac)**, compared with macOS 27 on 2026-12-21 (macOS; proprietary, free (built into macOS)).\n  - [Apple support](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac): Where replacements live and which apps apply them\n  - [Obsidian forum](https://forum.obsidian.md/t/macos-text-replacement-doesnt-work/1269): Electron app without support\n  - [Mozilla bug](https://bugzilla.mozilla.org/show_bug.cgi?id=1149826): Historical Firefox lack of support\n  - [MacStadium blog](https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync): iCloud sync reliability\n  - Deliberate difference: The exact trigger rule is not documented by Apple.\n  - Deliberate difference: It is an OS service rather than a keyboard hook, so it depends on each app.\n\n<!-- competitors:end -->"
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).\n  - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.\n  - [Testimonials](https://circut.app/fr/testimonials/): What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.\n  - [Changelog](https://circut.app/versions/): Anchored changelog; 1.0 (build 2000) ended the private beta.\n  - [Launch article](https://jonathanlefevre.com/articles/circut-beta): Why the product exists and how the beta was run (October 2026).\n  - Does better: Craft and polish: 100+ small details documented in one place, each one line.\n  - Does better: The missed-opportunity reminder turns existing snippets into habits.\n  - Does better: Didactic onboarding and migration from nine other tools.\n  - Does better: No truncation in WhatsApp, Messages and Things (reported by users).\n  - Taken: Typing reliability details (branch circut-typing)\n  - Taken: Palette behaviour (branch circut-palette)\n  - Taken: Editor details (branch circut-editor)\n  - Taken: App polish (branch circut-polish)\n  - Taken: Importers from other text expanders (branch migration-importers)\n  - Taken: Shortcut sequences (branch shortcut-sequences)\n  - Deliberate difference: Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.\n  - Deliberate difference: Circut is macOS-only; Ergoptia covers Windows, macOS and Linux.\n- **[Espanso](https://espanso.org/)**, compared with Espanso 2.4.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free (donations)).\n  - The leading open-source cross-platform text expander.\n  - [Match basics](https://espanso.org/docs/matches/basics/): Trigger, word boundary and case propagation rules\n  - [Configuration options](https://espanso.org/docs/configuration/options/): Separators, Backspace handling, backends and timing defaults\n  - [Regex triggers](https://espanso.org/docs/matches/regex-triggers/): Regex buffer limit and named groups\n  - [Linux install](https://espanso.org/docs/install/linux/): evdev and Wayland caveats\n  - Does better: One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.\n  - Does better: Counts the no-break space U+00A0 as a word separator, so a word trigger fires after it.\n  - Does better: Offers fill-in forms that ask for fields during expansion.\n  - Does better: Has a search bar to pick a snippet by name.\n  - Does better: Supports regex triggers.\n  - Does better: Switches automatically to clipboard paste for long replacements.\n  - Does better: A shared package hub and plain YAML files that are easy to version and share.\n  - Does better: Forms, scripts and per-app configurations for advanced snippets.\n  - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)\n  - Deliberate difference: Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.\n  - Deliberate difference: Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.\n  - Deliberate difference: The output of an expansion never triggers another match.\n  - Deliberate difference: Linux support reads evdev and writes uinput, and Wayland is labelled experimental.\n  - Deliberate difference: Non-US layouts must be declared in keyboard_layout on Linux.\n  - Deliberate difference: Ergoptia ships curated French and English hotstring catalogues and autocorrection out of the box, tuned for typing flow rather than snippet libraries.\n  - Deliberate difference: It also handles keys (tap-holds, layers) and gestures, which Espanso does not.\n- **[TextExpander](https://textexpander.com/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, web, iOS, Android; proprietary, free (5 active snippets); Pro $6/user/month and Business $12/user/month billed annually).\n  - A commercial snippet manager aimed at teams.\n  - [Expansion settings](https://textexpander.com/learn/using/preferences/expansion-settings): Expansion modes, delimiters, case and app scope\n  - [Preventing expansion](https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion): Key log reset rules\n  - [Advanced functions](https://textexpander.com/learn/using/snippets/more-advanced-functions): Cursor macro, fill-ins and script snippets\n  - Does better: Team libraries and sharing for companies.\n  - Does better: Offers fill-in fields inside snippets.\n  - Does better: Has a snippet search UI.\n  - Does better: Team sharing, administration and a polished cross-device experience, including mobile.\n  - Does better: Built-in AI help to write and find snippets.\n  - Deliberate difference: TextExpander is a cloud subscription; Ergopti is free and local.\n  - Deliberate difference: It is a cloud-account product aimed at teams.\n  - Deliberate difference: Ergoptia is free, open source and local-first: no account, and typing data stays on the machine.\n  - Deliberate difference: It runs on Linux, which TextExpander does not.\n- **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).\n  - A very low-cost text expander.\n  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour\n  - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features\n  - [Third-party listing](https://techyorker.com/products/atext/): Price figures\n  - Does better: Can insert long text through the clipboard automatically.\n  - Does better: Has a snippet search hotkey.\n  - Does better: Inexpensive and simple on both Windows and macOS.\n  - Deliberate difference: Boundary and expansion rules are set per group rather than per entry.\n  - Deliberate difference: Ergoptia is free, open source, available on Linux, and ships curated catalogues instead of an empty snippet list.\n- **[Typinator](https://www.ergonis.com/products/typinator/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, iOS; proprietary, from $39.99; Basic one-time Mac-only, Advanced/Business yearly).\n  - A commercial text expander for Mac, Windows and iOS.\n  - [Word break or match](https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match): Boundary options (search extract of the help centre)\n  - [Case options](https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180): Case matching modes (search extract)\n  - [Set settings](https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator): Per-set defaults (search extract)\n  - [Typinator 6.0 (TidBITS)](https://tidbits.com/?p=14842): Regex abbreviations\n  - Does better: Supports regex abbreviations on Mac.\n  - Does better: Imports snippets from aText and TextExpander.\n  - Does better: Offers fill-in forms.\n  - Does better: Expands rich content (images, formulas, dates) and runs on iOS.\n  - Deliberate difference: The Windows release is new, and its feature parity with the Mac version is not documented.\n  - Deliberate difference: Ergoptia is free and open source, runs on Linux, and also handles keys and gestures.\n- **[Beeftext](https://beeftext.org/)**, compared with Beeftext 16.0 (git tag) on 2026-12-21 (Windows; open-source, free).\n  - A free, simple text expander for Windows.\n  - [Beeftext wiki](https://github.com/xmichelo/Beeftext/wiki): Matching modes and clipboard variable\n  - [Maintenance mode notice](https://github.com/xmichelo/Beeftext/wiki/Beeftext-is-now-in-maintenance-mode): Project status\n  - [PCWorld review](https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html): Summary of the user manual and release notes\n  - Does better: Very simple GUI for a personal snippet list.\n  - Deliberate difference: It never types the output, unlike Ergoptia which types keystrokes.\n  - Deliberate difference: Ergoptia adds curated catalogues, autocorrection and key features, and runs on macOS and Linux.\n- **[PhraseExpress](https://www.phraseexpress.com/)**, compared with PhraseExpress v18 on 2026-12-21 (Windows, macOS, iOS; proprietary, free for personal use; lifetime Standard/Professional/Enterprise licences).\n  - A feature-rich commercial text expander.\n  - [Autotext trigger options](https://phraseexpress.com/doc/edit/trigger): Length limit, boundary, confirmation and case options\n  - [FAQ](https://phraseexpress.com/faq): Output methods and licensing (search extract)\n  - Does better: Can ask for confirmation before expanding.\n  - Does better: Offers fill-in forms.\n  - Does better: Free for personal use with many integrations, including cloud and local AI models.\n  - Does better: Mature tooling for organisations.\n  - Deliberate difference: The macOS edition supports only a subset of the Windows features.\n  - Deliberate difference: Ergoptia is open source, local-first and also on Linux, with keyboard features beyond text.\n- **[Text Blaze](https://blaze.today/)**, compared with web, no version on 2026-12-21 (web, Windows, macOS; proprietary, free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly).\n- **[Rocket Typist](https://witt-software.com/rockettypist/)**, compared with Rocket Typist 3.0 on 2026-12-21 (macOS, iOS; proprietary, free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)).\n- **[Alfred (snippets)](https://www.alfredapp.com/)**, compared with Alfred 6 on 2026-12-21 (macOS; proprietary, core free; snippets need the Powerpack (£40)).\n  - [Snippets help](https://www.alfredapp.com/help/features/snippets/): Auto-expansion, keyword case and secure fields\n  - [Powerpack](https://www.alfredapp.com/powerpack/): Price of the paid tier that includes auto-expansion\n  - Does better: Never expands in secure password fields on its platform.\n  - Does better: Has a snippet search window.\n  - Deliberate difference: Snippets are part of a launcher rather than a keyboard driver.\n- **[Raycast](https://www.raycast.com/)**, compared with Raycast for Windows v2.18.1.0; Mac version not shown on 2026-12-21 (macOS, Windows, iOS; proprietary, free (snippets included); Pro from $8/month).\n  - A launcher whose snippets come free with it.\n  - [Snippets manual](https://manual.raycast.com/snippets.md): Expansion modes, timing, exclusions and import\n  - [Windows changelog v0.58](https://www.raycast.com/changelog/windows/4): Removal of the expand-within-words toggle on Windows\n  - [Windows 2.0](https://www.raycast.com/changelog/windows/2-0): Windows general availability\n  - [Pricing](https://www.raycast.com/pricing): Free and Pro plans\n  - Does better: Imports snippets from several other expanders.\n  - Does better: Excludes password managers by default.\n  - Does better: Has a snippet search window.\n  - Does better: Snippets live inside a launcher with many other productivity extensions.\n  - Does better: Dynamic placeholders and per-app exclusions with no setup.\n  - Deliberate difference: Snippets are part of a launcher, and in-word expansion differs between Mac and Windows.\n  - Deliberate difference: Ergoptia focuses on typing itself: hotstrings, autocorrection, predictions, tap-holds and metrics.\n  - Deliberate difference: It is open source and runs on Linux.\n- **[AutoHotkey](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).\n  - The Windows automation language Ergoptia itself uses on Windows.\n  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules\n  - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset\n  - [Changelog](https://www.autohotkey.com/docs/v2/ChangeLog.htm): Hotstring fixes useful as test cases\n  - [Buffered hotstrings (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479): Community workaround for keys typed during expansion\n  - [TapHoldManager](https://github.com/evilC/TapHoldManager): Community tap-hold library used by the remapper entry\n  - Does better: A complete scripting language: anything scriptable on Windows can be built with it.\n  - Does better: A very large community and decades of examples.\n  - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)\n  - Deliberate difference: The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.\n  - Deliberate difference: The ending-character set is global rather than per entry.\n  - Deliberate difference: Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.\n  - Deliberate difference: It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver.\n  - Deliberate difference: Ergoptia is a finished, tested application on top of it: no script to write, and the same features on macOS and Linux.\n- **[macOS text replacements](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac)**, compared with macOS 27 on 2026-12-21 (macOS; proprietary, free (built into macOS)).\n  - [Apple support](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac): Where replacements live and which apps apply them\n  - [Obsidian forum](https://forum.obsidian.md/t/macos-text-replacement-doesnt-work/1269): Electron app without support\n  - [Mozilla bug](https://bugzilla.mozilla.org/show_bug.cgi?id=1149826): Historical Firefox lack of support\n  - [MacStadium blog](https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync): iCloud sync reliability\n  - Deliberate difference: The exact trigger rule is not documented by Apple.\n  - Deliberate difference: It is an OS service rather than a keyboard hook, so it depends on each app.\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -4716,7 +4716,7 @@
 						},
 						{
 							"heading": "Concurrents",
-							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Circut](https://circut.app/fr/)**, comparé dans sa version Circut 1.0 (build 2000), le 2026-12-21 (macOS ; propriétaire, 39 € en une fois, licence à vie ; essai gratuit de 14 jours sans compte).\n  - [Little Big Details](https://circut.app/fr/details/) : Plus de 100 détails qui simplifient la vie, une ligne chacun (éditeur, palette, frappe, variables, packs, import, synchronisation, système). La liste est à relire avant de travailler sur les hotstrings, la palette, l’import ou les finitions de l’application.\n  - [Témoignages](https://circut.app/fr/testimonials/) : Ce qu’apprécient les utilisateurs : le rappel des occasions manquées, qui crée des habitudes (« le coup de génie »), et une prise en main qui explique. S’y ajoutent l’absence de texte coupé dans WhatsApp, Messages et Things, une interface au clavier seul, une migration facile et des données locales.\n  - [Journal des versions](https://circut.app/versions/) : Un journal des versions avec une ancre par version ; la 1.0 (build 2000) a mis fin à la bêta privée.\n  - [Article de lancement](https://jonathanlefevre.com/articles/circut-beta) : Pourquoi le produit existe et comment la bêta s’est déroulée (octobre 2026).\n  - Fait mieux : Le soin du détail : plus de 100 petits détails réunis sur une page, une ligne chacun.\n  - Fait mieux : Le rappel des occasions manquées transforme en habitudes les extraits déjà créés.\n  - Fait mieux : Une prise en main qui explique, et la reprise des extraits de neuf autres outils.\n  - Fait mieux : Pas de texte coupé dans WhatsApp, Messages et Things (d’après des utilisateurs).\n  - Repris : Détails sur la fiabilité de la frappe (branch circut-typing)\n  - Repris : Comportement de la palette (branch circut-palette)\n  - Repris : Détails de l’éditeur (branch circut-editor)\n  - Repris : Finitions de l’application (branch circut-polish)\n  - Repris : Reprise des extraits d’autres logiciels d’abréviations (branch migration-importers)\n  - Repris : Suites de raccourcis (branch shortcut-sequences)\n  - Différence voulue : Circut n’a ni séries ni récompenses, ni IA, ni compte, ni nuage à lui. Ergoptia a une IA locale et des statistiques de frappe : la comparaison doit rester honnête sur ces points.\n  - Différence voulue : Circut n’existe que sur macOS ; Ergoptia fonctionne sur Windows, macOS et Linux.\n- **[Espanso](https://espanso.org/)**, comparé dans sa version Espanso 2.4.1 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit (dons)).\n  - La référence des logiciels d’abréviations libres sur les trois systèmes.\n  - [Bases des correspondances](https://espanso.org/docs/matches/basics/) : Règles des déclencheurs, du début des mots et de la casse\n  - [Options de configuration](https://espanso.org/docs/configuration/options/) : Séparateurs, Retour arrière, méthodes d’écriture et délais par défaut\n  - [Déclencheurs en expressions régulières](https://espanso.org/docs/matches/regex-triggers/) : Limite de la mémoire des expressions régulières et groupes nommés\n  - [Installation sur Linux](https://espanso.org/docs/install/linux/) : Limites d’evdev et de Wayland\n  - Fait mieux : Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.\n  - Fait mieux : Compte l’espace insécable U+00A0 comme un séparateur de mots : une abréviation limitée aux mots entiers se déclenche après elle.\n  - Fait mieux : Propose des formulaires qui demandent des valeurs au moment de développer le texte.\n  - Fait mieux : A une barre de recherche pour choisir un extrait par son nom.\n  - Fait mieux : Accepte des déclencheurs écrits en expressions régulières.\n  - Fait mieux : Passe de lui-même par le presse-papiers pour les longs textes.\n  - Fait mieux : Une bibliothèque de paquets partagée et de simples fichiers YAML, faciles à versionner et à partager.\n  - Fait mieux : Des formulaires, des scripts et des réglages par application pour les extraits avancés.\n  - Repris : Cas de test pour la casse et le début des mots des hotstrings (branch research-software)\n  - Différence voulue : Espanso se règle dans des fichiers YAML ; Ergopti fournit son catalogue et un menu, sans fichier à modifier.\n  - Différence voulue : Par défaut, ses déclencheurs simples agissent aussi à l’intérieur des mots ; Ergoptia règle le début de mot pour chaque entrée de son catalogue.\n  - Différence voulue : Le texte obtenu ne déclenche jamais une autre abréviation.\n  - Différence voulue : Sur Linux, il lit evdev et écrit dans uinput ; la prise en charge de Wayland est annoncée comme expérimentale.\n  - Différence voulue : Sur Linux, une disposition autre que l’américaine doit être déclarée dans keyboard_layout.\n  - Différence voulue : Ergoptia fournit des catalogues d’abréviations et une autocorrection, en français et en anglais, choisis avec soin et prêts à l’emploi. Ils sont pensés pour la frappe, et non comme une bibliothèque d’extraits.\n  - Différence voulue : Elle gère aussi les touches (tap-holds, couches) et les gestes, ce qu’Espanso ne fait pas.\n- **[TextExpander](https://textexpander.com/)**, comparé dans sa version version actuelle, numéro non affiché, le 2026-12-21 (macOS, Windows, web, iOS, Android ; propriétaire, gratuit (5 extraits actifs) ; Pro 6 $ et Business 12 $ par utilisateur et par mois, facturés à l’année).\n  - Un gestionnaire d’extraits commercial qui vise les équipes.\n  - [Réglages du développement](https://textexpander.com/learn/using/preferences/expansion-settings) : Modes de développement, délimiteurs, casse et applications concernées\n  - [Empêcher le développement](https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion) : Règles qui remettent à zéro le suivi des touches\n  - [Fonctions avancées](https://textexpander.com/learn/using/snippets/more-advanced-functions) : Position du curseur, champs à remplir et extraits avec script\n  - Fait mieux : Des bibliothèques d’équipe et le partage pour les entreprises.\n  - Fait mieux : Propose des champs à remplir dans les extraits.\n  - Fait mieux : A une fenêtre de recherche des extraits.\n  - Fait mieux : Partage et gestion d’équipe, et une expérience soignée sur tous les appareils, mobiles compris.\n  - Fait mieux : Une aide intégrée de l’IA pour écrire et trouver des extraits.\n  - Différence voulue : TextExpander est un abonnement en ligne ; Ergopti est gratuite et reste sur l’ordinateur.\n  - Différence voulue : C’est un service en ligne avec compte, qui vise les équipes.\n  - Différence voulue : Ergoptia est gratuite, libre et locale : aucun compte, et les frappes restent sur l’ordinateur.\n  - Différence voulue : Elle fonctionne sur Linux, contrairement à TextExpander.\n- **[aText](https://www.trankynam.com/atext/)**, comparé dans sa version aText 3.21 (macOS), 1.41 (Windows), le 2026-12-21 (macOS, Windows ; propriétaire, essai gratuit de 21 jours ; 4,99 $ par an ou 29,99 $ à vie).\n  - Un logiciel d’abréviations à très petit prix.\n  - [Documentation d’aText](https://trankynam.com/atext/doc/) : Développement, début des mots, presse-papiers et saisie sécurisée\n  - [Site d’aText](https://www.trankynam.com/atext/) : Correction automatique et synchronisation\n  - [Fiche d’un site tiers](https://techyorker.com/products/atext/) : Prix\n  - Fait mieux : Peut passer de lui-même par le presse-papiers pour les longs textes.\n  - Fait mieux : A un raccourci pour chercher un extrait.\n  - Fait mieux : Peu cher et simple, sur Windows comme sur macOS.\n  - Différence voulue : Les règles de début de mot et de déclenchement se règlent par groupe, pas par entrée.\n  - Différence voulue : Ergoptia est gratuite, libre, disponible sur Linux, et fournit des catalogues choisis avec soin au lieu d’une liste vide.\n- **[Typinator](https://www.ergonis.com/products/typinator/)**, comparé dans sa version version actuelle, numéro non affiché, le 2026-12-21 (macOS, Windows, iOS ; propriétaire, à partir de 39,99 $ ; Basic en une fois, sur Mac seulement ; Advanced et Business à l’année).\n  - Un logiciel d’abréviations commercial pour Mac, Windows et iOS.\n  - [Séparation des mots ou correspondance](https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match) : Options du début des mots (extrait de recherche du centre d’aide)\n  - [Options de casse](https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180) : Modes de correspondance de la casse (extrait de recherche)\n  - [Réglages des groupes](https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator) : Réglages par défaut de chaque groupe (extrait de recherche)\n  - [Typinator 6.0 (TidBITS)](https://tidbits.com/?p=14842) : Abréviations en expressions régulières\n  - Fait mieux : Accepte les abréviations en expressions régulières sur Mac.\n  - Fait mieux : Importe les extraits d’aText et de TextExpander.\n  - Fait mieux : Propose des formulaires à remplir.\n  - Fait mieux : Insère du contenu riche (images, formules, dates) et fonctionne sur iOS.\n  - Différence voulue : La version Windows est récente, et rien ne dit si elle a toutes les fonctions de celle du Mac.\n  - Différence voulue : Ergoptia est gratuite et libre, fonctionne sur Linux, et gère aussi les touches et les gestes.\n- **[Beeftext](https://beeftext.org/)**, comparé dans sa version Beeftext 16.0 (tag git), le 2026-12-21 (Windows ; libre, gratuit).\n  - Un logiciel d’abréviations gratuit et simple pour Windows.\n  - [Wiki de Beeftext](https://github.com/xmichelo/Beeftext/wiki) : Modes de correspondance et variable du presse-papiers\n  - [Annonce du passage en maintenance](https://github.com/xmichelo/Beeftext/wiki/Beeftext-is-now-in-maintenance-mode) : État du projet\n  - [Test de PCWorld](https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html) : Résumé du mode d’emploi et des notes de version\n  - Fait mieux : Une interface très simple pour une liste d’extraits personnelle.\n  - Différence voulue : Il ne tape jamais le texte obtenu, alors qu’Ergoptia envoie de vraies frappes.\n  - Différence voulue : Ergoptia ajoute des catalogues choisis avec soin, l’autocorrection et des fonctions pour les touches, et fonctionne sur macOS et Linux.\n- **[PhraseExpress](https://www.phraseexpress.com/)**, comparé dans sa version PhraseExpress v18, le 2026-12-21 (Windows, macOS, iOS ; propriétaire, gratuit pour un usage personnel ; licences à vie Standard, Professional et Enterprise).\n  - Un logiciel d’abréviations commercial aux nombreuses fonctions.\n  - [Options de déclenchement des textes automatiques](https://phraseexpress.com/doc/edit/trigger) : Limite de longueur, début des mots, confirmation et casse\n  - [Questions fréquentes](https://phraseexpress.com/faq) : Méthodes d’écriture et licences (extrait de recherche)\n  - Fait mieux : Peut demander une confirmation avant de développer le texte.\n  - Fait mieux : Propose des formulaires à remplir.\n  - Fait mieux : Gratuit pour un usage personnel, avec beaucoup d’intégrations, dont des modèles d’IA en ligne et locaux.\n  - Fait mieux : Des outils éprouvés pour les entreprises.\n  - Différence voulue : La version macOS n’a qu’une partie des fonctions de la version Windows.\n  - Différence voulue : Ergoptia est libre, locale et aussi sur Linux, avec des fonctions de clavier au-delà du texte.\n- **[Text Blaze](https://blaze.today/)**, comparé dans sa version site web, sans version, le 2026-12-21 (web, Windows, macOS ; propriétaire, gratuit ; Pro 2,99 $ par mois, facturé à l’année ; Business 6,99 $ par utilisateur et par mois, facturé à l’année).\n- **[Rocket Typist](https://witt-software.com/rockettypist/)**, comparé dans sa version Rocket Typist 3.0, le 2026-12-21 (macOS, iOS ; propriétaire, gratuit jusqu’à 10 extraits ; Pro en achat intégré unique (19,95 USD sur macOS)).\n- **[Alfred (snippets)](https://www.alfredapp.com/)**, comparé dans sa version Alfred 6, le 2026-12-21 (macOS ; propriétaire, version de base gratuite ; les extraits demandent le Powerpack (40 £)).\n  - [Aide sur les extraits](https://www.alfredapp.com/help/features/snippets/) : Développement automatique, casse des mots-clés et champs sécurisés\n  - [Powerpack](https://www.alfredapp.com/powerpack/) : Prix de l’offre payante qui contient le développement automatique\n  - Fait mieux : Ne développe jamais rien dans les champs de mot de passe sécurisés de son système.\n  - Fait mieux : A une fenêtre pour chercher un extrait.\n  - Différence voulue : Les extraits font partie d’un lanceur, pas d’un pilote de clavier.\n- **[Raycast](https://www.raycast.com/)**, comparé dans sa version Raycast pour Windows v2.18.1.0 ; version Mac non affichée, le 2026-12-21 (macOS, Windows, iOS ; propriétaire, gratuit (extraits compris) ; Pro à partir de 8 $ par mois).\n  - Un lanceur d’applications dont les extraits sont gratuits.\n  - [Mode d’emploi des extraits](https://manual.raycast.com/snippets.md) : Modes de développement, délais, exclusions et import\n  - [Journal des versions pour Windows, v0.58](https://www.raycast.com/changelog/windows/4) : Retrait, sur Windows, de l’option qui développe à l’intérieur des mots\n  - [Windows 2.0](https://www.raycast.com/changelog/windows/2-0) : Sortie de la version Windows pour tous\n  - [Prix](https://www.raycast.com/pricing) : Offres gratuite et Pro\n  - Fait mieux : Importe les extraits de plusieurs autres logiciels d’abréviations.\n  - Fait mieux : Exclut par défaut les gestionnaires de mots de passe.\n  - Fait mieux : A une fenêtre pour chercher un extrait.\n  - Fait mieux : Les extraits se trouvent dans un lanceur, à côté de nombreuses extensions utiles.\n  - Fait mieux : Des variables et des exclusions par application, sans aucun réglage.\n  - Différence voulue : Les extraits font partie d’un lanceur, et le développement à l’intérieur d’un mot diffère entre Mac et Windows.\n  - Différence voulue : Ergoptia se concentre sur la frappe : abréviations, autocorrection, prédictions, tap-holds et statistiques.\n  - Différence voulue : Elle est libre et fonctionne sur Linux.\n- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, comparé dans sa version AutoHotkey v2.0.35 (tag git), le 2026-12-21 (Windows ; libre, gratuit).\n  - Le langage d’automatisation qu’Ergoptia utilise elle-même sur Windows.\n  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm) : Caractères de fin, options, respect de la casse et règles de remise à zéro\n  - [Fonction Hotstring](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm) : Options réglables pendant l’exécution, comme EndChars et MouseReset\n  - [Journal des versions](https://www.autohotkey.com/docs/v2/ChangeLog.htm) : Corrections des hotstrings, utiles comme cas de test\n  - [Hotstrings avec mémoire tampon (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479) : Solution de la communauté pour les touches tapées pendant le développement\n  - [TapHoldManager](https://github.com/evilC/TapHoldManager) : Bibliothèque de tap-hold de la communauté, utilisée par la fiche de l’outil de remappage\n  - Fait mieux : Un langage de script complet : tout ce qui peut s’automatiser sur Windows peut se faire avec lui.\n  - Fait mieux : Une très grande communauté et des décennies d’exemples.\n  - Repris : Cas de test pour la casse et le début des mots des hotstrings (branch research-software)\n  - Différence voulue : Le pilote Windows est construit sur AutoHotkey ; la comparaison porte sur le fait d’écrire ses hotstrings soi-même dans un script.\n  - Différence voulue : Les caractères de fin sont les mêmes pour toutes les entrées, sans choix par entrée.\n  - Différence voulue : Une touche tapée entre l’effacement automatique et l’envoi du texte peut tomber au milieu du résultat ; une bibliothèque de la communauté se charge d’effacer et d’envoyer pour l’éviter.\n  - Différence voulue : C’est le moteur d’Ergoptia sur Windows : ses règles pour les hotstrings façonnent donc le pilote Windows.\n  - Différence voulue : Ergoptia est une application finie et testée construite dessus : aucun script à écrire, et les mêmes fonctions sur macOS et Linux.\n- **[macOS text replacements](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac)**, comparé dans sa version macOS 27, le 2026-12-21 (macOS ; propriétaire, gratuit (intégré à macOS)).\n  - [Assistance Apple](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac) : Où se trouvent les remplacements et quelles applications les appliquent\n  - [Forum d’Obsidian](https://forum.obsidian.md/t/macos-text-replacement-doesnt-work/1269) : Une application Electron qui ne les accepte pas\n  - [Bogue Mozilla](https://bugzilla.mozilla.org/show_bug.cgi?id=1149826) : Absence de prise en charge, autrefois, dans Firefox\n  - [Blog de MacStadium](https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync) : Fiabilité de la synchronisation iCloud\n  - Différence voulue : Apple ne documente pas la règle exacte de déclenchement.\n  - Différence voulue : C’est un service du système, pas une interception du clavier : tout dépend donc de chaque application."
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Circut](https://circut.app/fr/)**, comparé dans sa version Circut 1.0 (build 2000), le 2026-12-21 (macOS ; propriétaire, 39 € en une fois, licence à vie ; essai gratuit de 14 jours sans compte).\n  - [Little Big Details](https://circut.app/fr/details/) : Plus de 100 détails qui simplifient la vie, une ligne chacun (éditeur, palette, frappe, variables, packs, import, synchronisation, système). La liste est à relire avant de travailler sur les hotstrings, la palette, l’import ou les finitions de l’application.\n  - [Témoignages](https://circut.app/fr/testimonials/) : Ce qu’apprécient les utilisateurs : le rappel des occasions manquées, qui crée des habitudes (« le coup de génie »), et une prise en main qui explique. S’y ajoutent l’absence de texte coupé dans WhatsApp, Messages et Things, une interface au clavier seul, une migration facile et des données locales.\n  - [Journal des versions](https://circut.app/versions/) : Un journal des versions avec une ancre par version ; la 1.0 (build 2000) a mis fin à la bêta privée.\n  - [Article de lancement](https://jonathanlefevre.com/articles/circut-beta) : Pourquoi le produit existe et comment la bêta s’est déroulée (octobre 2026).\n  - Fait mieux : Le soin du détail : plus de 100 petits détails réunis sur une page, une ligne chacun.\n  - Fait mieux : Le rappel des occasions manquées transforme en habitudes les extraits déjà créés.\n  - Fait mieux : Une prise en main qui explique, et la reprise des extraits de neuf autres outils.\n  - Fait mieux : Pas de texte coupé dans WhatsApp, Messages et Things (d’après des utilisateurs).\n  - Repris : Détails sur la fiabilité de la frappe (branch circut-typing)\n  - Repris : Comportement de la palette (branch circut-palette)\n  - Repris : Détails de l’éditeur (branch circut-editor)\n  - Repris : Finitions de l’application (branch circut-polish)\n  - Repris : Reprise des extraits d’autres logiciels d’abréviations (branch migration-importers)\n  - Repris : Suites de raccourcis (branch shortcut-sequences)\n  - Différence voulue : Circut n’a ni séries ni récompenses, ni IA, ni compte, ni nuage à lui. Ergoptia a une IA locale et des statistiques de frappe : la comparaison doit rester honnête sur ces points.\n  - Différence voulue : Circut n’existe que sur macOS ; Ergoptia fonctionne sur Windows, macOS et Linux.\n- **[Espanso](https://espanso.org/)**, comparé dans sa version Espanso 2.4.1 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit (dons)).\n  - La référence des logiciels d’abréviations libres sur les trois systèmes.\n  - [Bases des correspondances](https://espanso.org/docs/matches/basics/) : Règles des déclencheurs, du début des mots et de la casse\n  - [Options de configuration](https://espanso.org/docs/configuration/options/) : Séparateurs, Retour arrière, méthodes d’écriture et délais par défaut\n  - [Déclencheurs en expressions régulières](https://espanso.org/docs/matches/regex-triggers/) : Limite de la mémoire des expressions régulières et groupes nommés\n  - [Installation sur Linux](https://espanso.org/docs/install/linux/) : Limites d’evdev et de Wayland\n  - Fait mieux : Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.\n  - Fait mieux : Compte l’espace insécable U+00A0 comme un séparateur de mots : une abréviation limitée aux mots entiers se déclenche après elle.\n  - Fait mieux : Propose des formulaires qui demandent des valeurs au moment de développer le texte.\n  - Fait mieux : A une barre de recherche pour choisir un extrait par son nom.\n  - Fait mieux : Accepte des déclencheurs écrits en expressions régulières.\n  - Fait mieux : Passe de lui-même par le presse-papiers pour les longs textes.\n  - Fait mieux : Une bibliothèque de paquets partagée et de simples fichiers YAML, faciles à versionner et à partager.\n  - Fait mieux : Des formulaires, des scripts et des réglages par application pour les extraits avancés.\n  - Repris : Cas de test pour la casse et le début des mots des hotstrings (branch research-software)\n  - Différence voulue : Espanso se règle dans des fichiers YAML ; Ergopti fournit son catalogue et un menu, sans fichier à modifier.\n  - Différence voulue : Par défaut, ses déclencheurs simples agissent aussi à l’intérieur des mots ; Ergoptia règle le début de mot pour chaque entrée de son catalogue.\n  - Différence voulue : Le texte obtenu ne déclenche jamais une autre abréviation.\n  - Différence voulue : Sur Linux, il lit evdev et écrit dans uinput ; la prise en charge de Wayland est annoncée comme expérimentale.\n  - Différence voulue : Sur Linux, une disposition autre que l’américaine doit être déclarée dans keyboard_layout.\n  - Différence voulue : Ergoptia fournit des catalogues d’abréviations et une autocorrection, en français et en anglais, choisis avec soin et prêts à l’emploi. Ils sont pensés pour la frappe, et non comme une bibliothèque d’extraits.\n  - Différence voulue : Elle gère aussi les touches (tap-holds, couches) et les gestes, ce qu’Espanso ne fait pas.\n- **[TextExpander](https://textexpander.com/)**, comparé dans sa version version actuelle, numéro non affiché, le 2026-12-21 (macOS, Windows, web, iOS, Android ; propriétaire, gratuit (5 extraits actifs) ; Pro 6 $ et Business 12 $ par utilisateur et par mois, facturés à l’année).\n  - Un gestionnaire d’extraits commercial qui vise les équipes.\n  - [Réglages du développement](https://textexpander.com/learn/using/preferences/expansion-settings) : Modes de développement, délimiteurs, casse et applications concernées\n  - [Empêcher le développement](https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion) : Règles qui remettent à zéro le suivi des touches\n  - [Fonctions avancées](https://textexpander.com/learn/using/snippets/more-advanced-functions) : Position du curseur, champs à remplir et extraits avec script\n  - Fait mieux : Des bibliothèques d’équipe et le partage pour les entreprises.\n  - Fait mieux : Propose des champs à remplir dans les extraits.\n  - Fait mieux : A une fenêtre de recherche des extraits.\n  - Fait mieux : Partage et gestion d’équipe, et une expérience soignée sur tous les appareils, mobiles compris.\n  - Fait mieux : Une aide intégrée de l’IA pour écrire et trouver des extraits.\n  - Différence voulue : TextExpander est un abonnement en ligne ; Ergopti est gratuite et reste sur l’ordinateur.\n  - Différence voulue : C’est un service en ligne avec compte, qui vise les équipes.\n  - Différence voulue : Ergoptia est gratuite, libre et locale : aucun compte, et les frappes restent sur l’ordinateur.\n  - Différence voulue : Elle fonctionne sur Linux, contrairement à TextExpander.\n- **[aText](https://www.trankynam.com/atext/)**, comparé dans sa version aText 3.21 (macOS), 1.41 (Windows), le 2026-12-21 (macOS, Windows ; propriétaire, essai gratuit de 21 jours ; 4,99 $ par an ou 29,99 $ à vie).\n  - Un logiciel d’abréviations à très petit prix.\n  - [Documentation d’aText](https://trankynam.com/atext/doc/) : Développement, début des mots, presse-papiers et saisie sécurisée\n  - [Site d’aText](https://www.trankynam.com/atext/) : Correction automatique et synchronisation\n  - [Fiche d’un site tiers](https://techyorker.com/products/atext/) : Prix\n  - Fait mieux : Peut passer de lui-même par le presse-papiers pour les longs textes.\n  - Fait mieux : A un raccourci pour chercher un extrait.\n  - Fait mieux : Peu cher et simple, sur Windows comme sur macOS.\n  - Différence voulue : Les règles de début de mot et de déclenchement se règlent par groupe, pas par entrée.\n  - Différence voulue : Ergoptia est gratuite, libre, disponible sur Linux, et fournit des catalogues choisis avec soin au lieu d’une liste vide.\n- **[Typinator](https://www.ergonis.com/products/typinator/)**, comparé dans sa version version actuelle, numéro non affiché, le 2026-12-21 (macOS, Windows, iOS ; propriétaire, à partir de 39,99 $ ; Basic en une fois, sur Mac seulement ; Advanced et Business à l’année).\n  - Un logiciel d’abréviations commercial pour Mac, Windows et iOS.\n  - [Séparation des mots ou correspondance](https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match) : Options du début des mots (extrait de recherche du centre d’aide)\n  - [Options de casse](https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180) : Modes de correspondance de la casse (extrait de recherche)\n  - [Réglages des groupes](https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator) : Réglages par défaut de chaque groupe (extrait de recherche)\n  - [Typinator 6.0 (TidBITS)](https://tidbits.com/?p=14842) : Abréviations en expressions régulières\n  - Fait mieux : Accepte les abréviations en expressions régulières sur Mac.\n  - Fait mieux : Importe les extraits d’aText et de TextExpander.\n  - Fait mieux : Propose des formulaires à remplir.\n  - Fait mieux : Insère du contenu riche (images, formules, dates) et fonctionne sur iOS.\n  - Différence voulue : La version Windows est récente, et rien ne dit si elle a toutes les fonctions de celle du Mac.\n  - Différence voulue : Ergoptia est gratuite et libre, fonctionne sur Linux, et gère aussi les touches et les gestes.\n- **[Beeftext](https://beeftext.org/)**, comparé dans sa version Beeftext 16.0 (tag git), le 2026-12-21 (Windows ; libre, gratuit).\n  - Un logiciel d’abréviations gratuit et simple pour Windows.\n  - [Wiki de Beeftext](https://github.com/xmichelo/Beeftext/wiki) : Modes de correspondance et variable du presse-papiers\n  - [Annonce du passage en maintenance](https://github.com/xmichelo/Beeftext/wiki/Beeftext-is-now-in-maintenance-mode) : État du projet\n  - [Test de PCWorld](https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html) : Résumé du mode d’emploi et des notes de version\n  - Fait mieux : Une interface très simple pour une liste d’extraits personnelle.\n  - Différence voulue : Il ne tape jamais le texte obtenu, alors qu’Ergoptia envoie de vraies frappes.\n  - Différence voulue : Ergoptia ajoute des catalogues choisis avec soin, l’autocorrection et des fonctions pour les touches, et fonctionne sur macOS et Linux.\n- **[PhraseExpress](https://www.phraseexpress.com/)**, comparé dans sa version PhraseExpress v18, le 2026-12-21 (Windows, macOS, iOS ; propriétaire, gratuit pour un usage personnel ; licences à vie Standard, Professional et Enterprise).\n  - Un logiciel d’abréviations commercial aux nombreuses fonctions.\n  - [Options de déclenchement des textes automatiques](https://phraseexpress.com/doc/edit/trigger) : Limite de longueur, début des mots, confirmation et casse\n  - [Questions fréquentes](https://phraseexpress.com/faq) : Méthodes d’écriture et licences (extrait de recherche)\n  - Fait mieux : Peut demander une confirmation avant de développer le texte.\n  - Fait mieux : Propose des formulaires à remplir.\n  - Fait mieux : Gratuit pour un usage personnel, avec beaucoup d’intégrations, dont des modèles d’IA en ligne et locaux.\n  - Fait mieux : Des outils éprouvés pour les entreprises.\n  - Différence voulue : La version macOS n’a qu’une partie des fonctions de la version Windows.\n  - Différence voulue : Ergoptia est libre, locale et aussi sur Linux, avec des fonctions de clavier au-delà du texte.\n- **[Text Blaze](https://blaze.today/)**, comparé dans sa version site web, sans version, le 2026-12-21 (web, Windows, macOS ; propriétaire, gratuit ; Pro 2,99 $ par mois, facturé à l’année ; Business 6,99 $ par utilisateur et par mois, facturé à l’année).\n- **[Rocket Typist](https://witt-software.com/rockettypist/)**, comparé dans sa version Rocket Typist 3.0, le 2026-12-21 (macOS, iOS ; propriétaire, gratuit jusqu’à 10 extraits ; Pro en achat intégré unique (19,95 USD sur macOS)).\n- **[Alfred (snippets)](https://www.alfredapp.com/)**, comparé dans sa version Alfred 6, le 2026-12-21 (macOS ; propriétaire, version de base gratuite ; les extraits demandent le Powerpack (40 £)).\n  - [Aide sur les extraits](https://www.alfredapp.com/help/features/snippets/) : Développement automatique, casse des mots-clés et champs sécurisés\n  - [Powerpack](https://www.alfredapp.com/powerpack/) : Prix de l’offre payante qui contient le développement automatique\n  - Fait mieux : Ne développe jamais rien dans les champs de mot de passe sécurisés de son système.\n  - Fait mieux : A une fenêtre pour chercher un extrait.\n  - Différence voulue : Les extraits font partie d’un lanceur, pas d’un pilote de clavier.\n- **[Raycast](https://www.raycast.com/)**, comparé dans sa version Raycast pour Windows v2.18.1.0 ; version Mac non affichée, le 2026-12-21 (macOS, Windows, iOS ; propriétaire, gratuit (extraits compris) ; Pro à partir de 8 $ par mois).\n  - Un lanceur d’applications dont les extraits sont gratuits.\n  - [Mode d’emploi des extraits](https://manual.raycast.com/snippets.md) : Modes de développement, délais, exclusions et import\n  - [Journal des versions pour Windows, v0.58](https://www.raycast.com/changelog/windows/4) : Retrait, sur Windows, de l’option qui développe à l’intérieur des mots\n  - [Windows 2.0](https://www.raycast.com/changelog/windows/2-0) : Sortie de la version Windows pour tous\n  - [Prix](https://www.raycast.com/pricing) : Offres gratuite et Pro\n  - Fait mieux : Importe les extraits de plusieurs autres logiciels d’abréviations.\n  - Fait mieux : Exclut par défaut les gestionnaires de mots de passe.\n  - Fait mieux : A une fenêtre pour chercher un extrait.\n  - Fait mieux : Les extraits se trouvent dans un lanceur, à côté de nombreuses extensions utiles.\n  - Fait mieux : Des variables et des exclusions par application, sans aucun réglage.\n  - Différence voulue : Les extraits font partie d’un lanceur, et le développement à l’intérieur d’un mot diffère entre Mac et Windows.\n  - Différence voulue : Ergoptia se concentre sur la frappe : abréviations, autocorrection, prédictions, tap-holds et statistiques.\n  - Différence voulue : Elle est libre et fonctionne sur Linux.\n- **[AutoHotkey](https://www.autohotkey.com/)**, comparé dans sa version AutoHotkey v2.0.35 (tag git), le 2026-12-21 (Windows ; libre, gratuit).\n  - Le langage d’automatisation qu’Ergoptia utilise elle-même sur Windows.\n  - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm) : Caractères de fin, options, respect de la casse et règles de remise à zéro\n  - [Fonction Hotstring](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm) : Options réglables pendant l’exécution, comme EndChars et MouseReset\n  - [Journal des versions](https://www.autohotkey.com/docs/v2/ChangeLog.htm) : Corrections des hotstrings, utiles comme cas de test\n  - [Hotstrings avec mémoire tampon (forum)](https://www.autohotkey.com/boards/viewtopic.php?p=549479) : Solution de la communauté pour les touches tapées pendant le développement\n  - [TapHoldManager](https://github.com/evilC/TapHoldManager) : Bibliothèque de tap-hold de la communauté, utilisée par la fiche de l’outil de remappage\n  - Fait mieux : Un langage de script complet : tout ce qui peut s’automatiser sur Windows peut se faire avec lui.\n  - Fait mieux : Une très grande communauté et des décennies d’exemples.\n  - Repris : Cas de test pour la casse et le début des mots des hotstrings (branch research-software)\n  - Différence voulue : Le pilote Windows est construit sur AutoHotkey ; la comparaison porte sur le fait d’écrire ses hotstrings soi-même dans un script.\n  - Différence voulue : Les caractères de fin sont les mêmes pour toutes les entrées, sans choix par entrée.\n  - Différence voulue : Une touche tapée entre l’effacement automatique et l’envoi du texte peut tomber au milieu du résultat ; une bibliothèque de la communauté se charge d’effacer et d’envoyer pour l’éviter.\n  - Différence voulue : C’est le moteur d’Ergoptia sur Windows : ses règles pour les hotstrings façonnent donc le pilote Windows.\n  - Différence voulue : Ergoptia est une application finie et testée construite dessus : aucun script à écrire, et les mêmes fonctions sur macOS et Linux.\n- **[macOS text replacements](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac)**, comparé dans sa version macOS 27, le 2026-12-21 (macOS ; propriétaire, gratuit (intégré à macOS)).\n  - [Assistance Apple](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac) : Où se trouvent les remplacements et quelles applications les appliquent\n  - [Forum d’Obsidian](https://forum.obsidian.md/t/macos-text-replacement-doesnt-work/1269) : Une application Electron qui ne les accepte pas\n  - [Bogue Mozilla](https://bugzilla.mozilla.org/show_bug.cgi?id=1149826) : Absence de prise en charge, autrefois, dans Firefox\n  - [Blog de MacStadium](https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync) : Fiabilité de la synchronisation iCloud\n  - Différence voulue : Apple ne documente pas la règle exacte de déclenchement.\n  - Différence voulue : C’est un service du système, pas une interception du clavier : tout dépend donc de chaque application."
 						}
 					]
 				}
@@ -38114,7 +38114,7 @@
 		},
 		{
 			"id": "autohotkey",
-			"name": "AutoHotkey (hotstrings)",
+			"name": "AutoHotkey",
 			"url": "https://www.autohotkey.com/",
 			"version": "AutoHotkey v2.0.35 (git tag)",
 			"version_source": "https://github.com/AutoHotkey/AutoHotkey/tags",
@@ -38220,6 +38220,38 @@
 							"support": "partial",
 							"fact": "Per-device bindings need the Interception driver.",
 							"source": "https://github.com/evilC/TapHoldManager",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "key-remapping",
+							"support": "yes",
+							"fact": "Key remapping: yes.",
+							"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "per-application-rules",
+							"support": "yes",
+							"fact": "#HotIf restricts remappings to specified windows.",
+							"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "combos-chords",
+							"support": "partial",
+							"fact": "A custom combination joins two keys; the first one becomes a prefix key.",
+							"source": "https://www.autohotkey.com/docs/v2/Hotkeys.htm",
+							"version": "AutoHotkey v2.0.35 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "gui-configuration",
+							"support": "no",
+							"fact": "Configured by scripts.",
+							"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm",
 							"version": "AutoHotkey v2.0.35 (git tag)",
 							"checked": "2026-12-21"
 						}
@@ -39068,12 +39100,19 @@
 			"released": "2026-12-21",
 			"version_source": "https://folivora.ai/releases",
 			"strengths": [
-				"One affordable app for keyboard, trackpad and mouse customisation on macOS.",
-				"Conditional, per-app actions and tap/hold shortcuts without writing code."
+				"Trackpad gestures, mouse buttons and keys in the same window.",
+				"One key can hold two shortcuts, one tapped and one held.",
+				"Each application can have its own settings."
 			],
 			"notes": [
 				"Also customises trackpad gestures and mouse buttons."
 			],
+			"description": "An app that sets the keyboard, the trackpad and the mouse of a Mac.",
+			"weaknesses": [
+				"Mac only.",
+				"Not free after the trial."
+			],
+			"best_for": "Mac users who want gestures more than layers.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -41769,12 +41808,19 @@
 			],
 			"category": "automation",
 			"strengths": [
-				"Scriptable bridge to macOS APIs, suited to fully custom keyboard engines.",
-				"Free and MIT-licensed."
+				"Can script windows, applications and files as well as keys.",
+				"Ready-made extensions exist, called Spoons."
 			],
 			"notes": [
 				"Hammerspoon 2 is a separate app with its own configuration; Hammerspoon 1 remains available."
 			],
+			"description": "A scripting tool for Mac, able to change what a key does.",
+			"weaknesses": [
+				"Mac only.",
+				"Everything is written as code.",
+				"No tap-hold comes with it: it has to be written."
+			],
+			"best_for": "Mac users who like to write their own tools.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -41980,20 +42026,32 @@
 			],
 			"licence": "open-source",
 			"spdx": "GPL-3.0",
-			"price": "Free",
+			"price": "free",
 			"source": "https://gitlab.com/interception/linux/tools",
 			"checked": "2026-12-21",
 			"category": "remapper",
 			"released": "2021-11-21",
 			"version_source": "https://gitlab.com/interception/linux/tools/-/tags",
 			"strengths": [
-				"Minimal, composable evdev pipeline that plugins build on.",
-				"Works below the display server, so it is independent of X11 or Wayland."
+				"Works everywhere on Linux, even without a graphical desktop.",
+				"Each piece does one thing, and others can be added."
 			],
 			"notes": [
 				"Not a KMonad sibling: a separate GitLab project, described as 'a minimal composable infrastructure on top of libudev and libevdev'.",
 				"Most recent tag is from 2021."
 			],
+			"description": "Small programs for Linux, to put together.",
+			"weaknesses": [
+				"Linux only.",
+				"Does little alone: the pieces that change keys are added.",
+				"Its last version is from 2021."
+			],
+			"best_for": "Linux users who program their own piece.",
+			"activity": {
+				"when": "2021-11",
+				"source": "https://gitlab.com/interception/linux/tools",
+				"checked": "2026-12-21"
+			},
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -42123,13 +42181,19 @@
 			"category": "remapper",
 			"released": "2026-12-18",
 			"strengths": [
-				"One configuration file runs on Windows, macOS and Linux.",
-				"Rich firmware-like behaviour in software: layers, tap-hold, chords v2, macros, leader sequences and unicode output.",
-				"Actively released and LGPL-licensed."
+				"One file for Windows, macOS and Linux.",
+				"Letters can be Shift or Ctrl when held, with rules for each hand.",
+				"A simulator on the web tries a file before it is used."
 			],
 			"notes": [
 				"Inspired by KMonad, cross-platform on Linux, macOS and Windows."
 			],
+			"description": "A remapper that gives an ordinary keyboard what a programmable one does.",
+			"weaknesses": [
+				"Everything is written in a text file: there is no settings window.",
+				"It has no rule for one application: another program must switch its layers."
+			],
+			"best_for": "People at ease with text files, who use several systems.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -42270,6 +42334,14 @@
 							"source": "https://raw.githubusercontent.com/jtroo/kanata/main/docs/config.adoc",
 							"version": "Kanata v1.13.0 (git tag)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "home-row-mods",
+							"support": "yes",
+							"fact": "Tap-hold keys can sit on letters, with an opposite-hand rule and a prior-idle rule.",
+							"source": "https://github.com/jtroo/kanata/blob/main/docs/config.adoc",
+							"version": "Kanata v1.13.0 (git tag)",
+							"checked": "2026-12-21"
 						}
 					],
 					"they_do_better": [
@@ -42330,14 +42402,21 @@
 			"category": "remapper",
 			"released": "2026-11-26",
 			"strengths": [
-				"The de facto standard low-level key remapper on macOS, free and public domain.",
-				"Complex modifications cover tap-alone, simultaneous keys, variables and frontmost-application conditions in one JSON rule system.",
-				"Simple remaps need no file editing thanks to the GUI, and ready-made rules can be imported."
+				"A window is enough to swap simple keys.",
+				"Many ready-made rules can be added from a web page.",
+				"Rules can depend on the application and on the keyboard."
 			],
 			"notes": [
 				"Public-domain (Unlicense) licence.",
 				"Official site lists macOS 13 Ventura through macOS 27, Intel and Apple Silicon."
 			],
+			"description": "The best-known remapper on Mac.",
+			"weaknesses": [
+				"Mac only.",
+				"Beyond simple swaps, a rule is written as JSON.",
+				"Letters that are Shift or Ctrl when held need many rules written by hand."
+			],
+			"best_for": "Mac users who want to change a few keys, or write precise rules.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -42819,9 +42898,16 @@
 			"checked": "2026-12-21",
 			"category": "automation",
 			"strengths": [
-				"Deep macOS automation with a visual macro editor and many trigger types.",
-				"One-time price with no subscription."
+				"Macros are built in a window, without code.",
+				"A press, a long press or several taps can start a macro.",
+				"A group of macros can be limited to some applications."
 			],
+			"description": "An app that runs whole sequences of actions on a Mac.",
+			"weaknesses": [
+				"Mac only.",
+				"Not free after the trial."
+			],
+			"best_for": "Mac users who automate long tasks.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -43193,13 +43279,21 @@
 			"category": "remapper",
 			"released": "2026-12-19",
 			"strengths": [
-				"Lightweight system daemon that works on X11, Wayland and the console alike.",
-				"Simple INI-like config with layers, overload (tap/hold), chords and macros."
+				"Works everywhere on Linux, even without a graphical desktop.",
+				"A few lines are enough for layers and tap-holds.",
+				"Can treat each keyboard differently."
 			],
 			"notes": [
 				"Linux-only daemon working at the evdev level, so it also works in a virtual terminal and under Wayland.",
 				"Unicode output requires the bundled compose file and the default US layout on the display server."
 			],
+			"description": "A small service that changes the keys of a Linux computer.",
+			"weaknesses": [
+				"Linux only.",
+				"Everything is written in a text file: there is no settings window.",
+				"Its rules for one application are experimental."
+			],
+			"best_for": "Linux users who want a short file and nothing more.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -43311,7 +43405,7 @@
 						},
 						{
 							"key": "per-application-rules",
-							"support": "yes",
+							"support": "partial",
 							"fact": "Experimental, via keyd-application-mapper and ~/.config/keyd/app.conf.",
 							"source": "https://github.com/rvaiya/keyd",
 							"version": "keyd v2.6.0 (git tag)",
@@ -43321,6 +43415,22 @@
 							"key": "config-format",
 							"support": "yes",
 							"fact": "Config format: INI-like ([section] key = value). The project does not name the format INI.",
+							"source": "https://github.com/rvaiya/keyd",
+							"version": "keyd v2.6.0 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "home-row-mods",
+							"support": "yes",
+							"fact": "lettermod puts a modifier on a letter key.",
+							"source": "https://github.com/rvaiya/keyd/blob/master/docs/keyd.scdoc",
+							"version": "keyd v2.6.0 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "gui-configuration",
+							"support": "no",
+							"fact": "Configured in text files.",
 							"source": "https://github.com/rvaiya/keyd",
 							"version": "keyd v2.6.0 (git tag)",
 							"checked": "2026-12-21"
@@ -44050,12 +44160,18 @@
 			"category": "remapper",
 			"released": "2026-05-03",
 			"strengths": [
-				"Mature, MIT-licensed software remapper with QMK-style layers, tap-hold and multi-tap buttons.",
-				"Runs on Linux, Windows and macOS from a single config language."
+				"One language for Windows, macOS and Linux.",
+				"Several rules to tell a tap from a hold."
 			],
 			"notes": [
 				"Written in Haskell; the project that inspired Kanata."
 			],
+			"description": "A remapper written in its own language, which inspired Kanata.",
+			"weaknesses": [
+				"Everything is written in a text file: there is no settings window.",
+				"It has no rule for the opposite hand."
+			],
+			"best_for": "People who already have a KMonad file that suits them.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -44146,6 +44262,14 @@
 							"support": "yes",
 							"fact": "Config format: Lisp-like S-expression (.kbd). Tutorial: configuration language 'styled on various lisps'.",
 							"source": "https://github.com/kmonad/kmonad/blob/master/keymap/tutorial.kbd",
+							"version": "KMonad 0.4.5 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "gui-configuration",
+							"support": "no",
+							"fact": "Configured in a .kbd file.",
+							"source": "https://github.com/kmonad/kmonad",
 							"version": "KMonad 0.4.5 (git tag)",
 							"checked": "2026-12-21"
 						}
@@ -45966,14 +46090,23 @@
 			],
 			"category": "remapper",
 			"strengths": [
-				"Official Microsoft tool with a simple GUI editor; remaps apply immediately without a restart.",
-				"Covers key, shortcut, text, app-launch and URL actions, with per-app shortcut targeting."
+				"A simple window, and a change applies at once.",
+				"A key or a shortcut can type a text or open an application.",
+				"A shortcut can be limited to one application."
 			],
 			"notes": [
 				"Does not work on the sign-in screen or password screens; elevated windows need PowerToys run as administrator.",
 				"Win+L and Ctrl+Alt+Del cannot be remapped; AltGr remapping is a known issue.",
 				"Cannot distinguish between multiple keyboards."
 			],
+			"description": "The remapper of Microsoft, inside PowerToys.",
+			"weaknesses": [
+				"Windows only.",
+				"No tap-hold and no layer.",
+				"Microsoft advises against it during games.",
+				"Cannot tell two keyboards apart."
+			],
+			"best_for": "Swapping a few keys on Windows, without a file.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -46053,7 +46186,7 @@
 						},
 						{
 							"key": "combos-chords",
-							"support": "yes",
+							"support": "no",
 							"fact": "'Chords' here are modifier + two sequential non-modifier keys (e.g. Shift+Ctrl+V, U), not simultaneous-key combos.",
 							"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager",
 							"version": "PowerToys v0.103.3501 (git tag)",
@@ -46095,6 +46228,14 @@
 							"key": "keyboard-layout-install",
 							"support": "no",
 							"fact": "Docs: remapping only works while PowerToys runs; it is not an OS layout.",
+							"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager",
+							"version": "PowerToys v0.103.3501 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "home-row-mods",
+							"support": "no",
+							"fact": "Remaps keys and shortcuts and sends text; the page lists no tap-hold behaviour.",
 							"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager",
 							"version": "PowerToys v0.103.3501 (git tag)",
 							"checked": "2026-12-21"
@@ -46155,12 +46296,19 @@
 			],
 			"category": "firmware",
 			"strengths": [
-				"Feature-complete open keyboard firmware: layers, mod-tap, combos, tap dance and more.",
-				"Works identically on every host OS because the logic runs on the keyboard."
+				"Works on any computer with nothing to install, locked office computers included.",
+				"Letters can be Shift or Ctrl when held, with rules for fast typing.",
+				"Very complete: layers, key combinations, several taps on one key."
 			],
 			"notes": [
 				"Also lists Leader Key, Unicode, Key Overrides, Caps Word, Auto Shift."
 			],
+			"description": "Software that runs inside the keyboard itself.",
+			"weaknesses": [
+				"Needs a keyboard that can be programmed.",
+				"A change means writing the software to the keyboard again."
+			],
+			"best_for": "People who own a programmable keyboard, wired in most cases.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -46299,6 +46447,14 @@
 							"support": "yes",
 							"fact": "Config format: C source (keymap.c) or QMK Configurator / JSON",
 							"source": "https://docs.qmk.fm/",
+							"version": "QMK 0.35.2 (git tag)",
+							"checked": "2026-12-21"
+						},
+						{
+							"key": "home-row-mods",
+							"support": "yes",
+							"fact": "Mod-Tap keys can sit on letters, with an opposite-hand rule and a prior-idle rule.",
+							"source": "https://docs.qmk.fm/tap_hold",
 							"version": "QMK 0.35.2 (git tag)",
 							"checked": "2026-12-21"
 						}
@@ -48491,12 +48647,19 @@
 			],
 			"category": "remapper",
 			"strengths": [
-				"Application-aware remapping on Linux, including Wayland.",
-				"Emacs-style shortcut remaps and modes in a compact YAML file."
+				"Shortcuts can differ in each application.",
+				"Can treat each keyboard differently."
 			],
 			"notes": [
 				"Supports X11 and Wayland."
 			],
+			"description": "A Linux remapper that knows which application is open.",
+			"weaknesses": [
+				"Linux only.",
+				"Everything is written in a text file: there is no settings window.",
+				"Some desktops need one more piece to know the open application."
+			],
+			"best_for": "Linux users who want other shortcuts in each application.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -48605,6 +48768,14 @@
 							"source": "https://github.com/xremap/xremap",
 							"version": "xremap v0.16.6 (git tag)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "gui-configuration",
+							"support": "no",
+							"fact": "Configured in a YAML file.",
+							"source": "https://github.com/xremap/xremap",
+							"version": "xremap v0.16.6 (git tag)",
+							"checked": "2026-12-21"
 						}
 					],
 					"they_do_better": [
@@ -48657,13 +48828,20 @@
 			],
 			"category": "firmware",
 			"strengths": [
-				"Modern MIT-licensed firmware built for wireless keyboards.",
-				"Runtime keymap editing through ZMK Studio."
+				"Made for wireless keyboards, those in two halves included.",
+				"Its keys can change without writing the software again, with ZMK Studio.",
+				"Letters can be Shift or Ctrl when held, with rules for each hand."
 			],
 			"notes": [
 				"Built on Zephyr; designed with wireless support.",
 				"The hold-tap page prose gives 125 ms for prior idle where its example code gives 150 ms."
 			],
+			"description": "Software that runs inside the keyboard, made for wireless ones.",
+			"weaknesses": [
+				"Needs a keyboard that can be programmed.",
+				"ZMK Studio only works on some keyboards."
+			],
+			"best_for": "People who own or build a wireless programmable keyboard.",
 			"modules": [
 				{
 					"module": "ergoptia",
@@ -48804,6 +48982,14 @@
 							"source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap",
 							"version": "ZMK v0.3",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "home-row-mods",
+							"support": "yes",
+							"fact": "Hold-tap keys can sit on letters, with an opposite-hand rule and a prior-idle rule.",
+							"source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap",
+							"version": "ZMK v0.3",
+							"checked": "2026-12-21"
 						}
 					],
 					"they_do_better": [
@@ -48825,6 +49011,51 @@
 		}
 	],
 	"comparison_ours": [
+		{
+			"module": "ergoptia",
+			"description": "Tap-holds and a navigation layer inside Ergoptia, our own app.",
+			"strengths": [
+				"Works with any keyboard, and is set from a menu.",
+				"The same settings on Windows, macOS and Linux, free and open source.",
+				"Text expansion, corrections and typing statistics come in the same app."
+			],
+			"weaknesses": [
+				"Only the keys around the letters can change, not the letters.",
+				"One navigation layer, where other tools allow as many as needed.",
+				"A tap-hold cannot differ from one application to another."
+			],
+			"best_for": "Better use of the thumbs and of Caps Lock, without writing a file.",
+			"features": [
+				{
+					"key": "key-remapping",
+					"support": "partial"
+				},
+				{
+					"key": "tap-hold",
+					"support": "yes"
+				},
+				{
+					"key": "home-row-mods",
+					"support": "no"
+				},
+				{
+					"key": "layers",
+					"support": "partial"
+				},
+				{
+					"key": "combos-chords",
+					"support": "partial"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "no"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes"
+				}
+			]
+		},
 		{
 			"module": "analyzer",
 			"description": "Our own analyzer, on this site and inside Ergoptia.",
@@ -48986,7 +49217,9 @@
 			"21-day free trial; $4.99/year or $29.99 lifetime": "essai gratuit de 21 jours ; 4,99 $ par an ou 29,99 $ à vie",
 			"A Discord bot that gives the figures of thousands of layouts shared by their authors.": "Un robot Discord qui donne les chiffres de milliers de dispositions partagées par leurs auteurs.",
 			"A French layout designed to answer criticisms of Bépo.": "Une disposition française conçue pour répondre aux critiques faites au bépo.",
+			"A Linux remapper that knows which application is open.": "Un outil de remappage pour Linux qui sait quelle application est ouverte.",
 			"A Windows automation language that also expands abbreviations.": "Un langage d’automatisation pour Windows qui remplace aussi des abréviations.",
+			"A change means writing the software to the keyboard again.": "Chaque changement oblige à réécrire le logiciel dans le clavier.",
 			"A choice of 38 languages and variants, French included.": "Un choix de 38 langues et variantes, dont le français.",
 			"A clear editor for the finger of each key, and a link that shares the result.": "Un éditeur clair pour choisir le doigt de chaque touche, et un lien qui partage le résultat.",
 			"A clear example of a search that imitates evolution.": "Un exemple clair de recherche qui imite l’évolution.",
@@ -49003,6 +49236,7 @@
 			"A deep macOS automation tool.": "Un outil d’automatisation très complet pour macOS.",
 			"A desktop app whose measures are data files that anyone can add to.": "Une application de bureau dont les mesures sont des fichiers que chacun peut compléter.",
 			"A feature-rich commercial text expander.": "Un logiciel d’abréviations commercial aux nombreuses fonctions.",
+			"A few lines are enough for layers and tap-holds.": "Quelques lignes suffisent pour les couches et les tap-holds.",
 			"A few personal abbreviations on Windows.": "Quelques abréviations personnelles sur Windows.",
 			"A few short abbreviations in Apple applications.": "Quelques abréviations courtes dans les applications d’Apple.",
 			"A first look at well-known layouts on a text of one’s own.": "Un premier aperçu de dispositions connues, sur un texte personnel.",
@@ -49011,7 +49245,9 @@
 			"A free trainer for browser and desktop.": "Un outil d’entraînement gratuit, dans le navigateur et sur ordinateur.",
 			"A free, simple text expander for Windows.": "Un logiciel d’abréviations gratuit et simple pour Windows.",
 			"A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.": "Un système de règles général et très éprouvé pour tout remappage sur macOS, avec une interface pour les cas simples et beaucoup de règles à importer.",
+			"A group of macros can be limited to some applications.": "Un groupe de macros peut être limité à certaines applications.",
 			"A key cannot be moved: it ranks layouts that already exist.": "On ne peut pas déplacer une touche : il classe des dispositions déjà connues.",
+			"A key or a shortcut can type a text or open an application.": "Une touche ou un raccourci peut écrire un texte ou ouvrir une application.",
 			"A large classroom-oriented platform.": "Une grande plateforme pensée pour la classe.",
 			"A larger version of the same analyzer, with twelve layouts and about 85 texts.": "Une version plus large du même analyseur, avec douze dispositions et environ 85 textes.",
 			"A launcher whose snippets come free with it.": "Un lanceur d’applications dont les extraits sont gratuits.",
@@ -49028,17 +49264,26 @@
 			"A one-time price with no subscription.": "Un prix payé une fois, sans abonnement.",
 			"A paid service for people and teams, on computers, phones and the web.": "Un service payant pour les particuliers et les équipes, sur ordinateur, téléphone et web.",
 			"A polished test with many modes and themes, a large community and leaderboards.": "Un test soigné, avec beaucoup de modes et de thèmes, une grande communauté et des classements.",
+			"A press, a long press or several taps can start a macro.": "Un appui, un appui long ou plusieurs appuis peuvent lancer une macro.",
 			"A ranking of layouts, by family, with a drill to try one.": "Un classement de dispositions, par famille, avec un exercice pour en essayer une.",
+			"A remapper that gives an ordinary keyboard what a programmable one does.": "Un outil de remappage qui donne à un clavier ordinaire ce que fait un clavier programmable.",
+			"A remapper written in its own language, which inspired Kanata.": "Un outil de remappage avec son propre langage, qui a inspiré Kanata.",
+			"A scripting tool for Mac, able to change what a key does.": "Un outil de script pour Mac, capable de changer l’effet d’une touche.",
 			"A shared package hub and plain YAML files that are easy to version and share.": "Une bibliothèque de paquets partagée et de simples fichiers YAML, faciles à versionner et à partager.",
 			"A short INI-like file is enough for layers, overloads and chords.": "Un court fichier de type INI suffit pour les couches, le tap-hold et les combinaisons.",
+			"A shortcut can be limited to one application.": "Un raccourci peut être limité à une application.",
 			"A simple effort model: how hard each key is, and which pairs are awkward.": "Un modèle d’effort simple : la difficulté de chaque touche, et les paires inconfortables.",
 			"A simple guided course for beginners.": "Un cours guidé simple pour les débutants.",
 			"A simple window to create abbreviations.": "Une fenêtre simple pour créer les abréviations.",
+			"A simple window, and a change applies at once.": "Une fenêtre simple, et un changement s’applique aussitôt.",
+			"A simulator on the web tries a file before it is used.": "Un simulateur en ligne essaie un fichier avant de s’en servir.",
 			"A small command-line optimizer that also penalizes twists between fingers.": "Un petit optimiseur en ligne de commande qui pénalise aussi les torsions entre les doigts.",
+			"A small service that changes the keys of a Linux computer.": "Un petit service qui change les touches d’un ordinateur sous Linux.",
 			"A small web page that measures thirty letter keys in many languages.": "Une petite page web qui mesure trente touches de lettres dans de nombreuses langues.",
 			"A small, free text expander for Windows.": "Un petit logiciel d’abréviations gratuit pour Windows.",
 			"A structured, gamified curriculum.": "Un parcours structuré, présenté comme un jeu.",
 			"A subscription: the free plan stops at 5 active texts.": "Un abonnement : la formule gratuite s’arrête à 5 textes actifs.",
+			"A tap-hold cannot differ from one application to another.": "Un tap-hold ne peut pas changer d’une application à l’autre.",
 			"A text can follow rules, such as if and then, with the Pro plan.": "Un texte peut suivre des règles, comme « si » et « alors », avec la formule Pro.",
 			"A text expander for Mac, iPhone and iPad.": "Un logiciel d’abréviations pour Mac, iPhone et iPad.",
 			"A text expander for Mac, out of its private beta with version 1.0.": "Un logiciel d’abréviations pour Mac, sorti de sa bêta privée avec la version 1.0.",
@@ -49051,6 +49296,7 @@
 			"A very low-cost text expander.": "Un logiciel d’abréviations à très petit prix.",
 			"A web analyzer with a heat map whose keys can be swapped.": "Un analyseur web avec une carte de chaleur dont les touches s’échangent.",
 			"A wide choice of texts, with their size shown.": "Un grand choix de textes, avec leur taille affichée.",
+			"A window is enough to swap simple keys.": "Une fenêtre suffit pour échanger de simples touches.",
 			"A workbench to browse hundreds of layouts and compare two of them.": "Un atelier pour parcourir des centaines de dispositions et en comparer deux.",
 			"AFNOR press kit": "Dossier de presse de l’AFNOR",
 			"AZERTY AFNOR (NF Z71-300) NF Z71-300": "AZERTY AFNOR (NF Z71-300) NF Z71-300",
@@ -49069,6 +49315,8 @@
 			"An abbreviation has 32 characters at most.": "Une abréviation a 32 caractères au plus.",
 			"An all-in-one input customiser for macOS.": "Un outil tout-en-un pour personnaliser clavier, souris et pavé tactile sur macOS.",
 			"An analyzer and generator with a desktop app, many languages and very fast scoring.": "Un analyseur et générateur avec une application de bureau, de nombreuses langues et un calcul très rapide.",
+			"An app that runs whole sequences of actions on a Mac.": "Une application qui enchaîne des suites d’actions sur Mac.",
+			"An app that sets the keyboard, the trackpad and the mouse of a Mac.": "Une application qui règle le clavier, le pavé tactile et la souris d’un Mac.",
 			"An application-aware remapper for Linux.": "Un outil de remappage pour Linux qui tient compte de l’application.",
 			"An early optimizer, built on an effort model of three-letter sequences.": "Un optimiseur ancien, fondé sur un modèle d’effort des suites de trois lettres.",
 			"An optimizer in the browser, beside a playground with the same measures.": "Un optimiseur dans le navigateur, à côté d’un analyseur aux mêmes mesures.",
@@ -49092,7 +49340,9 @@
 			"Beeftext 16.0 (git tag)": "Beeftext 16.0 (tag git)",
 			"Beeftext wiki": "Wiki de Beeftext",
 			"Beginner-friendly course with certificates and classroom integration.": "Un cours facile à suivre pour débuter, avec des certificats et des outils pour la classe.",
+			"Better use of the thumbs and of Caps Lock, without writing a file.": "Mieux utiliser les pouces et Verr. Maj, sans écrire de fichier.",
 			"BetterTouchTool 6.1247": "BetterTouchTool 6.1247",
+			"Beyond simple swaps, a rule is written as JSON.": "Au-delà des simples échanges, une règle s’écrit en JSON.",
 			"Both keep the left-hand shortcuts, but Colemak does it by staying close to QWERTY.": "Les deux gardent les raccourcis de la main gauche, mais Colemak y arrive en restant proche du QWERTY.",
 			"Boundary and expansion rules are set per group rather than per entry.": "Les règles de début de mot et de déclenchement se règlent par groupe, pas par entrée.",
 			"Boundary options (search extract of the help centre)": "Options du début des mots (extrait de recherche du centre d’aide)",
@@ -49110,9 +49360,12 @@
 			"Bépo puts digits on Shift, while Ergopti gives digits in direct access.": "Le bépo met les chiffres sous Maj, alors qu’Ergopti les donne en accès direct.",
 			"Can ask for confirmation before expanding.": "Peut demander une confirmation avant de développer le texte.",
 			"Can insert long text through the clipboard automatically.": "Peut passer de lui-même par le presse-papiers pour les longs textes.",
+			"Can script windows, applications and files as well as keys.": "Automatise les fenêtres, les applications et les fichiers autant que les touches.",
+			"Can treat each keyboard differently.": "Peut traiter chaque clavier différemment.",
 			"Canary is English only, while Ergopti targets French and English.": "Canary ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Canary v1.0 (git tag)": "Canary v1.0 (tag git)",
 			"Canary was made by a community collaboration, while Ergopti has a single designer.": "Canary est le fruit d’un travail collectif, alors qu’Ergopti a un seul concepteur.",
+			"Cannot tell two keyboards apart.": "Ne distingue pas deux claviers l’un de l’autre.",
 			"Capitals are not carried over to the text.": "Les majuscules tapées ne sont pas reportées sur le texte.",
 			"Capitals, digits and the Shift key are not counted.": "Les majuscules, les chiffres et la touche Maj ne sont pas comptés.",
 			"Carnac 2.3.13": "Carnac 2.3.13",
@@ -49175,12 +49428,15 @@
 			"Didactic onboarding and migration from nine other tools.": "Une prise en main qui explique, et la reprise des extraits de neuf autres outils.",
 			"Distinguishes best and current confidence and focuses the weakest key.": "Distingue la meilleure maîtrise et la maîtrise actuelle, et insiste sur la touche la plus faible.",
 			"Distributed through Keyman; the research did not list the platforms, so none is listed.": "Distribuée par Keyman ; nos recherches n’ont pas relevé les systèmes : aucun n’est donc indiqué.",
+			"Does little alone: the pieces that change keys are added.": "Fait peu de choses seul : les pièces qui changent les touches s’ajoutent.",
 			"Download and requirements": "Téléchargement et configuration requise",
 			"Dvorak buys high alternation at the cost of few rolls, while Ergopti maximises rolls without sacrificing alternation.": "Dvorak obtient beaucoup d’alternance au prix de peu de roulements, alors qu’Ergopti maximise les roulements sans sacrifier l’alternance.",
 			"Dvorak is English only, while Ergopti targets French and English.": "Dvorak ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Dynamic placeholders and per-app exclusions with no setup.": "Des variables et des exclusions par application, sans aucun réglage.",
 			"Each abbreviation can wait for the end of the word or expand at once.": "Chaque abréviation peut attendre la fin du mot ou agir aussitôt.",
+			"Each application can have its own settings.": "Chaque application peut avoir ses propres réglages.",
 			"Each measure has a threshold under which it costs nothing, so no single one takes over.": "Chaque mesure a un seuil sous lequel elle ne coûte rien : aucune ne prend le dessus.",
+			"Each piece does one thing, and others can be added.": "Chaque pièce fait une seule chose, et d’autres peuvent s’ajouter.",
 			"Each score is relative to QWERTY and to the preset chosen.": "Chaque note est relative à QWERTY et au préréglage choisi.",
 			"Editor details": "Détails de l’éditeur",
 			"Effort grid that justifies the mod": "Grille d’effort qui justifie la variante",
@@ -49256,6 +49512,7 @@
 			"Espanso 2.4.1 (git tag)": "Espanso 2.4.1 (tag git)",
 			"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.": "Espanso se règle dans des fichiers YAML ; Ergopti fournit son catalogue et un menu, sans fichier à modifier.",
 			"Everything is written as code.": "Tout s’écrit sous forme de code.",
+			"Everything is written in a text file: there is no settings window.": "Tout s’écrit dans un fichier texte : il n’y a pas de fenêtre de réglages.",
 			"Exact behaviour at exactly the term boundary is not documented.": "Son comportement exactement à la limite du délai n’est pas documenté.",
 			"Excludes password managers by default.": "Exclut par défaut les gestionnaires de mots de passe.",
 			"Exhaustive: nothing is missed among the keys chosen.": "Exhaustif : rien n’est oublié parmi les touches choisies.",
@@ -49357,6 +49614,8 @@
 			"It encrypts whole disks, in real time.": "Il chiffre des disques entiers, en temps réel.",
 			"It fits compact boards of 33 keys thanks to its one-key-from-home rule.": "Elle tient sur les claviers compacts de 33 touches, car aucune touche n’est à plus d’une touche du repos.",
 			"It has no opposite-hand rule.": "Il n’a pas de règle de la main opposée.",
+			"It has no rule for one application: another program must switch its layers.": "Il n’a pas de règle par application : un autre programme doit changer ses couches.",
+			"It has no rule for the opposite hand.": "Il n’a pas de règle pour la main opposée.",
 			"It has the lowest finger travel of 36 layouts in The Typing Cat comparison, 69.2 m.": "A le plus petit trajet des doigts des 36 dispositions comparées par The Typing Cat : 69,2 m.",
 			"It has to be compiled, and its main page is in German.": "Il faut le compiler, et sa page principale est en allemand.",
 			"It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver.": "C’est le moteur d’Ergoptia sur Windows : ses règles pour les hotstrings façonnent donc le pilote Windows.",
@@ -49409,12 +49668,15 @@
 			"Its code is visible but has no license.": "Son code est visible mais sans licence.",
 			"Its effort model was written by its own author, who acknowledges the bias.": "Son modèle d’effort a été écrit par son propre auteur, qui reconnaît ce biais.",
 			"Its hand-centred effort model with strong penalties on lateral index stretches is simple and reusable.": "Son modèle d’effort, centré sur la main et sévère avec les extensions latérales de l’index, est simple et réutilisable.",
+			"Its keys can change without writing the software again, with ZMK Studio.": "Les touches se changent sans réécrire le logiciel, avec ZMK Studio.",
+			"Its last version is from 2021.": "Sa dernière version date de 2021.",
 			"Its many panels and settings take time to learn.": "Ses nombreux panneaux et réglages demandent du temps.",
 			"Its many settings are hard to choose without knowing the model.": "Ses nombreux réglages sont difficiles à choisir sans connaître le modèle.",
 			"Its measures come from a file, so one more needs no change to the app.": "Ses mesures viennent d’un fichier : en ajouter une ne demande pas de modifier l’application.",
 			"Its model is described at length, with every parameter.": "Son modèle est décrit en détail, avec chaque paramètre.",
 			"Its open pipeline runs from measured human typing preferences to a layout, with a peer-reviewed method.": "Sa méthode ouverte va des préférences de frappe mesurées chez des personnes jusqu’à la disposition, avec une publication relue par des pairs.",
 			"Its opposite-hand variant taps on timeout by default, unlike the hold-on-timeout of most tools.": "Sa variante de la main opposée donne par défaut un appui bref une fois le délai passé, alors que la plupart des outils donnent un appui long.",
+			"Its rules for one application are experimental.": "Ses règles par application sont expérimentales.",
 			"Its score counts every key typed by the same hand as a cost, so comfortable rolls lower it.": "Sa note compte comme un coût chaque touche tapée par la même main : les roulements confortables la font baisser.",
 			"Its score is relative to its own set of layouts: adding one changes the others.": "Sa note est relative à son propre ensemble de dispositions : en ajouter une change les autres.",
 			"Its score uses the distance, the same-finger bigrams and the change of hand; stretches and scissors stay out.": "Sa note repose sur la distance, les bigrammes d’un même doigt et le changement de main ; les extensions latérales et les ciseaux n’y entrent pas.",
@@ -49454,12 +49716,19 @@
 			"Lets a tap then a hold repeat the tap key.": "Un appui bref suivi d’un appui long peut répéter la touche.",
 			"Letter tables for German and English are included, and others can be given.": "Des tables de lettres pour l’allemand et l’anglais sont fournies, et d’autres peuvent être ajoutées.",
 			"Letters and digits stay in place, so switching costs almost nothing; built into Windows 11 and Linux.": "Les lettres et les chiffres restent en place : en changer ne coûte presque rien ; présent d’origine dans Windows 11 et Linux.",
+			"Letters can be Shift or Ctrl when held, with rules for each hand.": "Une lettre maintenue peut devenir Maj ou Ctrl, avec des règles pour chaque main.",
+			"Letters can be Shift or Ctrl when held, with rules for fast typing.": "Une lettre maintenue peut devenir Maj ou Ctrl, avec des règles pour la frappe rapide.",
 			"Letters only, without a window; no license is stated.": "Lettres uniquement, sans fenêtre ; aucune licence n’est indiquée.",
+			"Letters that are Shift or Ctrl when held need many rules written by hand.": "Des lettres qui deviennent Maj ou Ctrl demandent beaucoup de règles écrites à la main.",
 			"Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.": "Sous licence CC BY-NC-SA 4.0 ; la dernière archive du code date de 2015.",
 			"Lightweight, offline, with scriptable lessons.": "Léger, hors ligne, avec des leçons programmables.",
 			"Linux install": "Installation sur Linux",
 			"Linux is listed because the author ships an xmodmap file; no other driver was found.": "Linux est indiqué car l’auteur fournit un fichier xmodmap ; nous n’avons pas trouvé d’autre pilote.",
+			"Linux only.": "Sur Linux uniquement.",
 			"Linux support reads evdev and writes uinput, and Wayland is labelled experimental.": "Sur Linux, il lit evdev et écrit dans uinput ; la prise en charge de Wayland est annoncée comme expérimentale.",
+			"Linux users who program their own piece.": "Linux, pour qui programme sa propre pièce.",
+			"Linux users who want a short file and nothing more.": "Linux, avec un fichier court et rien de plus.",
+			"Linux users who want other shortcuts in each application.": "Linux, avec des raccourcis propres à chaque application.",
 			"Lists the letter pairs behind each figure, and explains how to read them.": "Liste les paires de lettres derrière chaque chiffre, et explique comment les lire.",
 			"Little Big Details": "Little Big Details",
 			"Live races with friends and a long-running community.": "Des courses en direct entre amis et une communauté de longue date.",
@@ -49472,14 +49741,21 @@
 			"MIT licence and a long track record.": "Une licence MIT et une longue histoire.",
 			"MSKLC 1.4": "MSKLC 1.4",
 			"Mac only.": "Sur Mac uniquement.",
+			"Mac users who automate long tasks.": "Mac, pour automatiser de longues tâches.",
+			"Mac users who like to write their own tools.": "Mac, pour qui aime écrire ses propres outils.",
 			"Mac users who want fine settings for each abbreviation.": "Les personnes sur Mac qui veulent régler finement chaque abréviation.",
+			"Mac users who want gestures more than layers.": "Mac, pour les gestes plus que pour les couches.",
+			"Mac users who want to change a few keys, or write precise rules.": "Mac, pour changer quelques touches ou écrire des règles précises.",
 			"MacStadium blog": "Blog de MacStadium",
+			"Macros are built in a window, without code.": "Les macros se construisent dans une fenêtre, sans code.",
+			"Made for wireless keyboards, those in two halves included.": "Conçu pour les claviers sans fil, même en deux moitiés.",
 			"Main critique of its evidence": "Principale critique de ses preuves",
 			"Maintenance mode notice": "Annonce du passage en maintenance",
 			"Malt 1977 paper, p. 6:7": "Article de Malt, 1977, p. 6:7",
 			"Maltron history": "Histoire de Maltron",
 			"Maltron needs a thumb E key, while Ergopti works on standard ISO keyboards.": "Maltron demande une touche E sous le pouce, alors qu’Ergopti fonctionne sur les claviers ISO ordinaires.",
 			"Many layouts and languages built in, Ergopti among them.": "Beaucoup de dispositions et de langues intégrées, dont Ergopti.",
+			"Many ready-made rules can be added from a web page.": "Beaucoup de règles prêtes à l’emploi s’ajoutent depuis une page web.",
 			"Many texts to choose from, French included.": "De nombreux textes au choix, dont du français.",
 			"Match basics": "Bases des correspondances",
 			"Matching modes and clipboard variable": "Modes de correspondance et variable du presse-papiers",
@@ -49494,11 +49770,13 @@
 			"Measuring the same letters in several languages.": "Mesurer les mêmes lettres dans plusieurs langues.",
 			"Messages written in the browser.": "Les messages écrits dans le navigateur.",
 			"Method and analyser critique": "Méthode et critique des analyseurs",
+			"Microsoft advises against it during games.": "Microsoft le déconseille pendant les jeux.",
 			"Microsoft advises against using it in games because it affects frame rate.": "Microsoft déconseille de l’utiliser dans les jeux, car il fait baisser le nombre d’images par seconde.",
 			"Microsoft's official tool for real Windows layouts.": "L’outil officiel de Microsoft pour créer de vraies dispositions Windows.",
 			"Microsoft's own, simple remapping tool.": "L’outil de remappage de Microsoft, tout simple.",
 			"More Variations": "Autres variantes",
 			"Mozilla bug": "Bogue Mozilla",
+			"Needs a keyboard that can be programmed.": "Demande un clavier programmable.",
 			"Needs a suitable graphics card and a command line.": "Demande une carte graphique compatible et la ligne de commande.",
 			"Neither Windows nor Linux.": "Ni Windows ni Linux.",
 			"Neo 2 2": "Neo 2 2",
@@ -49515,6 +49793,8 @@
 			"No price stated; some server features have daily usage limits": "Aucun prix indiqué ; certaines fonctions qui passent par un serveur ont une limite par jour",
 			"No relearning for QWERTY typists, built into every system.": "Rien à réapprendre depuis le QWERTY, et présent d’origine dans tous les systèmes.",
 			"No sync service and no shared library for teams: the files have to be copied.": "Ni synchronisation ni bibliothèque d’équipe : les fichiers se copient à la main.",
+			"No tap-hold and no layer.": "Ni tap-hold, ni couche.",
+			"No tap-hold comes with it: it has to be written.": "Aucun tap-hold n’est fourni : il faut l’écrire.",
 			"No text of one’s own.": "Pas de texte personnel.",
 			"No truncation in WhatsApp, Messages and Things (reported by users).": "Pas de texte coupé dans WhatsApp, Messages et Things (d’après des utilisateurs).",
 			"No version for phones.": "Aucune version pour téléphone.",
@@ -49522,6 +49802,7 @@
 			"Not available in all applications, as Apple says.": "Absentes de certaines applications, comme l’indique Apple.",
 			"Not free after the 14-day trial.": "Payant après 14 jours d’essai.",
 			"Not free after the 21-day trial.": "Payant après 21 jours d’essai.",
+			"Not free after the trial.": "Payant après l’essai.",
 			"Obsidian forum": "Forum d’Obsidian",
 			"Offers a leader key, tap dance and a one-shot tap toggle.": "Propose une touche leader, le tap dance et la bascule d’une touche rémanente.",
 			"Offers fill-in fields inside snippets.": "Propose des champs à remplir dans les extraits.",
@@ -49538,7 +49819,11 @@
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
 			"One cross-platform config format for layers and tap-hold.": "Un seul format de configuration sur tous les systèmes, pour les couches et le tap-hold.",
+			"One file for Windows, macOS and Linux.": "Un seul fichier pour Windows, macOS et Linux.",
+			"One key can hold two shortcuts, one tapped and one held.": "Une touche peut porter deux raccourcis : un appui bref, un appui long.",
+			"One language for Windows, macOS and Linux.": "Un seul langage pour Windows, macOS et Linux.",
 			"One layer, without dead keys.": "Une seule couche, sans touches mortes.",
+			"One navigation layer, where other tools allow as many as needed.": "Une seule couche de navigation, là où d’autres outils en acceptent autant que voulu.",
 			"One of the widest sets of measures, and an active project.": "L’un des ensembles de mesures les plus larges, et un projet actif.",
 			"One person who works on both Mac and Windows.": "Une personne qui travaille à la fois sur Mac et sur Windows.",
 			"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.": "Un seul fichier texte décrit, sur les trois systèmes, ce que fait un micrologiciel : couches, tap-hold, combinaisons, macros, touches leader.",
@@ -49546,6 +49831,7 @@
 			"One script can expand text, change keys and automate windows.": "Un même script peut remplacer du texte, changer des touches et piloter des fenêtres.",
 			"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.": "Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.",
 			"Only a macOS bundle is recorded in the research.": "Nos recherches n’ont relevé qu’un paquet pour macOS.",
+			"Only the keys around the letters can change, not the letters.": "Seules les touches autour des lettres peuvent changer, pas les lettres.",
 			"Open source, with French alternative layouts built in, Ergopti among them.": "Libre, avec des dispositions françaises alternatives intégrées, dont Ergopti.",
 			"Optimisation method annex": "Annexe sur la méthode d’optimisation",
 			"Optimizing a layout with several layers, for German or English.": "Optimiser une disposition à plusieurs couches, pour l’allemand ou l’anglais.",
@@ -49570,9 +49856,13 @@
 			"Patorjk’s analyzer with an effort model in place of the plain distance.": "L’analyseur de Patorjk avec un modèle d’effort à la place de la simple distance.",
 			"Patorjk’s analyzer with every weight open to change.": "L’analyseur de Patorjk avec tous les poids modifiables.",
 			"People at ease with text files, on several systems.": "Les personnes à l’aise avec les fichiers texte, sur plusieurs systèmes.",
+			"People at ease with text files, who use several systems.": "Les adeptes des fichiers texte, sur plusieurs systèmes.",
+			"People who already have a KMonad file that suits them.": "Un fichier KMonad déjà écrit, et qui convient.",
 			"People who already use Alfred.": "Les personnes qui utilisent déjà Alfred.",
 			"People who already use Raycast.": "Les personnes qui utilisent déjà Raycast.",
 			"People who like to write scripts, on Windows.": "Les personnes qui aiment écrire des scripts, sur Windows.",
+			"People who own a programmable keyboard, wired in most cases.": "Un clavier programmable, le plus souvent avec fil.",
+			"People who own or build a wireless programmable keyboard.": "Un clavier programmable sans fil, acheté ou monté soi-même.",
 			"Per-application remapping that works on Wayland.": "Un remappage par application qui fonctionne sous Wayland.",
 			"Per-set defaults (search extract)": "Réglages par défaut de chaque groupe (extrait de recherche)",
 			"Perl requirements and layout files": "Modules Perl requis et fichiers de disposition",
@@ -49614,6 +49904,7 @@
 			"Reading how a typing effort model is built.": "Lire comment se construit un modèle d’effort.",
 			"Reads Kalamine layouts only.": "Ne lit que les dispositions Kalamine.",
 			"Ready-made corrections and abbreviations in French and English, each family with its own switch.": "Des corrections et des abréviations toutes prêtes en français et en anglais, chaque famille avec son interrupteur.",
+			"Ready-made extensions exist, called Spoons.": "Des extensions prêtes à l’emploi existent, les Spoons.",
 			"Recommended family": "Famille recommandée",
 			"Refuses a single score on purpose, to avoid a misleading ranking.": "Refuse volontairement la note unique, pour éviter un classement trompeur.",
 			"Regex abbreviations": "Abréviations en expressions régulières",
@@ -49632,6 +49923,7 @@
 			"Results can be sent to a public table of layouts.": "Les résultats peuvent rejoindre un tableau public de dispositions.",
 			"Results change as soon as a key moves.": "Les résultats changent dès qu’une touche bouge.",
 			"Rocket Typist 3.0": "Rocket Typist 3.0",
+			"Rules can depend on the application and on the keyboard.": "Les règles peuvent dépendre de l’application et du clavier.",
 			"Runs as a Linux daemon below the display server, so it works under Wayland.": "C’est un service Linux placé sous le serveur d’affichage : il fonctionne donc sous Wayland.",
 			"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.": "Il tourne dans le micrologiciel : chaque changement demande de reprogrammer le clavier, et il n’y a pas de règles par application.",
 			"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.": "Il tourne dans le micrologiciel, d’abord pour le sans-fil, et ne se modifie à chaud que par ZMK Studio, encore en alpha.",
@@ -49649,10 +49941,12 @@
 			"Sets French quotation marks and no-break spaces during typing.": "Pose les guillemets français et les espaces insécables pendant la frappe.",
 			"Settling the last few keys of a layout.": "Trancher la place des dernières touches d’une disposition.",
 			"Several languages, French included.": "Plusieurs langues, dont le français.",
+			"Several rules to tell a tap from a hold.": "Plusieurs règles pour distinguer un appui bref d’un appui long.",
 			"Several shapes of keyboard, and chords.": "Plusieurs formes de clavier, et les accords de touches.",
 			"Shared with other Apple devices through iCloud.": "Partagées avec les autres appareils Apple par iCloud.",
 			"Short code, easy to read and to change.": "Un code court, facile à lire et à modifier.",
 			"Shortcut sequences": "Suites de raccourcis",
+			"Shortcuts can differ in each application.": "Les raccourcis peuvent changer selon l’application.",
 			"Shows a diagram comparing its flavours against the term.": "Montre un schéma qui compare ses variantes par rapport au délai.",
 			"Shows a pending dead-key composition on screen.": "Montre à l’écran la touche morte en attente.",
 			"Shows the scores of other analyzers beside its own.": "Affiche les notes d’autres analyseurs à côté de la sienne.",
@@ -49660,6 +49954,7 @@
 			"Sideways movements and weaker fingers cost more, as they do in the hand.": "Les mouvements latéraux et les doigts plus faibles coûtent davantage, comme dans la main.",
 			"Simple, effective drills on frequent bigrams and trigrams with speed and accuracy gates.": "Des exercices simples et efficaces sur les bigrammes et trigrammes fréquents, avec des seuils de vitesse et de précision.",
 			"Simulates how a small keyboard types a text, layers included.": "Simule la façon dont un petit clavier tape un texte, couches comprises.",
+			"Small programs for Linux, to put together.": "De petits programmes pour Linux, à assembler.",
 			"Small, dense text and many panels to learn.": "Un texte petit et dense, et beaucoup de panneaux à découvrir.",
 			"Small, focused and quick to set up for people who like configuration files.": "Petit, ciblé et vite en place pour qui aime les fichiers de configuration.",
 			"Snippets are part of a launcher rather than a keyboard driver.": "Les extraits font partie d’un lanceur, pas d’un pilote de clavier.",
@@ -49667,6 +49962,9 @@
 			"Snippets help": "Aide sur les extraits",
 			"Snippets live inside a launcher with many other productivity extensions.": "Les extraits se trouvent dans un lanceur, à côté de nombreuses extensions utiles.",
 			"Snippets manual": "Mode d’emploi des extraits",
+			"Software that runs inside the keyboard itself.": "Un logiciel qui tourne dans le clavier lui-même.",
+			"Software that runs inside the keyboard, made for wireless ones.": "Un logiciel qui tourne dans le clavier, pensé pour le sans-fil.",
+			"Some desktops need one more piece to know the open application.": "Certains bureaux demandent un module de plus pour connaître l’application ouverte.",
 			"Sorts, filters and writes its results as data.": "Trie, filtre et écrit ses résultats sous forme de données.",
 			"Source, corpus and analyser": "Sources, corpus et analyseur",
 			"Sparkle 2.11.0": "Sparkle 2.11.0",
@@ -49680,8 +49978,10 @@
 			"Supports home-row mods on letter keys.": "Accepte les modificateurs sur les lettres de la rangée de repos.",
 			"Supports regex abbreviations on Mac.": "Accepte les abréviations en expressions régulières sur Mac.",
 			"Supports regex triggers.": "Accepte des déclencheurs écrits en expressions régulières.",
+			"Swapping a few keys on Windows, without a file.": "Échanger quelques touches sur Windows, sans fichier.",
 			"Switches automatically to clipboard paste for long replacements.": "Passe de lui-même par le presse-papiers pour les longs textes.",
 			"Syncs through ordinary online storage, such as Dropbox or iCloud Drive.": "Se synchronise par un stockage en ligne ordinaire, comme Dropbox ou iCloud Drive.",
+			"Tap-holds and a navigation layer inside Ergoptia, our own app.": "Des tap-holds et une couche de navigation dans Ergoptia, notre application.",
 			"TapHoldManager": "TapHoldManager",
 			"Team libraries and sharing for companies.": "Des bibliothèques d’équipe et le partage pour les entreprises.",
 			"Team sharing, administration and a polished cross-device experience, including mobile.": "Partage et gestion d’équipe, et une expérience soignée sur tous les appareils, mobiles compris.",
@@ -49690,6 +49990,7 @@
 			"Testimonials": "Témoignages",
 			"Testing how much a ranking depends on the weights.": "Tester à quel point un classement dépend des poids.",
 			"Text expansion inside Ergoptia, our own app.": "Les abréviations de Ergoptia, notre propre application.",
+			"Text expansion, corrections and typing statistics come in the same app.": "Abréviations, corrections et statistiques de frappe dans la même application.",
 			"Text in 13 languages and a library of about eight hundred layouts.": "Des textes dans 13 langues et une bibliothèque d’environ huit cents dispositions.",
 			"TextExpander is a cloud subscription; Ergopti is free and local.": "TextExpander est un abonnement en ligne ; Ergopti est gratuite et reste sur l’ordinateur.",
 			"The Ergo-L analyzer as a command-line tool, for Kalamine layouts.": "L’analyseur d’Ergo-L sous forme d’outil en ligne de commande, pour les dispositions Kalamine.",
@@ -49707,6 +50008,7 @@
 			"The analyzer used to design Ergo-L, in French; Kalamine includes the same one.": "L’analyseur qui a servi à concevoir Ergo-L, en français ; Kalamine contient le même.",
 			"The authors concede that dedicated English layouts do better at English.": "Ses auteurs reconnaissent que les dispositions faites pour l’anglais font mieux en anglais.",
 			"The best-known adaptive trainer.": "Le site d’entraînement adaptatif le plus connu.",
+			"The best-known remapper on Mac.": "L’outil de remappage le plus connu sur Mac.",
 			"The closest cross-platform alternative for layers and tap-hold.": "Ce qui s’en rapproche le plus sur les trois systèmes, pour les couches et le tap-hold.",
 			"The effort of each key and each penalty can be changed on the page.": "L’effort de chaque touche et chaque pénalité se modifient sur la page.",
 			"The ending-character set is global rather than per entry.": "Les caractères de fin sont les mêmes pour toutes les entrées, sans choix par entrée.",
@@ -49733,15 +50035,18 @@
 			"The reference editor for native macOS layouts.": "L’éditeur de référence des dispositions natives de macOS.",
 			"The reference multiplayer typing race.": "La référence des courses de frappe à plusieurs.",
 			"The reference remapper on macOS; Ergoptia builds on it there rather than replacing it.": "L’outil de remappage de référence sur macOS ; Ergoptia s’appuie dessus au lieu de le remplacer.",
+			"The remapper of Microsoft, inside PowerToys.": "L’outil de remappage de Microsoft, dans PowerToys.",
 			"The research did not cover which systems ship it, so no platform is listed.": "Nos recherches n’ont pas porté sur les systèmes qui la fournissent : aucun n’est donc indiqué.",
 			"The research did not record official installers, so no platform is listed.": "Nos recherches n’ont pas relevé d’installateurs officiels : aucun système n’est donc indiqué.",
 			"The richest feature set for custom keyboards.": "L’ensemble de fonctions le plus riche pour les claviers sur mesure.",
 			"The same features run on Windows and Linux too.": "Les mêmes fonctions existent aussi sur Windows et Linux.",
 			"The same files on Windows, macOS and Linux, free and open source.": "Les mêmes fichiers sur Windows, macOS et Linux, dans un logiciel libre et gratuit.",
+			"The same settings on Windows, macOS and Linux, free and open source.": "Les mêmes réglages sur Windows, macOS et Linux, gratuits et libres.",
 			"The scripting bridge Ergoptia uses on macOS.": "Le pont de script qu’utilise Ergoptia sur macOS.",
 			"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.": "Les poids de sa note ont été choisis par l’auteur de la disposition Ergopti, qu’il classe aussi.",
 			"The whole result is visible beside the keyboard, with the worst pairs of each measure.": "Tout le résultat est visible à côté du clavier, avec les pires paires de chaque mesure.",
 			"Third-party listing": "Fiche d’un site tiers",
+			"Trackpad gestures, mouse buttons and keys in the same window.": "Gestes du pavé tactile, boutons de la souris et touches dans la même fenêtre.",
 			"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.": "Essaie bien moins d’arrangements par seconde que les outils les plus rapides, comme Oxeylyzer.",
 			"Trigger, word boundary and case propagation rules": "Règles des déclencheurs, du début des mots et de la casse",
 			"Two factors only: rolls, redirects and longer sequences are not measured.": "Deux facteurs seulement : ni les roulements, ni les redirections, ni les longues suites ne sont mesurés.",
@@ -49764,6 +50069,7 @@
 			"Variants for many keyboard shapes ship with Linux.": "Des variantes pour beaucoup de formes de clavier sont fournies avec Linux.",
 			"VeraCrypt 1.26.31": "VeraCrypt 1.26.31",
 			"Version history": "Historique des versions",
+			"Very complete: layers, key combinations, several taps on one key.": "Très complet : couches, combinaisons de touches, plusieurs appuis sur une même touche.",
 			"Very large searches on a powerful computer.": "De très grandes recherches sur un ordinateur puissant.",
 			"Very simple GUI for a personal snippet list.": "Une interface très simple pour une liste d’extraits personnelle.",
 			"Visual macros with many triggers and actions, far beyond typing.": "Des macros visuelles avec beaucoup de déclencheurs et d’actions, bien au-delà de la frappe.",
@@ -49784,10 +50090,14 @@
 			"Word lists in 14 languages, French included.": "Des listes de mots dans 14 langues, dont le français.",
 			"Workman author critique": "Critique par l’auteur de Workman",
 			"Workman is English only and moves the shortcut letters that Ergopti keeps on the left.": "Workman ne vise que l’anglais et déplace les lettres des raccourcis, qu’Ergopti garde à gauche.",
+			"Works everywhere on Linux, even without a graphical desktop.": "Fonctionne partout sous Linux, même sans bureau graphique.",
 			"Works identically on any computer with no software installed, including locked-down machines.": "Fonctionne de la même façon sur tout ordinateur, sans rien installer, même sur les postes verrouillés.",
 			"Works on X11, Wayland and the console with very little overhead.": "Fonctionne sur X11, Wayland et la console, pour un coût minime.",
+			"Works on any computer with nothing to install, locked office computers included.": "Fonctionne sur tout ordinateur sans rien installer, même sur un poste de travail verrouillé.",
+			"Works with any keyboard, and is set from a menu.": "Fonctionne avec tous les claviers et se règle depuis un menu.",
 			"Works with online and local AI models.": "Fonctionne avec des modèles d’IA en ligne et locaux.",
 			"Writing in French on a Mac.": "Écrire en français sur un Mac.",
+			"ZMK Studio only works on some keyboards.": "ZMK Studio ne fonctionne qu’avec certains claviers.",
 			"ZMK needs a programmable, usually wireless, keyboard; Ergoptia runs on any keyboard.": "ZMK demande un clavier programmable, le plus souvent sans fil ; Ergoptia fonctionne avec tous les claviers.",
 			"ZMK v0.3": "ZMK v0.3",
 			"Zenodo archive": "Archive Zenodo",
