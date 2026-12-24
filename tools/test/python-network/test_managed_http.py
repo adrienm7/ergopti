@@ -66,11 +66,12 @@ class Relay:
 
 
 class Stream(httpx2.SyncByteStream):
-    def __init__(self):
+    def __init__(self, content=b"relayed"):
         self.closings, self.refusal = 0, None
+        self.content = content
 
     def __iter__(self):
-        yield b"relayed"
+        yield self.content
 
     def close(self):
         self.closings += 1
@@ -141,6 +142,7 @@ class NativeRouteTests(TransportTestCase):
             (URL, "GET", {"timeout": {"read": None}}, (None, 30, False)),
             (URL, "GET", {"timeout": 5}, (None, 30, False)),
             (URL, "GET", {"ergopti_native_deadline": 1007.0}, (7.0, 30, False)),
+            (URL, "GET", {"ergopti_native_deadline": 1000.5}, (0.5, 30, False)),
         ):
             with self.subTest(options):
                 self.send(url, method, extensions=options)
@@ -220,6 +222,7 @@ class NativeRouteTests(TransportTestCase):
             (body, {"headers": {"Transfer-Encoding": "chunked"}}),
             (body, {"stream": httpx2.ByteStream(b"a")}),
             (body, {"stream": Stream()}),
+            (body, {"stream": Stream(b"")}),
         ):
             with self.subTest(options):
                 self.refused(httpx2.UnsupportedProtocol, message, self.send, **options)
@@ -294,6 +297,7 @@ class RelayRouteTests(TransportTestCase):
                 dict.fromkeys(whole, 7) | {"read": 5},
             ),
             ({"ergopti_native_deadline": 1100.0}, whole),
+            ({"ergopti_native_deadline": 1000.5}, dict.fromkeys(whole, 0.5)),
         ):
             given = extensions.get("timeout")
             kept = None if given is None else dict(given)

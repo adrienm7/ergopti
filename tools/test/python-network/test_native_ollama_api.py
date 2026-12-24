@@ -208,6 +208,7 @@ class OllamaTests(native_wire.WireTestCase):
             {"body": None},
             {"headers": {name: value for name, value in whole}},
             {"headers": "ab"},
+            {"headers": iter(whole)},
             {"headers": whole + ["ab"]},
             {"headers": whole + [["Accept-Encoding"]]},
             {"headers": whole + [["Accept-Encoding", "identity", "x"]]},
@@ -290,6 +291,7 @@ class OllamaTests(native_wire.WireTestCase):
             answer(success=False, reason="offline", listener=None),
             head(),
             frame(b"D", b"a"),
+            b"H".join((answer()[:4], answer()[5:])),
         ):
             with self.subTest(wrong):
                 self.script(wrong)
@@ -302,6 +304,10 @@ class OllamaTests(native_wire.WireTestCase):
         with self.open() as response:
             self.assertIsInstance(self.refused("admission", response.read), api.NativeOllamaError)
             self.refused("protocol", lambda: response.listener)
+        # A terminal of another version says nothing, whatever listener it names.
+        self.script(head(), answer(version=2, listener=but(pid=43)))
+        with self.open() as response:
+            self.refused("protocol", response.read)
         self.script(answer())
         self.refused("protocol", self.open)
 
