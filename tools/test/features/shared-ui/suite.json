@@ -1482,6 +1482,54 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-prompt-editor-host.cjs"],
 			"repro": "node tools/test/test-mutation-prompt-editor-host.cjs"
+		},
+		{
+			"id": "mutation-issue-link-fit",
+			"ordinal": 1046,
+			"name": "Issue Report Line Fitting Contract",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-issue-link-fit.cjs"],
+			"repro": "node tools/test/test-mutation-issue-link-fit.cjs"
+		},
+		{
+			"id": "mutation-issue-link-url",
+			"ordinal": 1047,
+			"name": "Issue Link URL Builder Contract",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-issue-link-url.cjs"],
+			"repro": "node tools/test/test-mutation-issue-link-url.cjs"
+		},
+		{
+			"id": "mutation-markdown-blocks",
+			"ordinal": 1048,
+			"name": "Markdown Block Rendering Contract",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-markdown-blocks.cjs"],
+			"repro": "node tools/test/test-mutation-markdown-blocks.cjs"
+		},
+		{
+			"id": "mutation-markdown-inline",
+			"ordinal": 1049,
+			"name": "Markdown Inline Rendering Contract",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-markdown-inline.cjs"],
+			"repro": "node tools/test/test-mutation-markdown-inline.cjs"
+		},
+		{
+			"id": "mutation-redact-paths",
+			"ordinal": 1050,
+			"name": "Diagnostics Redaction of Folders and Names",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-redact-paths.cjs"],
+			"repro": "node tools/test/test-mutation-redact-paths.cjs"
+		},
+		{
+			"id": "mutation-redact-secrets",
+			"ordinal": 1051,
+			"name": "Diagnostics Redaction of Secrets and Addresses",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-redact-secrets.cjs"],
+			"repro": "node tools/test/test-mutation-redact-secrets.cjs"
 		}
 	]
 }
