@@ -113,6 +113,9 @@ helpers.describe("single-hop redirect receipt", function()
 		end
 		for _, json in ipairs({ "7", "{", '"text"' }) do eq(attached({ json = json }), nil, json) end
 		eq(attached({ trailer = "\nERGOPTI_HTTP_STATUS:302\nlater diagnostic\n" }), nil, "the frame must be the last one")
+		local request, result = hop()
+		request.stderr_tail = request.stderr_tail:gsub("\nERGOPTI_GET", "xERGOPTI_GET")
+		eq(Receipt.attach(request, result).redirect_receipt, nil, "a marker inside a line is another program's text")
 	end)
 	helpers.it("reads a null target as none only when the raw field is empty too", function()
 		eq(attached({ packet = { redirect_url = "null" }, raw = { redirect = "" } }).redirect_url, "")
@@ -137,6 +140,7 @@ helpers.describe("single-hop redirect receipt", function()
 			eq(with({ decode = "text" }), nil)
 			eq(with({ decode_lossless = function(text) error(real.decode(text)) end }), nil)
 			eq(with("text"), nil)
+			eq(with(true), nil, "a module that returned nothing is no decoder")
 			package.preload["core.text.engine.json"] = function() error("absent decoder") end
 			eq(with(nil), nil)
 		end)
@@ -208,6 +212,14 @@ helpers.describe("redirect answered to a resumed request", function()
 		Receipt.settle_exit(request)
 		eq(request.resumed_location, START, "an address exactly at the bound is kept")
 	end)
+	helpers.it("reads the Location only from its own line, directly before the frame", function()
+		for _, edit in ipairs({ { "\nRESUMED_HOP", "xRESUMED_HOP" }, { "JSON:\n", "JSON:x\n" }, { "JSON:\n", "JSON:" } }) do
+			local request = resumed()
+			request.stderr_tail = request.stderr_tail:gsub(edit[1], edit[2])
+			Receipt.settle_exit(request)
+			eq(request.exit_code, 33, edit[2])
+		end
+	end)
 	helpers.it("never replaces a target curl computed itself, nor the native exit it reported", function()
 		local request, result = resumed({ packet = { exitcode = 33 }, raw = { redirect = TARGET } })
 		Receipt.settle_exit(request)
@@ -270,7 +282,7 @@ helpers.describe("final response header frame", function()
 		eq(Receipt.response_rate_limit("HTTP/1.1 200 Connection established\r\n\r\n" .. limited, 403),
 			{ remaining = "0", reset = "1700000000" })
 		eq(Receipt.response_rate_limit("HTTP/2 403\r\nX-RateLimit-Remaining: 12\r\n\r\n", 403), { remaining = "12" })
-		for _, bytes in ipairs({ "", 7, limited:sub(1, -3), limited .. "HTTP/2 403\r\nX-RateLimit-Reset: 1\r\n\r\n", limited .. "HTTP/2 403\r\n",
+		for _, bytes in ipairs({ "", 7, limited:sub(1, -3), limited .. "x", limited .. "HTTP/2 403\r\nX-RateLimit-Reset: 1\r\n\r\n", limited .. "HTTP/2 403\r\n",
 			"garbage\r\n\r\n" .. limited, "HTTP/2 403\r\n\r\n", "HTTP/2 403\r\nX-RateLimit-Reset: 1\r\n\r\n",
 			"HTTP/2 403\r\nX-RateLimit-Remaining : 1\r\n\r\n" }) do
 			eq(Receipt.response_rate_limit(bytes, 403), nil, tostring(bytes))
