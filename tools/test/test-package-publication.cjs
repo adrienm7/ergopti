@@ -149,6 +149,26 @@ function reader(files) {
 		}
 		globalThis.fetch = async () => ({ status: 503 });
 		await assert.rejects(Plan.registryHolds('https://registry.invalid/x/1.0.0'), /answered 503/);
+
+		// npm knows « old » and « done »; nobody has created « new » yet.
+		const held = [/%2Fold$/, /%2Fdone$/, /%2Fdone\/1\.0\.0$/];
+		globalThis.fetch = async (url) => ({ status: held.some((one) => one.test(url)) ? 200 : 404 });
+		const entry = (name) => ({ name: `@ergopti/${name}`, dir: `p/${name}`, version: '1.0.0' });
+		const python = { name: 'fresh', dir: 'p/fresh', version: '1.0.0' };
+		assert.deepEqual(
+			await Plan.unpublished({
+				npm: [entry('old'), entry('done'), entry('new')],
+				pypi: [python]
+			}),
+			{ npm: [entry('old')], pypi: [python], byHand: ['@ergopti/new'] },
+			'only the package npm already knows is sent; the first version waits for a person'
+		);
+		globalThis.fetch = async (url) => ({ status: url.endsWith('/1.0.0') ? 404 : 503 });
+		await assert.rejects(
+			Plan.unpublished({ npm: [entry('old')], pypi: [] }),
+			/answered 503/,
+			'a registry that fails is no unknown package'
+		);
 	} finally {
 		globalThis.fetch = realFetch;
 	}
