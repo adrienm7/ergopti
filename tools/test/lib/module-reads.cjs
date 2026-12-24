@@ -13,8 +13,8 @@
  *    is not part of it. On 2026-12-24 one line added to rerun-unstarted.cjs left
  *    a check of the planner incomplete, and only the push told so.
  * 2. Only a module the script did not load where the branch left dev counts. Some
- *    checks read a script as text and never load what it does: judged whole, 22
- *    entries of 944 would be recorded again each time and never be complete.
+ *    checks read a script as text and never load what it does: an entry made since
+ *    then names such a module as unread, so that it is complete.
  * 3. Only the modules loaded at the start of a line count: one loaded inside a
  *    function may never be.
  * ==============================================================================
@@ -26,7 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, expand } = require('#paths');
-const { Coverage, isPattern } = require('./check-scans.cjs');
+const { Coverage, isName, isPattern } = require('./check-scans.cjs');
 
 const SCRIPT = /\.c?js$/;
 const LOADED = /^(?:const|let|var)\s[^;]*?=\s*require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/gm;
@@ -71,23 +71,29 @@ function createAddedModules() {
 }
 
 /**
- * The first module an entry leaves out although a script it holds loads it.
- * @param {string[]} scans What the entry holds.
+ * The modules an entry leaves out although a script it holds loads them.
+ * @param {{scans: string[], unread?: string[]}} entry What a check reads, and the
+ *   modules it was seen not to load, since it reads the script as text.
  * @param {{source: string}[]} sources Sources of its check, which pick a file they name.
  * @param {(file: string) => string[]} addedModules From createAddedModules.
- * @returns {string|null} Repo-relative path.
+ * @returns {string[]} Repo-relative paths.
  */
-function unrecordedModule(scans, sources, addedModules) {
+function unrecordedModules({ scans, unread = [] }, sources, addedModules) {
 	const held = new Coverage();
 	for (const scan of scans) held.add(scan);
 	const isNamed = (file) =>
 		sources.some(({ source }) => source.includes(path.posix.basename(file, '.cjs')));
-	return (
+	// A module this branch wrote loads its own: a check names the first and reads both.
+	const added = new Set(
 		scans
-			.filter((scan) => !isPattern(scan) && SCRIPT.test(scan))
+			.filter((scan) => !isPattern(scan) && !isName(scan) && SCRIPT.test(scan))
 			.flatMap((scan) => addedModules(expand(scan)))
-			.find((file) => held.ownersOf(file) === null && !isNamed(file)) ?? null
+	);
+	for (const file of added) for (const module of addedModules(file)) added.add(module);
+	return [...added].filter(
+		(file) =>
+			held.ownersOf(file) === null && !isNamed(file) && !unread.some((one) => expand(one) === file)
 	);
 }
 
-module.exports = { createAddedModules, modulesOf, unrecordedModule };
+module.exports = { createAddedModules, modulesOf, unrecordedModules };

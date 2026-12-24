@@ -67,7 +67,7 @@ baseline shrinks. A root the public map serves moves inside the folder that
 serves it, so the generators that derive its URLs still resolve it. A module
 root (a folder with `module.json`) is never movable: its folder is its name.
 
-`.github/workflows/rename-drill.yml` runs it nightly and on every `dev` push
+`.github/workflows/rename-drill.yml` runs it in every complete run of CI and on every `dev` push
 that changes `manifest/`, the mover or the drill: a Linux job moves and
 regenerates (some generators need Linux tools) and keeps the moved tree
 (`--emit`), then a Windows job (`--moved <tar> --platform windows`: the

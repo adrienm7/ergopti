@@ -437,7 +437,7 @@ lanes its changed files affect (`tools/ci/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
 counts the changes of each part of the run (a Unit row, a lane's stages after
 Unit, a Common lot, the site chain) from the newest dev run that proved that
-part green (`job-ledger.cjs`; nightly and manual runs count). A part a newer run
+part green (`job-ledger.cjs`; manual runs count). A part a newer run
 left red runs again whole, whatever the push changes, until it is green; the run
 summary and the persisted plan name it. The stages after Unit run only when a
 change can reach a package or a launch. `impact-classes.cjs` names what breaks
@@ -450,10 +450,11 @@ lockfile, toolchain pins and unclassified paths run everything, and
 `test-ci-part-plan.cjs` fails on an unclassified tracked path. A tools file runs
 the lanes whose workflow closure reaches it; a docs, site or driver file another
 lane quotes keeps that lane. The Release preflight requires every lane the plan left out
-skipped. main, manual runs and every publishing run keep every lane, and
-`ci-nightly.yml` dispatches a full dev run each night unless the dev head is
-already proven on every lane. The run summary lists why each lane ran. The VoiceOver walk of
-`accessibility.yml` runs on main, pull requests to main and manual runs only.
+skipped. main, manual runs and every publishing run are complete:
+they keep every lane and add what `ci-complete.yml` holds (screen readers, rename
+drill, layout installer, macOS updates). No timer starts one (maintainer,
+2026-12-24: a full CI every night is computing for nothing). The run summary
+lists why each lane ran and what a push left out (`complete-only.cjs`).
 GitHub dispatches only a workflow file that exists on the default branch: to
 run a job that only a branch has (2026-10-24, the macOS Swift, Go and Karabiner
 header cells), push a throwaway `push`-triggered workflow to a
@@ -470,6 +471,15 @@ run (`verify-change --only-gates`). When the remote moves during a run without
 touching the pushed files, the hook rebases the clean current branch and
 pushes it itself (the nested hook reuses the verdict), then stops the stale
 push with exit 1: read its last line before treating that as a failure.
+
+A refused push keeps what passed (2026-12-24). Every JS check, driver test file and
+gate that passed is kept with its commit (`tools/test/lib/gate-evidence.cjs`); after
+the fix, one runs again only when a file changed since then selects it
+(`carried-evidence.cjs`), and the log names the commit it comes from. The checks of
+every change, those that read the history, and everything after a changed dependency
+or test runner run again. What only reads the tree (format, encoding, the checks of
+every change, the Lua `tests/meta`) runs first and stops the push by itself in about
+a minute.
 
 ### project-gate-speed-mechanisms
 

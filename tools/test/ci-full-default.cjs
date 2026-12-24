@@ -15,10 +15,12 @@ const assert = require('node:assert/strict');
 const YAML = require('yaml');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
+const { CONDITIONS: BESIDE } = require('./lib/ci-beside-jobs.cjs');
 const macPlans = require('../ci/macos-stage-roles.cjs');
 const { projectScopedSteps } = require('./fixtures/ci-scoped-full-branches.cjs');
 const ROOT = raw.ROOT;
 const ENTRY_REL = raw.ENTRY_REL;
+const COMPLETE = "needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
 const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'validate', null],
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'core', null],
@@ -54,6 +56,7 @@ const JOBS = [
 		'linux',
 		"needs.validate.outputs.lane_linux == 'true'"
 	],
+	...Object.entries(BESIDE).map((row) => [`${repoPaths.rel('github.workflows')}/ci.yml`, ...row]),
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'publication', 'always() && !cancelled()'],
 	[`${repoPaths.rel('github.workflows')}/ci-release.yml`, 'publication-plan', null],
 	[

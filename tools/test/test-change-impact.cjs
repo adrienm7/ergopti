@@ -268,14 +268,15 @@ checks++;
 	assert.deepEqual(Impact.quotedReadsOf(`f('x', "a.md")`, spellings), ['a.md']);
 	checks++;
 }
-// A change too large to grep counts as read by every lane, never as read by none.
+// A change of thousands of files is read as exactly as a small one: past 1,500 names the
+// port used to answer "read by every lane", and below that it took minutes.
 {
-	const many = Array.from(
-		{ length: Impact.MAX_GUARDED_NAMES + 1 },
-		(_, i) => `${rel('docs')}/many/${i}.md`
-	);
-	const named = Impact.quotedReadPort(many);
-	assert.equal(named(`${rel('docs')}/many/0.md`, 'linux', false), true);
+	const many = Array.from({ length: 5000 }, (_, i) => `${rel('docs')}/many/${i}.md`);
+	const read = rel('ergoptia.shared', 'ai/data/managed_ollama_bootstrap.json');
+	const named = Impact.quotedReadPort([...many, read]);
+	assert.equal(named(many[0], 'windows'), false, 'no driver reads this file');
+	assert.equal(named(read, 'macos', false), true, 'the macOS driver reads this one');
+	assert.equal(named(read, 'windows', false), false, 'the Windows driver does not');
 	checks++;
 }
 // Tools a script names: tools/ paths, manifest placeholders, relative requires, __dirname joins.
@@ -571,6 +572,7 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	// Docs and a Linux source since the last green judge: the site chain is
 	// skipped and the deployment reuses run 1's tested site.
 	assert.equal(run.values.common_site, 'false');
+	assert.equal(run.values.complete, 'false');
 	assert.equal(run.values.site_source_run, '1');
 	assert.equal(run.values.site_source_sha, sha('b'));
 	assert.match(run.summary, /\| Common site chain \| skipped \| .*reuses the site/);
@@ -625,6 +627,7 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	]) {
 		const full = runMain(env, noRepo);
 		assert.equal(full.values.common_site, 'true');
+		assert.equal(full.values.complete, 'true');
 		for (const name of Impact.LANES) {
 			assert.equal(full.values['unit_rows_' + name], 'full');
 			assert.equal(full.values['tail_' + name], 'true');
@@ -633,49 +636,6 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 		assert.equal(full.values.carried_reds, '');
 		checks++;
 	}
-}
-
-// The nightly backstop dispatches a full run unless the dev head is proven.
-{
-	const nightlyApi = (runs, jobs) => (endpoint) =>
-		endpoint.endsWith('/commits/dev') ? { sha: sha('f') } : api(runs, jobs)(endpoint);
-	const all = Object.keys(PARTS).map(passed);
-	const without = (part) => all.filter((job) => job.name !== PARTS[part].proof);
-	const attempt = (runs, jobs) => {
-		let dispatched = 0;
-		const result = Impact.nightly('adrienm7/ergopti', {
-			readApi: nightlyApi(runs, jobs),
-			dispatch: () => dispatched++,
-			log: () => {}
-		});
-		assert.equal(dispatched, result ? 1 : 0);
-		return result;
-	};
-	assert.equal(attempt([], {}), true);
-	// A narrowed dev push that skipped a lane does not prove the head.
-	assert.equal(
-		attempt([{ id: 5, status: 'completed', head_sha: sha('f') }], { 5: without('linux') }),
-		true
-	);
-	assert.equal(attempt([{ id: 5, status: 'completed', head_sha: sha('f') }], { 5: all }), false);
-	// Nor one that left a Unit row or the site chain out.
-	assert.equal(
-		attempt([{ id: 5, status: 'completed', head_sha: sha('f') }], { 5: without('macos:core') }),
-		true
-	);
-	assert.equal(
-		attempt([{ id: 5, status: 'completed', head_sha: sha('f') }], { 5: without('site') }),
-		true
-	);
-	assert.equal(
-		attempt([{ id: 6, status: 'in_progress', event: 'workflow_dispatch', head_sha: sha('f') }], {}),
-		false
-	);
-	checks++;
-	refuses(() => Impact.nightly('../foreign', { readApi: () => ({}), dispatch() {}, log() {} }));
-	refuses(() =>
-		Impact.nightly('adrienm7/ergopti', { readApi: () => ({}), dispatch() {}, log() {} })
-	);
 }
 
 // Started as a program, the planner must export before it runs: the selection it

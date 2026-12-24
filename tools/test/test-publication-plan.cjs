@@ -45,7 +45,7 @@ const env = {
 	CI_PLAN_SITE_SOURCE_SHA: ''
 };
 const jobs = Object.fromEntries(
-	['core', 'windows', 'macos', 'linux'].map((key) => [key, { result: 'success' }])
+	['core', 'windows', 'macos', 'linux', 'complete'].map((key) => [key, { result: 'success' }])
 );
 let checks = 0;
 function refuses(fn) {
@@ -132,10 +132,18 @@ const manual = {
 	CI_PLAN_TAIL_WINDOWS: 'false',
 	CI_PLAN_TAIL_MACOS: 'false'
 };
-const subset = { ...jobs, windows: { result: 'skipped' }, macos: { result: 'skipped' } };
+const skipped = { result: 'skipped' };
+const subset = { ...jobs, windows: skipped, macos: skipped, complete: skipped };
 assert.equal(receive(create(manual), manual, subset).release, 'false');
 checks++;
 refuses(() => receive(create(manual), manual, jobs));
+// The complete checks run on a manual run of every system, and on no part of one.
+refuses(() => receive(create(manual), manual, { ...subset, complete: { result: 'success' } }));
+const whole = { ...manual, CI_OS_SELECTION: 'all' };
+for (const os of ['WINDOWS', 'MACOS'])
+	Object.assign(whole, { [`CI_PLAN_LANE_${os}`]: 'true', [`CI_PLAN_TAIL_${os}`]: 'true' });
+assert.equal(receive(create(whole), whole, jobs).release, 'false');
+refuses(() => receive(create(whole), whole, { ...jobs, complete: { result: 'skipped' } }));
 // A dev push that publishes nothing may leave any native lane out
 // (change-impact.cjs); it must then be skipped, never run.
 const docsOnly = {
@@ -154,12 +162,17 @@ const docsOnly = {
 };
 const coreOnly = {
 	core: { result: 'success' },
-	...Object.fromEntries(['windows', 'macos', 'linux'].map((key) => [key, { result: 'skipped' }]))
+	...Object.fromEntries(
+		['windows', 'macos', 'linux', 'complete'].map((key) => [key, { result: 'skipped' }])
+	)
 };
 assert.equal(receive(create(docsOnly), docsOnly, coreOnly).release, 'false');
 checks++;
 refuses(() => receive(create(docsOnly), docsOnly, jobs));
 refuses(() => receive(create(docsOnly), docsOnly, { ...coreOnly, core: { result: 'failure' } }));
+refuses(() =>
+	receive(create(docsOnly), docsOnly, { ...coreOnly, complete: { result: 'success' } })
+);
 // Never on a publishing run, on main, or for a part of the native lanes.
 refuses(() =>
 	create({
@@ -355,7 +368,7 @@ function validateWorkflow(workflow) {
 		assert.deepEqual(jobs[lane].needs, laneNeeds(lane));
 	const caller = jobs.publication;
 	assert.equal(caller.uses, './.github/workflows/ci-release.yml');
-	assert.deepEqual(caller.needs, ['macos', 'windows', 'linux', 'core']);
+	assert.deepEqual(caller.needs, ['macos', 'windows', 'linux', 'core', 'complete']);
 	assert.equal(caller.if, 'always() && !cancelled()');
 	assert.deepEqual(caller.with, { os_lanes: selection, lane_results: '${{ toJSON(needs) }}' });
 	assert.deepEqual(Object.keys(releaseJobs), [
@@ -439,7 +452,7 @@ for (const mutate of [
 		w.root.jobs.publication.with.lane_results = '{}';
 	},
 	(w) => {
-		w.root.jobs.publication.needs = ['macos', 'windows', 'linux'];
+		w.root.jobs.publication.needs = ['macos', 'windows', 'linux', 'core'];
 	},
 	(w) => {
 		w.root.jobs.publication.if = 'success()';
