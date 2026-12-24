@@ -129,12 +129,18 @@ GestureSysMinimizeWindow(Sys := 0) {
 	return true
 }
 
-; Keeps the active window above the others, or gives it back its place.
+; Keeps the active window above the others, or gives it back its place. Never
+; one of the driver's own, which are only ever shown and focused.
 GestureSysAlwaysOnTopToggle(Sys := 0) {
 	Sys := _GestureSys(Sys)
 	Hwnd := _GestureActiveUserWindow("always_on_top_toggle", Sys)
 	if !Hwnd
 		return false
+	Active := Sys.ActiveWindow()
+	if !IsObject(Active) || Active.Hwnd != Hwnd || Active.Pid == Sys.OwnPid() {
+		LoggerWarn("gestures", "always_on_top_toggle refused: the window is the driver's own, or no longer active.")
+		return false
+	}
 	Topmost := !Sys.WindowIsTopmost(Hwnd)
 	if !Sys.SetWindowTopmost(Hwnd, Topmost) {
 		LoggerError("gestures", "always_on_top_toggle was refused by Windows (a window of a higher privilege?).")

@@ -144,6 +144,8 @@ local EXPECTED = {
 	always_on_top_toggle = "{ win=$(@{xdotool} getactivewindow 2>/dev/null)"
 		.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
 		.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
+		.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
+		.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
 		.. ' && @{wmctrl} -i -r "$win" -b toggle,above; }',
 	clear_notifications = "{ @{dunstctl} close-all 2>/dev/null || @{makoctl} dismiss --all 2>/dev/null"
 		.. " || @{swaync-client} --close-all 2>/dev/null; }",

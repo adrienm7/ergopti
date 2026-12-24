@@ -29,6 +29,7 @@ class _WindowPlacementFake {
 	Accepts := true
 	Calls := []
 	ActiveWindow() => this.Active
+	OwnPid() => 99
 	WindowPlacement(Hwnd) => this.Measured
 	PlaceWindow(Hwnd, Rect, Border) {
 		this.Calls.Push(Format("{}:{},{},{},{} border {}", Hwnd, Rect.X, Rect.Y, Rect.W, Rect.H, Border.Left))
@@ -101,6 +102,8 @@ _WPL_ShellIsLeftAlone() {
 			GestureSysMinimizeWindow(Fake), GestureSysAlwaysOnTopToggle(Fake)]
 			AssertFalse(Refused, "the shell and an absent window are refused")
 	}
+	Fake.Active := { Hwnd: 42, Pid: 99, Class: "AutoHotkeyGUI" }
+	AssertFalse(GestureSysAlwaysOnTopToggle(Fake), "a window of the driver never stays on top (ui-focus-not-topmost)")
 	Fake.Active := { Hwnd: 42, Pid: 7, Class: "Notepad" }
 	Fake.Measured := ""
 	AssertFalse(GestureSysSnapWindow("snap_top", Fake), "a hung window is not moved blindly")
