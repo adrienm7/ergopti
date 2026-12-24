@@ -14,6 +14,7 @@
 --- ==============================================================================
 
 local EvdevCodes = require("platform.input.evdev_codes")
+local TableUtil = require("core.text.engine.table_util")
 
 local M = {}
 
@@ -270,11 +271,8 @@ end
 local function set_keyboards_apart(self, options, roll_keys)
 	if options.keyboards == nil or next(options.keyboards) == nil then return end
 	if type(options.keyboard_of) ~= "function" then error("a keyboard set apart needs keyboard_of", 3) end
-	local ids = {}
-	for id in pairs(options.keyboards) do ids[#ids + 1] = id end
-	table.sort(ids)
 	self.keyboards, self.keyboard_of = {}, options.keyboard_of
-	for rank, id in ipairs(ids) do
+	for rank, id in ipairs(TableUtil.sorted_keys(options.keyboards)) do
 		local codes = {}
 		for key_id, own in pairs(options.keyboards[id]) do
 			local code = assert(self.ops.KEY_CODES[key_id], "a key set apart needs a tap-hold key id")
