@@ -122,4 +122,31 @@ function seeded(seed) {
 	};
 }
 
-module.exports = { dead, layoutOf, waysOf, plainWay, readable, sameTotal, trialRunner, seeded };
+/**
+ * A chain of dead states: A enters the first, each S the next, D types « x ».
+ * @param {number} links - Its states.
+ * @param {boolean} reversed - Whether the tables are listed against the chain.
+ * @returns {{rows: object, table: object}} The keys and the dead tables.
+ */
+function deadChain(links, reversed) {
+	const tables = [];
+	for (let i = 1; i < links; i++) tables.push([`s${i}`, { s: dead(`s${i + 1}`) }]);
+	tables.push([`s${links}`, { d: 'x' }]);
+	if (reversed) tables.reverse();
+	return {
+		rows: { KeyA: [dead('s1')], KeyS: ['s'], KeyD: ['d'] },
+		table: Object.fromEntries(tables)
+	};
+}
+
+module.exports = {
+	dead,
+	deadChain,
+	layoutOf,
+	waysOf,
+	plainWay,
+	readable,
+	sameTotal,
+	trialRunner,
+	seeded
+};

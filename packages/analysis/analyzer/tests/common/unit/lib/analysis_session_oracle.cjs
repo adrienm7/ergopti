@@ -88,12 +88,24 @@ for (const [codes, characters] of QWERTY_ROWS)
 		QWERTY.rows[code] = [characters[i], upper === characters[i] ? null : upper, null, null];
 	});
 
+/** The filled places [code, level] of some keys of a layout. */
+const filledPlaces = (rows, codes) =>
+	codes.flatMap((code) =>
+		rows[code].flatMap((cell, level) => (cell === null ? [] : [[code, level]]))
+	);
+
+/** A layout's rows, copied so that a test may write them. */
+const copyRows = (rows) =>
+	Object.fromEntries(Object.entries(rows).map(([code, row]) => [code, row.slice()]));
+
 module.exports = {
 	CODE_OF,
 	QWERTY,
 	aloneWith,
 	assertNear,
 	assertPerKey,
+	copyRows,
+	filledPlaces,
 	noWeights,
 	seeded
 };

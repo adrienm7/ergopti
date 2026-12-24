@@ -162,6 +162,12 @@ check('the shares divide by every key window, those of untypable characters incl
 	assert.deepEqual(Object.keys(present(parts, BIGRAM_PARTS)), ['sfb', 'roll_in']);
 });
 
+check('the bigrams of one class add up', () => {
+	const parts = partsOf({ bigrams: { fr: 1, ec: 2, as: 1 } });
+	near(parts.sfb, 75, 'sfb');
+	near(parts.roll_in, 25, 'roll_in');
+});
+
 check('a dead-key sequence brings its own key windows', () => {
 	// é = O, E (two hands), so « éa » is O, E, A: a hand change and E to A, an
 	// outward roll; « éad » is O, E, A, D: O E A, then E A D, one finger.

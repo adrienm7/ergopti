@@ -275,6 +275,13 @@ check('a comma or a period, a space and a character are a pause', () => {
 	});
 });
 
+check('the Shift character of a comma key pauses though a cheaper key types the comma', () => {
+	// F (cost 3) types the comma instead of its own key (cost 20), whose Shift
+	// character is still named by that key's base symbol.
+	const rows = { ...ROWS, KeyF: [',', null, null, null] };
+	costs('secondary_bigrams', { '< k': 0 }, { rows });
+});
+
 check('a comma and two spaces are no pause', () => {
 	// The space on K, where a comma before it is felt.
 	const rows = { ...ROWS, KeyK: [' ', null, null, null] };
