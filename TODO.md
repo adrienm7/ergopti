@@ -260,8 +260,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   since; the log now names what differs. An ordinary exit of more than 2 s makes
   AutoHotkey ask « Could not close the previous instance », which takes the focus: 13 of 1550 before the exit waited for
   the disk 4 times instead of 15, 8 of them on one machine, the window 8 times; 1 of 1600 since (2.3 s), the window never.
-  A compiled driver of dev died once at its first start, with no log line (0xC000041D, 2026-12-24): cause unknown, the
-  compiled job of bench.yml now keeps and reads the dump (`fresh_executables` starts as many as asked). Linux may open its error window while its daemon stops, as Windows did: not
+  A compiled driver of dev died once before its first reload (0xC000041D, 2026-12-24), without a
+  warning in its log, the only lines the bench then showed: cause unknown, not seen again in 200 compiled reloads from 136
+  fresh executables (9f7258c8a18). The compiled job of bench.yml keeps and reads the dump of the next one. Linux may open its error window while its daemon stops, as Windows did: not
   measured. Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
