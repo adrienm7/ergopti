@@ -29,7 +29,7 @@ _NBP_WithBoot(Body) {
 	Deadline := HadDeadline ? LLM_DEPS_POLL_TIMEOUT_MS : 0
 	Saved := [_TimingsCache, ConfigurationFile, LLM_OLLAMA_BASE_URL, _LLM_Menu, _LLM_ManagedBootstrap,
 		_LLM_Deps_Epoch, _LLM_Deps_State, _LLM_Deps_Checking, _LLM_Deps_FailureMessage]
-	Path := A_Temp . "\ergopti-plan-" . DllCall("GetCurrentProcessId", "UInt") . "-" . A_TickCount . ".toml"
+	Path := A_Temp . "\managed-plan-" . DllCall("GetCurrentProcessId", "UInt") . "-" . A_TickCount . ".toml"
 	Lines := []
 	try {
 		TimingsLoadShared()
