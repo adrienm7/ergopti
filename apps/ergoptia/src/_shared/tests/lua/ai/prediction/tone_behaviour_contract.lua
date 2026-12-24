@@ -136,6 +136,8 @@ local function extract_cases(helpers, Tone)
 			{ "mismatched", 'REWRITE: "oui»', '"oui»' },
 			{ "a lone quote", 'REWRITE: "', '"' },
 			{ "two quoted parts", 'REWRITE: "Oui" ou "non"', '"Oui" ou "non"' },
+			{ "two parts, the first ending on a lone letter", 'REWRITE: "Plan B" ou "rien"', '"Plan B" ou "rien"' },
+			{ "a guillemet pair opening the answer", "REWRITE: ««Oui» dit-il»", "«Oui» dit-il" },
 			{ "two parts in guillemets", "REWRITE: « a » et « b »", "« a » et « b »" },
 			{ "a quote inside the pair", 'REWRITE: "Il a dit "oui" hier."', 'Il a dit "oui" hier.' },
 			{ "a bracketed quote inside the pair", 'REWRITE: "Lui ("oui") et moi"', 'Lui ("oui") et moi' },
