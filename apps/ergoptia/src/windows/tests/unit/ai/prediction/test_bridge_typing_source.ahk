@@ -27,6 +27,15 @@
 ; =================================
 ; =================================
 
+; Two tooltip facades the headless runner leaves out with their window
+; (core/ui/ui/tooltip/tooltip_llm.ahk): no prediction is drawn here, so none is
+; inside its minimum display and no chain is timed, until a case says so.
+LLM_Tooltip_InGracePeriod() {
+	return false
+}
+LLM_Tooltip_MarkChainTimingOnly(NowTick) {
+}
+
 ; What the bridge declares before anything runs, read at load, ahead of any test.
 global _LBF_BOOT := Map(
 	"buffer", _LLM_Bridge_Buffer, "generation", _LLM_Bridge_ContentGeneration,
