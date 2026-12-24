@@ -2076,6 +2076,7 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 		// A red run that names no red check failed outside any check: it blocks.
 		if (red.length === 0) return res;
 		const { inventory } = loadFeatureContext();
+		const { changedFiles = () => [] } = baseline;
 		verdict = Verdict.classifyFailures({
 			failed: red,
 			requiresOf: (id) => inventory.checks.find((check) => check.id === id)?.requires || [],
@@ -2083,10 +2084,12 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 			retry: (ids) => {
 				console.log(`verify-change: re-running ${ids.length} red JS check(s) alone...`);
 				const again = runJsChecks('test:js', [`--checks=${ids.join(',')}`]);
-				proven(again);
+				// A re-run on files the run changed is no proof about the commit.
+				if (changedFiles().length === 0) proven(again);
 				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
 			},
-			baseline: (ids) => baseline.js(ids)
+			baseline: (ids) => baseline.js(ids),
+			changedFiles
 		});
 	} else
 		verdict = Verdict.classifyFailures({
