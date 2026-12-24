@@ -24,7 +24,7 @@ const {
 const group = (changes = {}) => ({
 	group: 'docs',
 	reason: 'read by people',
-	patterns: ['docs/**'],
+	patterns: ['manual/**'],
 	...changes
 });
 
@@ -49,11 +49,11 @@ const REFUSED = [
 		group({ reason }),
 		'manifest.exclude[1].reason must say why the runtime never reads the group'
 	]),
-	...[undefined, [], 'docs/**'].map((patterns) => [
+	...[undefined, [], 'manual/**'].map((patterns) => [
 		group({ patterns }),
 		'manifest.exclude[1].patterns must be a non-empty array'
 	]),
-	...[null, [], 'docs/a'].map((except) => [
+	...[null, [], 'manual/a'].map((except) => [
 		group({ except }),
 		'manifest.exclude[1].except must be a non-empty array when present'
 	]),
@@ -71,18 +71,18 @@ for (const [refused, message] of REFUSED)
 // ==============================
 
 const groups = compileExclusionGroups([
-	group({ patterns: ['docs/**', '*.md'], except: ['docs/LICENSE', 'README.md'] }),
-	group({ group: 'test-files', patterns: ['**/tests/**', 'docs/LICENSE.old', 'docs/LICENSE'] }),
+	group({ patterns: ['manual/**', '*.md'], except: ['manual/LICENSE', 'README.md'] }),
+	group({ group: 'test-files', patterns: ['**/tests/**', 'manual/LICENSE.old', 'manual/LICENSE'] }),
 	group({ group: 'x' })
 ]);
 const TARGETS = {
-	'docs/a/b.txt': { group: 'docs', pattern: 'docs/**' },
+	'manual/a/b.txt': { group: 'docs', pattern: 'manual/**' },
 	'a.md': { group: 'docs', pattern: '*.md' },
 	'deep/a.md': null,
 	'README.md': null,
-	'src/tests/a.lua': { group: 'test-files', pattern: '**/tests/**' },
-	'docs/LICENSE': { group: 'test-files', pattern: 'docs/LICENSE' },
-	'src/a.lua': null
+	'code/tests/a.lua': { group: 'test-files', pattern: '**/tests/**' },
+	'manual/LICENSE': { group: 'test-files', pattern: 'manual/LICENSE' },
+	'code/a.lua': null
 };
 for (const [target, expected] of Object.entries(TARGETS))
 	assert.deepEqual(exclusionFor(groups, target), expected, target);
@@ -94,25 +94,25 @@ assert.equal(exclusionFor([], 'a'), null);
 
 const live = () =>
 	compileExclusionGroups([
-		group({ patterns: ['docs/**', '*.md'], except: ['docs/LICENSE', 'README.md'] })
+		group({ patterns: ['manual/**', '*.md'], except: ['manual/LICENSE', 'README.md'] })
 	]);
-const HITS = new Set(['docs/**', '*.md']);
-assert.doesNotThrow(() => requireLiveExclusions(live(), HITS, ['docs/LICENSE', 'README.md']));
+const HITS = new Set(['manual/**', '*.md']);
+assert.doesNotThrow(() => requireLiveExclusions(live(), HITS, ['manual/LICENSE', 'README.md']));
 assert.throws(
-	() => requireLiveExclusions(live(), new Set(['docs/**']), ['docs/LICENSE', 'README.md']),
+	() => requireLiveExclusions(live(), new Set(['manual/**']), ['manual/LICENSE', 'README.md']),
 	{ message: 'exclusion docs: pattern *.md matches no tracked file' }
 );
-assert.throws(() => requireLiveExclusions(live(), HITS, ['docs/LICENSE', 'docs/b']), {
+assert.throws(() => requireLiveExclusions(live(), HITS, ['manual/LICENSE', 'manual/b']), {
 	message: 'exclusion docs: exception README.md keeps no staged file'
 });
 assert.throws(
 	() =>
 		requireLiveExclusions(
-			compileExclusionGroups([group({ except: ['src/kept'] })]),
-			new Set(['docs/**']),
-			['src/kept']
+			compileExclusionGroups([group({ except: ['code/kept'] })]),
+			new Set(['manual/**']),
+			['code/kept']
 		),
-	{ message: 'exclusion docs: exception src/kept keeps no staged file' },
+	{ message: 'exclusion docs: exception code/kept keeps no staged file' },
 	'an exception outside its group keeps nothing the group would drop'
 );
 

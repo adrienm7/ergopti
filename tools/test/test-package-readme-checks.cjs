@@ -58,7 +58,7 @@ const SLUG = new URL(REPO).pathname;
 const RAW = `https://raw.githubusercontent.com${SLUG}`;
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-readme-links-'));
-const dir = path.join(root, 'packages', 'one');
+const dir = path.join(root, 'modules', 'one');
 /** The dead links of a planted package. */
 function dead(
 	readme,
@@ -70,12 +70,12 @@ function dead(
 	return Links.deadLinks(dir, { isPage, root });
 }
 try {
-	fs.mkdirSync(path.join(dir, 'docs'), { recursive: true });
-	fs.writeFileSync(path.join(dir, 'docs', 'a b.md'), '');
+	fs.mkdirSync(path.join(dir, 'guide'), { recursive: true });
+	fs.writeFileSync(path.join(dir, 'guide', 'a b.md'), '');
 	const LIVE = [
-		'docs',
-		'docs/a%20b.md',
-		'docs/a%20b.md#part',
+		'guide',
+		'guide/a%20b.md',
+		'guide/a%20b.md#part',
 		'#part',
 		'mailto:a@example.org',
 		'https://example.org/nothing',
@@ -89,28 +89,28 @@ try {
 		REPO,
 		`${REPO}/`,
 		`${REPO}/issues`,
-		`${REPO}/tree/main/packages/one`,
-		`${REPO}/blob/main/packages/one/docs/a%20b.md`,
+		`${REPO}/tree/main/modules/one`,
+		`${REPO}/blob/main/modules/one/guide/a%20b.md`,
 		`${REPO}-other/blob/main/none`,
 		'https://github.com/other/project/blob/main/none',
-		`${RAW}/main/packages/one/README.md`,
+		`${RAW}/main/modules/one/README.md`,
 		'https://raw.githubusercontent.com/other/project/main/none'
 	];
 	for (const link of LIVE) assert.deepEqual(dead(`[a](${link})`), [], `${link} is live`);
 	const DEAD = {
-		'docs/none.md': 'no such file',
+		'guide/none.md': 'no such file',
 		'none.md#part': 'no such file',
-		'docs/a:b.md': 'no such file',
-		[`${REPO}/x/blob/main/packages/one`]: 'no such file of the repository on main',
-		[`${RAW}/x/main/packages/one`]: 'no such file of the repository on main',
+		'guide/a:b.md': 'no such file',
+		[`${REPO}/x/blob/main/modules/one`]: 'no such file of the repository on main',
+		[`${RAW}/x/main/modules/one`]: 'no such file of the repository on main',
 		[`${SITE}/none`]: 'no such page of the site',
 		[`${SITE}/learn/none/`]: 'no such page of the site',
 		[`${REPO}/wiki`]: 'no such file of the repository on main',
 		[`${REPO}/blob/main/none.md`]: 'no such file of the repository on main',
-		[`${REPO}/blob/dev/packages/one`]: 'no such file of the repository on main',
-		[`${REPO}/raw/main/packages/one`]: 'no such file of the repository on main',
+		[`${REPO}/blob/dev/modules/one`]: 'no such file of the repository on main',
+		[`${REPO}/raw/main/modules/one`]: 'no such file of the repository on main',
 		[`${RAW}/main/none.md`]: 'no such file of the repository on main',
-		[`${RAW}/dev/packages/one`]: 'no such file of the repository on main',
+		[`${RAW}/dev/modules/one`]: 'no such file of the repository on main',
 		[RAW]: 'no such file of the repository on main',
 		[`${RAW}/issues`]: 'no such file of the repository on main'
 	};
