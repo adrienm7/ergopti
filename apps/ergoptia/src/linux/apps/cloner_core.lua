@@ -237,7 +237,7 @@ local function is_web_url(value)
 end
 
 --- Whether a desktop entry starts this application: its command, or the wrapper
---- `/bin/bash "<path>" --tray` install/desktop_entry.sh writes. Its launcher
+--- `/bin/bash "<path>" --tray` install/startup/desktop_entry.sh writes. Its launcher
 --- reads the clone's marker, so that a clone never closes the original, nor the
 --- original a clone (install/launch.sh). Any other clone gets no marker: it would
 --- hand it to the original it may start.

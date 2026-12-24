@@ -4,6 +4,7 @@ package.loaded["tests.support.updater.engine.manager_fixture"] = nil
 local Fixture = require("tests.support.updater.engine.manager_fixture")
 local helpers, Installer, etag_response, Json, shell_quote, command_ok, write_file, read_file =
 	Fixture.helpers, Fixture.Installer, Fixture.etag_response, Fixture.Json, Fixture.shell_quote, Fixture.command_ok, Fixture.write_file, Fixture.read_file
+local COMMAND = require("updater.engine.public_names").COMMAND
 
 
 
@@ -40,7 +41,11 @@ helpers.describe("updater.engine.manager", function()
 		helpers.assert_eq(standalone.kind, "standalone")
 		helpers.assert_eq(standalone.install_root, "/opt/ergopti-prefix/lib/ergopti")
 		helpers.assert_eq(standalone.parent, "/opt/ergopti-prefix/lib")
-		helpers.assert_eq(standalone.wrapper, "/opt/ergopti-prefix/bin/ergopti-hotstrings")
+		helpers.assert_eq(standalone.wrapper, "/opt/ergopti-prefix/bin/" .. COMMAND)
+		local former = Installer.resolve("/opt/ergopti-prefix/lib/ergopti/linux/updater/engine/manager.lua",
+			function(path) return path ~= "/opt/ergopti-prefix/bin/" .. COMMAND end)
+		helpers.assert_eq(former.wrapper, "/opt/ergopti-prefix/bin/ergopti-hotstrings",
+			"an installation of 1.2.x not renamed yet keeps its command (linux-public-names)")
 
 		local package_install = Installer.resolve(
 			"/usr/lib/ergopti/modules/updater/manager.lua",
@@ -65,7 +70,7 @@ helpers.describe("updater.engine.manager", function()
 		helpers.assert_true(ok, tostring(context))
 		helpers.assert_eq(context.kind, "standalone")
 		helpers.assert_eq(context.install_root, "/synthetic/prefix/lib/ergopti")
-		helpers.assert_eq(context.wrapper, "/synthetic/prefix/bin/ergopti-hotstrings")
+		helpers.assert_eq(context.wrapper, "/synthetic/prefix/bin/" .. COMMAND)
 	end)
 
 	for _, component in ipairs({ "literal\\backslash", "double\\\\backslash", "\\leading" }) do
@@ -79,7 +84,7 @@ helpers.describe("updater.engine.manager", function()
 			helpers.assert_true(ok, tostring(context))
 			helpers.assert_eq(context.kind, "standalone")
 			helpers.assert_eq(context.install_root, prefix .. "/lib/ergopti")
-			helpers.assert_eq(context.wrapper, prefix .. "/bin/ergopti-hotstrings")
+			helpers.assert_eq(context.wrapper, prefix .. "/bin/" .. COMMAND)
 		end)
 	end
 

@@ -37,7 +37,8 @@ try {
 	fs.mkdirSync(stubs);
 	const script = path.join(installed, 'start_at_login.sh');
 	fs.copyFileSync(path.join(root, 'apps/ergoptia/src/linux/install/start_at_login.sh'), script);
-	for (const helper of ['desktop_entry.sh', 'config_home.sh']) {
+	fs.mkdirSync(path.join(installed, 'startup'));
+	for (const helper of ['startup/desktop_entry.sh', 'startup/public_names.sh', 'config_home.sh']) {
 		fs.copyFileSync(
 			path.join(root, 'apps/ergoptia/src/linux/install', helper),
 			path.join(installed, helper)
@@ -131,7 +132,7 @@ try {
 		const ownLauncher = path.resolve(installed, '../../../../bin/ergopti-hotstrings');
 		const ownExec = spawnBashScript(
 			'source "$1"; ergopti_systemd_exec "$2"',
-			[posix(path.join(installed, 'desktop_entry.sh')), posix(ownLauncher)],
+			[posix(path.join(installed, 'startup/desktop_entry.sh')), posix(ownLauncher)],
 			{ encoding: 'utf8' }
 		);
 		assert.equal(ownExec.status, 0, ownExec.stderr);
@@ -361,8 +362,8 @@ try {
 	if (process.platform === 'linux') {
 		const unusualInstall = path.join(sandbox, 'newline\n', 'lib/ergopti/linux/install');
 		const unusualConfig = path.join(sandbox, 'newline-config');
-		fs.mkdirSync(unusualInstall, { recursive: true });
-		for (const name of ['start_at_login.sh', 'desktop_entry.sh', 'config_home.sh'])
+		fs.mkdirSync(path.join(unusualInstall, 'startup'), { recursive: true });
+		for (const name of ['start_at_login.sh', 'startup/desktop_entry.sh', 'config_home.sh'])
 			fs.copyFileSync(path.join(installed, name), path.join(unusualInstall, name));
 		provideShellMessages(unusualInstall);
 		const refused = spawnSync(
@@ -402,7 +403,12 @@ try {
 						'[ "$DRIVER_ROOT" = "$ERGOPTI_TEST_PACKAGE_ROOT" ]'
 					)
 			);
-			for (const helper of ['desktop_entry.sh', 'config_home.sh'])
+			fs.mkdirSync(path.join(nativeInstall, 'startup'));
+			for (const helper of [
+				'startup/desktop_entry.sh',
+				'startup/public_names.sh',
+				'config_home.sh'
+			])
 				fs.copyFileSync(path.join(installed, helper), path.join(nativeInstall, helper));
 			provideShellMessages(nativeInstall);
 			const foreignReceipt = path.join(nativeRoot, '../.ergopti-owned-files');

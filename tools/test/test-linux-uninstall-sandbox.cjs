@@ -394,7 +394,7 @@ try {
 			'-c',
 			'source "$1"; ergopti_desktop_exec "$2"',
 			'desktop-owner',
-			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'desktop_entry.sh')),
+			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'startup', 'desktop_entry.sh')),
 			bashPath(wrapper)
 		],
 		{ encoding: 'utf8' }
@@ -406,7 +406,7 @@ try {
 			'-c',
 			'source "$1"; ergopti_systemd_exec "$2"',
 			'service-owner',
-			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'desktop_entry.sh')),
+			bashPath(repoPaths.abs('ergoptia.linux', 'install', 'startup', 'desktop_entry.sh')),
 			bashPath(wrapper)
 		],
 		{ encoding: 'utf8' }
@@ -525,9 +525,9 @@ try {
 	// localized template reaches the dialog with the program filled in.
 	const packaged = path.join(sandbox, 'packaged');
 	const bare = path.join(sandbox, 'bare');
-	fs.mkdirSync(path.join(packaged, 'install'), { recursive: true });
+	fs.mkdirSync(path.join(packaged, 'install', 'startup'), { recursive: true });
 	fs.mkdirSync(bare);
-	for (const helper of ['desktop_entry.sh', 'config_home.sh', 'ownership_schema.sh']) {
+	for (const helper of ['startup/desktop_entry.sh', 'config_home.sh', 'ownership_schema.sh']) {
 		fs.copyFileSync(
 			path.join(path.dirname(script), 'install', helper),
 			path.join(packaged, 'install', helper)
@@ -627,7 +627,7 @@ try {
 			XDG_CONFIG_HOME: nativeConfig,
 			PATH: `${stubs}:/usr/bin:/bin`
 		};
-		fs.mkdirSync(path.join(nativeDriver, 'install'), { recursive: true });
+		fs.mkdirSync(path.join(nativeDriver, 'install', 'startup'), { recursive: true });
 		fs.mkdirSync(path.join(nativeShared, 'core/i18n/data/locales'), { recursive: true });
 		fs.writeFileSync(path.join(nativeDriver, 'ergopti_hotstrings.lua'), 'native-runtime');
 		fs.writeFileSync(path.join(nativeShared, 'core/i18n/data/locales/en.json'), '{}');
@@ -635,7 +635,7 @@ try {
 			'ownership.sh',
 			'ownership_schema.sh',
 			'start_at_login.sh',
-			'desktop_entry.sh',
+			'startup/desktop_entry.sh',
 			'config_home.sh'
 		]) {
 			fs.copyFileSync(

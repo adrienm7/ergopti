@@ -27,6 +27,8 @@
 'use strict';
 
 const fs = require('fs');
+// The command and its systemd unit bear the application's name.
+const COMMAND = require('../lib/products.cjs').name('app', 'slug');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -39,7 +41,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // Canonical runtime layout every Linux packager must agree on.
 const SHARED_LUA_EXPR = '$DRIVER_ROOT/_shared'; // LUA_PATH shared root, relative to the driver root
-const SERVICE_UNIT = 'usr/lib/systemd/user/ergopti-hotstrings.service'; // systemd user unit path
+const SERVICE_UNIT = `usr/lib/systemd/user/${COMMAND}.service`; // systemd user unit path
 const SERVICE_EXEC = 'ExecStart=/usr/bin/ergoptia'; // the unit must boot via the wrapper
 
 // Pre-reorg prefix that must never reappear in a packager (mirror of the macOS guard).
@@ -312,7 +314,7 @@ if (
 
 // Files that may declare a systemd unit for this project.
 const UNIT_SOURCES = [
-	'apps/ergoptia/src/linux/ergopti-hotstrings.service',
+	`apps/ergoptia/src/linux/${COMMAND}.service`,
 	'apps/ergoptia/src/linux/install.sh',
 	'tools/build/build-linux-deb.sh',
 	'tools/build/build-linux-rpm.sh',
@@ -321,7 +323,10 @@ const UNIT_SOURCES = [
 
 // An ExecStart launches the ergopti daemon when it points at the daemon launcher
 // or the wrapper.
-const DAEMON_EXEC_RE = /^ExecStart=(?<cmd>\S*(?:ergopti-hotstrings|\/ergopti))(?<args>.*)$/gm;
+const DAEMON_EXEC_RE = new RegExp(
+	String.raw`^ExecStart=(?<cmd>\S*(?:ergopti-hotstrings|/${COMMAND}?))(?<args>.*)$`,
+	'gm'
+);
 
 let daemonExecStartsFound = 0;
 
@@ -452,7 +457,7 @@ if (
 //
 // ROOT CAUSE ENCODED: six unit definitions lived in five files and disagreed on
 // three things at once — the unit's NAME (ergopti.service vs
-// ergopti-hotstrings.service), its ExecStart (/usr/bin vs ~/.local/bin) and its
+// the canonical one), its ExecStart (/usr/bin vs ~/.local/bin) and its
 // WantedBy (default.target vs graphical-session.target). A user who installed
 // the .deb and then ran install.sh ended up with TWO enabled units, both
 // grabbing the keyboard, and neither knew about the other.
@@ -466,7 +471,11 @@ if (
 //     under Wayland, and silently right often enough that only the users who
 //     switch ever see the bug.
 
-const CANONICAL_UNIT_NAME = 'ergopti-hotstrings.service';
+const CANONICAL_UNIT_NAME = `${COMMAND}.service`;
+// The unit's name up to 1.2.x: a package links it to the unit, the installer
+// ends it. A line that writes or enables it would make a second daemon.
+const FORMER_UNIT_NAME = 'ergopti-hotstrings.service';
+const MAKES_A_UNIT = /\benable\b|\brestart\b|\bstart\b|\bmv\b|\binstall -|>\s*"/;
 
 let unitBlocksSeen = 0;
 
@@ -478,6 +487,9 @@ for (const rel of UNIT_SOURCES) {
 	// Any other .service filename is a second unit by definition.
 	for (const m of src.matchAll(/([A-Za-z0-9_.-]+)\.service\b/g)) {
 		const name = m[1] + '.service';
+		const lineStart = src.lastIndexOf('\n', m.index) + 1;
+		const line = src.slice(lineStart, src.indexOf('\n', m.index));
+		if (name === FORMER_UNIT_NAME && !MAKES_A_UNIT.test(line)) continue;
 		if (name !== CANONICAL_UNIT_NAME) {
 			errors.push(
 				`${rel}: names "${name}" — there is one unit, ${CANONICAL_UNIT_NAME}. ` +
@@ -522,11 +534,13 @@ for (const rel of UNIT_SOURCES) {
 	if (!fs.existsSync(full)) continue;
 	const src = fs.readFileSync(full, 'utf8');
 	// Anchored to a line start: install.sh does not declare a unit, it rewrites
-	// the ExecStart of the canonical ergopti-hotstrings.service (itself scanned
+	// the ExecStart of the canonical unit file (itself scanned
 	// here) with sed. Counting that sed expression as a unit let the kanata
 	// unit's own PartOf line satisfy the check in its place.
-	const daemonUnits = (src.match(/^ExecStart=\S*(?:ergopti-hotstrings|\/ergopti)\b/gm) || [])
-		.length;
+	const daemonUnits = (
+		src.match(new RegExp(String.raw`^ExecStart=\S*(?:ergopti-hotstrings|/${COMMAND}?)\b`, 'gm')) ||
+		[]
+	).length;
 	const partOf = (src.match(/^PartOf=graphical-session\.target$/gm) || []).length;
 	if (daemonUnits > 0 && partOf < daemonUnits) {
 		errors.push(

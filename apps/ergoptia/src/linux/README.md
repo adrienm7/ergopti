@@ -62,7 +62,7 @@ linux/
   ui/                         webkit_host.lua (WebKitGTK page builder)
   install.sh                  Standalone installer (apt/dnf/pacman)
   uninstall.sh                Removes an owned installation; preserves personal data
-  ergopti-hotstrings.service  systemd user unit
+  ergoptia.service            systemd user unit
   bin/
     ergopti-hotstrings        Shell wrapper (sets LUA_PATH, checks deps)
   _generated/                 Codegen output
@@ -111,7 +111,7 @@ luajit ergopti_hotstrings.lua --dry-run --verbose
 `bash tools/dev/run-linux-dev.sh` (from the clone root, or `npm run dev:linux`)
 runs this tree through `install/launch.sh`, the packages' entry point, with the
 tray, the same config folder and the native archive backend built into `bin/`.
-It stops an installed `ergopti-hotstrings` user unit first. A saved `.lua` of
+It stops an installed `ergoptia` user unit first. A saved `.lua` of
 the driver or of `_shared` restarts the daemon, and so does the tray's
 Reload; the updater stays off. See `apps/ergoptia/docs/design/developer-mode.md`.
 

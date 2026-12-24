@@ -5385,8 +5385,8 @@ jobs:
           export HOME=/tmp/ergopti-home
           FAIL=0
           # The wrapper is what a user types. Without it nothing else matters.
-          if [ ! -x "$HOME/.local/bin/ergopti-hotstrings" ]; then
-            echo "::error::no executable at ~/.local/bin/ergopti-hotstrings"
+          if [ ! -x "$HOME/.local/bin/ergoptia" ]; then
+            echo "::error::no executable at ~/.local/bin/ergoptia"
             FAIL=1
           fi
           # The driver root and the shared tree must be SIBLINGS: core/fs/engine/paths.lua
@@ -5521,6 +5521,7 @@ jobs:
                    /usr/lib/ergopti/core/fs/engine/paths.lua \
                    /usr/lib/ergopti/_shared/core/logger/engine/shim.lua \
                    /usr/lib/ergopti/_shared/core/i18n/data/locales/en.json \
+                   /usr/lib/systemd/user/ergoptia.service \
                    /usr/lib/systemd/user/ergopti-hotstrings.service; do
               if [ ! -e "$f" ]; then
                   echo "::error::the package did not install $f"
@@ -5827,7 +5828,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          launcher="$HOME/.local/bin/ergopti-hotstrings"
+          launcher="$HOME/.local/bin/ergoptia"
           if [ ! -x "$launcher" ]; then
               echo "::error::install.sh left no executable launcher at $launcher"
               ls -la "$HOME/.local/bin" || true

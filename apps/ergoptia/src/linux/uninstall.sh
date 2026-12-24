@@ -11,7 +11,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-source "$SCRIPT_DIR/install/desktop_entry.sh"
+source "$SCRIPT_DIR/install/startup/desktop_entry.sh"
 # Load the complete catalogue before uninstallation retires its owned files.
 source "$SCRIPT_DIR/install/messages.sh"
 PREFIX="${HOME:+${HOME}/.local}"
@@ -476,7 +476,13 @@ case "$PREFIX" in
 	/|/usr|/usr/local|/app|/nix|/nix/*) ergopti_msg uninstall.system_prefix >&2; exit 1 ;;
 esac
 LIBRARY="$PREFIX/lib/ergopti"
-WRAPPER="$PREFIX/bin/ergopti-hotstrings"
+# The command, its unit and its login entry were named ergopti-hotstrings up to
+# 1.2.x; public_names.sh keeps that command and that unit beside the new ones.
+FORMER_WRAPPER="$PREFIX/bin/ergopti-hotstrings"
+WRAPPER="$PREFIX/bin/ergoptia"
+if [ ! -e "$WRAPPER" ] && [ ! -L "$WRAPPER" ]; then
+	WRAPPER="$FORMER_WRAPPER"
+fi
 if [ -L "$LIBRARY" ] || [ -L "$WRAPPER" ] || [ ! -f "$LIBRARY/linux/ergopti_hotstrings.lua" ] \
 	|| [ ! -f "$LIBRARY/_shared/core/i18n/data/locales/en.json" ] || [ ! -f "$WRAPPER" ]; then
 	ergopti_msg uninstall.incomplete_installation >&2
@@ -513,22 +519,27 @@ while [ "$ancestor" != / ]; do
 	[ -n "$ancestor" ] || ancestor=/
 done
 MANIFEST="$LIBRARY/.ergopti-owned-files"
-UNIT="$CONFIG_ROOT/systemd/user/ergopti-hotstrings.service"
-AUTOSTART="$CONFIG_ROOT/autostart/ergopti-hotstrings.desktop"
+FORMER_UNIT="$CONFIG_ROOT/systemd/user/ergopti-hotstrings.service"
+SERVICE="$CONFIG_ROOT/systemd/user/ergoptia.service"
+FORMER_ENTRY="$CONFIG_ROOT/autostart/ergopti-hotstrings.desktop"
+LOGIN_ENTRY="$CONFIG_ROOT/autostart/ergoptia-standalone.desktop"
 [ -f "$MANIFEST" ] && [ ! -L "$MANIFEST" ] && [ -s "$MANIFEST" ] || { ergopti_msg uninstall.manifest_missing >&2; exit 1; }
 OWNED=()
 OWNED_DIGESTS=()
 RECEIPT_FILES=()
 RECEIPT_DIGESTS=()
-REMOVE_UNIT=false
+declare -A REMOVE_UNITS=()
 declare -A SEEN=()
 while IFS=$'\t' read -r digest relative || [ -n "$digest$relative" ]; do
 	[[ "$digest" =~ ^[0-9a-f]{64}$ ]] || { ergopti_msg uninstall.invalid_digest >&2; exit 1; }
 	case "$relative" in
 		linux/*|_shared/*|bin/ergopti-hotstrings) owned="$LIBRARY/$relative" ;;
-		@wrapper) owned="$WRAPPER" ;;
-		@unit) owned="$UNIT" ;;
-		@autostart) owned="$AUTOSTART" ;;
+		@wrapper) owned="$FORMER_WRAPPER" ;;
+		@command) owned="$PREFIX/bin/ergoptia" ;;
+		@unit) owned="$FORMER_UNIT" ;;
+		@service) owned="$SERVICE" ;;
+		@autostart) owned="$FORMER_ENTRY" ;;
+		@login) owned="$LOGIN_ENTRY" ;;
 		*) ergopti_msg uninstall.invalid_path >&2; exit 1 ;;
 	esac
 	case "/$relative/" in
@@ -557,11 +568,11 @@ for position in "${!RECEIPT_FILES[@]}"; do
 	if [ "${FILE_DIGESTS[$position]}" = "${RECEIPT_DIGESTS[$position]}" ]; then
 		OWNED+=("${RECEIPT_FILES[$position]}")
 		OWNED_DIGESTS+=("${RECEIPT_DIGESTS[$position]}")
-		if [ "${RECEIPT_FILES[$position]}" = "$UNIT" ]; then REMOVE_UNIT=true; fi
+		REMOVE_UNITS["${RECEIPT_FILES[$position]}"]=1
 	fi
 done
 
-for entry in "$UNIT" "$AUTOSTART"; do
+for entry in "$FORMER_UNIT" "$SERVICE" "$FORMER_ENTRY" "$LOGIN_ENTRY"; do
 	if admit_source_path "$entry"; then :
 	else
 		admission_status=$?
@@ -576,27 +587,36 @@ for entry in "$UNIT" "$AUTOSTART"; do
 		uninstall_invalid_source "$entry"
 		exit 1
 	fi
-	if ! grep -Fq "$WRAPPER --tray" "$entry" \
-		&& ! grep -Fxq "$(ergopti_desktop_exec "$WRAPPER")" "$entry" \
-		&& ! grep -Fxq "$(ergopti_systemd_exec "$WRAPPER")" "$entry"; then
+	entry_owned=false
+	for launcher in "$WRAPPER" "$FORMER_WRAPPER"; do
+		if grep -Fq "$launcher --tray" "$entry" \
+			|| grep -Fxq "$(ergopti_desktop_exec "$launcher")" "$entry" \
+			|| grep -Fxq "$(ergopti_systemd_exec "$launcher")" "$entry"; then entry_owned=true; fi
+	done
+	if ! "$entry_owned"; then
 		ergopti_msg uninstall.foreign_startup_entry "$entry" >&2
 		exit 1
 	fi
 done
-if [ -f "$UNIT" ] && ! "$REMOVE_UNIT"; then
-	ergopti_msg uninstall.service_refused >&2
-	exit 1
-fi
+UNITS=()
+for entry in "$FORMER_UNIT" "$SERVICE"; do
+	[ -f "$entry" ] || continue
+	if [ -z "${REMOVE_UNITS[$entry]:-}" ]; then
+		ergopti_msg uninstall.service_refused >&2
+		exit 1
+	fi
+	UNITS+=("${entry##*/}")
+done
 if "$CHECK_ONLY"; then exit 0; fi
 SNAPSHOT_SOURCES=("${OWNED[@]}" "$MANIFEST")
 manifest_digest="$(sha256sum < "$MANIFEST")"
 SNAPSHOT_DIGESTS=("${OWNED_DIGESTS[@]}" "${manifest_digest%% *}")
 prepare_uninstall_snapshots
 stopped_unit=false
-if [ -f "$UNIT" ] && command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+if [ "${#UNITS[@]}" -gt 0 ] && command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
 	# The service may own the singleton lock itself. Stop it first, but do not
 	# change its enabled preference until removal can acquire that lock.
-	systemctl --user stop ergopti-hotstrings.service
+	for unit in "${UNITS[@]}"; do systemctl --user stop "$unit"; done
 	stopped_unit=true
 fi
 # A terminal-launched daemon is not owned by systemd. Hold the same singleton
@@ -624,7 +644,7 @@ else
 	exit "$lock_status"
 fi
 if "$stopped_unit"; then
-	systemctl --user disable ergopti-hotstrings.service
+	for unit in "${UNITS[@]}"; do systemctl --user disable "$unit"; done
 fi
 # The desktop focus integration lives in the XDG data folder, outside the
 # manifest; its helper removes only the folders it wrote. Run it while the

@@ -1,10 +1,9 @@
-# apps/ergoptia/src/linux/ergopti-hotstrings.service
+# apps/ergoptia/src/linux/ergoptia.service
 #
 # THE systemd user unit for the daemon. Every packager installs this exact
 # content: install.sh, the .deb, the .rpm and the PKGBUILD each carried their
-# own copy, and the six copies disagreed on the unit's NAME (ergopti-hotstrings
-# vs ergopti), on its ExecStart (~/.local/bin vs /usr/bin) and on its WantedBy
-# (graphical-session vs default). A user who installed the .deb and then ran
+# own copy, and the six copies disagreed on the unit's NAME, on its ExecStart
+# (~/.local/bin vs /usr/bin) and on its WantedBy (graphical-session vs default). A user who installed the .deb and then ran
 # install.sh ended up with two enabled units, both grabbing the keyboard.
 #
 # A USER unit, not a system one: the daemon reads the session's input devices,
@@ -12,14 +11,14 @@
 # that is meaningful outside the user's own session.
 #
 # Manual install:
-#   cp ergopti-hotstrings.service ~/.config/systemd/user/
+#   cp ergoptia.service ~/.config/systemd/user/
 #   systemctl --user daemon-reload
-#   systemctl --user enable --now ergopti-hotstrings
+#   systemctl --user enable --now ergoptia
 #
 # install.sh does this automatically.
 
 [Unit]
-Description=Ergopti — expansion de texte et métriques clavier (LuaJIT)
+Description=Ergoptia — expansion de texte et métriques clavier (LuaJIT)
 Documentation=https://github.com/adrienm7/ergopti
 
 # PartOf as well as After. Without it the daemon outlives the graphical session
@@ -44,7 +43,7 @@ StartLimitBurst=5
 [Service]
 Type=simple
 # The wrapper sets LUA_PATH and exec's luajit.
-ExecStart=%h/.local/bin/ergopti-hotstrings --tray
+ExecStart=%h/.local/bin/ergoptia --tray
 # Restart on transient failures (the device not yet enumerated at login, etc.).
 Restart=on-failure
 RestartSec=3s

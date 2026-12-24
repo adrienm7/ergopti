@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2416,
-		"total": 14422,
-		"app": 13781,
-		"reverse_dns": 226,
+		"files": 2405,
+		"total": 14186,
+		"app": 13547,
+		"reverse_dns": 224,
 		"lab": 415
 	},
 	"files": {
@@ -37,10 +37,6 @@
 		},
 		".github/workflows/accessibility.yml": {
 			"app": 2
-		},
-		".github/workflows/ci-linux.yml": {
-			"app": 215,
-			"reverse_dns": 2
 		},
 		".github/workflows/ci-macos.yml": {
 			"app": 73,
@@ -611,9 +607,6 @@
 		"apps/ergoptia/src/linux/install/config_home.sh": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/install/desktop_entry.sh": {
-			"app": 1
-		},
 		"apps/ergoptia/src/linux/install/layout_registry.sh": {
 			"app": 1
 		},
@@ -627,12 +620,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/install/standalone_launcher.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/install/start_at_login.sh": {
-			"app": 5
-		},
-		"apps/ergoptia/src/linux/install/stop_sessions.sh": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/install/xkb_helpers.sh": {
@@ -863,22 +850,7 @@
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_encryptor.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_keep_awake_logind.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_linux_dev_mode.sh": {
-			"app": 1
-		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_release_notes.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_take_note.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_update_restart_watcher.sh": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_wpm_ordering.sh": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/tray_panel.py": {
@@ -4764,9 +4736,6 @@
 		"tools/dev/install-macos-dev-prerelease.sh": {
 			"app": 5
 		},
-		"tools/dev/linux-field-diagnostics.sh": {
-			"app": 1
-		},
 		"tools/dev/linux-field-run.sh": {
 			"app": 6
 		},
@@ -4781,9 +4750,6 @@
 		},
 		"tools/dev/remove_ahk_personal_configuration.js": {
 			"app": 1
-		},
-		"tools/dev/run-linux-dev.sh": {
-			"app": 6
 		},
 		"tools/dev/run-macos-dev-app.sh": {
 			"app": 13

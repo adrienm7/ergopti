@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# apps/ergoptia/src/linux/install/desktop_entry.sh
+# apps/ergoptia/src/linux/install/startup/desktop_entry.sh
 #
 # Desktop Exec uses desktop-entry escaping, not shell quoting. Keep startup and
 # uninstall ownership checks on the same byte representation.
