@@ -867,7 +867,7 @@
 		},
 		{
 			"id": "ahk-home-row-live",
-			"ordinal": 989,
+			"ordinal": 990,
 			"name": "the home row modifiers of the real Windows driver type timed streams right, on the system layout and the emulated one",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-home-row-live.cjs"],
@@ -875,7 +875,7 @@
 		},
 		{
 			"id": "tools-behaviour",
-			"ordinal": 990,
+			"ordinal": 991,
 			"name": "the build, release, developer, site, benchmark and diagnostics scripts keep every behaviour their tests state",
 			"cmd": "node",
 			"args": ["tools/test/test-tools-behaviour.cjs"],

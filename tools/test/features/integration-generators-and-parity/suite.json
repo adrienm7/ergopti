@@ -125,6 +125,14 @@
 			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],
 			"repro": "npm run test:tools-codegen-behaviour",
 			"requires": ["lua", "luajit", "makensis", "python3", "symlink"]
+		},
+		{
+			"id": "generator-package",
+			"ordinal": 989,
+			"name": "@ergopti/generator converts a layout source and a KLC, writes the four keyboard DLL images, their C sources and installers, and reads an image back, each refusal by its code",
+			"cmd": "node",
+			"args": ["--test", "packages/layout/generator/tests/*/*/*.test.cjs"],
+			"repro": "npm run test:generator"
 		}
 	]
 }
