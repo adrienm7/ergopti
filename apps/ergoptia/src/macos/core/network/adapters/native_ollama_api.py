@@ -59,10 +59,8 @@ def listener(value):
         text = value[name]
         if (
             not isinstance(text, str)
-            or not text.isascii()
-            or not text.isdigit()
-            or len(text) > 20  # The largest uint64 has 20 decimal digits.
-            or str(int(text)) != text
+            # Canonical decimal; the largest uint64 has 20 digits.
+            or re.fullmatch(r"0|[1-9][0-9]{0,19}", text) is None
             or int(text) >= 1 << 64
         ):
             raise ENGINE.NativeHTTPError("protocol")
@@ -125,10 +123,6 @@ class NativeOllamaResponse(ENGINE.NativeHTTPResponse):
         self._device_expected, self._inode_expected = device, inode
         milliseconds = math.ceil(timeout * 1000) if timeout is not None else None
         idle_milliseconds = math.ceil(idle_timeout * 1000)
-        if (milliseconds is not None and milliseconds > (1 << 31) - 1) or idle_milliseconds > (
-            1 << 31
-        ) - 1:
-            raise ENGINE.NativeHTTPError("protocol")
         request = {
             "version": 1,
             "executable": executable,
@@ -211,22 +205,16 @@ class NativeOllamaResponse(ENGINE.NativeHTTPResponse):
         encoded = (
             json.dumps(request, separators=(",", ":"), ensure_ascii=True).encode("ascii") + b"\n"
         )
-        if not hasattr(self, "_open_wire"):
-            raise ENGINE.NativeHTTPError("unavailable")
-        options = {}
-        if (
-            register is not None
-            or absolute_deadline is not None
-            or progress is not None
-            or pre_acquire is not None
-        ):
-            options = dict(
-                register=register,
-                absolute_deadline=absolute_deadline,
-                progress=progress,
-                pre_acquire=pre_acquire,
-            )
-        tag, payload = self._open_wire(encoded, arguments, timeout, idle_timeout, **options)
+        tag, payload = self._open_wire(
+            encoded,
+            arguments,
+            timeout,
+            idle_timeout,
+            register=register,
+            absolute_deadline=absolute_deadline,
+            progress=progress,
+            pre_acquire=pre_acquire,
+        )
         try:
             if expected is None:
                 if tag != b"C":
