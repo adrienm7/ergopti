@@ -7704,7 +7704,7 @@
 						"name": "previewTypist",
 						"kind": "function",
 						"signature": "previewTypist(doc, platform)",
-						"description": "The preview's typist: the source's emulation table for one OS, performed\nby the shared web engine (LayoutSourceEmulation) on top of the native\ntyping `simulate` replays, as the ErgoptiPlus drivers perform it on top of\nthe installed .keylayout. Each call returns the entries the preview appends:\na native press `{code, held}`, an emulated `{text}`, or a shortcut `{label}`.",
+						"description": "The preview's typist: the source's emulation table for one OS, performed\nby the shared web engine (LayoutSourceEmulation) on top of the native\ntyping `simulate` replays, as the app's drivers perform it on top of\nthe installed .keylayout. Each call returns the entries the preview appends:\na native press `{code, held}`, an emulated `{text}`, or a shortcut `{label}`.",
 						"params": [
 							{
 								"name": "doc",
