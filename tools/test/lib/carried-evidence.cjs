@@ -23,8 +23,12 @@
 
 'use strict';
 
+const repoPaths = require('../../lib/repo-paths.cjs');
+
 // A change to one of these may move any verdict without any test naming it.
-const MOVES_EVERYTHING = /^(?:package-lock\.json|\.node-version|tools\/test\/run-[^/]+)$/;
+const MOVES_EVERYTHING = ['package-lock.json', '.node-version'];
+const RUNNERS = `${repoPaths.rel('tools.test')}/run-`;
+const movesEverything = (file) => MOVES_EVERYTHING.includes(file) || file.startsWith(RUNNERS);
 // A check that asks Git about commits: another commit is another answer.
 const READS_HISTORY =
 	/\bgit\w*\([^)\n]{0,80}'(?:log|merge-base|rev-list|for-each-ref)'|\['(?:log|merge-base|rev-list|for-each-ref)',\s*'-|git (?:log|merge-base|rev-list) |VERIFY_CHANGE_SCOPE|refs\/remotes\//;
@@ -49,7 +53,7 @@ function readsHistory(check, sourcesOf) {
  * @returns {(gate: string, unit: string) => boolean} gate is an evidence name.
  */
 function reachOf(files, selection, checks, { isAlwaysRun, ownerOf }) {
-	if (files.some((file) => MOVES_EVERYTHING.test(file))) return () => true;
+	if (files.some(movesEverything)) return () => true;
 	return (gate, unit) => {
 		if (gate === 'js') return checks.has(unit) || isAlwaysRun(unit);
 		const selected = selection.get(gate);
@@ -100,4 +104,37 @@ function createCarrier({ earlier, files, changedSince, reached }) {
 	};
 }
 
-module.exports = { createCarrier, reachOf, readsHistory };
+/**
+ * What createCarrier asks, answered by the planner's own selection.
+ * @param {object} planner checks (the JS inventory), sourcesOf, ownerOf (the gate that
+ *   covers another), and verify-change's changedFiles, diffTextReader, selectGates and
+ *   changeCheckIds.
+ * @returns {{changedSince: Function, reached: Function}}
+ */
+function selectionSince({ checks, sourcesOf, ownerOf, ...planner }) {
+	const isAlwaysRun = (id) => {
+		const check = checks.find((one) => one.id === id);
+		return !check || check.always === true || readsHistory(check, sourcesOf);
+	};
+	return {
+		changedSince(commit) {
+			try {
+				return planner.changedFiles(`${commit}..HEAD`);
+			} catch {
+				// The commit was rewritten away and collected: it proves nothing here.
+				return null;
+			}
+		},
+		reached(commit, changed) {
+			const changedText = planner.diffTextReader(`${commit}..HEAD`);
+			return reachOf(
+				changed,
+				planner.selectGates(changed, { changedText }),
+				planner.changeCheckIds(changed, changedText),
+				{ isAlwaysRun, ownerOf }
+			);
+		}
+	};
+}
+
+module.exports = { createCarrier, reachOf, readsHistory, selectionSince };

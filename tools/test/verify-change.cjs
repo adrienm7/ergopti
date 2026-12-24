@@ -38,7 +38,8 @@ const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
 const { ADDRESS_VARIABLE, hostJobs, startSlotServer } = require('./lib/job-slots.cjs');
 const { basePath, baselineContext, inDriver } = require('./lib/change-baseline.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
-const { createCarrier, reachOf, readsHistory } = require('./lib/carried-evidence.cjs');
+const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
+const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
@@ -1905,10 +1906,14 @@ function main() {
 						root: REPO_ROOT,
 						range,
 						files,
-						carrierOf: (earlier) => carrierFor(earlier, files)
+						carrierOf: (earlier) => createCarrier({ earlier, files, ...carriedSelection() })
 					});
 		const run = (selected) => runGates(selected, changeGates, diagnose, openBaseline(), evidence);
-		const outcome = afterStaticGates(gates, evidence, run);
+		const outcome = runStaticFirst(gates, {
+			isKept: evidence !== null,
+			always: Features.alwaysCheckIds(loadFeatureContext().inventory),
+			run
+		});
 		return outcome instanceof Promise
 			? outcome.then((code) => passed(code, gates.keys()))
 			: passed(outcome, gates.keys());
@@ -1920,78 +1925,17 @@ function main() {
 	}
 }
 
-/**
- * What the earlier commits this host verified still prove for HEAD.
- * @param {object[]} earlier Their evidence, newest first.
- * @param {string[]} files Changed files of the range under test.
- */
-function carrierFor(earlier, files) {
-	const { inventory } = loadFeatureContext();
-	const isAlwaysRun = (id) => {
-		const check = inventory.checks.find((one) => one.id === id);
-		return !check || check.always === true || readsHistory(check, checkSources);
-	};
-	const ownerOf = (gate) => GATE_COMMANDS[gate]?.coveredBy;
-	return createCarrier({
-		earlier,
-		files,
-		changedSince: (commit) => {
-			try {
-				return changedFiles(`${commit}..HEAD`);
-			} catch {
-				// The commit was rewritten away and collected: it proves nothing here.
-				return null;
-			}
-		},
-		reached: (commit, changed) => {
-			const changedText = diffTextReader(`${commit}..HEAD`);
-			return reachOf(
-				changed,
-				selectGates(changed, { changedText }),
-				changeCheckIds(changed, changedText),
-				{ isAlwaysRun, ownerOf }
-			);
-		}
+/** How carried-evidence.cjs asks what a commit's evidence still proves for HEAD. */
+const carriedSelection = () =>
+	selectionSince({
+		checks: loadFeatureContext().inventory.checks,
+		sourcesOf: checkSources,
+		ownerOf: (gate) => GATE_COMMANDS[gate]?.coveredBy,
+		changedFiles,
+		diffTextReader,
+		selectGates,
+		changeCheckIds
 	});
-}
-
-// The gates that only read text and end within seconds.
-const STATIC_GATES = ['format', 'ahk-encoding'];
-// The tests of a Lua driver that read its sources and start nothing.
-const isStaticTest = (file) => file.includes('/tests/meta/');
-
-/** What of the selected gates only reads the tree: a mistake there shows in a minute. */
-function staticPart(gates) {
-	const part = new Map();
-	for (const gate of STATIC_GATES) if (gates.has(gate)) part.set(gate, gates.get(gate));
-	const js = ['js', 'cross-cutting'].find((gate) => gates.has(gate));
-	const always = Features.alwaysCheckIds(loadFeatureContext().inventory);
-	if (js && (js === 'cross-cutting' || Array.isArray(gates.get(js).checks)))
-		part.set(js, { ...gates.get(js), checks: always });
-	for (const gate of BACKGROUND_GATES) {
-		const files = gates.get(gate)?.files?.filter(isStaticTest) ?? [];
-		if (files.length > 0) part.set(gate, { ...gates.get(gate), files });
-	}
-	return part;
-}
-
-/**
- * Runs the static part first and stops on its red: a file in the wrong folder once
- * showed after 50 minutes, behind every other gate. What it proves is evidence of
- * this commit, so the run that follows does not repeat it.
- * @param {Map<string, object>} gates Selected gates.
- * @param {object|null} evidence openEvidence() result; without one, nothing is kept.
- * @param {(gates: Map<string, object>) => number|Promise<number>} run
- * @returns {number|Promise<number>} Exit status.
- */
-function afterStaticGates(gates, evidence, run) {
-	const first = evidence ? staticPart(gates) : new Map();
-	if (first.size === 0) return run(gates);
-	console.log('verify-change: what only reads the tree runs first, and stops the push alone.');
-	const then = (code) => (code === 0 ? run(gates) : code);
-	const outcome = run(first);
-	return outcome instanceof Promise ? outcome.then(then) : then(outcome);
-}
 
 /**
  * Prints the native CI lanes the pushed range will run, from the planner CI
@@ -2386,8 +2330,6 @@ module.exports = {
 	wasInterrupted,
 	judgeRed,
 	judgeLuaRed,
-	staticPart,
-	afterStaticGates,
 	basePath,
 	hasAhkFunctionDefinition,
 	checkTestsAreRegistered

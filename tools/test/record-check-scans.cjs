@@ -337,7 +337,7 @@ async function main() {
 			const { id } = next.check;
 			const entry = await entryOf(next.check, next.source, old[id]?.scans ?? [], entriesOf);
 			const unread = unrecordedModules(entry, checkSources(next.check), addedModules);
-			entries.set(id, unread.length > 0 ? { ...entry, unread } : entry);
+			entries.set(id, unread.length > 0 ? { ...entry, unread: unread.map(fromPlace) } : entry);
 		}
 	};
 	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));

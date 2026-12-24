@@ -377,7 +377,6 @@ async function siteSourceRun(run, plan, readApi) {
 		prefix + '/runs/' + number(run.id) + '/jobs?filter=latest',
 		'jobs'
 	);
-	const { SITE_CHAIN_JOB_NAMES } = module.exports;
 	for (const name of SITE_CHAIN_JOB_NAMES) {
 		const rows = jobs.filter((job) => job.name === name || job.name.startsWith(name + ' ('));
 		refuse(
@@ -775,8 +774,6 @@ module.exports = {
 	admitProducer,
 	producerConclusionAdmitted,
 	PRODUCER_CONCLUSIONS,
-	SITE_TEST_JOBS,
-	SITE_CHAIN_JOB_NAMES,
 	siteSourceRun,
 	verifyDownloaded,
 	selectionFromEvent,
