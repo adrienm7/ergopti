@@ -65,10 +65,7 @@ assert.equal(check.status, 0, `${check.stderr}${check.stdout}`);
 
 // Every language reads the same scenes, filled with the current names.
 const transcript = JSON.parse(
-	fs.readFileSync(
-		repoPaths.abs('site.routes', products.name('app', 'route'), 'film-captions.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('site', 'content/data/_generated/film-captions.json'), 'utf8')
 );
 assert.deepEqual(Object.keys(transcript).sort(), ['en', 'fr']);
 assert.equal(transcript.en.length, transcript.fr.length);

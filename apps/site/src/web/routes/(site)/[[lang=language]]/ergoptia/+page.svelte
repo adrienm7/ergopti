@@ -5,6 +5,7 @@
 	import Community from '#lib/components/site/Community.svelte';
 	import Downloads from '#lib/components/site/Downloads.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
+	import Film from '#lib/components/site/Film.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import MainDownload from '#lib/components/site/MainDownload.svelte';
@@ -32,6 +33,15 @@
 	</div>
 </div>
 <AppPages />
+
+<Section
+	id="film"
+	kicker={t('app.film.kicker')}
+	title={t('app.film.title')}
+	lead={t('app.film.lead')}
+>
+	<Film />
+</Section>
 
 <Section
 	id="expansion"

@@ -133,6 +133,7 @@ function checkScripts() {
 			'site/Downloads.svelte: <script type="module" src={asset(\'js/downloads.js\')}>',
 			'site/EntryFinder.svelte: <script type="module" src={asset(\'js/find.js\')}>',
 			'site/FileSteps.svelte: <script type="module" src={asset(\'js/downloads.js\')}>',
+			'site/Film.svelte: <script type="module" src={asset(\'js/film.js\')}>',
 			'site/LayeredBoard.svelte: <script type="module" src={asset(\'js/board.js\')}>',
 			'site/LinuxChooser.svelte: <script type="module" src={asset(\'js/downloads.js\')}>',
 			'site/LinuxChooser.svelte: <script type="module" src={asset(\'js/distribution.js\')}>',

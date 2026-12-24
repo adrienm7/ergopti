@@ -274,6 +274,58 @@ async function exerciseLegalPages(page, address) {
 	}
 }
 
+/**
+ * The film: nothing of it is fetched before a click, which puts a captioned player in the
+ * poster's place; a release without a film gives the poster back and says so.
+ */
+async function exerciseFilm(page, address) {
+	const asked = [];
+	let filmAsked;
+	const film404 = new Promise((resolve) => {
+		filmAsked = resolve;
+	});
+	page.on('request', (request) => {
+		if (/\.(?:mp4|vtt)$/.test(new URL(request.url()).pathname)) asked.push(request.url());
+	});
+	// Held until the player is checked: its answer takes the player away.
+	await page.route('**/*.mp4', (route) => {
+		filmAsked(() => route.fulfill({ status: 404, body: '' }));
+	});
+	await page.goto(`${address}/fr${APP}`, { waitUntil: 'networkidle' });
+	const link = page.locator('.film a');
+	await link.scrollIntoViewIfNeeded();
+	const film = await link.getAttribute('href');
+	assert.deepEqual(asked, [], 'Nothing of the film is fetched before a click');
+	await link.click();
+	const video = page.locator('.film video');
+	await video.waitFor();
+	const state = await video.evaluate((element) => ({
+		src: element.src,
+		controls: element.controls,
+		name: element.getAttribute('aria-label'),
+		focused: document.activeElement === element,
+		tracks: [...element.querySelectorAll('track')].map((track) => [track.srclang, track.default])
+	}));
+	assert.deepEqual(
+		{ ...state, name: Boolean(state.name) },
+		{
+			src: film,
+			controls: true,
+			name: true,
+			focused: true,
+			tracks: [
+				['en', false],
+				['fr', true]
+			]
+		},
+		'The player has its name, its controls and the captions of the page'
+	);
+	const answer = await film404;
+	await answer();
+	await link.waitFor();
+	assert.notEqual(await page.locator('.film [role=status]').textContent(), '', 'The lack is said');
+}
+
 async function exerciseLiveParts(page, origin, basePath) {
 	const address = origin + basePath;
 	await exerciseTapHold(page, address);
@@ -281,6 +333,7 @@ async function exerciseLiveParts(page, origin, basePath) {
 	const context = await page.context().browser().newContext({ serviceWorkers: 'block' });
 	try {
 		await exerciseDownloads(await context.newPage(), address);
+		await exerciseFilm(await context.newPage(), address);
 	} finally {
 		await context.close();
 	}

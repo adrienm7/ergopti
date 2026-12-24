@@ -273,6 +273,15 @@
 			"lead": "Une application gratuite qui développe les abréviations, corrige les fautes de frappe et donne un second rôle aux touches. Dans tous les programmes, avec n’importe quelle disposition.",
 			"more": "Voir ce qu’elle fait"
 		},
+		"film": {
+			"kicker": "En images",
+			"title": "À voir en action.",
+			"lead": "Un film court, avec sous-titres. Il se charge au moment de le lancer, pas avant.",
+			"play": "Lancer le film",
+			"name": "Film de présentation d’{@app}, sous-titré",
+			"transcript": "Lire ce que montre le film",
+			"failed": "La dernière version n’a pas encore de film. Son texte est ci-dessous."
+		},
 		"expansion": {
 			"kicker": "Abréviations",
 			"title": "Quelques lettres. Une phrase entière.",

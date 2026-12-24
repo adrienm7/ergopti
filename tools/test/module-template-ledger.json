@@ -43,7 +43,6 @@
 		"site:web/routes/{app.slug}/action-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/behavior-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/feature-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
-		"site:web/routes/{app.slug}/film-captions.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/input-inventory.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/routes/{app.slug}/menu-gaps.json": "The page imports its generated tables beside its own files; they move to _generated/ with the next change of that page.",
 		"site:web/static/img/apps/app-cloner.ico": "A public file: its folder is its URL, so it cannot sit in _generated/.",

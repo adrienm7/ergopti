@@ -42,6 +42,7 @@ const HOME_CARDS = Object.freeze([
 	['trainer', `${ROUTE.lab}/${products.name('trainer', 'route')}`]
 ]);
 const APP_SECTIONS = Object.freeze([
+	'film',
 	'expansion',
 	'taphold',
 	'features',
@@ -64,7 +65,7 @@ const PAGE_SCRIPTS = Object.freeze({
 	'/': ['find.js'],
 	'/search': ['search.js'],
 	[ROUTE.layout]: ['board.js'],
-	[ROUTE.app]: ['taphold.js', 'downloads.js']
+	[ROUTE.app]: ['film.js', 'taphold.js', 'downloads.js']
 });
 const STILL_MS = 1500;
 /** The pages with a wide table of named products. */

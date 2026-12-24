@@ -253,7 +253,7 @@ const GENERATORS = [
 		outputs: [
 			'{site_media}/film/captions.en.vtt',
 			'{site_media}/film/captions.fr.vtt',
-			`{site.routes}/${products.name('app', 'route')}/film-captions.json`
+			'{site}/content/data/_generated/film-captions.json'
 		]
 	},
 	{

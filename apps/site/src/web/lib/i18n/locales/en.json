@@ -273,6 +273,15 @@
 			"lead": "A free app that expands abbreviations, corrects typos and gives your keys a second role. It works in every program, on the layout you already use.",
 			"more": "See what it does"
 		},
+		"film": {
+			"kicker": "In motion",
+			"title": "See it at work.",
+			"lead": "A short film with captions. It loads when you play it, not before.",
+			"play": "Play the film",
+			"name": "Presentation film of {@app}, with captions",
+			"transcript": "Read what the film shows",
+			"failed": "The latest version has no film yet. Its text is below."
+		},
 		"expansion": {
 			"kicker": "Text expansion",
 			"title": "A few letters. A whole phrase.",

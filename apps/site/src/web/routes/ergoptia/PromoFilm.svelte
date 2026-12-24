@@ -29,7 +29,7 @@ FEATURES & RATIONALE:
 	import products from '#manifest/products.json';
 	import { getRelease } from '#lib/js/getGitHubRelease.js';
 	import { releaseMediaSource } from '#lib/releaseMedia.js';
-	import transcripts from './film-captions.json';
+	import transcripts from '../../content/data/_generated/film-captions.json';
 	import { i18n, t } from './i18n.svelte.js';
 
 	const MEDIUM = 'promo_film';
