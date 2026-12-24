@@ -802,6 +802,8 @@
 					const corpus = texts.find((item) => item.id === state.textId);
 					if (!corpus) throw Object.assign(new Error('no text'), { code: 'corpus_has_no_text' });
 					const source = await FILES.builtinText(corpus);
+					// Another drill was picked while the text loaded: name no source.
+					if (generation !== state.generation) return;
 					text = DRILLS.passage(source, { typable, random: Math.random, length: PASSAGE_LENGTH });
 					const node = $('tr-source');
 					node.hidden = false;
@@ -1517,7 +1519,10 @@
 			host.loadCorpus = (id) =>
 				request('studio_corpus', { id: String(id) }).then(() => {
 					if (!window.LAYOUT_ANALYSIS_CORPORA || !window.LAYOUT_ANALYSIS_CORPORA[id])
-						throw new Error(`typing trainer: the host ran no tables for the corpus ${id}`);
+						throw Object.assign(
+							new Error(`typing trainer: the host ran no tables for the corpus ${id}`),
+							{ code: 'corpus_tables_unavailable' }
+						);
 				});
 			if (data && data.corpus_text === true)
 				host.loadCorpusText = async (corpus) => {

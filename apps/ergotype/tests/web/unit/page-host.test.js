@@ -148,7 +148,7 @@ test('a host that refuses its tables is said, one that forgets them is not hidde
 	delete page.window.LAYOUT_ANALYSIS_CORPORA;
 	const none = loadCorpus(7);
 	answer({ request: 5, ok: true });
-	await assert.rejects(none, { message: missing });
+	await assert.rejects(none, { message: missing, code: 'corpus_tables_unavailable' });
 });
 
 test("the host's own functions are kept, and texts asked of it only when it has them", async () => {
@@ -350,6 +350,7 @@ test('an imported file becomes a layout of the list, trained at once', async () 
 	assert.equal(Object.hasOwn(page.saved(), 'layout'), false, 'a file is not there next time');
 	await importFile(page, 'other.toml');
 	assert.equal(page.$('tr-layout').value, 'import:2');
+	assert.equal(page.text('tr-board-title'), say('.board_title', { name: 'other.toml' }));
 	assert.deepEqual(listed(), [
 		say('.origin_imported'),
 		'import:1=mine.toml',
@@ -457,6 +458,9 @@ test("the editor's layouts lead the list, follow it and fall back to Ergopti", a
 	assert.deepEqual(listed(), [say('.origin_editor'), 'editor:draft=Draft 2', 'editor:other=Other']);
 	assert.equal(page.$('tr-layout').value, 'editor:draft');
 	assert.equal(page.board.updates.length, updates);
+	page.pick('tr-layout', 'editor:other');
+	assert.equal(page.text('tr-board-title'), say('.board_title', { name: 'Other' }));
+	await settle();
 	// Closed: Ergopti is trained again. Anything but a list is an empty one.
 	await publish('closed');
 	assert.equal(page.$('tr-layout').children.length, 3);

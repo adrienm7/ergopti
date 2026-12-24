@@ -15,23 +15,11 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { openPage, plain, say, settle } = require('./page-fixture.cjs');
+const { openPage, plain, say, sayNext, settle } = require('./page-fixture.cjs');
 
 // How long a wrong key waits for a driver's Backspace, and a key stays lit.
 const REPLACE_MS = 60;
 const HIT_HOLD_MS = 120;
-
-/** The « Next » line of a character. */
-const next = (char, finger, level) =>
-	say('.next', { char, finger: say(`.finger.${finger}`), level: say(`.level.${level}`) });
-
-/** The classes the board was last asked to give each key. */
-function marks(page) {
-	const out = {};
-	for (const [code, key] of Object.entries(plain(page.drawn().keys)))
-		if (key.classes) out[code] = key.classes;
-	return out;
-}
 
 /** Types a wrong key and waits until the page says it, the key still held. */
 function wrong(page, code) {
@@ -56,7 +44,7 @@ test('a key types its layout character, whatever the system says it is', async (
 test('Shift, AltGr and Caps Lock reach their levels', async () => {
 	const page = await openPage({ text: 'Aæææ€Ax' });
 	page.down('KeyA', { shiftKey: true });
-	assert.equal(page.text('tr-next'), next('æ', 'lp', 'altgr'));
+	assert.equal(page.text('tr-next'), sayNext('æ', 'lp', 'altgr'));
 	// Windows holds Ctrl with AltGr.
 	page.down('KeyA', { altKey: true, ctrlKey: true });
 	page.down('KeyA', { mods: ['AltGraph'] });
@@ -102,6 +90,13 @@ test('a modifier alone types nothing and only Alt is kept from the browser', asy
 	assert.deepEqual(page.stats(), ['0', '0', '100 %', '0', '0.0 s']);
 });
 
+test('Alt opens no browser menu while the system text is read either', async () => {
+	const page = await openPage({ text: 'ab.', prefs: { native: true } });
+	assert.equal(page.down('AltRight').defaultPrevented, true);
+	assert.equal(page.down('AltLeft').defaultPrevented, true);
+	assert.equal(page.down('ShiftLeft').defaultPrevented, false);
+});
+
 test("the browser's own keys are left to it", async () => {
 	const page = await openPage({ text: 'ab.' });
 	for (const [code, how] of [
@@ -136,22 +131,22 @@ test('no key is read before a text is there', async () => {
 
 test('a dead key waits, then composes; the next stroke follows it', async () => {
 	const page = await openPage({ text: 'êa.' });
-	assert.equal(page.text('tr-next'), next('ê', 'rm', 'base'));
+	assert.equal(page.text('tr-next'), sayNext('ê', 'rm', 'base'));
 	page.paint();
-	assert.deepEqual(marks(page), { KeyK: ['tr-next-key'] });
+	assert.deepEqual(page.marks(), { KeyK: ['tr-next-key'] });
 	page.press('KeyK');
 	assert.deepEqual(page.progress(), ['', '', 'ê', 'a.']);
-	assert.equal(page.text('tr-next'), next('ê', 'lm', 'base'));
+	assert.equal(page.text('tr-next'), sayNext('ê', 'lm', 'base'));
 	page.paint();
 	assert.equal(page.drawn().deadKey, '^');
-	assert.deepEqual(marks(page), { KeyD: ['tr-next-key'] });
+	assert.deepEqual(page.marks(), { KeyD: ['tr-next-key'] });
 	page.press('KeyD');
 	page.paint();
 	assert.equal(page.progress()[0], 'ê');
 	assert.equal(page.drawn().deadKey, null);
 	// A dead key opened for a plain character leaves that character's own key next.
 	page.press('KeyK');
-	assert.equal(page.text('tr-next'), next('a', 'lp', 'base'));
+	assert.equal(page.text('tr-next'), sayNext('a', 'lp', 'base'));
 });
 
 test('a text started again forgets the dead key that waited', async () => {
@@ -201,7 +196,7 @@ test('Enter starts a new text once the text is over, by any of its keys', async 
 		page.$('tr-drill').focus();
 		await settle();
 		assert.deepEqual(page.progress(), ['', '', 's', 'a.']);
-		assert.equal(page.document.activeElement, page.field());
+		assert.equal(page.holder(), 'tr-input');
 	}
 });
 
@@ -212,7 +207,7 @@ test('once the text is over, keys and text change nothing', async () => {
 	page.paint();
 	assert.deepEqual(page.progress(), ['ab', '', '', '']);
 	assert.equal(page.text('tr-next'), say('.finished'));
-	assert.deepEqual(marks(page), {});
+	assert.deepEqual(page.marks(), {});
 	const stats = page.stats();
 	assert.equal(page.down('KeyA').defaultPrevented, true);
 	assert.equal(page.down('KeyK').defaultPrevented, true);
@@ -234,7 +229,7 @@ test('Backspace erases a shown wrong character; its error stays', async () => {
 	assert.deepEqual(page.progress(), ['', 'es', 'a', 'b.']);
 	assert.equal(page.text('tr-next'), say('.erase_first'));
 	page.paint();
-	assert.equal(marks(page).KeyA, undefined, 'the next key is Backspace, not the expected one');
+	assert.equal(page.marks().KeyA, undefined, 'the next key is Backspace, not the expected one');
 	page.clock.advance(500);
 	assert.equal(page.down('Backspace').defaultPrevented, true);
 	assert.deepEqual(page.progress(), ['', 'e', 'a', 'b.']);
@@ -243,7 +238,7 @@ test('Backspace erases a shown wrong character; its error stays', async () => {
 	page.down('Backspace', { repeat: true });
 	assert.deepEqual(page.progress(), ['', '', 'a', 'b.']);
 	assert.equal(page.stats()[3], '2');
-	assert.equal(page.text('tr-next'), next('a', 'lp', 'base'));
+	assert.equal(page.text('tr-next'), sayNext('a', 'lp', 'base'));
 });
 
 test('Backspace with nothing to erase leaves the text and the measures', async () => {
@@ -278,7 +273,7 @@ test('the system text is taken as it is, its Backspace too', async () => {
 	page.up('KeyD');
 	assert.equal(page.progress()[0], 'a');
 	page.paint();
-	assert.deepEqual(marks(page).KeyD, ['tr-key-right'], 'the pressed key lights, right');
+	assert.deepEqual(page.marks().KeyD, ['tr-key-right'], 'the pressed key lights, right');
 	page.clock.advance(200);
 	page.down('KeyA');
 	page.insert('x');
@@ -320,7 +315,7 @@ test('a composition is read once it ends, and nothing stays in the field', async
 	assert.equal(page.field().value, '');
 	assert.equal(page.progress()[0], 'ê');
 	page.paint();
-	assert.deepEqual(marks(page).KeyD, ['tr-key-right']);
+	assert.deepEqual(page.marks().KeyD, ['tr-key-right']);
 	// A composition given up types nothing.
 	page.clock.advance(300);
 	page.field().dispatch('compositionend', { data: '' });
@@ -347,7 +342,7 @@ test("a driver's text without a key is typed as it is under emulation", async ()
 	assert.equal(page.progress()[0], 'abes');
 	page.clock.advance(HIT_HOLD_MS);
 	page.paint();
-	assert.deepEqual(marks(page), { Period: ['tr-next-key'] }, 'no key is lit for it');
+	assert.deepEqual(page.marks(), { Period: ['tr-next-key'] }, 'no key is lit for it');
 });
 
 test('a wrong text without a key flashes and lights no key', async () => {
@@ -356,7 +351,7 @@ test('a wrong text without a key flashes and lights no key', async () => {
 	page.clock.advance(REPLACE_MS);
 	page.paint();
 	assert.equal(page.text('tr-announce'), say('.announce.error', { char: 'a' }));
-	assert.deepEqual(marks(page), { KeyA: ['tr-next-key'] });
+	assert.deepEqual(page.marks(), { KeyA: ['tr-next-key'] });
 	const before = page.board.updates.length;
 	page.clock.advance(HIT_HOLD_MS);
 	page.paint();
@@ -437,132 +432,9 @@ test('a space is said by its word and marked in the text', async () => {
 	page.press('KeyA');
 	assert.deepEqual(page.progress(), ['a', '', ' ', 'b.']);
 	assert.equal(page.$('tr-text').querySelector('mark').classList.contains('tr-space'), true);
-	assert.equal(page.text('tr-next'), next(say('.space'), 'lt', 'base'));
+	assert.equal(page.text('tr-next'), sayNext(say('.space'), 'lt', 'base'));
 	wrong(page, 'KeyD');
 	assert.equal(page.text('tr-announce'), say('.announce.error', { char: say('.space') }));
 	page.press('Space');
 	assert.equal(page.$('tr-text').querySelector('mark').classList.contains('tr-space'), false);
-});
-
-// ============================
-// ======= 6/ Board ===========
-// ============================
-
-test('the next line names the finger and level, or the character alone', async () => {
-	const page = await openPage({ text: 'Az\u2019.' });
-	assert.equal(page.text('tr-next'), next('A', 'lp', 'shift'));
-	page.paint();
-	assert.deepEqual(marks(page), {
-		KeyA: ['tr-next-key'],
-		ShiftLeft: ['keyviz-pressed'],
-		ShiftRight: ['keyviz-pressed']
-	});
-	page.down('KeyA', { shiftKey: true });
-	assert.equal(
-		page.text('tr-next'),
-		say('.next_unknown', { char: 'z' }),
-		'no finger is given its key'
-	);
-	page.press('IntlRo');
-	// The typographic apostrophe is typed by the plain one's key.
-	assert.equal(page.text('tr-next'), next('\u2019', 'rm', 'shift'));
-});
-
-test('the board is redrawn once after the text paints, for the latest stroke', async () => {
-	const page = await openPage({ text: 'abes.' });
-	page.paint();
-	const before = page.board.updates.length;
-	page.press('KeyA', 'KeyQ', 'KeyD');
-	assert.equal(page.board.updates.length, before);
-	page.clock.frame();
-	assert.equal(page.board.updates.length, before, 'the frame paints the text first');
-	page.clock.advance(0);
-	assert.equal(page.board.updates.length, before + 1);
-	const { options } = page.board.updates.at(-1);
-	assert.deepEqual(Object.keys(page.board.updates.at(-1)), ['options']);
-	assert.deepEqual(plain(options), {
-		slots: ['base', 'shift'],
-		keycap: true,
-		deadKey: null,
-		keys: {
-			KeyD: { classes: ['tr-key-right'] },
-			KeyS: { classes: ['tr-next-key'] },
-			Space: { caption: 'Ergopti' }
-		}
-	});
-	page.press('KeyS');
-	page.paint();
-	assert.equal(page.board.updates.length, before + 2, 'the next key draws again');
-});
-
-test('a key stays lit until shortly after its release', async () => {
-	const page = await openPage({ text: 'abes.' });
-	page.down('KeyA');
-	page.clock.advance(1000);
-	page.paint();
-	assert.deepEqual(marks(page).KeyA, ['tr-key-right'], 'held, it stays lit');
-	page.up('KeyJ');
-	page.clock.advance(HIT_HOLD_MS);
-	page.paint();
-	assert.deepEqual(marks(page).KeyA, ['tr-key-right'], 'another key is released');
-	page.up('KeyA');
-	page.clock.advance(HIT_HOLD_MS - 1);
-	page.paint();
-	assert.deepEqual(marks(page).KeyA, ['tr-key-right']);
-	page.clock.advance(1);
-	page.paint();
-	assert.deepEqual(marks(page), { KeyQ: ['tr-next-key'] });
-	page.up('KeyA');
-	assert.equal(page.clock.timers.size, page.clock.intervals(), 'nothing more to put out');
-});
-
-test('a key pressed while the last one goes out keeps its own light', async () => {
-	const page = await openPage({ text: 'abes.' });
-	page.press('KeyA');
-	page.clock.advance(HIT_HOLD_MS - 20);
-	page.down('KeyQ');
-	page.clock.advance(HIT_HOLD_MS);
-	page.paint();
-	assert.deepEqual(marks(page).KeyQ, ['tr-key-right']);
-});
-
-test('a wrong key lights wrong, until its release or shortly after', async () => {
-	const held = await openPage({ text: 'ab.' });
-	wrong(held, 'KeyD');
-	assert.deepEqual(marks(held), { KeyD: ['tr-key-wrong'], KeyA: ['tr-next-key'] });
-	held.clock.advance(1000);
-	held.paint();
-	assert.deepEqual(marks(held).KeyD, ['tr-key-wrong'], 'held, it stays lit');
-	held.up('KeyD');
-	held.clock.advance(HIT_HOLD_MS);
-	held.paint();
-	assert.equal(marks(held).KeyD, undefined);
-
-	// Released before it was judged: it is put out by itself.
-	const released = await openPage({ text: 'ab.' });
-	released.press('KeyD');
-	released.clock.advance(REPLACE_MS);
-	released.paint();
-	assert.deepEqual(marks(released).KeyD, ['tr-key-wrong']);
-	released.clock.advance(HIT_HOLD_MS);
-	released.paint();
-	assert.equal(marks(released).KeyD, undefined);
-
-	// A key whose release the field never hears, the focus gone elsewhere.
-	const left = await openPage({ text: 'ab.' });
-	left.down('KeyD');
-	left.$('tr-drill').focus();
-	left.clock.advance(REPLACE_MS + HIT_HOLD_MS);
-	left.paint();
-	assert.equal(marks(left).KeyD, undefined);
-});
-
-test('a key put out while a new text is written waits for it', async () => {
-	const page = await openPage({ text: 'ab.' });
-	page.press('KeyA');
-	page.click('tr-new');
-	page.clock.advance(HIT_HOLD_MS);
-	await settle();
-	page.paint();
-	assert.deepEqual(marks(page), { KeyA: ['tr-next-key'] });
 });
