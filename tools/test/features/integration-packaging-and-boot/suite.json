@@ -419,6 +419,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-public-names.cjs"],
 			"repro": "npm run test:linux-public-names"
+		},
+		{
+			"id": "macos-applescripts",
+			"ordinal": 993,
+			"name": "the bundled macOS apps run AppleScript the build compiled from their source, and none is committed",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-applescripts.cjs"],
+			"repro": "node tools/test/test-macos-applescripts.cjs"
 		}
 	]
 }

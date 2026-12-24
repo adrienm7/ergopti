@@ -2726,13 +2726,12 @@ baseline` line (item 38).
   threshold equal the key's own delay, else the global one (PAR-15).
   `thresholds_match` fails as `mismatch_<n>:<key id>:<actual>_not_<expected>`;
   a mismatch with green unit tests means a stale or rewritten deploy.
-- The collector's own `scpt_recompile` step (no app needed) rebuilds every
-  tracked `.scpt` whose `.applescript` decompiles differently
-  (`tools/dev/recompile-applescripts.py`): `scpt_recompiled:<n>`, or
-  `scpt_failed:<path>:<reason>` (`decompile_existing`, `osacompile_exit_<n>`,
-  `decompile_rebuilt`, `roundtrip_mismatch`) with the `.scpt` untouched. The
-  rebuilt files are committed on the field branch apart from the report:
-  cherry-pick that commit to the base, as only a Mac can compile them.
+- No compiled AppleScript is committed: the macOS build compiles each droplet's
+  `main.applescript` and proves the result comes from it
+  (`tools/build/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
+  compiles it in the clone. The committed Encryptor `main.scpt` predated the fix
+  of its source and still passed the password as an `openssl` argument.
+  `test-macos-applescripts.cjs` refuses a tracked `.scpt`.
 
 ## Keyboard input sources: read the state from a fresh process
 

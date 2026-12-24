@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2193,
-		"total": 10258,
-		"slash": 8801,
+		"files": 2192,
+		"total": 10256,
+		"slash": 8799,
 		"hop": 952,
 		"piecewise": 466,
 		"backslash": 39
@@ -3430,9 +3430,6 @@
 		"tools/dev/rank-graded-costs.cjs": {
 			"slash": 2
 		},
-		"tools/dev/recompile-applescripts.py": {
-			"slash": 1
-		},
 		"tools/dev/regen-staged.cjs": {
 			"hop": 1,
 			"slash": 6
@@ -6070,7 +6067,7 @@
 			"slash": 4
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
-			"slash": 39
+			"slash": 38
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {
 			"hop": 1

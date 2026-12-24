@@ -635,6 +635,7 @@
 		"test:metrics-formatter-reuse": "node ./tools/test/test-metrics-formatter-reuse.cjs",
 		"test:native-menu-flags": "node ./tools/test/test-native-menu-flags.cjs",
 		"test:native-missing-acl-is-empty": "node ./tools/test/test-native-missing-acl-is-empty.cjs",
+		"test:macos-applescripts": "node ./tools/test/test-macos-applescripts.cjs",
 		"test:macos-engine-folder-native-copies": "node ./tools/test/test-macos-engine-folder-native-copies.cjs",
 		"test:remap-runtime-sdk-roster": "node ./tools/test/test-remap-runtime-sdk-roster.cjs",
 		"test:action-catalogue-word-line-deletion": "node ./tools/test/test-action-catalogue-word-line-deletion.cjs",
