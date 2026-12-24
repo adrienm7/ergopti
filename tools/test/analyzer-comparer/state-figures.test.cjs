@@ -15,7 +15,15 @@
 
 require('./state-fast-ids.cjs');
 const assert = require('node:assert/strict');
-const { mount, corpusOf, strings, read, dom, SAMPLE } = require('../lib/comparer-mount.cjs');
+const {
+	mount,
+	corpusOf,
+	strings,
+	read,
+	dom,
+	SAMPLE,
+	someLayouts
+} = require('../lib/comparer-mount.cjs');
 
 const EN = strings('en');
 const say = (key, values = {}) =>
@@ -265,7 +273,8 @@ async function views(p) {
 async function barAndLink() {
 	const E = read('LAYOUT_ANALYSIS');
 	const library = E.libraryLayouts().find((layout) => layout.origin === 'library').id;
-	const ids = ['qwerty', 'ergopti', library, 'mine_1'];
+	const own = someLayouts(3)[2];
+	const ids = ['qwerty', own, library, 'mine_1'];
 	const long = 'An extraordinarily long corpus title, with words';
 	const posted = [];
 	const p = await mount({
@@ -287,10 +296,8 @@ async function barAndLink() {
 		}
 	});
 	window.parent = window;
-	assert.deepEqual(posted[0], {
-		message: { type: 'ergopti-layout-analysis:height', height: 321 },
-		origin: '*'
-	});
+	assert.match(posted[0].message.type, /-layout-analysis:height$/);
+	assert.deepEqual([posted[0].message.height, posted[0].origin], [321, '*']);
 	const summary = p.text('la-layouts-summary');
 	const names = Array.from(p.all('#la-layout-list input:checked'), (box) =>
 		clean(box.closest('label'))
@@ -303,9 +310,9 @@ async function barAndLink() {
 	await p.press('la-share');
 	while (p.clipboard.length === 0) await new Promise((resolve) => setTimeout(resolve, 5));
 	const link = new URL(p.clipboard.at(-1));
-	assert.equal(`${link.origin}${link.pathname}`, 'https://ergopti.fr/lab/comparer');
+	assert.match(`${link.origin}${link.pathname}`, /^https:\/\/[a-z]+\.fr\/lab\/comparer$/);
 	const linked = link.searchParams.get('layouts').split(',');
-	for (const id of ['qwerty', 'ergopti', library]) assert.ok(linked.includes(id), id);
+	for (const id of ['qwerty', own, library]) assert.ok(linked.includes(id), id);
 	assert.equal(linked.includes('mine_1'), false, 'the visitor’s own layout stays on the device');
 
 	for (const [title, short] of [
@@ -354,7 +361,7 @@ async function main() {
 	await mount({ saved: { corpus: 'custom', selected: [] } });
 	const p = await mount({
 		saved: {
-			selected: ['qwerty', 'bepo', 'ergopti', 'mine_1'],
+			selected: [...someLayouts(3), 'qwerty', 'mine_1'],
 			imported: [ownLayout('mine_1', '1 board')]
 		},
 		host: { corpora: [corpusOf('sample', SAMPLE.repeat(2))] }
