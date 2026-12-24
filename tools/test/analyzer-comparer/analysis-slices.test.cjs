@@ -17,7 +17,7 @@ const { mount, corpusOf, read } = require('../lib/comparer-mount.cjs');
 const h = require('./analysis-helpers.cjs');
 
 const say = h.stringsOf('en');
-const EIGHT = ['qwerty', 'azerty', 'bepo', 'ergol', 'ergopti', 'colemak', 'dvorak', 'canary'];
+const EIGHT = ['qwerty', 'azerty', 'bepo', 'ergol', 'aptv4', 'colemak', 'dvorak', 'canary'];
 const LIBRARY = [...EIGHT, 'engram', 'aptv3'];
 const CHART_MS = 110;
 
