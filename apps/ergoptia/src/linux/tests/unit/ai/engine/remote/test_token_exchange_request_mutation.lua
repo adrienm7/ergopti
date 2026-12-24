@@ -256,7 +256,9 @@ helpers.describe("Token exchange request: the signed assertion", function()
 			helpers.assert_eq({ Exchange.request(signing_auth(), signing_key(), 0) }, { nil, "the values disagree" })
 		end)
 	end)
+end)
 
+helpers.describe("Token exchange request: signer pauses and faults", function()
 	helpers.it("each pause of the signer ends one step", function()
 		local paused = 0
 		with_signer(function(_, _, pause)

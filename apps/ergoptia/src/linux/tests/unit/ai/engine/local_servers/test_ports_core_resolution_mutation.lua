@@ -138,16 +138,16 @@ end)
 -- =====================================
 -- =====================================
 
-helpers.describe("Settings-file port (ports-core-mutation)", function()
-	--- The record of a server whose settings file gave the port.
-	--- @param port number
-	--- @param path string
-	--- @return table result
-	local function from_config(port, path)
-		return { id = "srv", running = true, pids = { 7 }, port = port, source = "config", detail = path,
-			base_url = "http://127.0.0.1:" .. port .. "/v1" }
-	end
+--- The record of a server whose settings file gave the port.
+--- @param port number
+--- @param path string
+--- @return table result
+local function from_config(port, path)
+	return { id = "srv", running = true, pids = { 7 }, port = port, source = "config", detail = path,
+		base_url = "http://127.0.0.1:" .. port .. "/v1" }
+end
 
+helpers.describe("Settings-file port (ports-core-mutation)", function()
 	helpers.it("reads the dotted key of the file under the home folder", function()
 		local path = "/home/u/.srv/s.json"
 		local result, reads = resolve_running({ config_files = { config_with() } }, nil, { [path] = { server = { port = 8181 } } })
