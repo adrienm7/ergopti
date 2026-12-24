@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local Codec = require("core.text.engine.toml_codec")
+local FileSystem = require("core.fs.adapters.file_system")
 local Json = require("core.text.engine.json")
 local Outdated = require("settings.engine.migration.outdated")
 local Paths = require("core.fs.engine.paths")
@@ -16,10 +17,7 @@ local Settings = require("tap_hold.engine.home_row_settings")
 local M = {}
 
 local function read_shared(path)
-	local handle = assert(io.open(Paths.shared(path), "r"), "the shared file " .. path .. " is unreadable")
-	local text = handle:read("*a")
-	handle:close()
-	return text
+	return assert(FileSystem.read(Paths.shared(path)), "the shared file " .. path .. " is unreadable")
 end
 
 local function read_board()
