@@ -276,8 +276,10 @@ function M.resolve_prediction_overlap(buffer, pred_deletes, pred_to_type)
 		-- Characters after which a leading space on the prediction is redundant:
 		-- whitespace, apostrophes (contractions: "l'idée"), hyphens (compound
 		-- words: "anti-spam"), opening brackets (don't insert space inside them).
-		local ends_no_sep = b_last:match("[%s''%-%(%[]")
-			or b_last == "\194\160" or b_last == "\226\128\175"
+		-- The typographic apostrophe is compared whole: a byte class would match
+		-- other punctuation that shares its bytes.
+		local ends_no_sep = b_last:match("[%s'%-%(%[]")
+			or b_last == "\194\160" or b_last == "\226\128\175" or b_last == "\226\128\153"
 
 		-- Prediction starts with whitespace — detect to remove double-spaces.
 		local starts_with_space = is_spacing_character(p_first)
