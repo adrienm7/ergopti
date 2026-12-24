@@ -27,6 +27,15 @@ function M.register(helpers)
 				helpers.assert_eq(written, 0, "the unread file keeps its bytes")
 			end
 		end)
+
+		helpers.it("(toml-save-safety) keeps every key of a table named in two spellings", function()
+			local source = "[a]\nk = 1\n"
+			local prepared, detail, document = Writer.prepare_batch("/controlled/config.toml", {
+				{ section = "a", key = "x", value = "one" }, { section = "A", key = "y", value = "two" },
+			}, { read_with_status = function() return source, "ok" end })
+			helpers.assert_eq(prepared, true, tostring(detail))
+			helpers.assert_eq(document, '[a]\nx = "one"\ny = "two"\nk = 1\n', "both settings are saved, in the order asked")
+		end)
 	end)
 end
 
