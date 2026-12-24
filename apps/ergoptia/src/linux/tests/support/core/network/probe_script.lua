@@ -19,6 +19,35 @@ local ROOT = helpers.driver_root()
 --- The installed path of one probe script.
 local function script_path(name) return ROOT .. "/core/network/adapters/" .. name .. ".lua" end
 
+--- Doubles the modules a script loads, and returns the restorer.
+--- @param modules table name -> double, or false for a refused require
+--- @return function restore
+local function install(modules)
+	local names, preloads = {}, {}
+	for name in pairs(modules) do names[#names + 1], preloads[name] = name, package.preload[name] or false end
+	local restore, path = helpers.keep_loaded(names), package.path
+	for name, value in pairs(modules) do
+		package.loaded[name] = value or nil
+		if value == false then package.preload[name] = function() error("absent in this fixture") end end
+	end
+	return function()
+		restore()
+		for name, preload in pairs(preloads) do package.preload[name] = preload or nil end
+		package.path = path
+	end
+end
+
+--- Reads one probe script as the interpreter would.
+--- @param name string Script name.
+--- @param chunkname string|nil Another path the script believes it runs from.
+--- @return function chunk
+local function read(name, chunkname)
+	local file = assert(io.open(script_path(name), "rb"))
+	local source = file:read("*a")
+	file:close()
+	return assert(loadstring(source, chunkname or "@" .. script_path(name)))
+end
+
 --- Runs one probe script over doubles of its process ports. Its global writes stay
 --- in the case; package.path and every replaced module are put back.
 --- @param name string Script name.
@@ -49,21 +78,11 @@ function M.run(name, config)
 	for key, value in pairs(config.globals or {}) do globals[key] = value end
 	local modules = { [LOADER] = resolver }
 	for key, value in pairs(config.modules or {}) do modules[key] = value end
-	local file = assert(io.open(script_path(name), "rb"))
-	local source = file:read("*a")
-	file:close()
-	local chunk = assert(loadstring(source, config.chunkname or "@" .. script_path(name)))
-	setfenv(chunk, setmetatable(globals, { __index = _G }))
-	local saved, preloads, path = {}, {}, package.path
-	for key, value in pairs(modules) do
-		saved[key], preloads[key] = package.loaded[key] or false, package.preload[key] or false
-		package.loaded[key] = value or nil
-		if value == false then package.preload[key] = function() error("absent in this fixture") end end
-	end
+	local chunk = setfenv(read(name, config.chunkname), setmetatable(globals, { __index = _G }))
+	local restore = install(modules)
 	local ok, err = pcall(chunk)
 	outcome.path = package.path
-	package.path = path
-	for key in pairs(modules) do package.loaded[key], package.preload[key] = saved[key] or nil, preloads[key] or nil end
+	restore()
 	if not ok and err ~= EXIT then outcome.error = tostring(err) end
 	return outcome
 end

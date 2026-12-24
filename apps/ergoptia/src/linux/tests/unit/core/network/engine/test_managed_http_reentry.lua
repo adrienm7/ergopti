@@ -35,16 +35,14 @@ local FLOWS = {
 		answers = { moved, unrelayed, Ports.broken, moved, Ports.success } },
 }
 
---- Starts a flow and runs it to its end, interrupting it at one port call.
+--- Builds the coordinator a flow runs on; every port it adds tells its calls.
 --- @param flow table
---- @param at number|nil The port call to interrupt; none for a whole run.
---- @param interrupt function|nil Called with the run at that call.
---- @param options table|nil Request options over the flow's.
---- @return table run { state, coordinator, operation, results, started, total, hit, calls }
-local function play(flow, at, interrupt, options)
-	local run = { calls = 0, authorizations = 0, results = {}, ports = {} }
+--- @return table coordinator
+--- @return table state
+--- @return table waits The waits between two attempts, when the flow has some.
+local function build(flow)
 	local overrides, state = {}, nil
-	local hops, resumed
+	local hops, resumed = {}, { waits = {} }
 	if flow.redirect then
 		overrides.redirect, hops = Ports.redirects(function(input)
 			return input.result.status == 302 and Ports.follow(input, NEXT) or { action = "terminal" }
@@ -63,32 +61,32 @@ local function play(flow, at, interrupt, options)
 	if flow.prepared then
 		overrides.prepare_headers = function(token) state.event(state, "prepare headers"); return token end
 	end
-	run.coordinator, state = Ports.new(overrides)
-	run.state = state
-	if hops then hops.state = state end
-	if resumed then resumed.state = state end
+	local coordinator
+	coordinator, state = Ports.new(overrides)
+	hops.state, resumed.state = state, state
 	if flow.system then
 		state.route, state.choices, state.retry = { mode = "system" }, { { mode = "proxy" }, { mode = "direct" } }, true
 	end
-	--- Every transfer, lookup and wait started so far.
-	local function started()
-		return #state.proxies + #state.curls + (resumed and #resumed.waits or 0)
-	end
-	state.on_event = function(name, index)
-		run.calls, run.ports[index] = index, name
-		if index ~= at then return end
-		-- A child under construction is already counted.
-		run.hit, run.started = name, started()
-		interrupt(run)
-	end
+	return coordinator, state, resumed.waits
+end
+
+--- The request of a flow, and how its caller hands it over.
+--- @param flow table
+--- @param run table
+--- @param options table|nil Request options over the flow's.
+--- @return table request
+--- @return table more { done, admission }
+local function request_of(flow, run, options)
 	local request = { owner = Ports.OWNER, timeout_ms = 1000, owned_api = true, buffered = true, method = "GET" }
-	for name, value in pairs(flow.options or {}) do request[name] = value end
-	for name, value in pairs(options or {}) do request[name] = value end
+	for _, fields in ipairs({ flow.options or {}, options or {} }) do
+		for name, value in pairs(fields) do request[name] = value end
+	end
 	if flow.output then request.output_target = {} end
 	if flow.prepared then request.prepared_headers = {} end
-	local more = { done = function(result) run.results[#run.results + 1] = result end }
-	if flow.admitted then
-		more.admission = {
+	local state = run.state
+	return request, {
+		done = function(result) run.results[#run.results + 1] = result end,
+		admission = flow.admitted and {
 			prepare = function() state.event(state, "prepare"); return request, nil, {} end,
 			authorized = function()
 				run.authorizations = run.authorizations + 1
@@ -97,26 +95,53 @@ local function play(flow, at, interrupt, options)
 				if run.answer == "raise" then error("source") end
 				return run.answer
 			end,
-		}
+		} or nil,
+	}
+end
+
+--- Ends every running child once, as one turn of the native loop would.
+--- @param flow table
+--- @param run table
+local function turn(flow, run)
+	local state = run.state
+	if state.now >= LATE and state.deadlines[1] and not state.deadlines[1].settled then state.deadlines[1].expire() end
+	for _, item in ipairs(state.proxies) do if not item.settled then item.finish({ ok = true }) end end
+	for index, item in ipairs(state.curls) do
+		if not item.settled then
+			local result = (flow.answers[index] or Ports.success)()
+			item.logical(result)
+			item.finish(result)
+		end
+	end
+	for _, item in ipairs(run.waits) do if not item.settled then item.elapse() end end
+end
+
+--- Starts a flow and runs it to its end, interrupting it at one port call.
+--- @param flow table
+--- @param at number|nil The port call to interrupt; none for a whole run.
+--- @param interrupt function|nil Called with the run at that call.
+--- @param options table|nil Request options over the flow's.
+--- @return table run { state, coordinator, operation, results, started, total, hit, calls }
+local function play(flow, at, interrupt, options)
+	local run = { calls = 0, authorizations = 0, results = {}, ports = {} }
+	run.coordinator, run.state, run.waits = build(flow)
+	--- Every transfer, lookup and wait started so far.
+	local function started() return #run.state.proxies + #run.state.curls + #run.waits end
+	run.state.on_event = function(name, index)
+		run.calls, run.ports[index] = index, name
+		if index ~= at then return end
+		-- A child under construction is already counted.
+		run.hit, run.started = name, started()
+		interrupt(run)
 	end
 	--- Cancels as the adapter does: by owner while the operation is not yet returned.
 	function run.cancel()
 		if run.operation then run.operation:cancel() else run.coordinator.cancel(Ports.OWNER) end
 	end
-	run.operation = state.start(request, more)
-	-- Ends every running child in turn, as the native loop would.
+	run.operation = run.state.start(request_of(flow, run, options))
 	for _ = 1, 40 do
 		if run.operation:is_settled() and run.coordinator.is_active(Ports.OWNER) == false then break end
-		if state.now >= LATE and state.deadlines[1] and not state.deadlines[1].settled then state.deadlines[1].expire() end
-		for _, item in ipairs(state.proxies) do if not item.settled then item.finish({ ok = true }) end end
-		for index, item in ipairs(state.curls) do
-			if not item.settled then
-				local result = (flow.answers[index] or Ports.success)()
-				item.logical(result)
-				item.finish(result)
-			end
-		end
-		for _, item in ipairs(resumed and resumed.waits or {}) do if not item.settled then item.elapse() end end
+		turn(flow, run)
 	end
 	run.total = started()
 	return run
