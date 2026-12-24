@@ -586,3 +586,11 @@ test('a host with no configuration in force may send null', () => {
 	toPage(page);
 	assert.equal(page.el('page-yes').checked, false);
 });
+
+// The button is in the markup before the host answers « ready »
+test('a click on the next button before initData does nothing', () => {
+	const page = load();
+	page.taken();
+	page.el('btn-next').fire('click');
+	assert.deepEqual(page.messages, []);
+});

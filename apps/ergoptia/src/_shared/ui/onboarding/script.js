@@ -1322,6 +1322,8 @@ function _pageComplete(page) {
 }
 
 document.getElementById('btn-next').addEventListener('click', function () {
+	// Before initData there are no pages yet: the steps cannot be computed
+	if (!_capabilities) return;
 	var step = _steps[_stepIndex];
 	if (_configPending && _pageAt(_stepIndex)) return;
 	if (step === STEP_LANGUAGE) {
