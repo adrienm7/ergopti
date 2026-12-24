@@ -916,11 +916,18 @@ async function main(args = process.argv.slice(2)) {
 	const [site, basePath] = [path.resolve(args[0]), args[1]];
 	assert.ok(basePath === '' || basePath === '/dev', 'Unknown site base path');
 	const playwright = require('playwright');
-	for (const name of ['chromium', 'webkit']) {
-		// Every failure of the walk names its engine, not only the redirects'.
-		console.log('Site structure: ' + name + ' under "' + basePath + '"');
-		await runEngine(playwright[name], site, basePath);
-	}
+	// Side by side: each engine serves the site for itself and uses one core.
+	const walks = await Promise.allSettled(
+		['chromium', 'webkit'].map((name) =>
+			runEngine(playwright[name], site, basePath).catch((cause) => {
+				// Every failure of the walk names its engine, not only the redirects'.
+				throw new Error(`${name} under "${basePath}": ${cause.message}`, { cause });
+			})
+		)
+	);
+	const failures = walks.flatMap(({ reason }) => reason ?? []);
+	if (failures.length > 0)
+		throw new AggregateError(failures, failures.map((failure) => failure.message).join('\n'));
 	console.log(
 		'Site structure: home, menu, version selector, section pages and former addresses PASS on desktop and phone in Chromium and WebKit.'
 	);
