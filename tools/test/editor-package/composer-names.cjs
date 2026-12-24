@@ -62,4 +62,52 @@ for (const text of ['valueOf', 'toString', 'constructor']) {
 	assert.deepEqual(built([source], {}).keys.KeyB.base, { output: 'name' });
 }
 
+// ===================================
+// ======= 2/ Renamed dead keys =======
+// ===================================
+
+/** A source whose A key is one dead key whose terminator is `alone`. */
+const deadSource = (id, action, state, alone) =>
+	parse(id, {
+		sets: oneMap(`<key code="0" action="${action}"/>`),
+		actions: `<action id="${action}"><when state="none" next="${state}"/></action>`,
+		terminators: `<when state="${state}" output="${alone}"/>`
+	});
+/** The terminator of the state KeyA enters, then KeyB's. */
+const terminatorsOf = (layout) =>
+	['KeyA', 'KeyB'].map((code) => {
+		const { next } = layout.actions[layout.keys[code].base.action].none;
+		return layout.terminators[next];
+	});
+
+// Ids are [a-z][a-z0-9_]*, so one may hold the separator or end in half of it.
+for (const [first, second] of [
+	[
+		['a', 'b__c'],
+		['a__b', 'c']
+	],
+	[
+		['a', '_c'],
+		['a_', 'c']
+	],
+	[
+		['a_', '_c'],
+		['a__', 'c']
+	]
+]) {
+	const sources = [deadSource(first[0], first[1], first[1], '1')].concat(
+		deadSource(second[0], second[1], second[1], '2')
+	);
+	const copied = { copy: { source: second[0], key: 'KeyA', layer: 'base' } };
+	const layout = built(sources, { KeyB: copied });
+	const label = `${first} against ${second}`;
+	assert.notEqual(layout.keys.KeyA.base.action, layout.keys.KeyB.base.action, label);
+	assert.equal(Object.keys(layout.terminators).length, 2, label);
+	assert.deepEqual(terminatorsOf(layout), ['1', '2'], label);
+}
+// An id without the separator is written as it is.
+assert.deepEqual(built([deadSource('my_layout', 'd', 'd', '1')], {}).keys.KeyA.base, {
+	action: 'my_layout__d'
+});
+
 console.log('editor-package composer-names: OK');
