@@ -70414,12 +70414,36 @@
 			"value": "e,s,a,n,t,i,r,l,u,o",
 			"unit": null
 		},
+		"exchange.el.azerty.fr_wikipedia_1m.hand_change": {
+			"value": 56.25,
+			"unit": "%"
+		},
 		"exchange.el.azerty.fr_wikipedia_1m.sfb": {
 			"value": 4.52,
 			"unit": "%"
 		},
+		"exchange.el.qwerty.en_wikipedia_1m.hand_change": {
+			"value": 59.22,
+			"unit": "%"
+		},
 		"exchange.el.qwerty.en_wikipedia_1m.sfb": {
 			"value": 3.99,
+			"unit": "%"
+		},
+		"exchange.em.qwerty.en_wikipedia_1m.hand_change": {
+			"value": 59.67,
+			"unit": "%"
+		},
+		"exchange.em.qwerty.en_wikipedia_1m.sfb": {
+			"value": 8.76,
+			"unit": "%"
+		},
+		"exchange.or.azerty.fr_wikipedia_1m.hand_change": {
+			"value": 58.77,
+			"unit": "%"
+		},
+		"exchange.or.azerty.fr_wikipedia_1m.sfb": {
+			"value": 7.27,
 			"unit": "%"
 		},
 		"hotstrings.ergoptia.count": {
@@ -70856,6 +70880,150 @@
 		},
 		"layout.optimot.version": {
 			"value": "1.8.1",
+			"unit": null
+		},
+		"letter_pairs.en_wikipedia_1m.consonants": {
+			"value": 20.1,
+			"unit": "%"
+		},
+		"letter_pairs.en_wikipedia_1m.mixed": {
+			"value": 74.9,
+			"unit": "%"
+		},
+		"letter_pairs.en_wikipedia_1m.vowels": {
+			"value": 5,
+			"unit": "%"
+		},
+		"letter_pairs.fr_wikipedia_1m.consonants": {
+			"value": 14.3,
+			"unit": "%"
+		},
+		"letter_pairs.fr_wikipedia_1m.mixed": {
+			"value": 76.4,
+			"unit": "%"
+		},
+		"letter_pairs.fr_wikipedia_1m.vowels": {
+			"value": 9.3,
+			"unit": "%"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.share": {
+			"value": 5.5,
+			"unit": "%"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_1": {
+			"value": "avec",
+			"unit": null
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_2": {
+			"value": "cette",
+			"unit": null
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_3": {
+			"value": "vers",
+			"unit": null
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_4": {
+			"value": "état",
+			"unit": null
+		},
+		"one_hand.bepo.fr_wikipedia_1m.share": {
+			"value": 0.04,
+			"unit": "%"
+		},
+		"one_hand.bepo.fr_wikipedia_1m.word_1": {
+			"value": "yeux",
+			"unit": null
+		},
+		"one_hand.colemak.en_wikipedia_1m.share": {
+			"value": 2.21,
+			"unit": "%"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_1": {
+			"value": "only",
+			"unit": null
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_2": {
+			"value": "part",
+			"unit": null
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_3": {
+			"value": "like",
+			"unit": null
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_4": {
+			"value": "line",
+			"unit": null
+		},
+		"one_hand.dvorak.en_wikipedia_1m.share": {
+			"value": 0.04,
+			"unit": "%"
+		},
+		"one_hand.dvorak.en_wikipedia_1m.word_1": {
+			"value": "keep",
+			"unit": null
+		},
+		"one_hand.ergol.fr_wikipedia_1m.share": {
+			"value": 2.93,
+			"unit": "%"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_1": {
+			"value": "avec",
+			"unit": null
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_2": {
+			"value": "sans",
+			"unit": null
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_3": {
+			"value": "face",
+			"unit": null
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_4": {
+			"value": "sens",
+			"unit": null
+		},
+		"one_hand.ergopti.en_wikipedia_1m.share": {
+			"value": 0.19,
+			"unit": "%"
+		},
+		"one_hand.ergopti.en_wikipedia_1m.word_1": {
+			"value": "book",
+			"unit": null
+		},
+		"one_hand.ergopti.fr_wikipedia_1m.share": {
+			"value": 0.07,
+			"unit": "%"
+		},
+		"one_hand.ergopti.fr_wikipedia_1m.word_1": {
+			"value": "joue",
+			"unit": null
+		},
+		"one_hand.optimot.fr_wikipedia_1m.share": {
+			"value": 0.07,
+			"unit": "%"
+		},
+		"one_hand.optimot.fr_wikipedia_1m.word_1": {
+			"value": "joue",
+			"unit": null
+		},
+		"one_hand.qwerty.en_wikipedia_1m.share": {
+			"value": 6.69,
+			"unit": "%"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_1": {
+			"value": "were",
+			"unit": null
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_2": {
+			"value": "after",
+			"unit": null
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_3": {
+			"value": "only",
+			"unit": null
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_4": {
+			"value": "states",
 			"unit": null
 		},
 		"platforms.ergoptia.linux.badge": {
@@ -73338,6 +73506,8 @@
 		"hotstrings": "apps/site/src/web/content/data/_generated/site_content.json",
 		"key_use": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
 		"layout": "packages/layout/layouts/catalog/common/index.json",
+		"letter_pairs": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"one_hand": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
 		"same_finger": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml",

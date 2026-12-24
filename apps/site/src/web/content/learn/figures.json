@@ -11,5 +11,9 @@
 	"changes": {
 		"description": "The board of the `printed` layout with the letters that change when the computer follows the `active` one.",
 		"options": ["printed", "active"]
+	},
+	"vowels": {
+		"description": "A layout with its vowel keys colored, and the hand that types each one.",
+		"options": ["layout"]
 	}
 }

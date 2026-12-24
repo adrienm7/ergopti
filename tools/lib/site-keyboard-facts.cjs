@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * The figures the Learn articles quote and draw about single keys: how often a
  * text presses each one, what it types on the usual layouts, the pairs of keys
- * one finger types most, and what exchanging two letters makes of them.
+ * one finger types most, what exchanging two letters makes of a layout, how its
+ * vowels and consonants meet and which common words one hand types alone.
  *
  * FEATURES & RATIONALE:
  * 1. codegen-site-data-keys.cjs writes them beside every other figure a page
@@ -21,6 +22,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
+const { letterPairs, oneHandWords } = require('./hand-use.cjs');
 const { keyUse } = require('./key-use.cjs');
 const { loadComposer } = require('./layout-composer.cjs');
 const { ANALYZER_ENGINE } = require('./site-analyzer-data.cjs');
@@ -55,8 +57,24 @@ const SAME_FINGER = Object.freeze({
 	en_wikipedia_1m: { colemak: 1, dvorak: 1, ergopti: 1, qwerty: 5 }
 });
 
-/** Two letters an article exchanges on a usual layout, to show what one move changes. */
-const EXCHANGE = Object.freeze({ letters: ['e', 'l'], on: KEY_USE });
+/** Two letters an article exchanges on a usual layout, and the measures it quotes then. */
+const EXCHANGES = Object.freeze([
+	{ letters: 'el', layout: 'azerty', corpus: 'fr_wikipedia_1m', metrics: ['sfb', 'hand_change'] },
+	{ letters: 'el', layout: 'qwerty', corpus: 'en_wikipedia_1m', metrics: ['sfb', 'hand_change'] },
+	{ letters: 'or', layout: 'azerty', corpus: 'fr_wikipedia_1m', metrics: ['sfb', 'hand_change'] },
+	{ letters: 'em', layout: 'qwerty', corpus: 'en_wikipedia_1m', metrics: ['sfb', 'hand_change'] }
+]);
+
+/** The layouts whose one-hand words an article counts, and how many it quotes, by text. */
+const ONE_HAND = Object.freeze({
+	fr_wikipedia_1m: { azerty: 4, bepo: 1, ergol: 4, ergopti: 1, optimot: 1 },
+	en_wikipedia_1m: { colemak: 4, dvorak: 1, ergopti: 1, qwerty: 4 }
+});
+/** The shortest word that says something about alternation. */
+const ONE_HAND_LETTERS = 4;
+/** The digits of each share: the words one hand types alone are rare on some layouts. */
+const PAIR_DIGITS = 1;
+const ONE_HAND_DIGITS = 2;
 
 /** The two first cells of a layout's row, as the keys name them. */
 const TYPED_LAYERS = Object.freeze(['base', 'shift']);
@@ -75,7 +93,7 @@ function putKeyUse(put, reference, tables) {
 	}
 }
 
-/** The most frequent pairs one finger types, and what exchanging two letters makes of them. */
+/** The most frequent pairs one finger types. */
 function putSameFinger(put, engine, tables) {
 	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
 	const digits = engine.metricDigits('sfb');
@@ -96,20 +114,58 @@ function putSameFinger(put, engine, tables) {
 					put(`${name}.share_${rank + 1}`, rounded, '%', ANALYZER_ENGINE, 'same_finger');
 				});
 		}
-	for (const { layout: id, corpus } of EXCHANGE.on) {
+}
+
+/** What a layout becomes once two of its letters have exchanged their keys. */
+function putExchanges(put, engine, tables) {
+	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
+	for (const { letters, layout: id, corpus, metrics: quoted } of EXCHANGES) {
 		const { rows, ...layout } = library.get(id);
-		const [first, second] = EXCHANGE.letters.map((letter) =>
+		const [first, second] = [...letters].map((letter) =>
 			Object.keys(rows).find((code) => rows[code][0] === letter)
 		);
 		const exchanged = { ...rows, [first]: rows[second], [second]: rows[first] };
 		const { metrics } = engine.analyse({ ...layout, rows: exchanged }, tables[corpus], {});
-		put(
-			`exchange.${EXCHANGE.letters.join('')}.${id}.${corpus}.sfb`,
-			Number(metrics.sfb.toFixed(digits)),
-			'%',
-			ANALYZER_ENGINE,
-			'exchange'
-		);
+		for (const metric of quoted)
+			put(
+				`exchange.${letters}.${id}.${corpus}.${metric}`,
+				Number(metrics[metric].toFixed(engine.metricDigits(metric))),
+				'%',
+				ANALYZER_ENGINE,
+				'exchange'
+			);
+	}
+}
+
+/** How a text's vowels and consonants meet, and the common words one hand types alone. */
+function putHands(put, engine, tables) {
+	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
+	for (const [corpus, layouts] of Object.entries(ONE_HAND)) {
+		for (const [kind, share] of Object.entries(letterPairs(tables[corpus].bigrams)))
+			put(
+				`letter_pairs.${corpus}.${kind}`,
+				Number(share.toFixed(PAIR_DIGITS)),
+				'%',
+				ANALYZER_ENGINE,
+				'letter_pairs'
+			);
+		for (const [id, count] of Object.entries(layouts)) {
+			const trace = (word) => engine.traceText(library.get(id), word, {}).keys;
+			const { share, words } = oneHandWords(trace, tables[corpus].words, ONE_HAND_LETTERS);
+			const name = `one_hand.${id}.${corpus}`;
+			put(
+				`${name}.share`,
+				Number(share.toFixed(ONE_HAND_DIGITS)),
+				'%',
+				ANALYZER_ENGINE,
+				'one_hand'
+			);
+			words
+				.slice(0, count)
+				.forEach((word, rank) =>
+					put(`${name}.word_${rank + 1}`, word, null, ANALYZER_ENGINE, 'one_hand')
+				);
+		}
 	}
 }
 
@@ -153,6 +209,8 @@ function putKeyboardFacts(put, engine, tables) {
 	putKeyUse(put, REFERENCE, tables);
 	putTyped(put, REFERENCE);
 	putSameFinger(put, engine, tables);
+	putExchanges(put, engine, tables);
+	putHands(put, engine, tables);
 }
 
 module.exports = Object.freeze({ putKeyboardFacts });

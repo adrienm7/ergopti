@@ -430,7 +430,9 @@
 			"shift": "Shift",
 			"layouts": {
 				"azerty": "French AZERTY",
-				"qwerty": "US QWERTY"
+				"qwerty": "US QWERTY",
+				"dvorak": "Dvorak",
+				"ergopti": "Ergopti"
 			},
 			"corpora": {
 				"fr_wikipedia_1m": "a million sentences of French Wikipedia",
@@ -451,6 +453,11 @@
 				"label": "{layout} keyboard with the letters of its most frequent same-finger pairs colored: {pairs}",
 				"caption": "{layout}. The colored letters make the most frequent same-finger pairs: {pairs}.",
 				"table": "The most frequent same-finger pairs on {layout}"
+			},
+			"vowels": {
+				"label": "Keyboard of {layout} with the vowels colored. Left hand: {left}. Right hand: {right}.",
+				"caption": "The vowels on {layout}. Left hand: {left}. Right hand: {right}.",
+				"none": "none"
 			}
 		},
 		"demos": {

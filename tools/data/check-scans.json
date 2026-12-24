@@ -10038,7 +10038,7 @@
 			"scans": ["{i18n}/*.json"]
 		},
 		"key-use": {
-			"source": "daae0e60dfbe95a2",
+			"source": "4b20c86ac2869df7",
 			"scans": []
 		},
 		"keyboard-hook-guard-contract": {

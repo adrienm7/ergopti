@@ -1120,6 +1120,222 @@
 		"same_finger.qwerty.en_wikipedia_1m.share_1": {
 			"description": "Same-finger pair of qwerty on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
 			"status": "generated"
+		},
+		"exchange.el.azerty.fr_wikipedia_1m.hand_change": {
+			"description": "azerty `hand_change` (%) on fr_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.el.qwerty.en_wikipedia_1m.hand_change": {
+			"description": "qwerty `hand_change` (%) on en_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.em.qwerty.en_wikipedia_1m.hand_change": {
+			"description": "qwerty `hand_change` (%) on en_wikipedia_1m once the letters em have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.em.qwerty.en_wikipedia_1m.sfb": {
+			"description": "qwerty `sfb` (%) on en_wikipedia_1m once the letters em have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.or.azerty.fr_wikipedia_1m.hand_change": {
+			"description": "azerty `hand_change` (%) on fr_wikipedia_1m once the letters or have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.or.azerty.fr_wikipedia_1m.sfb": {
+			"description": "azerty `sfb` (%) on fr_wikipedia_1m once the letters or have exchanged their keys.",
+			"status": "generated"
+		},
+		"letter_pairs.en_wikipedia_1m.consonants": {
+			"description": "Share (%) of the pairs of two different letters of en_wikipedia_1m that join two consonants.",
+			"status": "generated"
+		},
+		"letter_pairs.en_wikipedia_1m.mixed": {
+			"description": "Share (%) of the pairs of two different letters of en_wikipedia_1m that join a vowel and a consonant.",
+			"status": "generated"
+		},
+		"letter_pairs.en_wikipedia_1m.vowels": {
+			"description": "Share (%) of the pairs of two different letters of en_wikipedia_1m that join two vowels.",
+			"status": "generated"
+		},
+		"letter_pairs.fr_wikipedia_1m.consonants": {
+			"description": "Share (%) of the pairs of two different letters of fr_wikipedia_1m that join two consonants.",
+			"status": "generated"
+		},
+		"letter_pairs.fr_wikipedia_1m.mixed": {
+			"description": "Share (%) of the pairs of two different letters of fr_wikipedia_1m that join a vowel and a consonant.",
+			"status": "generated"
+		},
+		"letter_pairs.fr_wikipedia_1m.vowels": {
+			"description": "Share (%) of the pairs of two different letters of fr_wikipedia_1m that join two vowels.",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that azerty leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on azerty, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_2": {
+			"description": "One of these words on azerty, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_3": {
+			"description": "One of these words on azerty, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.azerty.fr_wikipedia_1m.word_4": {
+			"description": "One of these words on azerty, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"one_hand.bepo.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that bepo leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.bepo.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on bepo, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that colemak leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_1": {
+			"description": "One of these words on colemak, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_2": {
+			"description": "One of these words on colemak, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_3": {
+			"description": "One of these words on colemak, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.colemak.en_wikipedia_1m.word_4": {
+			"description": "One of these words on colemak, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"one_hand.dvorak.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that dvorak leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.dvorak.en_wikipedia_1m.word_1": {
+			"description": "One of these words on dvorak, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that ergol leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on ergol, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_2": {
+			"description": "One of these words on ergol, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_3": {
+			"description": "One of these words on ergol, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.ergol.fr_wikipedia_1m.word_4": {
+			"description": "One of these words on ergol, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"one_hand.ergopti.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that ergopti leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.ergopti.en_wikipedia_1m.word_1": {
+			"description": "One of these words on ergopti, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.ergopti.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that ergopti leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.ergopti.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on ergopti, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.optimot.fr_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of fr_wikipedia_1m, that optimot leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.optimot.fr_wikipedia_1m.word_1": {
+			"description": "One of these words on optimot, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.share": {
+			"description": "Share (%) of the words of four letters or more, among the most frequent of en_wikipedia_1m, that qwerty leaves to one hand.",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_1": {
+			"description": "One of these words on qwerty, most frequent first (word_1).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_2": {
+			"description": "One of these words on qwerty, most frequent first (word_2).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_3": {
+			"description": "One of these words on qwerty, most frequent first (word_3).",
+			"status": "generated"
+		},
+		"one_hand.qwerty.en_wikipedia_1m.word_4": {
+			"description": "One of these words on qwerty, most frequent first (word_4).",
+			"status": "generated"
+		},
+		"analysis.qwerty.hand_change.en_wikipedia_1m": {
+			"description": "QWERTY `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.hand_change.en_wikipedia_1m": {
+			"description": "Colemak `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.hand_change.en_wikipedia_1m": {
+			"description": "Ergopti `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.dvorak.hand_change.en_wikipedia_1m": {
+			"description": "Dvorak `hand_change` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.hand_imbalance.en_wikipedia_1m": {
+			"description": "Colemak `hand_imbalance` (%) on the English Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.azerty.hand_change.fr_wikipedia_1m": {
+			"description": "AZERTY `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.hand_change.fr_wikipedia_1m": {
+			"description": "Ergo-L `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.hand_change.fr_wikipedia_1m": {
+			"description": "Bépo `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.optimot.hand_change.fr_wikipedia_1m": {
+			"description": "Optimot `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.hand_change.fr_wikipedia_1m": {
+			"description": "Ergopti `hand_change` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.hand_imbalance.fr_wikipedia_1m": {
+			"description": "Bépo `hand_imbalance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergopti.hand_imbalance.fr_wikipedia_1m": {
+			"description": "Ergopti `hand_imbalance` (%) on the French Wikipedia corpus, ISO, default settings.",
+			"status": "generated"
 		}
 	}
 }

@@ -4,19 +4,21 @@
  * ==============================================================================
  * MODULE: Key Use Test
  * DESCRIPTION:
- * Holds key-use.cjs to counts worked out by hand on a three-key layout.
+ * Holds key-use.cjs and hand-use.cjs to counts worked out by hand.
  *
  * ROOT CAUSE ENCODED:
  * A letter's share of a text is not its key's share of the presses: a capital
  * also presses Shift and an accent its dead key. A count that forgot either, or
  * dropped in silence a character the layout cannot type, would give every
- * article a wrong ranking with nothing to show it.
+ * article a wrong ranking with nothing to show it. An accented vowel counted as a
+ * consonant, or a thumb as a hand, would do the same to the shares of alternation.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const { letterPairs, oneHandWords } = require('../lib/hand-use.cjs');
 const { keyUse } = require('../lib/key-use.cjs');
 
 {
@@ -37,6 +39,23 @@ const { keyUse } = require('../lib/key-use.cjs');
 	assert.equal(Math.round(top), 100);
 	assert.equal(Math.round(missing), 30);
 	assert.throws(() => keyUse(layout, { ß: 1 }), /types none/);
+}
+
+{
+	// « éc » and « Na » mix, « œu » is two vowels, « nt » two consonants; the rest is left out.
+	assert.deepEqual(letterPairs({ éc: 3, Na: 3, œu: 1, nt: 1, Ee: 9, 'e ': 9, abc: 9 }), {
+		mixed: 75,
+		vowels: 12.5,
+		consonants: 12.5
+	});
+	assert.throws(() => letterPairs({ 'a ': 1 }), /no pair/);
+
+	const fingers = { a: 'lp', b: 'li', c: 'ri', é: 'lm' };
+	const trace = (word) => [...word, ' '].map((char) => ({ finger: fingers[char] ?? 'rt' }));
+	const { share, words } = oneHandWords(trace, { abéa: 1, baba: 2, abca: 1, ab: 9, 'a-ba': 9 }, 4);
+	assert.equal(share, 75);
+	assert.deepEqual(words, ['baba', 'abéa']);
+	assert.throws(() => oneHandWords(trace, { ab: 1 }, 4), /no word/);
 }
 
 console.log('key use: Shift, dead keys, curly apostrophes and missing characters are counted');

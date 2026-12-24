@@ -52,7 +52,7 @@ export function dataValue(key) {
 /** A measure of a layout on a text, as its data key names it. */
 const MEASURE_KEY = /^analysis\.[^.]+\.([^.]+)\.[^.]+$/;
 /** The key families whose shares are printed as the measures' percentages are. */
-const SHARE_KEY = /^(?:exchange|key_use|same_finger)\./;
+const SHARE_KEY = /^(?:exchange|key_use|one_hand|same_finger)\./;
 const SHARE_DIGITS = 2;
 
 /**

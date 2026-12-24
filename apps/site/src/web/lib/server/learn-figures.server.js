@@ -24,8 +24,10 @@ import {
 	BETWEEN,
 	DEEPEST_TINT,
 	drawKeyboard,
+	engine,
 	figure,
 	keycap,
+	layoutOf,
 	table,
 	tinted
 } from './learn-keyboards.server.js';
@@ -37,6 +39,16 @@ const SPACE = 'Space';
 const LISTED = 10;
 /** One attribute of a figure's line. */
 const ATTRIBUTE = /(\w+)="([^"]*)"/g;
+
+/** A vowel, whatever its accent. */
+const VOWEL = /^[aeiouy]\p{M}?$/iu;
+/** The hands, as the analyzer's finger names begin. */
+const LEFT = 'l';
+const RIGHT = 'r';
+
+/** The hand that types a letter on a layout. */
+const handOf = (layout, letter) =>
+	engine.traceText(layoutOf(layout), letter.toLowerCase(), {}).keys[0].finger[0];
 
 /** Each key's share of the presses on a corpus, most used first. */
 function shares(layout, corpus) {
@@ -142,7 +154,36 @@ function sameFinger({ layout, corpus }, id, { t, number }) {
 	);
 }
 
-const FIGURES = Object.freeze({ 'key-use': keyUse, changes, 'same-finger': sameFinger });
+/** The vowels of a layout, and the hand that types each one. */
+function vowels({ layout }, id, { t }) {
+	const found = LAYOUT_CODES.map((code) => ({ code, letter: keycap(layout, code) })).filter(
+		({ letter }) => VOWEL.test((letter ?? '').normalize('NFD'))
+	);
+	const typed = (hand) =>
+		found
+			.filter(({ letter }) => handOf(layout, letter) === hand)
+			.map(({ letter }) => letter)
+			.join(' ') || t('learn.figures.vowels.none');
+	const keys = Object.fromEntries(LAYOUT_CODES.map((code) => [code, { style: tinted(0) }]));
+	for (const { code } of found) keys[code] = { style: tinted(DEEPEST_TINT) };
+	const words = {
+		layout: t(`learn.figures.layouts.${layout}`),
+		left: typed(LEFT),
+		right: typed(RIGHT)
+	};
+	return figure(
+		drawKeyboard({ id, layout, keys }),
+		t('learn.figures.vowels.label', words),
+		t('learn.figures.vowels.caption', words)
+	);
+}
+
+const FIGURES = Object.freeze({
+	'key-use': keyUse,
+	changes,
+	'same-finger': sameFinger,
+	vowels
+});
 
 /**
  * The HTML of a figure's line.

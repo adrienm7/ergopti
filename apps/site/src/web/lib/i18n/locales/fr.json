@@ -430,7 +430,9 @@
 			"shift": "Maj",
 			"layouts": {
 				"azerty": "l’AZERTY français",
-				"qwerty": "le QWERTY américain"
+				"qwerty": "le QWERTY américain",
+				"dvorak": "Dvorak",
+				"ergopti": "Ergopti"
 			},
 			"corpora": {
 				"fr_wikipedia_1m": "un million de phrases de Wikipédia en français",
@@ -451,6 +453,11 @@
 				"label": "Clavier de {layout}, avec en couleur les lettres des paires de même doigt les plus fréquentes : {pairs}",
 				"caption": "Avec {layout}, les lettres colorées forment les paires de même doigt les plus fréquentes : {pairs}.",
 				"table": "Les paires de même doigt les plus fréquentes avec {layout}"
+			},
+			"vowels": {
+				"label": "Clavier de {layout}, avec les voyelles en couleur. Main gauche : {left}. Main droite : {right}.",
+				"caption": "Les voyelles avec {layout}. Main gauche : {left}. Main droite : {right}.",
+				"none": "aucune"
 			}
 		},
 		"demos": {

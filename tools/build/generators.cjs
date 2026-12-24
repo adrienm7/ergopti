@@ -627,6 +627,7 @@ const GENERATORS = [
 			'{editor}/src/common/layout_composer/reference_layouts.js',
 			'{analyzer}/catalog/common/layout_library.json',
 			'{tools}/codegen/codegen-site-data-keys.cjs',
+			'{tools.lib}/hand-use.cjs',
 			'{tools.lib}/key-use.cjs',
 			'{tools.lib}/site-keyboard-facts.cjs',
 			'{tools.lib}/site-analyzer-data.cjs'
