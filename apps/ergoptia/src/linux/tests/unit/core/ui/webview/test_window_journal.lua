@@ -110,6 +110,9 @@ helpers.describe("the journal of a window (Linux)", function()
 			})
 		end)
 	end)
+end)
+
+helpers.describe("the journal of a window that ends or cannot open (Linux)", function()
 
 	helpers.it("tells a stale input release from a failed one", function()
 		Double.with(nil, function(manager, native)
