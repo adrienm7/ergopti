@@ -110,7 +110,9 @@ helpers.describe("file watchers: one selected file", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("file watchers: a selected file it cannot admit", function()
 	helpers.it("keeps trying a file whose metadata is refused, and says why", function()
 		for index, refusal in ipairs({ { nil, "EACCES: denied", "EACCES" }, { "raise" }, { { ino = 1, type = "file" } }, { { dev = 1, type = "file" } } }) do
 			local refused = true

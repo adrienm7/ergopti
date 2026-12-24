@@ -71,7 +71,9 @@ helpers.describe("file watchers: personal folder events", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("file watchers: files and folders that left", function()
 	helpers.it("knows a folder it watches even when that folder is gone", function()
 		with_personal(nil, function(world)
 			local old = world.handle("p/sub/b.toml")
@@ -104,7 +106,9 @@ helpers.describe("file watchers: personal folder events", function()
 			helpers.assert_contains(world.logged("warn")[1], "EIO")
 		end)
 	end)
+end)
 
+helpers.describe("file watchers: limits of the personal folder", function()
 	helpers.it("stops descending below sixteen levels", function()
 		local deep = "p"
 		with_personal({ prepare = function(world)
