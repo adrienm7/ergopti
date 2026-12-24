@@ -146,7 +146,9 @@ helpers.describe("storage owned effects: a publication", function()
 			helpers.assert_eq(held.read(held.path), '{"new":[],"a":2}')
 		end)
 	end)
+end)
 
+helpers.describe("storage owned effects: a publication that stops", function()
 	helpers.it("stops at a backup that is refused, or that does not hold what was written", function()
 		for name, answer in pairs({
 			refused = function() return false, "no space" end,
@@ -203,7 +205,9 @@ helpers.describe("storage owned effects: a publication", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("storage owned effects: a publication among other writers", function()
 	helpers.it("owes a file another writer replaced, and puts nothing over it", function()
 		with_receipt('{"a":1}', function(held)
 			held.answers[held.path] = function(native, ...)
@@ -341,7 +345,9 @@ helpers.describe("storage owned effects: a return to the source", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("storage owned effects: a return that is refused", function()
 	helpers.it("is refused over a held setting changed since, and over a broken file", function()
 		for _, text in ipairs({ '{"a":3}', "{}", "broken" }) do
 			with_receipt('{"a":1}', function(held)

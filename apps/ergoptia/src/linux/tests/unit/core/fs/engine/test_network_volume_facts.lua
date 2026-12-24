@@ -11,21 +11,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local Volume = require("core.fs.engine.network_volume")
 
 local FUSE = 0x65735546
-
---- Runs a body with a replaced luv, then puts the real one back.
---- @param value any What require("luv") answers, or nil to make it raise.
---- @param body function
-local function with_luv(value, body)
-	local loaded, preload = package.loaded.luv, package.preload.luv
-	package.loaded.luv = value
-	if value == nil then package.preload.luv = function() error("no luv in this fixture") end end
-	local ok, err = pcall(body)
-	package.loaded.luv, package.preload.luv = loaded, preload
-	if not ok then error(err, 0) end
-end
 
 --- One mountinfo line.
 --- @param point string Mount point field.
@@ -102,7 +91,7 @@ helpers.describe("network volume: the native facts", function()
 	end)
 
 	helpers.it("needs no luv when both native ports are given", function()
-		with_luv(nil, function()
+		Native.with({ luv = false }, function()
 			helpers.assert_eq(Volume.inspect("/x", { statfs = function() return { type = 0x6969 } end,
 				realpath = function(path) return path end }), { network = true, kind = "nfs" })
 		end)
@@ -114,7 +103,7 @@ helpers.describe("network volume: the native facts", function()
 			fs_statfs = function(path) asked[#asked + 1] = "luv statfs " .. path; return { type = 0x6969 } end,
 			fs_realpath = function(path) asked[#asked + 1] = "luv realpath " .. path; return "/resolved" .. path end,
 		}
-		with_luv(uv, function()
+		Native.with({ luv = uv }, function()
 			Volume.inspect("/a", { statfs = function(path) asked[#asked + 1] = "own statfs " .. path; return { type = 1 } end })
 			Volume.inspect("/b", { realpath = function(path) return "/own" .. path end })
 			helpers.assert_eq(Volume.inspect("/c"), { network = true, kind = "nfs" })
@@ -122,10 +111,12 @@ helpers.describe("network volume: the native facts", function()
 		helpers.assert_eq(asked, { "luv realpath /a", "own statfs /resolved/a", "luv statfs /own/b",
 			"luv realpath /c", "luv statfs /resolved/c" })
 	end)
+end)
 
+helpers.describe("network volume: the native calls that refuse", function()
 	helpers.it("says that statfs is unavailable on a runtime without it", function()
 		for _, uv in ipairs({ { fs_realpath = function(path) return path end }, false }) do
-			with_luv(uv or nil, function()
+			Native.with({ luv = uv }, function()
 				local verdict, reason = Volume.inspect("/x")
 				helpers.assert_nil(verdict)
 				helpers.assert_contains(reason, "unavailable")

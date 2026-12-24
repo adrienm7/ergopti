@@ -46,15 +46,18 @@ local function with_worker(body, prepare)
 	}
 	ports.start = function(executable, args, options, callback)
 		helpers.assert_eq(type(callback), "function", "the process owner refuses a missing completion")
-		local operation = { started = not ports.start_refused, running = not ports.start_refused, settled = false, cancels = 0 }
-		function operation:is_running() return self.running end
-		function operation:is_settled() return self.settled end
-		function operation:cancel()
-			self.cancels, self.running = self.cancels + 1, false
-			options.stdin_owner:cancel()
-			return self.settled
-		end
-		ports.workers[#ports.workers + 1] = { executable = executable, args = args, options = options, operation = operation }
+		local operation = {
+			started = not ports.start_refused, running = not ports.start_refused, settled = false, cancels = 0,
+			is_running = function(self) return self.running end,
+			is_settled = function(self) return self.settled end,
+			cancel = function(self)
+				self.running = false
+				self.cancels = self.cancels + 1
+				options.stdin_owner:cancel()
+				return self.settled
+			end,
+		}
+		table.insert(ports.workers, { operation = operation, options = options, args = args, executable = executable })
 		if ports.on_start then ports.on_start(options) end
 		return operation
 	end
@@ -134,7 +137,9 @@ helpers.describe("SQLite batch worker: its start", function()
 			helpers.assert_nil(Batch.start("/db", "SELECT 1;", OPTIONS))
 		end
 	end)
+end)
 
+helpers.describe("SQLite batch worker: a start that is refused", function()
 	helpers.it("refuses a call that could not run", function()
 		with_worker(function(Batch, ports)
 			for _, case in ipairs({ { nil, "S", OPTIONS }, { "", "S", OPTIONS }, { "\0/db", "S", OPTIONS }, { "/db\0x", "S", OPTIONS },
@@ -313,7 +318,9 @@ helpers.describe("SQLite batch worker: its replacement", function()
 			helpers.assert_eq(#ports.shutdowns, 2)
 		end)
 	end)
+end)
 
+helpers.describe("SQLite batch worker: one that died or ended", function()
 	helpers.it("replaces a worker that died between two scripts, without ending its input", function()
 		with_worker(function(Batch, ports)
 			local worker = run_one(Batch, ports)
@@ -380,16 +387,16 @@ helpers.describe("SQLite batch worker: the end of the session", function()
 	end)
 end)
 
-helpers.describe("SQLite batch worker: the ownership of its input", function()
-	--- The input of a worker whose first script is being written.
-	--- @param body function Receives the input, the ports and the module.
-	local function with_input(body)
-		with_worker(function(Batch, ports)
-			Batch.start("/db", "SELECT 1;", OPTIONS)
-			body(ports.workers[1].options.stdin_owner, ports, Batch)
-		end)
-	end
+--- The input of a worker whose first script is being written.
+--- @param body function Receives the input, the ports and the module.
+local function with_input(body)
+	with_worker(function(Batch, ports)
+		Batch.start("/db", "SELECT 1;", OPTIONS)
+		body(ports.workers[1].options.stdin_owner, ports, Batch)
+	end)
+end
 
+helpers.describe("SQLite batch worker: the ownership of its input", function()
 	helpers.it("settles once released and once no write is pending, and tells each listener once", function()
 		with_input(function(input, ports)
 			local told = {}
@@ -423,7 +430,9 @@ helpers.describe("SQLite batch worker: the ownership of its input", function()
 			helpers.assert_eq(#ports.shutdowns, 1, "an ended input is not ended again")
 		end)
 	end)
+end)
 
+helpers.describe("SQLite batch worker: an input that fails", function()
 	helpers.it("fails on a refused, a failed and a cancelled write", function()
 		with_input(function(input, ports)
 			ports.writes[1].callback("EPIPE")

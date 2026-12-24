@@ -124,7 +124,9 @@ helpers.describe("storage load: a malformed store", function()
 			helpers.assert_eq({ read(path .. ".corrupt.3"), read(path .. ".corrupt") }, { "broken", "older" })
 		end)
 	end)
+end)
 
+helpers.describe("storage load: a malformed store that another writer disturbs", function()
 	helpers.it("looks for another name when a writer takes the chosen one first", function()
 		with_store("broken", function(storage, _, path, _, write, read)
 			local move, tried = Move.move, {}

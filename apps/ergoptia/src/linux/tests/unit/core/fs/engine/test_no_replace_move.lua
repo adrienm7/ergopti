@@ -9,9 +9,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local real_ffi = require("ffi")
 local MODULE = "core.fs.engine.no_replace_move"
+local write, read, with_folder = Native.write, Native.read, Native.with_folder
 
 --- The module over a chosen C interface.
 --- @param ffi table|false|nil false for none, nil for the real one.
@@ -32,47 +34,6 @@ local FALLBACKS = {
 	["no renameat2 symbol"] = { cdef = function() end, errno = function() return 0 end,
 		C = setmetatable({}, { __index = function() error("missing symbol") end }) },
 }
-
---- Writes a file whole.
---- @param path string
---- @param text string
-local function write(path, text)
-	local handle = assert(io.open(path, "wb"))
-	assert(handle:write(text))
-	assert(handle:close())
-end
-
---- Reads a file whole, nil when it does not exist.
---- @param path string
---- @return string|nil
-local function read(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
---- Runs a body in its own folder, then removes the folder.
---- @param body function Receives the folder.
-local function with_folder(body)
-	local dir = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-move-XXXXXX"))
-	local ok, err = pcall(body, dir)
-	assert(os.execute(helpers.program("rm") .. " -rf '" .. dir .. "'"))
-	if not ok then error(err, 0) end
-end
-
---- Runs a body with a replaced luv.
---- @param value any What require("luv") answers, or nil to make it raise.
---- @param body function
-local function with_luv(value, body)
-	local loaded, preload = package.loaded.luv, package.preload.luv
-	package.loaded.luv = value
-	if value == nil then package.preload.luv = function() error("no luv in this fixture") end end
-	local ok, err = pcall(body)
-	package.loaded.luv, package.preload.luv = loaded, preload
-	if not ok then error(err, 0) end
-end
 
 --- The promises both routes keep, with the code each gives for a missing source.
 --- @param Move table
@@ -101,7 +62,7 @@ end
 
 helpers.describe("no-replace move: the atomic rename", function()
 	helpers.it("moves to a free name and never replaces a taken one", function()
-		with_luv(nil, function() check_promises(load_over(nil), "2") end)
+		Native.with({ luv = false }, function() check_promises(load_over(nil), "2") end)
 	end)
 end)
 
@@ -114,8 +75,8 @@ helpers.describe("no-replace move: the checked link and unlink", function()
 
 	helpers.it("keeps both names and reports when the source cannot be removed", function()
 		local unlinked = {}
-		with_luv({ fs_link = function() return true end,
-			fs_unlink = function(path) unlinked[#unlinked + 1] = path; return nil, "EPERM: refused", "EPERM" end }, function()
+		Native.with({ luv = { fs_link = function() return true end,
+			fs_unlink = function(path) unlinked[#unlinked + 1] = path; return nil, "EPERM: refused", "EPERM" end } }, function()
 			helpers.assert_eq({ load_over(false).move("/x/a", "/x/b") }, { false, "EPERM" })
 		end)
 		helpers.assert_eq(unlinked, { "/x/a" }, "the published copy is never removed")
@@ -125,13 +86,13 @@ helpers.describe("no-replace move: the checked link and unlink", function()
 		local linked = 0
 		local function link() linked = linked + 1; return true end
 		for _, uv_double in ipairs({ { fs_link = link }, { fs_unlink = link }, {} }) do
-			with_luv(uv_double, function()
+			Native.with({ luv = uv_double }, function()
 				local moved, failure = load_over(false).move("/x/a", "/x/b")
 				helpers.assert_eq(moved, false)
 				helpers.assert_contains(failure, "unavailable")
 			end)
 		end
-		with_luv(nil, function()
+		Native.with({ luv = false }, function()
 			local moved, failure = load_over(false).move("/x/a", "/x/b")
 			helpers.assert_eq(moved, false)
 			helpers.assert_contains(failure, "unavailable")

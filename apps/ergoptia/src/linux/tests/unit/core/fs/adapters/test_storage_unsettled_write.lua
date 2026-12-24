@@ -75,7 +75,9 @@ helpers.describe("storage unsettled write: asked again", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("storage unsettled write: settled later", function()
 	helpers.it("stays unsettled while the file cannot be read", function()
 		with_store('{"a":1}', function(storage, _, path, _, _, read)
 			without_readback(function() return storage.set("a", 2) end)
