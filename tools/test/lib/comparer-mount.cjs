@@ -349,6 +349,8 @@ function someLayouts(count) {
  *   0 lays nothing out, and no answer is drawn.
  * @param {function(object): void} [options.before] - Runs on the new page
  *   before the Comparer mounts (storages, media queries).
+ * @param {boolean} [options.autostart] - Loads the site's standalone page: its
+ *   <main id="layout-analysis">, which the page script mounts into by itself.
  * @returns {Promise<object>} The page, with its helpers.
  */
 async function mount(options = {}) {
@@ -370,7 +372,7 @@ async function mount(options = {}) {
 		page.localStorage.setItem(storageKey(), JSON.stringify(saved));
 	}
 	const root = page.document.createElement('main');
-	root.id = 'comparer-test-root';
+	root.id = options.autostart ? 'layout-analysis' : 'comparer-test-root';
 	page.document.body.append(root);
 	page.root = root;
 	if (options.before) options.before(page);
@@ -379,7 +381,7 @@ async function mount(options = {}) {
 	page.restoreConsole = () => (console.warn = warn);
 	run(PAGE_SCRIPT);
 	page.api = window.LAYOUT_ANALYSIS_COMPARER;
-	page.comparer = page.api.mount(root, options.mountOptions || {});
+	page.comparer = options.autostart ? page.api : page.api.mount(root, options.mountOptions || {});
 	Object.assign(page, helpers(page));
 	await page.settle();
 	return page;
