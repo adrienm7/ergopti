@@ -23,7 +23,7 @@ and `_shared` renamed to `common`.
   kept until the code or its tests change. JavaScript can start at once with Stryker.
 - **Size:** about 500,000 mutants (326,000 Lua, 128,000 AutoHotkey estimated, 47,000 JavaScript). Table by module in `TODO.md` of
   the branch `turkish-shell`, entry « Mutation testing per module at 100 % ».
-- **At the end of a module**, in the commit message and in `mutation.md`: mutants, killed, proved equivalent, left.
+- **At the end of a module**, in the commit message and here: mutants, killed, proved equivalent, left.
 
 ### Modules
 
