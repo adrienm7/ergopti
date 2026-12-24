@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2394,
-		"total": 14294,
-		"app": 13654,
+		"files": 2387,
+		"total": 14244,
+		"app": 13604,
 		"reverse_dns": 226,
 		"lab": 414
 	},
@@ -4489,12 +4489,6 @@
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"app": 11
 		},
-		"tools/ci/run-windows-updater-original-diagnostic-cohort.cjs": {
-			"app": 1
-		},
-		"tools/ci/seal-windows-updater-original-source.cjs": {
-			"app": 20
-		},
 		"tools/ci/shipped-av-surface.cjs": {
 			"app": 7
 		},
@@ -4520,18 +4514,6 @@
 			"app": 1964
 		},
 		"tools/ci/windows-test-replay.cjs": {
-			"app": 1
-		},
-		"tools/ci/windows-updater-original-diagnostic-cohort-inputs.json": {
-			"app": 20
-		},
-		"tools/ci/windows-updater-original-label-oracle.json": {
-			"app": 2
-		},
-		"tools/ci/windows-updater-original-source.cjs": {
-			"app": 2
-		},
-		"tools/ci/windows-updater-sdk-auth.cjs": {
 			"app": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
@@ -7301,9 +7283,6 @@
 		},
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"app": 1
-		},
-		"tools/test/test-windows-updater-original-source.cjs": {
-			"app": 4
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"app": 1

@@ -123,10 +123,7 @@ credentials. dev and main stay linear (maintainer, 2026-10-21): bring a
 ancestor (never a rewrite). Fetch and rebase onto origin/dev right before any
 push. Preflight before pushing dev: push HEAD to `tmp/preflight-dev` and run
 `gh workflow run ci.yml --ref tmp/preflight-dev -f os_lanes=all`; push dev
-only once that run is green. A change that touches `run_all.ahk`, `test_framework.ahk` or a sealed
-updater source requires resealing
-`tools/ci/windows-updater-original-diagnostic-cohort-inputs.json` with
-`tools/ci/seal-windows-updater-original-source.cjs`.
+only once that run is green.
 
 ### project-hook-failure-from-a-foreign-dirty-file
 
@@ -137,11 +134,10 @@ hooks still running, then move the branch with a compare-and-swap
 `git update-ref <ref> <new> <old>`. Never use `--no-verify`: it skips the gates
 for the owned paths too. Quality over speed: never weaken a test to land.
 
-### project-pre-commit-formatters-and-reseal
+### project-pre-commit-formatters
 
 Run the pinned ruff 0.15.8 and Prettier on the changed files before every
-commit. After touching a sealed Windows updater source, reseal with
-`node tools/ci/seal-windows-updater-original-source.cjs --ref <commit> --write`.
+commit.
 
 ### project-todo-checklist-conventions
 

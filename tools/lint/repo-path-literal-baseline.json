@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2202,
-		"total": 10364,
-		"slash": 8906,
+		"files": 2194,
+		"total": 10274,
+		"slash": 8816,
 		"hop": 953,
 		"piecewise": 466,
 		"backslash": 39
@@ -1788,9 +1788,6 @@
 		"apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration_receiving.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/tests/unit/test_updater.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/tests/unit/updater/engine/test_staging_transport.ahk": {
 			"slash": 1
 		},
@@ -2565,7 +2562,7 @@
 		"tools/audit/structure/edits.cjs": {
 			"hop": 2,
 			"piecewise": 2,
-			"slash": 139
+			"slash": 138
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -3015,19 +3012,13 @@
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"slash": 14
 		},
-		"tools/ci/run-windows-updater-original-diagnostic-cohort.cjs": {
-			"slash": 1
-		},
-		"tools/ci/seal-windows-updater-original-source.cjs": {
-			"slash": 24
-		},
 		"tools/ci/shipped-av-surface.cjs": {
 			"hop": 1,
 			"piecewise": 4,
 			"slash": 5
 		},
 		"tools/ci/shipped-av-surface.json": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/ci/site-deploy-admission.cjs": {
 			"slash": 2
@@ -3059,18 +3050,6 @@
 		},
 		"tools/ci/windows-test-replay.cjs": {
 			"slash": 2
-		},
-		"tools/ci/windows-updater-original-diagnostic-cohort-inputs.json": {
-			"slash": 21
-		},
-		"tools/ci/windows-updater-original-label-oracle.json": {
-			"slash": 2
-		},
-		"tools/ci/windows-updater-original-source.cjs": {
-			"slash": 17
-		},
-		"tools/ci/windows-updater-sdk-auth.cjs": {
-			"slash": 1
 		},
 		"tools/ci/workflow-path-filters.json": {
 			"slash": 1
@@ -3605,7 +3584,7 @@
 			"slash": 1
 		},
 		"tools/diagnostics/item36_xctest_evidence.cjs": {
-			"slash": 8
+			"slash": 7
 		},
 		"tools/diagnostics/keystats_startup_replay_test.py": {
 			"hop": 1,
@@ -3615,7 +3594,7 @@
 			"slash": 1
 		},
 		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
-			"slash": 10
+			"slash": 9
 		},
 		"tools/diagnostics/macos-release-launch.py": {
 			"hop": 1,
@@ -3798,7 +3777,7 @@
 			"slash": 8
 		},
 		"tools/diagnostics/native_pac_source_evidence.cjs": {
-			"slash": 6
+			"slash": 5
 		},
 		"tools/diagnostics/notepad-callers.ps1": {
 			"slash": 2
@@ -3842,7 +3821,7 @@
 			"slash": 2
 		},
 		"tools/diagnostics/sdk_permission_xctest_evidence.cjs": {
-			"slash": 7
+			"slash": 6
 		},
 		"tools/diagnostics/test_number_row_current_network_companion.py": {
 			"slash": 7
@@ -7308,9 +7287,6 @@
 		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/test-windows-updater-original-source.cjs": {
-			"slash": 17
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"hop": 1,

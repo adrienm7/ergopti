@@ -5068,3 +5068,11 @@ word per idea; `tools/lib/french-voice.cjs` is the check.
 - Out of 2.0: a whole layout, hotstrings and gestures per keyboard.
 
 Action: never promise it on Windows without a new system interface, and never key an entry on a port or a serial number.
+
+## No trusted launcher for the updater's diagnostics (2026-12-24)
+
+The maintainer chose to retire the « original23 » collector of the October 2026 Windows audit (item 36) rather than build
+a signed native program to start it. No CI had ever run it, its 23 tests are in the driver's suite, and its source seal
+cost one more commit for each batch that touched the updater, the settings or the test harness. Action: propose no new
+seal of driver sources and no launcher for a diagnostic script; keep the updater's PowerShell named by its whole System32
+path, which `test_staging_transport.ahk` checks.
