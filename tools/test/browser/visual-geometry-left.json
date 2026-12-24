@@ -1,7 +1,6 @@
 {
 	"app": {
 		"metrics_apps": [
-			"figure-line | figure#cpm_by_category_chart > svg > text",
 			"text-clipped | dt > button.tooltip > small.tooltiptext",
 			"two-looks | button#app_modal_close",
 			"two-looks | button#btn-compare-prev",
@@ -21,8 +20,6 @@
 			"figure-line | strong#ergo_sfs_pct",
 			"table-column | tbody#metrics_table_body > tr > td",
 			"text-clipped | div#app_modal > section.modal-content > h2#app_modal_title",
-			"text-overlap | header.chart-row-block-header > div.chart-title > p.chart-help ↔ section.chart-row-block.is-origin > header.chart-row-block-header > button.tab-btn",
-			"text-overlap | header.chart-row-block-header > div.chart-title > p.chart-help ↔ section.chart-row-block.is-speed > header.chart-row-block-header > button.tab-btn",
 			"two-looks | button#app_filter_btn",
 			"two-looks | button#sfb_same_key_btn",
 			"two-looks | div#app_modal > section.modal-content > button.tab-btn",
@@ -34,11 +31,20 @@
 	"site-fr": {
 		"/": ["two-looks | main#content > div.hero.wrap > div.actions > a.button"],
 		"/compare": [
-			"narrow-column | table.matrix > tbody > tr > th",
 			"narrow-column | table.matrix > thead > tr > th",
 			"table-column | table.matrix > tbody > tr > td"
 		],
+		"/compare/apps": ["narrow-column | table.matrix > tbody > tr > td"],
 		"/developers": ["orphan-card | section.band.alt > div.wrap > ul.bento > li.card"],
+		"/ergopti/benchmarks": [
+			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
+			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
+		],
+		"/ergopti/informations": [
+			"empty-room | div#main-content > main > section > p.encadre",
+			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
+			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
+		],
 		"/ergopti/installation": [
 			"shared-edge | div#main-content > main > code",
 			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
@@ -46,48 +52,52 @@
 		],
 		"/ergopti/presentation": [
 			"narrow-column | section.bloc-introduction > section > ul.cards.space-before-tiny > li.card",
-			"shared-edge | div#keyboard_rangee_milieu > div > div.keyviz-root > div.keyviz-legend-host",
-			"shared-edge | div#keyboard_rangee_milieu_azerty > div > div.keyviz-root > div.keyviz-legend-host",
-			"text-overlap | div.keyviz-legend-items > div.keyviz-legend-item > span ↔ div.keyviz-legend-items > div.keyviz-legend-item > span.keyviz-legend-mark",
+			"text-overlap | div.keyviz-table-host > table.keyviz-table > caption ↔ strong.no-gradient.text-white > span.min-width-400 > label.selection-label",
 			"tight-text | div.keyviz-root > div.keyviz-legend-host > details.keyviz-key-legend > p.keyviz-legend-title",
+			"tight-text | div#orb > p.text-orange-gradient.text-center",
 			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
-			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
+			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg",
+			"two-looks | div#controls_reference > div.keyboard-control-plus > button",
+			"two-looks | div#controls_reference > div.keyboard-control-type > button",
+			"two-looks | select#keyboard-layer-reference"
 		],
 		"/ergoptia/ai": [
 			"narrow-column | table.matrix > tbody > tr > td",
 			"table-column | table.matrix > tbody > tr > td"
 		],
 		"/ergoptia/fonctionnalites": [
+			"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux > div.chrome > span.chrome-title",
+			"narrow-column | div#ep-dash-panel > div.frame-shell.ep-window.os-linux.reveal > div.chrome > span.chrome-title",
 			"narrow-column | section.widget-live.ep-card.reveal > div.live > figure.live-widget > figcaption.live-hint",
-			"narrow-column | ul.cap-grid > li.cap-item > article.ep-card.ep-card--hover.cap-card.reveal > p",
 			"orphan-card | section#ep-tapholds > div.ep-wrap > div.power-grid > article.ep-card.power-card.reveal",
 			"shared-edge | div.ep-wrap > div.tap-grid > article.ep-card.ep-card--hover.tap-card.reveal > p.tap-note",
 			"tight-text | article.ep-card.ep-card--hover.tap-card.reveal > dl.tap-rows > div.tap-row > dt.tap-pill",
 			"tight-text | article.ep-card.ep-card--hover.tap-card.reveal > dl.tap-rows > div.tap-row.tap-row--hold > dt.tap-pill.tap-pill--hold",
+			"tight-text | div.live > figure.live-widget > div.pill > div.pill-num",
 			"two-looks | h3#definition-du-mot",
 			"two-looks | h3#layer-navigation-maintenir-lalt"
 		],
 		"/ergoptia/installation": [
 			"narrow-column | div.ep-wrap > ol.steps-grid > li.ep-card.step-card.reveal > p",
-			"narrow-column | table.matrix > tbody > tr > td.feat-col",
-			"narrow-column | tbody > tr > td > small.behavior-note",
 			"two-looks | h3#vous-utilisez-linux-on-vous-cherche"
 		],
 		"/ergoptia/presentation": [
 			"empty-room | details#ep-film-transcript",
-			"narrow-column | div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal > p.bigram-lead",
 			"narrow-column | div.ep-wrap > div.super-grid > article.ep-card.super-card.reveal > p",
 			"orphan-card | section#ep-ergopti > div.ep-wrap > div.bigram-grid > article.ep-card.bigram-card.reveal",
-			"shared-edge | article.ep-card.bigram-card.reveal > ul.bigram-rows > li > span.hs-desc",
-			"text-overlap | div.keyviz-legend-items > div.keyviz-legend-item > span ↔ div.keyviz-legend-items > div.keyviz-legend-item > span.keyviz-legend-mark",
 			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-png",
 			"two-looks | div > div.keyviz-root > div.keyviz-toolbar > button.keyviz-export.keyviz-export-svg"
 		],
 		"/ergoptia/settings": ["table-column | table.matrix > tbody > tr > td"],
 		"/ergoptia/text-expansion/french-autocorrection": [
+			"empty-room | main#content > details.wrap.part",
 			"shared-edge | main#content > details.wrap.part > summary > small"
 		],
-		"/fr": ["two-looks | main#content > div.hero.wrap > div.actions > a.button"],
+		"/fr": [
+			"shared-edge | div.wrap > article.chart > p.actions > a.more",
+			"shared-edge | section.band.alt > div.wrap > article.chart > p.honest",
+			"two-looks | main#content > div.hero.wrap > div.actions > a.button"
+		],
 		"/fr/compare": ["table-column | table.matrix > tbody > tr > td"],
 		"/fr/compare/apps": ["narrow-column | table.matrix > thead > tr > th"],
 		"/fr/ergoptia/ai": [
@@ -96,20 +106,16 @@
 		],
 		"/fr/ergoptia/settings": ["table-column | table.matrix > tbody > tr > td"],
 		"/fr/ergoptia/text-expansion/french-autocorrection": [
+			"empty-room | main#content > details.wrap.part",
 			"shared-edge | main#content > details.wrap.part > summary > small"
 		],
 		"/learn/blog/rolls-or-alternation": [
-			"cut-word | summary#contents",
 			"narrow-column | details > ol > li > a",
 			"table-column | table > tbody > tr > td"
 		],
-		"/learn/what-are-home-row-mods": [
-			"cut-word | summary#contents",
-			"narrow-column | details > ol > li > a"
-		],
+		"/learn/what-are-home-row-mods": ["narrow-column | details > ol > li > a"],
 		"development ribbon": [
-			"text-overlap | div.dev-banner-content > span.banner-line.subtitle > span.banner-link ↔ div.dev-banner-content > span.banner-line > span.banner-label",
-			"text-overlap | div.dev-banner-content > span.banner-line.subtitle > span.banner-link ↔ div.dev-banner-content > span.banner-line > span.banner-sign"
+			"text-overlap | div.dev-banner-content > span.banner-line > span.banner-label ↔ tbody > tr > th"
 		],
 		"layout_analysis": [
 			"cut-word | button#la-ngrams-list-lsb-list-more",
@@ -124,21 +130,11 @@
 			"cut-word | h4#la-ngrams-list-sfs",
 			"cut-word | ul#la-ideal-list > li.la-weight-item > label.la-weight",
 			"empty-room | aside#la-side-score",
-			"empty-room | details#la-heat-table-box",
-			"empty-room | details#la-table-options",
-			"empty-room | div#la-heats > section.la-figure.la-heat-card > details.la-section",
-			"empty-room | div#la-trace-out > section.la-figure.la-figure-wide.la-trace-layout > details.la-section",
-			"empty-room | figure#la-row-mix > details.la-section",
-			"empty-room | figure#la-trigram-mix > details.la-section",
-			"empty-room | section#la-results > header.answer.subject-blue",
-			"empty-room | section#la-results > header.answer.subject-red",
-			"empty-room | section#la-results > header.answer.subject-violet",
-			"empty-room | section#la-results > header.answer.subject-yellow",
 			"empty-room | section#view_details > section.page-card",
 			"empty-room | section#view_rows > section.page-card",
 			"empty-room | section#view_trace > section.page-card",
 			"empty-room | section#view_trigrams > section.page-card",
-			"figure-line | ol#la-ngrams-list-lsb-list > li > button.la-ngram > data.la-ngram-share",
+			"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-2 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-4 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-6 > ul.la-weight-list > li.la-weight-card",
@@ -160,7 +156,6 @@
 			"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-redirect_bad > button#la-ngrams-list-redirect_bad-list-more",
 			"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-sfb > button#la-ngrams-list-sfb-list-more",
 			"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-sfs > button#la-ngrams-list-sfs-list-more",
-			"reflow | html",
 			"reflow | nav.page-tabs > ul#la-tabs > li.subject-red",
 			"reflow | ol#la-ngrams-list-lsb-list > li > button.la-ngram",
 			"reflow | ol#la-ngrams-list-lsb-list > li > button.la-ngram-words",
@@ -172,6 +167,7 @@
 			"reflow | ol#la-ngrams-list-sfb-list > li > button.la-ngram-words",
 			"reflow | ol#la-ngrams-list-sfs-list > li > button.la-ngram",
 			"reflow | ol#la-ngrams-list-sfs-list > li > button.la-ngram-words",
+			"row-middle | tr > th.la-sortable.la-th-metric > span.la-th-head > button.la-sort",
 			"shared-edge | div#la-trace-out > section.la-figure > section.la-table-wrap",
 			"shared-edge | div#la-weight-list",
 			"shared-edge | section#la-frame-diff-wrap",
@@ -181,7 +177,6 @@
 			"shared-edge | section#view_figures > section.page-card > section.la-table-wrap",
 			"shared-edge | section#view_pareto > section.page-card > section.la-table-wrap",
 			"shared-edge | section#view_typing > section.page-card > section.la-table-wrap",
-			"shared-edge | small#la-table-count",
 			"shared-edge | table#la-simplicity",
 			"shared-edge | table#la-standing",
 			"table-column | table#la-matrix-pairs > thead > tr > th.la-sortable",
@@ -218,10 +213,7 @@
 		],
 		"layout_editor": [
 			"figure-line | ol#la-panel-ngrams-lsb-list > li > button.la-ngram > data.la-ngram-share",
-			"figure-line | ol#la-panel-ngrams-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
-			"figure-line | ol#la-panel-ngrams-scissors-list > li > button.la-ngram > data.la-ngram-share",
 			"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
-			"narrow-column | div.la-panel-column > table.la-panel-metrics.la-panel-analysers > tr > td",
 			"reflow | dialog#la-popover",
 			"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
 			"shared-edge | div.la-panel-body > div.la-panel-column > section.la-panel-fingering > p.la-fingering-row.la-fingering-key-line",
@@ -236,8 +228,8 @@
 		],
 		"layout_optimizer": [
 			"empty-room | main#layout-optimizer > div.lo-steps > section.lo-card.lo-step.lo-step-run",
-			"lone-control | button#lo-thumb-why",
 			"reflow | dialog#la-popover",
+			"row-middle | button#lo-thumb-why",
 			"row-middle | input#lo-shortcut-mode-letter",
 			"row-middle | input#lo-shortcut-mode-shortcut",
 			"row-middle | input#lo-start-mode-layout",
@@ -248,7 +240,6 @@
 			"two-looks | h3#lo-place-title"
 		],
 		"metrics_typing": [
-			"narrow-column | h2#answer_title",
 			"narrow-column | main.page-main > header.answer.subject-blue > p.answer-note",
 			"reflow | html",
 			"text-clipped | ul > li.subject-black > button#page_tab_data",
@@ -256,8 +247,6 @@
 			"two-looks | button#app_filter_btn"
 		],
 		"site header": [
-			"row-middle | select#layout-selection",
-			"row-middle | select#version-selection",
 			"shared-edge | div#page > header > label.menu-icon",
 			"shared-edge | nav#site-menu"
 		]
@@ -276,20 +265,11 @@
 			"cut-word | h4#la-ngrams-list-sfs",
 			"cut-word | ul#la-ideal-list > li.la-weight-item > label.la-weight",
 			"empty-room | aside#la-side-score",
-			"empty-room | details#la-heat-table-box",
-			"empty-room | details#la-table-options",
-			"empty-room | div#la-heats > section.la-figure.la-heat-card > details.la-section",
-			"empty-room | div#la-trace-out > section.la-figure.la-figure-wide.la-trace-layout > details.la-section",
-			"empty-room | figure#la-row-mix > details.la-section",
-			"empty-room | figure#la-trigram-mix > details.la-section",
-			"empty-room | section#la-results > header.answer.subject-blue",
-			"empty-room | section#la-results > header.answer.subject-red",
-			"empty-room | section#la-results > header.answer.subject-violet",
-			"empty-room | section#la-results > header.answer.subject-yellow",
 			"empty-room | section#view_details > section.page-card",
 			"empty-room | section#view_rows > section.page-card",
 			"empty-room | section#view_trace > section.page-card",
 			"empty-room | section#view_trigrams > section.page-card",
+			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-1 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-2 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-4 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-6 > ul.la-weight-list > li.la-weight-card",
@@ -342,7 +322,6 @@
 			"table-column | table#la-table-trigrams > thead > tr > th.la-sortable",
 			"text-clipped | li.la-layout-item.la-picked > label.la-layout > b.la-layout-name",
 			"text-clipped | section#page_filters > button.filter-btn.la-open > strong#la-now-text",
-			"tight-text | button#la-group-measures",
 			"tight-text | h4#la-ngrams-list-sfb",
 			"tight-text | h4#la-ngrams-list-sfs",
 			"tight-text | ol#la-ngrams-list-lsb-list > li > button.la-ngram > data.la-ngram-share",
@@ -355,14 +334,11 @@
 			"tight-text | ol#la-ngrams-list-sfb-list > li > button.la-ngram-words",
 			"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
 			"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram-words",
-			"tight-text | table#la-standing > tr.la-chart-row > td.la-chart-value",
 			"two-looks | button#la-undo",
 			"two-looks | h3#la-presets-title",
 			"two-looks | h4#la-bigram-classes-label"
 		],
 		"layout_editor": [
-			"figure-line | ol#la-panel-ngrams-lsb-list > li > button.la-ngram > data.la-ngram-share",
-			"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
 			"reflow | dialog#la-popover",
 			"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
 			"shared-edge | div.la-panel-body > div.la-panel-column > section.la-panel-fingering > p.la-fingering-row.la-fingering-key-line",
@@ -378,6 +354,7 @@
 		"layout_optimizer": [
 			"empty-room | main#layout-optimizer > div.lo-steps > section.lo-card.lo-step.lo-step-run",
 			"reflow | dialog#la-popover",
+			"row-middle | button#lo-thumb-why",
 			"row-middle | input#lo-shortcut-mode-letter",
 			"row-middle | input#lo-shortcut-mode-shortcut",
 			"row-middle | input#lo-start-mode-layout",
@@ -388,7 +365,6 @@
 			"two-looks | h3#lo-place-title"
 		],
 		"metrics_typing": [
-			"narrow-column | h2#answer_title",
 			"narrow-column | main.page-main > header.answer.subject-blue > p.answer-note",
 			"reflow | html",
 			"text-clipped | ul > li.subject-black > button#page_tab_data",
@@ -410,22 +386,10 @@
 			"cut-word | h4#la-ngrams-list-sfs",
 			"cut-word | ul#la-ideal-list > li.la-weight-item > label.la-weight",
 			"empty-room | aside#la-side-score",
-			"empty-room | details#la-heat-table-box",
-			"empty-room | details#la-table-options",
-			"empty-room | div#la-heats > section.la-figure.la-heat-card > details.la-section",
-			"empty-room | div#la-trace-out > section.la-figure.la-figure-wide.la-trace-layout > details.la-section",
-			"empty-room | figure#la-row-mix > details.la-section",
-			"empty-room | figure#la-trigram-mix > details.la-section",
-			"empty-room | section#la-results > header.answer.subject-blue",
-			"empty-room | section#la-results > header.answer.subject-red",
-			"empty-room | section#la-results > header.answer.subject-violet",
-			"empty-room | section#la-results > header.answer.subject-yellow",
 			"empty-room | section#view_details > section.page-card",
 			"empty-room | section#view_rows > section.page-card",
 			"empty-room | section#view_trace > section.page-card",
 			"empty-room | section#view_trigrams > section.page-card",
-			"figure-line | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
-			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-1 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-2 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-4 > ul.la-weight-list > li.la-weight-card",
 			"half-empty | div#la-weight-list > section.la-weight-group.la-accent-6 > ul.la-weight-list > li.la-weight-card",
@@ -447,7 +411,6 @@
 			"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-redirect_bad > button#la-ngrams-list-redirect_bad-list-more",
 			"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-sfb > button#la-ngrams-list-sfb-list-more",
 			"reflow | div#la-ngrams-list > section.la-ngram-card.la-ngram-sfs > button#la-ngrams-list-sfs-list-more",
-			"reflow | html",
 			"reflow | nav.page-tabs > ul#la-tabs > li.subject-red",
 			"reflow | ol#la-ngrams-list-lsb-list > li > button.la-ngram",
 			"reflow | ol#la-ngrams-list-lsb-list > li > button.la-ngram-words",
@@ -482,8 +445,6 @@
 			"table-column | table#la-worst > tbody > tr > td",
 			"text-clipped | li.la-layout-item.la-picked > label.la-layout > b.la-layout-name",
 			"text-clipped | section#page_filters > button.filter-btn.la-open > strong#la-now-text",
-			"tight-text | button#la-group-measures",
-			"tight-text | h4#la-ngrams-list-redirect_bad",
 			"tight-text | h4#la-ngrams-list-sfb",
 			"tight-text | h4#la-ngrams-list-sfs",
 			"tight-text | ol#la-ngrams-list-lsb-list > li > button.la-ngram > data.la-ngram-share",
@@ -496,15 +457,12 @@
 			"tight-text | ol#la-ngrams-list-sfb-list > li > button.la-ngram-words",
 			"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram > data.la-ngram-share",
 			"tight-text | ol#la-ngrams-list-sfs-list > li > button.la-ngram-words",
-			"tight-text | table#la-standing > tr.la-chart-row > td.la-chart-value",
 			"two-looks | button#la-undo",
 			"two-looks | h3#la-presets-title",
 			"two-looks | h4#la-bigram-classes-label"
 		],
 		"layout_editor": [
-			"figure-line | ol#la-panel-ngrams-lsb-list > li > button.la-ngram > data.la-ngram-share",
-			"figure-line | ol#la-panel-ngrams-redirect_bad-list > li > button.la-ngram > data.la-ngram-share",
-			"figure-line | ol#la-panel-ngrams-scissors-list > li > button.la-ngram > data.la-ngram-share",
+			"figure-line | ol#la-panel-ngrams-sfs-list > li > button.la-ngram > data.la-ngram-share",
 			"reflow | dialog#la-popover",
 			"shared-edge | details#la-live-panel > div.la-panel-body > div.la-panel-column > table.la-panel-metrics",
 			"shared-edge | div.la-panel-body > div.la-panel-column > section.la-panel-fingering > p.la-fingering-row.la-fingering-key-line",
@@ -519,7 +477,9 @@
 		],
 		"layout_optimizer": [
 			"empty-room | main#layout-optimizer > div.lo-steps > section.lo-card.lo-step.lo-step-run",
+			"lone-control | button#lo-thumb-why",
 			"reflow | dialog#la-popover",
+			"row-middle | button#lo-thumb-why",
 			"row-middle | input#lo-shortcut-mode-letter",
 			"row-middle | input#lo-shortcut-mode-shortcut",
 			"row-middle | input#lo-start-mode-layout",
@@ -530,7 +490,6 @@
 			"two-looks | h3#lo-place-title"
 		],
 		"metrics_typing": [
-			"narrow-column | h2#answer_title",
 			"narrow-column | main.page-main > header.answer.subject-blue > p.answer-note",
 			"reflow | html",
 			"text-clipped | ul > li.subject-black > button#page_tab_data",

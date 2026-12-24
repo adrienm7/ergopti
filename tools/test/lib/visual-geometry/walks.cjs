@@ -180,7 +180,7 @@ async function lookAround(page, documents, context, look) {
 /** Looks at a document on each of its views, in each panel it opens, then unfolded. */
 async function openEverything(page, shown, where, look) {
 	const { frame } = shown;
-	const { opened, share, ...context } = where;
+	const { share, ...context } = where;
 	let states = 0;
 	const lookNow = async (state) => {
 		if (states++ % share.of === share.part)
@@ -190,14 +190,9 @@ async function openEverything(page, shown, where, look) {
 	for (let name; (name = await clickNext(frame, TABS, clicked)) !== null; clicked.push(name))
 		await lookNow('tab-' + name);
 	if (await unfold(frame)) await lookNow('unfolded');
-	// The bar of the site opens the same menu and settings on every page: once is enough.
-	const mine = (route) => route === context.route && share.of > 1;
-	const seen = [...opened]
-		.filter(([name, route]) => name.startsWith('opener ') && !mine(route))
-		.map(([name]) => name.slice('opener '.length));
+	const seen = [];
 	for (let name; (name = await clickNext(frame, OPENERS, seen)) !== null; ) {
 		seen.push(name);
-		if (!shown.name) opened.set('opener ' + name, context.route);
 		await lookNow('open-' + name);
 		await closeOpened(frame, name);
 	}
@@ -219,7 +214,7 @@ function firstShown(name, { route, opened, language }) {
 
 /** Opens one page in one language and looks at it loaded, unfolded and tab by tab. */
 async function walkPage(context, inflight, address, job, look) {
-	const { route, language, opened, share } = job;
+	const { route, language, share } = job;
 	await frameLanguage(context, language);
 	const { page } = await openSitePage(context, inflight, address);
 	try {
@@ -231,7 +226,7 @@ async function walkPage(context, inflight, address, job, look) {
 			await lookAround(page, documents, { route, language, state: 'loaded' }, look);
 		for (const shown of documents.filter(({ name }) => !name || firstShown(name, job)))
 			await inFrame(shown.frame, () =>
-				openEverything(page, shown, { route, language, opened, share }, look)
+				openEverything(page, shown, { route, language, share }, look)
 			);
 	} finally {
 		await page.close();

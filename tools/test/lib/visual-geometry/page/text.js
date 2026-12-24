@@ -84,6 +84,8 @@
 
 	geometry.rules['tight-text'] = () =>
 		texts().flatMap((element) => {
+			// Kept spaces hang past the end of a line, where nobody sees them.
+			if (/pre|break-spaces/.test(model.style(element).whiteSpace)) return [];
 			const around = boxAround(element);
 			if (!around || around.matches('tr, table, mark')) return [];
 			const box = model.rect(around);
