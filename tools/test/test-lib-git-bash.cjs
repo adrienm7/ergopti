@@ -44,8 +44,9 @@ try {
 	plant(path.join(root, 'usr', 'bin', 'sh.exe'));
 	const calls = [];
 	const git = (result) => {
-		spawn = (command, args) => {
+		spawn = (command, args, { encoding }) => {
 			calls.push([command, ...args]);
+			assert.equal(encoding, 'utf8');
 			return { status: 0, stdout: `${exec}\n`, stderr: '', ...result };
 		};
 	};
@@ -66,6 +67,8 @@ try {
 		git(result);
 		assert.throws(() => load().gitForWindowsRoot(), message);
 	}
+	git({ stdout: `${root}\n` });
+	assert.equal(load().gitForWindowsRoot(), root, 'the first folder counts');
 	for (const [value, spelled] of [
 		['C:\\a b\\c', '/c/a b/c'],
 		['d:/x', '/d/x'],
@@ -90,7 +93,7 @@ try {
 	}
 	fs.existsSync = real.exists;
 
-	assert.throws(() => bash.spawnBashScript(5, []), TypeError);
+	assert.throws(() => bash.spawnBashScript(5, []), /^TypeError: A bash script must be/);
 	assert.throws(() => bash.spawnBashScript('exit', 'x'), TypeError);
 	const scripts = [];
 	spawn = (command, args, options) => {

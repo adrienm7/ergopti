@@ -53,12 +53,23 @@ try {
 		/refused \(status=128, signal=null\): fatal: no$/
 	);
 	assert.throws(() => read('a\0', { status: 0, signal: 'SIGTERM' }), /status=0, signal=SIGTERM/);
-	assert.throws(() => read('a\0', { status: 1, stderr: null }), /status=1/);
+	assert.throws(() => read('a\0', { status: 1, stderr: null }), /status=1, signal=null\): $/);
 	const cause = new Error('spawn git ENOENT');
 	assert.throws(
 		() => read(undefined, { error: cause, status: null }),
 		(error) => error.message.includes(cause.message) && error.cause === cause
 	);
+	for (const { options } of calls)
+		assert.throws(() => fs.fstatSync(options.stdio[1]), { code: 'EBADF' }, 'the capture is closed');
+	const { openSync } = fs;
+	fs.openSync = () => {
+		throw Object.assign(new Error('too many'), { code: 'EMFILE' });
+	};
+	try {
+		assert.throws(() => read(''), { code: 'EMFILE' }, 'the first failure is the one reported');
+	} finally {
+		fs.openSync = openSync;
+	}
 	assert.deepEqual(fs.readdirSync(temporary), [], 'no capture is left, refused or not');
 
 	const count = calls.length;
