@@ -383,3 +383,27 @@ test('a JIS source moves an input-method key once, to the virtual key the layout
 	]);
 	assert.deepEqual(omitted, []);
 });
+
+test('the mappings of Windows alone replace those of every system, key by key', () => {
+	const { model, omitted } = convert({
+		layers: [
+			layer('base', [], texts({ KeyA: 'a', KeyS: 's', KeyD: 'd' }), {
+				platform_keys: {
+					windows: { ...texts({ KeyA: 'w', KeyQ: 'q' }), KeyD: { disabled: true } },
+					macos: texts({ KeyS: 'm' })
+				}
+			}),
+			layer('shift', ['shift'], texts({ KeyA: 'A' }), { platform_keys: {} })
+		]
+	});
+	assert.deepEqual(omitted, []);
+	assert.deepEqual(
+		model.keys.map((key) => [key.vk, key.cells]),
+		[
+			[0x51, [{ char: 0x71 }, null]],
+			[0x41, [{ char: 0x77 }, { char: 0x41 }]],
+			[0x53, [{ char: 0x73 }, null]],
+			[0x44, [null, null]]
+		]
+	);
+});
