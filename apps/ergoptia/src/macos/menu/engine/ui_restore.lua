@@ -442,7 +442,8 @@ arm_dispatch_timer = function()
 			if not fn then return end
 			if any_ui_open() then
 				_pending_reload_fn = fn
-				arm_poll_timer()
+				-- A poller armed by the same request already waits for the window.
+				if not _poll_timer then arm_poll_timer() end
 			else
 				invoke_reload(fn, "re-entrant dispatch")
 			end
