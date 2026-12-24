@@ -104,7 +104,11 @@ helpers.describe("event loop tick: callbacks", function()
 	helpers.it("add_idle_handler() refuses a value that is not a function and keeps the others", function()
 		with_loop({ turns = noop }, function(loop, state)
 			local runs = 0
+			local Logger, tags = require("core.logger.engine.shim"), {}
+			local record = Logger.error
+			Logger.error = function(tag, ...) tags[#tags + 1] = tag; record(tag, ...) end
 			loop.add_idle_handler("name")
+			helpers.assert_eq(tags, { "core.events.loop" }, "a report names the module a log search looks for")
 			helpers.assert_eq(#state.errors, 1)
 			loop.add_idle_handler(function() runs = runs + 1 end)
 			loop._run_idle_tick()
