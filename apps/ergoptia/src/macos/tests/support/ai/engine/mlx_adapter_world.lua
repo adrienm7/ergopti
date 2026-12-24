@@ -23,6 +23,8 @@ local RealPaths = require("core.fs.engine.paths")
 local RealFileSystem = require("core.fs.adapters.file_system")
 local RealJson = require("core.fs.adapters.json_codec")
 
+local Fakes = require("tests.support.ai.engine.mlx_adapter_fakes")
+
 local M = {}
 
 local OWNED = {
@@ -39,253 +41,17 @@ local OWNED = {
 }
 
 M.BASE_URL = "http://127.0.0.1:3460"
-M.ACTIVE_MODEL_PATH = "/fixture/config/mlx_active_model.txt"
+M.ACTIVE_MODEL_PATH = Fakes.ACTIVE_MODEL_PATH
 
 
 
 
 
--- ===============================
--- ===============================
--- ======= 1/ Fault Script =======
--- ===============================
--- ===============================
-
---- Takes the next scripted outcome of one adapter call.
---- @param queue table|string|nil One-shot queue, or one lasting outcome.
---- @param default string Outcome used once the queue is empty.
---- @return string outcome
-local function next_outcome(queue, default)
-	if type(queue) == "string" then return queue end
-	if type(queue) == "table" and #queue > 0 then return table.remove(queue, 1) end
-	return default
-end
-
---- Answers one scripted refusal, or the success value.
---- @param outcome string ok, false, nil or throw.
---- @param label string Text of the raised error.
---- @param success any Value of a successful call.
---- @return any
-local function answer(outcome, label, success)
-	if outcome == "throw" then error("SCRIPTED_" .. label) end
-	if outcome == "false" then return false end
-	if outcome == "nil" then return nil end
-	return success
-end
-
-
-
-
-
--- ===========================
--- ===========================
--- ======= 2/ Adapters =======
--- ===========================
--- ===========================
-
---- Records every line as { level, text } and formats like the real logger.
---- @param world table
---- @return table logger
-local function make_logger(world)
-	local logger = helpers.make_logger_stub()
-	for _, level in ipairs({ "debug", "info", "warn", "error" }) do
-		logger[level] = function(channel, message, ...)
-			local text = select("#", ...) > 0 and string.format(message, ...) or tostring(message)
-			world.lines[#world.lines + 1] = { level = level, channel = channel, text = text }
-		end
-	end
-	return logger
-end
-
---- Scripts the TimerScheduler port.
---- Outcomes of after(): ok, throw, refuse (settled handle, false), debt (live
---- handle, false), debt_throw (live handle published to nobody), bare (a
---- non-table committed answer) and nil (no handle at all).
---- @param world table
---- @return table scheduler
-local function make_scheduler(world)
-	local scheduler = {}
-
-	function scheduler.awake_time() return world.now end
-
-	function scheduler.after(delay, fn)
-		world.after_calls = world.after_calls + 1
-		local outcome = next_outcome(world.after_outcomes, "ok")
-		if outcome == "throw" then error("SCRIPTED_AFTER") end
-		if outcome == "bare" then return "timer", true end
-		if outcome == "nil" then return nil, false end
-		local handle = { timer = {}, fired = false, committed = true }
-		local entry = { delay = delay, fn = fn, handle = handle, observers = {} }
-		world.timers[#world.timers + 1] = entry
-		if outcome == "refuse" then
-			handle.timer, handle.committed, handle.fired = nil, false, true
-			return handle, false
-		end
-		if outcome == "debt" then
-			handle.committed = false
-			return handle, false
-		end
-		return handle, true
-	end
-
-	function scheduler.cancel(handle)
-		world.cancel_calls = world.cancel_calls + 1
-		if type(handle) ~= "table" or not handle.timer then return true end
-		handle.committed = false
-		local outcome = next_outcome(world.cancel_outcomes, "ok")
-		local result = answer(outcome, "CANCEL", true)
-		if result == true then world.settle_timer(handle) end
-		return result
-	end
-
-	function scheduler.onSettled(handle, observer)
-		world.observe_calls = world.observe_calls + 1
-		local outcome = next_outcome(world.observe_outcomes, "ok")
-		if outcome ~= "ok" then return answer(outcome, "OBSERVE") end
-		if handle.timer == nil then
-			observer()
-			return true
-		end
-		local entry = world.entry_of(handle)
-		entry.observers[#entry.observers + 1] = observer
-		return true
-	end
-
-	return scheduler
-end
-
---- Scripts one HttpClient instance.
---- Outcomes of post(): ok, throw, false, sync (answers before returning) and
---- sync_false (answers, then refuses).
---- @param world table
---- @return table client
-local function make_client(world)
-	local client = { requests = {}, cancel_calls = 0, active = false, debt = false, observers = {} }
-
-	local function dispatch(method, url, headers, body, callback)
-		local request = { method = method, url = url, headers = headers, body = body }
-		request.answer = function(status, response_body)
-			client.active = false
-			callback({ status = status, body = response_body or "" })
-		end
-		client.requests[#client.requests + 1] = request
-		world.requests[#world.requests + 1] = request
-		local outcome = next_outcome(client.post_outcomes, "ok")
-		if outcome == "sync" or outcome == "sync_false" then
-			request.answer(client.sync_status or 200, client.sync_body or '{"choices":[]}')
-			return outcome == "sync"
-		end
-		local result = answer(outcome, "POST", true)
-		client.active = result == true
-		return result
-	end
-
-	function client.post(url, headers, body, callback)
-		return dispatch("POST", url, headers, body, callback)
-	end
-	function client.get(url, headers, callback)
-		return dispatch("GET", url, headers, nil, callback)
-	end
-	function client.cancel()
-		client.cancel_calls = client.cancel_calls + 1
-		local result = answer(next_outcome(client.cancel_outcomes, "ok"), "HTTP_CANCEL", true)
-		-- Logical revocation always commits; a refusal leaves native debt behind.
-		client.active = false
-		client.debt = result ~= true
-		if result == true then client.settle() end
-		return result
-	end
-	function client.isActive()
-		if client.active_outcome == "throw" then error("SCRIPTED_ACTIVE") end
-		return client.active
-	end
-	function client.onSettled(observer)
-		local outcome = next_outcome(client.observe_outcomes, "ok")
-		if outcome ~= "ok" then return answer(outcome, "HTTP_OBSERVE") end
-		if client.active or client.debt then
-			client.observers[#client.observers + 1] = observer
-		else
-			observer({ settled = true })
-		end
-		return true
-	end
-	--- Reports the terminal native transition to every registered observer.
-	function client.settle()
-		client.active, client.debt = false, false
-		local observers = client.observers
-		client.observers = {}
-		for _, observer in ipairs(observers) do observer({ settled = true }) end
-	end
-	return client
-end
-
---- Scripts the ShellRunner port.
---- Outcomes of spawn(): ok, throw, nil, no_start and no_terminate.
---- @param world table
---- @return table runner
-local function make_runner(world)
-	local runner = {}
-	function runner.spawn(executable, args, on_done, on_chunk)
-		local outcome = next_outcome(world.spawn_outcomes, "ok")
-		if outcome == "throw" then error("SCRIPTED_SPAWN") end
-		if outcome == "nil" then return nil end
-		local task = {
-			executable = executable, args = args, on_chunk = on_chunk,
-			start_calls = 0, terminate_calls = 0,
-		}
-		task.start = function()
-			task.start_calls = task.start_calls + 1
-			return answer(next_outcome(world.start_outcomes, "ok"), "START", true)
-		end
-		task.terminate = function()
-			task.terminate_calls = task.terminate_calls + 1
-			local mode = next_outcome(world.terminate_outcomes, "pending")
-			local result = answer(mode, "TERMINATE", true)
-			if result ~= true then return result end
-			return true, mode
-		end
-		task.complete = function(exit_code, stdout) on_done(exit_code, stdout, "") end
-		if outcome == "no_start" then task.start = nil end
-		if outcome == "no_terminate" then task.terminate = nil end
-		world.tasks[#world.tasks + 1] = task
-		return task
-	end
-	return runner
-end
-
---- Scripts the active-model file and leaves every other path to the real adapter.
---- @param world table
---- @param real table Real FileSystem adapter.
---- @return table file_system
-local function make_file_system(world, real)
-	return setmetatable({
-		classify_no_follow = function(path)
-			local file = world.model_file
-			file.classifications = file.classifications + 1
-			assert(path == M.ACTIVE_MODEL_PATH, "unexpected active-model path")
-			if type(file.identity) ~= "table" then return file.identity, file.status end
-			local copy = {}
-			for key, value in pairs(file.identity) do copy[key] = value end
-			return copy, file.status
-		end,
-		read_with_status = function(path)
-			local file = world.model_file
-			assert(path == M.ACTIVE_MODEL_PATH, "unexpected active-model path")
-			file.reads = file.reads + 1
-			return file.content, file.read_status
-		end,
-	}, { __index = real })
-end
-
-
-
-
-
--- =======================================
--- =======================================
--- ======= 3/ World And Its Clock ========
--- =======================================
--- =======================================
+-- ======================================
+-- ======================================
+-- ======= 1/ World And Its Clock =======
+-- ======================================
+-- ======================================
 
 --- Builds the mutable world the adapters read.
 --- @return table world
@@ -301,7 +67,12 @@ local function new_world()
 			reads = 0, classifications = 0,
 		},
 	}
+	return world
+end
 
+--- Adds the clock and the native timer transitions.
+--- @param world table
+local function add_timers(world)
 	function world.entry_of(handle)
 		for _, entry in ipairs(world.timers) do
 			if entry.handle == handle then return entry end
@@ -340,7 +111,11 @@ local function new_world()
 		entry.fn()
 		return entry
 	end
+end
 
+--- Adds the log counter and the active-model file writer.
+--- @param world table
+local function add_observers(world)
 	--- Counts log lines of the MLX channel, of one level, holding one literal fragment.
 	function world.logged(level, needle)
 		local count = 0
@@ -359,8 +134,6 @@ local function new_world()
 			mode = "file", dev = 1, ino = 2, size = #content, modification = file.stamp, change = file.stamp,
 		}
 	end
-
-	return world
 end
 
 
@@ -369,9 +142,141 @@ end
 
 -- ==========================
 -- ==========================
--- ======= 4/ Loading =======
+-- ======= 2/ Loading =======
 -- ==========================
 -- ==========================
+
+--- Writes the shared registry a scenario asks for.
+--- @param options table Options of M.run().
+--- @return string|nil registry_path
+local function publish_registry(options)
+	if type(options.registry) ~= "string" then return options.registry_path end
+	local registry_path = os.tmpname()
+	local file = assert(io.open(registry_path, "w"))
+	file:write(options.registry)
+	file:close()
+	return registry_path
+end
+
+--- Installs the path resolvers and the storage-backed adapters.
+--- @param world table
+--- @param options table Options of M.run().
+--- @param registry_path string|nil
+local function install_files(world, options, registry_path)
+	package.loaded["core.fs.engine.paths"] = setmetatable({
+		shared = function(relative)
+			if relative ~= "ai/data/mlx_server.json" then return RealPaths.shared(relative) end
+			return registry_path
+		end,
+	}, { __index = RealPaths })
+	package.loaded["settings.engine.paths"] = {
+		get = function(key)
+			assert(key == "MlxActiveModelPath", "unexpected path key " .. tostring(key))
+			if options.model_path ~= nil then return options.model_path end
+			return M.ACTIVE_MODEL_PATH
+		end,
+	}
+	package.loaded["core.fs.adapters.storage"] = {
+		get = function(key) return world.stored[key] end,
+		set = function(key, value) world.stored[key] = value end,
+	}
+	package.loaded["core.fs.adapters.file_system"] =
+		Fakes.make_file_system(world, RealFileSystem)
+	package.loaded["core.fs.adapters.json_codec"] = setmetatable({
+		encode = function(value)
+			world.last_encoded = value
+			if Fakes.next_outcome(world.encode_outcomes, "ok") ~= "ok" then return nil, "SCRIPTED_ENCODE" end
+			return RealJson.encode(value)
+		end,
+	}, { __index = RealJson })
+	package.loaded["core.events.timer_scheduler"] = Fakes.make_scheduler(world)
+	package.loaded["core.process.adapters.shell_runner"] = Fakes.make_runner(world)
+	package.loaded["core.network.adapters.http_client"] = {
+		new = function()
+			local client = Fakes.make_client(world)
+			world.clients[#world.clients + 1] = client
+			return client
+		end,
+	}
+end
+
+--- Installs the user-facing and lifecycle surfaces.
+--- @param world table
+local function install_surfaces(world)
+	package.loaded["core.ui.engine.notifications"] = {
+		notify = function(title, body, kind)
+			world.notices[#world.notices + 1] = { title = title, body = body, kind = kind }
+			if world.notify_throws then error("SCRIPTED_NOTIFY") end
+		end,
+	}
+	package.loaded["core.i18n.engine.i18n"] = {
+		get = function(key)
+			if key == "mlx.model_incompatible" then return "incompatible <%s>" end
+			return "tr:" .. key
+		end,
+	}
+	package.loaded["ai.engine.settings.profiles"] = {
+		resolve_system_prompt = function(profile, count)
+			world.profile_calls[#world.profile_calls + 1] = { profile = profile, count = count }
+			return profile.prompt
+		end,
+	}
+	package.loaded["shortcuts.engine.script_control"] = {
+		is_paused = function() return world.paused end,
+		get_pause_epoch = function() return world.epoch end,
+	}
+end
+
+--- Records the calls of one collaborator function.
+--- @param sink table Collaborator record holding `calls`.
+--- @param name string Function name.
+--- @return function
+local function recorder(sink, name)
+	return function(...)
+		sink.calls[#sink.calls + 1] = { name = name, args = table.pack(...) }
+		return name .. "-result", "second"
+	end
+end
+
+--- Installs recording doubles of the request engine and its dispatcher.
+--- @param world table
+local function install_collaborators(world)
+	package.loaded["ai.engine.api.mlx_inference"] = {
+		DEDUPLICATION_ENABLED = "dedup-policy",
+		init = function(ctx) world.inference.ctx = ctx end,
+		post_and_parse = recorder(world.inference, "post_and_parse"),
+		post_and_parse_streaming = recorder(world.inference, "post_and_parse_streaming"),
+		set_inference_client = recorder(world.inference, "set_inference_client"),
+	}
+	package.loaded["ai.engine.api.mlx_fetch"] = {
+		init = function(ctx) world.fetch.ctx = ctx end,
+		fetch_batch = recorder(world.fetch, "fetch_batch"),
+		fetch_parallel = recorder(world.fetch, "fetch_parallel"),
+		fetch_sequential = recorder(world.fetch, "fetch_sequential"),
+	}
+end
+
+--- Loads the modules under test and runs the scenario on them.
+--- @param world table
+--- @param options table Options of M.run().
+--- @param scenario function
+local function load_and_run(world, options, scenario)
+	if options.discovery then package.loaded["ai.engine.api.mlx_discovery"] = options.discovery end
+	local discovery = require("ai.engine.api.mlx_discovery")
+	world.probe = world.clients[1]
+	if options.only_discovery then
+		discovery.init({ base_url = M.BASE_URL })
+		world.lines = {}
+		scenario(world, nil, discovery)
+		return
+	end
+	local first_own_client = #world.clients + 1
+	local api = require("ai.engine.api.mlx")
+	world.warmup_client = world.clients[first_own_client]
+	world.check_client = world.clients[first_own_client + 1]
+	world.lines = {}
+	scenario(world, api, discovery)
+end
 
 --- Runs one scenario against freshly loaded real modules.
 --- @param options table|nil { registry, registry_path, stored, discovery, only_discovery, on_world }.
@@ -383,115 +288,18 @@ function M.run(options, scenario)
 	options = options or {}
 	helpers.with_fresh_modules(OWNED, function()
 		local world = new_world()
+		add_timers(world)
+		add_observers(world)
 		if options.on_world then options.on_world(world) end
-		package.loaded["core.logger.engine.logger"] = make_logger(world)
+		world.stored = options.stored or {}
+		package.loaded["core.logger.engine.logger"] = Fakes.make_logger(world)
 		helpers.provide_timings()
 
-		local registry_path = nil
-		if type(options.registry) == "string" then
-			registry_path = os.tmpname()
-			local file = assert(io.open(registry_path, "w"))
-			file:write(options.registry)
-			file:close()
-		elseif options.registry_path then
-			registry_path = options.registry_path
-		end
-		package.loaded["core.fs.engine.paths"] = setmetatable({
-			shared = function(relative)
-				if relative ~= "ai/data/mlx_server.json" then return RealPaths.shared(relative) end
-				return registry_path
-			end,
-		}, { __index = RealPaths })
-		package.loaded["settings.engine.paths"] = {
-			get = function(key)
-				assert(key == "MlxActiveModelPath", "unexpected path key " .. tostring(key))
-				if options.model_path ~= nil then return options.model_path end
-				return M.ACTIVE_MODEL_PATH
-			end,
-		}
-		package.loaded["core.ui.engine.notifications"] = {
-			notify = function(title, body, kind)
-				world.notices[#world.notices + 1] = { title = title, body = body, kind = kind }
-				if world.notify_throws then error("SCRIPTED_NOTIFY") end
-			end,
-		}
-		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key)
-				if key == "mlx.model_incompatible" then return "incompatible <%s>" end
-				return "tr:" .. key
-			end,
-		}
-		world.stored = options.stored or {}
-		package.loaded["core.fs.adapters.storage"] = {
-			get = function(key) return world.stored[key] end,
-			set = function(key, value) world.stored[key] = value end,
-		}
-		package.loaded["core.fs.adapters.file_system"] =
-			make_file_system(world, RealFileSystem)
-		package.loaded["core.fs.adapters.json_codec"] = setmetatable({
-			encode = function(value)
-				world.last_encoded = value
-				if next_outcome(world.encode_outcomes, "ok") ~= "ok" then return nil, "SCRIPTED_ENCODE" end
-				return RealJson.encode(value)
-			end,
-		}, { __index = RealJson })
-		package.loaded["core.events.timer_scheduler"] = make_scheduler(world)
-		package.loaded["core.process.adapters.shell_runner"] = make_runner(world)
-		package.loaded["core.network.adapters.http_client"] = {
-			new = function()
-				local client = make_client(world)
-				world.clients[#world.clients + 1] = client
-				return client
-			end,
-		}
-		package.loaded["ai.engine.settings.profiles"] = {
-			resolve_system_prompt = function(profile, count)
-				world.profile_calls[#world.profile_calls + 1] = { profile = profile, count = count }
-				return profile.prompt
-			end,
-		}
-		package.loaded["shortcuts.engine.script_control"] = {
-			is_paused = function() return world.paused end,
-			get_pause_epoch = function() return world.epoch end,
-		}
-
-		local function recorder(sink, name)
-			return function(...)
-				sink.calls[#sink.calls + 1] = { name = name, args = table.pack(...) }
-				return name .. "-result", "second"
-			end
-		end
-		package.loaded["ai.engine.api.mlx_inference"] = {
-			DEDUPLICATION_ENABLED = "dedup-policy",
-			init = function(ctx) world.inference.ctx = ctx end,
-			post_and_parse = recorder(world.inference, "post_and_parse"),
-			post_and_parse_streaming = recorder(world.inference, "post_and_parse_streaming"),
-			set_inference_client = recorder(world.inference, "set_inference_client"),
-		}
-		package.loaded["ai.engine.api.mlx_fetch"] = {
-			init = function(ctx) world.fetch.ctx = ctx end,
-			fetch_batch = recorder(world.fetch, "fetch_batch"),
-			fetch_parallel = recorder(world.fetch, "fetch_parallel"),
-			fetch_sequential = recorder(world.fetch, "fetch_sequential"),
-		}
-
-		local ok, detail = xpcall(function()
-			if options.discovery then package.loaded["ai.engine.api.mlx_discovery"] = options.discovery end
-			local discovery = require("ai.engine.api.mlx_discovery")
-			world.probe = world.clients[1]
-			if options.only_discovery then
-				discovery.init({ base_url = M.BASE_URL })
-				world.lines = {}
-				scenario(world, nil, discovery)
-				return
-			end
-			local first_own_client = #world.clients + 1
-			local api = require("ai.engine.api.mlx")
-			world.warmup_client = world.clients[first_own_client]
-			world.check_client = world.clients[first_own_client + 1]
-			world.lines = {}
-			scenario(world, api, discovery)
-		end, debug.traceback)
+		local registry_path = publish_registry(options)
+		install_files(world, options, registry_path)
+		install_surfaces(world)
+		install_collaborators(world)
+		local ok, detail = xpcall(load_and_run, debug.traceback, world, options, scenario)
 		if type(options.registry) == "string" then os.remove(registry_path) end
 		if not ok then error(detail, 0) end
 	end)
@@ -512,7 +320,7 @@ end
 
 -- ==================================
 -- ==================================
--- ======= 5/ Discovery Steps =======
+-- ======= 3/ Discovery Steps =======
 -- ==================================
 -- ==================================
 
@@ -532,6 +340,13 @@ function M.complete_discovery(world, discovery)
 	world.probe.requests[#world.probe.requests].answer(200)
 	world.probe.requests[#world.probe.requests].answer(200)
 	assert(discovery.is_discovered(), "the fixture discovery must succeed")
+end
+
+--- Drives one started cycle until every route answered 404.
+--- @param world table
+function M.exhaust_routes(world)
+	M.reach_probes(world)
+	for _ = 1, 4 do world.probe.requests[#world.probe.requests].answer(404) end
 end
 
 --- Builds a discovery double whose routes are already known.

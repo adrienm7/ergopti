@@ -1184,7 +1184,9 @@ end
 function M.warmup(model_name, profile)
 	local reoffered_snapshot = _warmup_pause_snapshot
 	local function consume_reoffered_snapshot()
-		if reoffered_snapshot and _warmup_pause_snapshot == reoffered_snapshot then
+		-- A snapshot of an explicit stop outlives this call: resume restores it.
+		if reoffered_snapshot and _warmup_pause_snapshot == reoffered_snapshot
+			and reoffered_snapshot.was_stopped ~= true then
 			_warmup_pause_snapshot = nil
 		end
 	end
