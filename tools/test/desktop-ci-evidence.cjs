@@ -590,10 +590,8 @@ function verify({
 					'e2e-hs',
 					'package-macos',
 					'launch',
-					'managed-ollama-native',
-					// Apple silicon alone runs these: « Verdict (Apple silicon) » judges
-					// them for a run that publishes nothing.
-					...(release ? ['tooltip-canvas', 'cold-bootstrap-native'] : [])
+					// What Apple silicon alone runs has its own verdict (« Apple silicon »).
+					'managed-ollama-native'
 				];
 	assert.deepEqual(Object.keys(needs).sort(), jobs.sort(), 'Mandatory jobs differ');
 	for (const job of jobs) assert.equal(needs[job].result, 'success', `${job} did not succeed`);
@@ -603,12 +601,12 @@ function verify({
 	// The test-build plan owns which runner launches each scenario and which
 	// cells receive the cold bootstrap; both sets must be met exactly. What the
 	// Apple silicon cells beside the stage left in time is not this verdict's.
-	const { others: records } = partitionRecords(macRoles.appleLaunches(scenarios, release), {
+	const { others: records } = partitionRecords(macRoles.appleLaunches(scenarios), {
 		evidence,
 		coldBootstrap,
 		guardian
 	});
-	const cells = macRoles.testbuildCells(scenarios, release);
+	const cells = macRoles.testbuildCells(scenarios);
 	verifyMacCells(cells, records, sha, qualificationContext, qualificationNow);
 }
 

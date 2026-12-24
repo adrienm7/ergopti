@@ -52,14 +52,10 @@ function refuses(fn) {
 	assert.throws(fn);
 	checks++;
 }
-function clone(value) {
-	return JSON.parse(JSON.stringify(value));
-}
 const record = create(env);
 assert.deepEqual(receive(record, env, jobs), record.plan);
-checks++;
 assert.deepEqual(receive(record, { ...env, GITHUB_RUN_ATTEMPT: '2' }, jobs), record.plan);
-checks++;
+checks += 2;
 for (const key of [
 	'GITHUB_REPOSITORY',
 	'GITHUB_SHA',
@@ -71,23 +67,29 @@ for (const key of [
 		receive(record, { ...env, [key]: key === 'GITHUB_SHA' ? 'b'.repeat(40) : 'foreign' }, jobs)
 	);
 refuses(() => receive(record, { ...env, GITHUB_RUN_ATTEMPT: '0' }, jobs));
-const future = clone(record);
+const future = structuredClone(record);
 future.context.producer_attempt = '3';
 refuses(() => receive(future, { ...env, GITHUB_RUN_ATTEMPT: '2' }, jobs));
 for (const job of Object.keys(jobs))
 	for (const status of ['failure', 'cancelled', 'skipped', '']) {
-		const changed = clone(jobs);
+		const changed = structuredClone(jobs);
 		changed[job].result = status;
 		refuses(() => receive(record, env, changed));
 	}
 for (const job of Object.keys(jobs)) {
-	const changed = clone(jobs);
+	const changed = structuredClone(jobs);
 	delete changed[job];
 	refuses(() => receive(record, env, changed));
 }
 refuses(() => receive(record, env, { ...jobs, validate: { result: 'success' } }));
+// A Mac GitHub did not have may colour the macOS lane alone, whose verdicts decide.
+const coloured = (lane, verdict) =>
+	receive(record, env, { ...jobs, [lane]: { result: 'cancelled', outputs: { verdict } } });
+assert.deepEqual(coloured('macos', 'success'), record.plan);
+refuses(() => coloured('macos', 'unproven'));
+refuses(() => coloured('windows', 'success'));
 for (const field of FIELDS) {
-	const changed = clone(record);
+	const changed = structuredClone(record);
 	delete changed.plan[field];
 	refuses(() => receive(changed, env, jobs));
 }
@@ -476,7 +478,7 @@ for (const mutate of [
 		w.release.jobs.release.env.ERGOPTI_DEV_RELEASE_TAG = '${{ needs.validate.outputs.tag }}';
 	}
 ]) {
-	const changed = clone(workflow);
+	const changed = structuredClone(workflow);
 	mutate(changed);
 	refuses(() => validateWorkflow(changed));
 }
@@ -490,7 +492,7 @@ for (const lane of ['core', 'windows', 'macos', 'linux'])
 		// Windows alone waits for its load check, and never skips it.
 		lane === 'windows' ? ['validate', 'prepare-common'] : laneNeeds('windows')
 	]) {
-		const changed = clone(workflow);
+		const changed = structuredClone(workflow);
 		changed.root.jobs[lane].needs = needs;
 		refuses(() => validateWorkflow(changed));
 	}

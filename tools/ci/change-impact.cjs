@@ -65,6 +65,7 @@ const { SHA_PATTERN } = Ledger;
 const SITE_CHAIN_JOBS = Object.freeze([
 	'common-e2e',
 	'common-e2e-studio',
+	'common-site-plan',
 	'common-build',
 	'common-site-a11y',
 	'common-testbuild',

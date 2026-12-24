@@ -17,8 +17,8 @@
  *    entry before held, so another OS can record a check it edits.
  *
  * USAGE:
- *     npm run record:check-scans                 the new and edited checks, and those
- *                                                a script of theirs loads one more file for
+ *     npm run record:check-scans                 the new and edited checks, and those that
+ *                                                may read a folder added since
  *     npm run record:check-scans -- <id> [<id>]  these too, what the guard asks for
  *     npm run record:check-scans -- --all
  * ==============================================================================
@@ -143,15 +143,21 @@ const knownPlaces = (tracked) =>
 
 /**
  * Whether a check may read a folder added since the last record: its entry, true
- * when it was made, says nothing of it.
+ * when it was made, says nothing of it, unless it holds a folder above.
  * @param {{source: string}[]} sources Sources of the check.
  * @param {string[]} added Places the last record did not know.
+ * @param {string[]} [scans] What the entry holds.
  * @returns {boolean}
  */
-const mayReadAdded = (sources, added) =>
-	added.some((place) =>
-		sources.some(({ source }) => Scans.mayScan(source, path.posix.extname(place)))
+function mayReadAdded(sources, added, scans = []) {
+	const held = new Scans.Coverage();
+	for (const scan of scans) held.add(scan);
+	return added.some(
+		(place) =>
+			held.ownersOf(repoPaths.expand(place)) === null &&
+			sources.some(({ source }) => Scans.mayScan(source, path.posix.extname(place)))
 	);
+}
 
 /** A path as strace prints it: each byte of an accented letter is an octal escape. */
 const unescaped = (text) =>
@@ -268,16 +274,15 @@ const observeNode = (check) =>
  * @param {string} source Hash of its sources.
  * @param {string[]} before What its last entry holds.
  * @param {(files: string[]) => string[]} entriesOf What says the tracked ones briefly.
- * @returns {Promise<{isTraced: boolean, entry: {source: string|null, scans: string[]}}>}
- *   isTraced says that every read was seen, whatever program made it.
+ * @returns {Promise<{source: string|null, scans: string[]}>}
  */
 async function entryOf(check, source, before, entriesOf) {
 	const seen = process.platform === 'linux' ? await observe(check) : null;
-	if (seen !== null) return { isTraced: true, entry: { source, scans: entriesOf(seen) } };
+	if (seen !== null) return { source, scans: entriesOf(seen) };
 	const { passed, files } = await observeNode(check);
 	if (!passed) console.log(`  it did not pass here: ${check.id}`);
 	const scans = [...new Set([...entriesOf(files), ...before])].sort();
-	return { isTraced: false, entry: { source: passed ? source : null, scans } };
+	return { source: passed ? source : null, scans };
 }
 
 /** The record with one line for each check, so that two branches meet on a check alone. */
@@ -318,10 +323,7 @@ async function main() {
 		const sources = checkSources(check);
 		const source = Scans.sourceHash(sources);
 		const entry = old[check.id];
-		const isCurrent =
-			entry?.source === source &&
-			!mayReadAdded(sources, added) &&
-			unrecordedModules(entry, sources, addedModules).length === 0;
+		const isCurrent = entry?.source === source && !mayReadAdded(sources, added, entry.scans);
 		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
 	}
@@ -335,18 +337,20 @@ async function main() {
 		for (let next = waiting.shift(); next; next = waiting.shift()) {
 			const { id } = next.check;
 			const heldBefore = old[id]?.scans ?? [];
-			const { isTraced, entry } = await entryOf(next.check, next.source, heldBefore, entriesOf);
-			// Only a whole trace shows that a module was not loaded.
-			const unread = isTraced
-				? unrecordedModules(entry, checkSources(next.check), addedModules)
-				: [];
-			entries.set(id, unread.length > 0 ? { ...entry, unread: unread.map(fromPlace) } : entry);
+			entries.set(id, await entryOf(next.check, next.source, heldBefore, entriesOf));
 		}
 	};
 	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
+	const sourcesOf = Object.fromEntries(
+		loadInventory(ROOT).checks.map((check) => [check.id, checkSources(check)])
+	);
+	const complete = (id, { source, scans }) => {
+		const missing = unrecordedModules({ scans }, sourcesOf[id], addedModules).map(fromPlace);
+		return { source, scans: withNames([...scans, ...missing], named) };
+	};
 	const checks = Object.fromEntries(
 		[...entries]
-			.map(([id, entry]) => [id, { ...entry, scans: withNames(entry.scans, named) }])
+			.map(([id, entry]) => [id, complete(id, entry)])
 			.sort(([one], [other]) => (one < other ? -1 : 1))
 	);
 	const description =

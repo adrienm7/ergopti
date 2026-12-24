@@ -111,10 +111,15 @@ assert.ok(pick({ source: 'old', scans: [page] }, page), 'what a changed check re
 assert.ok(pick({ ...fresh, scans: [`${WINDOWS}/gone/*.ahk`] }, file), 'a moved folder');
 assert.ok(!pick(undefined, `${WINDOWS}/core/new.toml`), 'another extension');
 
-// 4/ A helper that lists folders is part of what an entry stands for; others are not.
-const helper = (source) => Scans.sourceHash([...sources, { depth: 1, source }]);
-assert.notEqual(helper('fs.readdirSync(a)'), helper('fs.readdirSync(b)'));
-assert.equal(helper('const A = 1;'), helper('const A = 2;'));
+// 4/ An entry stands for the check's own scripts, not for the helpers they load: the
+// push that edits a helper picks those checks by its name, and the guard judges them.
+const hashOf = (depth, source) =>
+	Scans.sourceHash([
+		{ depth: 0, source: 'own' },
+		{ depth, source }
+	]);
+assert.equal(hashOf(1, 'fs.readdirSync(a)'), hashOf(1, 'fs.readdirSync(b)'));
+assert.notEqual(hashOf(0, 'a'), hashOf(0, 'b'));
 
 // 5/ What strace writes: reads of any program count, copies, writes and listings do not.
 const inside = (name) => `${REPO_ROOT}/${name}`;
@@ -171,6 +176,8 @@ assert.deepEqual(knownPlaces([...tree, 'top.ahk']), [
 	'planted/two/*.ahk'
 ]);
 assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since is looked at');
+assert.ok(!mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/*.ahk']), 'held already');
+assert.ok(mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/one/*.ahk']));
 assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
 
 // 6a/ The files of one name are said once when nearly all of them were read.
@@ -197,15 +204,12 @@ const loaded = Modules.modulesOf(
 	"const a = require('./added.cjs');\nconst b = require('node:fs');\n\tconst c = require('./late.cjs');"
 );
 assert.deepEqual(loaded, [rel('tools.ci', 'added.cjs')], 'what it loads as it starts');
-const lacks = (scans, source = '', unread = []) =>
-	Modules.unrecordedModules({ scans, unread }, [{ source }], (name) =>
-		name === program ? loaded : []
-	);
+const lacks = (scans, source = '') =>
+	Modules.unrecordedModules({ scans }, [{ source }], (name) => (name === program ? loaded : []));
 assert.deepEqual(lacks([program]), loaded);
 assert.deepEqual(lacks([program, loaded[0]]), [], 'recorded by its path');
 assert.deepEqual(lacks([program, rel('tools.ci', '*.cjs')]), [], 'recorded by its folder');
 assert.deepEqual(lacks([program], 'runs added.cjs'), [], 'named by the check');
-assert.deepEqual(lacks([program], '', loaded), [], 'seen not to load it');
 assert.deepEqual(lacks([rel('tools.ci', 'other.cjs')]), [], 'a script the check never opened');
 const [first, second] = [loaded[0], rel('tools.lib', 'second.cjs')];
 const chain = { [program]: [first], [first]: [second], [second]: [first] };

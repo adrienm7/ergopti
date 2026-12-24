@@ -5,16 +5,16 @@ const START = require('./lane-start-conditions.cjs');
 
 // The one admission of the E2E cells: Integration green, the native builds over.
 const E2E_CONDITION = "${{ !cancelled() && needs.integration-hs.result == 'success' }}";
-// The Apple silicon jobs beside the stages, which no release runs, and their verdict.
+// The Apple silicon jobs beside the stages, and their verdict.
 const APPLE_CONDITIONS = Object.freeze({
-	'apple-ollama-build': '${{ !inputs.release }}',
-	'apple-e2e': E2E_CONDITION.replace('&&', '&& !inputs.release &&'),
-	'apple-launch': START.launch.replace('&&', '&& !inputs.release &&'),
-	'apple-ok': 'always() && inputs.tail && !inputs.release',
+	'apple-ollama-build': null,
+	'apple-e2e': E2E_CONDITION,
+	'apple-launch': START.launch,
+	'apple-ok': 'always() && inputs.tail',
 	'apple-unproven': "always() && needs.apple-ok.outputs.unproven != ''"
 });
 /** What spares the run a missing Mac: every job here but the verdict that judges failures. */
-const APPLE_TOLERANCE = "${{ github.ref_name != 'main' }}";
+const APPLE_TOLERANCE = 'true';
 /** The continue-on-error a job of the lane must carry; none, whatever the stage, but these. */
 const toleranceOf = (id) =>
 	Object.hasOwn(APPLE_CONDITIONS, id) && id !== 'apple-ok' ? APPLE_TOLERANCE : null;
@@ -36,7 +36,8 @@ const stage = Object.freeze({
 	'package-macos': 'package-macos',
 	launch: 'launch',
 	'cold-bootstrap-native': 'launch',
-	'macos-ok': 'macos-ok'
+	'macos-ok': 'macos-ok',
+	'apple-ok': 'apple-ok'
 });
 /** Every job of the lane, in order: its needs and its stage. */
 const GRAPH = [
@@ -88,7 +89,7 @@ function metadata(value, role) {
 function condition(role, predicate = null) {
 	assert.ok(Object.hasOwn(stage, role), 'Unknown Mac role');
 	// The unit and integration cells run on the stubbed host without role guards.
-	if (role === 'test-hs' || role === 'integration-hs' || role === 'macos-ok') return predicate;
+	if (['test-hs', 'integration-hs', 'macos-ok', 'apple-ok'].includes(role)) return predicate;
 	const parts = ["steps.stage-admission.outcome == 'success'"];
 	if (role !== 'package-macos') parts.push("env.MACOS_STAGE_ROLE == '" + role + "'");
 	if (['item36-native', 'lease-silence-native'].includes(role))

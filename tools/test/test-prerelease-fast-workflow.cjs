@@ -172,13 +172,9 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		['package-linux', 'linux']
 	]) {
 		const steps = pipeline.steps(pipeline.job(job));
-		const admit = steps.findIndex((step) =>
-			(pipeline.runOf(step.body) ?? []).includes(
-				`node ${repoPaths.rel('tools.ci', 'ci-stage-status.cjs')} admit-build ${lane}`
-			)
-		);
 		const build = steps.findIndex((step) => /^ {8}uses: \.\/\.github\/actions\//m.test(step.body));
-		assert.ok(admit >= 0 && build > admit, `${job} must admit its test stages before building`);
+		assert.ok(build >= 0, `${job} builds with the shared action`);
+		assert.ok(pipeline.needsOf(pipeline.job(`${lane}-ok`)).includes(job));
 		assert.equal(
 			pipeline.stepField(steps[build].body, 'if'),
 			null,
@@ -186,8 +182,8 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		);
 		assert.match(steps[build].body, /^ {10}release: \$\{\{ inputs\.release \}\}$/m);
 	}
-	// package-macos builds only once its E2E stage was admitted and the native
-	// qualification receipts and the qualified managed Ollama inputs arrived.
+	// package-macos builds only once its E2E stage was admitted and the qualified
+	// managed Ollama inputs arrived.
 	const macos = pipeline.steps(pipeline.job('package-macos'));
 	const at = (predicate, what) => {
 		const index = macos.findIndex(predicate);
@@ -201,10 +197,6 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 			),
 		'E2E stage admission'
 	);
-	const receipts = at(
-		(step) => step.name === 'Admit the received native qualification receipts',
-		'receipt admission'
-	);
 	const qualified = at(
 		(step) =>
 			(pipeline.runOf(step.body) ?? []).includes(
@@ -216,7 +208,7 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 		(step) => pipeline.stepField(step.body, 'uses') === ACTIONS.macos,
 		'build action call'
 	);
-	assert.ok(admitted < receipts && receipts < qualified && qualified < built);
+	assert.ok(admitted < qualified && qualified < built);
 	assert.equal(
 		pipeline.stepField(macos[built].body, 'if'),
 		"${{ steps.stage-admission.outcome == 'success' }}"

@@ -73,6 +73,14 @@ function narrows(c, p) {
 }
 
 /**
+ * Whether a plan is that of a complete run, which leaves nothing out.
+ * @param {{context: object, plan: object}} record A persisted plan.
+ */
+function isComplete(record) {
+	return !narrows(record.context, record.plan);
+}
+
+/**
  * Validates the Unit scopes, the later stages, Common's checks and the site
  * chain decision: everything runs unless the plan narrows, only a narrowed run
  * carries older reds, and a skipped site chain on a dev push names the green
@@ -214,6 +222,13 @@ function carried(plan) {
 	return plan.carried_reds === '' ? '' : ' (older reds run again: ' + plan.carried_reds + ')';
 }
 
+/**
+ * How a lane ended. A Mac GitHub did not have gives its colour to the macOS lane
+ * although nothing requires that Mac, so its two verdicts decide (ci-macos.yml).
+ */
+const laneResult = (name, job) =>
+	name === 'macos' && job?.outputs?.verdict === 'success' ? 'success' : job?.result;
+
 /** Accepts retained earlier-attempt plans only within the same source and run. */
 function receive(record, env, jobs) {
 	validate(record);
@@ -242,16 +257,16 @@ function receive(record, env, jobs) {
 				assert.equal(job?.result, 'skipped', 'A native lane the plan left out ran.');
 			else
 				assert.equal(
-					job?.result,
+					laneResult(name, job),
 					'success',
 					'A publication lane did not succeed: ' + name + carried(record.plan)
 				);
 	}
 	// A narrowed run and a manual run of some systems leave the complete checks out.
-	const isComplete = !narrows(record.context, record.plan) && record.context.selection === 'all';
+	const isWhole = isComplete(record) && record.context.selection === 'all';
 	assert.equal(
 		complete?.result,
-		isComplete ? 'success' : 'skipped',
+		isWhole ? 'success' : 'skipped',
 		'The complete checks did not reach their required result.'
 	);
 	return record.plan;
@@ -303,4 +318,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { FIELDS, create, receive, validate, read, main };
+module.exports = { FIELDS, create, isComplete, receive, validate, read, main };

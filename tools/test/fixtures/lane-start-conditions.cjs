@@ -2,23 +2,23 @@
 'use strict';
 
 /**
- * When Build and Install and launch run, written here apart from the workflows. A
- * release keeps the strict chain; any other run builds and starts the application
- * whatever its tests said, and its verdict still requires every stage.
+ * When each job after the unit tests runs, written here apart from the workflows. On
+ * Windows and Linux they all start with the lane, so no red test hides whether the
+ * application starts; Install and launch takes the files of Build, and has no condition
+ * of its own. On macOS a release keeps the strict chain, and any other run builds and
+ * starts the application whatever its tests said. Each verdict requires every job.
  */
-const after = (tests) =>
-	`\${{ !cancelled() && inputs.tail && (needs.${tests}.result == 'success' || !inputs.release) }}`;
-const built = (build) => `\${{ !cancelled() && needs.${build}.result == 'success' }}`;
-
 module.exports = Object.freeze({
-	'package-windows': after('e2e-ahk'),
-	'launch-windows': built('package-windows'),
-	'package-linux': after('e2e-linux'),
-	'install-linux': built('package-linux'),
+	'e2e-ahk': 'inputs.tail',
+	'package-windows': 'inputs.tail',
+	'launch-windows': null,
+	// Only a complete run makes them.
+	'integration-linux-distros': 'inputs.tail && inputs.complete',
+	'e2e-linux': 'inputs.tail',
+	'package-linux': 'inputs.tail',
+	'install-linux': null,
 	// The macOS application also carries the Ollama archives this run built.
-	'package-macos': after('e2e-hs').replace(
-		'inputs.tail',
-		"inputs.tail && needs.e2e-ollama-build.result == 'success'"
-	),
-	launch: built('package-macos')
+	'package-macos':
+		"${{ !cancelled() && inputs.tail && needs.e2e-ollama-build.result == 'success' && (needs.e2e-hs.result == 'success' || !inputs.release) }}",
+	launch: "${{ !cancelled() && needs.package-macos.result == 'success' }}"
 });
