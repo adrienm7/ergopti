@@ -499,7 +499,7 @@ module.exports = {
  *    combination of the six modifier bits, so the Kana level is first-class.
  * 3. Fail fast: a cell naming an undeclared dead key, a dead chain to nowhere,
  *    a reserved code unit (WCH_NONE, WCH_DEAD, WCH_LGTR), a duplicate key, a
- *    column count over 126 or a ligature over 15 units refuses the model.
+ *    column count over 15 or a ligature over 15 units refuses the model.
  * ==============================================================================
  */
 
@@ -509,8 +509,9 @@ const C = require('./constants.cjs');
 
 const FORMAT = 'ergopti-kbd-tables';
 const VERSION = 1;
-// The VK_TO_WCHAR_TABLE row size is a BYTE: 2 + 2 * columns must fit.
-const MAX_COLUMNS = 126;
+// A ModNumber entry gives a combination's column, and SHFT_INVALID (15) says it
+// has none: columns 0 to 14 are the ones Windows can select.
+const MAX_COLUMNS = C.SHFT_INVALID;
 // A LIGATURE entry's size (cbLgEntry) is a BYTE: 4 + 2 * units must fit, and
 // Windows' own tables never exceed 16 units.
 const MAX_LIGATURE_UNITS = 15;

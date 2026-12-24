@@ -48,7 +48,7 @@ const units = (count) => Array.from({ length: count }, (_, i) => 0x61 + i);
 test('the published format constants', () => {
 	assert.equal(Model.FORMAT, 'ergopti-kbd-tables');
 	assert.equal(Model.VERSION, 1);
-	assert.equal(Model.MAX_COLUMNS, 126);
+	assert.equal(Model.MAX_COLUMNS, 15);
 	assert.equal(Model.MAX_LIGATURE_UNITS, 15);
 });
 
@@ -125,13 +125,13 @@ test('keyboard_type is absent or jis', () => {
 		refuses(baseModel({ keyboard_type: type }), 'kbd_keyboard_type', 'keyboard_type');
 });
 
-test('columns are a list of one to 126 entries', () => {
+test('columns are a list of one to 15 entries', () => {
+	const first = (count) => Array.from({ length: count }, (_, i) => i);
 	accepts(baseModel({ columns: [0] }));
-	for (const columns of [[], undefined, { length: 1, 0: 0 }])
+	accepts(baseModel({ columns: first(15) }));
+	// kbd.h's ModNumber says « no column » with 15: a sixteenth column could never type.
+	for (const columns of [[], undefined, { length: 1, 0: 0 }, first(16)])
 		refuses(baseModel({ columns }), 'kbd_columns', 'columns');
-	// Only 64 combinations exist, so a list of 126 gets past the length and fails on duplicates.
-	refuses(baseModel({ columns: Array(126).fill(0) }), 'kbd_column_duplicate', 'columns');
-	refuses(baseModel({ columns: Array(127).fill(0) }), 'kbd_columns', 'columns');
 });
 
 test('the first column is the unmodified one', () => {
