@@ -90,7 +90,10 @@ local function run(options, body)
 	local saved = {}
 	for _, level in ipairs({ "info", "warn", "error" }) do
 		saved[level] = Logger[level]
-		Logger[level] = function(_, message, ...) w.logs[#w.logs + 1] = level .. ": " .. string.format(message, ...) end
+		Logger[level] = function(component, message, ...)
+			helpers.assert_eq(component, "ai.engine.ollama.managed_ollama_proxy")
+			w.logs[#w.logs + 1] = level .. ": " .. string.format(message, ...)
+		end
 	end
 	local ok, failure = pcall(function()
 		w.operation = Proxy.new(dependencies(w))({ remaining_ms = function()
@@ -329,6 +332,13 @@ helpers.describe("Managed Ollama proxy budget and authorization", function()
 		end
 	end)
 
+	helpers.it("a budget spent before a relay with a successor refuses without probing it", function()
+		local w = run({ origins = { REGISTRY }, receipts = { [REGISTRY] = pac(RELAY, "direct://") },
+			remaining = function(reading) return reading < 2 and 5000 or 0 end })
+		refused(w, "proxy_timeout")
+		helpers.assert_eq(kinds(w), "lookup")
+	end)
+
 	helpers.it("rounds a fractional budget up for both probes", function()
 		local w = run({ origins = { REGISTRY }, receipts = { [REGISTRY] = pac(RELAY, "direct://") }, reach = { true }, remaining = 700.2 })
 		helpers.assert_eq(kinds(w), "lookup tcp relay")
@@ -440,6 +450,10 @@ helpers.describe("Managed Ollama proxy ownership", function()
 		run({ origins = { REGISTRY }, receipts = { [REGISTRY] = pac(RELAY) } }, function(w)
 			helpers.assert_eq(kinds(w), "lookup relay")
 			owns_last(w, "the sign-in probe")
+		end)
+		run({ receipts = { [REGISTRY] = pac(RELAY), [BLOB] = pac(RELAY) } }, function(w)
+			helpers.assert_eq(kinds(w), "lookup lookup relay")
+			owns_last(w, "the sign-in probe after two lookups")
 		end)
 		run({ receipts = { [REGISTRY] = pac(RELAY, "direct://") }, reach = { true } }, function(w)
 			helpers.assert_eq(kinds(w), "lookup tcp lookup")
