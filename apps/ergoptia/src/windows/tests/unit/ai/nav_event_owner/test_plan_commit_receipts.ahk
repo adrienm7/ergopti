@@ -34,11 +34,13 @@ _LNPC_PrepareTable(State) {
 	AssertEqual(0, LLM_NavEventOwner_PreparePlan(Plan, State.Port))
 	AssertEqual("Navigation event-owner plan preparation failed: bad route",
 		_LNAF_OnlyReport("a preparation that throws is named"))
-	_LNAF_Answer(State, "prepare_plan", 1)
+	Interrupts := []
+	State.Port["prepare_plan"] := (*) => (Interrupts.Push(A_IsCritical), 1)
 	AssertEqual(1, LLM_NavEventOwner_PreparePlan(Plan, State.Port),
 		"one is the first generation")
 	AssertEqual(ObjPtr(Plan), ObjPtr(_LLM_NavEventOwnerPreparedPlans[1]),
 		"the plan waits under its generation")
+	AssertTrue(Interrupts[1] > 0, "no thread may interrupt a preparation")
 }
 
 Test("LLM nav event owner: a plan is prepared under a positive generation",
