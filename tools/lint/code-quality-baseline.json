@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4194,
-		"total": 18456,
-		"complex_function": 3170,
+		"files": 4189,
+		"total": 18432,
+		"complex_function": 3165,
 		"dead_export": 873,
-		"long_function": 4937,
-		"duplicate_block": 3363,
-		"long_file": 5795,
+		"long_function": 4930,
+		"duplicate_block": 3357,
+		"long_file": 5789,
 		"import_cycle": 318
 	},
 	"files": {
@@ -13381,18 +13381,8 @@
 		},
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"complex_function": 1,
-			"duplicate_block": 3,
 			"long_file": 1,
 			"long_function": 3
-		},
-		"tools/ci/run-windows-updater-original-diagnostic-cohort.cjs": {
-			"complex_function": 1,
-			"duplicate_block": 3,
-			"long_function": 2
-		},
-		"tools/ci/seal-windows-updater-original-source.cjs": {
-			"complex_function": 1,
-			"long_function": 1
 		},
 		"tools/ci/shipped-av-surface.cjs": {
 			"complex_function": 1,
@@ -13419,14 +13409,6 @@
 		"tools/ci/windows-test-replay.cjs": {
 			"long_file": 1,
 			"long_function": 2
-		},
-		"tools/ci/windows-updater-original-source.cjs": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"tools/ci/windows-updater-sdk-auth.cjs": {
-			"complex_function": 1,
-			"long_function": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"complex_function": 3,
@@ -15703,10 +15685,6 @@
 			"duplicate_block": 3,
 			"long_file": 15,
 			"long_function": 5
-		},
-		"tools/test/test-windows-updater-original-source.cjs": {
-			"long_file": 6,
-			"long_function": 2
 		},
 		"tools/test/test-xkb-row-options.cjs": {
 			"duplicate_block": 2

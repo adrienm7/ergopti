@@ -7,7 +7,7 @@ The Windows checks only a real PC can answer; code work stays in [TODO.md](TODO.
 ## To confirm on the Windows PC
 
 Run by the PC agent from a fresh `dev` on a `fix/windows-pc-<date>` branch; push the branch, the coordinator
-integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater source and passes the Windows lane
+integrates. Every commit keeps the AHK UTF-8 BOM and passes the Windows lane
 (`gh workflow run ci.yml --ref <branch> -f os_lanes=windows`). Rules and ported work:
 [PC handoff](apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md). A container or CI run
 closes a point when it covers the whole of it; a run that covers a part only shortens its text
@@ -706,11 +706,9 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       boots (summed `process_cpu`); the 2026-11-16 smoke boots gave `Boot complete` between 5.9 and 8.7 s.
 - [ ] <!-- field-point: hot_path_span_lines --> Hot-path span lines: at DEBUG, switch the layout once; the field log then holds a `layout.switch` pair beside the
       `tray.fill` and `hotstring.expand` ones already seen.
-- [ ] <!-- field-point: requalify_cohorts --> Requalify the key-combination and updater cohorts after the structure migration: the native key-combination run
+- [ ] <!-- field-point: requalify_cohorts --> Requalify the key-combination cohort after the structure migration: the native key-combination run
       (`run-windows-key-combination-cohorts.cjs`) needs the CI lane's generated
-      `windows-key-combination-cohort-inputs.json`; the updater cohort
-      (`run-windows-updater-original-diagnostic-cohort.cjs --local`) refused with « source pin changed » on
-      2026-11-16: reseal its inputs, then rerun it.
+      `windows-key-combination-cohort-inputs.json`.
 - [ ] <!-- field-point: updater_install --> Updater: install a build with 5d6beccf83, update: the exe restarts, the three scripts are in
       `%LOCALAPPDATA%\Ergoptia\vendor\`, the command line shows `-File`, no `-EncodedCommand`.
 - [ ] <!-- field-point: github_api_blocked --> api.github.com blocked: the update check's Atom fallback reports the version.

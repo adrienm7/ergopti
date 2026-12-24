@@ -757,9 +757,9 @@
 		},
 		{
 			"id": "requalify_cohorts",
-			"title": "Requalify the key-combination and updater cohorts",
+			"title": "Requalify the key-combination cohort",
 			"checks": [],
-			"not_testable": "Needs the CI lane's generated inputs and a resealed cohort, run by the cohort tools, not the field run."
+			"not_testable": "Needs the CI lane's generated inputs, run by the cohort tool, not the field run."
 		},
 		{
 			"id": "updater_install",

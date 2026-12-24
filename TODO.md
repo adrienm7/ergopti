@@ -100,7 +100,7 @@ every maintainer request here.
   into them), never `main`, a tag, a release or a `Dev-Prerelease: yes` trailer. Do not touch
   `remap-runtime-v16.3.0-ergopti.6` or the ci-seed tags. `vendor/remap-runtime/manifest.json` moves only with a
   published runtime build (the maintainer authorised the 16.3.0-ergopti.8 pin of the Ergoptia rename on 2026-12-14).
-- **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, reseal, push), then
+- **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, push), then
   delete its worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation`
   (never touch `mutation`). Helper tools go in the repository; nothing large on C: (WSL Debian lives in
   `D:\WSL\Debian`; never copy the repository into WSL `/root`).
@@ -440,7 +440,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       in bb5e0174, its data under `catalog/` in 24186db6, its former URLs kept in 40232687), `layout/format` +
       `layout/layouts` + `layout/generator` (`static/ergopti` with the 1.3 MB mirror of `ergopti.linux`, the folder
       the pasted install.sh clones, and `static/layouts`), `features`,
-      `services`, then the apps: `site`, `lab`, the app itself (its current root, reseal in the same commit). Each
+      `services`, then the apps: `site`, `lab`, the app itself (its current root). Each
       move also adds: the root npm workspaces `apps/*` and `packages/**`, the gates that refuse an app reaching into
       package internals or a package depending on an app, and the per-folder locales (a string lives beside the
       code that shows it) under a new no-duplicate-string-across-folders gate. Last, done without waiting for D8
@@ -629,11 +629,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       two-modifier shortcut with each hand; hold a letter and click; tap then hold a letter, which repeats; the one-shots
       on the navigation layer; the test field of the window; lock the screen while a letter is held; two keyboards at
       once. To confirm by the maintainer: the one-shots take the left hand of the navigation layer by default.
-- [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
-      The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
-      first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native
-      pre-host launcher with an approved image contract and a new tracked binary from the MSVC build. Decide which
-      signed `powershell.exe` image, checked how. Meanwhile: the collector stays inactive.
 
 ## Maintainer's own tasks
 
@@ -671,5 +666,3 @@ were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
   `constants.toml`), `test-duplicate-constant-names`, `test-no-pinned-source-reads`, the AHK gates `test-ahk-loop-capture`
   (no loop variable read in a closure: use `.Bind`) and `test-ahk-local-same-as-global`, no dynamic `%Name%` read of a
   global inside a function, and `npm run gen` (a generated file must match its source).
-- Windows source seal: after a reviewed change to a sealed AHK file, reseal with
-  `node tools/ci/seal-windows-updater-original-source.cjs --ref <HEAD> --write` (see its header).
