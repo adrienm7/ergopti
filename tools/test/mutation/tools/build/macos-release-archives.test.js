@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Pins the declared bindings, the native argument lists, the verification
  * refusals and the exclusive publication of createArchives in
- * tools/build/macos-release-archives.cjs, with fake native tools.
+ * macos-release-archives.cjs, with fake native tools.
  * ==============================================================================
  */
 
@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { put, refuses, require, source, temporary } from './lib/macos-release.js';
+import { APP, put, refuses, require, source, temporary } from './lib/macos-release.js';
 
 const { fakeTool } = require('./fake-native.cjs');
 const spawned = [];
@@ -44,6 +44,9 @@ function setup(t, hook = () => undefined) {
 	put(path.join(app, 'Contents', 'b'), 'bee');
 	put(path.join(app, 'Contents', 'a'), 'ay');
 	fs.symlinkSync('a', path.join(app, 'Contents', 'link'));
+	// Fixed modes: the mode changes below must differ under any umask.
+	fs.chmodSync(path.join(app, 'Contents'), 0o755);
+	fs.chmodSync(path.join(app, 'Contents', 'a'), 0o644);
 	const out = path.join(work, 'out');
 	fs.mkdirSync(out);
 	const calls = [];
@@ -81,13 +84,17 @@ test('anything but a dense nonempty array of bindings is refused', () => {
 	const holed = [undefined, one];
 	delete holed[0];
 	holed.extra = one;
+	const trailing = [one, undefined];
+	delete trailing[1];
+	trailing.extra = one;
 	for (const macos_archives of [
 		undefined,
 		{ 0: one, length: 1 },
 		[],
 		Object.assign([one], { extra: one }),
 		new Array(2),
-		holed
+		holed,
+		trailing
 	])
 		refuses(() => resolveArchives({ release_install: { macos_archives } }), message);
 	refuses(() => resolveArchives(undefined), message);
@@ -169,14 +176,14 @@ test('both archives are built, verified and linked with exact native arguments',
 
 test('the shared defaults are read when none are given', (t) => {
 	const work = temporary(t);
-	const app = path.join(work, 'Ergoptia.app');
+	const app = path.join(work, `${APP}.app`);
 	put(path.join(app, 'f'), 'x');
 	const out = path.join(work, 'out');
 	fs.mkdirSync(out);
 	const made = createArchives(app, out, { execute: fakeTool });
 	assert.deepEqual(
 		made.map((archive) => archive.name),
-		['Ergoptia.app.tar.xz', 'Ergoptia.app.zip']
+		[`${APP}.app.tar.xz`, `${APP}.app.zip`]
 	);
 });
 

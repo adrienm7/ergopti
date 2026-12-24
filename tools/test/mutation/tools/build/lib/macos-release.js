@@ -21,6 +21,20 @@ import { fileURLToPath } from 'node:url';
 
 export const require = createRequire(import.meta.url);
 
+const { manifest, name } = require('#products');
+
+/** The bundle and file stem of the application. */
+export const APP = name('app', 'file_stem');
+
+/** Its Homebrew cask token, also its slug and folder name. */
+export const TOKEN = name('app', 'cask');
+
+/** The names the last product rename replaced. */
+export const FORMER = manifest.products.app.former[0];
+
+/** The launcher's bundle identifier. */
+export const BUNDLE_ID = `${manifest.reverse_dns.current}.${name('app', 'slug')}`;
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /** The tools/ folder of the tree under test (the mutation run works in a copy). */
@@ -31,7 +45,7 @@ export const ROOT = path.dirname(TOOLS);
 
 /**
  * Absolute path of one build source.
- * @param {string} name File name below tools/build.
+ * @param {string} name File name in the build tools folder.
  * @returns {string}
  */
 export function source(name) {
@@ -76,7 +90,7 @@ export function put(file, content) {
 /**
  * Runs a build source as a command line.
  * @param {import('node:test').TestContext} t The running test.
- * @param {string} name File name below tools/build.
+ * @param {string} name File name in the build tools folder.
  * @param {string[]} args Command arguments.
  * @param {{preload?: string, input?: string, env?: object, cwd?: string}} [options]
  *   `preload` is CommonJS run before the source, to replace its native tools.

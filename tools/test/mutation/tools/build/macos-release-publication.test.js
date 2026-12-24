@@ -4,20 +4,19 @@
  * ==============================================================================
  * MODULE: macOS Public Archive Signing Mutation Suite
  * DESCRIPTION:
- * Pins the safe reads, native command admission, signature fragments, signing
- * receipt and published-release selection of
- * tools/build/macos-release-publication.cjs with fake signing and gh tools.
+ * Pins the safe reads, native command admission, signature fragments and
+ * signing receipt of macos-release-publication.cjs with a fake signing tool.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
 import childProcess from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { put, refuses, require, source, temporary } from './lib/macos-release.js';
+import { defaults, ok, sha } from './lib/macos-publication.js';
+import { APP, put, refuses, require, source, temporary } from './lib/macos-release.js';
 
 const spawned = [];
 let spawnAnswer = null;
@@ -26,37 +25,17 @@ childProcess.spawnSync = (...args) => {
 	return spawnAnswer(...args);
 };
 const publication = require(source('macos-release-publication.cjs'));
-const {
-	RECEIPT,
-	bindings,
-	bytes,
-	fragment,
-	signArchives,
-	validatePublication,
-	selectPublished,
-	downloadPublished
-} = publication;
+const { RECEIPT, bindings, bytes, fragment, signArchives, validatePublication } = publication;
 
-const sha = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const SIG = `${'A'.repeat(86)}==`;
 const fragmentText = (size, signature = SIG) =>
 	`sparkle:edSignature="${signature}" length="${size}"\n`;
-const defaults = {
-	release_assets: { x: 'App.app.tar.xz', z: 'App.app.zip' },
-	release_install: {
-		macos_archives: [
-			{ asset_key: 'x', format: 'tar.xz' },
-			{ asset_key: 'z', format: 'zip' }
-		]
-	}
-};
-const ok = (stdout = '') => ({ status: 0, signal: null, stdout });
 
 test('the receipt name and bindings are the canonical ones', () => {
 	assert.equal(RECEIPT, 'macos-publication.json');
 	assert.deepEqual(bindings(), [
-		{ name: 'Ergoptia.app.tar.xz', format: 'tar.xz' },
-		{ name: 'Ergoptia.app.zip', format: 'zip' }
+		{ name: `${APP}.app.tar.xz`, format: 'tar.xz' },
+		{ name: `${APP}.app.zip`, format: 'zip' }
 	]);
 	assert.deepEqual(bindings(defaults)[1], { name: 'App.app.zip', format: 'zip' });
 });
@@ -101,6 +80,8 @@ test('a canonical fragment is split into text and signature', () => {
 	const text = fragmentText(12).slice(0, -1);
 	for (const value of [text, `${text}\n`])
 		assert.deepEqual(fragment(value, 12), { text, signature: SIG });
+	const mixed = `${'A'.repeat(83)}+/A==`;
+	assert.equal(fragment(fragmentText(12, mixed), 12).signature, mixed);
 });
 
 test('every other fragment is refused', () => {
@@ -388,140 +369,4 @@ test('changed bytes are refused', (t) => {
 	write(receipt);
 	fs.writeFileSync(path.join(directory, 'App.app.zip'), 'ZIP');
 	refuses(validate, message);
-});
-
-// ===== Published selection =====
-
-const asset = (name, over = {}) => ({ name, digest: `sha256:${'a'.repeat(64)}`, size: 5, ...over });
-const release = (assets, over = {}) => ({ isDraft: false, tagName: 'v1', assets, ...over });
-const select = (value, tag = 'v1') => selectPublished(value, tag, { defaults });
-
-test('the preferred published asset wins, the zip only when it is absent', () => {
-	const both = release([asset('App.app.zip'), asset('App.app.tar.xz', { size: 9 })]);
-	assert.deepEqual(select(both), {
-		name: 'App.app.tar.xz',
-		format: 'tar.xz',
-		sha256: 'a'.repeat(64),
-		size: 9
-	});
-	assert.equal(select(release([asset('App.app.zip')])).format, 'zip');
-});
-
-test('an unpublished or malformed inventory is refused', () => {
-	const good = release([asset('App.app.zip')]);
-	for (const [value, tag] of [
-		[good, ''],
-		[release([asset('App.app.zip')], { tagName: 4 }), 4],
-		[null, 'v1'],
-		[release([], { isDraft: true }), 'v1'],
-		[release([], { isDraft: undefined }), 'v1'],
-		[good, 'v2'],
-		[release({ length: 0 }), 'v1'],
-		[release([null]), 'v1'],
-		[release(['x']), 'v1']
-	])
-		refuses(() => select(value, tag), 'Published release inventory refused.');
-	refuses(() => select(release([asset('other')])), 'Published release has no declared archive.');
-	refuses(
-		() => select(release([asset('App.app.tar.xz'), asset('App.app.tar.xz')])),
-		'Published archive inventory is ambiguous.'
-	);
-});
-
-test('a selected asset needs a SHA-256 digest and a positive size', () => {
-	const hash = 'a'.repeat(64);
-	for (const over of [
-		{ digest: [`sha256:${hash}`] },
-		{ digest: hash },
-		{ digest: `xsha256:${hash}` },
-		{ digest: `sha256:${hash}0` },
-		{ size: 1.5 },
-		{ size: 0 },
-		{ size: -2 }
-	])
-		refuses(
-			() => select(release([asset('App.app.tar.xz', over), asset('App.app.zip')])),
-			'Published archive integrity receipt refused.'
-		);
-});
-
-// ===== Download =====
-
-/** A gh fake answering one release and writing the downloaded bytes. */
-function gh(t, { payload = 'data', size = 4, body } = {}) {
-	const directory = path.join(temporary(t), 'download');
-	const calls = [];
-	const execute = (tool, args) => {
-		calls.push([tool, args]);
-		if (args[0] === 'api')
-			return ok(
-				body ??
-					JSON.stringify({
-						draft: false,
-						tag_name: 'v1+a',
-						assets: [asset('App.app.zip', { digest: `sha256:${sha('data')}`, size })]
-					})
-			);
-		fs.writeFileSync(path.join(directory, 'App.app.zip'), payload);
-		return ok();
-	};
-	const download = (repository = 'o_-.9/R', tag = 'v1+a') =>
-		downloadPublished(repository, tag, directory, { defaults, execute });
-	return { directory, calls, download };
-}
-
-test('the selected asset is downloaded and matched with its receipt', (t) => {
-	const { directory, calls, download } = gh(t);
-	assert.deepEqual(download(), {
-		name: 'App.app.zip',
-		format: 'zip',
-		sha256: sha('data'),
-		size: 4
-	});
-	assert.deepEqual(calls, [
-		['gh', ['api', 'repos/o_-.9/R/releases/tags/v1%2Ba']],
-		[
-			'gh',
-			[
-				'release',
-				'download',
-				'v1+a',
-				'--repo',
-				'o_-.9/R',
-				'--pattern',
-				'App.app.zip',
-				'--dir',
-				directory
-			]
-		]
-	]);
-});
-
-test('an invalid repository or tag runs nothing', (t) => {
-	const { calls, download } = gh(t);
-	for (const [repository, tag] of [
-		[['o/r'], 'v'],
-		['o', 'v'],
-		['!o/r', 'v'],
-		['o/r!', 'v'],
-		['o/r/x', 'v'],
-		['o!/r', 'v'],
-		['o/r', ''],
-		['o/r', 4]
-	])
-		refuses(() => download(repository, tag), 'Published release identity refused.');
-	assert.equal(calls.length, 0);
-});
-
-test('a REST answer that is not an object is refused', (t) => {
-	for (const body of ['null', '4', '[]', '"x"']) {
-		const { directory, download } = gh(t, { body });
-		refuses(download, 'Published release REST inventory refused.');
-		assert.equal(fs.existsSync(directory), false);
-	}
-});
-
-test('downloaded bytes differing in size or digest are refused', (t) => {
-	for (const options of [{ payload: 'DATA' }, { size: 5 }])
-		refuses(gh(t, options).download, 'Published archive bytes differ from their receipt.');
 });

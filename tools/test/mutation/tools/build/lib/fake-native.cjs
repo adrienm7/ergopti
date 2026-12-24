@@ -16,6 +16,22 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 /**
+ * Gives a copy the modes of its source, as ditto and tar do: cpSync creates
+ * directories under the caller's umask.
+ * @param {string} from Source folder.
+ * @param {string} to Its copy.
+ */
+function keepModes(from, to) {
+	fs.chmodSync(to, fs.statSync(from).mode & 0o7777);
+	for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
+		const source = path.join(from, entry.name);
+		const copy = path.join(to, entry.name);
+		if (entry.isDirectory()) keepModes(source, copy);
+		else if (entry.isFile()) fs.chmodSync(copy, fs.statSync(source).mode & 0o7777);
+	}
+}
+
+/**
  * One fake tool invocation.
  * @param {string} executable Absolute tool path the producer asked for.
  * @param {string[]} args Its arguments.
@@ -40,10 +56,9 @@ function fakeTool(executable, args) {
 		const payload = zip ? args[2] : args[1];
 		const into = args[3];
 		const app = fs.readFileSync(payload, 'utf8').split('\n')[1];
-		fs.cpSync(app, path.join(into, path.basename(app)), {
-			recursive: true,
-			verbatimSymlinks: true
-		});
+		const copy = path.join(into, path.basename(app));
+		fs.cpSync(app, copy, { recursive: true, verbatimSymlinks: true });
+		keepModes(app, copy);
 	}
 	return { stdout: '', stderr: '' };
 }

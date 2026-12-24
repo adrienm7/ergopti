@@ -5,7 +5,7 @@
  * MODULE: macOS Appcast and Publication Command Mutation Suite
  * DESCRIPTION:
  * Pins the whole appcast text, its input refusals and the command line of
- * tools/build/macos-release-publication.cjs with fake signing, git and gh.
+ * macos-release-publication.cjs with fake signing, git and gh.
  * ==============================================================================
  */
 
@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { cli, put, refuses, require, ROOT, source, temporary } from './lib/macos-release.js';
+import { APP, cli, put, refuses, require, ROOT, source, temporary } from './lib/macos-release.js';
 
 const { generateAppcast, signArchives } = require(source('macos-release-publication.cjs'));
 
@@ -228,7 +228,7 @@ const fake = `
 		const out = (stdout) => ({ status: 0, signal: null, stdout });
 		if (tool === 'gh') {
 			if (args[0] === 'api') return out(JSON.stringify({ draft: false, tag_name: 'v1', assets: [
-				{ name: 'Ergoptia.app.zip', digest: 'sha256:${sha('data')}', size: 4 }] }));
+				{ name: '${APP}.app.zip', digest: 'sha256:${sha('data')}', size: 4 }] }));
 			fs.writeFileSync(require('path').join(args[8], args[6]), 'data');
 			return out('');
 		}
@@ -241,8 +241,8 @@ const run = (t, args, env) => cli(t, 'macos-release-publication.cjs', args, { pr
 
 test('sign, validate, preferred and appcast print their results', (t) => {
 	const directory = temporary(t);
-	put(path.join(directory, 'Ergoptia.app.tar.xz'), 'tar');
-	put(path.join(directory, 'Ergoptia.app.zip'), 'zip!');
+	put(path.join(directory, `${APP}.app.tar.xz`), 'tar');
+	put(path.join(directory, `${APP}.app.zip`), 'zip!');
 	const signed = run(t, ['sign', directory, 'tool', 'key']);
 	assert.equal(signed.status, 0, signed.stderr);
 	const receipt = JSON.parse(signed.stdout);
@@ -251,7 +251,7 @@ test('sign, validate, preferred and appcast print their results', (t) => {
 	const validated = JSON.parse(run(t, ['validate', directory]).stdout);
 	assert.deepEqual(
 		validated.map((record) => record.name),
-		['Ergoptia.app.tar.xz', 'Ergoptia.app.zip']
+		[`${APP}.app.tar.xz`, `${APP}.app.zip`]
 	);
 	assert.deepEqual(JSON.parse(run(t, ['preferred', directory]).stdout), validated[0]);
 	const { env } = inputs(t);
@@ -263,7 +263,7 @@ test('sign, validate, preferred and appcast print their results', (t) => {
 	});
 	assert.equal(
 		appcast.stdout,
-		'{"name":"Ergoptia.app.tar.xz","format":"tar.xz","size":3}\n',
+		`{"name":"${APP}.app.tar.xz","format":"tar.xz","size":3}\n`,
 		appcast.stderr
 	);
 });
@@ -274,14 +274,14 @@ test('download prints the selected asset', (t) => {
 	assert.equal(result.status, 0, result.stderr);
 	assert.equal(
 		result.stdout,
-		`${JSON.stringify({ name: 'Ergoptia.app.zip', format: 'zip', sha256: sha('data'), size: 4 })}\n`
+		`${JSON.stringify({ name: `${APP}.app.zip`, format: 'zip', sha256: sha('data'), size: 4 })}\n`
 	);
 });
 
 test('every refusal and wrong argument count is one closed message', (t) => {
 	const directory = temporary(t);
-	put(path.join(directory, 'Ergoptia.app.tar.xz'), 'tar');
-	put(path.join(directory, 'Ergoptia.app.zip'), 'zip!');
+	put(path.join(directory, `${APP}.app.tar.xz`), 'tar');
+	put(path.join(directory, `${APP}.app.zip`), 'zip!');
 	assert.equal(run(t, ['sign', directory, 'tool', 'key']).status, 0);
 	const refused = {
 		status: 1,
@@ -298,6 +298,13 @@ test('every refusal and wrong argument count is one closed message', (t) => {
 		['other', directory]
 	])
 		assert.deepEqual(run(t, args), refused, args.join(' '));
+	const target = path.join(directory, 'dl');
+	for (const args of [
+		['other', 'o/r', 'v1', target],
+		['download', 'o/r', 'v1', target, 'x']
+	])
+		assert.deepEqual(run(t, args), refused, args.join(' '));
+	assert.equal(fs.existsSync(target), false);
 	const { env } = inputs(t);
 	assert.deepEqual(run(t, ['appcast', 'x'], { ...env, ARCHIVE_DIR: directory }), refused);
 });

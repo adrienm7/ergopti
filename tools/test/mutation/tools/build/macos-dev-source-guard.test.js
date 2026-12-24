@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Developer Source Guard Mutation Suite
  * DESCRIPTION:
- * Pins the refusals of tools/build/macos-dev-source-guard.cjs on real plist
+ * Pins the refusals of macos-dev-source-guard.cjs on real plist
  * bytes, with a replaced identifier registry and python probe where a branch
  * cannot be reached with real ones.
  * ==============================================================================

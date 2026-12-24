@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Bundle Staging Mutation Suite
  * DESCRIPTION:
- * Stages throwaway repositories through tools/build/macos-bundle-payload.cjs:
+ * Stages throwaway repositories through macos-bundle-payload.cjs:
  * tracked inventory, untracked refusal, safe directories, preserved modes and
  * times, required build outputs and the command line.
  * ==============================================================================
@@ -20,12 +20,19 @@ import test from 'node:test';
 
 import { cli, put, refuses, require, source, temporary } from './lib/macos-release.js';
 
+const repoPaths = require('#paths');
+const { isolateProcessGitEnv } = require(
+	repoPaths.abs('tools.test', 'lib', 'isolated-git-env.cjs')
+);
 const payload = require(source('macos-bundle-payload.cjs'));
+
+// A hook's GIT_DIR must reach neither the fixtures nor the producer's own git.
+isolateProcessGitEnv();
 
 const MANIFEST = {
 	trees: [
-		{ source: 'src/a', target: 'one', reason: 'r' },
-		{ source: 'src/b', target: 'deep/two', reason: 'r', only: ['keep'] }
+		{ source: 'in/a', target: 'one', reason: 'r' },
+		{ source: 'in/b', target: 'deep/two', reason: 'r', only: ['keep'] }
 	],
 	external: [
 		{ target: 'built/x', owner: 'o', reason: 'r' },
@@ -46,15 +53,15 @@ function build() {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mutation-payload-'));
 	put(path.join(root, payload.MANIFEST_REL), JSON.stringify(MANIFEST));
 	for (const [file, content] of [
-		['src/a/run', '#!x'],
-		['src/a/sub/é f.lua', 'lua'],
-		['src/a/readme.md', 'md'],
-		['src/b/keep', 'k'],
-		['src/b/drop', 'd']
+		['in/a/run', '#!x'],
+		['in/a/sub/é f.lua', 'lua'],
+		['in/a/readme.md', 'md'],
+		['in/b/keep', 'k'],
+		['in/b/drop', 'd']
 	])
 		put(path.join(root, file), content);
 	git(root, 'init', '-q');
-	git(root, 'add', 'src');
+	git(root, 'add', 'in');
 	return root;
 }
 
@@ -63,9 +70,9 @@ function repository(t) {
 	template ??= build();
 	const root = temporary(t);
 	fs.cpSync(template, root, { recursive: true });
-	fs.chmodSync(path.join(root, 'src/a/run'), 0o755);
-	fs.chmodSync(path.join(root, 'src/a/sub/é f.lua'), 0o600);
-	fs.utimesSync(path.join(root, 'src/a/run'), 1000000, 2000000);
+	fs.chmodSync(path.join(root, 'in/a/run'), 0o755);
+	fs.chmodSync(path.join(root, 'in/a/sub/é f.lua'), 0o600);
+	fs.utimesSync(path.join(root, 'in/a/run'), 1000000, 2000000);
 	return root;
 }
 
@@ -73,40 +80,40 @@ const load = (root) => payload.loadManifest(root);
 
 test('only tracked files of the declared sources are listed', (t) => {
 	const root = repository(t);
-	put(path.join(root, 'src/a/untracked'), 'u');
+	put(path.join(root, 'in/a/untracked'), 'u');
 	put(path.join(root, 'elsewhere'), 'e');
 	git(root, 'add', 'elsewhere');
 	assert.deepEqual(payload.trackedFiles(root, load(root)).sort(), [
-		'src/a/readme.md',
-		'src/a/run',
-		'src/a/sub/é f.lua',
-		'src/b/drop',
-		'src/b/keep'
+		'in/a/readme.md',
+		'in/a/run',
+		'in/a/sub/é f.lua',
+		'in/b/drop',
+		'in/b/keep'
 	]);
 });
 
 test('an untracked file the payload would ship stops the build', (t) => {
 	const root = repository(t);
 	assert.equal(payload.requireTrackedPayload(root, load(root)), undefined);
-	put(path.join(root, 'src/a/new.lua'), 'n');
-	put(path.join(root, 'src/a/sub/more'), 'n');
+	put(path.join(root, 'in/a/new.lua'), 'n');
+	put(path.join(root, 'in/a/sub/more'), 'n');
 	refuses(
 		() => payload.requireTrackedPayload(root, load(root)),
-		'Untracked files would be left out of the bundle; git add or ignore them:\n  src/a/new.lua\n  src/a/sub/more'
+		'Untracked files would be left out of the bundle; git add or ignore them:\n  in/a/new.lua\n  in/a/sub/more'
 	);
 });
 
 test('untracked files that are ignored, excluded or outside "only" do not', (t) => {
 	const root = repository(t);
 	put(path.join(root, '.gitignore'), '*.cache\n');
-	put(path.join(root, 'src/a/x.cache'), 'c');
-	put(path.join(root, 'src/a/notes.md'), 'n');
-	put(path.join(root, 'src/b/other'), 'o');
+	put(path.join(root, 'in/a/x.cache'), 'c');
+	put(path.join(root, 'in/a/notes.md'), 'n');
+	put(path.join(root, 'in/b/other'), 'o');
 	assert.equal(payload.requireTrackedPayload(root, load(root)), undefined);
-	git(root, 'rm', '-q', '--cached', 'src/b/keep');
+	git(root, 'rm', '-q', '--cached', 'in/b/keep');
 	refuses(
 		() => payload.requireTrackedPayload(root, load(root)),
-		'Untracked files would be left out of the bundle; git add or ignore them:\n  src/b/keep'
+		'Untracked files would be left out of the bundle; git add or ignore them:\n  in/b/keep'
 	);
 });
 
@@ -171,11 +178,11 @@ test('a destination that is not a directory is refused', (t) => {
 
 test('a tracked source that is no longer a regular file is refused', (t) => {
 	const root = repository(t);
-	fs.rmSync(path.join(root, 'src/a/run'));
-	fs.symlinkSync('readme.md', path.join(root, 'src/a/run'));
+	fs.rmSync(path.join(root, 'in/a/run'));
+	fs.symlinkSync('readme.md', path.join(root, 'in/a/run'));
 	refuses(
 		() => payload.stage(root, temporary(t)),
-		'Payload source is not a regular file: src/a/run'
+		'Payload source is not a regular file: in/a/run'
 	);
 });
 
@@ -216,7 +223,7 @@ test('stage copies and reports, after refusing untracked files', (t) => {
 		stdout: '',
 		stderr: `[macos-bundle-payload] staged 3 files into ${out}\n`
 	});
-	put(path.join(root, 'src/a/new.lua'), 'n');
+	put(path.join(root, 'in/a/new.lua'), 'n');
 	const refused = run(t, 'stage', root, path.join(temporary(t), 'again'));
 	assert.notEqual(refused.status, 0);
 	assert.match(refused.stderr, /Untracked files would be left out/);

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Embedded Engine Names Mutation Suite
  * DESCRIPTION:
- * Pins every edit and refusal of tools/build/macos-engine-names.cjs, then its
+ * Pins every edit and refusal of macos-engine-names.cjs, then its
  * standard-input command line.
  * ==============================================================================
  */
