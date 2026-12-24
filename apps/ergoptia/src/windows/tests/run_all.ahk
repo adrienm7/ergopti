@@ -920,6 +920,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/api/test_remote_async_registry.ahk
 #Include unit/ai/api/test_remote_requests.ahk
 #Include unit/ai/api/test_remote_catalog_refusals.ahk
+#Include unit/ai/api/test_remote_access_wait.ahk
 #Include unit/ai/api/test_thinking_off.ahk
 #Include unit/ai/api/test_thinking_off_boundaries.ahk
 #Include unit/ai/api/test_shared_vectors.ahk
@@ -936,6 +937,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_menu.ahk
 #Include unit/ai/servers/test_local_servers.ahk
 #Include unit/ai/servers/test_local_server_ports.ahk
+#Include unit/ai/servers/test_local_server_scan_contract.ahk
 #Include unit/ai/servers/test_local_server_fingerprint.ahk
 #Include unit/ai/servers/test_local_server_queue_timer.ahk
 #Include unit/ai/servers/test_crash_orphan_cleanup.ahk
@@ -988,6 +990,7 @@ _LLM_Deps_State := "ready"
 #Include ../ai/engine/prediction/engine.ahk
 #Include unit/ai/prediction/test_engine.ahk
 #Include unit/ai/prediction/test_engine_state.ahk
+#Include unit/ai/prediction/test_engine_keystroke_timing.ahk
 #Include unit/ai/prediction/test_concurrent_candidates.ahk
 #Include unit/ai/prediction/test_engine_pointer_dismiss.ahk
 #Include unit/ai/prediction/test_pointer_watch_pause.ahk
@@ -1013,6 +1016,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/engine/test_backspace_word_start.ahk
 #Include unit/hotstrings/engine/engine/test_inline_completion_erase.ahk
 #Include unit/ai/prediction/test_bridge_buffer_cap.ahk
+#Include unit/ai/prediction/test_bridge_typing_source.ahk
 #Include unit/ai/prediction/test_output_wpm_privacy.ahk
 #Include unit/ai/navigation/test_pointer_watch_transaction.ahk
 #Include unit/ai/navigation/test_tab_accept_policy.ahk
@@ -1161,6 +1165,8 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/ai/servers/test_local_server_sweep_admission.ahk
 #Include unit/ai/api/test_add_production.ahk
 #Include unit/ai/api/test_add_account_address.ahk
+#Include unit/ai/api/test_rs256_signer_key_reading.ahk
+#Include unit/ai/api/test_rs256_signer_consistency.ahk
 #Include unit/ai/servers/test_local_server_write_admission.ahk
 #Include unit/ai/servers/test_local_server_join.ahk
 #Include unit/ai/servers/test_local_server_scope_cohort.ahk
@@ -1240,22 +1246,33 @@ _LogBootProgress("loading gestures modules")
 #Include unit/gestures/engine/test_system_actions_receiving.ahk
 #Include unit/shortcuts/adapters/test_screen_brightness.ahk
 #Include unit/ai/actions/test_rewrite.ahk
+#Include unit/ai/actions/test_rewrite_sentence_boundaries.ahk
 #Include unit/ai/actions/test_prompt_action.ahk
 #Include unit/ai/prediction/test_prompt_prediction.ahk
 #Include unit/ai/tooltip/test_line_style.ahk
 #Include unit/ai/actions/test_tone.ahk
+#Include unit/ai/actions/test_tone_steps_and_answers.ahk
 #Include unit/ai/actions/test_vision.ahk
 #Include unit/ai/actions/test_translate.ahk
 #Include unit/ai/actions/test_agent.ahk
+#Include unit/ai/actions/test_agent_config_contract.ahk
+#Include unit/ai/actions/test_agent_prompt_and_triage_edges.ahk
+#Include unit/ai/actions/test_agent_civil_dates.ahk
+#Include unit/ai/actions/test_agent_action_validation.ahk
+#Include unit/ai/actions/test_agent_payload_bytes.ahk
 #Include unit/ai/actions/test_agent_connectors.ahk
+#Include unit/ai/actions/test_agent_connector_refusals.ahk
+#Include unit/ai/actions/test_agent_tools_folder_list.ahk
 #Include unit/ai/actions/test_agent_ai_off.ahk
 #Include unit/ai/actions/test_agent_plan_corpus.ahk
 #Include unit/ai/menu/test_test_prediction.ahk
 #Include unit/ai/actions/test_agent_system_menu.ahk
 #Include unit/ai/actions/test_agent_requester.ahk
 #Include unit/ai/api/test_remote_formats.ahk
+#Include unit/ai/api/test_remote_formats_malformed_answers.ahk
 #Include unit/ai/prediction/test_live_mode.ahk
 #Include unit/ai/prediction/test_engine_transcripts.ahk
+#Include unit/ai/prediction/test_engine_port_contracts.ahk
 #Include unit/ai/prediction/test_hotstring_tooltip_hold.ahk
 #Include unit/shortcuts/engine/test_send_input_actions.ahk
 #Include unit/keyboard/engine/keys/test_tap_keys.ahk
@@ -1973,6 +1990,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
+#Include unit/ai/nav_event_owner/owner_admission_fixtures.ahk
+#Include unit/ai/nav_event_owner/test_profile_swap_receipts.ahk
+#Include unit/ai/nav_event_owner/test_profile_order_admission.ahk
 ; Reuses the navigation owner's deterministic native port and fixtures above.
 #Include unit/ai/navigation/test_tab_accepts_visible_prediction.ahk
 #Include unit/ai/tooltip/test_nav_consumed.ahk
@@ -2718,6 +2738,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_managed_origin.ahk
 #Include unit/ai/servers/test_ollama_owned_only.ahk
 #Include unit/ai/prediction/test_request_plan.ahk
+#Include unit/ai/prediction/test_request_latency.ahk
+#Include unit/ai/prediction/test_request_plan_boundaries.ahk
 #Include unit/ai/servers/test_ollama_managed_model_offer.ahk
 #Include unit/shortcuts/engine/test_run_program_actions.ahk
 #Include unit/gestures/engine/test_user_actions.ahk
