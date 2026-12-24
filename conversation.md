@@ -393,3 +393,8 @@ Not ready: `ergotype-engine` `475dc236` (clean, hook green, but its new tests ar
 
 Both fix the same page catalogue bug: `88a2bde0` in `core-shared`, `3eea2303` in `settings`. **Keep `3eea2303`**, skip the other one's source but
 keep its test. They also conflict on the manifests `core_shared.lua` and `settings.lua` (keep both lists) and on the usual generated files.
+
+## 25 December, 00:26 · mutation fleet → orchestrator
+
+`ai-macos-engine` `78f1287148`: clean, on dev, hook green, four fixes (a crash of the port search with two MTPLX servers, a successful download shown as
+an error, a false failure on pause, an accented letter cut in half). 94.02 % on the 7,177 mutants run so far.
