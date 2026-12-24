@@ -64,8 +64,11 @@ script, the page says so and leads to the lists.
 		.finder {
 			display: grid;
 			gap: 1.25rem;
+			/* A bounded column: large text wraps in it instead of widening the page. */
+			grid-template-columns: minmax(0, 48rem);
 			justify-content: center;
 			justify-items: start;
+			overflow-wrap: anywhere;
 			padding-block-end: var(--band);
 		}
 
@@ -130,7 +133,6 @@ script, the page says so and leads to the lists.
 			align-items: center;
 			display: flex;
 			min-block-size: var(--target);
-			overflow-wrap: anywhere;
 		}
 	}
 </style>

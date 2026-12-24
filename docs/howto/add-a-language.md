@@ -8,7 +8,7 @@ Finnish, `fi`.
 
 1. Add the code to the `order` array of
    `packages/services/i18n/catalog/common/locale_order.json`, the one list of
-   locales, and at the same place to the `enum_values` of the typography
+   locales. Add it at the same place to the `enum_values` of the typography
    language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,
    which offers every interface language in that order.
 2. Give it its native name and flag emoji in
@@ -33,9 +33,9 @@ Finnish, `fi`.
    and BMP icons. Commit the new flag only: another Pillow version can redraw
    the others by a few pixels.
 6. Add the code to the Linux menu flag outputs listed in
-   `tools/build/generators.cjs`, then regenerate everything with `npm run gen`
-   (the mount, the Windows and macOS locale tables and the flag icons). It
-   stops with the name of any text step 4 left out.
+   `tools/build/generators.cjs`. Then run `npm run gen`, which regenerates the
+   mount, the Windows and macOS locale tables and the flag icons. It stops with
+   the name of any text step 4 left out.
 7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.
 8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,
    `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver
