@@ -1192,7 +1192,9 @@ local function build_profile_menu(
 			for _, row in ipairs(item.items) do
 				if row.disabled then row.action = nil end
 			end
-			table.insert(rows, RowEntries.mark(item, pid))
+			-- A damaged registry entry has no stable key: its row is drawn unmarked
+			if type(pid) == "string" and pid ~= "" then RowEntries.mark(item, pid) end
+			table.insert(rows, item)
 		end
 		return rows
 	end
