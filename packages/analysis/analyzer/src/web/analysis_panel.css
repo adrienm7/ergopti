@@ -39,6 +39,7 @@
 }
 
 .la-panel-column {
+	container-type: inline-size;
 	min-width: 0;
 }
 
@@ -154,9 +155,11 @@
 /* ============================== */
 /* ============================== */
 
+/* Pulled out by the padding of its cells, so its texts start under the others. */
 .la-panel-metrics {
 	border-collapse: collapse;
-	width: 100%;
+	margin-inline: -0.25rem;
+	width: calc(100% + 0.5rem);
 }
 
 .la-panel-metrics th,
@@ -299,6 +302,36 @@
 
 .la-panel-finger-value {
 	text-align: right;
+}
+
+/* In a narrow column the analysers' two scores share the row under the analyser's name:
+   beside it, their statistics ran over five lines of a word each. */
+@container (max-width: 30rem) {
+	.la-panel-analysers tr {
+		border-bottom: 0.0625rem solid var(--theme-separator);
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.la-panel-analysers tr > :is(th, td) {
+		border-bottom: 0;
+	}
+
+	.la-panel-analysers tr > :first-child {
+		grid-column: 1 / -1;
+	}
+
+	.la-panel-analysers tr > :first-child:empty {
+		display: none;
+	}
+
+	.la-panel-analysers tr > :nth-child(2) {
+		text-align: start;
+	}
+
+	.la-panel-analysers tr > :last-child {
+		text-align: end;
+	}
 }
 
 /* A narrow panel (a phone, or larger text): the tables' cells wrap and each

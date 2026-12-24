@@ -2295,7 +2295,13 @@ var LayoutEditorPage = (function () {
 			return el('section', { class: 'le-layerbar', id: 'le-layerbar' }, [
 				el('div', { class: 'le-layer-pick' }, [
 					// The layer bar's heading, which also names the levels' tab list.
-					el('h2', { class: 'le-label', id: 'le-layers-label', text: tl('layer.selector') }),
+					el('h2', {
+						class: 'le-label',
+						id: 'le-layers-label',
+						'data-geometry-intended':
+							'two-looks: it names the tabs beside it, at the size of the labels under it',
+						text: tl('layer.selector')
+					}),
 					el(
 						'div',
 						{
