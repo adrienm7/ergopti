@@ -190,12 +190,12 @@ end
 local function register_legacy()
 	case("tells a legacy Ergopti identifier from a current or a foreign one", function(IS)
 		for id, legacy in pairs({
-			["Ergopti"] = true, ["ergopti_plus_plus_ansi"] = true, ["Ergopti_v2"] = true,
+			["Ergopti"] = true, ["Ergopti_plus_plus_ansi"] = true, ["Ergopti_v2"] = true,
 			["Ergopti_v2_2"] = true, ["Ergopti_v2.2.1.7_plus"] = true, ["ergopti.v2_2_0.plus"] = true,
 			["ergopti.v2_2_0_plus"] = true, ["com.apple.keylayout.ergopti"] = true,
 			["com.apple.keylayout.ergopti.plus.ansi"] = true, ["com.apple.keyboardlayout.ergopti.v2.plus_plus"] = true,
 			["com.apple.keyboardlayout.ergopti"] = false, ["com.apple.keyboardlayout.ergopti.plus"] = false,
-			["com.apple.keyboardlayout.ergopti.v2_plus"] = false, ["com.apple.keylayout.ergopti_plus"] = false,
+			["com.apple.keyboardlayout.ergopti.v2_plus"] = false, ["com.apple.keylayout.Ergopti_plus"] = false,
 			["com.apple.keylayout.ergoptix"] = false, ["Ergopti.plus"] = false, ["Ergopti_vX"] = false,
 			["Ergopti_v2_custom"] = false, ["Ergopti_v2_2_plusx"] = false, ["My Ergopti"] = false,
 			["French"] = false, ["com-apple-keylayout-ergopti"] = false,
