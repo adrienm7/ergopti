@@ -370,22 +370,6 @@
 		},
 		{
 			"file": "fingering_editor.js",
-			"line": 206,
-			"source": "return true;",
-			"original": "true",
-			"replacement": "false",
-			"reason": "No caller reads what edit() returns."
-		},
-		{
-			"file": "fingering_editor.js",
-			"line": 209,
-			"source": "return false;",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads what edit() returns."
-		},
-		{
-			"file": "fingering_editor.js",
 			"line": 229,
 			"source": "const baseText = document.createTextNode('');",
 			"original": "''",
@@ -415,14 +399,6 @@
 			"original": "'text'",
 			"replacement": "\"\"",
 			"reason": "keyviz's view model still reports the legend as text."
-		},
-		{
-			"file": "fingering_editor.js",
-			"line": 332,
-			"source": "if (selected) {",
-			"original": "selected",
-			"replacement": "true",
-			"reason": "With no selection the line is hidden, and it is rebuilt on selection."
 		},
 		{
 			"file": "fingering_editor.js",
