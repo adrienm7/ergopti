@@ -9,7 +9,7 @@
 				"!{ergoptia.shared}/core/text/engine/unicode_case/data.lua",
 				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
 			],
-			"tests": ["{ergoptia.macos}/tests/unit/core/text/**/*.lua"]
+			"tests": ["{ergoptia.macos}/tests/unit/core/text/**/test_*_contracts.lua"]
 		},
 		{
 			"lane": "linux",
@@ -19,7 +19,7 @@
 				"!{ergoptia.shared}/core/text/engine/unicode_case/data.lua",
 				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
 			],
-			"tests": ["{ergoptia.linux}/tests/unit/core/text/**/*.lua"]
+			"tests": ["{ergoptia.linux}/tests/unit/core/text/**/test_*_contracts.lua"]
 		}
 	],
 	"equivalents": []
