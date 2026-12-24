@@ -65,7 +65,8 @@ local LOG    = "core.fs.adapters.toml_cache"
 --- that the previous reader acknowledged instead of retaining a healthy source.
 --- Version 7 requires the exact source bytes instead of a colliding 32-bit hash.
 --- Version 8 carries an entry's `conflicts` tag, which version 7 lost.
-local CACHE_VERSION = 8
+--- Version 9 keeps a whole float a float, which version 8 read back as an integer.
+local CACHE_VERSION = 9
 
 --- Read granularity for collecting complete source bytes. Equality is byte-exact;
 --- neither timestamps nor a fixed-width digest can certify the parsed document.
@@ -124,8 +125,10 @@ local function serialize(v, out)
 		elseif math.type(v) == "integer" then
 			out[#out + 1] = string.format("%d", v)
 		else
-			-- %.17g round-trips an IEEE-754 double exactly.
-			out[#out + 1] = string.format("%.17g", v)
+			-- %.17g round-trips an IEEE-754 double exactly, but writes 1.0 as "1",
+			-- which would load back as an integer.
+			local text = string.format("%.17g", v)
+			out[#out + 1] = text:find("[.e]") and text or text .. ".0"
 		end
 	elseif t == "table" then
 		out[#out + 1] = "{"

@@ -305,7 +305,7 @@ helpers.describe("toml_cache misses are counted once each", function()
 	end)
 
 	helpers.it("misses on an absent, broken or foreign snapshot", function()
-		local identity = "ver=8,mtime=1000.25,size=6,source=\"[[a]]\\n\""
+		local identity = "ver=9,mtime=1000.25,size=6,source=\"[[a]]\\n\""
 		for label, text in pairs({
 			absent = false,
 			syntax = "return {",
@@ -313,8 +313,8 @@ helpers.describe("toml_cache misses are counted once each", function()
 			number = "return 5",
 			nothing = "return nil",
 			["data is no table"] = "return {" .. identity .. ",data=5}",
-			["no source bytes"] = "return {ver=8,mtime=1000.25,size=6,data={}}",
-			["another version"] = "return {ver=9,mtime=1000.25,size=6,source=\"[[a]]\\n\",data={}}",
+			["no source bytes"] = "return {ver=9,mtime=1000.25,size=6,data={}}",
+			["another version"] = "return {ver=10,mtime=1000.25,size=6,source=\"[[a]]\\n\",data={}}",
 		}) do
 			ready(function(cache, state)
 				if text then state.write_snapshot(text) end
