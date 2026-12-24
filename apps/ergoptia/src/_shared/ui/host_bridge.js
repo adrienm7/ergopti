@@ -38,7 +38,7 @@
 //   model_browser_bridge — model_browser
 //   numeric_prompt_bridge — numeric_prompt
 //   prompt_bridge — prompt_editor
-//   release_notes_bridge — release_notes (Windows update prompt)
+//   release_notes_bridge — release_notes (on Windows)
 //   shortcut_sequences_bridge — shortcut_sequences_editor
 //   token_bridge — token_prompt
 //   update_check_bridge — update_check
