@@ -21,21 +21,29 @@ local PLUS = require("core.text.engine.repo_paths").products["layout.display_plu
 
 local LEGACY = "com.apple.keylayout.ergopti.plus"
 
--- call: runs the operation; label: the operation a raising callback is reported under.
+-- call: runs the operation; label and process: the names a raising callback is
+-- reported under, for the operation and for the child it runs.
 local OPERATIONS = {
-	enable = { success = "OK", out = true, label = "enable_source.done", told = "success", verb = " enabled ",
+	enable = { success = "OK", out = true, process = "Edit enabled keyboard input sources",
+		label = "enable_source.done", told = "success", verb = " enabled ",
 		call = function(IS, done) return IS.enable_keylayout_source_async("/u/Bepo.keylayout", "Bépo", done) end },
-	disable = { success = "ABSENT", out = true, label = "disable_source.done", told = "success", verb = " disabled ",
+	disable = { success = "ABSENT", out = true, process = "Edit enabled keyboard input sources",
+		label = "disable_source.done", told = "success", verb = " disabled ",
 		call = function(IS, done) return IS.disable_keylayout_source_async("Bepo", "Bépo", done) end },
-	disable_prefix = { success = "OK", out = true, label = "disable_source.done", told = "success", verb = " disabled ",
+	disable_prefix = { success = "OK", out = true, process = "Edit enabled keyboard input sources",
+		label = "disable_source.done", told = "success", verb = " disabled ",
 		call = function(IS, done) return IS.disable_keylayout_prefix_async("Bepo", "Bépo*", done) end },
-	select = { success = "0", out = true, label = "set_input_source.tis", told = "info", native = true, before = "debug,debug",
+	select = { success = "0", out = true, process = "Native input-source selection",
+		label = "set_input_source.tis", told = "info", native = true, before = "debug,debug",
 		call = function(IS, done) return IS.set_input_source_async("Bépo", "Bepo", done) end },
-	upgrade = { success = "1/1", out = true, label = "upgrade_active_list.done", told = "success", native = true,
+	upgrade = { success = "1/1", out = true, process = "Native input-source upgrade",
+		label = "upgrade_active_list.done", told = "success", native = true,
 		before = "start", failed = "error", call = function(IS, done) return IS.upgrade_active_list_async({ LEGACY }, done) end },
-	confirm = { success = '{"listed":true}', label = "confirm_source.done", told = "info",
+	confirm = { success = '{"listed":true}', process = "Confirm keyboard input source",
+		label = "confirm_source.done", told = "info",
 		call = function(IS, done) return IS.confirm_source_async("Bepo", nil, done) end },
-	state = { success = '{"selected":"x"}', label = "sources_state.done", told = "info",
+	state = { success = '{"selected":"x"}', process = "Read keyboard input sources",
+		label = "sources_state.done", told = "info",
 		call = function(IS, done) return IS.read_sources_state_async(done) end },
 }
 
@@ -66,7 +74,7 @@ local function register_answers()
 			helpers.assert_eq(#answers, 1, name)
 			helpers.assert_eq({ answers[1][1], answers[1][3] }, { true }, name)
 			if operation.out then helpers.assert_eq(answers[1][2], operation.success, name) end
-			helpers.assert_eq(world.label, operation.label)
+			helpers.assert_eq(world.labels, { [operation.label] = true, [operation.process .. ".done"] = true })
 			if operation.verb then helpers.assert_contains(world.lines[1].text, operation.verb) end
 			helpers.assert_eq(world.told(), operation.told, name)
 			slot_is_free(IS, world, name)
@@ -95,6 +103,7 @@ local function register_answers()
 			operation.call(IS, nil)
 			helpers.assert_eq(world.tasks[1].executable, operation.native and World.LAUNCHER or World.PYTHON, name)
 			helpers.assert_eq(world.tasks[1].child.IDENTITY, operation.native and "launcher" or nil, name)
+			if not operation.native then helpers.assert_eq(world.tasks[1].args[1], "-c", name) end
 			world.tasks[1].exit(0, "")
 		end)
 	end)
@@ -113,6 +122,7 @@ local function register_refusals()
 				local done, answers = World.answers()
 				helpers.assert_eq(operation.call(IS, done), false, name)
 				helpers.assert_eq(answers, { { false, operation.out and "" or nil, refusal.reason } }, name)
+				helpers.assert_eq(#world.timers, refusal.field == "no_task" and 0 or 1, "no deadline for a child that does not exist")
 				world[refusal.field] = false
 				slot_is_free(IS, world, name .. " with " .. refusal.field)
 			end)
@@ -124,6 +134,16 @@ local function register_refusals()
 			World.run({ [field] = true }, function(IS, world)
 				OPERATIONS.enable.call(IS, nil)
 				helpers.assert_eq(world.told(), "error,warn", field)
+			end)
+		end
+	end)
+
+	helpers.it("reports a child or a deadline whose end it cannot observe", function()
+		for _, side in ipairs({ "task", "deadline" }) do
+			World.run({ unseen = side }, function(IS, world)
+				OPERATIONS.enable.call(IS, nil)
+				helpers.assert_eq(world.told(), "error", side)
+				world.tasks[1].exit(1, "")
 			end)
 		end
 	end)
@@ -346,7 +366,7 @@ local function register_selection()
 	local function select(accepts, localised, raw, body, options)
 		local world_options, tried = options or {}, {}
 		world_options.set_layout = function(name)
-			tried[#tried + 1] = name
+			tried[#tried + 1] = tostring(name)
 			if accepts == "raise" then error(true, 0) end
 			return name == accepts
 		end
@@ -404,9 +424,11 @@ local function register_selection()
 				_G.hs.keycodes = keycodes
 				local done, answers = World.answers()
 				helpers.assert_eq(IS.set_input_source_async("Bépo", "Bepo", done), true)
+				helpers.assert_eq(world.told(), "", "nothing was tried here")
 				helpers.assert_eq(#world.tasks, index)
 				world.tasks[index].exit(0, "0\n")
 				helpers.assert_eq(answers, { { true, "0" } })
+				world.told()
 			end
 		end)
 	end)

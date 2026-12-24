@@ -41,7 +41,8 @@ local function task_api(world)
 		task.isRunning = function(self) return self.live end
 		task.start = function(self)
 			self.live = not world.no_start
-			return self.live and self
+			-- A refused start can still have launched the process.
+			return self.live and not world.starts_unseen and self
 		end
 		task.terminate = function(self)
 			self.kills = self.kills + 1
@@ -95,10 +96,32 @@ local function new_logger(world)
 	end
 	logger.callback = function(component, label, call, ...)
 		helpers.assert_eq(component, LOG, "a callback that raises is reported under this component")
-		world.label = label
+		helpers.assert_type(call, "function", "only a callback is called")
+		world.label, world.labels[label] = label, true
 		return xpcall(call, debug.traceback, ...)
 	end
+	logger.pcall = function(component, call, ...)
+		helpers.assert_eq(component, LOG, "a waiter that raises is reported under this component")
+		helpers.assert_type(call, "function", "only a waiter is called")
+		return pcall(call, ...)
+	end
 	return logger
+end
+
+--- Makes one real owner unable to tell when its native side settled.
+--- @param world table
+local function blind(world)
+	if world.unseen == "task" then
+		local Runner = require("core.process.adapters.shell_runner")
+		local spawn = Runner.spawn
+		Runner.spawn = function(...)
+			local handle = spawn(...)
+			handle.onSettled = function() return false end
+			return handle
+		end
+	elseif world.unseen == "deadline" then
+		require("core.events.timer_scheduler").onSettled = function() return false end
+	end
 end
 
 --- Installs the stand-ins of the modules around the input-source layer.
@@ -142,7 +165,7 @@ end
 --- @param body function fn(IS, world)
 function M.run(options, body)
 	helpers.with_stub_scope(OWNED, function()
-		local world = { tasks = {}, timers = {}, lines = {}, offers = {}, seconds = {}, variants = {},
+		local world = { tasks = {}, timers = {}, lines = {}, labels = {}, offers = {}, seconds = {}, variants = {},
 			awake = 0, current = "French", layouts = { "French" } }
 		for key, value in pairs(options or {}) do world[key] = value end
 		install_neighbours(world)
@@ -158,6 +181,7 @@ function M.run(options, body)
 			world.lines = {}
 			return table.concat(levels, ",")
 		end
+		blind(world)
 		body(require("layouts.engine.input_sources"), world)
 		for _, task in ipairs(world.tasks) do helpers.assert_eq(task.live, false, "a child was left running") end
 		for _, timer in ipairs(world.timers) do helpers.assert_eq(timer.armed, false, "a timer was left armed") end
