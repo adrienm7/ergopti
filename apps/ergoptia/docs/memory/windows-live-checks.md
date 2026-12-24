@@ -12,7 +12,7 @@ The startup smoke boots the real entry in an isolated profile and calls three
 optional globals: `_DriverStartupSmokeInspectShell` once the complete root is
 published and input is not ready (the moment a click "during startup" can
 happen), `_DriverStartupSmokeInspect` at ready, then `ExitProcess`. A wrapper
-that defines them before `#Include ErgoptiPlus.ahk` can serve commands from the
+that defines them before `#Include Ergoptia.ahk` can serve commands from the
 ready hook instead of exiting, and click rows from the shell hook. Top-level
 statements placed after the include never run: register commands before it.
 Run the wrapper from Node or PowerShell, never Git Bash (`/ErrorStdOut` is path
@@ -34,7 +34,7 @@ its test seam and post the chosen row instead of showing it.
 
 Input a separate process sends with `SendInput` at level 0 reaches hotkeys but
 not the `I1` InputHook the hotstring watcher uses; `SendEvent` at `SendLevel`
-100 reaches both. Any other ErgoptiPlus driver on the desktop sees the same
+100 reaches both. Any other driver on the desktop sees the same
 keys: with the maintainer's driver running, `c★` expanded twice (« c’esc’est »)
 and its keystats ledger recorded the test keys. Judge such a check from the
 private driver's own state (`HSE_Buffer`, its log), and leave CapsWord, which
