@@ -540,6 +540,20 @@ test('a dead SGCAPS key has its dead row, then its Caps row', () => {
 	);
 });
 
+test('a Caps row holds no dead cell', () => {
+	const fault = 'dead cell in a Caps row';
+	const rows = (caps) => [
+		[0x32, 2, 0x32],
+		[FOLLOW, 0, caps]
+	];
+	const second = (caps) => [...smallLayout().tables, { columns: 1, rows: rows(caps) }];
+	refused(small({ dead: RULES, tables: oneTable(1, ...rows(DEAD)) }), fault, 'vk 0x32');
+	refused(small({ dead: RULES, tables: second(DEAD) }), fault, 'vk 0x32');
+	// The accent itself, as a plain character, is accepted.
+	const { keys } = layoutOf({ dead: RULES, tables: oneTable(1, ...rows(0x5e)) });
+	assert.deepEqual(keys[0].caps_cells, [{ char: 0x5e }]);
+});
+
 test('a dead cell names a dead key that has rules', () => {
 	const tables = (dead) => oneTable(1, [0xdd, 0, DEAD], [FOLLOW, 0, dead]);
 	refused(small({ dead: RULES, tables: tables(0xa8) }), 'dead cell without rules');

@@ -30,6 +30,7 @@
  *    SysWOW64 layouts), kbd.h's optional dwType may be any value (Microsoft
  *    leaves it 0), and the image may carry code with an entry point and a zero
  *    KBD_VERSION word, as KBDJPN.DLL and KBDKOR.DLL do (their NLS functions).
+ *    WCH_DEAD in a Caps row, which this tool never writes, is given as it is.
  *    Every other check stays. This tool's own images take none of these
  *    liberties: read-only tables, no entry point, KBD_VERSION 1, and dwType 4
  *    (KEYBOARD_TYPE_GENERIC_101) or, for a JIS keyboard, 7 (KEYBOARD_TYPE_JAPAN)
@@ -432,6 +433,9 @@ function readDll(bytes, options = {}) {
 			if (row.attributes & SGCAPS_ATTR) {
 				const follow = table.rows[++i];
 				if (!follow || follow.vk !== FOLLOW_VK) refuse('SGCAPS key without its Caps row');
+				// One follow row a key: the Caps row cannot also carry dead characters.
+				if (!foreign && follow.wch.includes(DEAD_UNIT))
+					refuse('dead cell in a Caps row', `vk 0x${row.vk.toString(16)}`);
 				key.caps_cells = follow.wch.map(decode);
 			}
 			(index === 0 ? keys : extra).push(key);
