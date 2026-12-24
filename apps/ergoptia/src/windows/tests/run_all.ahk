@@ -956,6 +956,10 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/api/test_remote_answer_reading.ahk
 #Include unit/ai/api/test_remote_catalogue_admission.ahk
 #Include unit/ai/api/test_remote_model_listing.ahk
+#Include unit/ai/api/test_remote_access_deadline.ahk
+#Include unit/ai/api/test_remote_readiness_dispatch.ahk
+#Include unit/ai/api/test_remote_readiness_answer.ahk
+#Include unit/ai/api/test_remote_capability_listings.ahk
 #Include unit/ai/api/test_thinking_off.ahk
 #Include unit/ai/api/test_thinking_off_boundaries.ahk
 #Include unit/ai/api/test_shared_vectors.ahk
@@ -1380,6 +1384,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/actions/test_agent_requester.ahk
 #Include unit/ai/api/test_remote_formats.ahk
 #Include unit/ai/api/test_backboard_exchange_ownership.ahk
+#Include unit/ai/api/test_backboard_exchange_answers.ahk
 #Include unit/ai/api/test_remote_formats_malformed_answers.ahk
 #Include unit/ai/prediction/test_live_mode.ahk
 #Include unit/ai/prediction/test_live_mode_rules.ahk
@@ -2103,6 +2108,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
 #Include unit/ai/nav_event_owner/owner_admission_fixtures.ahk
+#Include unit/ai/nav_event_owner/test_current_owner_claims.ahk
 #Include unit/ai/nav_event_owner/test_receipt_drain.ahk
 #Include unit/ai/nav_event_owner/test_surface_token_ownership.ahk
 #Include unit/ai/nav_event_owner/test_plan_commit_receipts.ahk
@@ -2852,6 +2858,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/process/shell_runner/test_tree_owned.ahk
 #Include unit/ai/servers/test_ollama_install_files_port.ahk
 #Include unit/ai/servers/test_ollama_install_files_admission.ahk
+#Include unit/ai/servers/test_ollama_install_files_arguments.ahk
 #Include unit/ai/servers/test_ollama_install_files_settlement.ahk
 #Include unit/ai/servers/test_ollama_runtime_owner.ahk
 #Include unit/ai/servers/test_ollama_runtime_admission.ahk
@@ -2859,9 +2866,15 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_runtime_retirement.ahk
 #Include unit/ai/servers/test_ollama_managed_bootstrap.ahk
 #Include unit/ai/servers/test_ollama_managed_install_steps.ahk
+#Include unit/ai/servers/test_ollama_managed_install_receipts.ahk
 #Include unit/ai/servers/test_ollama_managed_session.ahk
+#Include unit/ai/servers/test_ollama_managed_model_pulls.ahk
 #Include unit/ai/servers/test_ollama_managed_custody.ahk
+#Include unit/ai/servers/test_ollama_managed_handoff.ahk
+#Include unit/ai/servers/test_ollama_managed_listener.ahk
 #Include unit/ai/servers/test_ollama_managed_window.ahk
+#Include unit/ai/servers/test_ollama_managed_progress.ahk
+#Include unit/ai/servers/test_ollama_managed_native_pull.ahk
 #Include unit/ai/servers/test_ollama_managed_plan.ahk
 #Include unit/ai/servers/test_ollama_managed_consent.ahk
 #Include unit/ai/servers/test_ollama_runtime_uninstall.ahk
