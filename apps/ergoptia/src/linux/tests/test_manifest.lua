@@ -115,6 +115,7 @@ local MODULES = {
 	"tests.unit.updater.engine.install.test_budget",
 	"tests.unit.updater.ui.update_check.test_async_admission",
 	"tests.unit.updater.ui.update_check.test_changelog_accepted_async",
+	"tests.unit.updater.ui.update_check.test_changelog_outcomes",
 	"tests.unit.updater.engine.install.test_owned_pre_reader_refusal",
 	"tests.unit.updater.engine.install.test_compiles_bytecode",
 	"tests.unit.updater.engine.install.test_staged_layout",
