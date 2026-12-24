@@ -57,8 +57,13 @@
 		grids().flatMap(({ rows }) =>
 			rows
 				.filter((row) => row.parts.length > 1)
-				// A disclosure opened in one card makes its row taller, not the others empty.
-				.filter((row) => !row.parts.some(({ element }) => element.querySelector('details[open]')))
+				// A list or a disclosure opened in one card makes its row taller, not the others empty.
+				.filter(
+					(row) =>
+						!row.parts.some(({ element }) =>
+							element.querySelector('details[open], [aria-expanded="true"]')
+						)
+				)
 				.flatMap((row) => row.parts)
 				.flatMap((part) => {
 					const fill = fillOf(part);
@@ -123,6 +128,11 @@
 		);
 	}
 
+	/** Whether two figures play one part: a headline number is not a detail under another. */
+	const alike = (a, b) =>
+		model.signature(a) === model.signature(b) &&
+		Math.abs(model.em(a) - model.em(b)) <= limits.LOOK_PX;
+
 	geometry.rules['figure-line'] = () =>
 		grids().flatMap(({ rows }) =>
 			rows.flatMap((row) => {
@@ -133,7 +143,7 @@
 				if (figures.length < 2 || figures.length !== row.parts.length) return [];
 				const [first, ...others] = figures;
 				return others
-					.filter(({ figure }) => model.signature(figure) === model.signature(first.figure))
+					.filter(({ figure }) => alike(figure, first.figure))
 					.filter(({ line }) => Math.abs(line.bottom - first.line.bottom) > limits.EDGE_PX)
 					.map(({ figure, line }) => ({
 						element: figure,
