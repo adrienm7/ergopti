@@ -12,7 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { page$, t, texts, measured, openEight, run } = require('./duel-helpers.cjs');
+const { HOUSE, page$, t, texts, measured, openEight, run } = require('./duel-helpers.cjs');
 
 const COLUMNS = ['sfb', 'roll_in', 'unsupported', 'distinct_chars'];
 
@@ -102,7 +102,7 @@ function checkCells(page) {
 	rows.forEach((tr, i) => {
 		const r = results[i];
 		const [rank, name, score, ...metrics] = tr.children;
-		assert.equal(tr.classList.contains('la-selected'), r.layout.id === 'ergopti');
+		assert.equal(tr.classList.contains('la-selected'), r.layout.id === HOUSE);
 		assert.equal(tr.classList.contains('la-row-mine'), r.layout.id.startsWith('u_'));
 		assert.equal(rank.textContent, String(r.rank));
 		assert.equal(rank.className, 'la-rank');
