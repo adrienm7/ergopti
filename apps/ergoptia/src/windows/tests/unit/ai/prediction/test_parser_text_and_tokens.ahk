@@ -220,7 +220,7 @@ Test("LLM parser tokens: a correction is the least change, context before it is 
 _LPTT_PolicyRefusals() {
 	global _SharedDir
 	Saved := _SharedDir
-	Root := A_Temp . "\ergopti-parser-policy-" . A_ScriptHwnd . "-" . A_TickCount
+	Root := A_Temp . "\llm-parser-policy-" . A_ScriptHwnd . "-" . A_TickCount
 	Seen := Map()
 	DirCreate(Root . "\ai\data")
 	try {
