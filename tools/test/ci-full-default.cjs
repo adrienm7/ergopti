@@ -39,6 +39,7 @@ const JOBS = [
 	// the Common verdict admits the skip against that plan.
 	[CI_COMMON, 'common-e2e', 'inputs.site'],
 	[CI_COMMON, 'common-e2e-studio', 'inputs.site'],
+	[CI_COMMON, 'common-site-plan', 'inputs.site'],
 	[CI_COMMON, 'common-build', null],
 	[CI_COMMON, 'common-site-a11y', null],
 	[CI_COMMON, 'common-testbuild', null],

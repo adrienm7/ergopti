@@ -922,8 +922,8 @@ function checkCore(
 		body,
 		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" -y lua5\.4 lua-luv libxml2-utils/
 	);
-	// Integration follows every Unit lot; E2E follows every Integration lot.
-	assert.deepEqual(pipeline.needsOf(integration), ['shared-validation']);
+	// Every stage starts with the lane; the verdict requires each of them.
+	assert.deepEqual(pipeline.needsOf(integration), []);
 	assert.equal(pipeline.field(integration, 'if'), null);
 	assert.equal(
 		pipeline.field(integration, 'strategy'),
@@ -956,7 +956,7 @@ function checkCore(
 		'Retain captured JS integration failure output'
 	])
 		assert.equal(pipeline.stepField(pipeline.step(integration, name), 'if'), 'always()');
-	assert.deepEqual(pipeline.needsOf(browser), ['shared-validation']);
+	assert.deepEqual(pipeline.needsOf(browser), []);
 	// The change impact plan may skip the site chain; the Common verdict admits
 	// that skip only against the persisted plan (common-site-verdict.cjs).
 	assert.equal(pipeline.field(browser, 'if'), 'inputs.site');
