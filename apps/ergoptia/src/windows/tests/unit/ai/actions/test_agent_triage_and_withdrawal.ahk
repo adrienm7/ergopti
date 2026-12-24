@@ -21,45 +21,45 @@
 ; ================================
 
 ; A flow that waits for its triage.
-_LAAA_Triaged() {
+_LAAZ_Triaged() {
 	Flow := _LAFC_Flow(true, "typing")
 	Flow["context"] := _LAFC_Context()
 	Flow["sentence"] := LAAA_SENTENCE
 	return Flow
 }
 
-_LAAA_Wakes() {
-	_LAAA_Run(_Body)
+_LAAZ_Wakes() {
+	_LAAZ_Run(_Body)
 	_Body(Fx, Lines, Sent) {
 		global _LLM_Menu
 		At := (Intent, Probability) => Map("intent", Intent, "probability", Probability)
-		Late := _LAAA_Triaged()
+		Late := _LAAZ_Triaged()
 		_LAFC_Supersede()
 		_LLM_Agent_OnTriage(Late, At("mail", 0.9))
 		AssertEqual(1, _LPP_LinesWith(Lines, "INFO", "triage ignored, the user kept typing"), "a late triage")
-		_LAFC_Paused(() => _LLM_Agent_OnTriage(_LAAA_Triaged(), At("mail", 0.9)))
+		_LAFC_Paused(() => _LLM_Agent_OnTriage(_LAAZ_Triaged(), At("mail", 0.9)))
 		_LLM_Menu["enabled"] := false
-		_LLM_Agent_OnTriage(_LAAA_Triaged(), At("mail", 0.9))
+		_LLM_Agent_OnTriage(_LAAZ_Triaged(), At("mail", 0.9))
 		_LLM_Menu["enabled"] := true
-		_LLM_Agent_OnTriage(_LAAA_Triaged(), "")
+		_LLM_Agent_OnTriage(_LAAZ_Triaged(), "")
 		AssertEqual(1, _LPP_LinesWith(Lines, "INFO", "the triage is unreadable"), "an unreadable one")
-		_LLM_Agent_OnTriage(_LAAA_Triaged(), At("mail", 0.69))
-		_LLM_Agent_OnTriage(_LAAA_Triaged(), At("none", 0.99))
+		_LLM_Agent_OnTriage(_LAAZ_Triaged(), At("mail", 0.69))
+		_LLM_Agent_OnTriage(_LAAZ_Triaged(), At("none", 0.99))
 		AssertEqual(2, _LPP_LinesWith(Lines, "INFO", "nothing suggested"), "one under its threshold, one of nothing")
 		AssertEqual(0, Fx.Remote.Length, "none of them wakes System 2")
-		Flow := _LAAA_Triaged()
+		Flow := _LAAZ_Triaged()
 		_LLM_Agent_OnTriage(Flow, At("mail", 0.7))
 		AssertEqual(1, Fx.Remote.Length, "one at its threshold does")
 		AssertEqual("mail", Flow["intent"], "for its intent")
 		AssertEqual("SOURCE:`n" . LAAA_SENTENCE, _LAG_Request(Fx.Remote[1])["user"], "about the sentence")
 		LLM_Agent_LearnOutcome("Word", "mail", false)
-		_LLM_Agent_OnTriage(_LAAA_Triaged(), At("mail", 0.7))
+		_LLM_Agent_OnTriage(_LAAZ_Triaged(), At("mail", 0.7))
 		AssertEqual(1, Fx.Remote.Length, "a threshold learned in that application holds it back")
-		_LLM_Agent_OnTriage(_LAAA_Triaged(), At("calendar", 0.7))
+		_LLM_Agent_OnTriage(_LAAZ_Triaged(), At("calendar", 0.7))
 		AssertEqual(2, Fx.Remote.Length, "for that intent only")
 	}
 }
-Test("LLM agent typing: a current triage at its threshold wakes System 2", _LAAA_Wakes)
+Test("LLM agent typing: a current triage at its threshold wakes System 2", _LAAZ_Wakes)
 
 
 
@@ -71,8 +71,8 @@ Test("LLM agent typing: a current triage at its threshold wakes System 2", _LAAA
 ; ==========================================
 ; ==========================================
 
-_LAAA_AutomaticPredictions() {
-	_LAAA_Run(_Body)
+_LAAZ_AutomaticPredictions() {
+	_LAAZ_Run(_Body)
 	_Body(Fx, Lines, Sent) {
 		global _LLM_Engine, _Stub_LlmTooltipVisible, _Stub_LlmPresentedRecord
 		At := (OfferId) => { Lifecycle: { OfferId: OfferId } }
@@ -91,10 +91,10 @@ _LAAA_AutomaticPredictions() {
 		_LAFC_Is(false, _LLM_Agent_SurfaceIsHeld(), "an automatic prediction does not")
 	}
 }
-Test("LLM agent typing: only an automatic prediction's tooltip can be replaced", _LAAA_AutomaticPredictions)
+Test("LLM agent typing: only an automatic prediction's tooltip can be replaced", _LAAZ_AutomaticPredictions)
 
-_LAAA_RetiresPrediction() {
-	_LAAA_Run(_Body)
+_LAAZ_RetiresPrediction() {
+	_LAAZ_Run(_Body)
 	_Body(Fx, Lines, Sent) {
 		global _LLM_Engine, _Stub_LlmPresentedRecord
 		_LLM_Engine["explicit_request_id"] := 0
@@ -112,11 +112,11 @@ _LAAA_RetiresPrediction() {
 		}
 	}
 }
-Test("LLM agent typing: the actions retire the prediction and its tooltip, no other", _LAAA_RetiresPrediction)
+Test("LLM agent typing: the actions retire the prediction and its tooltip, no other", _LAAZ_RetiresPrediction)
 
-_LAAA_Withdrawals() {
+_LAAZ_Withdrawals() {
 	for Row in [["paused", "was paused"], ["off", "the AI was switched off"]]
-		_LAAA_Run(_Body.Bind(Row))
+		_LAAZ_Run(_Body.Bind(Row))
 	_Body(Row, Fx, Lines, Sent) {
 		global _LLM_Agent_Generation, _LLM_Agent_Auto
 		LLM_Agent_OnTyping("Bonjour")
@@ -139,10 +139,10 @@ _LAAA_Withdrawals() {
 		}
 	}
 }
-Test("LLM agent typing: a pause and the AI switch withdraw everything, unlearned", _LAAA_Withdrawals)
+Test("LLM agent typing: a pause and the AI switch withdraw everything, unlearned", _LAAZ_Withdrawals)
 
-_LAAA_SwitchedOffTooltip() {
-	_LAAA_Run(_Body)
+_LAAZ_SwitchedOffTooltip() {
+	_LAAZ_Run(_Body)
 	_Body(Fx, Lines, Sent) {
 		global _Stub_LlmPresentedRecord
 		At := (OfferId) => { Lifecycle: { OfferId: OfferId } }
@@ -157,4 +157,4 @@ _LAAA_SwitchedOffTooltip() {
 		}
 	}
 }
-Test("LLM agent typing: the AI switch hides the agent's tooltip and no other", _LAAA_SwitchedOffTooltip)
+Test("LLM agent typing: the AI switch hides the agent's tooltip and no other", _LAAZ_SwitchedOffTooltip)
