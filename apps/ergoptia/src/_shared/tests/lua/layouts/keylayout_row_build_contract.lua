@@ -135,6 +135,20 @@ local function copy_cases(helpers)
 		helpers.assert_contains(result.text, '<keyMap index="0">T</keyMap>\n    <keyMap index="10">T</keyMap>\n  </keyMapSet><keyMapSet id="u"/><keyMapSet id="v"><keyMap index="3"/></keyMapSet></keyboard>')
 	end)
 
+	-- The copy kept its first index when the file quotes attributes with ', which
+	-- the reader accepts: Cmd and Ctrl selected a keyMap that did not exist and
+	-- every shortcut of the installed layout was dead (rows-single-quoted-index).
+	helpers.it("keeps the shortcuts of a file with single-quoted attributes (rows-single-quoted-index)", function()
+		local before = Fixture.file():gsub('<keyMap index="(%d)"', "<keyMap index='%1'")
+		local after = applied(helpers, before).text
+		for _, press in ipairs({ { command = true }, { control = true }, { command = true, shift = true } }) do
+			for _, code in ipairs({ 0, 18 }) do
+				helpers.assert_eq(Fixture.typed(after, press, code), Fixture.typed(before, press, code), names(press) .. " on key " .. code)
+			end
+		end
+		helpers.assert_eq(Fixture.typed(after, {}, 18), "1")
+	end)
+
 	helpers.it("copies the one keyMap the shortcuts and AltGr share, or none", function()
 		local levels = '<keyMapSelect mapIndex="1"><modifier keys="anyShift"/></keyMapSelect><keyMapSelect mapIndex="2"><modifier keys="caps"/></keyMapSelect>'
 			.. '<keyMapSelect mapIndex="3"><modifier keys="anyShift caps"/></keyMapSelect>'
