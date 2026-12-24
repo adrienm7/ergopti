@@ -40,6 +40,7 @@ require.cache[require.resolve('../lib/modules.cjs')].exports = {
 	}
 };
 const competitors = require('../lib/competitors.cjs');
+const PACKAGES = repoPaths.rel('packages');
 
 const { COMPETITORS_FILE, INTERNAL_MODULES, EXTRA_MODULE_DIRS, SCHEMA_REL } = competitors;
 const schemaText = fs.readFileSync(path.join(repoPaths.REPO_ROOT, SCHEMA_REL), 'utf8');
@@ -101,27 +102,27 @@ const refusedFiles = (sources, ...problems) =>
 // The files come back in the order of their folders, whatever the order read.
 assert.deepEqual(
 	load({
-		'packages/c': text([own('c')]),
-		'packages/a': text([own('a')]),
-		'packages/d': text([own('d')]),
-		'packages/b': text([own('b')])
+		[`${PACKAGES}/c`]: text([own('c')]),
+		[`${PACKAGES}/a`]: text([own('a')]),
+		[`${PACKAGES}/d`]: text([own('d')]),
+		[`${PACKAGES}/b`]: text([own('b')])
 	}).map(({ dir, module }) => [dir, module]),
-	['a', 'b', 'c', 'd'].map((name) => [`packages/${name}`, name])
+	['a', 'b', 'c', 'd'].map((name) => [`${PACKAGES}/${name}`, name])
 );
 
 // Every shape a file can have is refused with a place, never with a crash.
-const at = `packages/a/${COMPETITORS_FILE}: `;
-refusedFiles({ 'packages/a': 'null' }, at);
-refusedFiles({ 'packages/a': '{"schema":1,"competitors":{"x":1}}' }, `${at}/competitors`);
-refusedFiles({ 'packages/a': '{"schema":1,"competitors":[]}' }, `${at}/competitors`);
-refusedFiles({ 'packages/a': text([null]) }, `${at}/competitors/0`);
-refusedFiles({ 'packages/a': text(['id']) }, `${at}/competitors/0`);
+const at = `${PACKAGES}/a/${COMPETITORS_FILE}: `;
+refusedFiles({ [`${PACKAGES}/a`]: 'null' }, at);
+refusedFiles({ [`${PACKAGES}/a`]: '{"schema":1,"competitors":{"x":1}}' }, `${at}/competitors`);
+refusedFiles({ [`${PACKAGES}/a`]: '{"schema":1,"competitors":[]}' }, `${at}/competitors`);
+refusedFiles({ [`${PACKAGES}/a`]: text([null]) }, `${at}/competitors/0`);
+refusedFiles({ [`${PACKAGES}/a`]: text(['id']) }, `${at}/competitors/0`);
 refusedFiles(
-	{ 'packages/a': text([own('a'), entry('b')]) },
+	{ [`${PACKAGES}/a`]: text([own('a'), entry('b')]) },
 	/\/competitors\/1: missing « product »/
 );
 refusedFiles(
-	{ 'packages/a': text([own('a', { features: [feature('x', { support: 'maybe' })] })]) },
+	{ [`${PACKAGES}/a`]: text([own('a', { features: [feature('x', { support: 'maybe' })] })]) },
 	/\/competitors\/0\/features\/0\/support: /
 );
 assert.ok(
@@ -135,7 +136,7 @@ assert.ok(
 );
 
 refusedFiles(
-	{ 'packages/a': text([own('one'), own('two'), own('one'), own('two'), own('one')]) },
+	{ [`${PACKAGES}/a`]: text([own('one'), own('two'), own('one'), own('two'), own('one')]) },
 	`${at}competitor « one » is listed twice`,
 	`${at}competitor « two » is listed twice`,
 	/one product facts are also held by packages\/a; .*product_ref: "packages\/a"/,
@@ -144,29 +145,32 @@ refusedFiles(
 );
 refusedFiles(
 	{
-		'packages/a': text([own('one', { features: [feature('x'), feature('y'), feature('x')] })], {
-			ergopti: [feature('z'), feature('z')]
-		})
+		[`${PACKAGES}/a`]: text(
+			[own('one', { features: [feature('x'), feature('y'), feature('x')] })],
+			{
+				ergopti: [feature('z'), feature('z')]
+			}
+		)
 	},
 	`${at}ergopti feature « z » is listed twice`,
 	`${at}one feature « x » is listed twice`
 );
 const references = ['b', 'a', 'b'].map((page) => ({ label: 'Page', url: `${SITE}${page}` }));
 refusedFiles(
-	{ 'packages/a': text([own('one', { product: { ...product, references } })]) },
+	{ [`${PACKAGES}/a`]: text([own('one', { product: { ...product, references } })]) },
 	`${at}one reference ${SITE}b is listed twice`
 );
 refusedFiles(
-	{ 'packages/a': text([entry('one', { product_ref: '{packages}/a' })]) },
+	{ [`${PACKAGES}/a`]: text([entry('one', { product_ref: '{packages}/a' })]) },
 	`${at}one references its own file`,
-	`${at}one product_ref « packages/a » names no file`
+	`${at}one product_ref « ${PACKAGES}/a » names no file`
 );
 refusedFiles(
 	{
-		'packages/a': text([own('one')]),
-		'packages/b': text([entry('one', { product_ref: '{packages}/c' })])
+		[`${PACKAGES}/a`]: text([own('one')]),
+		[`${PACKAGES}/b`]: text([entry('one', { product_ref: '{packages}/c' })])
 	},
-	`packages/b/${COMPETITORS_FILE}: one product_ref « packages/c » is wrong; packages/a owns it`
+	`${PACKAGES}/b/${COMPETITORS_FILE}: one product_ref « ${PACKAGES}/c » is wrong; ${PACKAGES}/a owns it`
 );
 
 // Two modules state one fact the same way: each part of it counts.
@@ -179,20 +183,22 @@ for (const change of [
 ])
 	refusedFiles(
 		{
-			'packages/a': text([own('one', { features: [feature('x')] })]),
-			'packages/b': text([
+			[`${PACKAGES}/a`]: text([own('one', { features: [feature('x')] })]),
+			[`${PACKAGES}/b`]: text([
 				entry('one', { product_ref: '{packages}/a', features: [feature('x', change)] })
 			])
 		},
-		`packages/b/${COMPETITORS_FILE}: one feature x diverges from packages/a`
+		`${PACKAGES}/b/${COMPETITORS_FILE}: one feature x diverges from ${PACKAGES}/a`
 	);
 assert.equal(
 	load({
-		'packages/a': text([
+		[`${PACKAGES}/a`]: text([
 			own('one', { features: [feature('x')] }),
 			own('two', { features: [feature('x', { support: 'no' })] })
 		]),
-		'packages/b': text([entry('one', { product_ref: '{packages}/a', features: [feature('x')] })])
+		[`${PACKAGES}/b`]: text([
+			entry('one', { product_ref: '{packages}/a', features: [feature('x')] })
+		])
 	}).length,
 	2,
 	'the same fact twice, or one feature of two products, is no divergence'
@@ -218,12 +224,12 @@ assert.deepEqual(
 
 // A fact is stale from the day after the bound.
 const [aged] = load({
-	'packages/a': text([
+	[`${PACKAGES}/a`]: text([
 		own('one', { features: [feature('x', { checked: '2026-05-31' }), feature('y')] })
 	]),
-	'packages/b': text([entry('one', { product_ref: '{packages}/a' })])
+	[`${PACKAGES}/b`]: text([entry('one', { product_ref: '{packages}/a' })])
 });
-const where = `packages/a/${COMPETITORS_FILE}`;
+const where = `${PACKAGES}/a/${COMPETITORS_FILE}`;
 const stale = (day, days) => competitors.staleFacts([aged], day, days);
 assert.deepEqual(stale('2026-06-02', 2), []);
 assert.deepEqual(stale('2026-06-03', 2), [
@@ -240,8 +246,8 @@ assert.deepEqual(
 assert.deepEqual(
 	competitors.staleFacts(
 		load({
-			'packages/a': text([own('one')]),
-			'packages/b': text([entry('one', { product_ref: '{packages}/a' })])
+			[`${PACKAGES}/a`]: text([own('one')]),
+			[`${PACKAGES}/b`]: text([entry('one', { product_ref: '{packages}/a' })])
 		}),
 		'2027-06-01'
 	).length,
@@ -253,7 +259,7 @@ assert.equal(stale('2026-11-28').length, 1);
 
 // A comparison table: our side, each product's, and nothing for what is not stated.
 const files = load({
-	'packages/a': text(
+	[`${PACKAGES}/a`]: text(
 		[
 			own('one', { features: [feature('x'), feature('z')] }),
 			own('two', {
@@ -262,7 +268,7 @@ const files = load({
 		],
 		{ ergopti: [feature('y'), feature('x', { fact: 'We have x.' })] }
 	),
-	'packages/b': text([own('three', { features: [feature('b')] })])
+	[`${PACKAGES}/b`]: text([own('three', { features: [feature('b')] })])
 });
 const revision = { commit: 'a'.repeat(40), date: '2026-12-24' };
 const request = {
@@ -312,13 +318,13 @@ try {
 		const internal = Object.keys(INTERNAL_MODULES).map((name) => ({
 			name,
 			kind: 'package',
-			dir: `packages/${name}`
+			dir: `${PACKAGES}/${name}`
 		}));
 		planted = {
 			registry: change([
 				{ name: 'studio', kind: 'app', dir: 'apps/studio' },
 				...internal,
-				{ name: 'list', kind: 'catalog', dir: 'packages/list' }
+				{ name: 'list', kind: 'catalog', dir: `${PACKAGES}/list` }
 			]),
 			files: Object.keys(sources).map((dir) => `${dir}/${COMPETITORS_FILE}`)
 		};
@@ -350,12 +356,12 @@ try {
 	const [first, second] = Object.keys(INTERNAL_MODULES);
 	refused(
 		() =>
-			loadRoot({ ...valid, [`packages/${second}`]: text([own('three')]) }, (registry) =>
+			loadRoot({ ...valid, [`${PACKAGES}/${second}`]: text([own('three')]) }, (registry) =>
 				registry.filter(({ name }) => name !== first)
 			),
 		'invalid competitors scope:',
 		`« ${first} »`,
-		`packages/${second}/${COMPETITORS_FILE}: the module is exempt`
+		`${PACKAGES}/${second}/${COMPETITORS_FILE}: the module is exempt`
 	);
 	for (const [name, why] of Object.entries(INTERNAL_MODULES))
 		assert.ok(why.trim().length > 0, `${name} says why it is not compared`);

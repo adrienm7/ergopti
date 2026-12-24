@@ -25,7 +25,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-drivers-'));
 try {
 	for (const folder of ['zeta', 'alpha', 'mid', '_shared'])
 		fs.mkdirSync(path.join(root, folder, '_generated'), { recursive: true });
-	fs.mkdirSync(path.join(root, 'docs', 'generated'), { recursive: true });
+	fs.mkdirSync(path.join(root, 'notes', 'generated'), { recursive: true });
 	fs.writeFileSync(path.join(root, 'file'), '');
 	const list = fs.readdirSync;
 	// The order of a folder's listing is the file system's own.

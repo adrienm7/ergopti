@@ -24,7 +24,12 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { CATALOGUE, loadBehaviors, projectBehaviors } = require('../lib/behavior-capabilities.cjs');
 
-const SYSTEMS = ['windows', 'macos', 'linux'];
+const FOLDERS = {
+	windows: repoPaths.rel('ergoptia.windows'),
+	macos: repoPaths.rel('ergoptia.macos'),
+	linux: repoPaths.rel('ergoptia.linux')
+};
+const SYSTEMS = Object.keys(FOLDERS);
 const SYMBOL = 'function reviewed()';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-behaviours-'));
 const locales = { en: { label: 'Paste', note: 'Yes' }, fr: { label: 'Coller', note: 'Oui' } };
@@ -40,7 +45,7 @@ function source(file, text) {
 /** A valid catalogue, changed in place by the caller's edit. */
 function catalogue(edit = () => {}) {
 	const owners = SYSTEMS.map((platform) => {
-		const file = `${repoPaths.rel(`ergoptia.${platform}`)}/paste.txt`;
+		const file = `${FOLDERS[platform]}/paste.txt`;
 		return { id: platform, platform, file, symbol: SYMBOL, sha256: source(file, `${SYMBOL} é`) };
 	});
 	const state = (os) => ({ declared: os !== 'linux', note_key: 'note', owners: [os] });

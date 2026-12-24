@@ -21,6 +21,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const view = require('../lib/config-key-source-view.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const TOOLS = repoPaths.rel('tools');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-view-'));
 const TEXT = { lua: 'f(ConfigKeys.KEY.LLM_ENABLED)', ahk: 'f(ConfigKey.LLM_ENABLED)' };
@@ -32,7 +34,9 @@ const plant = (relative, text) => {
 };
 const original = fs.readFileSync;
 try {
-	const driver = ['apps', 'ergoptia', 'src'].join('/');
+	const driver = path.posix.dirname(repoPaths.rel('ergoptia.linux'));
+	const app = repoPaths.rel('ergoptia');
+	const onWindows = ['C:', 'repo', ...app.split('/')].join('\\');
 	const lua = plant(`${driver}/a.lua`, TEXT.lua);
 	const ahk = plant(`${driver}/a.ahk`, TEXT.ahk);
 	view.install();
@@ -67,15 +71,15 @@ try {
 		[`${driver}/a.ahk.bak`, TEXT.ahk],
 		[`${driver}/a_lua`, TEXT.lua],
 		[`${driver}/a_ahk`, TEXT.ahk],
-		['tools/a.lua', TEXT.lua],
-		['tools/a.ahk', TEXT.ahk],
-		['myapps/ergoptia/a.lua', TEXT.lua],
-		['apps/ergoptia-old/a.ahk', TEXT.ahk]
+		[`${TOOLS}/a.lua`, TEXT.lua],
+		[`${TOOLS}/a.ahk`, TEXT.ahk],
+		[`my${app}/a.lua`, TEXT.lua],
+		[`${app}-old/a.ahk`, TEXT.ahk]
 	])
 		assert.equal(fs.readFileSync(plant(relative, text), 'utf8'), text, relative);
 	for (const [name, text] of [
-		['C:\\repo\\apps\\ergoptia\\a.lua', TEXT.lua],
-		['C:\\repo\\apps\\ergoptia\\a.ahk', TEXT.ahk]
+		[`${onWindows}\\a.lua`, TEXT.lua],
+		[`${onWindows}\\a.ahk`, TEXT.ahk]
 	])
 		if (path.sep === '/')
 			assert.equal(
