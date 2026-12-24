@@ -98,6 +98,7 @@ local function install_configuration(world)
 	local real_paths = package.loaded["settings.engine.paths"]
 	package.loaded["settings.engine.paths"] = setmetatable({ config = function(name)
 		world.path_asked = name
+		if name ~= "config.toml" then world.wrong_path = name end
 		if world.on_path then world.on_path() end
 		return world.path
 	end }, { __index = real_paths })

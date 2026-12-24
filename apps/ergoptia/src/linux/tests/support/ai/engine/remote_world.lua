@@ -66,8 +66,8 @@ function M.run(body)
 		refused_file = os.tmpname() }
 	os.remove(world.refused_file)
 	package.loaded["core.network.adapters.http_client"] = client(world)
-	package.loaded["core.events.loop"] = { defer = function(fn)
-		world.deferred[#world.deferred + 1] = fn
+	package.loaded["core.events.loop"] = { defer = function(fn, delay)
+		world.deferred[#world.deferred + 1], world.delay = fn, delay
 		return world.defer_result ~= false
 	end }
 	package.loaded["core.logger.engine.monotonic"] = {
