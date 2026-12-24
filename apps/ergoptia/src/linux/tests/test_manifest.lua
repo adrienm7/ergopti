@@ -10,6 +10,13 @@
 --- ==============================================================================
 
 local MODULES = {
+	"tests.unit.core.ui.webview.test_window_journal",
+	"tests.unit.core.network.engine.test_curl_identity_bounds",
+	"tests.unit.core.network.adapters.test_system_proxy_receipts",
+	"tests.unit.core.network.adapters.test_http_client_ports",
+	"tests.unit.core.fs.adapters.test_storage_unsettled_write",
+	"tests.unit.core.fs.adapters.test_storage_reentry",
+	"tests.unit.core.fs.adapters.test_storage_owned_effects",
 	"tests.unit.core.fs.engine.test_private_file_declarations",
 	"tests.unit.core.ui.webview.test_window_unavailable_answers",
 	"tests.unit.core.ui.webview.test_window_lifecycle",
