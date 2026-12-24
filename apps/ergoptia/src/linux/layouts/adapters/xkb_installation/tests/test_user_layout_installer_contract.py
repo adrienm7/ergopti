@@ -309,11 +309,9 @@ class SharedFilesTests(TreeTestCase):
         self.assertIs(installer.owned_by_us(path, "MARK"), True)
 
     def test_the_session_probe(self):
-        mock.patch.stopall()
         with mock.patch.dict(os.environ, {"GTK_IM_MODULE": "x"}, clear=True), mock.patch.object(
             installer, "running_process_names", return_value={"bash"}
         ), mock.patch.object(installer.shutil, "which", side_effect=lambda name: "/bin/" + name):
-            # The fixture replaced the attribute; the original stays its wrapped value.
             environ, running, daemon = ORIGINAL_PROBE()
         self.assertEqual(
             (environ, running, daemon), ({"GTK_IM_MODULE": "x"}, {"bash"}, "/bin/ibus-daemon")
