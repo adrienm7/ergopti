@@ -336,7 +336,7 @@ try {
 		return competitors.loadCompetitors(root);
 	};
 	const [extra] = EXTRA_MODULE_DIRS;
-	assert.equal(extra, repoPaths.rel('ergoptia'), 'the application is compared too');
+	assert.equal(extra, repoPaths.expand('{ergoptia}'), 'the application is compared too');
 	const valid = { 'apps/studio': text([own('one')]), [extra]: text([own('two')]) };
 	assert.deepEqual(
 		loadRoot(valid).map(({ dir }) => dir),

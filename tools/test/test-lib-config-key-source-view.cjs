@@ -35,7 +35,7 @@ const plant = (relative, text) => {
 const original = fs.readFileSync;
 try {
 	const driver = path.posix.dirname(repoPaths.rel('ergoptia.linux'));
-	const app = repoPaths.rel('ergoptia');
+	const app = repoPaths.expand('{ergoptia}');
 	const onWindows = ['C:', 'repo', ...app.split('/')].join('\\');
 	const lua = plant(`${driver}/a.lua`, TEXT.lua);
 	const ahk = plant(`${driver}/a.ahk`, TEXT.ahk);
