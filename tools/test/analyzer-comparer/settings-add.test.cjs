@@ -267,11 +267,14 @@ async function hostStore() {
 	const [count, ticked] = [listed(), saved().selected];
 	await choose(paste(), THREE_ROWS);
 	await press(add());
-	assert.equal(listed(), count, 'a layout the host did not keep is not listed');
-	assert.deepEqual(saved().selected, ticked);
 	assert.equal(report().textContent, 'This file could not be read as a layout (FULL).');
 	assert.equal(report().className, 'la-import-report la-error');
+	assert.deepEqual(saved().selected, ticked);
 	delete HOST.store;
+	// The next layout added draws the list again: the refused one is not in it.
+	await choose(paste(), THREE_ROWS);
+	await press(add());
+	assert.equal(listed(), count + 1, 'a layout the host did not keep is not listed');
 }
 
 async function main() {
