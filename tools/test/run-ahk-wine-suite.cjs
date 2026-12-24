@@ -398,7 +398,7 @@ async function main() {
 	}
 }
 
-module.exports = { allFiles };
+module.exports = { allFiles, runFiles };
 
 if (require.main === module)
 	main().then(

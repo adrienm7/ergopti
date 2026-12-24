@@ -604,6 +604,8 @@
 		"codegen:onboarding-catalogue": "node ./tools/codegen/codegen-onboarding-catalogue.cjs",
 		"codegen:windows-keyboard-layout": "node ./tools/codegen/codegen-windows-keyboard-layout.cjs",
 		"test:mutation": "stryker run",
+		"test:mutation-drivers": "node ./tools/mutation/run.cjs",
+		"test:driver-mutation-tool": "node ./tools/test/test-driver-mutation.cjs",
 		"test:mutation-rehearsal": "node ./tools/ci/mutation-rehearsal.cjs",
 		"test:mutation-rehearsal-contract": "node ./tools/test/test-mutation-rehearsal.cjs",
 		"test:github-api-read": "node ./tools/test/test-github-api-read.cjs",
