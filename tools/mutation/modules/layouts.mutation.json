@@ -1,0 +1,30 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/layouts/**/*.lua", "{ergoptia.linux}/layouts/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/layouts/**/*.lua",
+				"{ergoptia.linux}/tests/unit/keyboard/layers/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/structure/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/ui/editors/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/lifecycle/test_xkb_rmlvo.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/expander/test_game_chat_*.lua",
+				"{ergoptia.linux}/tests/unit/settings/scope/test_keyboard_layout_scope.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/layouts/**/*.lua", "{ergoptia.macos}/layouts/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/layouts/**/*.lua",
+				"{ergoptia.macos}/tests/unit/keyboard/engine/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/about/test_quit_layout.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua"
+			]
+		}
+	],
+	"equivalents": []
+}
