@@ -160,7 +160,8 @@ _LRCO_Subtractions() {
 	for Row in [[[9], [4], 2, 0, "1"], [[8], [4], 2, 0, ""], [[0, 1], [1], 1, 0, "65535"], [[0, 0, 1], [1], 1, 0, "65535,65535"],
 			[[0, 0, 0, 1], [1], 1, 1, "0,65535,65535"], [[7, 9], [4], 2, 1, "7,1"], [[5, 0, 3], [6, 0], 1, 0, "65535,65535,2"],
 			[[1, 65534], [65535], 65535, 0, ""], [[2, 65534], [65535], 65535, 0, "1"], [[0, 65534, 7], [65535], 65535, 0, "65535,65535,6"],
-			[[0, 0, 5], [0, 1], 2, 0, "0,65534,4"]] {
+			[[0, 0, 5], [0, 1], 2, 0, "0,65534,4"],
+			[[0, 0, 2], [65535], 0x20000, 0, "0,2"]] {
 		Value := Row[1], Before := _LRKR_Text(Value)
 		_LLM_Rs256_SubtractScaled(Value, Row[2], Row[3], Row[4])
 		AssertEqual(Row[5], _LRKR_Text(Value),
@@ -180,6 +181,8 @@ Test("RS256: the two limbs a quotient is read from", _LRCO_TopLimbs)
 _LRCO_Remainders() {
 	Rows := [
 		["", "05", ""], ["04", "05", "04"], ["05", "05", ""], ["06", "05", "01"], ["FFFF", "01", ""],
+		; One less than a multiple of a divisor that ends in ones: a quotient read one too high would overshoot
+		["60000000BFFF3FFF", "80000000FFFF", "80000000FFFE"],
 		["010000", "FFFF", "01"], ["FFFFFFFF", "010000", "FFFF"], ["0100000000", "FFFFFFFF", "01"],
 		["F029FFFF0001", "EE660ED9B791", "01C3F1254870"],
 		["01FFFE7FFF", "80008000", "7FFCFFFF"],
