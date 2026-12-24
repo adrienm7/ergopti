@@ -3214,7 +3214,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/runtime/test_repair.lua": {
-			"dead_export": 4,
+			"dead_export": 3,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/tests/unit/ai/engine/runtime/test_scope_native_ack.lua": {
@@ -12006,17 +12006,12 @@
 			"complex_function": 2
 		},
 		"packages/services/ai/src/common/engine/api/parser_core.lua": {
-			"complex_function": 3,
-			"duplicate_block": 2,
-			"long_file": 8,
+			"complex_function": 1,
+			"long_file": 5,
 			"long_function": 1
 		},
-		"packages/services/ai/src/common/engine/api/remote_formats.lua": {
-			"dead_export": 1
-		},
 		"packages/services/ai/src/common/engine/api/token_exchange.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"packages/services/ai/src/common/engine/benchmark_core.lua": {
 			"long_function": 1
@@ -12043,9 +12038,6 @@
 		},
 		"packages/services/ai/src/common/engine/local_servers/model_catalogue.lua": {
 			"complex_function": 2
-		},
-		"packages/services/ai/src/common/engine/local_servers/model_identifier.lua": {
-			"dead_export": 2
 		},
 		"packages/services/ai/src/common/engine/local_servers/ports_core.lua": {
 			"complex_function": 2,
@@ -12112,7 +12104,6 @@
 		},
 		"packages/services/ai/src/common/engine/runtimes/server_lifecycle.lua": {
 			"complex_function": 1,
-			"dead_export": 4,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/settings/profile_selector.lua": {

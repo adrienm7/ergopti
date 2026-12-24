@@ -14,6 +14,7 @@ local helpers = require("tests.helpers")
 local M = {}
 
 local PARSER = "ai.engine.api.parser_core"
+local DIFF = "ai.engine.api.parser_diff"
 local LOGGER = "core.logger.engine.shim"
 
 M.NBSP  = "\194\160"
@@ -61,9 +62,12 @@ function M.load_parser(refusals)
 	local recorder = helpers.make_logger_stub()
 	recorder.warn  = function(_, format, ...) refusals[#refusals + 1] = "warning: " .. format:format(...) end
 	recorder.error = function(_, format, ...) refusals[#refusals + 1] = "error: " .. format:format(...) end
-	local cached = package.loaded[PARSER]
+	-- The alignment module is loaded with the parser, so both bind the libraries
+	-- a test substituted.
+	local cached, cached_diff = package.loaded[PARSER], package.loaded[DIFF]
+	package.loaded[DIFF] = nil
 	local parser = helpers.load_module_with_dependency(PARSER, LOGGER, recorder)
-	package.loaded[PARSER] = cached
+	package.loaded[PARSER], package.loaded[DIFF] = cached, cached_diff
 	return parser
 end
 
