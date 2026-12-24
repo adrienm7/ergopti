@@ -38,6 +38,7 @@ const {
 	refuseIgnored,
 	refuseStrangers,
 	refuseWritten,
+	registerFormats,
 	withoutMounted
 } = require('../lib/package-move.cjs');
 
@@ -155,6 +156,24 @@ refuseStrangers(SPLIT, 'pkg/f', files);
 // A generated file needs its own rule, or two writers fight over the old place.
 assert.throws(() => refuseWritten(files, [], ['app/win/f/engine/x.ahk']), /a generator writes app/);
 refuseWritten(files, ['app/win/f/engine/x.ahk'], ['app/win/f/engine/x.ahk']);
+
+// A catalogue file enters the register of formats with the version it carries.
+const DATA = { 'pkg/f/catalog/common/a_b.json': { schema_version: 2 }, 'pkg/f/catalog/c.toml': {} };
+const entered = registerFormats(
+	{ schema: 1, formats: [{ id: 'z' }] },
+	[...Object.keys(DATA), 'pkg/f/catalog/module.json', 'pkg/f/src/d.json'].map((to) => ({ to })),
+	{ id: 'f', dir: 'pkg/f', formats: { 'catalog/c.toml': { data_keys: ['x'] } } },
+	(file) => DATA[file]
+);
+assert.deepEqual(entered.formats, [
+	{ id: 'f-a-b', files: ['{f}/catalog/common/a_b.json'], version: 2, field: 'schema_version' },
+	{ id: 'f-c', files: ['{f}/catalog/c.toml'], version: 1, data_keys: ['x'] },
+	{ id: 'z' }
+]);
+assert.equal(
+	registerFormats({ formats: [] }, [{ to: 'pkg/f/src/d.json' }], { id: 'f', dir: 'pkg/f' }),
+	null
+);
 
 const IGNORE =
 	'# Package mounts: copies\n# of a package.\n**/_shared/a/\n# Owned elsewhere.\nb.md\n';

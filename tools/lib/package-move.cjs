@@ -53,6 +53,44 @@ function assignFiles(moves, dir, tracked) {
 		.sort((a, b) => (a.from < b.from ? -1 : 1));
 }
 
+/** A data file the register of formats covers: any catalogue file but a package's own. */
+const isCatalogData = (file) =>
+	/\/catalog\/.*\.(?:json|toml)$/.test(file) &&
+	!/\/catalog\/(?:module|package|competitors(?:\.\w+)?)\.json$/.test(file);
+/** The fields a file may carry its version in, by habit of the older formats. */
+const VERSION_FIELDS = Object.freeze(['schema_version', 'schema', 'version']);
+
+/**
+ * Enters the data files a move brings into a catalogue in the register of formats.
+ * @param {{formats: object[]}} register manifest/formats.json.
+ * @param {{to: string}[]} files The file moves.
+ * @param {{id: string, dir: string, formats?: Record<string, object>}} move The move; its
+ *   `formats` adds fields, such as `data_keys`, to a file named from the package.
+ * @param {(file: string) => object} read Parses one moved file.
+ * @returns {object | null} The new register, or null when the move brings no such file.
+ */
+function registerFormats(register, files, { id, dir, formats = {} }, read) {
+	const entries = files
+		.map(({ to }) => to)
+		.filter((file) => isCatalogData(file) && file.startsWith(`${dir}/`))
+		.map((file) => {
+			const inside = file.slice(dir.length + 1);
+			const document = read(file);
+			const field = VERSION_FIELDS.find((name) => Number.isInteger(document[name]));
+			const stem = path.posix.basename(file).replace(/\.\w+$/, '');
+			return {
+				id: `${path.posix.basename(dir)}-${stem}`.replaceAll('_', '-'),
+				files: [`{${id}}/${inside}`],
+				version: field ? document[field] : 1,
+				...(field ? { field } : {}),
+				...formats[inside]
+			};
+		});
+	if (!entries.length) return null;
+	const all = [...register.formats, ...entries].sort((a, b) => (a.id < b.id ? -1 : 1));
+	return { ...register, formats: all };
+}
+
 /**
  * Refuses to move a generated file as a hand-written one: its generator would go on
  * writing the old place, which the mount also writes.
@@ -302,5 +340,6 @@ module.exports = Object.freeze({
 	refuseIgnored,
 	refuseStrangers,
 	refuseWritten,
+	registerFormats,
 	withoutMounted
 });
