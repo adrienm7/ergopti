@@ -38,9 +38,11 @@ the order.
 - The desktop is shared: a case that is not about the focus runs its typing in
   `TestWithFixedFocus`, and the output host is the suite's fake one.
 
-To find who broke a test in one order, replay its batch with the printed seed and
-evaluate the broken condition after each test: the first test where it holds is
-the one that left it.
+To find who broke a Windows test in one order, give the red line and the seed:
+`npm run find:order-culprit -- --red="<file> - <test>" --shuffle=<seed>`. It runs
+smaller and smaller sets of the tests before it and prints the ones that are
+enough. For Lua, replay the batch with the printed seed and evaluate the broken
+condition after each test: the first test where it holds is the one that left it.
 
 A wait has one of three bounds:
 

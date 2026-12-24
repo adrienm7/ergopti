@@ -42,6 +42,7 @@ SetWorkingDir(A_ScriptDir)
 ;   --list=<file>    run only the tests named in <file>, one per line, in
 ;                    registry order whatever the file's order; add --reverse
 ;                    to replay the predecessors of a reversed run.
+;   --list-order     run the listed tests in the order of the list instead.
 ;   --dump-plan=<f>  append "group<TAB>file<TAB>name" for each selected test.
 ;   --reverse        run the selected tests backwards to expose tests that rely
 ;                    on state an earlier test left behind.
@@ -57,6 +58,7 @@ global _AHK_INTERACTIVE := false
 global _AHK_QUALIFICATION_PROFILE := ""
 global _AHK_MODULE := ""
 global _AHK_LIST_FILE := ""
+global _AHK_LIST_ORDER := false
 global _AHK_FILES_LIST := ""
 global _AHK_DUMP_PLAN := ""
 global _AHK_REVERSE := false
@@ -70,6 +72,8 @@ while (_riArgIndex <= A_Args.Length) {
 		_AHK_INTERACTIVE := true
 	else if (_riArg == "--reverse")
 		_AHK_REVERSE := true
+	else if (_riArg == "--list-order")
+		_AHK_LIST_ORDER := true
 	else if (SubStr(_riArg, 1, 10) == "--shuffle=") {
 		if _AHK_SHUFFLE
 			_RejectRunnerArguments("--shuffle may be supplied only once")
