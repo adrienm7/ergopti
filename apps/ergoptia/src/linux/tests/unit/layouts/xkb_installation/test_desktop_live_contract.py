@@ -15,11 +15,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import main, mock
 
-TESTS_DIR = Path(__file__).resolve().parent
-INSTALLER_DIR = TESTS_DIR.parents[1]
-sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(INSTALLER_DIR))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import installer_checkout  # noqa: E402, F401
 import desktop_activation as activation  # noqa: E402
 import test_desktop_activation_contract as shared  # noqa: E402
 from desktop_activation import DesktopSelection  # noqa: E402

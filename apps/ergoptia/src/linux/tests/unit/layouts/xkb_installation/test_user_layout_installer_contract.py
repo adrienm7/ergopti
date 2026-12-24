@@ -21,14 +21,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-TESTS_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(TESTS_DIR.parents[1]))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from installer_checkout import OWNER, PLUS  # noqa: E402
 import user_layout_installer as installer  # noqa: E402
 from desktop_activation import CleanupStatus  # noqa: E402
 from layout_package import LayoutSpec  # noqa: E402
-from product_names import OWNER, PLUS  # noqa: E402
 
 TYPES = 'xkb_types {\n type "ERGOPTI_SEVEN_LEVEL" { };\n};\n'
 RULES_MARKER = f"// {OWNER} managed rules: registry layouts"

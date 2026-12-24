@@ -15,13 +15,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
-TESTS_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(TESTS_DIR.parents[1]))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from installer_checkout import PLUS  # noqa: E402
 import layout_package as package  # noqa: E402
 from layout_package import LayoutSpec  # noqa: E402
-from product_names import PLUS  # noqa: E402
 
 ERGOPTI = LayoutSpec("ergopti")
 FRENCH = LayoutSpec("fr")

@@ -16,11 +16,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-TESTS_DIR = Path(__file__).resolve().parent
-INSTALLER_DIR = TESTS_DIR.parents[1]
-sys.path.insert(0, str(TESTS_DIR))
-sys.path.insert(0, str(INSTALLER_DIR))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from installer_checkout import INSTALLER_DIR  # noqa: E402
 import xkb_diagnose as diagnose  # noqa: E402
 from desktop_activation import XkbcompProbe  # noqa: E402
 from fake_commands import TIMEOUT, Commands, Settings, output_of  # noqa: E402
