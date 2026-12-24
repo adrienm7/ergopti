@@ -87,6 +87,22 @@ _LXG_ActiveRows() {
 }
 Test("LLM together: rows keep their order and the newest is active", _LXG_ActiveRows)
 
+; An answer or a failure beside the first candidate's growing row does not
+; make that row the active one.
+_LXG_FirstRowStillGrowing() {
+	_LXG_Three(Map(), _Body)
+	_Body(World, State, Calls) {
+		Calls[1]["partial"].Call("mar")
+		Calls[2]["ok"].Call("parc")
+		AssertEqual("mar@1 > parc|mar@1", _LXD_Paints(World))
+		Calls[3]["partial"].Call("ciné")
+		World.Clear()
+		Calls[3]["fail"].Call("boom")
+		AssertEqual("parc|mar@1", _LXD_Paints(World))
+	}
+}
+Test("LLM together: a finished row stays active beside one that still grows", _LXG_FirstRowStillGrowing)
+
 ; A correction erases typed text on every row that offers it.
 _LXG_RowErasures() {
 	Text := "Je vais au marcher"

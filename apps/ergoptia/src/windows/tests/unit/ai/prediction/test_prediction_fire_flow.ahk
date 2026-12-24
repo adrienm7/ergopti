@@ -397,7 +397,14 @@ _LXF_WarmupNoticeIsNotRepeated() {
 		global _LLM_Ollama_IsReady, _LLM_Deps_State
 		_LLM_Ollama_IsReady := false, _LLM_Deps_State := "unknown"
 		Notice := "Ollama warmup in progress — prediction deferred (retry shortly)."
-		_LXF_Fire()
+		; Another test may have had the notice just now: it comes back within five
+		; seconds, and at once when none had it.
+		Deadline := A_TickCount + 10000
+		while (!World.Logged(Notice) && A_TickCount < Deadline) {
+			World.Clear()
+			_LXF_Fire()
+		}
+		AssertEqual(1, World.Logged(Notice), "a postponed request says why")
 		World.Clear()
 		_LXF_Fire()
 		AssertEqual(0, World.Logged(Notice), "the notice was given less than five seconds ago")
@@ -506,6 +513,20 @@ _LXF_AssertCandidates(Index, Override, Expected, World) {
 	AssertEqual(Expected, World.Last("final")["slots"].Length, "predictions of case " . Index)
 }
 Test("LLM fire: a binding's own count replaces the menu's for its request", _LXF_CandidateCounts)
+
+; With "all at once" on, the rows wait for each other.
+_LXF_AllAtOnceSetting() {
+	for Setting, Expected in Map(true, "chain_start loading post post chain_timing final",
+			false, "chain_start loading post show show post show chain_timing final")
+		_LXA_Run(Map("n_predictions", 2, "show_all_at_once", Setting), _LXF_AssertAllAtOnce.Bind(Expected))
+}
+_LXF_AssertAllAtOnce(Expected, World) {
+	_LXF_Fire()
+	World.Posts[1]["ok"].Call("acheter du pain")
+	World.Posts[2]["ok"].Call("voir un ami")
+	AssertEqual(Expected, World.Order())
+}
+Test("LLM fire: the all-at-once setting decides whether each answer is shown", _LXF_AllAtOnceSetting)
 
 ; Typed straight into the document, only one prediction makes sense.
 _LXF_InlineAsksForOne() {
