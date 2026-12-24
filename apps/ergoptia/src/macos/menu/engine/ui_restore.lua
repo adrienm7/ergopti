@@ -115,6 +115,17 @@ local _restore_timers = {}
 local _restore_generation = 0
 local schedule_ui_restore
 
+--- Why a timer request committed nothing: the raised error, or the scheduler's
+--- answer, never the address of the handle it returned with a refusal.
+--- @param schedule_ok boolean False when the scheduler raised.
+--- @param candidate any The handle, or the raised error.
+--- @param committed any The scheduler's commitment.
+--- @return string reason
+local function timer_refusal(schedule_ok, candidate, committed)
+	if schedule_ok and not committed and type(candidate) == "table" then return "timer not armed" end
+	return tostring(schedule_ok and committed or candidate)
+end
+
 
 
 
@@ -320,7 +331,7 @@ schedule_ui_restore = function(entry)
 			if cancel_ok and cancelled == true then _restore_timers[handle] = nil end
 		end
 		Logger.error(LOG, "UI '%s' restore timer unavailable; reopening immediately: %s.",
-			entry.key, tostring(schedule_ok and committed or candidate))
+			entry.key, timer_refusal(schedule_ok, candidate, committed))
 		local reopen_ok, reopened = xpcall(entry.reopen, debug.traceback)
 		if not reopen_ok or reopened ~= true then
 			Logger.error(LOG, "Immediate UI restore failed for '%s': %s.",
@@ -398,7 +409,7 @@ arm_poll_timer = function()
 		cancel_poll_timer()
 		Logger.error(LOG,
 			"Deferred-reload poller unavailable; firing the reload immediately: %s.",
-			tostring(schedule_ok and committed or candidate))
+			timer_refusal(schedule_ok, candidate, committed))
 		if reload_fn then invoke_reload(reload_fn, "poller-fallback") end
 		return false
 	end
@@ -458,7 +469,7 @@ arm_dispatch_timer = function()
 		local fn = _pending_reload_fn
 		_pending_reload_fn = nil
 		Logger.error(LOG, "Re-entrant reload dispatch timer unavailable: %s.",
-			tostring(schedule_ok and committed or candidate))
+			timer_refusal(schedule_ok, candidate, committed))
 		if fn then invoke_reload(fn, "dispatch fallback") end
 		return false
 	end
