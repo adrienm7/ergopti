@@ -4267,8 +4267,8 @@ async function exerciseEditor(browser, origin) {
 	await page.click('#le-preview-clear');
 	assert.equal(await page.textContent('#le-preview-output'), '', 'the bar is cleared');
 	assert.equal(
-		await page.$eval('#le-preview-clear', (node) => getComputedStyle(node).visibility),
-		'hidden',
+		await page.isVisible('#le-preview-clear'),
+		false,
 		'an empty bar shows no clear button'
 	);
 
