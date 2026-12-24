@@ -160,6 +160,30 @@ helpers.describe("prediction engine: the shared live-mode timing file", function
 		helpers.assert_contains(asked, "ai/data/live.json")
 	end)
 
+	helpers.it("sets the live typing delay, whatever the menu's delay is", function()
+		Runtime.with_engine({}, function(world)
+			world.core.find_profile = function(id) return { id = id, label = "Live" } end
+			world.engine.set_llm_instant_on_word_end(false)
+			helpers.assert_eq(world.engine.start_live_prompt("polish"), true)
+			helpers.assert_eq(world.engine.start_timer_word_end(), true)
+			local file = io.open(helpers.shared("ai/data/live.json"))
+			local debounce_ms = tonumber(file:read("a"):match('"debounce_ms": (%d+)'))
+			file:close()
+			helpers.assert_eq(world.timers[#world.timers].delay, debounce_ms / 1000)
+		end)
+	end)
+
+	helpers.it("announces live mode with its own two notices", function()
+		Runtime.with_engine({}, function(world)
+			local shown = {}
+			world.tooltip.show = function(text) shown[#shown + 1] = text; return true end
+			world.core.find_profile = function(id) return { id = id, label = "Live" } end
+			world.engine.start_live_prompt("polish")
+			world.engine.stop_live_prompt("test", false)
+			helpers.assert_eq(shown, { "llm.live.on", "llm.live.off" })
+		end)
+	end)
+
 	for _, case in ipairs({
 		{ name = "is missing", content = nil, reason = "missing or not JSON" },
 		{ name = "is not JSON", content = "{", reason = "missing or not JSON" },

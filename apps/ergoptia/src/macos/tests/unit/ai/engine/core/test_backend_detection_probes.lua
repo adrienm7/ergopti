@@ -266,6 +266,7 @@ helpers.describe("Backend detection verdict that cannot be published", function(
 			helpers.assert_eq(blocked.results, {})
 			helpers.assert_eq(core.get_backend(), "ollama")
 			helpers.assert_contains(Fixture.logged(world, "error"), "remains owned after backend replacement")
+			helpers.assert_contains(Fixture.logged(world, "error"), "cancellation for automatic backend replacement")
 			world.cancel_mode = nil
 			local retry = detect(core, world)
 			helpers.assert_eq(retry.requests, 2)

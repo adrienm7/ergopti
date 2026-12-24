@@ -111,6 +111,11 @@ helpers.describe("Saved API entries", function()
 			"entry 'a#r1' points at a different Keychain account")
 	end)
 
+	helpers.it("are refused when the list has a hole or a named slot, even with no active entry", function()
+		assert_refused({ [Fixture.STATE_KEY] = state({ [1] = entry("a"), [3] = entry("c") }) }, "hole")
+		assert_refused({ [Fixture.STATE_KEY] = state({ first = entry("a") }) }, "named slot")
+	end)
+
 	helpers.it("are refused when the active id names none of them", function()
 		assert_refused({ [Fixture.STATE_KEY] = state({ entry("a") }, "b") }, "unknown active id")
 	end)

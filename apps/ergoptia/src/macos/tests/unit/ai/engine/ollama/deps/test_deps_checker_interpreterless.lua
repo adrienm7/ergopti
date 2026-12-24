@@ -42,6 +42,7 @@ helpers.describe("Ollama checker launch", function()
 			helpers.assert_eq(task.args,
 				{ "-u", F.WRAPPER, "/bin/bash", SCRIPT, F.RESOLVED_BIN, "", F.PYTHON })
 			helpers.assert_eq(task.starts, 1)
+			helpers.assert_eq(state.curl_label, nil, "no download, so no downloader check")
 			helpers.assert_true(F.logged(state, "info",
 				"Ollama executable found (native_managed): " .. F.RESOLVED_BIN))
 			task:complete(0)

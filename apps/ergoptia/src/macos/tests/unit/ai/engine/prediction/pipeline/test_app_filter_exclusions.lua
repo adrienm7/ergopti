@@ -75,6 +75,12 @@ helpers.describe("application filter exclusions", function()
 end)
 
 helpers.describe("application filter plain exclusions", function()
+	helpers.it("never match a nameless application by name, however short the entry", function()
+		for letter in ("abcdefghijklmnopqrstuvwxyz"):gmatch(".") do
+			helpers.assert_eq(excluded(slack({ name = false }), { { name = letter } }), false)
+		end
+	end)
+
 	helpers.it("match a plain name whole", function()
 		helpers.assert_eq(excluded(slack(), { "SLACK" }), true)
 		helpers.assert_eq(excluded(slack({ name = "Slack Beta" }), { "Slack" }), false)
@@ -120,6 +126,10 @@ helpers.describe("application filter exclusion list", function()
 			desktop.front = Fixture.application(slack({ name = false }))
 			filter.is_blocked({}, { { bundleID = "com.tiny.Slack" } }, false, false)
 			helpers.assert_not_nil(LogFixture.find(desktop.lines, "debug", "App excluded: 'com.tiny.Slack'"))
+			desktop.front = Fixture.application(slack({ name = false, bundle = false }))
+			filter.is_blocked({}, { { appPath = "/Applications/Slack.app" } }, false, false)
+			helpers.assert_not_nil(LogFixture.find(desktop.lines, "debug", "App excluded: ''"),
+				"an application without identity is reported as such, not under an invented one")
 		end)
 	end)
 end)
@@ -180,9 +190,9 @@ end)
 helpers.describe("application filter refusal reasons", function()
 	helpers.it("tell which refusal happened", function()
 		Fixture.with_filter(function(filter, desktop)
-			local function reason(secure, url)
+			local function reason(secure, url, exclusions)
 				for index = #desktop.lines, 1, -1 do desktop.lines[index] = nil end
-				helpers.assert_eq(filter.is_blocked({}, {}, url, secure), true)
+				helpers.assert_eq(filter.is_blocked({}, exclusions or {}, url, secure), true)
 				helpers.assert_eq({ #desktop.lines, desktop.lines[1].level }, { 1, "debug" })
 				return desktop.lines[1].text
 			end
@@ -209,6 +219,9 @@ helpers.describe("application filter refusal reasons", function()
 			desktop.front = Fixture.application(slack({ name = 7 }))
 			helpers.assert_eq(reason(false, false),
 				"Focused application metadata is unreadable — LLM request skipped.")
+			desktop.front = Fixture.application(slack({ path = false }))
+			helpers.assert_eq(reason(false, false, { "/Applications/Other.app" }),
+				"Focused application path is unavailable — LLM request skipped.")
 			desktop.front_error = "NSWorkspace gone"
 			helpers.assert_eq(reason(false, false),
 				"Focused application could not be established — LLM request skipped.")
