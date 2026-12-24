@@ -176,6 +176,10 @@ withFiles(
 		assert.throws(() => site.loadAnalyzer(['fr', 'no']), { message: 'no: no n-gram table' });
 	}
 );
+assert.ok(
+	fs.statSync(path.join(repoPaths.REPO_ROOT, site.ANALYZER_ENGINE)).isFile(),
+	'the engine is where the readers look for it'
+);
 withFiles({ 'planted.txt': 'x' }, () => assert.equal(site.readText('planted.txt'), 'x'));
 assert.throws(() => site.readText('no/such.txt'), { message: 'no/such.txt: missing' });
 
