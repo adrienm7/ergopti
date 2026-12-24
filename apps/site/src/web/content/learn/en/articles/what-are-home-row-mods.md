@@ -308,7 +308,8 @@ macOS and Linux {{data:platforms.ergoptia.linux.badge}}. It is worth being preci
 - **Built to avoid misfires.** By default a modifier only acts on keys of the other hand. A letter
   typed right after another one is always a letter, and so is a key you tap and press again.
   Otherwise the letter waits: it becomes a modifier when a key of the other hand is pressed and
-  released under it, or when you hold it long enough. You can change each delay.
+  released under it, or when you hold it long enough. You can change each delay, and the window has a field
+  where every letter you type says what it became, and why.
 - **Callum mods, for those who want no waiting at all.** Your letters stay plain, and the home row
   gives [one-shot modifiers](term:callum-mods) while you hold a layer key.
 - **Tap-holds around the letters.** They have their own settings, and sit at the edges of the letter
@@ -332,9 +333,8 @@ macOS and Linux {{data:platforms.ergoptia.linux.badge}}. It is worth being preci
   engine is built on AutoHotkey; on Linux {{data:platforms.ergoptia.linux.badge}} it reads the keyboard
   through the kernel's evdev interface and writes through uinput.
 - **macOS.** Ergoptia generates rules for Karabiner-Elements, which handles the
-  keys below the level of applications. Karabiner cannot decide from the order
-  of releases, so on macOS very fast chords on the typing keys become taps
-  instead of holds.
+  keys below the level of applications. For the keys around the letters, these rules do not look at the order of releases, so very fast
+  chords on the typing keys become taps instead of holds.
 
 The [Ergoptia features page](page:ergoptia-features) shows the defaults for each system. If your keyboard runs QMK or ZMK, home
 row mods in the firmware have one advantage over any program: they follow the keyboard to every computer.

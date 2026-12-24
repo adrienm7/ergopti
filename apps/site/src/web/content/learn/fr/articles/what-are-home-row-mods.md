@@ -2,7 +2,7 @@
 type: article
 slug: what-are-home-row-mods
 locale: fr
-translates: '92c6ff6d564d'
+translates: '9a357b21848c'
 title: Que sont les modificateurs sur la rangée de repos ?
 summary: 'Les modificateurs sur la rangée de repos (home-row mods) donnent un second rôle aux lettres sous les doigts. Un appui bref sur A tape « a », un appui long donne Ctrl, Maj, Alt ou la touche système. Les mains ne bougent plus, mais taper vite peut déclencher un modificateur par erreur : les délais comptent donc.'
 description: 'Les home-row mods expliqués : touches tap-hold, mod-tap, ordres GACS et CAGS, déclenchements par erreur, et réglages dans QMK, ZMK, kanata et Karabiner.'
@@ -269,7 +269,8 @@ précisément ce qu’il fait :
 - **Des protections contre les erreurs.** Par défaut, un modificateur n’agit que sur les touches de l’autre main.
   Une lettre tapée juste après une autre reste toujours une lettre, de même qu’une touche tapée puis aussitôt
   pressée de nouveau. Sinon, la lettre attend. Elle devient un modificateur si une touche de l’autre main est tapée
-  pendant ce temps, ou si l’appui dure assez longtemps. Chaque délai se change.
+  pendant ce temps, ou si l’appui dure assez longtemps. Chaque délai se change, et la fenêtre a un
+  champ d’essai qui dit, pour chaque lettre, ce qu’elle est devenue et pourquoi.
 - **Les Callum mods, pour ne jamais attendre.** Les lettres restent de simples lettres, et la rangée de repos donne
   des [modificateurs rémanents](term:callum-mods) tant qu’une touche de couche est maintenue.
 - **Des tap-holds autour des lettres.** Ils ont leurs propres réglages, et se trouvent au bord du bloc des
@@ -291,9 +292,8 @@ précisément ce qu’il fait :
   {{data:platforms.ergoptia.linux.badge}}, il lit le clavier par l’interface evdev du noyau et
   écrit par uinput.
 - **macOS.** Ergoptia écrit des règles pour Karabiner-Elements, qui traite les touches en dessous
-  du niveau des applications. Karabiner ne sait pas décider d’après l’ordre des relâchements :
-  sur macOS, les combinaisons très rapides sur les touches de frappe deviennent donc des appuis
-  brefs au lieu d’appuis longs.
+  du niveau des applications. Pour les touches qui entourent les lettres, ces règles ne tiennent pas compte de l’ordre des
+  relâchements. Les combinaisons très rapides sur les touches de frappe deviennent donc des appuis brefs.
 
 La [page des fonctions d’Ergoptia](page:ergoptia-features) montre les réglages d’origine de
 chaque système. Si le clavier utilise QMK ou ZMK, les modificateurs de son micrologiciel gardent un avantage sur tout logiciel : ils suivent le clavier
