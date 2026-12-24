@@ -314,6 +314,7 @@ end
 local function start_timer(native, deadline, expired)
 	local timer = { started = true, settled = false, listeners = {}, deadline = deadline, expired = expired }
 	timer.cancel = function(self)
+		native_call(native, "timer.cancel")
 		if not native.hold_timers then self:acknowledge() end
 		return true
 	end
