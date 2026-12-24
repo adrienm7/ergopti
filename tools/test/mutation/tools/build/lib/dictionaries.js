@@ -22,7 +22,7 @@ const TOOL_REL = repoPaths.rel('tools.build', 'build-dictionaries.cjs');
 
 const SHARED = repoPaths.abs('ergoptia.shared');
 
-const DATA = path.join(SHARED, 'dictionary/data');
+const DATA = repoPaths.abs('dictionary.package', 'catalog/common');
 
 const OUT = path.join(DATA, 'dictionaries');
 

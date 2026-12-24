@@ -14,7 +14,14 @@ import test from 'node:test';
 
 import { load, tool, exitCode, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
 
-const PREREQUISITES = [{ name: 'p' }];
+// Two platforms' checks: only this platform's needs are probed, each once, sorted
+const CHECKS = [
+	{ requires: ['symlink', 'pwsh'] },
+	{ platforms: ['linux'], requires: ['lua'] },
+	{ platforms: ['win32'], requires: ['store'] },
+	{ platforms: ['darwin', 'linux'], requires: ['pwsh'] },
+	{}
+];
 
 /** Loads the doctor on a fake host. */
 function doctor({
@@ -26,6 +33,7 @@ function doctor({
 	missing = [],
 	hostProblems = [],
 	wine = null,
+	checks = CHECKS,
 	console: console_ = fakeConsole()
 } = {}) {
 	const spawns = [];
@@ -66,7 +74,12 @@ function doctor({
 				}
 			},
 			'../test/lib/wine-host.cjs': { unavailable: () => wine },
-			'../test/lib/js-feature-inventory.cjs': { HOST_PREREQUISITES: PREREQUISITES },
+			'../test/lib/js-feature-inventory.cjs': {
+				loadInventory: (root) => {
+					asked.push(['inventory', root]);
+					return { checks };
+				}
+			},
 			'../lib/repo-paths.cjs': { REPO_ROOT: '/root' }
 		}
 	});
@@ -207,7 +220,10 @@ test('the Linux probe reads the pins, the tools, the hooks and Wine', () => {
 		hooksPath: '.husky',
 		dependencies: true
 	});
-	assert.deepEqual(run.asked, [['prerequisites', PREREQUISITES, { hostedCi: false }]]);
+	assert.deepEqual(run.asked, [
+		['inventory', '/root'],
+		['prerequisites', ['lua', 'pwsh', 'symlink'], { hostedCi: false }]
+	]);
 	assert.deepEqual(run.spawns[0], [
 		'lua',
 		['-v'],

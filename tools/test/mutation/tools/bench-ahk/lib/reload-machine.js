@@ -138,7 +138,8 @@ function settings(options) {
 		bootstrap = null,
 		config = null,
 		isMain = false,
-		unsorted = false
+		unsorted = false,
+		tracing = null
 	} = options;
 	return {
 		platform,
@@ -158,7 +159,8 @@ function settings(options) {
 		bootstrap,
 		config,
 		isMain,
-		unsorted
+		unsorted,
+		tracing
 	};
 }
 
@@ -199,7 +201,7 @@ function fakeFixture(seen, { entry, dialog, module }) {
 
 /** What the benchmark's require() gets instead of the real modules. */
 function machineStubs(seen, options) {
-	const { config, unsorted } = options;
+	const { config, unsorted, tracing } = options;
 	const stubs = {
 		'../test/lib/ahk-startup-fixture.cjs': fakeFixture(seen, options),
 		'node:child_process': {
@@ -217,6 +219,7 @@ function machineStubs(seen, options) {
 			}
 		};
 	}
+	if (tracing) stubs['./ahk-reload-trace.cjs'] = tracing;
 	// A folder listing in no particular order, as some file systems give it.
 	if (unsorted)
 		stubs['node:fs'] = { ...fs, readdirSync: (...all) => fs.readdirSync(...all).reverse() };
