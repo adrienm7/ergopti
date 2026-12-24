@@ -220,6 +220,8 @@ function M.prepare(content, operations)
 	end
 
 	local candidates, order, rows = {}, {}, {}
+	-- Every path, parents included, an earlier set of this batch gave a value.
+	local written = {}
 	local function fold(anchor_path, operation)
 		local key = identity(anchor_path)
 		if not candidates[key] then
@@ -238,7 +240,12 @@ function M.prepare(content, operations)
 		-- A leaf the source does not hold has nothing to remove, including one
 		-- whose parent is a scalar another reader keeps at that name. No row is
 		-- planned, so the file keeps those bytes exactly as they are.
-		if operation.delete and lookup(decoded, path) == nil then return end
+		-- One an earlier operation of this batch wrote is held by then: skipping
+		-- its removal would write a value the caller took back.
+		if operation.delete and lookup(decoded, path) == nil and not written[identity(path)] then return end
+		if not operation.delete then
+			for depth = 1, #path do written[identity(path, depth)] = true end
+		end
 		for depth = 1, #path - 1 do
 			if inline[identity(path, depth)] or created[identity(path, depth)] then anchor = depth; break end
 		end

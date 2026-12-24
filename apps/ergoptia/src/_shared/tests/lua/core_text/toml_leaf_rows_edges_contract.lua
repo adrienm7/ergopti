@@ -303,6 +303,15 @@ function M.register(helpers)
 				{ set({}, "t", "g", "a"), delete("t", "g", "a", "b", "c") }, { "[t] g = { a = {  } }" } },
 			{ "setting an empty map prunes nothing", "[t]\ng = { a = 1 }\n",
 				{ set({}, "t", "g", "n", "m") }, { "[t] g = { a = 1, n = { m = {  } } }" } },
+			-- The source holds neither name, so only the batch itself says what is left to remove.
+			{ "a new leaf set then deleted is not written", "[t]\ng = { a = 1 }\n",
+				{ set(1, "t", "g", "n"), delete("t", "g", "n") }, { "[t] g = { a = 1 }" } },
+			{ "a new branch set then deleted from its top is not written", "[t]\ng = { a = 1 }\n",
+				{ set(1, "t", "g", "n", "x"), delete("t", "g", "n") }, { "[t] g = { a = 1 }" } },
+			{ "a new container emptied again is not created", "[t]\nk = 1\n",
+				{ set(1, "t", "n", "x:y"), delete("t", "n", "x:y") }, {} },
+			{ "a deletion written before the set changes nothing", "[t]\ng = { a = 1 }\n",
+				{ delete("t", "g", "n"), set(1, "t", "g", "n") }, { "[t] g = { a = 1, n = 1 }" } },
 		}
 		for _, case in ipairs(cases) do
 			helpers.it("plans: " .. case[1], function()
@@ -317,6 +326,18 @@ function M.register(helpers)
 			end
 			refuses("TOML array receipt cannot discard named or invalid slots", "a name inside an array",
 				LeafRows.prepare, "[t]\ng = [1]\n", { set(1, "t", "g", "a") })
+		end)
+
+		helpers.it("refuses a new header leaf both set and deleted, as an existing one", function()
+			for _, key in ipairs({ "new", "k" }) do
+				local source = "[t]\nk = 1\n"
+				local ok, detail, candidate = Writer.prepare_batch("/virtual/leaf_rows_edges.toml",
+					LeafRows.prepare(source, { set(2, "t", key), delete("t", key) }),
+					{ read_with_status = function() return source, "ok" end })
+				helpers.assert_eq(ok, false, key)
+				helpers.assert_eq(detail, "Invalid update row at index 2: logical key is duplicated", key)
+				helpers.assert_nil(candidate, key)
+			end
 		end)
 
 		helpers.it("leaves contradictions with a header table to the writer, which refuses them", function()
