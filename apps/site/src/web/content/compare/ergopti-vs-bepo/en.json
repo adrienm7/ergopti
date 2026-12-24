@@ -1,0 +1,153 @@
+{
+	"title": "{@layout} vs bépo: which French layout to choose?",
+	"description": "Bépo is a French standard included in Windows 11 and Linux. {@layout} scores higher, above all in English. Accents, digits, community: both sides.",
+	"heading": "{@layout} or bépo: which French layout?",
+	"lead": "Bépo is an official standard, already in Windows 11 and Linux. {@layout} asks less of the fingers, above all in English.",
+	"choose": {
+		"title": "Recognition or comfort.",
+		"lead": "One has an institution behind it, the other has better measures.",
+		"items": {
+			"ergopti": [
+				"For English: {average.ergopti.en} on average, against {average.bepo.en} for bépo.",
+				"For fewer pairs on one finger in French: {fr.sfb.ergopti}, against {fr.sfb.bepo}.",
+				"For digits without Shift, and copy and paste in the left hand."
+			],
+			"bepo": [
+				"For a layout that will still be there: a standard, a non-profit and some twenty years of life.",
+				"For a recent Windows or for Linux, with nothing to install.",
+				"For rare characters: we count {fr.distinct_chars.bepo}, against {fr.distinct_chars.ergopti}.",
+				"For ç and « » without AltGr."
+			]
+		}
+	},
+	"facts": {
+		"standard": {
+			"ergopti": "No",
+			"bepo": "NF Z71-300, in {quoted.norm_year}"
+		},
+		"windows": {
+			"ergopti": "No",
+			"bepo": "Yes, recent Windows 11"
+		},
+		"linux": {
+			"ergopti": "No",
+			"bepo": "Yes"
+		},
+		"open_source": {
+			"ergopti": "Yes, {license.ergopti}",
+			"bepo": "Yes, {license.bepo}"
+		},
+		"digits": {
+			"ergopti": "Yes",
+			"bepo": "No"
+		},
+		"characters": {
+			"ergopti": "{fr.distinct_chars.ergopti}",
+			"bepo": "{fr.distinct_chars.bepo}"
+		},
+		"community": {
+			"ergopti": "A few dozen users",
+			"bepo": "{quoted.bepo_members} members on a shared Discord"
+		}
+	},
+	"uses": {
+		"title": "Point by point.",
+		"lead": "The elder against one of its descendants.",
+		"items": {
+			"systems": {
+				"verdict": "Bépo, and for a long time",
+				"text": "AFNOR made bépo a French standard in {quoted.norm_year}, and Microsoft then added it to Windows 11. No other ergonomic layout for French has that, neither {@layout} nor Optimot, and none probably ever will: the process took more than four years. On Linux, the variant named “bepo_afnor” is the one measured here; the one named “bepo” is older."
+			},
+			"french": {
+				"verdict": "{@layout}",
+				"text": "It leads on all {ahead.ergopti.fr} French texts, {average.ergopti.fr} on average against {average.bepo.fr}. Bépo wins two measures: its home row takes {fr.home_row.bepo} of the keys, against {fr.home_row.ergopti}, and big stretches between rows are rarer."
+			},
+			"english": {
+				"verdict": "{@layout}, by far",
+				"text": "Bépo was drawn for French alone. In English, its little fingers do {en.pinky_load.bepo} of the work, against {en.pinky_load.ergopti}, largely because W sits at the far right. One finger types two letters in a row {fewer.en.sfb.ergopti} less often with {@layout}."
+			},
+			"accents": {
+				"verdict": "Level for everyday accents",
+				"text": "é, è, ê and à each have a key on both. Bépo adds ç and the French quotes; {@layout} puts them on AltGr. Capitals follow with Shift on both sides, which AZERTY cannot do."
+			},
+			"shortcuts": {
+				"verdict": "{@layout}, for the left hand",
+				"text": "C, V and Z are on the right with both layouts. {@layout} repeats copy, paste, cut and undo under its accented keys, on the left. Bépo offers no such copy."
+			},
+			"community": {
+				"verdict": "Bépo",
+				"text": "It has a non-profit, a wiki and lessons in most typing trainers. In a LinuxFr poll, {quoted.poll_bepo} of {quoted.poll_votes} voters used it. {@layout} counts its users in dozens."
+			}
+		}
+	},
+	"sides": {
+		"title": "What speaks for each.",
+		"lead": "For French, except where English is named.",
+		"items": {
+			"ergopti": {
+				"strong": [
+					"Half the pairs on one finger, or nearly: {fr.sfb.ergopti} against {fr.sfb.bepo}.",
+					"Fewer changes of direction in one hand: {fr.redirect.ergopti}, against {fr.redirect.bepo}.",
+					"Lighter little fingers in English: {en.pinky_load.ergopti} of the keys, against {en.pinky_load.bepo}."
+				],
+				"weak": [
+					"Neither a standard nor included in any system.",
+					"More pairs for the little finger and the ring finger: {fr.pinky_ring.ergopti}, against {fr.pinky_ring.bepo}.",
+					"Very few users to ask for help."
+				]
+			},
+			"bepo": {
+				"strong": [
+					"The only ergonomic layout that is a French standard.",
+					"Included in Windows 11 and Linux.",
+					"Many characters, for all the languages of Europe."
+				],
+				"weak": [
+					"Digits need Shift, as on AZERTY.",
+					"The keys at the far right work a lot, and small keyboards do not have them.",
+					"The left index does much of the work: {finger.fr.li.bepo} of the keys, against {finger.fr.li.ergopti}."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Ahead on ten texts out of ten.",
+		"lead": "The gap is modest in French and wide in English. QWERTY is at {reference.fr} everywhere."
+	},
+	"boards": {
+		"title": "The same left-hand idea, redrawn.",
+		"lead": "Just {kept.each_other} letters kept their key.",
+		"note": "Both keep vowels on the left and frequent consonants on the right. What {@layout} changes is their order, and it empties the far right, where bépo has M, Z, W and Ç."
+	},
+	"story": {
+		"title": "From a wiki to a standard.",
+		"text": [
+			"Bépo began in {quoted.bepo_start} on a mailing list and a wiki, in the footsteps of Dvorak. Volunteers counted letters, compared keys two by two, voted, and froze the layout in {quoted.bepo_frozen}. AFNOR then took it into its keyboard standard, beside an improved AZERTY.",
+			"The author of {@layout} typed on bépo before drawing another layout. Much was kept: the vowels under the left hand, the direct accents, and the idea that a layout is judged by counting."
+		]
+	},
+	"questions": {
+		"title": "Questions from bépo typists.",
+		"items": [
+			{
+				"question": "Is it worth leaving bépo for {@layout}?",
+				"answer": "For French alone, the gain is real but modest, and three letters out of twenty-six keep their key. Much English, or sore little fingers, are better reasons."
+			},
+			{
+				"question": "Will {@layout} be in Windows one day?",
+				"answer": "Probably not. Bépo got there through a national standard, a long road for a layout with few users. {@app} types it without any installation in the system."
+			},
+			{
+				"question": "Which one for a compact keyboard?",
+				"answer": "Neither: both use more than ten keys per row. Ergo‑L was drawn for that."
+			},
+			{
+				"question": "Which version of bépo is measured here?",
+				"answer": "Version {version.bepo}, the one of the standard."
+			}
+		]
+	},
+	"sources": {
+		"title": "Sources and dates."
+	}
+}

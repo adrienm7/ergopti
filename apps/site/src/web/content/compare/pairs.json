@@ -314,6 +314,993 @@
 					"read": "2026-12-24"
 				}
 			]
+		},
+		{
+			"layouts": ["ergopti", "ergo-l"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["azerty"],
+			"claims": {
+				"fr_subtitles_words.mark": "level",
+				"fr.mark": "ergopti",
+				"fr.redirect": "ergopti",
+				"fr.alternation": "ergopti",
+				"fr.hand_run": "ergopti",
+				"fr.dead_key_usage": "ergopti",
+				"en.lsb": "ergopti",
+				"en.redirect": "ergopti",
+				"fr.sfb": "ergo-l",
+				"en.sfb": "ergo-l",
+				"fr.roll_in": "ergo-l",
+				"fr.scissors": "ergo-l",
+				"fr.pinky_load": "ergo-l"
+			},
+			"averages": {
+				"en": ["ergopti", "ergol"],
+				"fr": ["ergopti", "ergol"]
+			},
+			"facts": {
+				"english_mark": {
+					"average": "en"
+				},
+				"french_mark": {
+					"average": "fr"
+				},
+				"french_sfb": {
+					"measure": "fr.sfb"
+				},
+				"french_redirect": {
+					"measure": "fr.redirect"
+				},
+				"french_pinky": {
+					"measure": "fr.pinky_load"
+				},
+				"accents": {
+					"ahead": "ergopti"
+				},
+				"open_source": {},
+				"digits": {},
+				"shortcuts": {
+					"ahead": "ergo-l"
+				},
+				"compact": {
+					"ahead": "ergo-l",
+					"lack": true
+				},
+				"linux": {
+					"ahead": "ergo-l",
+					"lack": true
+				},
+				"community": {
+					"ahead": "ergo-l"
+				}
+			},
+			"files": {
+				"right_hand": {
+					"ergopti": "cvxz"
+				},
+				"digits": {
+					"ergopti": "base",
+					"ergo-l": "base"
+				}
+			},
+			"quoted": {
+				"ergol_keys": 33,
+				"ergol_members": 1122,
+				"dead_least": 2.5,
+				"dead_most": 4,
+				"lafayette_year": "2010",
+				"ergol_release": "2024-05"
+			},
+			"sources": [
+				{
+					"title": "Ergo‑L, présentation",
+					"url": "https://ergol.org/presentation/",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Ergo‑L, page d’accueil",
+					"url": "https://ergol.org/",
+					"language": "fr",
+					"read": "2026-12-24"
+				},
+				{
+					"title": "Ergo‑L, la première version stable",
+					"url": "https://ergol.org/articles/ergol_1_0_0/",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Ergo‑L, analyse et optimisation",
+					"url": "https://ergol.org/articles/analyse_et_optimisation/",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Ergo‑L, l’histoire de Lafayette",
+					"url": "https://ergol.org/lafayette/",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Discord server of the Ergonautes, number of members",
+						"fr": "Serveur Discord des Ergonautes, nombre de membres"
+					},
+					"url": "https://discord.com/invite/5xR5K3nAFX",
+					"language": "fr",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-24"
+				}
+			]
+		},
+		{
+			"layouts": ["ergopti", "bepo"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["azerty"],
+			"claims": {
+				"en_wikipedia_1m.mark": "ergopti",
+				"en_news_1m.mark": "ergopti",
+				"en_books_words.mark": "ergopti",
+				"en_subtitles_words.mark": "ergopti",
+				"en_tatoeba_all.mark": "ergopti",
+				"fr_wikipedia_1m.mark": "ergopti",
+				"fr_news_1m.mark": "ergopti",
+				"fr_books_words.mark": "ergopti",
+				"fr_subtitles_words.mark": "ergopti",
+				"fr_tatoeba_all.mark": "ergopti",
+				"fr.sfb": "ergopti",
+				"en.sfb": "ergopti",
+				"fr.redirect": "ergopti",
+				"en.pinky_load": "ergopti",
+				"fr.home_row": "bepo",
+				"fr.scissors": "bepo",
+				"fr.pinky_ring": "bepo"
+			},
+			"averages": {
+				"en": ["ergopti", "bepo"],
+				"fr": ["ergopti", "bepo"]
+			},
+			"facts": {
+				"english_mark": {
+					"average": "en"
+				},
+				"french_mark": {
+					"average": "fr"
+				},
+				"french_sfb": {
+					"measure": "fr.sfb"
+				},
+				"english_pinky": {
+					"measure": "en.pinky_load"
+				},
+				"french_home": {
+					"measure": "fr.home_row"
+				},
+				"standard": {
+					"ahead": "bepo",
+					"lack": true
+				},
+				"windows": {
+					"ahead": "bepo",
+					"lack": true
+				},
+				"linux": {
+					"ahead": "bepo",
+					"lack": true
+				},
+				"open_source": {},
+				"digits": {
+					"ahead": "ergopti",
+					"lack": true
+				},
+				"characters": {
+					"ahead": "bepo"
+				},
+				"community": {
+					"ahead": "bepo"
+				}
+			},
+			"files": {
+				"right_hand": {
+					"ergopti": "cvz",
+					"bepo": "cvz"
+				},
+				"digits": {
+					"ergopti": "base",
+					"bepo": "shift"
+				}
+			},
+			"quoted": {
+				"norm_year": "2019",
+				"bepo_members": 481,
+				"poll_bepo": 153,
+				"poll_votes": 2264,
+				"bepo_start": "2003",
+				"bepo_frozen": "2008"
+			},
+			"sources": [
+				{
+					"title": "Bépo, historique",
+					"url": "https://bepo.fr/wiki/Historique",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Bépo, présentation",
+					"url": "https://bepo.fr/wiki/Présentation",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Bépo, version de la norme",
+					"url": "https://bepo.fr/wiki/Version_1.1",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Afnor, dossier de presse « Clavier informatique »",
+					"url": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf",
+					"language": "fr",
+					"read": "2026-12-22"
+				},
+				{
+					"title": "Ergo‑L ou Bépo ?",
+					"url": "https://ergol.org/bepo/",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": {
+						"en": "Microsoft, keyboard layouts of Windows",
+						"fr": "Microsoft, les dispositions de clavier de Windows"
+					},
+					"url": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": "LinuxFr.org, sondage « Votre disposition de clavier »",
+					"url": "https://linuxfr.org/sondages/votre-disposition-de-clavier",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": {
+						"en": "Discord server shared by bépo and other layouts, number of members",
+						"fr": "Serveur Discord du bépo et d’autres dispositions, nombre de membres"
+					},
+					"url": "https://discord.com/invite/ymt5uCTudW",
+					"language": "fr",
+					"read": "2026-12-24"
+				}
+			]
+		},
+		{
+			"layouts": ["dvorak", "qwerty"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["qwerty"],
+			"claims": {
+				"en.sfb": "dvorak",
+				"en.home_row": "dvorak",
+				"en.alternation": "dvorak",
+				"en.distance": "dvorak",
+				"en.scissors": "dvorak",
+				"en.lsb": "dvorak",
+				"en.pinky_load": "qwerty",
+				"en.roll_in": "qwerty"
+			},
+			"averages": {
+				"en": ["dvorak", "qwerty"]
+			},
+			"facts": {
+				"english_mark": {
+					"average": "en"
+				},
+				"english_sfb": {
+					"measure": "en.sfb"
+				},
+				"english_home": {
+					"measure": "en.home_row"
+				},
+				"english_distance": {
+					"measure": "en.distance"
+				},
+				"english_pinky": {
+					"measure": "en.pinky_load"
+				},
+				"kept": {
+					"ahead": "qwerty"
+				},
+				"shortcuts": {
+					"ahead": "qwerty",
+					"lack": true
+				},
+				"printed": {
+					"ahead": "qwerty"
+				},
+				"standard": {
+					"ahead": "dvorak"
+				},
+				"windows": {}
+			},
+			"files": {
+				"right_hand": {
+					"dvorak": "cvz"
+				},
+				"digits": {
+					"dvorak": "base",
+					"qwerty": "base"
+				}
+			},
+			"quoted": {
+				"ansi": "1983",
+				"navy_year": "1944",
+				"navy_typists": 14,
+				"navy_before": 32,
+				"navy_after": 56,
+				"gsa_year": "1956",
+				"gsa_typists": 10,
+				"gsa_days": 25,
+				"patent": "1936",
+				"qwerty_decade": "1870s",
+				"qwerty_decade_fr": "1870"
+			},
+			"sources": [
+				{
+					"title": {
+						"en": "US patent of Dvorak and Dealey",
+						"fr": "Brevet américain de Dvorak et Dealey"
+					},
+					"url": "https://patents.google.com/patent/US2040248",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Reason, “Typing Errors”",
+						"fr": "Reason, « Typing Errors »"
+					},
+					"url": "https://reason.com/archives/1996/06/01/typing-errors",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "GSA, retraining experiment on the simplified keyboard",
+						"fr": "GSA, essai de reconversion au clavier simplifié"
+					},
+					"url": "https://archive.org/details/AComparativeExperimentInSimplifiedKeyboardRetrainingAndStandardKeyboardSupplementaryTraining",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "“The Fable of the Keys”",
+						"fr": "« The Fable of the Keys »"
+					},
+					"url": "https://ideas.repec.org/a/ucp/jlawec/v33y1990i1p1-25.html",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Wikipedia, Dvorak keyboard layout",
+						"fr": "Wikipédia, la disposition Dvorak"
+					},
+					"url": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Wikipedia, QWERTY",
+						"fr": "Wikipédia, QWERTY"
+					},
+					"url": "https://en.wikipedia.org/wiki/QWERTY",
+					"language": "en",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Colemak, questions and answers",
+						"fr": "Colemak, questions et réponses"
+					},
+					"url": "https://colemak.com/FAQ",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Apple, keyboard layouts of the Mac",
+						"fr": "Apple, les dispositions de clavier du Mac"
+					},
+					"url": "https://support.apple.com/guide/mac-help/mh27976/mac",
+					"language": "en",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Microsoft, keyboard layouts of Windows",
+						"fr": "Microsoft, les dispositions de clavier de Windows"
+					},
+					"url": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-24"
+				}
+			]
+		},
+		{
+			"layouts": ["colemak", "dvorak"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["qwerty"],
+			"claims": {
+				"en.mark": "level",
+				"en_news_1m.mark": "level",
+				"en_books_words.mark": "level",
+				"en_subtitles_words.mark": "dvorak",
+				"en_tatoeba_all.mark": "dvorak",
+				"en.sfb": "colemak",
+				"en.distance": "colemak",
+				"en.roll_in": "colemak",
+				"en.pinky_load": "colemak",
+				"en.alternation": "dvorak",
+				"en.redirect": "dvorak",
+				"en.lsb": "dvorak",
+				"en.pinky_ring": "dvorak"
+			},
+			"averages": {
+				"en": ["dvorak", "colemak"],
+				"fr": ["colemak", "dvorak"]
+			},
+			"facts": {
+				"english_mark": {
+					"average": "en"
+				},
+				"english_sfb": {
+					"measure": "en.sfb"
+				},
+				"english_alternation": {
+					"measure": "en.alternation"
+				},
+				"english_rolls": {
+					"measure": "en.roll_in"
+				},
+				"english_distance": {
+					"measure": "en.distance"
+				},
+				"kept": {
+					"ahead": "colemak"
+				},
+				"shortcuts": {
+					"ahead": "colemak",
+					"lack": true
+				},
+				"windows": {
+					"ahead": "dvorak"
+				},
+				"year": {}
+			},
+			"files": {
+				"right_hand": {
+					"dvorak": "cvz"
+				}
+			},
+			"quoted": {
+				"colemak_year": "2006",
+				"patent": "1936",
+				"colemak_moved": 17,
+				"colemak_hands": 2,
+				"dvorak_moved": 33,
+				"dvorak_hands": 22,
+				"dvorak_decade": "1930s",
+				"dvorak_decade_fr": "1930"
+			},
+			"sources": [
+				{
+					"title": {
+						"en": "Colemak, questions and answers",
+						"fr": "Colemak, questions et réponses"
+					},
+					"url": "https://colemak.com/FAQ",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Colemak, easy to learn",
+						"fr": "Colemak, facilité d’apprentissage"
+					},
+					"url": "https://colemak.com/Easy_to_learn",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Colemak, home page",
+						"fr": "Colemak, page d’accueil"
+					},
+					"url": "https://colemak.com/",
+					"language": "en",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Colemak forum, how the layout was made",
+						"fr": "Forum de Colemak, la création de la disposition"
+					},
+					"url": "https://forum.colemak.com/post/1702/",
+					"language": "en",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Wikipedia, Dvorak keyboard layout",
+						"fr": "Wikipédia, la disposition Dvorak"
+					},
+					"url": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "US patent 2,040,248",
+						"fr": "Brevet américain 2 040 248"
+					},
+					"url": "https://patents.google.com/patent/US2040248",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Microsoft, keyboard layouts of Windows",
+						"fr": "Microsoft, les dispositions de clavier de Windows"
+					},
+					"url": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-24"
+				}
+			]
+		},
+		{
+			"layouts": ["colemak", "colemak-dh"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["qwerty"],
+			"claims": {
+				"en_wikipedia_1m.mark": "level",
+				"en_news_1m.mark": "level",
+				"en_books_words.mark": "level",
+				"en_subtitles_words.mark": "level",
+				"en_tatoeba_all.mark": "level",
+				"fr_wikipedia_1m.mark": "level",
+				"fr_news_1m.mark": "level",
+				"fr_books_words.mark": "level",
+				"fr_subtitles_words.mark": "level",
+				"fr_tatoeba_all.mark": "level",
+				"en.lsb": "colemak-dh",
+				"fr.lsb": "colemak",
+				"en.home_row": "colemak",
+				"en.sfb": "level"
+			},
+			"facts": {
+				"english_mark": {
+					"average": "en"
+				},
+				"english_lsb": {
+					"measure": "en.lsb"
+				},
+				"french_lsb": {
+					"measure": "fr.lsb"
+				},
+				"english_home": {
+					"measure": "en.home_row"
+				},
+				"english_sfb": {
+					"measure": "en.sfb"
+				},
+				"kept": {
+					"ahead": "colemak"
+				},
+				"shortcuts": {
+					"ahead": "colemak"
+				},
+				"columns": {
+					"ahead": "colemak-dh",
+					"lack": true
+				},
+				"windows": {
+					"ahead": "colemak",
+					"lack": true
+				},
+				"linux": {},
+				"year": {}
+			},
+			"files": {},
+			"quoted": {
+				"colemak_year": "2006",
+				"dh_year": "2014",
+				"workman_year": "2010",
+				"dhk_year": "2017",
+				"dhm_year": "2020",
+				"center_colemak": 14.78,
+				"center_dh": 7.8
+			},
+			"sources": [
+				{
+					"title": "Colemak Mod-DH",
+					"url": "https://colemakmods.github.io/mod-dh/",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Colemak Mod-DH, comparison of layouts",
+						"fr": "Colemak Mod-DH, comparaison des dispositions"
+					},
+					"url": "https://colemakmods.github.io/mod-dh/compare.html",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Colemak forum, “Mod-DH for Colemak”",
+						"fr": "Forum de Colemak, « Mod-DH for Colemak »"
+					},
+					"url": "https://forum.colemak.com/post/15897",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Workman, the post that introduced it",
+						"fr": "Workman, l’article qui l’a présentée"
+					},
+					"url": "https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Colemak forum, the thread on Workman",
+						"fr": "Forum de Colemak, la discussion sur Workman"
+					},
+					"url": "https://forum.colemak.com/post/6772",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "DreymaR, ergonomic mods",
+						"fr": "DreymaR, les variantes ergonomiques"
+					},
+					"url": "https://dreymar.colemak.org/ergo-mods.html",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Colemak, questions and answers",
+						"fr": "Colemak, questions et réponses"
+					},
+					"url": "https://colemak.com/FAQ",
+					"language": "en",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Microsoft, keyboard layouts of Windows",
+						"fr": "Microsoft, les dispositions de clavier de Windows"
+					},
+					"url": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-24"
+				}
+			]
+		},
+		{
+			"layouts": ["azerty", "azerty-afnor"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["azerty"],
+			"claims": {
+				"fr.sfb": "level",
+				"en.sfb": "level",
+				"fr.modifier_usage": "azerty-afnor"
+			},
+			"averages": {
+				"en": ["azerty_afnor", "azerty"]
+			},
+			"facts": {
+				"french_mark": {
+					"average": "fr"
+				},
+				"french_sfb": {
+					"measure": "fr.sfb"
+				},
+				"kept_azerty": {},
+				"capitals": {
+					"ahead": "azerty-afnor",
+					"lack": true
+				},
+				"punctuation": {
+					"ahead": "azerty-afnor",
+					"lack": true
+				},
+				"characters": {
+					"ahead": "azerty-afnor"
+				},
+				"standard": {
+					"ahead": "azerty-afnor"
+				},
+				"windows": {
+					"ahead": "azerty"
+				},
+				"printed": {
+					"ahead": "azerty"
+				}
+			},
+			"files": {
+				"digits": {
+					"azerty": "shift",
+					"azerty-afnor": "shift"
+				}
+			},
+			"quoted": {
+				"norm_year": "2019",
+				"norm_kept": 93,
+				"norm_comments": 3000,
+				"norm_corpus": 5,
+				"norm_asked": "2015"
+			},
+			"sources": [
+				{
+					"title": "Afnor, dossier de presse « Clavier informatique »",
+					"url": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf",
+					"language": "fr",
+					"read": "2026-12-22"
+				},
+				{
+					"title": "Afnor, projet de norme soumis à enquête publique",
+					"url": "https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf",
+					"language": "fr",
+					"read": "2026-12-22"
+				},
+				{
+					"title": "Ministère de la Culture, « Vers une norme française pour les claviers informatiques »",
+					"url": "https://www.culture.gouv.fr/Thematiques/Langue-francaise-et-langues-de-France/Nos-missions/Innover-dans-le-domaine-des-langues-et-du-numerique/Les-technologies-de-la-langue-et-la-normalisation/Vers-une-norme-francaise-pour-les-claviers-informatiques",
+					"language": "fr",
+					"read": "2026-12-22"
+				},
+				{
+					"title": "Next, retour sur la norme volontaire de l’Afnor",
+					"url": "https://next.ink/article/67118/claviers-azerty-ameliore-et-bepo-retour-en-detail-sur-norme-volontaire-afnor",
+					"language": "fr",
+					"read": "2026-12-22"
+				},
+				{
+					"title": "norme-azerty.fr",
+					"url": "https://norme-azerty.fr/",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Microsoft, the standard AZERTY of Windows",
+						"fr": "Microsoft, l’AZERTY normalisé de Windows"
+					},
+					"url": "https://learn.microsoft.com/en-us/globalization/keyboards/azerty_english",
+					"language": "en",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Microsoft, keyboard layouts of Windows",
+						"fr": "Microsoft, les dispositions de clavier de Windows"
+					},
+					"url": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-24"
+				}
+			]
+		},
+		{
+			"layouts": ["bepo", "azerty"],
+			"reviewed": "2026-12-24",
+			"kept_from": ["azerty"],
+			"claims": {
+				"en_wikipedia_1m.mark": "bepo",
+				"en_news_1m.mark": "bepo",
+				"en_books_words.mark": "bepo",
+				"en_subtitles_words.mark": "bepo",
+				"en_tatoeba_all.mark": "bepo",
+				"fr_wikipedia_1m.mark": "bepo",
+				"fr_news_1m.mark": "bepo",
+				"fr_books_words.mark": "bepo",
+				"fr_subtitles_words.mark": "bepo",
+				"fr_tatoeba_all.mark": "bepo",
+				"fr.sfb": "bepo",
+				"fr.home_row": "bepo",
+				"fr.distance": "bepo",
+				"fr.alternation": "bepo",
+				"fr.lsb": "bepo",
+				"fr.pinky_load": "azerty",
+				"fr.roll_in": "azerty"
+			},
+			"half": {
+				"fr.sfb": "bepo"
+			},
+			"averages": {
+				"en": ["bepo", "azerty"],
+				"fr": ["bepo", "azerty"]
+			},
+			"facts": {
+				"french_mark": {
+					"average": "fr"
+				},
+				"french_sfb": {
+					"measure": "fr.sfb"
+				},
+				"french_home": {
+					"measure": "fr.home_row"
+				},
+				"french_pinky": {
+					"measure": "fr.pinky_load"
+				},
+				"kept_azerty": {
+					"ahead": "azerty"
+				},
+				"accents": {
+					"ahead": "bepo"
+				},
+				"shortcuts": {
+					"ahead": "azerty",
+					"lack": true
+				},
+				"digits": {},
+				"standard": {
+					"ahead": "bepo",
+					"lack": true
+				},
+				"windows": {
+					"ahead": "azerty"
+				},
+				"printed": {
+					"ahead": "azerty"
+				}
+			},
+			"files": {
+				"right_hand": {
+					"bepo": "cvz"
+				},
+				"digits": {
+					"bepo": "shift",
+					"azerty": "shift"
+				}
+			},
+			"quoted": {
+				"norm_year": "2019",
+				"bepo_start": "2003",
+				"poll_bepo": 153,
+				"poll_azerty": 1518,
+				"poll_votes": 2264
+			},
+			"sources": [
+				{
+					"title": "Bépo, historique",
+					"url": "https://bepo.fr/wiki/Historique",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Bépo, touches mortes",
+					"url": "https://bepo.fr/wiki/Touches_mortes",
+					"language": "fr",
+					"read": "2026-12-21"
+				},
+				{
+					"title": "Bépo, installation",
+					"url": "https://bepo.fr/wiki/Installation",
+					"language": "fr",
+					"read": "2026-12-24"
+				},
+				{
+					"title": "Ergo‑L ou Bépo ?",
+					"url": "https://ergol.org/bepo/",
+					"language": "fr",
+					"read": "2026-12-23"
+				},
+				{
+					"title": "Afnor, dossier de presse « Clavier informatique »",
+					"url": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf",
+					"language": "fr",
+					"read": "2026-12-22"
+				},
+				{
+					"title": {
+						"en": "Wikipedia, AZERTY",
+						"fr": "Wikipédia, AZERTY"
+					},
+					"url": "https://en.wikipedia.org/wiki/AZERTY",
+					"language": "en",
+					"read": "2026-12-21"
+				},
+				{
+					"title": {
+						"en": "Microsoft, keyboard layouts of Windows",
+						"fr": "Microsoft, les dispositions de clavier de Windows"
+					},
+					"url": "https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": {
+						"en": "xkeyboard-config, the list of layouts Linux ships",
+						"fr": "xkeyboard-config, la liste des dispositions livrées avec Linux"
+					},
+					"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml",
+					"language": "en",
+					"read": "2026-12-24"
+				},
+				{
+					"title": "LinuxFr.org, sondage « Votre disposition de clavier »",
+					"url": "https://linuxfr.org/sondages/votre-disposition-de-clavier",
+					"language": "fr",
+					"read": "2026-12-23"
+				}
+			]
 		}
 	]
 }

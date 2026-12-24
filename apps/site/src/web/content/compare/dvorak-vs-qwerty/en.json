@@ -1,0 +1,143 @@
+{
+	"title": "Dvorak vs QWERTY: is the switch worth it?",
+	"description": "Dvorak and QWERTY measured on the same ten texts, what the old speed studies really show, and what switching costs: shortcuts, habits and accents.",
+	"heading": "Dvorak or QWERTY: is the switch worth it?",
+	"lead": "Dvorak is far more comfortable on paper. QWERTY is everywhere, and no fair test has shown that Dvorak is faster.",
+	"choose": {
+		"title": "In two lists.",
+		"lead": "The gain in movements is large. The gain in speed is unproven.",
+		"items": {
+			"dvorak": [
+				"For less finger work in English: {fewer.en.sfb.dvorak} fewer pairs of letters typed by one finger.",
+				"For hands that take turns: every vowel is under the left one.",
+				"For a layout already on the computer: Windows, macOS and Linux all include it."
+			],
+			"qwerty": [
+				"For work on many computers: it is printed on nearly every keyboard, and Dvorak on almost none.",
+				"For Ctrl with Z, X, C and V in a row under the left hand.",
+				"For someone happy with it: retraining takes weeks, and speed may only come back to where it was."
+			]
+		}
+	},
+	"facts": {
+		"kept": {
+			"dvorak": "{kept.qwerty.dvorak} of {kept.letters}",
+			"qwerty": "All"
+		},
+		"shortcuts": {
+			"dvorak": "No",
+			"qwerty": "Yes"
+		},
+		"windows": {
+			"dvorak": "Yes",
+			"qwerty": "Yes"
+		},
+		"standard": {
+			"dvorak": "ANSI, in {quoted.ansi}",
+			"qwerty": "In fact, not on paper"
+		},
+		"printed": {
+			"dvorak": "Rarely",
+			"qwerty": "Nearly everywhere"
+		}
+	},
+	"uses": {
+		"title": "What changes day to day.",
+		"lead": "Counts of movements, two old studies, and habits.",
+		"items": {
+			"english": {
+				"verdict": "Dvorak, by a wide margin",
+				"text": "On five English texts, Dvorak averages {average.dvorak.en} where QWERTY is the reference at {average.qwerty.en}. Fingers rest on the home row for {en.home_row.dvorak} of the keys, against {en.home_row.qwerty}. They travel {en.distance.dvorak} per character instead of {en.distance.qwerty}. QWERTY keeps two advantages: lighter work for the little fingers, and more rolls toward the index."
+			},
+			"speed": {
+				"verdict": "Not proven",
+				"text": "In a Navy study of {quoted.navy_year}, {quoted.navy_typists} typists went from {quoted.navy_before} to {quoted.navy_after} words per minute on Dvorak. Its critics report that August Dvorak ran it, and that its two groups were not compared fairly. In {quoted.gsa_year}, a government test of {quoted.gsa_typists} typists found the opposite: more QWERTY practice paid off better. That one was called biased too."
+			},
+			"learning": {
+				"verdict": "A full restart",
+				"text": "Only A and M keep their key, so nothing carries over. In that {quoted.gsa_year} test, typists needed more than {quoted.gsa_days} days, four hours a day, to get back to their old speed. For most people, that means weeks of slow typing."
+			},
+			"shortcuts": {
+				"verdict": "QWERTY",
+				"text": "Dvorak moves C, V and Z to the right hand, which often holds the mouse. macOS has an answer: a Dvorak that goes back to QWERTY while Command is held."
+			},
+			"systems": {
+				"verdict": "Level",
+				"text": "Both come with Windows, macOS and Linux, and there is nothing to download. Windows even has a Dvorak for the left hand alone and one for the right hand alone. On a shared computer, the next person still expects QWERTY."
+			},
+			"french": {
+				"verdict": "Neither",
+				"text": "These two layouts have no accented letters: about {fr.unsupported.dvorak} of the characters of a French text cannot be typed at all. A version for French or an international one is needed."
+			}
+		}
+	},
+	"sides": {
+		"title": "The good and the bad of each.",
+		"lead": "Figures for English, on our Wikipedia sample.",
+		"items": {
+			"dvorak": {
+				"strong": [
+					"One finger types two letters in a row on {en.sfb.dvorak} of pairs, against {en.sfb.qwerty}.",
+					"Hands alternate on {en.alternation.dvorak} of three-letter runs, against {en.alternation.qwerty}.",
+					"Big stretches between rows nearly vanish: {en.scissors.dvorak} of pairs, against {en.scissors.qwerty}."
+				],
+				"weak": [
+					"Heavier work for the little fingers: {en.pinky_load.dvorak} of the keys, against {en.pinky_load.qwerty}. L sits under the right one.",
+					"Almost every key has to be learned again.",
+					"The usual shortcuts end up scattered across the keyboard."
+				]
+			},
+			"qwerty": {
+				"strong": [
+					"Known by everyone, printed everywhere, assumed by every manual.",
+					"Shortcuts were chosen for it, and sit together at the bottom left.",
+					"Two keys rolled toward the index in one go: {en.roll_in.qwerty} of pairs, {en.roll_in.dvorak} on Dvorak."
+				],
+				"weak": [
+					"Fingers leave the home row for two keys out of three.",
+					"Index fingers keep reaching for the middle of the keyboard: {en.lsb.qwerty} of pairs, against {en.lsb.dvorak}."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Dvorak against the reference.",
+		"lead": "Our score puts QWERTY at {reference.en} on every text, so Dvorak’s score reads as a distance from it."
+	},
+	"boards": {
+		"title": "Vowels on one side, consonants on the other.",
+		"lead": "The {kept.each_other} framed letters are the only ones that do not move.",
+		"note": "Dvorak’s left hand rests on A O E U and the right one on H T N S. On QWERTY, the resting fingers find A S D F and J K L, of which only A and S are among the eight most frequent in English."
+	},
+	"story": {
+		"title": "A professor against a habit.",
+		"text": [
+			"QWERTY goes back to Christopher Latham Sholes and the typewriters of the {quoted.qwerty_decade}. August Dvorak, a professor of education, filed a patent for another layout with William Dealey, and it was granted in {quoted.patent}. They had counted pairs of letters in English to design it.",
+			"The promise of speed came later, and economists took it apart in “The Fable of the Keys”. The counts have aged better than the promise: anyone can redo them on a text today, as we do here."
+		]
+	},
+	"questions": {
+		"title": "Asked again and again.",
+		"items": [
+			{
+				"question": "Is Dvorak faster than QWERTY?",
+				"answer": "No good study shows it. Two later tests found that typists ended close to their old speed after about a hundred hours. Neither had a QWERTY group to compare with."
+			},
+			{
+				"question": "Does Dvorak help with pain?",
+				"answer": "Some people say so, but we found no controlled study. For pain that lasts, a doctor is a better first step than a new layout."
+			},
+			{
+				"question": "Was QWERTY made to slow typists down?",
+				"answer": "The story is popular and poorly supported. What is certain is that it was drawn for a machine, not for the comfort of fingers."
+			},
+			{
+				"question": "Is there something between the two?",
+				"answer": "Colemak. It keeps many QWERTY keys and the shortcuts, and scores about as well as Dvorak in English."
+			}
+		]
+	},
+	"sources": {
+		"title": "What we read."
+	}
+}
