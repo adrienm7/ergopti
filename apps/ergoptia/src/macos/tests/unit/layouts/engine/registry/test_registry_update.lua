@@ -130,6 +130,19 @@ local function changed_file_cases()
 		end
 	end)
 
+	helpers.it("trusts no copy without a whole checksum, unless it already holds the new text", function()
+		for _, checksum in ipairs({ "abc", string.rep("z", 64), string.rep("a", 63) .. "\n" }) do
+			with_installed(function(update, _, mac)
+				edit_record(mac, "sha256", checksum)
+				local answer = update()
+				helpers.assert_eq({ answer[1], answer[2] }, { false, "foreign_file" }, checksum)
+				helpers.assert_contains(answer[3], "no usable checksum", checksum)
+				mac.files[LOCAL_COPY], mac.files[COPY] = NEW, NEW
+				helpers.assert_eq(update()[1], true, checksum)
+			end)
+		end
+	end)
+
 	helpers.it("accepts a digest in capitals and a copy already holding the new text", function()
 		with_installed(function(update, deps, mac)
 			deps.digest = function(text) return Fixture.digest(text):upper() end
