@@ -39,7 +39,8 @@ function wordRight(value, at) {
 }
 
 function lineStart(value, at) {
-	return value.lastIndexOf('\n', at - 1) + 1;
+	// A search from before the text would still read its first character.
+	return at === 0 ? 0 : value.lastIndexOf('\n', at - 1) + 1;
 }
 
 function lineEnd(value, at) {
