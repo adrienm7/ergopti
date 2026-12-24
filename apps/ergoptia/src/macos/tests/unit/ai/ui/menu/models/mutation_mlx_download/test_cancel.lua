@@ -263,8 +263,11 @@ helpers.describe("MLX download process cleanup", function()
 			world.on[SIGNAL] = exits(74)
 			world.window.on_cancel()
 			for _ = 1, 4 do world.fire(0.25) end
+			eq(table.concat(world.take(), "\n"):find("signal KILL", 1, true), nil)
 			world.on[SIGNAL] = exits(75)
-			for _ = 1, 4 do world.fire(0.25) end
+			world.fire(0.25)
+			helpers.assert_contains(table.concat(world.take(), "\n"), SIGNAL)
+			for _ = 1, 3 do world.fire(0.25) end
 			world.take()
 			world.fire(0.25)
 			world.expect({

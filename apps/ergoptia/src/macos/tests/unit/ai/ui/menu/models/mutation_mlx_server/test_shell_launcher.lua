@@ -17,7 +17,7 @@ local PORT_QUERY = "lsof -ti TCP:3460"
 local PROCESS_LIST = "ps -axo pid=,ucomm=,args="
 local OWN_GROUPS = "ps -o pgid= -p SELF\nps -o pgid= -p PARENT\n"
 local PYTHON_RUN = "python <-m> <mlx_lm> <server> <--model> <%s> <--port> <3460> <--decode-concurrency> <1>"
-	.. " <--prompt-concurrency> <1>\nenv 1|1|1|1|/opt/homebrew/bin:/usr/local/bin\n"
+	.. " <--prompt-concurrency> <1>\nenv 1|1|1|1|/opt/homebrew/bin:/usr/local/bin\nenv leads its own group\n"
 
 
 
@@ -31,7 +31,7 @@ local PYTHON_RUN = "python <-m> <mlx_lm> <server> <--model> <%s> <--port> <3460>
 
 helpers.describe("MLX launcher on a clean machine", function()
 	helpers.it("serves the local snapshot and mirrors its output until it exits", function()
-		Launcher.launch({ python = "echo 'hello  world'; echo 'back\\slash' >&2; printf '  padded\\n'; exit 5" },
+		Launcher.launch({ python = "echo 'hello  world'; echo 'back\\slash' >&2; /bin/sleep 0.2; printf '  padded\\n'; exit 5" },
 			function(root, run)
 				local lines = "12:34:56 [MLX-SERVER] hello  world\n12:34:56 [MLX-SERVER] back\\slash\n"
 					.. "12:34:56 [MLX-SERVER]   padded\n"
@@ -183,8 +183,14 @@ end)
 
 helpers.describe("MLX launcher cleanup of older servers (2)", function()
 	helpers.it("gives up on a port that ten kills did not free", function()
-		Launcher.launch({ python = "exit 0", answers = { [PORT_QUERY] = "21" } }, function(root, run)
-			local expected, calls = Launcher.HEAD, PROCESS_LIST .. "\nsleep 3\n"
+		Launcher.launch({ python = "exit 0", answers = { [PORT_QUERY] = "21" }, env = "LSOF_ATTEMPTS=7",
+			prepare = function(root)
+				Shell.write(root .. "/tmp/mlx_server.pid", "910\n")
+				Shell.write(root .. "/tmp/mlx_server.pgid", "555\n")
+			end }, function(root, run)
+			local expected = Launcher.HEAD .. "[MLX] Skipping PGID-kill of 555 — PID-based kill is safer on macOS.\n"
+				.. "[MLX] PID file stale (PID 910 not running).\n"
+			local calls = "kill -0 910\n" .. PROCESS_LIST .. "\nsleep 3\n"
 			for attempt = 1, 10 do
 				expected = expected .. "[MLX] Port 3460 still occupied attempt " .. attempt .. " (PIDs: 21) — killing…\n"
 				calls = calls .. PORT_QUERY .. "\nxargs kill -9 21\n" .. (attempt < 10 and "sleep 0.5\n" or "")

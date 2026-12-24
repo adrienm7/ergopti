@@ -128,6 +128,8 @@ function M.run(plan, callback)
 		io.open, os.execute, os.remove = from.open, from.execute, from.remove
 		os.rename, os.time, math.random = from.rename, from.time, from.random
 	end
+	local globals = {}
+	for name in pairs(_G) do globals[name] = true end
 	local ok, detail = xpcall(function()
 		helpers.with_fresh_modules(MODULES, function()
 			_G.hs = { json = { encode = function(value)
@@ -141,6 +143,9 @@ function M.run(plan, callback)
 			install(natives)
 			Manager.attach(world)
 			callback(world)
+			for name in pairs(_G) do
+				helpers.assert_eq(globals[name], true, "the downloader leaves no global behind: " .. tostring(name))
+			end
 		end)
 	end, debug.traceback)
 	package.preload["updater.ui.download_window"] = nil
