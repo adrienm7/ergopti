@@ -337,7 +337,8 @@ end
 local function redact_key_values(text, rules)
 	for _, key in ipairs(rules.secret_keys) do
 		text = replace_occurrences(text, key, true, function(source, first, last)
-			if byte_is(source, first - 1, WORD_BYTE) or byte_is(source, last + 1, WORD_BYTE) then
+			-- An underscore before the key only prefixes it (GITHUB_TOKEN)
+			if byte_is(source, first - 1, CHARSETS.alnum) or byte_is(source, last + 1, WORD_BYTE) then
 				return nil
 			end
 			local i = last + 1

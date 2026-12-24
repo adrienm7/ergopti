@@ -420,7 +420,8 @@
 	function redactKeyValues(text, rules) {
 		rules.secret_keys.forEach(function (key) {
 			text = replaceOccurrences(text, key, true, function (source, first, last) {
-				if (charIs(source, first - 1, WORD_CHAR) || charIs(source, last + 1, WORD_CHAR))
+				// An underscore before the key only prefixes it (GITHUB_TOKEN)
+				if (charIs(source, first - 1, CHARSETS.alnum) || charIs(source, last + 1, WORD_CHAR))
 					return null;
 				var i = last + 1;
 				if (charIs(source, i, QUOTE)) i++;
