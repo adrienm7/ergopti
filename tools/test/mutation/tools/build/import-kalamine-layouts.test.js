@@ -403,8 +403,8 @@ test('the merge replaces its entries in place, drops the gone and appends the ne
 		],
 		not_imported: [
 			{ source: 'ergol_repo', source_path: 'theirs' },
-			{ source: 'ergol_repo', source_path: 'mine', old: true },
-			{ source: 'other', source_path: 'mine' }
+			{ source: 'other', source_path: 'mine' },
+			{ source: 'ergol_repo', source_path: 'mine', old: true }
 		]
 	};
 	const merged = internals.merge(
@@ -428,8 +428,8 @@ test('the merge replaces its entries in place, drops the gone and appends the ne
 		],
 		not_imported: [
 			{ source: 'ergol_repo', source_path: 'theirs' },
-			{ source: 'ergol_repo', source_path: 'mine' },
 			{ source: 'other', source_path: 'mine' },
+			{ source: 'ergol_repo', source_path: 'mine' },
 			{ source: 'ergol_repo', source_path: 'added' }
 		]
 	});

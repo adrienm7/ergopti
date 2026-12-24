@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Generator Registry Mutation Suite
  * DESCRIPTION:
- * Pins what every entry of the registry (tools/build/generators.cjs and the
+ * Pins what every entry of the registry (generators.cjs and the
  * lists it splices) must state, whichever generators are listed: a runnable
  * script, named outputs, expanded paths. The parts computed from other modules
  * are pinned exactly over fakes, so no Git and no file is read.
@@ -24,7 +24,9 @@ const LISTS = {
 const SCRIPT = /^(?:build|codegen)\/[a-z0-9-]+\.(?:cjs|js)$/;
 // A repository path, a folder id in braces allowed first; an output names a file.
 const SEGMENT = String.raw`[\w.][\w. -]*`;
-const PATH = new RegExp(String.raw`^(?:\{[a-z_.]+\}|${SEGMENT})(?:/${SEGMENT})*/?$`);
+const PATH = new RegExp(
+	String.raw`^(?:\{[a-z0-9_.]+\}|[a-z0-9_.]+@|${SEGMENT})(?:/${SEGMENT})*/?$`
+);
 const FILE = /(?:^|\/)(?:[^/]+\.\w+|[A-Z]+)$/;
 
 /** One spliced list as its own file exports it. */
@@ -42,8 +44,8 @@ function list(specifier) {
  */
 function registry({ mirrors = [], scopes = {} } = {}) {
 	const modules = {
-		// The id stands for its path: an unexpanded brace stays visible.
-		'../lib/repo-paths.cjs': { expand: (text) => text.replace(/\{([\w.]+)\}/g, '$1') },
+		// The marked id stands for its path: an unexpanded brace stays visible.
+		'../lib/repo-paths.cjs': { expand: (text) => text.replace(/\{([\w.]+)\}/g, '$1@') },
 		'../codegen/codegen-workflow-path-filters.cjs': { outputs: () => ['workflows/ci.yml'] },
 		'./build-remote-mirrors.cjs': { mirrorOutputs: () => mirrors },
 		'./build-module-mounts.cjs': {
@@ -118,8 +120,8 @@ test('the two mount passes run around the others, each on its own folders', () =
 	const { GENERATORS } = registry();
 	const inputs = (pass) => [
 		'manifest/paths.json',
-		'tools/build/build-module-mounts.cjs',
-		'tools/build/build-generated-mounts.cjs',
+		'tools@/build/build-module-mounts.cjs',
+		'tools@/build/build-generated-mounts.cjs',
 		`${pass}/a/`,
 		`${pass}/b/`,
 		`${pass}/mount/`,
@@ -154,7 +156,7 @@ test('the computed outputs come from their owners', () => {
 	assert.deepEqual(outputs('codegen/codegen-workflow-path-filters.cjs'), ['workflows/ci.yml']);
 	assert.ok(
 		outputs('codegen/codegen-video-captions.cjs').includes(
-			'site.routes/app-route/film-captions.json'
+			'site.routes@/app-route/film-captions.json'
 		)
 	);
 	assert.deepEqual(
@@ -175,7 +177,7 @@ test('the commit scopes follow the transition areas when there are some', () => 
 	const inputs = (scopes) =>
 		entriesOf(registry({ scopes }).GENERATORS, 'codegen/codegen-commit-scopes.cjs')[0]
 			.precommitInputs;
-	const fixed = ['manifest/', 'apps/', 'packages/'];
+	const fixed = ['manifest/', 'apps/', 'packages@/'];
 	assert.deepEqual(inputs({}), fixed);
 	assert.deepEqual(inputs({ transition: {} }), fixed);
 	assert.deepEqual(inputs({ transition: { areas: ['x/y', 'z'] } }), [...fixed, 'x/y/', 'z/']);

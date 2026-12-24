@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Generated File Writes Mutation Suite
  * DESCRIPTION:
- * Pins the generators' write preload (tools/build/generated-writes.cjs) on real
+ * Pins the generators' write preload (generated-writes.cjs) on real
  * files of a temporary folder: which writes are skipped, which go to Node as
  * they are, and each step of a replacement, its retries and its clean-up.
  * ==============================================================================

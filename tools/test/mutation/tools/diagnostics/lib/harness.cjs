@@ -15,6 +15,14 @@ const os = require('node:os');
 const path = require('node:path');
 const childProcess = require('node:child_process');
 
+// Installed before any source loads, as the sources destructure execFileSync.
+// Without an installed fake every command is refused: no test runs a real one.
+let commandFake = null;
+childProcess.execFileSync = (command, args, options) => {
+	if (!commandFake) throw new Error('no fake command installed for ' + command);
+	return commandFake(command, args, options);
+};
+
 const TOOLS = path.resolve(__dirname, '../../../../..');
 const diagnostics = (name) => path.join(TOOLS, 'diagnostics', name);
 const QUALIFICATION = path.join(TOOLS, 'ci', 'dev-release-qualification.cjs');
@@ -77,13 +85,12 @@ function consoleLines(t) {
 }
 
 /**
- * Installs a fake git over child_process.execFileSync. Call before fresh().
+ * Installs a fake git behind child_process.execFileSync for one test.
  * @returns {{calls: object[], state: object}} Recorded calls and editable answers.
  */
 function fakeGit(t, state) {
 	const calls = [];
-	const original = childProcess.execFileSync;
-	childProcess.execFileSync = (command, args, options) => {
+	commandFake = (command, args, options) => {
 		calls.push({ command, args, options });
 		if (command !== 'git') throw new Error('unexpected command ' + command);
 		const answer = state.answer(args);
@@ -91,7 +98,7 @@ function fakeGit(t, state) {
 		return answer;
 	};
 	t.after(() => {
-		childProcess.execFileSync = original;
+		commandFake = null;
 	});
 	return { calls, state };
 }

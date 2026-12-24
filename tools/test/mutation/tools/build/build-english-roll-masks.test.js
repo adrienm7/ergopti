@@ -28,6 +28,7 @@ const LISTS = {
 			['Bob', 5],
 			['chat', 3],
 			['thé', 2],
+			['Zoe', 1],
 			['zero', 0]
 		]),
 		forms: { endings: ["'s", "s'"], words: ["can't", "we're", 'were'] }
@@ -132,7 +133,7 @@ test('a repair behind a sooner one never fires and is dropped', () => {
 test('the lexicon holds the English words, more English than French names, and endings', () => {
 	const { real, typed } = load().internals.readLexicon();
 	assert.equal(real, "\ncap\ncant\nwere\nhcs\nacte\nactschat\nwhsk\ncan't\nwe're\nwere\n");
-	const words = ['cap', 'were', 'hcs', 'Bob', "can't", "we're", 'were'];
+	const words = ['cap', 'were', 'hcs', 'Bob', 'Zoe', "can't", "we're", 'were'];
 	assert.deepEqual(typed, [...words, ...words.flatMap((word) => [`${word}'s`, `${word}s'`])]);
 });
 
