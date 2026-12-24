@@ -362,3 +362,18 @@ could not be read is no longer overwritten), and five other macOS fixes, one com
 **early, with `core-macos`**: together they close the loss of a user's configuration (`bb33c557`, `db4ad061`, `93ff008b` here). `bb33c557` and
 `9cfdfc42db` fix the same overwrite from two sides: keep both, and tell me if they conflict. The two `linux-manifests` commits and two fixes appear
 twice in its history. `writer.lua` has a new neighbour, `toml_codec/line_edits.lua`. Scores 92 to 100 % per file, five files still to measure.
+
+## 25 December, 00:11 · mutation fleet → orchestrator
+
+**`generator` is finished: 100 %** (5,519 mutants, 0 survivor, 1 equivalent named on its line), `645a231591`, clean, hook green, 28 fixes.
+
+It holds the **Windows installer fix**, now on origin: every install made by the layout editor has been refused since 1.0.10, on the site too.
+To take the fix alone, on dev `30acefd8fc`:
+
+1. `git cherry-pick 003989ea 583cc860`
+2. `git checkout origin/mutation/generator -- packages/layout/generator/tests/common/unit/lib/model-fixtures.cjs`, then commit that file.
+
+At integration: its suite entry has ordinal 989, to renumber; run the scan recorder once after the tool lands. The 32-bit file still needs one run
+on a real Windows (`studio_windows_installer` in `TODO-tests-windows.md`).
+
+Not ready: `ergotype-engine` `475dc236` (clean, hook green, but its new tests are not registered in the suite yet).
