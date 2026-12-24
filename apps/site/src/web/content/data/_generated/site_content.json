@@ -7996,7 +7996,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The generator writes what an operating system installs from a layout:\n\n- Windows: the KLC generator (`.keylayout` to MSKLC file and keyboard DLL\n  sources) and the DLL writer, which builds the x86, x64, ARM64 and WOW64\n  images and their installer on any OS (`src/common/`);\n- macOS: the Python generator that turns a KbdEdit export into the corrected\n  ISO, ANSI, Plus and Plus Plus `.keylayout` files and their `.bundle`\n  (`src/macos/`), with its shared Python helpers (`src/common/utilities/`).\n- Linux: the Python converter from a `.keylayout` to the XKB symbols, types\n  and XCompose files, with the conversion data the Linux app ships\n  (`src/linux/xkb_generation/`). It writes the version folders of\n  `@ergopti/layouts` (`catalog/platforms/linux/`), which the app's XKB\n  installer (`ergopti.linux.xkb_installation`) installs.\n\nThe layout data lives in `@ergopti/layouts`, the source format in\n`@ergopti/format`. The browser model's target compilers join in a later step\n(restructure plan section 9.8)."
+						"markdown": "The generator writes what an operating system installs from a layout:\n\n- Windows: the KLC generator (`.keylayout` to MSKLC file and keyboard DLL\n  sources) and the DLL writer, which builds the x86, x64, ARM64 and WOW64\n  images and their installer on any OS (`src/common/`);\n- macOS: the Python generator that turns a KbdEdit export into the corrected\n  ISO, ANSI and Plus `.keylayout` files and their `.bundle`\n  (`src/macos/`), with its shared Python helpers (`src/common/utilities/`).\n- Linux: the Python converter from a `.keylayout` to the XKB symbols, types\n  and XCompose files, with the conversion data the Linux app ships\n  (`src/linux/xkb_generation/`). It writes the version folders of\n  `@ergopti/layouts` (`catalog/platforms/linux/`), which the app's XKB\n  installer (`ergopti.linux.xkb_installation`) installs.\n\nThe layout data lives in `@ergopti/layouts`, the source format in\n`@ergopti/format`. The browser model's target compilers join in a later step\n(restructure plan section 9.8)."
 					},
 					{
 						"heading": "Public API",
@@ -8029,7 +8029,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "À partir d’une disposition, le générateur écrit ce qu’un système d’exploitation installe :\n\n- Windows : le générateur KLC (du `.keylayout` au fichier MSKLC et aux sources de la DLL du clavier) et le\n  module d’écriture des DLL (`src/common/`). Ce dernier construit sur n’importe quel système les images x86,\n  x64, ARM64 et WOW64, ainsi que leur programme d’installation ;\n- macOS : le générateur Python qui, d’un export KbdEdit, tire les fichiers `.keylayout` corrigés (ISO,\n  ANSI, Plus et Plus Plus) et leur `.bundle` (`src/macos/`), avec ses utilitaires Python partagés\n  (`src/common/utilities/`) ;\n- Linux : le convertisseur Python qui passe d’un `.keylayout` aux symboles et types XKB et aux fichiers\n  XCompose, avec les données de conversion livrées dans l’application Linux\n  (`src/linux/xkb_generation/`). Il écrit les dossiers de version de `@ergopti/layouts`\n  (`catalog/platforms/linux/`), que l’installeur XKB de l’application\n  (`ergopti.linux.xkb_installation`) met en place.\n\nLes données des dispositions se trouvent dans `@ergopti/layouts`, et le format source dans\n`@ergopti/format`. Les compilateurs de cibles du modèle pour navigateur rejoindront le paquet lors d’une\nprochaine étape (plan de restructuration, section 9.8)."
+							"markdown": "À partir d’une disposition, le générateur écrit ce qu’un système d’exploitation installe :\n\n- Windows : le générateur KLC (du `.keylayout` au fichier MSKLC et aux sources de la DLL du clavier) et le\n  module d’écriture des DLL (`src/common/`). Ce dernier construit sur n’importe quel système les images x86,\n  x64, ARM64 et WOW64, ainsi que leur programme d’installation ;\n- macOS : le générateur Python qui, d’un export KbdEdit, tire les fichiers `.keylayout` corrigés (ISO,\n  ANSI et Plus) et leur `.bundle` (`src/macos/`), avec ses utilitaires Python partagés\n  (`src/common/utilities/`) ;\n- Linux : le convertisseur Python qui passe d’un `.keylayout` aux symboles et types XKB et aux fichiers\n  XCompose, avec les données de conversion livrées dans l’application Linux\n  (`src/linux/xkb_generation/`). Il écrit les dossiers de version de `@ergopti/layouts`\n  (`catalog/platforms/linux/`), que l’installeur XKB de l’application\n  (`ergopti.linux.xkb_installation`) met en place.\n\nLes données des dispositions se trouvent dans `@ergopti/layouts`, et le format source dans\n`@ergopti/format`. Les compilateurs de cibles du modèle pour navigateur rejoindront le paquet lors d’une\nprochaine étape (plan de restructuration, section 9.8)."
 						},
 						{
 							"heading": "API publique",
@@ -8057,7 +8057,8 @@
 					"entries": [
 						"Created from the Windows KLC generator and the keyboard layout DLL writer.",
 						"Took the macOS .keylayout and bundle generator and its Python helpers; the generator now takes its input and output folders as arguments.",
-						"The source converter takes the physical-key registry as input instead of reading it from the repository."
+						"The source converter takes the physical-key registry as input instead of reading it from the repository.",
+						"Removed the macOS Ergopti++ variant, paused since v2.2.2 and now abandoned."
 					]
 				}
 			],

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2382,
-		"total": 14057,
-		"app": 13419,
+		"files": 2380,
+		"total": 14050,
+		"app": 13412,
 		"reverse_dns": 224,
 		"lab": 414
 	},
@@ -3833,9 +3833,6 @@
 			"app": 1,
 			"lab": 1
 		},
-		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
-			"app": 5
-		},
 		"packages/layout/generator/src/linux/xkb_generation/generate_xkb_files.py": {
 			"app": 4
 		},
@@ -3859,9 +3856,6 @@
 		},
 		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_creation.py": {
 			"app": 8
-		},
-		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
-			"app": 2
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"app": 1

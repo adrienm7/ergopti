@@ -10,7 +10,7 @@ le paquet.
 
 ## Rôle
 
-<!-- translates: 486ae8419a84 -->
+<!-- translates: 9945977c38db -->
 
 À partir d’une disposition, le générateur écrit ce qu’un système d’exploitation installe :
 
@@ -18,7 +18,7 @@ le paquet.
   module d’écriture des DLL (`src/common/`). Ce dernier construit sur n’importe quel système les images x86,
   x64, ARM64 et WOW64, ainsi que leur programme d’installation ;
 - macOS : le générateur Python qui, d’un export KbdEdit, tire les fichiers `.keylayout` corrigés (ISO,
-  ANSI, Plus et Plus Plus) et leur `.bundle` (`src/macos/`), avec ses utilitaires Python partagés
+  ANSI et Plus) et leur `.bundle` (`src/macos/`), avec ses utilitaires Python partagés
   (`src/common/utilities/`) ;
 - Linux : le convertisseur Python qui passe d’un `.keylayout` aux symboles et types XKB et aux fichiers
   XCompose, avec les données de conversion livrées dans l’application Linux

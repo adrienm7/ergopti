@@ -16,7 +16,6 @@
 		"generator:common/kbd-dll/build.cjs": "Builds the Windows layout DLL and its installer with external compilers; it belongs on the Windows side once every caller names it there.",
 		"generator:common/kbd-dll/installer.cjs": "Builds the Windows layout DLL and its installer with external compilers; it belongs on the Windows side once every caller names it there.",
 		"generator:common/utilities/keylayout_extraction.py": "Reads a layout or mapping file by path; the callers must pass its text.",
-		"generator:common/utilities/rolls_mappings.py": "Reads a layout or mapping file by path; the callers must pass its text.",
 		"hotstrings:common/dynamic/core.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
 		"hotstrings:common/dynamic/user_source.lua": "Reads the wall clock or a file for the date and personal rules; the drivers must hand them in. The hotstring branches in flight edit it.",
 		"hotstrings:common/studio_hotstrings.lua": "Reads the limits file through the driver paths; the drivers must pass the parsed limits.",
