@@ -149,6 +149,22 @@ _LRC_WinHttpRefusals() {
 }
 Test("Remote curl launch: a WinHTTP request that cannot be sent", _LRC_WinHttpRefusals)
 
+; Without a port the system's own object is built. The refused route ends the
+; request before anything is opened, so no request can leave.
+_LRC_WinHttpSystemObject() {
+	_LRC_Run(_Body)
+	_Body(Fx) {
+		Entry := _LRC_Reserve(Fx)
+		ProxyOverride_Publish("not a proxy")
+		AssertEqual(true, _LLMRemote_DispatchWinHttp(201, _LRL_Resolved(), "https://fx.invalid/", "{}", Entry["on_success"],
+			Entry["on_fail"], 1500, Map("poll", (Id) => Fx.Polls.Push(Id)), Entry), "handled")
+		AssertEqual("WinHttpRequest", RegExReplace(ComObjType(Entry["http"], "Name"), "^I"), "the system's WinHTTP object")
+		_LRL_AssertFailed(Fx, "proxy_resolution", "a refused route")
+		_LRC_AssertGone(Fx, "a refused route")
+	}
+}
+Test("Remote curl launch: the WinHTTP object is the system's own", _LRC_WinHttpSystemObject)
+
 _LRC_WinHttpWithdrawn() {
 	for When in ["create", "header", "send"]
 		for Mode in ["cancelled", "removed"]
