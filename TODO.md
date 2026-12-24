@@ -605,8 +605,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [x] 3. (first, done 2026-12-18: `docs/templates/module-readme.md`, required sections checked by
        `test-module-readmes.cjs` for every folder with a `module.json`) One README template for every module (purpose, public API, where its data lives, how to test,
        « how to add… » recipes), with a gate that checks the sections.
-  - [ ] 4. Scaffolding commands `npm run new:hotstring`, `new:action`, `new:geometry` and `new:locale-key` that create
-       the files, their tests and empty translations in the right place.
   - [ ] 5. Tests colocated in each module's `tests/`.
   - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules.cjs` and gate done 2026-12-18; each
        module gets its file when it moves; `keyviz` has its own since 63fd8216fa) A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
@@ -615,10 +613,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        the same file on Windows and macOS: names from `manifest/products.json`, terms from `manifest/glossary.json`)
        `docs/GLOSSARY.md`: the product names (from the manifest), tap-hold, magic key, repeat key,
        hotstring, workflow, roll, SFB, …
-  - [ ] 8. `npm run i18n:missing`, then later a web translation platform (Weblate, for instance) so translators never
-       touch code.
-  - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
-       stall.
+  - [ ] 8. A web translation platform (Weblate, for instance) so translators never touch code; `npm run i18n:missing`
+       lists their work until then.
 - [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
       data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
       nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
