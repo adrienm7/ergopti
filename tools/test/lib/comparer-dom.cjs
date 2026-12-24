@@ -567,6 +567,15 @@ class Element extends Node {
 		this.scrolled = 0;
 	}
 
+	/** A table's header and bodies, its own children only. */
+	get tHead() {
+		return this.children.find((child) => child.localName === 'thead') || null;
+	}
+
+	get tBodies() {
+		return this.children.filter((child) => child.localName === 'tbody');
+	}
+
 	get tagName() {
 		return this.namespaceURI === HTML_NS ? this.localName.toUpperCase() : this.localName;
 	}
