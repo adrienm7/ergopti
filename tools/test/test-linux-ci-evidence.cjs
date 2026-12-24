@@ -31,6 +31,7 @@ const SHARED_DIR = repoPaths.abs('ergoptia.shared');
 const { findRuntime, run: runLinux } = require('./run-linux-lua.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 const pipeline = require('./ci-full-default.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const installMatrix = require('../ci/linux-install-matrix.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const LINUX_E2E_SHARDS = require('./fixtures/linux-e2e-shards.json');
@@ -1775,7 +1776,7 @@ function assertInstallMatrix(body, metadata = installationMetadata, producer = i
 	assertInstallRows(metadata);
 	assertInstallProducer(producer);
 	assert.strictEqual(pipeline.field(body, 'runs-on'), 'ubuntu-latest');
-	assert.strictEqual(pipeline.field(body, 'if'), null);
+	assert.strictEqual(pipeline.field(body, 'if'), START['install-linux']);
 	assert.deepStrictEqual(pipeline.needsOf(body), ['package-linux']);
 	assert.strictEqual(
 		pipeline.field(body, 'strategy'),
@@ -2195,8 +2196,8 @@ assert.ok(
 	!pipeline.jobs(LINUX_BOX).some((job) => job.id === 'package-flatpak'),
 	'no job builds the Flatpak beside the install cells'
 );
-// Packaging has the admission of every other lane: a successful E2E and nothing
-// else, on a manual dispatch as well. A failed E2E skips the build.
+// A release packages after a successful E2E and nothing else. Any other run packages
+// and installs whatever E2E said, and its verdict refuses the failed stage.
 const manualPackageJob = pipeline.job('package-linux');
 assert.deepStrictEqual(pipeline.needsOf(manualPackageJob), ['e2e-linux']);
 assert.match(manualPackageJob, /node tools\/ci\/ci-stage-status\.cjs admit-build linux/);
@@ -2210,8 +2211,8 @@ assert.strictEqual(pipeline.field(pipeline.job('integration-linux'), 'if'), 'inp
 assert.strictEqual(pipeline.field(pipeline.job('e2e-linux'), 'if'), null);
 assert.strictEqual(
 	pipeline.field(manualPackageJob, 'if'),
-	null,
-	'packaging must not carry a manual-dispatch exception after a failed E2E'
+	START['package-linux'],
+	'packaging must keep the strict chain of a release'
 );
 
 assert.strictEqual(

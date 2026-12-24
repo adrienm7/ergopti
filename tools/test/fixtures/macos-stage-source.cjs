@@ -1,13 +1,15 @@
 // tools/test/fixtures/macos-stage-source.cjs
 'use strict';
 
+const START = require('./lane-start-conditions.cjs');
+
 // The one admission of the E2E cells: Integration green, the native builds over.
 const E2E_CONDITION = "${{ !cancelled() && needs.integration-hs.result == 'success' }}";
 // The Apple silicon jobs beside the stages, which no release runs, and their verdict.
 const APPLE_CONDITIONS = Object.freeze({
 	'apple-ollama-build': '${{ !inputs.release }}',
 	'apple-e2e': E2E_CONDITION.replace('&&', '&& !inputs.release &&'),
-	'apple-launch': '${{ !inputs.release }}',
+	'apple-launch': START.launch.replace('&&', '&& !inputs.release &&'),
 	'apple-ok': 'always() && inputs.tail && !inputs.release',
 	'apple-unproven': "always() && needs.apple-ok.outputs.unproven != ''"
 });
@@ -56,9 +58,9 @@ const GRAPH = [
 	['apple-unproven', ['apple-ok'], 'verdict'],
 	['macos-rows-ok', ['test-hs'], 'rows-verdict']
 ];
-/** The condition a lane job must carry: the E2E cells' own, else its stage's. */
+/** The condition a lane job must carry: its own, else its stage's. */
 function admission(id, stageCondition) {
-	return { ...APPLE_CONDITIONS, 'e2e-hs': E2E_CONDITION }[id] ?? stageCondition ?? null;
+	return { ...START, ...APPLE_CONDITIONS, 'e2e-hs': E2E_CONDITION }[id] ?? stageCondition ?? null;
 }
 function expression(value) {
 	return value

@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const pipeline = require('./ci-pipeline.cjs');
+const START = require('./fixtures/lane-start-conditions.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const HARDWARE = 'apps/ergoptia/src/linux/tests/hardware/';
@@ -111,8 +112,8 @@ function verify(subject) {
 	);
 	assert.strictEqual(
 		pipeline.field(build.body, 'if'),
-		null,
-		'a failed E2E admits no package on any event, manual dispatch included'
+		START['package-linux'],
+		'a failed E2E admits no released package, manual dispatch included'
 	);
 	assert.strictEqual(pipeline.field(gate.body, 'if'), 'always() && inputs.tail');
 	assert.deepStrictEqual(
@@ -666,19 +667,15 @@ console.log(
 	'PASS additive LuaJIT XI2 enrollment: portable16/source refusals22/placement refusals5; ABI29/cookies3 native UNRUN'
 );
 
-// The ordered suites converge before packaging; no event admits a package after a failed E2E.
+// The ordered suites converge before packaging; no release packages after a failed E2E.
 for (const [name, before, replacement] of [
 	['package omits E2E', '    needs: [e2e-linux]', '    needs: []'],
 	[
 		'manual dispatch admits a failed E2E',
-		'    needs: [e2e-linux]\n',
-		"    needs: [e2e-linux]\n    if: ${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}\n"
+		START['package-linux'],
+		"${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}"
 	],
-	[
-		'package runs whatever the E2E result',
-		'    needs: [e2e-linux]\n',
-		'    needs: [e2e-linux]\n    if: always()\n'
-	],
+	['package runs whatever the E2E result', START['package-linux'], 'always()'],
 	[
 		'unit prerequisite omitted',
 		'    needs: [test-linux]\n    if: inputs.tail\n',
@@ -690,11 +687,7 @@ for (const [name, before, replacement] of [
 		'      ci_predecessors: ${{ toJSON(needs) }}',
 		'      ci_predecessors: success'
 	],
-	[
-		'verdict omits E2E',
-		'    needs: [package-linux]\n    strategy:',
-		'    needs: []\n    strategy:'
-	],
+	['verdict omits E2E', '    needs: [package-linux]\n', '    needs: []\n'],
 	[
 		'verdict ignores actual results',
 		'          NEEDS: ${{ toJSON(needs) }}',

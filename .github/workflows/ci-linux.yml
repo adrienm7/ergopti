@@ -5210,6 +5210,9 @@ jobs:
     name: 'Build (.deb, .rpm, AppImage and archive)'
     runs-on: ubuntu-latest
     needs: [e2e-linux]
+    # Outside a release a red test never hides whether the application starts: Build
+    # and Install and launch still run, and the verdict stays red (ci-stage-status.cjs).
+    if: ${{ !cancelled() && inputs.tail && (needs.e2e-linux.result == 'success' || !inputs.release) }}
     env:
       ERGOPTI_BUILD_VERSION: ${{ inputs.version }}
       LINUX_BUNDLE_ASSET: ${{ inputs.linux_bundle }}
@@ -5229,6 +5232,7 @@ jobs:
         shell: bash
         env:
           NEEDS: ${{ toJSON(needs) }}
+          RELEASE: ${{ inputs.release }}
         run: node tools/ci/ci-stage-status.cjs admit-build linux
 
       # The build itself is the shared build-linux action, which
@@ -5290,6 +5294,7 @@ jobs:
     name: 'Install and launch'
     runs-on: ubuntu-latest
     needs: [package-linux]
+    if: ${{ !cancelled() && needs.package-linux.result == 'success' }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.package-linux.outputs.install_matrix) }}
