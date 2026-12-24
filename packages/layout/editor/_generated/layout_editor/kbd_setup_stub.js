@@ -11,6 +11,6 @@
 var LayoutKbdSetupStub = {
 	file: 'ergopti-layout-setup.exe',
 	path: 'ui/layout_editor/_generated/ergopti-layout-setup.exe',
-	sha256: '5cf0381fc5d671c6b30ec325bfd31644f02544ef10ad156c7debf036d5a3cdf3',
-	size: 155590
+	sha256: 'dd067bb4e8d5f8141512f6fa7f1e4349ac49dd85c161d161727786b9def62d77',
+	size: 155607
 };
