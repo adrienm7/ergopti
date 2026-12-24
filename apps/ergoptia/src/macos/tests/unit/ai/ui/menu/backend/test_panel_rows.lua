@@ -128,6 +128,17 @@ helpers.describe("backend panel rows", function()
 		end)
 	end)
 
+	helpers.it("builds without creating a global", function()
+		World.run({ backend = "api" }, function(world)
+			local before = {}
+			for key in pairs(_G) do before[key] = true end
+			world.build()
+			for key in pairs(_G) do
+				helpers.assert_true(before[key], "leaked global " .. tostring(key))
+			end
+		end)
+	end)
+
 	helpers.it("names each backend and starts idle", function()
 		World.run({ backend = "api" }, function(_, panel)
 			helpers.assert_eq(panel.runtime_label("mlx"), "MLX 🚀")
@@ -266,6 +277,7 @@ helpers.describe("backend panel committed selections", function()
 			helpers.assert_eq(rows[ROW.api].action(function() return world.call("chained") end), true)
 			helpers.assert_eq(rows[ROW.api].action(function() return false end), false)
 			helpers.assert_eq(world.journal, { "chained" })
+			helpers.assert_eq(world.logged("error"), { "API backend successor refused: false." })
 		end)
 	end)
 
@@ -329,6 +341,16 @@ end)
 -- ========================================
 
 helpers.describe("backend panel reselection of the current backend", function()
+	helpers.it("answers exactly false without an install entry", function()
+		World.run({ backend = "mlx", mlx_installed = false }, function(world)
+			world.build()
+			package.loaded["ai.ui.menu.runtime_install_offer"].select_mlx = nil
+			helpers.assert_true(world.click("mlx") == false)
+			helpers.assert_eq(world.logged("error"),
+				{ "MLX runtime selection refused because its callback is unavailable." })
+		end)
+	end)
+
 	helpers.it("does nothing for an installed runtime or a disabled AI", function()
 		for _, name in ipairs({ "mlx", "ollama" }) do
 			World.run({ backend = name }, function(world)

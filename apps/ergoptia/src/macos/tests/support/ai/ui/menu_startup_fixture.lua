@@ -128,7 +128,7 @@ local function scripted_scheduler(fixture)
 		return handle, true
 	end
 	function scheduler.cancel(handle)
-		if handle.timer == nil then return true end
+		if type(handle) ~= "table" or handle.timer == nil then return true end
 		fixture.calls[#fixture.calls + 1] = "timer.cancel " .. tostring(handle.delay)
 		local replaced, answer = scripted("timer.cancel", handle)
 		if replaced then return answer end

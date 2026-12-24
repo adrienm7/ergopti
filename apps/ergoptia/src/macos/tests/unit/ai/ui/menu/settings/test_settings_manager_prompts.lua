@@ -290,3 +290,38 @@ helpers.describe("LLM setting resets", function()
 		end)
 	end)
 end)
+
+helpers.describe("LLM prompt defaults and refusals", function()
+	helpers.it("converts the shared defaults to whole milliseconds in the message", function()
+		prompt("set_debounce", "", { defaults = { llm_debounce = 2 }, state = { llm_debounce = 3 } }, function(env)
+			helpers.assert_eq(env.prompts[1].message, "DELAY(2000)")
+			helpers.assert_eq(env.prompts[1].default, "3000")
+		end)
+		prompt("set_min_request_interval", "", { defaults = { llm_min_request_interval = 3 },
+			state = { llm_min_request_interval = 2 } }, function(env)
+			helpers.assert_eq(env.prompts[1].message, "INTERVAL(3000)")
+			helpers.assert_eq(env.prompts[1].default, "2000")
+		end)
+	end)
+
+	helpers.it("answers false with the prompt's own title when a typed value is refused", function()
+		for _, case in ipairs({
+			{ "set_temperature", "9", "menu.settings.temperature_title" },
+			{ "set_context_length", "9999", "menu.settings.context_length_title" },
+			{ "set_max_words", "10001", "menu.settings.max_words_title" },
+			{ "set_min_words", "21", "menu.settings.min_words_title" },
+		}) do
+			prompt(case[1], case[2], nil, function(env, requests, result)
+				helpers.assert_eq(result, false, case[1])
+				helpers.assert_eq(#requests, 0)
+				helpers.assert_eq(env.notes[1].title, case[3])
+			end)
+		end
+	end)
+
+	helpers.it("stays quiet when the rejection notification is delivered", function()
+		prompt("set_debounce", "", { defaults = { llm_debounce = -5 } }, function(env)
+			helpers.assert_true(not env.logged("warn Numeric input rejection notification was refused."))
+		end)
+	end)
+end)

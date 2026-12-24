@@ -42,12 +42,18 @@ end
 
 helpers.describe("backend panel preflight", function()
 	helpers.it("refuses without a readable core backend", function()
+		local shown = { [""] = "", [7] = "7", throw = "injected get_backend", ["nil"] = "nil" }
 		for _, answer in ipairs({ "", 7, "throw", "nil" }) do
 			from("ollama", function(world)
 				world.results.get_backend = { answer }
 				helpers.assert_eq(world.click("api"), false)
 				helpers.assert_eq(world.journal, { "get_backend" })
-				helpers.assert_true(world.has_log("error", "Cannot snapshot the core backend: "))
+				local message = world.logged("error")[1]
+				if answer == "throw" then
+					helpers.assert_true(message:find(shown[answer], 1, true) ~= nil)
+				else
+					helpers.assert_eq(message, "Cannot snapshot the core backend: " .. shown[answer] .. ".")
+				end
 			end)
 		end
 		from("ollama", function(world)
@@ -151,7 +157,12 @@ helpers.describe("backend panel publication refusals", function()
 				end
 				helpers.assert_eq(world.click("api"), false)
 				unchanged(world, panel, "ollama")
-				helpers.assert_true(not world.has_log("info", "successor"))
+				if case.at == "save" then
+					for _, entry in ipairs(world.journal) do
+						helpers.assert_true(entry ~= "reset_health",
+							"a drift seen after the save stops before the health reset")
+					end
+				end
 				for _, entry in ipairs(world.journal) do
 					helpers.assert_true(entry ~= "load_api_entries", "no successor may run")
 				end
@@ -187,6 +198,10 @@ helpers.describe("backend panel publication refusals", function()
 			world.results.reset_health = { false }
 			helpers.assert_eq(world.click("api"), false)
 			helpers.assert_eq(world.logged("error"), { "Cannot invalidate LLM health status: false." })
+			helpers.assert_eq(world.journal, {
+				"get_backend", "save:ollama", "set_backend:api", "save:api", "get_backend",
+				"reset_health", "set_backend:ollama", "save:ollama", "set_backend:ollama",
+			})
 		end)
 	end)
 
@@ -228,9 +243,10 @@ helpers.describe("backend panel publication refusals", function()
 			world.click("api")
 			helpers.assert_eq(world.logged("error"), { "Backend preference publication refused: false." })
 		end)
-		from("ollama", function(world)
+		from("ollama", function(world, panel)
 			world.results.set_backend = { false }
-			world.click("api")
+			helpers.assert_eq(world.click("api"), false)
+			unchanged(world, panel, "ollama")
 			helpers.assert_eq(world.logged("error"), { "Backend runtime publication refused: false." })
 		end)
 	end)
@@ -349,8 +365,11 @@ helpers.describe("backend panel retained compensation", function()
 				refuse(world, case.results)
 				helpers.assert_eq(panel.scope_idle(), false)
 				helpers.assert_true(world.has_log("error", case.error))
-				helpers.assert_true(world.has_log("error",
-					"Backend rollback remains unsettled at: " .. case.unsettled .. "."))
+				local errors = world.logged("error")
+				local unsettled = "Backend rollback remains unsettled at: " .. case.unsettled .. "."
+				local found = false
+				for _, message in ipairs(errors) do found = found or message == unsettled end
+				helpers.assert_true(found, table.concat(errors, " | "))
 				world.forget()
 				-- The retry settles, then the next selection stops at its own snapshot.
 				world.results.get_backend = { "" }
@@ -424,7 +443,9 @@ helpers.describe("backend panel retained compensation", function()
 			local nested
 			world.hooks.load_api_entries = function()
 				helpers.assert_eq(panel.scope_idle(), false)
+				local before = #world.journal
 				nested = world.rows[ROW.mlx].action()
+				helpers.assert_eq(#world.journal, before, "a fenced selection touches no port")
 			end
 			helpers.assert_eq(world.click("api"), true)
 			helpers.assert_eq(nested, false)

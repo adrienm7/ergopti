@@ -342,20 +342,34 @@ end)
 
 helpers.describe("LLM scope runtime native acknowledgements", function()
 	case("refuses a missing owner callback without attempting it", function()
-		for _, breaks in ipairs({
-			function(w) w.keymap.set_llm_enabled = nil end,
-			function(w) rawset(w.core_owner, "apply_configuration", "none") end,
-			function(w) rawset(w.shortcut_owner, "apply_configuration", "none") end,
-			function(w) w.keymap.set_llm_debounce = nil end,
+		for _, missing in ipairs({
+			{ "Scoped prediction suspension", function(w) w.keymap.set_llm_enabled = nil end },
+			{ "Scoped dormant identity", function(w) rawset(w.core_owner, "apply_configuration", "none") end },
+			{ "Scoped shortcut settlement", function(w) rawset(w.shortcut_owner, "apply_configuration", "none") end },
 		}) do
 			local w = world()
 			w.runtime.capture()
-			breaks(w)
+			missing[2](w)
 			w.labels = {}
 			helpers.assert_eq(w.runtime.apply({}, {}), false)
 			for _, label in ipairs(w.labels) do
-				helpers.assert_true(label:find("menu_llm.scope/", 1, true) == 1, label)
+				helpers.assert_true(label ~= "menu_llm.scope/" .. missing[1], label)
 			end
+		end
+	end)
+
+	case("attempts no native write through a missing setter", function()
+		local w = world()
+		w.runtime.capture()
+		for key in pairs(w.values) do w.keymap["set_" .. key] = nil end
+		for _, key in pairs(w.runtime.fields) do
+			if key ~= "llm_enabled" then w.keymap["set_" .. key] = nil end
+		end
+		w.keymap.set_llm_configuration_model = nil
+		w.labels = {}
+		helpers.assert_eq(w.runtime.apply({}, {}), false)
+		for _, label in ipairs(w.labels) do
+			helpers.assert_true(label ~= "menu_llm.scope/Scoped native setting", label)
 		end
 	end)
 

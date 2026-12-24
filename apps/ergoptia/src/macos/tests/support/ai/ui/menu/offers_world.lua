@@ -35,8 +35,11 @@ local function note_untranslated(world, ...)
 	for _, shown in ipairs({ ... }) do
 		for _, text in ipairs(type(shown) == "table" and shown or { shown }) do
 			for part in tostring(text):gmatch("[^|\n]+") do
-				if part:find("^%l+%.[%l_]+") and not world.translated[part] then
-					world.untranslated[#world.untranslated + 1] = part
+				if part:find("^%l+%.[%l_]+") then
+					-- One lookup covers one showing: an earlier dialog cannot vouch for a later one.
+					local lookups = world.translated[part] or 0
+					if lookups == 0 then world.untranslated[#world.untranslated + 1] = part
+					else world.translated[part] = lookups - 1 end
 				end
 			end
 		end
@@ -74,11 +77,11 @@ function M.run(extra_modules, scenario)
 		package.loaded["core.logger.engine.logger"] = recording_logger(world)
 		package.loaded["core.i18n.engine.i18n"] = {
 			get = function(key)
-				world.translated[key] = true
+				world.translated[key] = (world.translated[key] or 0) + 1
 				return world.texts[key] or key
 			end,
 			format = function(key, ...)
-				world.translated[key] = true
+				world.translated[key] = (world.translated[key] or 0) + 1
 				local parts = { key }
 				for _, value in ipairs({ ... }) do parts[#parts + 1] = tostring(value) end
 				return table.concat(parts, "|")

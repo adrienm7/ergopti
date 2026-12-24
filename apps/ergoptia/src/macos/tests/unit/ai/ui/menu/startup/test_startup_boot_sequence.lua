@@ -43,6 +43,12 @@ helpers.describe("startup controller: construction", function()
 				helpers.assert_eq(f.take_calls(), {})
 				helpers.assert_eq(f.check(), true)
 				helpers.assert_eq(f.live(), { 0.5, 1, 3 })
+				f.fire(1)
+				f.forget()
+				helpers.assert_eq(f.arguments.mlx_check[2](), true)
+				helpers.assert_eq(f.take_calls(), { "timer.cancel 0.5", "timer.cancel 3", "lock.release" },
+					"no owner, so no requirement task to join")
+				helpers.assert_eq(f.idle(), true)
 			end)
 		end
 	end)

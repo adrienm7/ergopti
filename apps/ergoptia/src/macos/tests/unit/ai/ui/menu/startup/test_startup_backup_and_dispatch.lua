@@ -233,6 +233,23 @@ helpers.describe("startup dispatch: a terminal before the commit", function()
 		end)
 	end)
 
+	helpers.it("finishes a buffered failure whose first settlement was refused", function()
+		with_startup(function(f)
+			f.state.llm_backend = "ollama"
+			f.answers.check = function(_, _, on_fail) return on_fail("exit 3") end
+			local saves = 0
+			f.answers.save = function()
+				saves = saves + 1
+				return saves > 1
+			end
+			f.boot()
+			f.fire(1)
+			helpers.assert_eq(saves, 2, "the abort of the dispatch carries the switch-off to its end")
+			helpers.assert_eq(f.idle(), true)
+			helpers.assert_eq(f.state.llm_enabled, false)
+		end)
+	end)
+
 	helpers.it("drops the terminal of a refused dispatch, early or late", function()
 		for _, answer in ipairs({ false, "yes", "raise" }) do
 			with_startup(function(f)

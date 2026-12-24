@@ -134,6 +134,20 @@ helpers.describe("backend panel switch after a runtime install", function()
 		end
 	end)
 
+	helpers.it("forgets a synchronous terminal before the next install", function()
+		missing("mlx", function(world)
+			world.hooks.select_mlx = function()
+				world.selections[#world.selections].on_complete(false)
+			end
+			helpers.assert_eq(world.click("mlx"), false)
+			world.hooks.select_mlx = nil
+			world.forget()
+			helpers.assert_eq(world.click("mlx"), true)
+			helpers.assert_eq(world.journal, { "select_mlx" })
+			helpers.assert_eq(world.logged("warn"), {}, "no stale verdict is replayed")
+		end)
+	end)
+
 	helpers.it("replays a synchronous terminal once, after the selection returns", function()
 		for _, case in ipairs({ { ok = true, backend = "mlx" }, { ok = false, backend = "api" } }) do
 			missing("mlx", function(world)
@@ -180,8 +194,8 @@ helpers.describe("backend panel MLX departure", function()
 				world.forget()
 				helpers.assert_eq(world.click(target), false, "a pending stop blocks other selections")
 				helpers.assert_eq(world.journal, {})
-				helpers.assert_true(world.has_log("warn",
-					"Backend recovery is already inside a terminal boundary."))
+				helpers.assert_eq(world.logged("warn"),
+					{ "Backend recovery is already inside a terminal boundary." })
 				helpers.assert_eq(world.terminal(), true)
 				helpers.assert_eq(world.state.llm_backend, target)
 				helpers.assert_eq(world.persisted, target)
@@ -191,6 +205,7 @@ helpers.describe("backend panel MLX departure", function()
 				world.forget()
 				helpers.assert_eq(world.terminal(), false, "a second terminal publishes nothing")
 				helpers.assert_eq(world.journal, {})
+				helpers.assert_eq(world.logs, {})
 			end)
 		end
 	end)

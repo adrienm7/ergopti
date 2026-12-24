@@ -252,6 +252,18 @@ helpers.describe("startup reattachment: an ambiguous dispatch", function()
 		end
 	end)
 
+	helpers.it("never takes an unreadable epoch for a real one", function()
+		with_startup(function(f)
+			f.epoch = 1
+			boot(f)
+			f.fire(0.5)
+			local opts = f.arguments.reattach[2]
+			helpers.assert_eq(opts.is_current(), true)
+			f.epoch = Fixture.raises("no epoch")
+			helpers.assert_eq(opts.is_current(), false)
+		end)
+	end)
+
 	helpers.it("stops currency when the epoch or the public gate moves on", function()
 		with_startup(function(f)
 			boot(f)
@@ -262,6 +274,11 @@ helpers.describe("startup reattachment: an ambiguous dispatch", function()
 			f.epoch = 0
 			f.paused = true
 			helpers.assert_eq(opts.is_current(), false)
+			f.paused = false
+			f.epoch = Fixture.raises("no epoch")
+			helpers.assert_eq(opts.is_current(), false, "an unreadable epoch matches none")
+			f.epoch = 0
+			f.paused = true
 			f.paused = false
 			helpers.assert_eq(opts.is_current(), true)
 			f.owner.pause()
@@ -385,6 +402,44 @@ helpers.describe("startup reattachment: the AI switch", function()
 			f.answers["timer.after"] = nil
 			helpers.assert_eq(f.switch.arm(), true)
 			helpers.assert_eq(f.live(), { 0.5 })
+		end)
+	end)
+
+	helpers.it("arms nothing under a pause or a deferred boot", function()
+		for _, close in ipairs({
+			function(f) f.owner.pause() end,
+			function(f)
+				f.paused = true
+				helpers.assert_eq(f.check(), true, "deferred")
+			end,
+		}) do
+			with_startup(function(f)
+				f.state.llm_enabled = false
+				f.boot()
+				f.state.llm_enabled = true
+				close(f)
+				f.take_calls()
+				helpers.assert_eq(f.switch.arm(), false)
+				helpers.assert_eq(f.take_calls(), {})
+			end)
+		end
+	end)
+
+	helpers.it("refuses an arm that a pause re-enters", function()
+		with_startup(function(f)
+			f.state.llm_enabled = false
+			f.boot()
+			f.state.llm_enabled = true
+			local during
+			f.answers["timer.after"] = function(handle)
+				f.answers["timer.after"] = nil
+				during = f.owner.pause()
+				return handle, true
+			end
+			helpers.assert_eq(f.switch.arm(), false)
+			helpers.assert_eq(during, false, "the timer in flight is not settled")
+			helpers.assert_eq(f.live(), {})
+			helpers.assert_eq(f.owner.pause(), true)
 		end)
 	end)
 
@@ -536,6 +591,24 @@ helpers.describe("startup reattachment: a pause", function()
 			f.take_calls()
 			helpers.assert_eq(f.resume(), false)
 			helpers.assert_eq(f.take_calls(), {})
+		end)
+	end)
+
+	helpers.it("reads the session again after a pause that lands inside its read", function()
+		with_startup(function(f)
+			boot(f)
+			f.session = function()
+				f.owner.pause()
+				return '{"log_path":"/tmp/fixture.log"}'
+			end
+			f.fire(0.5)
+			helpers.assert_eq(f.arguments.reattach, nil)
+			f.session = '{"log_path":"/tmp/fixture.log"}'
+			helpers.assert_eq(f.owner.pause(), true)
+			helpers.assert_eq(f.owner.resume(), true)
+			helpers.assert_eq(f.live(), { 0.5 })
+			f.fire(0.5)
+			helpers.assert_eq(f.arguments.reattach[1], { log_path = "/tmp/fixture.log" })
 		end)
 	end)
 
