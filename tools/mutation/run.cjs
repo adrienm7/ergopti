@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Driver Mutation Testing
  * DESCRIPTION:
- * Changes the Lua and AutoHotkey code of a module one small piece at a time and
- * requires the driver's unit tests to notice each change. JavaScript and
- * TypeScript modules use Stryker; this command covers the two languages it
+ * Changes the Lua, AutoHotkey and Python code of a module one small piece at a
+ * time and requires its unit tests to notice each change. JavaScript and
+ * TypeScript modules use Stryker; this command covers the three languages it
  * does not know, with the same rule: 100 %.
  *
  * FEATURES & RATIONALE:
@@ -36,6 +36,7 @@ const { readConfig } = require('./config.cjs');
 const { listMutants, applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
 const { openLuaLane } = require('./lua-lane.cjs');
+const { openPythonLane } = require('./python-lane.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
@@ -109,8 +110,8 @@ function collect(config, files, options) {
 	let mutants = [];
 	for (const [file, lanes] of chosen) {
 		const source = fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
-		const language = { '.lua': 'lua', '.ahk': 'ahk' }[path.extname(file)];
-		if (!language) throw new Error(`${file}: only Lua and AutoHotkey are mutated here`);
+		const language = { '.lua': 'lua', '.ahk': 'ahk', '.py': 'python' }[path.extname(file)];
+		if (!language) throw new Error(`${file}: only Lua, AutoHotkey and Python are mutated here`);
 		const lines = source.split('\n');
 		const paths = twins(file, files);
 		const hash = digest(source).slice(0, 16);
@@ -136,6 +137,13 @@ function collect(config, files, options) {
 		);
 	}
 	return { mutants, total };
+}
+
+/** Opens the lane that runs one language's tests. */
+function openLane(options) {
+	// Wine is asked for only by a module that mutates AutoHotkey.
+	if (options.driver === 'windows') return require('./ahk-lane.cjs').openAhkLane(options);
+	return (options.driver === 'python' ? openPythonLane : openLuaLane)(options);
 }
 
 /** Reuses the verdicts still valid and returns the mutants left to run. */
@@ -165,7 +173,7 @@ async function judge(lane, { mutant, tests }, worker, root) {
 	};
 	write(applyMutant(mutant.source, mutant));
 	try {
-		return await lane.judge(worker, tests, expected);
+		return await lane.judge(worker, tests, expected, mutant);
 	} finally {
 		write(mutant.source);
 	}
@@ -298,11 +306,14 @@ async function main() {
 		for (const name of new Set(mutants.flatMap(({ lanes }) => lanes))) {
 			const own = config.targets.filter(({ lane }) => lane === name);
 			const tests = (file) => own.some((target) => target.tests(file));
-			// Wine is asked for only by a module that mutates AutoHotkey.
-			const lane =
-				name === 'windows'
-					? await require('./ahk-lane.cjs').openAhkLane({ tests, roots: sandboxes.roots })
-					: await openLuaLane({ driver: name, tests, files, roots: sandboxes.roots, cache, each });
+			const lane = await openLane({
+				driver: name,
+				tests,
+				files,
+				roots: sandboxes.roots,
+				cache,
+				each
+			});
 			try {
 				await runLane(name, lane, mutants, context);
 			} finally {

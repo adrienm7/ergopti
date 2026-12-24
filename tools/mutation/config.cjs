@@ -25,7 +25,7 @@ const path = require('node:path');
 const { REPO_ROOT, expand } = require('../lib/repo-paths.cjs');
 
 const CONFIG_SUFFIX = '.mutation.json';
-const LANES = ['linux', 'macos', 'windows'];
+const LANES = ['linux', 'macos', 'windows', 'python'];
 const MIN_REASON = 20;
 
 /** Refuses an object holding another key than the ones listed. */
@@ -59,6 +59,8 @@ function readConfig(file) {
 		const at = `${where} target ${index + 1}`;
 		onlyKeys(target, ['lane', 'mutate', 'tests'], at);
 		if (!LANES.includes(target.lane)) throw new Error(`${at}: unknown lane "${target.lane}"`);
+		// The other lanes own one test folder; Python tests stand all over the repository.
+		if (target.lane === 'python' && !target.tests) throw new Error(`${at}: "tests" is required`);
 		return {
 			lane: target.lane,
 			mutate: matcher(target.mutate, `${at} mutate`),

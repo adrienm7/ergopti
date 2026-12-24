@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Mutation Operators
  * DESCRIPTION:
- * Lists every mutant of a Lua or AutoHotkey source file: one replaced range,
- * its line and the operator that made it.
+ * Lists every mutant of a Lua, AutoHotkey or Python source file: one replaced
+ * range, its line and the operator that made it.
  *
  * FEATURES & RATIONALE:
  * 1. The operators change what the program does: conditions, comparisons,
@@ -19,6 +19,7 @@
 
 'use strict';
 
+const { listPythonMutants } = require('./python-mutants.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const COMPARISONS = {
@@ -262,10 +263,11 @@ function recorder(source, tokens, raw, mutants) {
 /**
  * Lists the mutants of one source file, in source order.
  * @param {string} source File text.
- * @param {'lua'|'ahk'} language Its language.
+ * @param {'lua'|'ahk'|'python'} language Its language.
  * @returns {{start: number, end: number, line: number, endLine: number, original: string, replacement: string, operator: string}[]}
  */
 function listMutants(source, language) {
+	if (language === 'python') return listPythonMutants(source);
 	const rules = LANGUAGES[language];
 	if (!rules) throw new Error(`no mutation operators for ${language}`);
 	const tokens = tokenize(source, language);
