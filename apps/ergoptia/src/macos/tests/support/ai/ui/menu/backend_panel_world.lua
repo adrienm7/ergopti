@@ -1,4 +1,4 @@
---- tests/support/ai/ui/menu/backend/backend_panel_world.lua
+--- tests/support/ai/ui/menu/backend_panel_world.lua
 
 --- ==============================================================================
 --- MODULE: Backend Panel World

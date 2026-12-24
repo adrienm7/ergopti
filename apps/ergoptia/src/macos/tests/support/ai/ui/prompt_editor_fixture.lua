@@ -1,4 +1,4 @@
---- tests/support/ai/ui/prompt_editor/editor_fixture.lua
+--- tests/support/ai/ui/prompt_editor_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Prompt Editor Behaviour Fixture
@@ -52,6 +52,12 @@ function M.with_editor(options, scenario)
 					if state.options.on_log then state.options.on_log(level, message) end
 				end
 			end
+			local callback = logger.callback
+			state.labels = {}
+			logger.callback = function(module_name, label, fn, ...)
+				state.labels[#state.labels + 1] = { module_name, label }
+				return callback(module_name, label, fn, ...)
+			end
 			package.loaded["core.logger.engine.logger"] = logger
 			package.loaded["core.fs.engine.paths"] = {
 				shared = function(relative)
@@ -102,7 +108,7 @@ function M.with_editor(options, scenario)
 					end
 					state.views[#state.views + 1] = view
 					if state.options.before_created then state.options.before_created(view, spec) end
-					state.created_answer = spec.on_webview_created(view)
+					if not state.options.skip_created then state.created_answer = spec.on_webview_created(view) end
 					if state.options.during_show then state.options.during_show(view, spec) end
 					if state.options.no_view then return nil end
 					return view

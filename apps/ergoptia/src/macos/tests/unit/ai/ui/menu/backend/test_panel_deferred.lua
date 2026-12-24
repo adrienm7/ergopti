@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.support.ai.ui.menu.backend.backend_panel_world")
+local World = require("tests.support.ai.ui.menu.backend_panel_world")
 
 local ROW = World.ROW
 

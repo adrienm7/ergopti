@@ -226,9 +226,12 @@ local function spawned(world)
 	return found
 end
 
+-- The helpers still run under the oldest former name of the product.
+local FORMER = require("core.fs.engine.app_dirs").migration.former_macos
+local HELPER_PREFIX = FORMER[#FORMER]
 local HELPER_SWEEPS = {
-	{ "/usr/bin/pkill", { "-f", "ergopti_plus_expander" } },
-	{ "/usr/bin/pkill", { "-f", "ergopti_plus_http_server" } },
+	{ "/usr/bin/pkill", { "-f", HELPER_PREFIX .. "_expander" } },
+	{ "/usr/bin/pkill", { "-f", HELPER_PREFIX .. "_http_server" } },
 }
 
 helpers.describe("AI menu helper sweeps", function()
