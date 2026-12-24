@@ -1,0 +1,103 @@
+// tools/test/mutation/tools/lib/load.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Script Loader With Fakes
+ * DESCRIPTION:
+ * Compiles one tool from the tree the test sits in, in this context (so a
+ * mutation run can switch its mutants on), with fake `require`, `process`,
+ * `console` and globals, and hands back its exports and its unexported main().
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { createRequire } = require('node:module');
+
+const TOOLS = path.resolve(__dirname, '../../../..');
+
+/**
+ * A stand-in for `process` that records what the script writes.
+ * @param {object} [fields] argv, platform, env and the like.
+ * @returns {object}
+ */
+function fakeProcess(fields = {}) {
+	const out = [];
+	const err = [];
+	const handlers = {};
+	return {
+		argv: ['node', 'script'],
+		env: { ...process.env },
+		platform: process.platform,
+		arch: process.arch,
+		pid: 4242,
+		execPath: '/fake/node',
+		hrtime: process.hrtime,
+		exitCode: undefined,
+		stdout: { write: (text) => out.push(text) },
+		stderr: { write: (text) => err.push(text) },
+		on: (name, handler) => (handlers[name] = handler),
+		exit: (code) => {
+			throw new Error(`exit ${code}`);
+		},
+		out,
+		err,
+		handlers,
+		...fields
+	};
+}
+
+/**
+ * Loads a script below tools/.
+ * @param {string} relative Path below tools/.
+ * @param {{stubs?: object, process?: object, isMain?: boolean, globals?: object}} [options]
+ *   `stubs` answers require() by specifier; `isMain` makes `require.main === module`;
+ *   `globals` shadows names such as console, fetch or setTimeout.
+ * @returns {{exports: object, main: Function|undefined, process: object, logs: any[][], errors: any[][], filename: string}}
+ */
+function load(relative, { stubs = {}, process: proc, isMain = false, globals = {} } = {}) {
+	const filename = path.join(TOOLS, relative);
+	const real = createRequire(filename);
+	const module = { exports: {} };
+	const logs = [];
+	const errors = [];
+	const fake = (name) => (Object.hasOwn(stubs, name) ? stubs[name] : real(name));
+	fake.main = isMain ? module : {};
+	const names = {
+		exports: module.exports,
+		require: fake,
+		module,
+		__filename: filename,
+		__dirname: path.dirname(filename),
+		process: proc || fakeProcess(),
+		console: {
+			log: (...args) => logs.push(args),
+			error: (...args) => errors.push(args)
+		},
+		...globals
+	};
+	const source = fs.readFileSync(filename, 'utf8').replace(/^#!.*/, '');
+	const body = `${source}\n;return typeof main === 'function' ? main : undefined;`;
+	const run = vm.compileFunction(body, Object.keys(names), { filename });
+	const main = run(...Object.values(names));
+	return { exports: module.exports, main, process: names.process, logs, errors, filename };
+}
+
+/**
+ * Waits until a condition holds, a few milliseconds at a time.
+ * @param {() => boolean} ready
+ * @param {number} [limit] Longest wait in ms.
+ * @returns {Promise<void>}
+ */
+async function until(ready, limit = 1000) {
+	const end = Date.now() + limit;
+	while (!ready()) {
+		if (Date.now() > end) throw new Error('The awaited condition never held.');
+		await new Promise((resolve) => setTimeout(resolve, 2));
+	}
+}
+
+module.exports = { TOOLS, fakeProcess, load, until };
