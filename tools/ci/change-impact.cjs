@@ -72,7 +72,7 @@ const SITE_CHAIN_JOBS = Object.freeze([
 ]);
 // The names a persisted plan field keeps, below publication-plan's bound.
 const MAX_CARRIED = 3500;
-// Past this many guarded path names, every guarded file counts as read by every lane.
+// Past this many guarded files, the site chain counts as reading every one of them.
 const MAX_GUARDED_NAMES = 1500;
 
 // ==================================================
@@ -686,29 +686,34 @@ function quotedReadPattern(name) {
 	return quotes + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(/[^"\']*)?' + quotes;
 }
 
+/** A path and every folder above it, the longest first. */
+function prefixesOf(name) {
+	const prefixes = [name];
+	for (let cut = name.lastIndexOf('/'); cut > 0; cut = name.lastIndexOf('/', cut - 1))
+		prefixes.push(name.slice(0, cut));
+	return prefixes;
+}
+
 /**
- * The quoted strings of a source line that read one of the spellings: the
- * spelling itself or a path below it, between two identical quotes, as
- * quotedReadPattern matches them.
- * @param {string} line One source line.
+ * The quoted strings of a source text that read one of the spellings: the
+ * spelling itself or a path below it, between two identical quotes on one
+ * line, as quotedReadPattern matches them.
+ * @param {string} text Source text.
  * @param {Set<string>} spellings The names and manifest ids looked for.
  * @returns {string[]} Each such string, without its quotes.
  */
-function quotedReadsOf(line, spellings) {
+function quotedReadsOf(text, spellings) {
 	const reads = [];
-	const quote = /["']/g;
-	const starts = [];
-	for (let match = quote.exec(line); match; match = quote.exec(line)) starts.push(match.index);
-	for (let i = 0; i + 1 < starts.length; i++) {
-		if (line[starts[i]] !== line[starts[i + 1]]) continue;
-		const text = line.slice(starts[i] + 1, starts[i + 1]);
-		const parts = text.split('/');
-		for (let k = parts.length; k > 0; k--) {
-			if (spellings.has(parts.slice(0, k).join('/'))) {
-				reads.push(text);
-				break;
-			}
+	const quote = /["'\n]/g;
+	let start = -1;
+	let opening = '';
+	for (let match = quote.exec(text); match; match = quote.exec(text)) {
+		if (match[0] === opening && opening !== '\n') {
+			const read = text.slice(start + 1, match.index);
+			if (prefixesOf(read).some((name) => spellings.has(name))) reads.push(read);
 		}
+		start = match.index;
+		opening = match[0];
 	}
 	return reads;
 }
@@ -767,36 +772,26 @@ function readerLanes(reader) {
 function quotedReadPort(files) {
 	const names = [...new Set(files.flatMap(namesOf))];
 	if (names.length === 0) return () => false;
-	// git grep slows down sharply past a few thousand patterns: a change that
-	// large counts as read by every lane rather than stall the plan.
-	if (names.length > MAX_GUARDED_NAMES) return () => true;
 	const ids = idsByPath();
-	const spellings = names.flatMap((name) => [name, ...(ids.get(name) || [])]);
+	const spelled = new Set(names.flatMap((name) => [name, ...(ids.get(name) || [])]));
 	const roots = [
 		...LANES.map((lane) => APP + '/' + lane),
 		APP + '/_shared',
 		rel('packages'),
 		...LANES.map((lane) => rel('github.workflows', 'ci-' + lane + '.yml'))
 	];
-	// A fixed-string grep for the opening quote and each spelling stays fast
-	// with thousands of patterns, where one extended regular expression per
-	// spelling made git grep run for hours on a restructure-sized change; the
-	// quoted strings of each hit line are then matched exactly in JS.
-	const patternFile = path.join(os.tmpdir(), 'change-impact-' + process.pid + '.txt');
-	fs.writeFileSync(
-		patternFile,
-		spellings.flatMap((name) => ['"' + name, "'" + name]).join('\n') + '\n',
-		'utf8'
-	);
+	// The grep looks for how the spellings start, in one pattern, and each hit
+	// line's quoted strings are then looked up exactly. One pattern per spelling took
+	// git grep six minutes on a change of 1,336 files (2026-12-24).
+	const starts = new Set([...spelled].map((name) => escaped(/^\.?[^/.]*/.exec(name)[0])));
 	let output = '';
 	try {
 		output = git([
 			'grep',
 			'-I',
 			'-z',
-			'-F',
-			'-f',
-			patternFile,
+			'-E',
+			'["\'](' + [...starts].join('|') + ')',
 			'--',
 			...roots,
 			':(exclude,glob)**/*.md',
@@ -804,25 +799,25 @@ function quotedReadPort(files) {
 		]);
 	} catch (error) {
 		if (error.status !== 1) throw error;
-	} finally {
-		fs.rmSync(patternFile, { force: true });
 	}
-	const spelled = new Set(spellings);
-	const reads = [];
+	const laneReads = new Map();
 	for (const line of output.split('\n')) {
 		const nul = line.indexOf('\0');
 		if (nul < 0) continue;
-		const lanes = readerLanes(line.slice(0, nul));
-		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) reads.push({ read, ...lanes });
+		const { lanes, shared } = readerLanes(line.slice(0, nul));
+		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) {
+			// A read counts for the path it names and for every folder above it.
+			for (const name of prefixesOf(read)) {
+				if (!laneReads.has(name)) laneReads.set(name, new Set());
+				for (const lane of lanes) laneReads.get(name).add(lane + (shared ? ':shared' : ''));
+			}
+		}
 	}
-	const under = (name, read) => read === name || read.startsWith(name + '/');
 	return (name, lane, shared = true) =>
-		reads.some(
-			(entry) =>
-				entry.lanes.includes(lane) &&
-				(shared || !entry.shared) &&
-				(under(name, entry.read) || (ids.get(name) || []).some((id) => under(id, entry.read)))
-		);
+		[name, ...(ids.get(name) || [])].some((spelling) => {
+			const reads = laneReads.get(spelling);
+			return (reads?.has(lane) || (shared && reads?.has(lane + ':shared'))) === true;
+		});
 }
 
 /**

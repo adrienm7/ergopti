@@ -268,14 +268,15 @@ checks++;
 	assert.deepEqual(Impact.quotedReadsOf(`f('x', "a.md")`, spellings), ['a.md']);
 	checks++;
 }
-// A change too large to grep counts as read by every lane, never as read by none.
+// A change of thousands of files is read as exactly as a small one: past 1,500 names the
+// port used to answer "read by every lane", and below that it took minutes.
 {
-	const many = Array.from(
-		{ length: Impact.MAX_GUARDED_NAMES + 1 },
-		(_, i) => `${rel('docs')}/many/${i}.md`
-	);
-	const named = Impact.quotedReadPort(many);
-	assert.equal(named(`${rel('docs')}/many/0.md`, 'linux', false), true);
+	const many = Array.from({ length: 5000 }, (_, i) => `${rel('docs')}/many/${i}.md`);
+	const read = rel('ergoptia.shared', 'ai/data/managed_ollama_bootstrap.json');
+	const named = Impact.quotedReadPort([...many, read]);
+	assert.equal(named(many[0], 'windows'), false, 'no driver reads this file');
+	assert.equal(named(read, 'macos', false), true, 'the macOS driver reads this one');
+	assert.equal(named(read, 'windows', false), false, 'the Windows driver does not');
 	checks++;
 }
 // Tools a script names: tools/ paths, manifest placeholders, relative requires, __dirname joins.
