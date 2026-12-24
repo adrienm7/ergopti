@@ -2,7 +2,7 @@
 type: article
 slug: how-to-move-from-karabiner-elements
 locale: fr
-translates: 'e0ddd8586d2e'
+translates: 'c4d0e84ef036'
 title: Que deviennent les règles Karabiner avec Ergoptia ?
 summary: 'Sur Mac, Ergoptia se sert de Karabiner-Elements pour ses propres tap-holds : il reste donc installé. Ergoptia lit les règles et cite celles que ses réglages peuvent reproduire. Les autres restent dans Karabiner-Elements, sur des touches qu’Ergoptia n’utilise pas.'
 description: 'Ergoptia avec Karabiner-Elements : les règles que ses réglages reproduisent, celles qui restent dans Karabiner, et comment éviter deux règles sur une touche.'
@@ -30,8 +30,9 @@ Ergoptia cite chaque règle et ne change rien d’elle-même. Le rapport est dé
 - Une touche qui fait une chose maintenue et une autre pressée seule, comme Verr. Maj qui
   donne Contrôle par un appui long et Échap par un appui bref.
 
-Cela vaut seulement pour les touches qu’Ergoptia connaît : Verr. Maj, Espace, Entrée, les
-modificateurs et quelques autres, jamais une lettre.
+Le rapport ne porte que sur les touches qu’Ergoptia règle pour tous les claviers : Verr.
+Maj, Espace, Entrée, les modificateurs et quelques autres, jamais une lettre. Pour changer
+une lettre sur un seul clavier, il faut choisir ce clavier dans le menu Tap-Holds.
 
 ## Quelles règles restent dans Karabiner ?
 

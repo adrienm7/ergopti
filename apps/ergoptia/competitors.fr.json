@@ -173,8 +173,10 @@
 	"Works with any keyboard, and is set from a menu.": "Fonctionne avec tous les claviers et se règle depuis un menu.",
 	"The same settings on Windows, macOS and Linux, free and open source.": "Les mêmes réglages sur Windows, macOS et Linux, gratuits et libres.",
 	"Text expansion, corrections and typing statistics come in the same app.": "Abréviations, corrections et statistiques de frappe dans la même application.",
-	"Only the keys around the letters can change, not the letters.": "Seules les touches autour des lettres peuvent changer, pas les lettres.",
 	"One navigation layer, where other tools allow as many as needed.": "Une seule couche de navigation, là où d’autres outils en acceptent autant que voulu.",
 	"A tap-hold cannot differ from one application to another.": "Un tap-hold ne peut pas changer d’une application à l’autre.",
-	"Better use of the thumbs and of Caps Lock, without writing a file.": "Mieux utiliser les pouces et Verr. Maj, sans écrire de fichier."
+	"Better use of the thumbs and of Caps Lock, without writing a file.": "Mieux utiliser les pouces et Verr. Maj, sans écrire de fichier.",
+	"On all keyboards at once, only the keys around the letters can change.": "Pour tous les claviers à la fois, seules les touches autour des lettres peuvent changer.",
+	"On Windows, one keyboard cannot have settings of its own.": "Sur Windows, un clavier ne peut pas avoir ses propres réglages.",
+	"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.": "Sur macOS et Linux, toute touche d’un clavier choisi peut faire autre chose, lettres comprises."
 }

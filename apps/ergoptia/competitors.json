@@ -4,8 +4,8 @@
 		{
 			"key": "key-remapping",
 			"support": "partial",
-			"fact": "Changes a fixed set of keys: Escape, Tab, Caps Lock, Space, Enter, Backspace, Delete and the modifiers.",
-			"source": "{docs}/guides/import/kanata.md"
+			"fact": "On all keyboards at once, a fixed set of keys: Escape, Tab, Caps Lock, Space, Enter, Backspace, Delete and the modifiers. On one chosen keyboard, any key, on macOS and Linux.",
+			"source": "{ergoptia.shared}/tap_hold/data/SCHEMA.md"
 		},
 		{
 			"key": "tap-hold",
@@ -15,9 +15,9 @@
 		},
 		{
 			"key": "home-row-mods",
-			"support": "no",
-			"fact": "No tap-hold on letter keys.",
-			"source": "{docs}/guides/import/kanata.md"
+			"support": "partial",
+			"fact": "On one chosen keyboard, a letter can hold a modifier, on macOS and Linux; there is no opposite-hand rule.",
+			"source": "{ergoptia.shared}/tap_hold/data/SCHEMA.md"
 		},
 		{
 			"key": "layers",
@@ -48,11 +48,13 @@
 		"description": "Tap-holds and a navigation layer inside {@app}, our own app.",
 		"strengths": [
 			"Works with any keyboard, and is set from a menu.",
+			"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.",
 			"The same settings on Windows, macOS and Linux, free and open source.",
 			"Text expansion, corrections and typing statistics come in the same app."
 		],
 		"weaknesses": [
-			"Only the keys around the letters can change, not the letters.",
+			"On all keyboards at once, only the keys around the letters can change.",
+			"On Windows, one keyboard cannot have settings of its own.",
 			"One navigation layer, where other tools allow as many as needed.",
 			"A tap-hold cannot differ from one application to another."
 		],

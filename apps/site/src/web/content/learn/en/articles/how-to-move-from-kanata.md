@@ -3,7 +3,7 @@ type: article
 slug: how-to-move-from-kanata
 locale: en
 title: Should you move from Kanata to Ergoptia?
-summary: Often not. Kanata changes any key, letters included, and allows as many layers as you want. Ergoptia only sets the keys around the letters and one navigation layer. It suits people who use Kanata for Caps Lock, Space or the thumbs.
+summary: Often not. Kanata changes any key and allows as many layers as you want. Ergoptia sets the keys around the letters, any key of one chosen keyboard on macOS and Linux, and one navigation layer. It suits people who use Kanata for Caps Lock, Space or the thumbs.
 description: 'Kanata or Ergoptia: what Ergoptia can take over from a .kbd file, what it cannot, and who should keep Kanata.'
 sources:
   - title: Import remaps from Kanata
@@ -55,8 +55,9 @@ Nothing is changed for you. The report is described in
 
 ## What would you lose?
 
-- [Modifiers on the letters](article:what-are-home-row-mods), and every other change on
-  a letter.
+- [Modifiers on the letters](article:what-are-home-row-mods) that work well at speed.
+  On macOS and Linux, a letter can hold a modifier on one chosen keyboard, without a
+  rule for each hand. On Windows, no letter can change.
 - [Layers](article:what-are-keyboard-layers) other than navigation.
 - Macros, and keys pressed together to do something else.
 

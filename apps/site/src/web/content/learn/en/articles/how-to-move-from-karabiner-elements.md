@@ -51,8 +51,9 @@ changes nothing by itself. The report is described in
 - A key that does one thing when held and another when pressed alone, such as Caps Lock
   that is Control when held and Escape alone.
 
-Only on the keys Ergoptia knows: Caps Lock, Space, Enter, the modifiers and a few
-others, never a letter.
+The report covers only the keys Ergoptia sets on every keyboard: Caps Lock, Space, Enter,
+the modifiers and a few others, never a letter. To change a letter on one keyboard,
+choose that keyboard in the Tap-Holds menu.
 
 ## Which rules stay in Karabiner?
 

@@ -49016,11 +49016,13 @@
 			"description": "Tap-holds and a navigation layer inside Ergoptia, our own app.",
 			"strengths": [
 				"Works with any keyboard, and is set from a menu.",
+				"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.",
 				"The same settings on Windows, macOS and Linux, free and open source.",
 				"Text expansion, corrections and typing statistics come in the same app."
 			],
 			"weaknesses": [
-				"Only the keys around the letters can change, not the letters.",
+				"On all keyboards at once, only the keys around the letters can change.",
+				"On Windows, one keyboard cannot have settings of its own.",
 				"One navigation layer, where other tools allow as many as needed.",
 				"A tap-hold cannot differ from one application to another."
 			],
@@ -49036,7 +49038,7 @@
 				},
 				{
 					"key": "home-row-mods",
-					"support": "no"
+					"support": "partial"
 				},
 				{
 					"key": "layers",
@@ -49816,6 +49818,9 @@
 			"On Linux under Wayland, its rules per application do not work.": "Sous Linux avec Wayland, ses règles par application ne fonctionnent pas.",
 			"On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.": "Sur Windows, Win+L verrouille la session avant que Kanata puisse agir ; le problème signalé a été fermé, sans correction prévue.",
 			"On Windows, nothing expands inside a word.": "Sur Windows, rien n’est remplacé à l’intérieur d’un mot.",
+			"On Windows, one keyboard cannot have settings of its own.": "Sur Windows, un clavier ne peut pas avoir ses propres réglages.",
+			"On all keyboards at once, only the keys around the letters can change.": "Pour tous les claviers à la fois, seules les touches autour des lettres peuvent changer.",
+			"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.": "Sur macOS et Linux, toute touche d’un clavier choisi peut faire autre chose, lettres comprises.",
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
 			"One cross-platform config format for layers and tap-hold.": "Un seul format de configuration sur tous les systèmes, pour les couches et le tap-hold.",
@@ -49831,7 +49836,6 @@
 			"One script can expand text, change keys and automate windows.": "Un même script peut remplacer du texte, changer des touches et piloter des fenêtres.",
 			"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.": "Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.",
 			"Only a macOS bundle is recorded in the research.": "Nos recherches n’ont relevé qu’un paquet pour macOS.",
-			"Only the keys around the letters can change, not the letters.": "Seules les touches autour des lettres peuvent changer, pas les lettres.",
 			"Open source, with French alternative layouts built in, Ergopti among them.": "Libre, avec des dispositions françaises alternatives intégrées, dont Ergopti.",
 			"Optimisation method annex": "Annexe sur la méthode d’optimisation",
 			"Optimizing a layout with several layers, for German or English.": "Optimiser une disposition à plusieurs couches, pour l’allemand ou l’anglais.",
