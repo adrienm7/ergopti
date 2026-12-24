@@ -156,17 +156,7 @@ jobs:
         run: npm ci
 
       - name: Install the authenticated AutoHotkey runtime
-        shell: pwsh
-        run: |
-          $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
-          $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
-          $archive = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime.zip'
-          Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
-          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -cne $contract.runtime.sha256) { throw 'AutoHotkey archive digest mismatch.' }
-          $directory = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime'
-          Expand-Archive -LiteralPath $archive -DestinationPath $directory
-          "ERGOPTI_AHK_EXE=$(Join-Path $directory 'AutoHotkey64.exe')" >> $env:GITHUB_ENV
+        uses: ./.github/actions/install-autohotkey
 
       - name: Keep a dump of any driver that crashes
         shell: pwsh
@@ -362,17 +352,7 @@ jobs:
           cache: 'npm'
 
       - name: Install the authenticated AutoHotkey runtime
-        shell: pwsh
-        run: |
-          $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
-          $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
-          $archive = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime.zip'
-          Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
-          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -cne $contract.runtime.sha256) { throw 'AutoHotkey archive digest mismatch.' }
-          $directory = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime'
-          Expand-Archive -LiteralPath $archive -DestinationPath $directory
-          "ERGOPTI_AHK_EXE=$(Join-Path $directory 'AutoHotkey64.exe')" >> $env:GITHUB_ENV
+        uses: ./.github/actions/install-autohotkey
 
       - name: Checkout the baseline
         if: matrix.tree == 'baseline'

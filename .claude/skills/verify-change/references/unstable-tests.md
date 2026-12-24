@@ -21,7 +21,9 @@ unseeded randomness; its counts only go down. Judge a cost by counting the work,
 or by a ratio on the same machine (`TestCostRatio`, `tools/test/lib/cost-ratio.cjs`).
 
 Every night `unstable-tests.yml` does this for the four suites on `dev` and names
-what varied in its summary. The seed it prints replays the same rounds here.
+what varied in its summary. The seed it prints replays the same rounds here. It also
+reloads the Windows driver on a real Windows while a key is pressed, with slow keys:
+one press lost turns it red, and its trace says where that press went.
 
 A test gives back what it takes, also when it fails: one failure that kept the
 configuration barrier turned twenty later tests red, and which ones depended on

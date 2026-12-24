@@ -434,11 +434,13 @@ assert.deepEqual(Reload.parseArgs(['--reloads=2', '--every=120']), {
 	compiled: false,
 	slowKeys: false,
 	trace: false,
+	noLoss: false,
 	wine: false
 });
 assert.equal(Reload.parseArgs(['--prepared']).prepared, true);
 assert.equal(Reload.parseArgs(['--trace']).trace, true);
 assert.equal(Reload.parseArgs(['--slow-keys']).slowKeys, true);
+assert.equal(Reload.parseArgs(['--no-loss']).noLoss, true);
 assert(Report.servesAtTheEnd('c 1 113\nc 2 232\nc 3 113\n'), 'served up to its own end');
 assert(!Report.servesAtTheEnd('c 1 113\nc 2 232\n' + 'c 3 113\n'.repeat(9)), 'held for good');
 for (const wrong of [['--reloads=0'], ['--every=5000'], ['x']])

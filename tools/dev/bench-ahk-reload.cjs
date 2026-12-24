@@ -16,15 +16,16 @@
  *    which are the reload being measured.
  * 3. The key is one the Ergopti emulation changes, so « served » needs the hook
  *    and the layout. A key held back while the old driver exits is counted lost.
- * 4. Report only. It takes the keyboard of its session: quit the installed
+ * 4. Report only, unless --no-loss. It takes the keyboard of its session: quit the installed
  *    driver first, and run it on a machine nobody types on.
  *
- * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--prepared] [--compiled] [--slow-keys] [--trace] [--wine]
+ * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--prepared] [--compiled] [--slow-keys] [--trace] [--no-loss] [--wine]
  *   --every is the pause between two presses, in ms.
  *   --prepared turns script.prepared_reload on: the next driver boots beside this one.
  *   --compiled reloads the driver as users run it, one executable: ERGOPTI_AHK2EXE names
  *   the compiler and ERGOPTI_STATIC_BUNDLE the archive that build_static_bundle.py writes.
  *   --slow-keys makes each key take 100 ms, as on a PC short of processor.
+ *   --no-loss fails when a press came out nowhere.
  *   --trace says what the drivers did with the keys around each lost press.
  *   ERGOPTI_AHK_EXE names AutoHotkey64.exe when it is not installed by default.
  * ==============================================================================
@@ -86,7 +87,7 @@ const SHOWN_LINE = 200;
 const SHOWN_STAGES = 15;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
-const FLAGS = ['--prepared', '--compiled', '--slow-keys', '--trace', '--wine'];
+const FLAGS = ['--prepared', '--compiled', '--slow-keys', '--trace', '--no-loss', '--wine'];
 const COMPILE_TIMEOUT_MS = 300_000;
 const BUNDLE_MODULE = 'core/lifecycle/engine/bundle.ahk';
 // The statement that reveals the driver's tray icon.
@@ -102,7 +103,7 @@ const WINE_REFUSES = [
 /**
  * Reads the command line.
  * @param {string[]} args The arguments after the script name.
- * @returns {{reloads: number, every: number, prepared: boolean, compiled: boolean, slowKeys: boolean, trace: boolean, wine: boolean}}
+ * @returns {{reloads: number, every: number, prepared: boolean, compiled: boolean, slowKeys: boolean, trace: boolean, noLoss: boolean, wine: boolean}}
  */
 function parseArgs(args) {
 	const options = { reloads: DEFAULT_RELOADS, every: DEFAULT_PRESS_MS };
@@ -112,7 +113,7 @@ function parseArgs(args) {
 		if (name && Number(value) >= 1 && Number(value) <= limits[name]) options[name] = Number(value);
 		else if (!FLAGS.includes(arg))
 			throw new Error(
-				`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--prepared] [--compiled] [--slow-keys] [--trace] [--wine]`
+				`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--prepared] [--compiled] [--slow-keys] [--trace] [--no-loss] [--wine]`
 			);
 	}
 	const given = (name) => args.includes(`--${name}`);
@@ -122,6 +123,7 @@ function parseArgs(args) {
 		compiled: given('compiled'),
 		slowKeys: given('slow-keys'),
 		trace: given('trace'),
+		noLoss: given('no-loss'),
 		wine: given('wine')
 	};
 }
@@ -376,7 +378,9 @@ async function main() {
 	if (options.trace)
 		for (const loss of describeLosses(typed, trace))
 			console.log(`A press came out nowhere:\n${loss}`);
-	console.log(`Presses lost: ${lostPresses(typed).length} in ${gaps.length} reloads.`);
+	const lost = lostPresses(typed).length;
+	console.log(`Presses lost: ${lost} in ${gaps.length} reloads.`);
+	if (options.noLoss && lost > 0) process.exitCode = 1;
 	const stages = Map.groupBy(readStages(log), ([stage]) => stage);
 	console.log('The longest stages of these boots, median:');
 	[...stages]
