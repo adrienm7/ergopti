@@ -1,0 +1,138 @@
+{
+	"title": "Colemak vs Dvorak: which one to learn?",
+	"description": "Colemak rolls, Dvorak alternates. Their scores in English, how far each is from QWERTY, shortcuts and systems: what decides between the two.",
+	"heading": "Colemak or Dvorak: which one to learn?",
+	"lead": "Nearly level in English. Colemak is closer to QWERTY and keeps its shortcuts; Dvorak makes the hands take turns.",
+	"choose": {
+		"title": "Two ways to type.",
+		"lead": "The feel under the fingers separates them more than the score does.",
+		"items": {
+			"colemak": [
+				"To come from QWERTY: {kept.qwerty.colemak} letters stay put, against {kept.qwerty.dvorak} with Dvorak.",
+				"To keep undo, cut, copy and paste in the left hand.",
+				"For rolls: two keys of one hand in a single movement toward the index."
+			],
+			"dvorak": [
+				"For hands that alternate: {en.alternation.dvorak} of three-letter runs, against {en.alternation.colemak}.",
+				"For a slightly better average in English: {average.dvorak.en}, against {average.colemak.en}.",
+				"For a layout that has been in every version of Windows for a long time."
+			]
+		}
+	},
+	"facts": {
+		"kept": {
+			"colemak": "{kept.qwerty.colemak} of {kept.letters}",
+			"dvorak": "{kept.qwerty.dvorak} of {kept.letters}"
+		},
+		"shortcuts": {
+			"colemak": "Yes",
+			"dvorak": "No"
+		},
+		"windows": {
+			"colemak": "Recent Windows 11 only",
+			"dvorak": "Yes"
+		},
+		"year": {
+			"colemak": "{quoted.colemak_year}",
+			"dvorak": "{quoted.patent}"
+		}
+	},
+	"uses": {
+		"title": "Where they part ways.",
+		"lead": "The same goal, comfort in English, and two opposite answers.",
+		"items": {
+			"english": {
+				"verdict": "Dvorak, by very little",
+				"text": "The two are level on {ahead.level.en} of our {ahead.texts.en} English texts; Dvorak leads on the others, film subtitles and short sentences. Colemak answers with about half as many pairs on one finger, {en.sfb.colemak} against {en.sfb.dvorak}. Its fingers also travel less: {en.distance.colemak} per character, against {en.distance.dvorak}."
+			},
+			"learning": {
+				"verdict": "Colemak, from QWERTY",
+				"text": "Colemak’s site counts {quoted.colemak_moved} keys that move from QWERTY, of which {quoted.colemak_hands} change hands. For Dvorak it counts {quoted.dvorak_moved} and {quoted.dvorak_hands}. For someone who has never typed with all fingers, this advantage disappears."
+			},
+			"shortcuts": {
+				"verdict": "Colemak",
+				"text": "Z, X, C and V do not move at all on Colemak. On Dvorak, C, V and Z are on the right. Q and W also stay in place on Colemak, which avoids closing a window by mistake while learning."
+			},
+			"code": {
+				"verdict": "Colemak, for familiar signs",
+				"text": "Colemak leaves the brackets, the slash and the quote where QWERTY has them; only the semicolon moves. Dvorak rearranges most of them. We scored no text of code, so this is about habit, not comfort."
+			},
+			"systems": {
+				"verdict": "Dvorak, on older Windows",
+				"text": "macOS and Linux include both. Windows has had Dvorak for a long time, and Colemak only since a late update of Windows 11; before that, a driver is needed."
+			},
+			"french": {
+				"verdict": "Colemak, but neither fits",
+				"text": "Colemak averages {average.colemak.fr} in French, against {average.dvorak.fr}. Neither can type an accent as it is, which rules both out for daily French."
+			}
+		}
+	},
+	"sides": {
+		"title": "Rolls or alternation.",
+		"lead": "On our English Wikipedia sample.",
+		"items": {
+			"colemak": {
+				"strong": [
+					"Few pairs on one finger: {en.sfb.colemak}, about half of Dvorak’s {en.sfb.dvorak}.",
+					"More inward rolls: {en.roll_in.colemak} of pairs, against {en.roll_in.dvorak}.",
+					"Lighter little fingers: {en.pinky_load.colemak} of the keys, against {en.pinky_load.dvorak}."
+				],
+				"weak": [
+					"One hand changes direction often: {en.redirect.colemak} of three-letter runs, against {en.redirect.dvorak}.",
+					"D and H are in the middle of the keyboard, a sideways reach for the index. Colemak‑DH was made to fix that."
+				]
+			},
+			"dvorak": {
+				"strong": [
+					"A steady rhythm, with a change of hand for most letters.",
+					"Fewer sideways reaches: {en.lsb.dvorak} of pairs, against {en.lsb.colemak}.",
+					"Fewer pairs for the little finger and its neighbor: {en.pinky_ring.dvorak}, against {en.pinky_ring.colemak}."
+				],
+				"weak": [
+					"L and S share the right little finger, and they often meet in English.",
+					"Nothing of QWERTY is left, neither letters nor shortcuts."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Close scores, opposite hands.",
+		"lead": "Both stand far above QWERTY’s {reference.en}; the measures below show how each gets there."
+	},
+	"boards": {
+		"title": "Same home-row idea, different neighbors.",
+		"lead": "A frame marks the {kept.each_other} letters they share.",
+		"note": "Colemak puts A R S T under the left hand and N E I O under the right: vowels and consonants mix, and the fingers roll. Dvorak keeps all the vowels on the left, and the hands answer each other."
+	},
+	"story": {
+		"title": "The second one replies to the first.",
+		"text": [
+			"Dvorak dates from the {quoted.dvorak_decade} and starts from a blank page. Shai Coleman released Colemak in {quoted.colemak_year}, after finding Dvorak too hard to learn for people who know QWERTY.",
+			"The name itself nods to Dvorak. Its author sorted ideas by hand and with comparison tools, and accepted a constraint Dvorak had refused: to move as little as possible."
+		]
+	},
+	"questions": {
+		"title": "Before choosing.",
+		"items": [
+			{
+				"question": "Which one is easier on the hands?",
+				"answer": "Our measures disagree: Colemak wins on single fingers and distance, Dvorak on sideways reaches and changes of direction. We found no medical study that compares them."
+			},
+			{
+				"question": "Is Dvorak better for someone starting from zero?",
+				"answer": "The main advantage of Colemak is then gone, except for the shortcuts. Trying both for an hour in a browser says more than a score."
+			},
+			{
+				"question": "Can QWERTY still be typed afterwards?",
+				"answer": "Many people keep both, with practice. Colemak leaves the two closer, which can help or confuse."
+			},
+			{
+				"question": "What about Colemak‑DH?",
+				"answer": "It is Colemak with D and H moved off the middle columns. It has a page of its own here."
+			}
+		]
+	},
+	"sources": {
+		"title": "Pages behind these lines."
+	}
+}

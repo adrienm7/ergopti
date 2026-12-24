@@ -1,0 +1,147 @@
+{
+	"title": "AZERTY ou AZERTY Afnor : qu’est-ce qui change vraiment ?",
+	"description": "L’AZERTY de l’Afnor garde toutes les lettres et déplace les signes : majuscules accentuées, guillemets, point. Ses gains, ses limites et où le trouver.",
+	"heading": "AZERTY ou AZERTY Afnor : qu’est-ce qui change ?",
+	"lead": "Les lettres sont les mêmes. La version de l’Afnor facilite un français correct ; l’ancienne correspond à ce qui est gravé sur les touches.",
+	"choose": {
+		"title": "Une affaire de signes.",
+		"lead": "Aucune ne ménage les doigts : seuls la ponctuation, les accents et les symboles diffèrent.",
+		"items": {
+			"azerty": [
+				"Pour suivre les gravures : presque tous les claviers vendus en France la montrent.",
+				"Pour ne rien changer au travail ou sur un ordinateur prêté.",
+				"Pour taper $ et le guillemet droit d’une seule touche, dans du code."
+			],
+			"azerty-afnor": [
+				"Pour É, È, À et Ç en majuscules, directement au clavier.",
+				"Pour « », œ, æ, le tiret et l’apostrophe courbe, que demande un français soigné.",
+				"Pour un point sans Maj."
+			]
+		}
+	},
+	"facts": {
+		"kept_azerty": {
+			"azerty": "Toutes",
+			"azerty-afnor": "Toutes"
+		},
+		"capitals": {
+			"azerty": "Non",
+			"azerty-afnor": "Oui, avec AltGr et Maj"
+		},
+		"punctuation": {
+			"azerty": "Non",
+			"azerty-afnor": "Oui"
+		},
+		"characters": {
+			"azerty": "{fr.distinct_chars.azerty}",
+			"azerty-afnor": "{fr.distinct_chars.azerty-afnor}"
+		},
+		"standard": {
+			"azerty": "Non",
+			"azerty-afnor": "NF Z71-300, en {quoted.norm_year}"
+		},
+		"windows": {
+			"azerty": "Oui",
+			"azerty-afnor": "Windows 11 récent seulement"
+		},
+		"printed": {
+			"azerty": "Presque partout",
+			"azerty-afnor": "Rarement"
+		}
+	},
+	"uses": {
+		"title": "Tâche par tâche.",
+		"lead": "Les mêmes mains, avec d’autres signes autour.",
+		"items": {
+			"french": {
+				"verdict": "AZERTY Afnor",
+				"text": "Maj ou AltGr sert pour {fr.modifier_usage.azerty-afnor} des caractères d’un texte français, contre {fr.modifier_usage.azerty}. Le point y est pour beaucoup. Le confort, lui, ne bouge pas : les deux moyennes sont à égalité, vers {average.azerty-afnor.fr}, sous les {reference.fr} de QWERTY."
+			},
+			"accents": {
+				"verdict": "AZERTY Afnor, clairement",
+				"text": "Sur l’AZERTY habituel de Windows, É ou Ç demande un code chiffré ou une correction automatique. La version Afnor les met sur la touche de la minuscule. Les guillemets français se tapent sans rien tenir, œ et æ avec AltGr, et des touches mortes couvrent les autres langues d’Europe."
+			},
+			"code": {
+				"verdict": "L’ancien AZERTY, un peu",
+				"text": "Le dollar, le guillemet droit et le tiret bas demandent maintenant Maj ou AltGr. L’accent grave seul devient une touche morte. En échange, @ et la barre oblique sont directs. Sur {keys.symbols} symboles de code, l’ancien en donne {keys.azerty.base} sans rien tenir, et le nouveau {keys.azerty-afnor.base}."
+			},
+			"learning": {
+				"verdict": "L’ancien AZERTY",
+				"text": "L’Afnor annonce {quoted.norm_kept} % de places connues conservées. Les lettres et les chiffres ne bougent pas : la frappe continue aussitôt. Les signes demandent un peu de temps, surtout quand les gravures disent autre chose."
+			},
+			"systems": {
+				"verdict": "L’ancien AZERTY",
+				"text": "L’ancien est dans tous les systèmes. Celui de l’Afnor est dans Linux et dans les dernières versions de Windows 11, sous le nom « Français (Standard, AZERTY) ». Pour macOS, nous n’avons trouvé qu’un fichier à installer."
+			}
+		}
+	},
+	"sides": {
+		"title": "Atouts et limites.",
+		"lead": "Pour le français, avec la version Windows de l’ancien AZERTY.",
+		"items": {
+			"azerty": {
+				"strong": [
+					"Aucune explication à donner : tout le monde le connaît en France.",
+					"Les gravures, l’écran et les modes d’emploi disent la même chose."
+				],
+				"weak": [
+					"Un français correct est hors de portée : pas de É, pas de « », pas de œ.",
+					"Le point coûte un Maj, alors que c’est l’un des signes les plus tapés.",
+					"Ses places varient d’un système à l’autre, faute de norme."
+				]
+			},
+			"azerty-afnor": {
+				"strong": [
+					"La première norme de clavier pour le français, après une enquête publique de plus de {quoted.norm_comments} commentaires.",
+					"Des signes placés par le calcul, sur plus de {quoted.norm_corpus} milliards de caractères de texte.",
+					"Les mêmes caractères que le bépo de la norme, langues régionales comprises."
+				],
+				"weak": [
+					"La partie fatigante reste : un même doigt tape {fr.sfb.azerty-afnor} des paires de lettres, comme avant.",
+					"Les claviers gravés pour elle sont difficiles à trouver, et il n’y a pas de certification.",
+					"Des habitudes cassent, à commencer par @, $ et les parenthèses."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Mêmes lettres, même charge.",
+		"lead": "Ce qui sépare les deux colonnes vient des signes et des accents seulement. QWERTY vaut {reference.fr}."
+	},
+	"boards": {
+		"title": "Le changement est autour des lettres.",
+		"lead": "Les {kept.each_other} lettres ont toutes un cadre : aucune n’a bougé.",
+		"note": "La rangée du haut montre la différence : à é è ê d’abord, puis les parenthèses et les guillemets par paires. En bas, le point prend la touche de la virgule."
+	},
+	"story": {
+		"title": "Une norme, après un siècle sans norme.",
+		"text": [
+			"En {quoted.norm_asked}, le ministère de la Culture constate qu’un clavier vendu en France rend presque impossible un français correct, et demande une norme à l’Afnor. Deux exigences s’y croisent : ne rien changer, et tout changer.",
+			"La réponse, publiée en {quoted.norm_year}, contient deux dispositions : cet AZERTY amélioré et le bépo. Des chercheurs ont placé les signes avec un optimiseur, après avoir chronométré des frappes. La norme note elle-même que les lettres de l’AZERTY sont liées à des risques pour les muscles."
+		]
+	},
+	"questions": {
+		"title": "En pratique.",
+		"items": [
+			{
+				"question": "Le nouvel AZERTY est-il obligatoire ?",
+				"answer": "Non. La norme est volontaire, pour les fabricants comme pour les utilisateurs."
+			},
+			{
+				"question": "Fonctionne-t-il avec un clavier ordinaire ?",
+				"answer": "Oui, une disposition est un logiciel. Les gravures des signes seront simplement fausses, ce qui compte peu pour qui tape sans regarder."
+			},
+			{
+				"question": "Est-il meilleur pour les mains ?",
+				"answer": "Non, ou à peine. Une disposition qui déplace les lettres, comme le bépo ou {@layout}, c’est autre chose."
+			},
+			{
+				"question": "Comment y tape-t-on les majuscules accentuées ?",
+				"answer": "Avec AltGr et Maj, sur la touche de la minuscule : é donne É. Le Ç se trouve sur la touche C."
+			}
+		]
+	},
+	"sources": {
+		"title": "La norme, le ministère et la presse."
+	}
+}
