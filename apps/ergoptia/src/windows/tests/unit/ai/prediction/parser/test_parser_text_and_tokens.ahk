@@ -1,4 +1,4 @@
-﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_parser_text_and_tokens.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/parser/test_parser_text_and_tokens.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Parser Text Cleanup, Tokens and Diff

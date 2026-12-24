@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_bridge_buffer_edits.ahk
+﻿; tests/unit/ai/prediction/bridge/test_bridge_buffer_edits.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Bridge Buffer Edits and Output Admission

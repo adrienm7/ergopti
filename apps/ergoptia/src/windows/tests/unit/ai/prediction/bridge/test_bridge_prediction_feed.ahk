@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_bridge_prediction_feed.ahk
+﻿; tests/unit/ai/prediction/bridge/test_bridge_prediction_feed.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Bridge Prediction Feed

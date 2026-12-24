@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_parser_caret_and_empty_labels.ahk
+﻿; tests/unit/ai/prediction/parser/test_parser_caret_and_empty_labels.ahk
 
 ; ==============================================================================
 ; MODULE: Parser Caret Spacing And Empty Labels

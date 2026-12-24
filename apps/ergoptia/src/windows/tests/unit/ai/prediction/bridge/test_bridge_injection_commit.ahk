@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_bridge_injection_commit.ahk
+﻿; tests/unit/ai/prediction/bridge/test_bridge_injection_commit.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Bridge Injection Transaction

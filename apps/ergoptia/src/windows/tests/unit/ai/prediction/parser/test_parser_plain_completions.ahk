@@ -1,4 +1,4 @@
-﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/test_parser_plain_completions.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/ai/prediction/parser/test_parser_plain_completions.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Parser Plain Completions and Response Slots

@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/prediction/test_bridge_agent_feed.ahk
+﻿; tests/unit/ai/prediction/bridge/test_bridge_agent_feed.ahk
 
 ; ==============================================================================
 ; MODULE: LLM Bridge Agent Feed and User Activity
