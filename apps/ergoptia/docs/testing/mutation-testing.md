@@ -118,3 +118,28 @@ npm run test:mutation-drivers -- tools/mutation/modules/shared-dictionary.mutati
   without running the code.
 - The AutoHotkey lane runs under Wine (skill `verify-change`, section 1b) and
   takes several seconds per mutant.
+
+## The Node scripts of the tools
+
+The lane `node` of the same command covers the scripts of `tools/`, whose
+checks are plain scripts Stryker judges far too slowly.
+
+```bash
+npm run test:mutation-drivers -- <name>.mutation.json --check-ceiling=20
+```
+
+- Each check that names a mutated file, directly or through other scripts, runs
+  once under V8 coverage; a mutant then runs only the checks that execute its
+  place, the quickest first. This coverage is kept for every configuration while
+  the scripts a check executes are unchanged. A `tests` list makes the first run
+  shorter.
+- A test file of the tests folder counts before it is registered in a suite.
+- A mutant is served by a module hook, so a check that only reads the source
+  cannot kill it. It is written to the sandbox's disk only for a check that
+  executes the script without loading it.
+- A check longer than `--check-ceiling` (20 seconds by default), one that must
+  run alone and one that is red without any mutant are left out. A survivor whose
+  file such a check could reach says so (`[2 checks not run]`, `unrun` in the
+  report): its verdict is not the whole suite's.
+- The checks run without credentials and behind a closed proxy, in a copy of the
+  repository without a remote.
