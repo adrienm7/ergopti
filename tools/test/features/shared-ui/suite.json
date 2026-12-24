@@ -1434,6 +1434,54 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-personal-info-editor-page.cjs"],
 			"repro": "node tools/test/test-mutation-personal-info-editor-page.cjs"
+		},
+		{
+			"id": "mutation-download-window-actions",
+			"ordinal": 1040,
+			"name": "Download Window Operations Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-download-window-actions.cjs"],
+			"repro": "node tools/test/test-mutation-download-window-actions.cjs"
+		},
+		{
+			"id": "mutation-download-window-network",
+			"ordinal": 1041,
+			"name": "Managed Download Failure Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-download-window-network.cjs"],
+			"repro": "node tools/test/test-mutation-download-window-network.cjs"
+		},
+		{
+			"id": "mutation-download-window-progress",
+			"ordinal": 1042,
+			"name": "Download Window Progress Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-download-window-progress.cjs"],
+			"repro": "node tools/test/test-mutation-download-window-progress.cjs"
+		},
+		{
+			"id": "mutation-prompt-editor-autocomplete",
+			"ordinal": 1043,
+			"name": "Prompt Editor Autocomplete Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-prompt-editor-autocomplete.cjs"],
+			"repro": "node tools/test/test-mutation-prompt-editor-autocomplete.cjs"
+		},
+		{
+			"id": "mutation-prompt-editor-editing",
+			"ordinal": 1044,
+			"name": "Prompt Editor Editing Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-prompt-editor-editing.cjs"],
+			"repro": "node tools/test/test-mutation-prompt-editor-editing.cjs"
+		},
+		{
+			"id": "mutation-prompt-editor-host",
+			"ordinal": 1045,
+			"name": "Prompt Editor Host Contract Behaviour",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-prompt-editor-host.cjs"],
+			"repro": "node tools/test/test-mutation-prompt-editor-host.cjs"
 		}
 	]
 }
