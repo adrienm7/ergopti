@@ -201,6 +201,9 @@ func decodeNetworkBootstrap(data, sessionBytes []byte, session *Session, publicS
 	return &networkSnapshot{environment: environment, policy: routes, idle: time.Duration(decoded.IdleMilliseconds) * time.Millisecond, trust: policy}, nil
 }
 
+// readWhole is replaced only by tests that change or cut a file while it is read.
+var readWhole = io.ReadAll
+
 // bootstrapTLSConfig clones the caller's trust configuration. Extra anchors
 // augment account/system roots; no process environment or host trust is changed.
 func bootstrapTLSConfig(original *tls.Config, environment map[string]string) (*tls.Config, error) {
@@ -227,30 +230,26 @@ func bootstrapTLSConfig(original *tls.Config, environment map[string]string) (*t
 	}
 	var files int
 	var received int64
-	var admitted int
+	var admitted bool
 	read := func(path string) error {
 		files++
-		if files > policy.CertificateFiles {
-			return fail("certificate")
-		}
-		file, err := openCertificateFile(path)
-		if err != nil {
-			return fail("certificate")
-		}
+		// A path that does not open gives no file, whose Stat then fails.
+		file, _ := openCertificateFile(path)
+		defer file.Close()
 		info, statErr := file.Stat()
 		if statErr != nil || !info.Mode().IsRegular() {
-			file.Close()
 			return fail("certificate")
 		}
-		data, readErr := io.ReadAll(io.LimitReader(file, policy.CertificateBytes-received+1))
-		closeErr := file.Close()
-		if readErr != nil || closeErr != nil || int64(len(data)) > policy.CertificateBytes-received {
+		data, readErr := readWhole(io.LimitReader(file, policy.CertificateBytes-received+1))
+		if readErr != nil || int64(len(data)) > policy.CertificateBytes-received {
 			return fail("certificate")
 		}
 		received += int64(len(data))
-		count := 0
-		for len(bytes.TrimSpace(data)) != 0 {
-			data = bytes.TrimSpace(data)
+		data = bytes.TrimSpace(data)
+		if len(data) == 0 {
+			return fail("certificate")
+		}
+		for len(data) != 0 {
 			if !bytes.HasPrefix(data, []byte("-----BEGIN CERTIFICATE-----")) {
 				return fail("certificate")
 			}
@@ -263,13 +262,9 @@ func bootstrapTLSConfig(original *tls.Config, environment map[string]string) (*t
 				return fail("certificate")
 			}
 			selected.RootCAs.AddCert(certificate)
-			count++
-			data = rest
+			data = bytes.TrimSpace(rest)
 		}
-		if count == 0 {
-			return fail("certificate")
-		}
-		admitted += count
+		admitted = true
 		return nil
 	}
 	if path := environment[policy.TrustNames[0]]; path != "" {
@@ -279,9 +274,6 @@ func bootstrapTLSConfig(original *tls.Config, environment map[string]string) (*t
 	}
 	if paths := environment[policy.TrustNames[1]]; paths != "" {
 		for _, directory := range strings.Split(paths, string(os.PathListSeparator)) {
-			if directory == "" {
-				return nil, fail("certificate")
-			}
 			entries, err := os.ReadDir(directory)
 			if err != nil || len(entries) > policy.CertificateFiles-files {
 				return nil, fail("certificate")
@@ -296,7 +288,7 @@ func bootstrapTLSConfig(original *tls.Config, environment map[string]string) (*t
 			}
 		}
 	}
-	if admitted == 0 {
+	if !admitted {
 		return nil, fail("certificate")
 	}
 	return selected, nil

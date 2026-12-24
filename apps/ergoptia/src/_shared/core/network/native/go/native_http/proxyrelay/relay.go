@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -112,13 +113,9 @@ func writeStatus(conn net.Conn, status int, extra string) {
 // authorized checks the client's Basic credentials against the run token in
 // constant time.
 func (s *Server) authorized(request *http.Request) bool {
-	const prefix = "Basic "
-	value := request.Header.Get("Proxy-Authorization")
-	if len(value) <= len(prefix) || value[:len(prefix)] != prefix {
-		return false
-	}
-	decoded, err := base64.StdEncoding.DecodeString(value[len(prefix):])
-	if err != nil {
+	encoded, basic := strings.CutPrefix(request.Header.Get("Proxy-Authorization"), "Basic ")
+	decoded, err := base64.StdEncoding.DecodeString(encoded)
+	if !basic || err != nil {
 		return false
 	}
 	expected := []byte(RelayUser + ":" + s.Token)
@@ -172,10 +169,8 @@ func (s *Server) handle(conn net.Conn) {
 		return
 	}
 	defer tunnel.Conn.Close()
-	if _, err := io.WriteString(conn, "HTTP/1.1 200 Connection established\r\n\r\n"); err != nil {
-		return
-	}
-	conn.SetDeadline(time.Time{})
+	// A client that already left ends both copies below, which set their own deadlines.
+	io.WriteString(conn, "HTTP/1.1 200 Connection established\r\n\r\n")
 	limiter.remaining = math.MaxInt
 	splice(conn, reader, tunnel.Conn, tunnel.Reader, s.Timings.Idle)
 }

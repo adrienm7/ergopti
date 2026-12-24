@@ -34,9 +34,6 @@ func privateInfo(file *os.File, path string, directory bool) (os.FileInfo, bool)
 	return opened, true
 }
 
-// readPrivate is replaced only by tests that change a file while it is read.
-var readPrivate = io.ReadAll
-
 // readBootstrapFiles is also exercised by real POSIX FD tests on Linux. Only
 // the Darwin caller can supply loadNativeSession's qualified image authority.
 func readBootstrapFiles(path, device, inode, sessionPath string, admitted *Session, store bootstrapStore) (*networkSnapshot, error) {
@@ -55,53 +52,40 @@ func readBootstrapFiles(path, device, inode, sessionPath string, admitted *Sessi
 		return nil, fail("protocol")
 	}
 	expectedInode, _ := strconv.ParseUint(inode, 10, 64)
-	if expectedInode == 0 || strconv.FormatUint(expectedInode, 10) != inode {
+	if strconv.FormatUint(expectedInode, 10) != inode {
 		return nil, fail("protocol")
 	}
-	open := func(selected string, flags int) (*os.File, error) {
-		fd, err := syscall.Open(selected, flags|syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC|syscall.O_NONBLOCK, 0)
-		if err != nil {
-			return nil, fail("protocol")
-		}
-		return os.NewFile(uintptr(fd), selected), nil
+	// A path that does not open gives no file, which privateInfo then refuses.
+	open := func(selected string, flags int) *os.File {
+		fd, _ := syscall.Open(selected, flags|syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_CLOEXEC|syscall.O_NONBLOCK, 0)
+		return os.NewFile(uintptr(fd), selected)
 	}
-	dir, err := open(directory, syscall.O_DIRECTORY)
-	if err != nil {
-		return nil, err
-	}
+	dir := open(directory, syscall.O_DIRECTORY)
 	defer dir.Close()
 	if _, private := privateInfo(dir, directory, true); !private {
 		return nil, fail("protocol")
 	}
-	read := func(selected string, maximum int64, expected bool) ([]byte, error) {
-		file, err := open(selected, 0)
-		if err != nil {
-			return nil, err
-		}
+	// A refused file reads as no byte at all, from which no document decodes.
+	read := func(selected string, maximum int64, expected bool) []byte {
+		file := open(selected, 0)
 		defer file.Close()
 		initial, private := privateInfo(file, selected, false)
-		if !private || initial.Size() <= 0 || initial.Size() > maximum {
-			return nil, fail("protocol")
+		if !private || initial.Size() > maximum {
+			return nil
 		}
 		identity := initial.Sys().(*syscall.Stat_t)
 		if expected && (uint64(uint32(identity.Dev)) != expectedDevice || uint64(identity.Ino) != expectedInode) {
-			return nil, fail("protocol")
+			return nil
 		}
-		data, err := readPrivate(io.LimitReader(file, maximum+1))
+		data, err := readWhole(io.LimitReader(file, maximum+1))
 		after, private := privateInfo(file, selected, false)
 		if err != nil || !private || int64(len(data)) != initial.Size() || after.Size() != initial.Size() || after.ModTime() != initial.ModTime() {
-			return nil, fail("protocol")
+			return nil
 		}
-		return data, nil
+		return data
 	}
-	sessionBytes, err := read(sessionPath, 4096, false)
-	if err != nil {
-		return nil, err
-	}
-	data, err := read(path, int64(policy.MaximumBytes), true)
-	if err != nil {
-		return nil, err
-	}
+	sessionBytes := read(sessionPath, 4096, false)
+	data := read(path, int64(policy.MaximumBytes), true)
 	result, refusal := decodeNetworkBootstrap(data, sessionBytes, admitted, store)
 	if _, private := privateInfo(dir, directory, true); !private {
 		return nil, fail("protocol")

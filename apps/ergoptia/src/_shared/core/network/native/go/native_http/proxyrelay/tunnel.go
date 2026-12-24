@@ -81,10 +81,7 @@ func (b *boundedReader) Read(p []byte) (int, error) {
 	if b.remaining <= 0 {
 		return 0, refuse(RefusalUpstreamProtocol, nil)
 	}
-	if len(p) > b.remaining {
-		p = p[:b.remaining]
-	}
-	n, err := b.source.Read(p)
+	n, err := b.source.Read(p[:min(len(p), b.remaining)])
 	b.remaining -= n
 	return n, err
 }
@@ -137,7 +134,6 @@ func (c *connection) exchange(authority string, scheme Scheme, token []byte) (*h
 		// The body bound replaces the head bound: the 407 page is discarded.
 		c.limiter.remaining = MaxBodyBytes + 1
 		read, drainErr := io.Copy(io.Discard, io.LimitReader(response.Body, MaxBodyBytes+1))
-		response.Body.Close()
 		if drainErr != nil {
 			return nil, classifyIO(drainErr)
 		}

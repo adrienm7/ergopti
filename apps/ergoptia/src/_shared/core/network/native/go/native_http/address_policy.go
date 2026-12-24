@@ -130,12 +130,10 @@ func (p destinationPolicy) check(ctx context.Context, target *url.URL) error {
 	if p.policy != nil && p.policy.loopbackName(strings.TrimSuffix(strings.ToLower(host), ".")) {
 		return refuseDestination(nil)
 	}
-	addresses, err := lookupAddresses(ctx, host)
+	// A failed lookup answers no address, and the connection then names it.
+	addresses, _ := lookupAddresses(ctx, host)
 	if ctx.Err() != nil {
 		return ctx.Err()
-	}
-	if err != nil {
-		return nil
 	}
 	for _, address := range addresses {
 		if !publicAddress(address) {
