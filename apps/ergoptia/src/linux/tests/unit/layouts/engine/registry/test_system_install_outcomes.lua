@@ -42,11 +42,14 @@ end
 
 local function declared_layouts()
 	helpers.it("asks install.sh for the variant and the form each layout names", function()
+		-- Sorted: the base layout, its ANSI form, the plus layout, its ANSI form.
+		local base, base_ansi, plus, plus_ansi = (table.unpack or unpack)(SystemInstall.ids())
+		helpers.assert_eq({ base_ansi, plus_ansi }, { base .. "_ansi", plus .. "_ansi" })
 		for _, case in ipairs({
-			{ "ergopti", { "--variant", "ergopti", "--python", PYTHON, "--activate-only" } },
-			{ "ergopti_ansi", { "--variant", "ergopti", "--ansi", "--python", PYTHON, "--activate-only" } },
-			{ "ergopti_plus", { "--variant", "ergopti_plus", "--python", PYTHON, "--activate-only" } },
-			{ "ergopti_plus_ansi", { "--variant", "ergopti_plus", "--ansi", "--python", PYTHON, "--activate-only" } },
+			{ base, { "--variant", base, "--python", PYTHON, "--activate-only" } },
+			{ base_ansi, { "--variant", base, "--ansi", "--python", PYTHON, "--activate-only" } },
+			{ plus, { "--variant", plus, "--python", PYTHON, "--activate-only" } },
+			{ plus_ansi, { "--variant", plus, "--ansi", "--python", PYTHON, "--activate-only" } },
 		}) do
 			local args = SystemInstall.script_args(SCRIPT, SystemInstall.LAYOUTS[case[1]], "clean", PYTHON, "--activate-only")
 			local asked = {}

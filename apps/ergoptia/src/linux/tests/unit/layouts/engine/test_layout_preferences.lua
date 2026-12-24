@@ -175,10 +175,10 @@ local function emulation_reads()
 			game_chat_vision = { 500 } }) do
 			helpers.assert_eq(read[name](Preferences[name]()), expected, name)
 			stage.read = nil
-			local given = read[name](Preferences[name]({ layout = { ergopti_variant = "ergopti_plus", ergopti_base = false,
+			local given = read[name](Preferences[name]({ layout = { emulated_layout = "bepo", ergopti_base = false,
 				game_keys = "physical", game_chat_resync_key = "KeyY", game_chat_vision_interval_ms = 1000 } }))
 			helpers.assert_nil(stage.read, name .. ": the file is not read again")
-			helpers.assert_eq(given, ({ settings = { "ergopti_plus", false }, game_keys = { "physical" }, game_chat = { "KeyY" },
+			helpers.assert_eq(given, ({ settings = { "bepo", false }, game_keys = { "physical" }, game_chat = { "KeyY" },
 				game_chat_vision = { 1000 } })[name], name)
 		end
 		helpers.assert_eq({ Preferences.switch("layout.ergopti_base"), Preferences.switch("layout.ergopti_alt_gr") },
