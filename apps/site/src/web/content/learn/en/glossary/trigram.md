@@ -44,7 +44,7 @@ There are far more distinct trigrams than bigrams. genkey's documentation says
 trigram calculations slow generation a lot, so it can use only the most common
 ones.
 
-Ergopti's analyser counts character trigrams up to line breaks and tabs, then
+Ergopti's analyzer counts character trigrams up to line breaks and tabs, then
 rebuilds key trigrams from them. It sorts them into inward and outward
 three-key rolls, alternation, redirects, mixed rolls and same-finger
 trigrams.

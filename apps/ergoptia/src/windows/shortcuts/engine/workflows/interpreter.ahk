@@ -17,9 +17,9 @@
 ; 2. Errors are never silent: a failed effect, an unknown variable or a
 ;    refused shell step ends the run with a closed run reason and the dotted
 ;    path of the step (3.then.2), which the notice names.
-; 3. Shell steps: a workflow the user made or edited runs them; an imported
-;    one (origin "import") stops at its first shell step until the editor
-;    approved its shell digest (maintainer decision of 2026-11-25).
+; 3. Commands and programs: a workflow the user made or edited runs them; an
+;    imported one (origin "import") stops at the first until the editor
+;    approved their digest (maintainer decision of 2026-11-25).
 ; 4. A bounded run: every executed step counts toward limits.run_steps_max.
 ; ==============================================================================
 
@@ -70,11 +70,11 @@ class WorkflowRun {
 			this.RunReasons[Reason] := true
 		Workflow := Options["workflow"]
 		this.Workflow := Workflow
-		this.Digest := WorkflowShellDigest(Workflow)
+		this.Digest := WorkflowShellDigest(Workflow, this.Catalogue)
 		Approved := Options.Get("approved_digest", "")
-		; A workflow the user made or edited runs its shell steps; an imported one
-		; only once its shell digest was approved in the editor.
-		this.ShellApproved := Workflow["origin"] !== "import"
+		; A workflow the user made or edited runs its commands and programs; an
+		; imported one only once their digest was approved in the editor.
+		this.Approved := Workflow["origin"] !== "import"
 			|| (this.Digest != "" && (Approved is String) && Approved == this.Digest)
 		this.Variables := Map()
 		for Name, Value in Options.Get("variables", Map())
@@ -220,11 +220,12 @@ class WorkflowRun {
 				return Map("op", "probe", "condition", Condition, "path", Path, "kind", "if",
 					"deadline_ms", this.TimeoutOf("if"))
 			}
-			if Kind == "shell" && !this.ShellApproved
+			if !this.Approved && WorkflowNeedsApproval(Step, this.Catalogue)
 				return this.Finish("failed", "shell_not_approved", Path, Kind)
 			Effect := Map("op", Kind, "path", Path, "kind", Kind)
 			Deadline := this.TimeoutOf(Kind)
-			if Deadline != ""
+			; The steps of the workflow it runs have their own deadlines.
+			if Deadline != "" && !(Kind == "run_action" && Step["action"] == this.Catalogue["workflow_action"])
 				Effect["deadline_ms"] := Deadline
 			for Name, Value in Step
 				if Name !== "kind" && Name !== "note"

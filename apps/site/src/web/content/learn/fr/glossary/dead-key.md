@@ -2,7 +2,7 @@
 type: term
 slug: dead-key
 locale: fr
-translates: '475df2c9a341'
+translates: 'ba1101fa935a'
 title: Touche morte
 term: Touche morte
 aliases: [touche d’accent, touche muette, dead key, non-spacing key]
@@ -32,5 +32,9 @@ Une disposition peut placer des touches mortes à n’importe quel
 des touches, puisqu’une seule touche d’accent sert à toutes les voyelles. En
 contrepartie, chaque lettre accentuée demande un appui de plus, et le résultat
 surprend quand on voulait seulement l’accent.
+
+Le billet [Touches mortes, 1DFH et accents
+directs](post:dead-keys-1dfh-and-direct-accents) compare ce choix aux autres solutions
+des dispositions françaises.
 
 ::demo{name="dead-key-demo"}

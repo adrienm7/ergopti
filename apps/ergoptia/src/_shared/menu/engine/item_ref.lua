@@ -24,12 +24,18 @@
 ---    renderer tags every row it builds) and calls its own action: the same
 ---    handler, click gate and reload hold as a click. A greyed row refuses
 ---    with its tooltip, the translated reason the tray shows.
---- 6. Pure Lua with no driver dependency; the grammar vectors in
+--- 6. A row drawn once per entry (a hotstring category, a prompt profile) is
+---    named with « @<entry> » after the row: the stable key of the entry, then
+---    the one of the entry inside it, « / » between them (menu/engine/rows/
+---    row_entries.lua). A list row names its list. Without an entry, a row
+---    drawn twice is refused, since the reference cannot say which one.
+--- 7. Pure Lua with no driver dependency; the grammar vectors in
 ---    _shared/tests/corpus/menu/menu_item_ref_vectors.json are replayed by
 ---    both Lua suites and the AutoHotkey port (menu/engine/item_ref.ahk).
 --- ==============================================================================
 
 local ClickIntent = require("menu.engine.click_intent")
+local RowEntries = require("menu.engine.rows.row_entries")
 
 local M = {}
 
@@ -69,7 +75,7 @@ M.ERRORS = {
 --- Closed refusal codes of a valid reference that cannot run here and now.
 --- Each has the locale key `menu_command.refused.<code>`; a greyed row names
 --- its own reason instead.
-M.REFUSALS = { "hidden", "not_shown", "per_entry", "greyed" }
+M.REFUSALS = { "hidden", "not_shown", "per_entry", "entry_gone", "greyed" }
 
 
 
@@ -82,7 +88,7 @@ M.REFUSALS = { "hidden", "not_shown", "per_entry", "greyed" }
 
 --- Splits a reference into its parts, syntax only.
 --- @param text any The reference.
---- @return table|nil ref { menu_key, row, mode|nil, value|nil }
+--- @return table|nil ref { menu_key, row, entry|nil, mode|nil, value|nil }
 --- @return string|nil code "syntax" when refused.
 function M.parse(text)
 	if type(text) ~= "string" or #text == 0 or #text > M.max_ref_bytes() or text:find("%c") then
@@ -103,8 +109,10 @@ function M.parse(text)
 			return nil, "syntax"
 		end
 	end
-	if not row:match("^[A-Za-z0-9_][A-Za-z0-9_.]*$") then return nil, "syntax" end
-	return { menu_key = menu_key, row = row, mode = mode, value = value }
+	local name, entry = row:match("^([^@]+)@([%w_.%%/-]+)$")
+	name = name or row
+	if not name:match("^[A-Za-z0-9_][A-Za-z0-9_.]*$") then return nil, "syntax" end
+	return { menu_key = menu_key, row = name, entry = entry, mode = mode, value = value }
 end
 
 --- The tag of the row a parsed reference names: its menu key and row, plus
@@ -115,6 +123,26 @@ function M.row_key(ref)
 	local key = ref.menu_key .. "/" .. ref.row
 	if ref.value ~= nil then key = key .. "=" .. ref.value end
 	return key
+end
+
+--- A row tag that also names the entry it was drawn for.
+--- @param tag string « menu_key/row », with « =value » for one choice.
+--- @param entry string|nil The entry path.
+--- @return string key
+local function entry_key(tag, entry)
+	if entry == nil then return tag end
+	local row, value = tag:match("^([^=]*)(.*)$")
+	return row .. "@" .. entry .. value
+end
+
+--- The entry path of a row: the entries of the rows above it, then its own.
+--- @param parent string|nil
+--- @param row table
+--- @return string|nil
+local function entry_path(parent, row)
+	local own = RowEntries.of(row)
+	if own == nil then return parent end
+	return parent == nil and own or parent .. RowEntries.SEPARATOR .. own
 end
 
 
@@ -174,8 +202,13 @@ function M.resolve(root, platform, text)
 		if visible == nil and other.unavailable == "grey" then item = other end
 	end
 	local kind = item.type
-	if not M.BINDABLE_TYPES[kind] then return nil, "not_bindable" end
-	if M.SWITCH_TYPES[kind] then
+	-- A list has no row of its own: one of its entries is a switch or a command,
+	-- which only the tray knows, so its mode is checked when it runs.
+	local listed = kind == "list" and ref.entry ~= nil
+	if not M.BINDABLE_TYPES[kind] and not listed then return nil, "not_bindable" end
+	if listed then
+		if ref.value ~= nil then return nil, "value_forbidden" end
+	elseif M.SWITCH_TYPES[kind] then
 		if ref.value ~= nil then return nil, "value_forbidden" end
 		if ref.mode == nil then return nil, "mode_required" end
 	elseif kind == "choice" then
@@ -235,20 +268,22 @@ end
 --- @param items table Built tree, each row { title, fn, menu, checked, disabled, tooltip }.
 --- @param tag_of function row -> tag string|nil (the renderer's row_ref).
 --- @param key string Row tag looked for.
+--- @param entry string|nil The entry it must be drawn for, nil for any.
 --- @return table rows
-function M.find_rows(items, tag_of, key)
+function M.find_rows(items, tag_of, key, entry)
 	local found, seen = {}, {}
-	local function walk(rows)
+	local function walk(rows, path)
 		if type(rows) ~= "table" or seen[rows] then return end
 		seen[rows] = true
 		for _, row in ipairs(rows) do
 			if type(row) == "table" then
-				if tag_of(row) == key then found[#found + 1] = row end
-				walk(row.menu)
+				local at = entry_path(path, row)
+				if tag_of(row) == key and (entry == nil or at == entry) then found[#found + 1] = row end
+				walk(row.menu, at)
 			end
 		end
 	end
-	walk(items)
+	walk(items, nil)
 	return found
 end
 
@@ -261,14 +296,17 @@ function M.run(items, tag_of, resolved)
 	if not resolved.available then
 		return { status = "refused", reason_key = resolved.reason_key }
 	end
-	local rows = M.find_rows(items, tag_of, resolved.key)
+	local entry = resolved.ref.entry
+	local rows = M.find_rows(items, tag_of, resolved.key, entry)
 	if #rows == 0 and resolved.value ~= nil then
 		-- A greyed choice row keeps its label and drops its values: its own tag
 		-- carries the reason.
-		rows = M.find_rows(items, tag_of, resolved.ref.menu_key .. "/" .. resolved.ref.row)
+		rows = M.find_rows(items, tag_of, resolved.ref.menu_key .. "/" .. resolved.ref.row, entry)
 		if #rows == 1 and rows[1].disabled ~= true then rows = {} end
 	end
-	if #rows == 0 then return { status = "refused", reason_key = "menu_command.refused.not_shown" } end
+	if #rows == 0 then
+		return { status = "refused", reason_key = entry and "menu_command.refused.entry_gone" or "menu_command.refused.not_shown" }
+	end
 	if #rows > 1 then return { status = "refused", reason_key = "menu_command.refused.per_entry" } end
 	local row = rows[1]
 	if row.disabled == true or type(row.fn) ~= "function" then
@@ -278,8 +316,11 @@ function M.run(items, tag_of, resolved)
 		return { status = "refused", reason_key = "menu_command.refused.greyed" }
 	end
 	local mode = resolved.mode
+	if resolved.type == "list" and (mode ~= nil) ~= RowEntries.is_switch(row) then
+		return { status = "refused", reason_key = mode and "menu_command.error.mode_forbidden" or "menu_command.error.mode_required" }
+	end
 	if mode == "on" or mode == "off" then
-		if row.checked == (mode == "on") then return { status = "already" } end
+		if (row.checked == true) == (mode == "on") then return { status = "already" } end
 	elseif resolved.type == "choice" and row.checked == true then
 		return { status = "already" }
 	end
@@ -288,8 +329,8 @@ end
 
 --- Every row of a published tree a reference can name, as a tree mirroring
 --- the menu: its order, its labels and its submenus. A row drawn more than
---- once (one per file, profile or key) is left out: a reference cannot say
---- which entry it means.
+--- once is named with its entry; one whose entry has no stable key is left out,
+--- as a reference cannot say which it means.
 --- @param items table|nil Published tree.
 --- @param tag_of function row -> tag string|nil.
 --- @param resolve function text -> resolved|nil, code (the renderer's resolve_menu_ref).
@@ -298,18 +339,27 @@ end
 ---   check, toggle or feature row (`type`) takes « :on », « :off » or « :toggle ».
 function M.picker_tree(items, tag_of, resolve)
 	local counts, seen = {}, {}
-	local function count(rows)
+	local function count(rows, path)
 		if type(rows) ~= "table" or seen[rows] then return end
 		seen[rows] = true
 		for _, row in ipairs(rows) do
 			if type(row) == "table" then
-				local tag = tag_of(row)
+				local tag, at = tag_of(row), entry_path(path, row)
 				if tag then counts[tag] = (counts[tag] or 0) + 1 end
-				count(row.menu)
+				if tag and at then counts[entry_key(tag, at)] = (counts[entry_key(tag, at)] or 0) + 1 end
+				count(row.menu, at)
 			end
 		end
 	end
-	count(items)
+	count(items, nil)
+	-- The one name of a row that no other row has, nil without one: with its
+	-- entry when it was drawn for one, even if it is the only one today.
+	local function name_of(row, path)
+		local tag = tag_of(row)
+		if tag == nil then return nil end
+		local name = entry_key(tag, path)
+		return counts[name] == 1 and #name <= M.max_ref_bytes() and name or nil
+	end
 	local function kind_of(tag)
 		if tag:find("=", 1, true) then return "choice" end
 		local resolved, code = resolve(tag)
@@ -319,17 +369,21 @@ function M.picker_tree(items, tag_of, resolve)
 		return nil
 	end
 	local active = {}
-	local function build(rows)
+	local function build(rows, path)
 		local nodes = {}
 		if type(rows) ~= "table" or active[rows] then return nodes end
 		active[rows] = true
 		for _, row in ipairs(rows) do
 			if type(row) == "table" and row.title ~= "-" then
 				local label = ClickIntent.title_text(row.title)
-				local tag = tag_of(row)
-				local kind = tag and counts[tag] == 1 and kind_of(tag) or nil
+				local at = entry_path(path, row)
+				local tag = name_of(row, at)
+				local kind = tag and kind_of(tag) or nil
+				if kind == "list" then
+					kind = type(row.menu) ~= "table" and (RowEntries.is_switch(row) and "check" or "command") or nil
+				end
 				if kind == "choices" or (kind == nil and type(row.menu) == "table") then
-					local children = build(row.menu)
+					local children = build(row.menu, at)
 					if #children > 0 then nodes[#nodes + 1] = { label = label, children = children } end
 				elseif kind ~= nil then
 					local resolved = kind == "switch" and resolve(tag .. ":toggle") or nil
@@ -342,7 +396,7 @@ function M.picker_tree(items, tag_of, resolve)
 		active[rows] = nil
 		return nodes
 	end
-	return build(items)
+	return build(items, nil)
 end
 
 --- The rows of a picker tree as one list, each labelled with its menu path.

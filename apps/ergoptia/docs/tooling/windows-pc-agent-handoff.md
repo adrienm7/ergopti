@@ -420,7 +420,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   of `windows/tests/unit/core/text/toml/test_reader_publication.ahk`. Rename
   to `keystats` unless `[keylogger]` there pins a real retired section a
   migration still reads; then say so in a comment. The macOS-only leftover is
-  the compiled comment of `macos/apps/Encryptor.app/Contents/Resources/Scripts/main.scpt`
+  the compiled comment of `packages/features/apps/src/macos/Encryptor.app/Contents/Resources/Scripts/main.scpt`
   (its `main.applescript` source already says keystats); it needs `osacompile`
   on a Mac, not the PC.
 - Config policy items 33 and 42 (Windows): the cleanup (`windows/settings/engine/migration/unused_keys.ahk`)
@@ -734,7 +734,7 @@ them with a small limb division before it signs.
 
 Branch `feat/action-parity` ported catalogue actions to macOS and Linux and gave
 every row that misses an OS a localized `reason_<os>` (table in
-`_shared/shortcuts/data/actions/README.md`). These Windows rows point at an equivalent
+`packages/features/actions/catalog/README.md`). These Windows rows point at an equivalent
 today, but Windows could run them itself; each one is a row of `actions.toml`
 (add `ahk` to `platform`, drop its `reason_ahk`/`equivalent_ahk`) plus a handler
 in `windows/gestures/engine/actions.ahk`:

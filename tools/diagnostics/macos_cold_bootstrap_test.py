@@ -3,6 +3,8 @@
 import copy
 import ast
 import json
+import shutil
+import subprocess
 import tempfile
 from pathlib import Path
 import unittest
@@ -66,6 +68,33 @@ class ColdReceiptTests(unittest.TestCase):
         for relative in SOURCE_PATHS:
             with self.subTest(source=relative):
                 self.assertTrue((REPOSITORY / PREFIX / relative).is_file())
+
+    def test_the_package_holds_its_lua_without_comments_and_a_stale_source_is_refused(self):
+        # Trial run 51520535953: the application's Lua has shipped without its comments
+        # since 2026-12-22, and the comparison still wanted the repository's bytes.
+        resources = Path(self.root.name) / "Resources"
+        for relative in SOURCE_PATHS:
+            packaged = resources / PREFIX / relative
+            packaged.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPOSITORY / PREFIX / relative, packaged)
+        lua = "macos/ai/engine/local_servers/mlx_deps_checker.lua"
+        with self.assertRaisesRegex(RuntimeError, "stale: " + lua):
+            cold.admit_bundled_sources(resources)
+        subprocess.run(
+            ["node", str(cold.COMPACTOR), str(resources)], capture_output=True, check=True
+        )
+        admitted = cold.admit_bundled_sources(resources)
+        self.assertEqual(
+            admitted, {name: digest(REPOSITORY / PREFIX / name) for name in SOURCE_PATHS}
+        )
+        for relative in (lua, "macos/uv.lock"):
+            with self.subTest(source=relative):
+                packaged = resources / PREFIX / relative
+                kept = packaged.read_bytes()
+                packaged.write_bytes(kept + b"local changed = 1\n")
+                with self.assertRaisesRegex(RuntimeError, "stale: " + relative):
+                    cold.admit_bundled_sources(resources)
+                packaged.write_bytes(kept)
 
     def test_independently_authored_complete_receipt(self):
         validate(self.result, self.config)

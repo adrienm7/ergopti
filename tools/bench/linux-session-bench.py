@@ -417,6 +417,7 @@ def median_of(report, name):
 def budget_rows(report):
     slow_ms = registry_ms("logger", "hotpath_slow_ms")
     full = report.get("full_catalogue", {})
+    pasted = full.get("pasted_expansion", {})
     reopens = [
         entry["reopen"]["median"]
         for entry in report.get("tray_submenus", {}).values()
@@ -488,6 +489,20 @@ def budget_rows(report):
             15,
             "one round trip per confirmation of the field",
         ),
+        # 199 ms before 2026-12-24 (the paste's fixed delays), 40 to 58 after: the
+        # last fixed delay alone must not come back.
+        (
+            "pasted expansion: next key held (median)",
+            median_of(pasted, "next_key_held_ms"),
+            120,
+            "the keyboard is released once the text is taken",
+        ),
+        (
+            "pasted expansion: words out of order",
+            pasted.get("words_typed", 0) - pasted["words_in_order"] if pasted else None,
+            0,
+            "a key pressed meanwhile lands after the pasted text",
+        ),
         # A count per second, 133 before 2026-12-22, about 25 after.
         (
             "idle daemon: wake-ups per second",
@@ -522,6 +537,7 @@ REQUIRED_SPANS = (("daemon_spans", "input.latency"), ("daemon_spans_tray", "tray
 COUNTED = (
     "boot: layout resolves",
     "idle daemon: wake-ups",
+    "pasted expansion: words",
     "tray start: menu builds",
     "typing, every trigger on: expansions",
 )

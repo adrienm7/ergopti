@@ -523,6 +523,7 @@ class MenuCommand {
 	static KEEP_AWAKE_AUTO_CLICK := "keep_awake_auto_click"
 	static KEEP_AWAKE_LIBRARY := "keep_awake_library"
 	static KEEP_AWAKE_SWITCH := "keep_awake_switch"
+	static KEYBOARDS_EDITOR_OPEN := "keyboards_editor_open"
 	static KEYBOARD_CORE_STATUS := "keyboard_core_status"
 	static KEYBOARD_GROUP_ADD_CMD := "keyboard_group_add_cmd"
 	static KEYBOARD_GROUP_ADD_CMD_SHIFT := "keyboard_group_add_cmd_shift"

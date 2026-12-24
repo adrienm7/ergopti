@@ -61,10 +61,12 @@
 }
 
 .la-file-button {
+	align-content: center;
 	background: var(--theme-surface);
 	border: 0.0625rem solid var(--theme-separator);
 	border-radius: 0.375rem;
 	cursor: pointer;
+	min-height: var(--theme-target-min);
 	padding: 0.3125rem 0.5rem;
 }
 
@@ -79,7 +81,16 @@
 
 /* The reset, export and import buttons: a paragraph spaced as the row it replaced. */
 .la-fingering-actions {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
 	margin: 0;
+}
+
+/* No key chosen yet: its name keeps no gap before the finger. */
+.la-fingering-key-line > strong:empty {
+	display: none;
 }
 
 /* A key to give a finger is a target: a pitch of 3.1rem draws the 44 px of

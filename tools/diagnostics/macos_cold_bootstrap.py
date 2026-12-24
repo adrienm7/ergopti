@@ -18,6 +18,9 @@ from hs274_hammerspoon import native_lifecycle
 import macos_app_dirs as app_dirs
 import macos_engine
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 REPOSITORY = Path(__file__).resolve().parents[2]
 PREFIX = Path("apps/ergoptia/src")
 SOURCE_PATHS = (
@@ -46,6 +49,8 @@ HAMMERSPOON_ARCHIVE_BYTES = 9704557
 # Where tools/build/build_macos_app.sh keeps the verified zip across builds
 # (HAMMERSPOON_CACHE_DIR): outside build/macos, which every build wipes.
 HAMMERSPOON_CACHE = REPOSITORY / "build/cache/hammerspoon"
+# What takes the comments out of a package's Lua.
+COMPACTOR = REPOSITORY / rel("tools.build", "compact-lua-payload.cjs")
 
 
 def isolated_runtime_paths(environment):
@@ -149,6 +154,27 @@ def qualify_runtime_isolation(paths, profile):
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def packaged_digest(source):
+    """The digest a source has in the application, whose Lua ships without its comments."""
+    if Path(source).suffix != ".lua":
+        return digest(source)
+    packaged = subprocess.run(
+        ["node", str(COMPACTOR), "--print", str(source)], capture_output=True, check=True
+    ).stdout
+    return hashlib.sha256(packaged).hexdigest()
+
+
+def admit_bundled_sources(resources):
+    """The digest of each source the caller runs, once the bundle is proven to hold it."""
+    hashes = {}
+    for relative in SOURCE_PATHS:
+        source = REPOSITORY / PREFIX / relative
+        if digest(resources / PREFIX / relative) != packaged_digest(source):
+            raise RuntimeError("Cold bundle source is stale: " + relative)
+        hashes[relative] = digest(source)
+    return hashes
 
 
 def validate_uv_version(output):
@@ -289,18 +315,13 @@ def receive_owned(app, output, expected_sha):
     info = macos_engine.engine_bundle(copied) / "Contents/Info.plist"
     if plistlib.loads(info.read_bytes())["CFBundleShortVersionString"] != "1.1.1":
         raise RuntimeError("Cold native Hammerspoon version differs")
-    source_hashes = {}
+    source_hashes = admit_bundled_sources(resources)
     diagnostic_hashes = {
         str(Path(__file__).relative_to(REPOSITORY)): digest(__file__),
         str(Path(__file__).with_suffix(".lua").relative_to(REPOSITORY)): digest(
             Path(__file__).with_suffix(".lua")
         ),
     }
-    for relative in SOURCE_PATHS:
-        bundled, source = resources / PREFIX / relative, REPOSITORY / PREFIX / relative
-        if digest(bundled) != digest(source):
-            raise RuntimeError("Cold bundle source is stale: " + relative)
-        source_hashes[relative] = digest(bundled)
     # Hosted runners have developer Python and may have uv. A private process
     # sandbox denies those actual files while leaving the host installation intact.
     # The real production resolver observes kernel-denied files, not fake candidates.
@@ -471,12 +492,8 @@ def receive_owned(app, output, expected_sha):
                 ) != (item["device"], item["inode"], item["bytes"], item["sha256"]):
                     raise RuntimeError("Stock runtime changed during cold receiving")
             report["isolation"]["host_files_preserved"] = True
-            for relative, fingerprint in source_hashes.items():
-                if (
-                    digest(REPOSITORY / PREFIX / relative) != fingerprint
-                    or digest(resources / PREFIX / relative) != fingerprint
-                ):
-                    raise RuntimeError("Cold bundled or repository source changed during receiving")
+            if admit_bundled_sources(resources) != source_hashes:
+                raise RuntimeError("Cold repository source changed during receiving")
             for relative, fingerprint in diagnostic_hashes.items():
                 if digest(REPOSITORY / relative) != fingerprint:
                     raise RuntimeError("Cold diagnostic source changed during receiving")

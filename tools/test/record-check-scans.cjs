@@ -2,47 +2,52 @@
 
 /**
  * ==============================================================================
- * MODULE: Recorder Of The Folders The JS Checks Scan
+ * MODULE: Recorder Of The Files The JS Checks Read
  * DESCRIPTION:
- * Runs under strace (Linux) the JS checks whose entry in check-scans.json is missing or stale and
- * writes which folders each one reads whole. A stale entry breaks nothing, since
- * the selection then judges the check by its source; it only picks more checks.
+ * Runs the JS checks whose entry in check-scans.json is missing or stale and writes
+ * every repository file each one reads. lib/read-guard.cjs refuses a check that
+ * opens a file its entry and its source leave out, and names this command.
  *
- * A folder counts when the check read at least nine in ten of its files of one
- * extension, and five of them: the checks measured on 2026-12-23 read either
- * nearly all of a tree or a handful of files they name. The highest such folder
- * is kept.
+ * FEATURES & RATIONALE:
+ * 1. A folder stands for its files of one extension once the check read three in
+ *    four of them, the highest such folder; every other file keeps its own path. A
+ *    minimum of five files, until 2026-12-24, left whole small folders out.
+ * 2. Under strace on Linux, which sees every program. Elsewhere, and for a check
+ *    that fails under strace, Node's own reads (lib/read-watch.cjs) beside what the
+ *    entry before held, so another OS can record a check it edits.
  *
  * USAGE:
- *     npm run record:check-scans [-- --all]
+ *     npm run record:check-scans                 the new and edited checks, and those
+ *                                                a script of theirs loads one more file for
+ *     npm run record:check-scans -- <id> [<id>]  these too, what the guard asks for
+ *     npm run record:check-scans -- --all
  * ==============================================================================
  */
 
 'use strict';
 
-const { execFileSync, spawn } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const readline = require('node:readline');
 const repoPaths = require('#paths');
 const Scans = require('./lib/check-scans.cjs');
+const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
+const { createAddedModules, unrecordedModule } = require('./lib/module-reads.cjs');
 
+const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
 // Programs that open files without looking at them for the check.
 const COPIES = new Set(['cp', 'tar', 'rsync', 'install', 'git']);
-const MIN_FILES = 5;
-const MIN_SHARE = 0.9;
-// A check that runs longer keeps no entry and stays judged by its source.
-const TIMEOUT_MS = 180000;
-
-/** Every folder above a file, the nearest first. */
-function foldersAbove(file) {
-	const folders = [];
-	for (let at = path.posix.dirname(file); at !== '.'; at = path.posix.dirname(at)) folders.push(at);
-	return folders;
-}
+// Measured over 863 checks: at 0.9 the record is twice as large for the same
+// selection, at 0.5 a push runs a sixth more seconds of checks.
+const MIN_SHARE = 0.75;
+// A check that runs longer is judged by its source beside what it read.
+// The installer sandboxes need ten minutes under strace.
+const TIMEOUT_MS = 20 * 60 * 1000;
 
 /** How many files of each extension each folder holds, itself and below. */
 function census(files) {
@@ -68,64 +73,77 @@ function fromPlace(pattern) {
 }
 
 /**
- * The folders read whole, the highest ones only.
+ * What a check read, as briefly as it can be said: the highest folders it read
+ * most of, then the files outside them.
  * @param {string[]} read Files a check read.
  * @param {Map<string, number>} all Census of the tracked files.
- * @returns {string[]} Patterns folder/*.extension.
+ * @returns {string[]} Patterns folder/*.extension and paths.
  */
-function scannedFolders(read, all) {
+function readEntries(read, all) {
 	const whole = new Set();
 	for (const [pattern, count] of census(read))
-		if (count >= MIN_FILES && count >= MIN_SHARE * all.get(pattern)) whole.add(pattern);
-	return [...whole]
-		.filter((pattern) => {
-			const name = path.posix.basename(pattern);
-			return !foldersAbove(path.posix.dirname(pattern)).some((up) => whole.has(`${up}/${name}`));
-		})
-		.map(fromPlace)
-		.sort();
+		if (count >= MIN_SHARE * all.get(pattern)) whole.add(pattern);
+	const isCovered = (folder, name) =>
+		foldersAbove(folder).some((above) => whole.has(`${above}/${name}`));
+	const folders = [...whole].filter(
+		(pattern) => !isCovered(path.posix.dirname(pattern), path.posix.basename(pattern))
+	);
+	const files = read.filter((file) => !isCovered(file, `*${path.posix.extname(file)}`));
+	return [...folders, ...files].map(fromPlace).sort();
 }
 
 /**
- * The folders no check scans, the highest ones without a scanned file below.
+ * The folders that hold tracked files, by extension.
  * @param {string[]} tracked Every tracked file.
- * @param {string[]} scans Every recorded pattern.
- * @returns {string[]} Patterns; `*.extension` stands for the root alone.
+ * @returns {string[]} Patterns; a file at the root has `./*.extension`.
  */
-function unscannedFolders(tracked, scans) {
-	const free = [];
-	const taken = new Set();
-	const scanned = [...new Set(scans)].map(Scans.covering);
-	for (const file of tracked) {
-		const extension = path.posix.extname(file);
-		if (!extension) continue;
-		if (!scanned.some((covers) => covers(file))) free.push([file, extension]);
-		else for (const folder of foldersAbove(file)) taken.add(`${folder}/*${extension}`);
-	}
-	const patterns = free.map(([file, extension]) => {
-		const highest = foldersAbove(file)
-			.filter((folder) => !taken.has(`${folder}/*${extension}`))
-			.at(-1);
-		return highest ? `${highest}/*${extension}` : `${path.posix.dirname(file)}/*${extension}`;
-	});
-	return [...new Set(patterns)]
-		.map((pattern) => (pattern.startsWith('./') ? pattern.slice(2) : fromPlace(pattern)))
+const knownPlaces = (tracked) =>
+	[...new Set(tracked.filter((file) => path.posix.extname(file)).map(Scans.placeOf))]
+		.map(fromPlace)
 		.sort();
-}
+
+/**
+ * Whether a check may read a folder added since the last record: its entry, true
+ * when it was made, says nothing of it.
+ * @param {{source: string}[]} sources Sources of the check.
+ * @param {string[]} added Places the last record did not know.
+ * @returns {boolean}
+ */
+const mayReadAdded = (sources, added) =>
+	added.some((place) =>
+		sources.some(({ source }) => Scans.mayScan(source, path.posix.extname(place)))
+	);
+
+/** A path as strace prints it: each byte of an accented letter is an octal escape. */
+const unescaped = (text) =>
+	Buffer.from(
+		text.replace(/\\([0-7]{1,3})/g, (_, octal) => String.fromCharCode(parseInt(octal, 8))),
+		'latin1'
+	).toString('utf8');
 
 /**
  * The repository files a trace read. strace names the file behind each descriptor,
  * so a path relative to any folder is already complete. A program that only copies
  * or lists files says nothing of what the check looks at.
- * @param {string} trace Output of strace -f -y.
- * @returns {string[]} Repository-relative paths.
+ * @param {Iterable<string>|AsyncIterable<string>} trace Lines of strace -f -y; one of
+ *   them all can pass the longest string Node holds.
+ * @param {string[]} [roots] Folders that hold the repository's files.
+ * @returns {Promise<string[]>} Repository-relative paths.
  */
-function filesRead(trace) {
+async function filesRead(trace, roots = Guard.checkouts()) {
 	const programs = new Map();
+	const unfinished = new Map();
 	const files = new Set();
-	for (const line of trace.split('\n')) {
-		const [, pid, call] = /^(\d+) +(.*)$/.exec(line) ?? [];
-		if (!call) continue;
+	for await (const line of trace) {
+		const [, pid, text] = /^(\d+) +(.*)$/.exec(line) ?? [];
+		if (!text) continue;
+		// A call another process interrupts is printed in two lines.
+		const cut = text.indexOf(' <unfinished ...>');
+		if (cut >= 0) {
+			unfinished.set(pid, text.slice(0, cut));
+			continue;
+		}
+		const call = text.replace(/^<\.\.\. \w+ resumed>/, () => unfinished.get(pid) ?? '');
 		const started = /^execve\("([^"]+)", \[(.*?)\]/.exec(call);
 		if (started) {
 			const program = path.basename(started[1]);
@@ -134,88 +152,159 @@ function filesRead(trace) {
 		}
 		const opened = /O_RDONLY.*= \d+<([^>]+)>$/.exec(call);
 		if (!opened || call.includes('O_DIRECTORY') || COPIES.has(programs.get(pid))) continue;
-		if (opened[1].startsWith(`${ROOT}/`)) files.add(opened[1].slice(ROOT.length + 1));
+		const root = roots.find((folder) => opened[1].startsWith(`${folder}/`));
+		if (root) files.add(unescaped(opened[1].slice(root.length + 1)));
 	}
 	return [...files];
 }
 
-/** Runs one check under strace; null when it did not pass. */
-function observe(check) {
-	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'check-scans-'));
-	const trace = path.join(folder, 'trace');
-	return new Promise((resolve) => {
-		const child = spawn(
-			'strace',
-			['-f', '-qq', '-y', '-e', 'trace=execve,open,openat', '-o', trace, process.execPath].concat(
-				check.args
-			),
-			{ cwd: ROOT, stdio: 'ignore', timeout: TIMEOUT_MS }
+/** The program of a check: npm for one of its scripts, this Node for the others. */
+const programOf = (check) => (check.cmd === 'npm' ? 'npm' : process.execPath);
+
+/**
+ * Runs a program on a check; whether it ended well. strace holds a signal back until
+ * its program ends, so the bound kills the whole group, which Windows does not have.
+ */
+function runs(program, args, env = process.env) {
+	return new Promise((resolve, reject) => {
+		const detached = process.platform !== 'win32';
+		const child = spawn(program, args, {
+			cwd: ROOT,
+			stdio: 'ignore',
+			env,
+			detached,
+			shell: !detached && program === 'npm'
+		});
+		const bound = setTimeout(
+			() => (detached ? process.kill(-child.pid, 'SIGKILL') : child.kill()),
+			TIMEOUT_MS
 		);
 		child.on('error', (error) => {
-			throw new Error('strace is needed to observe the checks (Linux).', { cause: error });
+			clearTimeout(bound);
+			reject(error);
 		});
 		child.on('exit', (code) => {
-			const files = code === 0 ? filesRead(fs.readFileSync(trace, 'utf8')) : null;
-			fs.rmSync(folder, { recursive: true, force: true });
-			resolve(files);
+			clearTimeout(bound);
+			resolve(code === 0);
 		});
 	});
 }
 
+/** Runs a body with a folder of its own. */
+async function inFolder(body) {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'check-scans-'));
+	try {
+		return await body(folder);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+/** What a check reads under strace; null when it did not pass. */
+const observe = (check) =>
+	inFolder(async (folder) => {
+		const trace = path.join(folder, 'trace');
+		const options = ['-f', '-qq', '-y', '-e', 'trace=execve,open,openat', '-o', trace];
+		const passed = await runs('strace', [...options, programOf(check), ...check.args]).catch(
+			(error) => {
+				throw new Error('strace is needed to observe the checks on Linux.', { cause: error });
+			}
+		);
+		return passed
+			? filesRead(readline.createInterface({ input: fs.createReadStream(trace) }))
+			: null;
+	});
+
+/** What the Node processes of a check read, and whether it passed. */
+const observeNode = (check) =>
+	inFolder(async (folder) => {
+		const passed = await runs(programOf(check), check.args, Guard.watchedEnvironment(folder));
+		return { passed, files: Guard.watchedReads(folder) };
+	});
+
+/**
+ * Observes one check. One that cannot pass on this host has no source in its entry:
+ * its source judges it beside what it read, and the next record tries it again.
+ * @param {object} check Inventory check.
+ * @param {string} source Hash of its sources.
+ * @param {string[]} before What its last entry holds.
+ * @param {(files: string[]) => string[]} entriesOf What says the tracked ones briefly.
+ * @returns {Promise<{source: string|null, scans: string[]}>}
+ */
+async function entryOf(check, source, before, entriesOf) {
+	const seen = process.platform === 'linux' ? await observe(check) : null;
+	if (seen !== null) return { source, scans: entriesOf(seen) };
+	const { passed, files } = await observeNode(check);
+	if (!passed) console.log(`  it did not pass here: ${check.id}`);
+	return {
+		source: passed ? source : null,
+		scans: [...new Set([...entriesOf(files), ...before])].sort()
+	};
+}
+
+/** The record with one line for each check, so that two branches meet on a check alone. */
+function recordText({ description, known, checks }) {
+	const lines = (rows, open, close) =>
+		`${open}\n${rows.map((row) => `\t\t${row}`).join(',\n')}\n\t${close}`;
+	const text = (value) => JSON.stringify(value);
+	return [
+		'{',
+		`\t"description": ${text(description)},`,
+		`\t"known": ${lines(known.map(text), '[', ']')},`,
+		`\t"checks": ${lines(
+			Object.entries(checks).map(([id, entry]) => `${text(id)}: ${text(entry)}`),
+			'{',
+			'}'
+		)}`,
+		'}',
+		''
+	].join('\n');
+}
+
 async function main() {
-	const tracked = execFileSync('git', ['ls-files', '-z'], {
-		cwd: ROOT,
-		encoding: 'utf8',
-		maxBuffer: 1 << 28
-	})
-		.split('\0')
-		.filter(Boolean);
-	const known = new Set(tracked);
+	const known = Guard.trackedFiles();
+	const tracked = [...known];
 	const all = census(tracked);
-	const old = Scans.readRecord().checks;
+	const { checks: old, known: before } = Scans.readRecord();
+	const places = knownPlaces(tracked);
+	const added = places.filter((place) => !before.includes(place));
 	const entries = new Map();
 	const waiting = [];
+	const again = new Set(process.argv.slice(2));
+	const addedModules = createAddedModules();
 	for (const check of loadInventory(ROOT).checks) {
-		if (check.always === true || !/node/i.test(check.cmd)) continue;
-		const source = Scans.sourceHash(checkSources(check));
+		if (check.always === true) continue;
+		const sources = checkSources(check);
+		const source = Scans.sourceHash(sources);
 		const entry = old[check.id];
-		if (entry?.source === source && !process.argv.includes('--all')) entries.set(check.id, entry);
+		const isCurrent =
+			entry?.source === source &&
+			!mayReadAdded(sources, added) &&
+			unrecordedModule(entry.scans, sources, addedModules) === null;
+		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
 	}
 	console.log(`${waiting.length} check(s) to observe, ${entries.size} up to date.`);
+	const entriesOf = (files) =>
+		readEntries(
+			files.filter((file) => known.has(file) && Guard.isRead(file)),
+			all
+		);
 	const worker = async () => {
 		for (let next = waiting.shift(); next; next = waiting.shift()) {
-			const seen = await observe(next.check);
-			if (seen === null) {
-				console.log(`  not recorded, it did not pass: ${next.check.id}`);
-				continue;
-			}
-			const scans = scannedFolders(
-				seen.filter((file) => known.has(file)),
-				all
-			);
-			entries.set(next.check.id, {
-				source: next.source,
-				scans
-			});
+			const { id } = next.check;
+			entries.set(id, await entryOf(next.check, next.source, old[id]?.scans ?? [], entriesOf));
 		}
 	};
 	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
 	const checks = Object.fromEntries([...entries].sort(([one], [other]) => (one < other ? -1 : 1)));
 	const description =
-		'Written by record-check-scans.cjs: the folders each JS check reads whole, observed by running it. Do not edit by hand.';
-	const unscanned = unscannedFolders(
-		tracked,
-		[...entries.values()].flatMap(({ scans }) => scans)
-	);
-	fs.writeFileSync(
-		Scans.RECORD,
-		`${JSON.stringify({ description, unscanned, checks }, null, '\t')}\n`
-	);
+		'Written by record-check-scans.cjs: the files and folders each JS check reads, observed by running it. Do not edit by hand.';
+	fs.writeFileSync(Scans.RECORD, recordText({ description, known: places, checks }));
 	console.log(`${entries.size} check(s) recorded.`);
 }
 
-module.exports = { census, filesRead, scannedFolders, unscannedFolders };
+module.exports = { census, filesRead, knownPlaces, mayReadAdded, readEntries, recordText };
 
 if (require.main === module)
 	main().catch((error) => {

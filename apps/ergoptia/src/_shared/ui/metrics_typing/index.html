@@ -1007,7 +1007,7 @@
 						</dl>
 					</header>
 					<div class="hs-rankings" id="hs_ranking_container" hidden></div>
-					<p class="hs-ranking-note" id="hs_ranking_note" role="status" hidden></p>
+					<p class="hs-ranking-note" id="hs_ranking_note" role="status"></p>
 				</section>
 			</section>
 			<section
@@ -1430,7 +1430,9 @@
 							</div>
 							<div class="split-col" data-i18n-title="ui_typing.title_total_words">
 								<dt class="split-label" data-i18n="ui_typing.lbl_total_words"></dt>
-								<dd class="split-val"><strong id="lexical_total">0</strong></dd>
+								<dd class="split-val">
+									<strong id="lexical_total" data-figure-of="same: #wpm_words_sub">0</strong>
+								</dd>
 							</div>
 							<div class="split-col" data-i18n-title="ui_typing.title_avg_word_length">
 								<dt class="split-label" data-i18n="ui_typing.lbl_avg_length"></dt>
@@ -1538,7 +1540,7 @@
 				<ul id="app_list" class="app-list"></ul>
 				<button
 					class="tab-btn"
-					style="width: 100%; margin-top: 15px; font-weight: bold"
+					style="margin-top: 1rem"
 					onclick="close_app_modal()"
 					data-i18n="ui_typing.modal_apply"
 				></button>

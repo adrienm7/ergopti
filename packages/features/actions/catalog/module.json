@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"name": "actions-catalog",
+	"kind": "catalog",
+	"description": "The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them.",
+	"entry": "common/actions.toml",
+	"test": "npm run test:action-catalogue-codegen",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Add or change a bindable action",
+			"path": "common/actions.toml"
+		},
+		{
+			"task": "Change what an editing action sends in a terminal",
+			"path": "common/terminal_chords.toml"
+		},
+		{
+			"task": "Add a named key to « send a key »",
+			"path": "common/send_keys.json"
+		}
+	]
+}

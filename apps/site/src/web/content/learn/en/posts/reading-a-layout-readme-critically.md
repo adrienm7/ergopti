@@ -6,7 +6,7 @@ title: Reading a keyboard layout README critically
 summary: Layout pages are full of numbers, but many cannot be checked. A number you can trust names its tool and version, its corpus, and what exactly it counts. Colemak, Halmak, Focal and Graphite show the range, from claims with no corpus to per-pair lists anyone can test. A four-question checklist helps.
 description: Which published keyboard layout numbers can be reproduced, which cannot, and a checklist (tool, version, corpus, definition) for any layout README.
 related_terms:
-  - layout-analyser
+  - layout-analyzer
   - corpus
   - same-finger-bigram
   - weighted-score
@@ -14,7 +14,7 @@ related_terms:
 related:
   - post:corpora-decide-layouts
   - post:how-we-measure-sfb
-  - post:testing-a-layout-analyser
+  - post:testing-a-layout-analyzer
   - article:how-to-choose-a-keyboard-layout
 keywords:
   - keyboard layout statistics explained
@@ -149,7 +149,7 @@ looks at the search itself.
 
 Focal, published in 2024 by Keyhabit, is described in its README as "a
 high-performing alternative to Gallium, Sturdy and other custom keyboard
-layouts". Almost the whole README is images: the layout, an analyser
+layouts". Almost the whole README is images: the layout, an analyzer
 screenshot and three spreadsheet tables. The text adds two short notes.
 
 The tables are honest in one way: each row says where its value came from, as
@@ -157,7 +157,7 @@ The tables are honest in one way: each row says where its value came from, as
 designer's category weights, which add up to 100: same-finger bigrams 25%,
 skipgrams 10%, "pinkies off home" 20%, inward rolls 10%, the ratio of rolls
 to redirects 20%, scissoring 15%, and several categories at 0%, such as
-lateral stretches, centre columns and total redirects.
+lateral stretches, center columns and total redirects.
 
 That openness about weights is useful. It tells you what the layout was built
 to win. But pictures have limits:
@@ -168,14 +168,14 @@ to win. But pictures have limits:
   of weights would rank differently.
 
 semi, the author of Semimak, put the general point well: if you make an
-analyser optimise a layout for certain metrics, "it's going to do better than
+analyzer optimize a layout for certain metrics, "it's going to do better than
 other layouts in those metrics". A self-weighted ranking is a statement of
 goals, not a verdict.
 
 ## Graphite: a model worth copying
 
 Graphite's README goes much further than most. It prints the full output of
-several analysers side by side, and it lists the layout's remaining same-finger
+several analyzers side by side, and it lists the layout's remaining same-finger
 bigrams one by one, with each pair's share. The top entries are pairs like
 `sc`, `ue`, `rl`, `oa` and `ph`.
 
@@ -188,12 +188,12 @@ A per-pair list is the most checkable thing a README can publish:
 
 Graphite is not perfect either. The README does not name the corpus behind its
 Oxeylyzer and genkey figures, and it uses slightly different punctuation in
-each analyser's layout string, which changes their numbers. But a reader can
+each analyzer's layout string, which changes their numbers. But a reader can
 see all of that, which is the point.
 
 ## A quieter trap: which layout was measured?
 
-Even the layout itself can drift. Canary's README names no analyser and no
+Even the layout itself can drift. Canary's README names no analyzer and no
 corpus for its own figures. The research behind this post also found that one
 public layout site stores a Canary definition with two letters swapped compared
 with the official one. Anyone reproducing Canary's numbers should take the
@@ -221,11 +221,11 @@ even when their names match.
 We hold Ergopti to the same standard. The analysis engine behind
 [Ergopti Lab](page:lab-compare) is described in a public design document, with
 every metric's definition. Its built-in corpora are listed with their source and
-licence. The numbers on these pages are not typed by hand: they are generated
-from the analyser, so they change when the corpus or the layout changes. The
+license. The numbers on these pages are not typed by hand: they are generated
+from the analyzer, so they change when the corpus or the layout changes. The
 [benchmarks page](page:ergopti-benchmarks) and the post on
-[testing a layout analyser](post:testing-a-layout-analyser) explain how the
+[testing a layout analyzer](post:testing-a-layout-analyzer) explain how the
 engine is checked against other tools.
 
-That does not make our numbers comparable with another analyser's. It makes
+That does not make our numbers comparable with another analyzer's. It makes
 them checkable, which is the most any README can honestly promise.

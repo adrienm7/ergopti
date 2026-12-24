@@ -215,7 +215,7 @@
 <section class="tr-stage" aria-labelledby="tr-typing-title">
 	<h2 id="tr-typing-title" class="tr-visually-hidden" data-i18n="typing_trainer.typing_title"></h2>
 	<dl class="tr-stats" id="tr-stats"></dl>
-	<label class="tr-typing" for="tr-input"><strong class="tr-input-label" data-i18n="typing_trainer.input_label"></strong><kbd class="tr-text" id="tr-text" aria-hidden="true"><ins></ins><del></del><mark></mark></kbd></label>
+	<label class="tr-typing" for="tr-input" data-geometry-intended="empty-room: keeps the height of the longest text so nothing moves from one text to the next"><strong class="tr-input-label" data-i18n="typing_trainer.input_label"></strong><kbd class="tr-text" id="tr-text" aria-hidden="true"><ins></ins><del></del><mark></mark></kbd></label>
 	<input id="tr-input" class="tr-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tr-next tr-help" data-train-state="loading" disabled />
 	<p id="tr-next" class="tr-next"></p>
 	<p id="tr-help" class="tr-muted" data-i18n="typing_trainer.help"></p>

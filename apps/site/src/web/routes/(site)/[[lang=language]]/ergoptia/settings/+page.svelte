@@ -39,7 +39,7 @@
 				<tr>
 					<th scope="col">{t('settings.areas.area')}</th>
 					{#each data.systems as system (system)}
-						<th scope="col">{t(`platforms.${system}`)}</th>
+						<th class="amount" scope="col">{t(`platforms.${system}`)}</th>
 					{/each}
 				</tr>
 			</thead>
@@ -47,7 +47,8 @@
 				{#each data.areas as area (area.id)}
 					<tr>
 						<th scope="row">{t(`settings.areas.names.${area.id}`)}</th>
-						{#each data.systems as system (system)}<td>{number(area[system])}</td>{/each}
+						{#each data.systems as system (system)}<td class="amount">{number(area[system])}</td
+							>{/each}
 					</tr>
 				{/each}
 			</tbody>

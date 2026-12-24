@@ -223,9 +223,9 @@ async function run() {
 							return foreignNavigation ? '/foreign' : '../lab/essayer?layout=ergopti';
 						if (wrongDownload) return '#';
 						// Release binaries are absolute; local documents render relative
-						// to the two-level installation page, as SvelteKit writes them.
+						// to the one-level download page, as SvelteKit writes them.
 						const exact = selector.match(/href="([^"]+)"/);
-						return exact ? exact[1] : '..' + selector.match(/href\$="([^"]+)"/)[1];
+						return exact ? exact[1] : '.' + selector.match(/href\$="([^"]+)"/)[1];
 					},
 					async isEnabled() {
 						assert.equal(selector, '#input-text');

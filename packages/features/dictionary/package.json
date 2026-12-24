@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/dictionary",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
+	"license": "MIT",
+	"main": "src/common/engine/init.lua"
+}

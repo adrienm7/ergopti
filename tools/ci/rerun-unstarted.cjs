@@ -34,6 +34,9 @@
  *    and the macOS update proof. They start only when their files change, so
  *    their newest run on dev is followed, whichever push started it, by the wait
  *    of the newest push alone: two waits would each count their own tries.
+ * 10. The site of the ended attempt goes first (dev-site-publication.cjs). It is
+ *    published from a completed run only, and a re-run puts the run back to
+ *    queued: on 2026-12-24 one Mac nobody had held a tested site that way.
  *
  * USAGE (rerun-unstarted.yml): SOURCE_SHA=<pushed commit> node <this file>
  * ==============================================================================
@@ -45,11 +48,13 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { API_PAGE_SIZE } = require('./github-api-page.cjs');
 const { readGitHubApi } = require('./github-api-read.cjs');
+const { DEPLOY, isPublishing, publishDevSite } = require('./dev-site-publication.cjs');
 const Handoff = require('./managed-ollama-handoff.cjs');
 
 const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
 // Jobs that run whatever happened before them and only report it.
-const REPORTS = / \/ (?:Verdict \(All mandatory results\)|Verify all lanes and original plan)$/;
+const REPORTS =
+	/ \/ (?:Verdict \((?:All mandatory results|Apple silicon|Not proven on Apple silicon)\)|Verify all lanes and original plan)$/;
 const GREEN = new Set(['success', 'skipped', 'neutral']);
 // How a run ends once it has tested the code; a cancelled one has not.
 const FINISHED = new Set(['success', 'failure']);
@@ -66,6 +71,8 @@ const POLL_MILLISECONDS = 120000;
 const APPEAR_POLLS = 10;
 // Enough to see every push newer than the one followed.
 const RECENT_RUNS = 30;
+// The two jobs of a publication may take 20 minutes each, and wait for another publication.
+const DEPLOY_POLLS = 30;
 // GitHub ends a hosted job after six hours; this stops before, with its reason.
 const WAIT_POLLS = 165;
 // Runs GitHub has not started: they hold the one waiting place of their group.
@@ -116,7 +123,7 @@ function neverStarted(job, annotationsOf, refusals) {
 function planRerun(run, runs, jobs, annotationsOf, refusals) {
 	const none = (reason, left = []) => ({ kind: 'none', reason, jobs: [], left });
 	if (run.event !== 'push' || run.head_branch !== 'dev') return none('not a push to dev');
-	if (run.status !== 'completed' || run.conclusion !== 'failure')
+	if (run.status !== 'completed' || !FINISHED.has(run.conclusion))
 		return none(`the run ended as ${run.conclusion}`);
 	const red = jobs.filter((job) => !GREEN.has(job.conclusion) && !REPORTS.test(job.name));
 	const unstarted = red.filter((job) => neverStarted(job, annotationsOf, refusals));
@@ -127,7 +134,9 @@ function planRerun(run, runs, jobs, annotationsOf, refusals) {
 	const spent = `every one was already run again ${MAX_RERUNS} times`;
 	const starved = red.filter((job) => receivesMissingBuild(job, unstarted));
 	const failed = red.filter((job) => !unstarted.includes(job) && !starved.includes(job));
-	if (failed.length === 0) {
+	// A run stays green without its Apple silicon cells, and « failed jobs » are then
+	// none: each missing one is asked for by itself.
+	if (failed.length === 0 && run.conclusion === 'failure') {
 		if (!unstarted.some(maySpend)) return none(spent, unstarted);
 		return {
 			kind: 'failed-jobs',
@@ -136,7 +145,10 @@ function planRerun(run, runs, jobs, annotationsOf, refusals) {
 			left: []
 		};
 	}
-	const reason = `${failed.length} job(s) ran and failed, and those are never run again`;
+	const reason =
+		failed.length === 0
+			? 'only Macs GitHub did not have are missing'
+			: `${failed.length} job(s) ran and failed, and those are never run again`;
 	const redLanes = new Set(failed.map(laneOf));
 	const useful = unstarted.filter((job) => !redLanes.has(laneOf(job)));
 	if (useful.length === 0) return none(reason, unstarted);
@@ -202,10 +214,45 @@ function othersBusiness(run, newestPush, sha) {
 }
 
 /**
+ * Decides, and decides again after each wait: for the spacing between two tries,
+ * for the pushes that are queued, and for the site of the ended attempt.
+ * @param {object} attempt { run, jobs, prefix, workflow, decide, refusals }: the
+ *   ended attempt, and decide(runs), its plan beside the newest runs.
+ * @param {{read: Function, summary: Function, pause: Function}} io
+ * @returns {Promise<object>} The plan to carry out now.
+ */
+async function planInTurn(attempt, { read, summary, pause }) {
+	const { run, jobs, prefix, workflow, decide, refusals } = attempt;
+	let runs = newestRuns(prefix, workflow, read);
+	let plan = decide(runs);
+	const again =
+		workflow === CI
+			? plan.jobs.some((job) => refusals.get(job.name)?.size > 1)
+			: run.run_attempt > 1;
+	const spacing = again ? SPACING_POLLS : 0;
+	const isQueued = () => runs.some((one) => one.id !== run.id && QUEUED.has(one.status));
+	const lastDeployPoll = workflow === CI ? DEPLOY_POLLS : 0;
+	const isSiteDue = (poll) => poll < lastDeployPoll && isPublishing(prefix, jobs, poll, read);
+	let poll = 0;
+	for (; plan.kind !== 'none'; poll += 1) {
+		if (poll >= spacing && !isQueued() && !isSiteDue(poll)) break;
+		await pause();
+		runs = newestRuns(prefix, workflow, read);
+		plan = decide(runs);
+	}
+	const isOutOfPatience = lastDeployPoll > 0 && poll >= lastDeployPoll;
+	if (isOutOfPatience && plan.kind !== 'none' && isPublishing(prefix, jobs, poll, read))
+		summary(
+			`${DEPLOY} has not ended after ${(poll * POLL_MILLISECONDS) / 60000} minutes: run again without it.\n`
+		);
+	return plan;
+}
+
+/**
  * Reads the run, decides and asks GitHub for the re-run.
  * @param {{repository: string, runId: string, workflow?: string, sha?: string}} target
  *   sha is the push this wait belongs to; CI's run belongs to it already.
- * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
  *   summary: (text: string) => void, pause: () => Promise<void>}} io
  * @param {Map<string, Set<string>>} [refusals] What the earlier attempts told.
  * @returns {Promise<string>} The kind of re-run asked for.
@@ -214,7 +261,7 @@ async function rerunUnstarted({ repository, runId, workflow = CI, sha }, io, ref
 	if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository || ''))
 		throw new Error('Invalid repository.');
 	if (!/^[1-9][0-9]{0,19}$/.test(runId || '')) throw new Error('Invalid run id.');
-	const { read, post, summary, pause } = io;
+	const { read, post, summary } = io;
 	const prefix = `/repos/${repository}`;
 	const run = read(`${prefix}/actions/runs/${runId}`);
 	const jobs = jobsOf(prefix, runId, read);
@@ -232,24 +279,7 @@ async function rerunUnstarted({ repository, runId, workflow = CI, sha }, io, ref
 			refusals
 		);
 	};
-	let runs = newestRuns(prefix, workflow, read);
-	let plan = decide(runs);
-	const again =
-		workflow === CI
-			? plan.jobs.some((job) => refusals.get(job.name)?.size > 1)
-			: run.run_attempt > 1;
-	const spacing = again ? SPACING_POLLS : 0;
-	// Everything may have changed after a wait, so it decides again.
-	for (
-		let poll = 0;
-		plan.kind !== 'none' &&
-		(poll < spacing || runs.some((one) => one.id !== run.id && QUEUED.has(one.status)));
-		poll += 1
-	) {
-		await pause();
-		runs = newestRuns(prefix, workflow, read);
-		plan = decide(runs);
-	}
+	const plan = await planInTurn({ run, jobs, prefix, workflow, decide, refusals }, io);
 	summary(describe(run, plan));
 	if (plan.kind === 'failed-jobs') post(`${prefix}/actions/runs/${runId}/rerun-failed-jobs`);
 	if (plan.kind === 'job') post(`${prefix}/actions/jobs/${plan.jobs[0].id}/rerun`);
@@ -279,10 +309,10 @@ async function completedRun({ repository, sha, workflow, judged }, { read, pause
 }
 
 /**
- * Follows one workflow's run: judges each attempt once it ended, and asks for
- * the next one while only missing machines keep it red.
+ * Follows one workflow's run: publishes the site each attempt tested, judges it
+ * once it ended, and asks for the next one while only missing machines keep it red.
  * @param {{repository: string, sha: string, workflow?: string}} target
- * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string, fields?: object) => void,
  *   summary: (text: string) => void, sleep: () => Promise<void>}} io
  * @returns {Promise<number>} How many times it was run again.
  */
@@ -294,6 +324,7 @@ async function followRun({ repository, sha, workflow = CI }, io) {
 	};
 	const refusals = new Map();
 	let judged = null;
+	let sent = null;
 	for (let count = 0; ; count += 1) {
 		const run = await completedRun({ repository, sha, workflow, judged }, { read: io.read, pause });
 		if (run === null) {
@@ -301,6 +332,11 @@ async function followRun({ repository, sha, workflow = CI }, io) {
 			return count;
 		}
 		judged = run;
+		if (workflow === CI && FINISHED.has(run.conclusion)) {
+			const prefix = `/repos/${repository}`;
+			const jobs = jobsOf(prefix, run.id, io.read);
+			sent = publishDevSite({ prefix, run, jobs, sent }, io);
+		}
 		const target = { repository, runId: String(run.id), workflow, sha };
 		if ((await rerunUnstarted(target, { ...io, pause }, refusals)) === 'none') return count;
 	}
@@ -322,8 +358,10 @@ if (require.main === module)
 		{ repository: process.env.GITHUB_REPOSITORY, sha: process.env.SOURCE_SHA },
 		{
 			read: readGitHubApi,
-			post: (endpoint) =>
-				execFileSync('gh', ['api', '--method', 'POST', endpoint], { stdio: 'inherit' }),
+			post: (endpoint, fields = {}) => {
+				const values = Object.entries(fields).flatMap(([key, value]) => ['-f', `${key}=${value}`]);
+				execFileSync('gh', ['api', '--method', 'POST', endpoint, ...values], { stdio: 'inherit' });
+			},
 			summary: (text) => {
 				console.log(text);
 				if (process.env.GITHUB_STEP_SUMMARY)

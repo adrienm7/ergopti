@@ -1169,6 +1169,24 @@
 			"not_testable": "Needs Ergopti quit or reloaded during a run and the next start's window looked at; the run that would check it is the one cut short. Finding the step and cause from the results folder is unit-tested (test_interrupted_in_app, test_field_report)."
 		},
 		{
+			"id": "new_catalogue_actions",
+			"title": "New actions of the catalogue: clicks, scrolling, windows, power, radios",
+			"checks": [],
+			"not_testable": "Needs a person at the machine: the actions move real windows, end the session, put the machine to sleep and switch its radios. The commands and their order are unit-tested."
+		},
+		{
+			"id": "workflow_action_values",
+			"title": "Workflow steps with a value",
+			"checks": [],
+			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
+		},
+		{
+			"id": "menu_row_entries",
+			"title": "Menu rows named by their entry",
+			"checks": [],
+			"not_testable": "A person binds rows of a live tray and reads the refusal once an entry is gone; the names, the runs and the refusals are unit-tested on the shared corpus and on the real menu builders."
+		},
+		{
 			"id": "user_workflows",
 			"title": "User workflows window, assignment, hotstring and shell approval",
 			"checks": [],

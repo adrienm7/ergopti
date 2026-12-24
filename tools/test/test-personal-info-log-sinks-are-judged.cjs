@@ -142,6 +142,18 @@ const JUDGED = [
 		why: 'the interpolation is the exit status and the output of a fixed script that only empties the Recycle Bin, never hotstring content.'
 	},
 	{
+		file: 'gestures/engine/power_actions.ahk',
+		match: '{1} was refused by Windows ({2}): {3}',
+		verdict: 'not-personal',
+		why: 'the interpolation is the action id, the exit status and the output of shutdown.exe run with fixed arguments, never hotstring content.'
+	},
+	{
+		file: 'gestures/engine/radio_actions.ahk',
+		match: '{1} failed ({2}): {3}',
+		verdict: 'not-personal',
+		why: 'the interpolation is the action id, the exit status and the output of a fixed script that only switches a radio, never hotstring content.'
+	},
+	{
 		file: 'hotstrings/engine/matcher/dispatch.ahk',
 		match: 'Resolving a dynamic replacement failed; exception detail withheld.',
 		verdict: 'not-personal',

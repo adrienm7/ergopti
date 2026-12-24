@@ -465,6 +465,10 @@ h2 {
 
 .entries strong {
 	font-weight: 600;
+}
+
+/* Beside a mark only: alone, it starts on the edge of the keys under it. */
+.entries :not(kbd) + strong {
 	margin-inline-start: 0.375rem;
 }
 

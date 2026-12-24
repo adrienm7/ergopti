@@ -2,7 +2,7 @@
 type: term
 slug: skipgram
 locale: fr
-translates: 'f6fc28690f44'
+translates: '32738fc87aeb'
 title: Skipgramme
 term: Skipgramme
 aliases: [skip-gramme, skipgram, skip-gram, skip-1-gram]

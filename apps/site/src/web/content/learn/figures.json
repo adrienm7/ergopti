@@ -1,0 +1,47 @@
+{
+	"$comment": "Keyboards an article draws at build time with a ::figure{name=\"<id>\" …} line. `options` lists the attributes the line must give, no more and no less. The site's Learn figures module (learn-figures.server.js) draws them from data_keys.json.",
+	"key-use": {
+		"description": "A usual layout (azerty, qwerty) with each key colored by how often a corpus presses it, and a table of the ten most pressed.",
+		"options": ["layout", "corpus"]
+	},
+	"same-finger": {
+		"description": "A usual layout with the letters of its most frequent same-finger pairs colored, and a table of these pairs.",
+		"options": ["layout", "corpus"]
+	},
+	"changes": {
+		"description": "The board of the `printed` layout with the letters that change when the computer follows the `active` one.",
+		"options": ["printed", "active"]
+	},
+	"vowels": {
+		"description": "A layout with its vowel keys colored, and the hand that types each one.",
+		"options": ["layout"]
+	},
+	"fingers": {
+		"description": "A layout with each key colored by the finger that types it, and a table of the keys of each finger.",
+		"options": ["layout"]
+	},
+	"letters": {
+		"description": "How often the layouts made for a language (en, fr) put each letter under a resting finger, most often first.",
+		"options": ["layouts"]
+	},
+	"letter-keys": {
+		"description": "A layout with a few letters colored: where they sit.",
+		"options": ["layout", "letters"]
+	},
+	"letter-fingers": {
+		"description": "A table of the finger that types each of a few letters, a row per layout (ids separated by commas).",
+		"options": ["layouts", "letters"]
+	},
+	"same-keys": {
+		"description": "A table of what the keys QWERTY names by a few letters type on other layouts, a row per layout (ids separated by commas).",
+		"options": ["layouts", "letters"]
+	},
+	"alphabet": {
+		"description": "A usual layout with its 26 letters in alphabetical order, row after row.",
+		"options": ["layout"]
+	},
+	"board": {
+		"description": "A shape of keyboard (iso, ansi, jis) with the keys that tell it from the others colored.",
+		"options": ["geometry"]
+	}
+}

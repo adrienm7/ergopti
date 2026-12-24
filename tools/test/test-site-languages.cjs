@@ -104,13 +104,6 @@ const FRENCH_HOMOGRAPHS = new Set(['natives', 'office', 'relatives', 'replace'])
 const PINNED_PASSAGES = Object.freeze([
 	['apps/site/src/web/lib/components/SFB.svelte', 'Same Finger Bigram', 'en'],
 	[
-		'apps/site/src/web/routes/ergopti/informations/autocritiques.svelte',
-		'1u Distance From Home',
-		'en'
-	],
-	['apps/site/src/web/routes/ergopti/informations/autocritiques.svelte', 'people, does', 'en'],
-	['apps/site/src/web/routes/ergopti/informations/changelog.svelte', 'features', 'en'],
-	[
 		'apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte',
 		'TYPEWRITER',
 		'en'

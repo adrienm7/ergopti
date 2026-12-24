@@ -179,10 +179,10 @@ _LLM_Menu_ProfileBuiltinRows(SeenLabels) {
 		base_label := LLM_Menu_GetProfileLabel(id)
 		hint := LLM_Menu_GetProfileHotkeyHint(id)
 		label := (hint != "") ? base_label . "  (" . hint . ")" : base_label
-		Rows.Push(Map(
+		Rows.Push(MenuRowEntry_Mark(Map(
 			"label",   _LLM_Menu_UniqueMenuLabel(SeenLabels, label),
 			"checked", (id == _LLM_Menu["profile_id"]),
-			"action",  _LLM_Menu_MakeSetProfileHandler(id)))
+			"action",  _LLM_Menu_MakeSetProfileHandler(id)), id))
 	}
 	return Rows
 }
@@ -203,10 +203,11 @@ _LLM_Menu_ProfileCustomRows(SeenLabels, FrameState) {
 		base_plabel := p.Has("label") ? p["label"] : pid
 		hint := LLM_Menu_GetProfileHotkeyHint(pid)
 		plabel := (hint != "") ? base_plabel . "  (" . hint . ")" : base_plabel
-		Rows.Push(Map(
+		Row := Map(
 			"label",   _LLM_Menu_UniqueMenuLabel(SeenLabels, plabel),
 			"checked", (pid == _LLM_Menu["profile_id"]),
-			"action",  _LLM_Menu_MakeUserProfileClickHandler(p)))
+			"action",  _LLM_Menu_MakeUserProfileClickHandler(p))
+		Rows.Push(pid != "" ? MenuRowEntry_Mark(Row, pid) : Row)
 	}
 	return Rows
 }

@@ -2,7 +2,7 @@
 type: post
 slug: dead-keys-1dfh-and-direct-accents
 locale: fr
-translates: 'c03e59c2469a'
+translates: '1af45e9a7262'
 title: Touches mortes, 1DFH et accents directs pour le français
 summary: Les dispositions françaises donnent accès à é, è, à, ê et ç de trois grandes façons. Le bépo et Optimot mêlent touches directes, touches mortes et AltGr. Ergo-L confie tous les accents à une touche morte pour garder chaque lettre à une touche du repos. Ergopti leur donne leurs propres touches. Chaque choix a son prix.
 description: Comment le bépo, Optimot, Ergo-L et Ergopti donnent accès aux accents du français, et ce que coûtent touches mortes, AltGr et touches directes.

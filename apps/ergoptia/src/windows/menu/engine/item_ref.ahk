@@ -16,7 +16,9 @@
 ; 2. The row is found by its canonical replay identity (_MR_ReplayIdentity),
 ;    the key the reload replay already trusts, deferred submenus completed
 ;    first; it runs through MenuCommandRun, the same gate as a click.
-; 3. A greyed row refuses with the reason its tray shows; a row this platform
+; 3. A row drawn once per entry is named with « @<entry> » after the row, the
+;    stable key its provider marked it with (row_entries.ahk).
+; 4. A greyed row refuses with the reason its tray shows; a row this platform
 ;    hides, or one the tray does not draw now, refuses with a shared reason.
 ; ==============================================================================
 
@@ -42,7 +44,7 @@ global _MenuItemRefGreyedReasons := Map()
  * Splits a reference into its parts, syntax only.
  * @param {Any} Text The reference.
  * @param {VarRef} Code Receives "syntax" when refused.
- * @returns {Map|Boolean} menu_key and row, plus mode or value; false when refused.
+ * @returns {Map|Boolean} menu_key, row and entry ("" for none), plus mode or value; false when refused.
  */
 MenuItemRef_Parse(Text, &Code := "") {
 	Code := "syntax"
@@ -68,6 +70,9 @@ MenuItemRef_Parse(Text, &Code := "") {
 	} else {
 		Row := Rest
 	}
+	Ref["entry"] := ""
+	if RegExMatch(Row, "^([^@]+)@([A-Za-z0-9_.%/\-]+)$", &Named)
+		Row := Named[1], Ref["entry"] := Named[2]
 	if !RegExMatch(Row, "^[A-Za-z0-9_][A-Za-z0-9_.]*$")
 		return false
 	Ref["row"] := Row
@@ -145,12 +150,17 @@ MenuItemRef_Resolve(Root, Platform, Text, &Code := "") {
 				Item := Other
 	}
 	Kind := Item.Get("type", "")
-	if !MENU_ITEM_REF_BINDABLE.Has(Kind) {
+	; A list has no row of its own: one of its entries is a switch or a command,
+	; which only the tray knows, so its mode is checked when it runs.
+	Listed := Kind == "list" && Ref["entry"] != ""
+	if !MENU_ITEM_REF_BINDABLE.Has(Kind) && !Listed {
 		Code := "not_bindable"
 		return false
 	}
 	ChoiceValue := ""
-	if MENU_ITEM_REF_SWITCHES.Has(Kind) {
+	if Listed {
+		Code := Ref.Has("value") ? "value_forbidden" : ""
+	} else if MENU_ITEM_REF_SWITCHES.Has(Kind) {
 		Code := Ref.Has("value") ? "value_forbidden" : !Ref.Has("mode") ? "mode_required" : ""
 	} else if Kind == "choice" {
 		Code := Ref.Has("mode") ? "mode_forbidden" : !Ref.Has("value") ? "value_required" : "unknown_value"
@@ -169,7 +179,7 @@ MenuItemRef_Resolve(Root, Platform, Text, &Code := "") {
 		return false
 	Key := Ref["menu_key"] . "/" . Ref["row"] . (Ref.Has("value") ? "=" . Ref["value"] : "")
 	Resolved := Map("key", Key, "menu_key", Ref["menu_key"], "row", Ref["row"], "type", Kind,
-		"mode", Ref.Get("mode", ""), "value", Ref.Get("value", ""), "choice_value", ChoiceValue,
+		"entry", Ref["entry"], "mode", Ref.Get("mode", ""), "value", Ref.Get("value", ""), "choice_value", ChoiceValue,
 		"item", Item, "available", Visible ? true : false, "reason_key", "")
 	if !Visible
 		Resolved["reason_key"] := Item.Get("unavailable", "") == "grey" && Item.Get("reason_key", "") != ""
@@ -222,7 +232,8 @@ MenuItemRef_ClearGreyed() {
 ; =====================================
 ; =====================================
 
-_MenuItemRefCollect(Handle, Identity, Matches, Seen) {
+; Every leaf of the live tray that Wanted (ItemId, EntryPath) accepts.
+_MenuItemRefCollect(Handle, Wanted, Matches, Seen, Path := "") {
 	if Seen.Has(Handle)
 		return
 	Seen[Handle] := true
@@ -233,14 +244,25 @@ _MenuItemRefCollect(Handle, Identity, Matches, Seen) {
 			throw OSError(A_LastError, A_ThisFunc, "A tray row's state could not be read.")
 		Sub := TrayMenuSubmenuHandle(Handle, Position)
 		if Sub {
-			_MenuItemRefCollect(Sub, Identity, Matches, Seen)
+			_MenuItemRefCollect(Sub, Wanted, Matches, Seen, MenuRowEntry_Path(Path, MenuRowEntry_OfSubmenu(Sub)))
 			continue
 		}
 		ItemId := TrayMenuHandleItemId(Handle, Position)
-		if _MenuReloadReplayIdentityOf(ItemId) == Identity
+		if Wanted.Call(ItemId, MenuRowEntry_Path(Path, MenuRowEntry_OfLeaf(ItemId)))
 			Matches.Push({ItemId: ItemId, Handle: Handle, Position: Position + 1, Flags: Flags,
 				Label: _MenuReloadReplayLabel(Handle, Position)})
 	}
+}
+
+; Whether a leaf is the row a reference names: by its declared identity, or by
+; the list that drew it when it has none (Identity ""); Entry "" takes any entry.
+_MenuItemRefWanted(Key, Identity, Entry, ItemId, Path) {
+	if Entry != "" && !(Path == Entry)
+		return false
+	if Identity != ""
+		return _MenuReloadReplayIdentityOf(ItemId) == Identity
+	Leaf := MenuRowEntry_OfLeaf(ItemId)
+	return IsObject(Leaf) && Leaf.List == Key
 }
 
 /**
@@ -249,14 +271,22 @@ _MenuItemRefCollect(Handle, Identity, Matches, Seen) {
  * @returns {Object} Status ("ran", "already", "refused"), ReasonKey, Target.
  */
 MenuItemRef_Plan(Resolved) {
-	global _MenuPopulationPublished, _MenuItemRefGreyedReasons, _MenuDispatchCallbacks
+	global _MenuPopulationPublished, _MenuItemRefGreyedReasons, _MenuDispatchCallbacks, MENU_ROW_ENTRY_SEPARATOR
 	if !Resolved["available"]
 		return {Status: "refused", ReasonKey: Resolved["reason_key"]}
-	Identity := MenuItemRef_Identity(Resolved)
-	if IsSet(_MenuPopulationPublished) && _MenuPopulationPublished is MenuPopulation
-		_MenuPopulationPublished.CompleteReplayIdentity(Identity)
+	Listed := Resolved["type"] == "list"
+	Entry := Resolved["entry"]
+	Identity := Listed ? "" : MenuItemRef_Identity(Resolved)
+	if IsSet(_MenuPopulationPublished) && _MenuPopulationPublished is MenuPopulation {
+		if Listed {
+			Keys := StrSplit(Entry, MENU_ROW_ENTRY_SEPARATOR)
+			_MenuPopulationPublished.CompleteEntry(Keys[Keys.Length])
+		} else
+			_MenuPopulationPublished.CompleteReplayIdentity(Identity)
+	}
 	Matches := []
-	_MenuItemRefCollect(_MenuReloadReplayRootMenu().Handle, Identity, Matches, Map())
+	_MenuItemRefCollect(_MenuReloadReplayRootMenu().Handle, _MenuItemRefWanted.Bind(Resolved["key"], Identity, Entry),
+		Matches, Map())
 	if Matches.Length > 1
 		return {Status: "refused", ReasonKey: "menu_command.refused.per_entry"}
 	Greyed := _MenuItemRefGreyedReasons.Get(Identity, "")
@@ -265,12 +295,15 @@ MenuItemRef_Plan(Resolved) {
 		Greyed := _MenuItemRefGreyedReasons.Get(Parent, Greyed)
 	}
 	if Matches.Length == 0
-		return {Status: "refused", ReasonKey: Greyed != "" ? Greyed : "menu_command.refused.not_shown"}
+		return {Status: "refused", ReasonKey: Greyed != "" ? Greyed
+			: Entry != "" ? "menu_command.refused.entry_gone" : "menu_command.refused.not_shown"}
 	Target := Matches[1]
 	if (Target.Flags & 0x3) || !_MenuDispatchCallbacks.Has(Target.ItemId)
 		return {Status: "refused", ReasonKey: Greyed != "" ? Greyed : "menu_command.refused.greyed"}
 	Checked := (Target.Flags & 0x8) ? true : false
 	Mode := Resolved["mode"]
+	if Listed && (Mode != "") != MenuRowEntry_OfLeaf(Target.ItemId).Switches
+		return {Status: "refused", ReasonKey: Mode != "" ? "menu_command.error.mode_forbidden" : "menu_command.error.mode_required"}
 	if (Mode == "on" && Checked) || (Mode == "off" && !Checked) || (Resolved["type"] == "choice" && Checked)
 		return {Status: "already", ReasonKey: ""}
 	return {Status: "ran", ReasonKey: "", Target: Target}
@@ -314,9 +347,9 @@ MenuItemRef_Run(Reference, NotifyFn := 0) {
 
 /**
  * Every row of the live tray a reference can name, in tray order, for the
- * binding editors: its menu path, its reference and its kind. A row drawn
- * once per entry (one per file, profile or key) is left out: a reference
- * cannot say which entry.
+ * binding editors: its menu path, its reference and its kind. A row drawn for
+ * an entry is named with it; one whose entry has no stable key is left out, as
+ * a reference cannot say which it means.
  * @returns {Array} Maps value (the reference without a mode), label (the path
  *     from the tray root), path (the submenu labels above it), leaf (its own
  *     label), type, disabled and hint (a greyed row's translated reason).
@@ -359,7 +392,7 @@ MenuItemRef_TrayChoices() {
 	return Choices
 }
 
-_MenuItemRefTrayWalk(Handle, Path, ByIdentity, Found, Seen, Visited) {
+_MenuItemRefTrayWalk(Handle, Path, ByIdentity, Found, Seen, Visited, Entries := "") {
 	global _MenuItemRefGreyedReasons
 	if Visited.Has(Handle)
 		return
@@ -370,14 +403,23 @@ _MenuItemRefTrayWalk(Handle, Path, ByIdentity, Found, Seen, Visited) {
 		Sub := TrayMenuSubmenuHandle(Handle, Position)
 		if Sub {
 			Path.Push(Label)
-			_MenuItemRefTrayWalk(Sub, Path, ByIdentity, Found, Seen, Visited)
+			_MenuItemRefTrayWalk(Sub, Path, ByIdentity, Found, Seen, Visited,
+				MenuRowEntry_Path(Entries, MenuRowEntry_OfSubmenu(Sub)))
 			Path.Pop()
 			continue
 		}
-		Identity := _MenuReloadReplayIdentityOf(TrayMenuHandleItemId(Handle, Position))
-		if Identity == "" || !ByIdentity.Has(Identity)
+		ItemId := TrayMenuHandleItemId(Handle, Position)
+		Identity := _MenuReloadReplayIdentityOf(ItemId)
+		Leaf := MenuRowEntry_OfLeaf(ItemId)
+		if Identity != "" && ByIdentity.Has(Identity)
+			Entry := ByIdentity[Identity]
+		else if IsObject(Leaf) && Leaf.List != ""
+			Entry := {Ref: Leaf.List, Type: Leaf.Switches ? "check" : "command"}
+		else
 			continue
-		Entry := ByIdentity[Identity]
+		Entry := {Ref: MenuItemRef_WithEntry(Entry.Ref, MenuRowEntry_Path(Entries, Leaf)), Type: Entry.Type}
+		if StrPut(Entry.Ref, "UTF-8") - 1 > TimingsGet("limits", "menu_item_ref_bytes")
+			continue
 		Seen[Entry.Ref] := Seen.Get(Entry.Ref, 0) + 1
 		Text := ""
 		for Part in Path
@@ -388,6 +430,14 @@ _MenuItemRefTrayWalk(Handle, Path, ByIdentity, Found, Seen, Visited) {
 		Found.Push({Ref: Entry.Ref, Type: Entry.Type, Label: Text . Label, Path: Path.Clone(), Leaf: Label,
 			Disabled: Disabled, Hint: Reason != "" ? t(Reason) : ""})
 	}
+}
+
+; A reference with the entry of its row, before its value: « row@entry=value ».
+MenuItemRef_WithEntry(Ref, Entry) {
+	if Entry == ""
+		return Ref
+	Eq := InStr(Ref, "=")
+	return Eq ? SubStr(Ref, 1, Eq - 1) . "@" . Entry . SubStr(Ref, Eq) : Ref . "@" . Entry
 }
 
 _MenuItemRefNotify(Message, NotifyFn) {

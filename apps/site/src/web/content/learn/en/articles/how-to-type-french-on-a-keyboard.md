@@ -86,7 +86,15 @@ sources:
     url: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-vkkeyscanexa
     publisher: Microsoft Learn
     accessed: 2026-12-22
-last_reviewed: 2026-12-22
+  - title: French keyboard layouts, chart of Unicode CLDR 43 (Apple's French layout among them)
+    url: https://www.unicode.org/cldr/charts/43/keyboards/layouts/fr.html
+    publisher: Unicode Consortium
+    accessed: 2026-12-23
+  - title: AZERTY
+    url: https://fr.wikipedia.org/wiki/AZERTY
+    publisher: Wikipedia
+    accessed: 2026-12-23
+last_reviewed: 2026-12-23
 related_terms:
   - dead-key
   - altgr
@@ -123,10 +131,26 @@ plus « » quotes and a special space. On a French AZERTY keyboard the common lo
 their own keys. The rest come from a dead key, the AltGr key, a Compose key, or a layout designed for
 French.
 
+## Which keys type É, œ and « »?
+
+| Character | Mac, French layout              | Linux, "French (alt.)" | AFNOR AZERTY (Windows 11, Linux) | Older AZERTY on Windows   |
+| --------- | ------------------------------- | ---------------------- | -------------------------------- | ------------------------- |
+| É         | Caps Lock, then é               | AltGr + Shift + é      | AltGr + Shift + é                | none                      |
+| È         | Option + K, or Caps Lock then è | AltGr + Shift + è      | AltGr + Shift + è                | AltGr + è, then Shift + E |
+| À         | Caps Lock, then à               | AltGr + Shift + à      | AltGr + Shift + à                | AltGr + è, then Shift + A |
+| Ç         | Option + ç                      | AltGr + Shift + ç      | AltGr + Shift + C                | none                      |
+| œ         | Option + O                      | AltGr + O              | AltGr + O                        | none                      |
+| æ         | Option + A                      | AltGr + A              | AltGr + A                        | none                      |
+| «         | Option + è                      | AltGr + W              | its own key                      | none                      |
+| »         | Option + Shift + è              | AltGr + X              | its own key                      | none                      |
+
+Each key is named by what it prints on that keyboard. "None" means that the layout has no key for
+the character: the ways below, or software, take over.
+
 ## Which accented letters does French use, and how often?
 
 French writes accents on vowels and a cedilla under c. The acute é is by far the most common. In the
-French Wikipedia corpus that Ergopti's analyser uses, the shares of all characters are:
+French Wikipedia corpus that Ergopti's analyzer uses, the shares of all characters are:
 
 | Character | Name                | Share of characters                          |
 | --------- | ------------------- | -------------------------------------------- |
@@ -200,7 +224,7 @@ The standard offers **two layouts** with the same writing abilities:
   punctuation, @, # and currency signs, and add the missing characters on AltGr and dead keys.
 - **BÉPO** ([bépo](term:bepo)), a layout started in 2003. AFNOR describes it as inspired by the
   English [Dvorak](term:dvorak) layout. The standard includes it in an improved version, and it is
-  available under a free licence.
+  available under a free license.
 
 "Voluntary" matters. No maker has to follow it, and old keyboards stay valid. Software support has
 grown since: Windows 11 ships "French (Standard, AZERTY)" and "French (Standard, BÉPO)", and the
@@ -271,7 +295,7 @@ A few words on each, in their authors' terms:
 
 - **BÉPO** says its layout is "basé sur une étude statistique de la langue française" and that it
   puts the most frequent letters on the [home row](term:home-row). It has the official AFNOR label.
-- **Ergo-L** calls itself optimised "pour le français, l'anglais, le code". It keeps the main
+- **Ergo-L** calls itself optimized "pour le français, l'anglais, le code". It keeps the main
   shortcuts and direct digits, and works on keyboards from 33 to 105 keys. Accents go through one
   dead key, which keeps every letter within one key of the home row but adds a press per accent.
 - **Optimot** is "une disposition optimisée pour le français et l'anglais", with comfort as its
@@ -299,7 +323,7 @@ differently.
 - On classic AZERTY, é è à ç ù are direct, and ^ ¨ are dead keys. Capitals É and Ç, œ, « » and the
   no-break space are the known gaps.
 - Dead keys, AltGr and the Compose key reach those characters on any layout, QWERTY included.
-- In 2019, AFNOR's NF Z71-300 standardised a new AZERTY and BÉPO. Windows 11 and Linux include both.
+- In 2019, AFNOR's NF Z71-300 standardized a new AZERTY and BÉPO. Windows 11 and Linux include both.
 - French typography uses no-break spaces before ; : ! ? and inside « ».
 - BÉPO, Ergo-L, Optimot and Ergopti are designed for French. Try them before you switch. Our guide
   on [learning a new layout](article:how-to-learn-a-new-keyboard-layout) helps with the change, and

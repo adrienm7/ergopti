@@ -2,7 +2,7 @@
 type: term
 slug: iso-keyboard
 locale: fr
-translates: '27eb36f19eae'
+translates: 'bcb2eb14b522'
 title: Clavier ISO
 term: Clavier ISO
 aliases: [clavier européen, format ISO, clavier ISO 105 touches, ISO keyboard]

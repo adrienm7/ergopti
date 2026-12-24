@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2416,
-		"total": 14422,
-		"app": 13781,
+		"files": 2394,
+		"total": 14294,
+		"app": 13654,
 		"reverse_dns": 226,
-		"lab": 415
+		"lab": 414
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -147,9 +147,6 @@
 		},
 		"apps/ergoptia/src/_shared/diagnostics/data/recent_issues.json": {
 			"app": 1
-		},
-		"apps/ergoptia/src/_shared/dictionary/data/dictionaries/sources.json": {
-			"app": 2
 		},
 		"apps/ergoptia/src/_shared/layouts/data/defaults.json": {
 			"app": 2,
@@ -1228,29 +1225,7 @@
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Info.plist": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/MacOS/AppCloner": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/tint_icon.py": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Info.plist": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/adapters/launcher.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
@@ -2570,9 +2545,6 @@
 		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/apps/bundled_app_entry.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"app": 1
 		},
@@ -3570,58 +3542,6 @@
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
-			"app": 11,
-			"lab": 1
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/analyse_ergopti_plus.svelte": {
-			"app": 26
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comment_comparer.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte": {
-			"app": 5
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/corpus.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/introduction_benchmarks.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/autocritiques.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/changelog.svelte": {
-			"app": 6
-		},
-		"apps/site/src/web/routes/ergopti/informations/contact.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/genese_sources.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/introduction_informations.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/licence.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/installation/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_linux.svelte": {
-			"app": 12
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_macos.svelte": {
-			"app": 19
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_windows.svelte": {
-			"app": 6
-		},
 		"apps/site/src/web/routes/ergopti/presentation/+page.svelte": {
 			"app": 3
 		},
@@ -3854,6 +3774,28 @@
 		"packages/analysis/optimizer/src/web/style.css": {
 			"app": 1
 		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/MacOS/AppCloner": {
+			"app": 2
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/tint_icon.py": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Info.plist": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/adapters/launcher.lua": {
+			"app": 1
+		},
+		"packages/features/apps/src/windows/bundled_app_entry.ahk": {
+			"app": 1
+		},
 		"packages/features/hotstrings-web/src/web/matcher.ts": {
 			"app": 1
 		},
@@ -3912,13 +3854,7 @@
 		"packages/layout/editor/src/common/layout_composer/composer_model.js": {
 			"app": 1
 		},
-		"packages/layout/editor/src/common/layout_composer/source_compiler.js": {
-			"app": 1
-		},
 		"packages/layout/editor/src/common/layout_composer/source_model.js": {
-			"app": 1
-		},
-		"packages/layout/editor/src/common/layout_editor/editor_model.js": {
 			"app": 1
 		},
 		"packages/layout/editor/src/common/layout_editor/source_io.js": {
@@ -4044,6 +3980,9 @@
 		},
 		"packages/services/ai/tests/common/unit/remote_formats_vectors.json": {
 			"app": 2
+		},
+		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
+			"app": 1
 		},
 		"packages/services/i18n/locales/ar.json": {
 			"app": 2
@@ -4538,9 +4477,6 @@
 			"app": 65,
 			"lab": 1
 		},
-		"tools/ci/macos-stage-roles.cjs": {
-			"app": 1
-		},
 		"tools/ci/native_http_clock_evidence.cjs": {
 			"app": 5
 		},
@@ -4566,7 +4502,7 @@
 			"app": 5
 		},
 		"tools/ci/site-artifact.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/ci/windows-exe-av-sites.json": {
 			"app": 2
@@ -4599,7 +4535,7 @@
 			"app": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/codegen/codegen-app-dirs.cjs": {
 			"app": 2
@@ -5987,9 +5923,6 @@
 		},
 		"tools/test/test-diagnostics-redaction-vectors.cjs": {
 			"app": 3
-		},
-		"tools/test/test-dictionaries.cjs": {
-			"app": 1
 		},
 		"tools/test/test-doc-paths.cjs": {
 			"app": 5

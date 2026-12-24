@@ -157,7 +157,7 @@ const coldReceipt = spawnSync(
 assert.equal(coldReceipt.error, undefined, 'the independent cold receipt receiver must start');
 assert.equal(coldReceipt.signal, null, 'the independent cold receipt receiver must retire');
 assert.equal(coldReceipt.status, 0, coldReceipt.stderr || coldReceipt.stdout);
-assert.match(coldReceipt.stderr, /Ran 12 tests in/);
+assert.match(coldReceipt.stderr, /Ran 13 tests in/);
 assert.match(coldReceipt.stderr, /\bOK\b/);
 assert.doesNotMatch(coldReceipt.stderr, /skipped=/);
 process.stdout.write(coldReceipt.stdout);

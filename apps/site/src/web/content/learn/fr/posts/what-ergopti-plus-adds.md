@@ -2,7 +2,7 @@
 type: post
 slug: what-ergopti-plus-adds
 locale: fr
-translates: '82abb21ea0f9'
+translates: '9975006e2173'
 title: Ce qu’Ergopti+ apporte, et d’où viennent ses idées
 summary: Ergopti+ prolonge la disposition Ergopti. Sa touche ★ répète la touche précédente et sa touche virgule réduit les paires de même doigt, si bien qu’une fois maîtrisée, elle n’en laisse presque plus. La touche de répétition vient de dispositions anglophones, et l’usage d’AutoHotkey de la disposition Boo.
 description: Comment Ergopti+ supprime presque tous les bigrammes de même doigt avec une touche de répétition, et à quelles dispositions, dont Boo, elle emprunte ses idées.
@@ -42,10 +42,8 @@ Deux touches rendent cela possible :
 - La touche **virgule** contribue elle aussi à réduire les SFB.
 
 La touche ★ se trouve sous l’index gauche, à un emplacement choisi en vue d’Ergopti+ ;
-[Ergopti : les compromis assumés dans la place des
-touches](post:ergopti-known-compromises-in-key-placement) explique pourquoi. Les SFB
-qu’Ergopti+ supprime sont énumérés dans [Les bigrammes de même doigt qui restent dans
-Ergopti](post:ergopti-remaining-same-finger-bigrams).
+le billet sur [les compromis assumés d’Ergopti](post:ergopti-known-compromises-in-key-placement)
+explique pourquoi, et énumère les SFB qu’Ergopti+ supprime.
 
 ## Des idées empruntées à d’autres dispositions
 

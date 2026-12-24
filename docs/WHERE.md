@@ -31,6 +31,15 @@ this file is current and that every path below exists.
 
 ## Modules
 
+### actions-catalog
+
+The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
+
+- The module: [`packages/features/actions/catalog`](../packages/features/actions/catalog)
+- Add or change a bindable action: [`packages/features/actions/catalog/common/actions.toml`](../packages/features/actions/catalog/common/actions.toml)
+- Change what an editing action sends in a terminal: [`packages/features/actions/catalog/common/terminal_chords.toml`](../packages/features/actions/catalog/common/terminal_chords.toml)
+- Add a named key to « send a key »: [`packages/features/actions/catalog/common/send_keys.json`](../packages/features/actions/catalog/common/send_keys.json)
+
 ### ai
 
 Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
@@ -51,6 +60,29 @@ Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, di
 - Add a layout to the analyzer's library: [`packages/analysis/analyzer/catalog/common/layout_library.json`](../packages/analysis/analyzer/catalog/common/layout_library.json)
 - Change the layout comparer page: [`packages/analysis/analyzer/src/web`](../packages/analysis/analyzer/src/web)
 
+### apps
+
+App Cloner and Encryptor, and the way the application lists, chooses, opens and excludes the other applications of the computer. (package, `@ergopti/apps`)
+
+- The module: [`packages/features/apps`](../packages/features/apps)
+- Teach App Cloner a new family of applications: [`packages/features/apps/catalog/common/app_cloner/families.json`](../packages/features/apps/catalog/common/app_cloner/families.json)
+- Read the encrypted file's format: [`packages/features/apps/catalog/common/encryptor/format.json`](../packages/features/apps/catalog/common/encryptor/format.json)
+- Add an application whose text is never read: [`packages/features/apps/catalog/common/secure_apps.json`](../packages/features/apps/catalog/common/secure_apps.json)
+- Give a Linux application another name: [`packages/features/apps/catalog/common/linux_app_identities.json`](../packages/features/apps/catalog/common/linux_app_identities.json)
+- Change App Cloner or Encryptor on macOS: [`packages/features/apps/src/macos`](../packages/features/apps/src/macos)
+- Change App Cloner or Encryptor on Windows: [`packages/features/apps/src/windows`](../packages/features/apps/src/windows)
+- Change App Cloner or Encryptor on Linux: [`packages/features/apps/src/linux`](../packages/features/apps/src/linux)
+
+### clipboard
+
+Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. (package, `@ergopti/clipboard`)
+
+- The module: [`packages/services/clipboard`](../packages/services/clipboard)
+- Change how the clipboard is read or given back on Windows: [`packages/services/clipboard/src/windows/adapters/clipboard.ahk`](../packages/services/clipboard/src/windows/adapters/clipboard.ahk)
+- Change how the clipboard is read or given back on macOS: [`packages/services/clipboard/src/macos/adapters/clipboard.lua`](../packages/services/clipboard/src/macos/adapters/clipboard.lua)
+- Change how the clipboard is read or given back on Linux: [`packages/services/clipboard/src/linux/adapters/clipboard.lua`](../packages/services/clipboard/src/linux/adapters/clipboard.lua)
+- Let another macOS function borrow the clipboard: [`packages/services/clipboard/src/macos/borrowers.lua`](../packages/services/clipboard/src/macos/borrowers.lua)
+
 ### corpus
 
 The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
@@ -60,6 +92,18 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 - Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
 - Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
+
+### dictionary
+
+Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares. (package, `@ergopti/dictionary`)
+
+- The module: [`packages/features/dictionary`](../packages/features/dictionary)
+- Tune a threshold or an edit cost: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
+- Change where the layer stays silent: [`packages/features/dictionary/catalog/common/excluded_apps.json`](../packages/features/dictionary/catalog/common/excluded_apps.json)
+- Read a word list's source and licence: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
+- Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
+- Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
+- Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
 
 ### editor
 

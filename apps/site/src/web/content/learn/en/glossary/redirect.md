@@ -39,14 +39,17 @@ goes outward and then inward, the Keyboard Layouts Doc's example. genkey uses
 `sfd`: `sf` is inward and `fd` outward. Oxeylyzer lists `ads`, `pul` and `era`.
 The Ergo-L glossary gives `d s f` and `k j l` on AZERTY or QWERTY.
 
-The Keyboard Layouts Doc says whether redirects should be minimised is
+The Keyboard Layouts Doc says whether redirects should be minimized is
 partly personal. A redirect that does not use the index finger is often judged
 worse; see [bad redirect](term:bad-redirect).
 
-In Ergopti's analyser, `redirect` is the share of key [trigrams](term:trigram)
+In Ergopti's analyzer, `redirect` is the share of key [trigrams](term:trigram)
 without the space typed by one hand, with no finger repeated on two
 consecutive keys, whose direction changes. A lower value is better. If the
 fingers keep one direction, the trigram is a
 [three-key roll](term:three-key-roll) instead.
+
+The kind that uses no index finger has a story of its own, told in [Redirects and bad
+redirects](post:redirects-and-bad-redirects-sturdy).
 
 ::demo{name="roll-visualiser"}

@@ -57,6 +57,8 @@ return function(helpers, corpus, expected_count)
 
 	helpers.describe("hotstring injection plan refusals", function()
 		helpers.it("refuses an unknown path and a malformed length", function()
+			local _, reason = pcall(Plan.erase_count, nil)
+			helpers.assert_true(tostring(reason):find("needs a spec table", 1, true) ~= nil, tostring(reason))
 			helpers.assert_true(not pcall(Plan.erase_count, { path = "x", trigger_len = 1, event_len = 1, event_on_screen = true }), "refused")
 			helpers.assert_true(not pcall(Plan.erase_count, { path = "auto", trigger_len = -1, event_len = 1, event_on_screen = true }), "refused")
 			helpers.assert_true(not pcall(Plan.erase_count, { path = "auto", trigger_len = 1, event_len = 1 }), "refused")

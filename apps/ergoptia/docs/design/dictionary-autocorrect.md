@@ -31,7 +31,7 @@ default on Windows, macOS and Linux.
   the noisy 50k subtitle tables, so they wait for a curated word list.
 
 Every record (inputs, SHA-256, SPDX, attribution) is in
-`_shared/dictionary/data/dictionaries/sources.json`; `NOTICE.txt` beside the
+`packages/features/dictionary/catalog/common/dictionaries/sources.json`; `NOTICE.txt` beside the
 files gives the attribution CC BY-SA requires.
 
 ## Format and load cost
@@ -123,7 +123,7 @@ nor accepts an AI offer. Accepting erases the typed prefix only when its accents
   over a completion.
 - Never in a secure field or secure application (each driver's existing
   secure-field detector), nor in an application of
-  `_shared/dictionary/data/excluded_apps.json` (terminals and code editors,
+  `packages/features/dictionary/catalog/common/excluded_apps.json` (terminals and code editors,
   per OS), nor in an application of `hotstrings.dictionary.disabled_apps`.
 - Never inside a word the driver did not see start (unknown word start, a
   buffer reset mid-word), never on a word longer than the buffer.
@@ -140,9 +140,9 @@ language and « Désactiver dans <application> » for the window in front.
 
 ## Cross-driver sharing
 
-macOS and Linux run `_shared/dictionary/engine/` (charset, store, engine).
-Windows runs the AutoHotkey port `windows/dictionary/engine/dictionary.ahk`
-over the same data files. `_shared/tests/corpus/dictionary/dictionary_vectors.json`
+macOS and Linux run `packages/features/dictionary/src/common/engine/` (charset, store, engine).
+Windows runs the AutoHotkey port `packages/features/dictionary/src/windows/engine/dictionary.ahk`
+over the same data files. `packages/features/dictionary/tests/common/unit/dictionary_vectors.json`
 holds the decisions against the shipped dictionaries, read by
 `_shared/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.

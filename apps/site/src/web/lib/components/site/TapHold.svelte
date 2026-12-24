@@ -47,7 +47,7 @@ answers with what a tap or a hold does, after the app's own delay.
 		.big {
 			font-size: 1.1875rem;
 			min-block-size: 4rem;
-			min-inline-size: 8.5rem;
+			min-inline-size: min(8.5rem, 100%);
 			padding: 0.875rem 1rem;
 			place-items: end start;
 		}

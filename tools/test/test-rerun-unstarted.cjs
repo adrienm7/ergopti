@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
 const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
+const { SITE_TEST_JOBS } = require('../ci/site-deploy-admission.cjs');
 const { FOLLOWED, rerunUnstarted, followRun, followAll } = require('../ci/rerun-unstarted.cjs');
 
 const PREFIX = '/repos/o/r';
@@ -28,14 +29,25 @@ const job = (name, conclusion, steps = 1) => ({
 	id: ++ids,
 	name,
 	conclusion,
-	steps: Array.from({ length: steps }, () => ({}))
+	steps: Array.from({ length: steps }, () => ({})),
+	completed_at: '2026-12-23T09:00:00Z'
 });
+// The site of the attempt that just ended was published before anything is asked.
+const PUBLISHED = {
+	workflow_runs: [{ id: 50, status: 'completed', created_at: '2027-01-01T00:00:00Z' }]
+};
 const unstarted = (name) => ({
 	...job(name, 'cancelled', 0),
 	why: NEVER,
 	completed_at: '2026-12-23T10:00:00Z'
 });
 const verdict = (lane) => job(`${lane} / Verdict (All mandatory results)`, 'failure');
+
+/** What GitHub answers for the annotations of one job. */
+function annotationsOf(jobs, endpoint) {
+	const { why } = jobs.find(({ id }) => endpoint.includes(`/${id}/`));
+	return why ? [{ message: why }] : [];
+}
 
 /** Runs the tool on a synthetic run; returns its calls and its summary. */
 async function judge({ run = {}, newer = [], jobs, workflow = 'ci.yml', newestPush = SHA }) {
@@ -49,12 +61,12 @@ async function judge({ run = {}, newer = [], jobs, workflow = 'ci.yml', newestPu
 			return { workflow_runs: [...newer, RUN] };
 		if (path.startsWith('/actions/workflows/ci.yml/runs?'))
 			return { workflow_runs: [{ id: 99, head_sha: newestPush }] };
+		if (path.startsWith('/actions/workflows/deploy-site.yml/runs?')) return PUBLISHED;
 		const page = /\/jobs\?filter=latest&per_page=\d+&page=(\d+)$/.exec(path);
 		if (page) return { jobs: jobs.slice((page[1] - 1) * API_PAGE_SIZE, page[1] * API_PAGE_SIZE) };
 		const annotated = /^\/check-runs\/(\d+)\/annotations$/.exec(path);
 		assert.ok(annotated, `unexpected read ${endpoint}`);
-		const why = jobs.find(({ id }) => id === Number(annotated[1])).why;
-		return why ? [{ message: why }] : [];
+		return annotationsOf(jobs, path);
 	};
 	const kind = await rerunUnstarted(
 		{ repository: 'o/r', runId: String(RUN.id), workflow, sha: SHA },
@@ -113,6 +125,17 @@ async function decisions() {
 	});
 	assert.deepEqual(left.posts, []);
 	assert.match(left.text, /ran and failed[^]*Never started and not run again:[^]*Tooltip canvas/);
+}
+
+async function greenWithoutThem() {
+	// A run is green without its Apple silicon cells: they are still asked for, one by one.
+	const shown = job('macOS / Verdict (Not proven on Apple silicon)', 'failure');
+	const jobs = [green, macA, macB, verdict('macOS'), shown];
+	const run = { conclusion: 'success' };
+	const asked = await judge({ run, jobs });
+	assert.deepEqual(asked.posts, [`${PREFIX}/actions/jobs/${macA.id}/rerun`]);
+	assert.match(asked.text, /their turn comes next:[^]*Managed Ollama/);
+	assert.equal((await judge({ run, jobs: [green] })).kind, 'none');
 }
 
 async function moreDecisions() {
@@ -176,10 +199,11 @@ async function moreDecisions() {
  */
 async function follow(
 	attempts,
-	{ finished = 0, queued = 0, stuck = false, first = 1, workflow } = {}
+	{ finished = 0, queued = 0, stuck = false, first = 1, workflow, deploys = () => null } = {}
 ) {
 	const posts = [];
 	const waits = [];
+	const told = [];
 	let attempt = first;
 	let pauses = 0;
 	// A job tried again ends later; one that is a copy keeps its end.
@@ -211,23 +235,23 @@ async function follow(
 							RUN
 						]
 					};
+				if (endpoint.includes('/deploy-site.yml/runs?'))
+					return deploys(pauses, attempt) ?? PUBLISHED;
 				if (endpoint.includes('/jobs?')) return { jobs: jobs() };
-				if (endpoint.includes('/annotations')) {
-					const { why } = jobs().find(({ id }) => endpoint.includes(`/${id}/`));
-					return why ? [{ message: why }] : [];
-				}
+				if (endpoint.includes('/annotations')) return annotationsOf(jobs(), endpoint);
 				return run();
 			},
 			post: (endpoint) => {
 				posts.push(endpoint);
+				if (endpoint.endsWith('/dispatches')) return;
 				waits.push(pauses);
 				attempt += 1;
 			},
-			summary: () => {},
+			summary: (text) => told.push(text),
 			sleep: async () => void (pauses += 1)
 		}
 	);
-	return { count, posts, waits: [...waits, pauses] };
+	return { count, posts, waits: [...waits, pauses], text: told.join('') };
 }
 
 /** Replays what GitHub really listed. */
@@ -293,6 +317,40 @@ async function otherWorkflows() {
 	assert.deepEqual([...asked], FOLLOWED);
 }
 
+/** A re-run puts the run back to queued, and Deploy site publishes an ended one alone. */
+async function publication() {
+	const attempts = [[macA], [green]];
+	const created = '2026-12-23T11:00:05Z';
+	const listing = (...runs) => ({ workflow_runs: runs });
+	const going = { id: 51, status: 'in_progress', created_at: created };
+	const ended = { ...going, status: 'completed' };
+	const earlier = { ...ended, id: 49, created_at: '2026-12-23T08:00:00Z' };
+	// It is still publishing, or GitHub has not created it yet: nothing is asked before its end.
+	const slow = await follow(attempts, {
+		deploys: (polls) => {
+			if (polls === 0) return listing(earlier);
+			return listing(polls < 5 ? going : ended, earlier);
+		}
+	});
+	assert.deepEqual([slow.count, slow.waits], [1, [5, 5]]);
+	// None comes: an earlier attempt's never counts for this one.
+	const none = await follow(attempts, { deploys: () => listing(earlier) });
+	assert.deepEqual([none.count, none.waits], [1, [2, 2]]);
+	// One that never ends holds nothing for good, and the summary says so.
+	const stuck = await follow(attempts, { deploys: () => listing(going) });
+	assert.equal(stuck.count, 1);
+	assert.equal(stuck.waits[0], 30);
+	assert.match(stuck.text, /deploy-site\.yml has not ended/);
+	// The tested site is sent before the first re-run, and only once: the later
+	// attempt lists its jobs as copies.
+	const site = [...SITE_TEST_JOBS, 'Common / Build (Dev site)'].map((name) => job(name, 'success'));
+	const both = await follow(attempts.map((jobs) => [...site, ...jobs]));
+	assert.deepEqual(
+		both.posts.map((endpoint) => endpoint.split('/').at(-1)),
+		['dispatches', 'rerun-failed-jobs']
+	);
+}
+
 async function waits() {
 	// Refused every time: three re-runs, the second and third half an hour later.
 	const refused = await follow(Array.from({ length: 4 }, () => [green, macA]));
@@ -329,9 +387,11 @@ async function waits() {
 	console.log('[OK] only jobs GitHub never started run again, three times at most, each named.');
 }
 decisions()
+	.then(greenWithoutThem)
 	.then(moreDecisions)
 	.then(recorded)
 	.then(otherWorkflows)
+	.then(publication)
 	.then(waits)
 	.catch((error) => {
 		console.error(error);

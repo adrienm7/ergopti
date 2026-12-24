@@ -32,7 +32,7 @@ last_reviewed: 2026-12-21
 
 While one hand presses a key, the other can get ready for the next, so
 alternation gives a steady rhythm. The Ergo-L glossary notes that the Dvorak
-layout favours hand alternation, for historical reasons tied to typewriters. On QWERTY, `and` is an alternation: A (left),
+layout favors hand alternation, for historical reasons tied to typewriters. On QWERTY, `and` is an alternation: A (left),
 N (right), D (left). Oxeylyzer gives `pen` and `ake` as examples.
 
 The definitions mostly agree. genkey counts trigrams where every key switches
@@ -44,7 +44,7 @@ The Keyboard Layouts Doc describes a trade-off: layouts with more alternation
 tend to have fewer [rolls](term:roll) and fewer [redirects](term:redirect), and
 the right balance is a matter of taste.
 
-In Ergopti's analyser, `alternation` is the share of key
+In Ergopti's analyzer, `alternation` is the share of key
 [trigrams](term:trigram) whose hand changes on both moves, with no repeated
 finger. Whether it earns points at all is a switch of the score settings. The
 related [same-hand run](term:same-hand-run) metric looks at longer stretches.

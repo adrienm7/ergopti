@@ -10,7 +10,7 @@ related_terms:
   - same-finger-skipgram
   - effort-model
   - travel-distance
-  - layout-analyser
+  - layout-analyzer
   - weighted-score
 related:
   - post:how-we-measure-sfb
@@ -18,7 +18,7 @@ related:
   - post:same-finger-skipgrams-after-sfb
   - post:finger-strength-weights
   - article:typing-metrics-explained
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
 keywords:
   - sfb vs effort keyboard layout
   - carpalx typing effort model
@@ -154,7 +154,7 @@ October 2017 (lower is easier):
 The two later grids set the pinky and inner columns far above the home
 block. The last one still raised some costs and lowered others: the top pinky
 went from 9 to 12, the bottom pinky from 9 to 7. The wiki says the recommended layouts were then generated with an
-optimiser called AdNW/Opt. A grid like this rewards putting frequent letters
+optimizer called AdNW/Opt. A grid like this rewards putting frequent letters
 on strong fingers. It says nothing directly about two letters landing on the
 same finger.
 
@@ -203,8 +203,8 @@ weights, and then they become effort models again.
 
 ## The same layouts on both questions
 
-Here are the same layouts measured by our analyser on the same English
-Wikipedia sample. Our analyser has no per-key effort grid, so travel
+Here are the same layouts measured by our analyzer on the same English
+Wikipedia sample. Our analyzer has no per-key effort grid, so travel
 distance stands in for the effort side. Read each column on its own: they
 answer different questions.
 
@@ -216,7 +216,7 @@ answer different questions.
 | Workman | {{data:analysis.workman.sfb.en_wikipedia_1m}} | {{data:analysis.workman.sfs.en_wikipedia_1m}} | {{data:analysis.workman.distance.en_wikipedia_1m}} |
 | Ergopti | {{data:analysis.ergopti.sfb.en_wikipedia_1m}} | {{data:analysis.ergopti.sfs.en_wikipedia_1m}} | {{data:analysis.ergopti.distance.en_wikipedia_1m}} |
 
-Halmak 2.2 and BEAKL 15 are in the analyser's library too. BEAKL was designed
+Halmak 2.2 and BEAKL 15 are in the analyzer's library too. BEAKL was designed
 for boards with thumb keys and extra layers, and Halmak for a standard board,
 so compare them on the board they were made for.
 You can redo the comparison on other boards in

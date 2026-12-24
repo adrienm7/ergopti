@@ -179,7 +179,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Launch article](https://jonathanlefevre.com/articles/circut-beta): Why the product exists and how the beta was run (October 2026).
   - Does better: Didactic onboarding and keyboard-only UI across the whole app.
   - Taken: App polish (branch circut-polish)
-- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
+- **[AutoHotkey](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
   Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).
   - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules
   - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset
@@ -197,7 +197,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Visual macros with many triggers and actions, far beyond typing.
   - Does better: A one-time price with no subscription.
   - Deliberate difference: Ergoptia stays focused on typing and is free, open source and cross-platform.
-- **[Interception Tools](https://gitlab.com/interception/linux/tools)**, compared with Interception Tools 0.6.8 on 2026-12-21 (Linux; open-source, Free).
+- **[Interception Tools](https://gitlab.com/interception/linux/tools)**, compared with Interception Tools 0.6.8 on 2026-12-21 (Linux; open-source, free).
   - A minimal evdev pipeline for Linux plugins.
   - Does better: Composable, tiny and independent of the display server.
   - Deliberate difference: Ergoptia is a complete application rather than a building block, on all three systems.

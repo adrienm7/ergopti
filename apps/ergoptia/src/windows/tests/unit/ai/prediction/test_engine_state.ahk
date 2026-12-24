@@ -604,6 +604,8 @@ _FirePrediction_RearmsWhenOllamaNotReady() {
 			&& IsObject(_LLM_Engine["pending_timer"]),
 			"pending_timer must be set for deferred retry")
 	} finally {
+		; The deferral asks the local server to warm up, a request of its own.
+		LLM_OllamaCancelWarmupRetry(true)
 		LLM_Engine_CancelTimer()
 		_LLM_Engine := SavedEngine
 		_LLM_Ollama_IsReady := SavedReady

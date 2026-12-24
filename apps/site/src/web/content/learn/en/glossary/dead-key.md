@@ -54,4 +54,7 @@ A layout can put dead keys on any [shift level](term:shift-level), often behind
 is an extra key press for each accented letter, and a surprise when you meant
 the accent itself.
 
+[Dead keys, 1DFH and direct accents](post:dead-keys-1dfh-and-direct-accents) compares
+this choice with the others French layouts made.
+
 ::demo{name="dead-key-demo"}

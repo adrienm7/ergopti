@@ -637,12 +637,14 @@ const download = names.indexOf('Receive both source-qualified native producer in
 assert.ok(awaiting > 0 && download === awaiting + 1, 'the build waits right before downloading');
 assert.equal(
 	build.steps[awaiting].run,
-	`node ${repoPaths.rel('tools.ci')}/managed-ollama-handoff.cjs await-qualified`
+	`node ${repoPaths.rel('tools.ci')}/managed-ollama-reuse.cjs await-qualified`
 );
 assert.equal(build.steps[awaiting].env.GITHUB_TOKEN, '${{ github.token }}');
+assert.equal(build.steps[awaiting].id, 'qualified-inputs');
 assert.equal(
 	build.steps[download].with.pattern,
-	'managed-ollama-inputs-*-${{ github.sha }}-${{ github.run_id }}'
+	'${{ steps.qualified-inputs.outputs.pattern }}',
+	'the build downloads only what this run must provide'
 );
 assert.ok(
 	names.indexOf('Build, sign and upload the application') > download,

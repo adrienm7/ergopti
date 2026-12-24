@@ -169,7 +169,8 @@
 			"name": "macOS remap lease survives private-process SIGKILL through an exact-token LaunchAgent",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-remap-launchagent.cjs"],
-			"repro": "npm run test:macos-remap-launchagent"
+			"repro": "npm run test:macos-remap-launchagent",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0153",
@@ -305,7 +306,8 @@
 			"name": "keyboard-layout registry location single source (defaults.json folder; no driver retypes the URL)",
 			"cmd": "node",
 			"args": ["tools/test/test-layouts-defaults-single-source.cjs"],
-			"repro": "npm run test:layouts-defaults-single-source"
+			"repro": "npm run test:layouts-defaults-single-source",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0270",
@@ -353,7 +355,8 @@
 			"name": "input-source Python supervisor enforces one bounded process group",
 			"cmd": "node",
 			"args": ["tools/test/test-input-source-python-supervisor.cjs"],
-			"repro": "npm run test:input-source-python-supervisor"
+			"repro": "npm run test:input-source-python-supervisor",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0303",
@@ -361,7 +364,8 @@
 			"name": "input-source list edit adds and removes exactly the named layout",
 			"cmd": "node",
 			"args": ["tools/test/test-input-source-enabled-list-edit.cjs"],
-			"repro": "npm run test:input-source-enabled-list-edit"
+			"repro": "npm run test:input-source-enabled-list-edit",
+			"requires": ["python"]
 		},
 		{
 			"id": "js-0304",
@@ -497,7 +501,8 @@
 			"name": "action picker edits a text, a key or a shortcut and validates it as the drivers do",
 			"cmd": "node",
 			"args": ["tools/test/test-action-picker-parameter-editor.cjs"],
-			"repro": "npm run test:action-picker-parameter-editor"
+			"repro": "npm run test:action-picker-parameter-editor",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0356",
@@ -505,7 +510,8 @@
 			"name": "Apple Shortcuts cold CLI diagnostic preserves ownership and never admits a provider",
 			"cmd": "node",
 			"args": ["tools/test/test-apple-shortcuts-cold-cli-probe.cjs"],
-			"repro": "npm run test:apple-shortcuts-cold-cli"
+			"repro": "npm run test:apple-shortcuts-cold-cli",
+			"requires": ["python3"]
 		},
 		{
 			"id": "js-0432",
@@ -641,7 +647,8 @@
 			"name": "the owned Karabiner runtime pin is all-or-nothing and its driver pin equals the build tooling's",
 			"cmd": "node",
 			"args": ["tools/test/test-remap-runtime-manifest.cjs"],
-			"repro": "npm run test:remap-runtime-manifest"
+			"repro": "npm run test:remap-runtime-manifest",
+			"requires": ["python3"]
 		},
 		{
 			"id": "action-catalogue-shared-projection",
@@ -649,7 +656,8 @@
 			"name": "the shared Lua action catalogue loads exactly each Lua driver's own catalogue",
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-shared-projection.cjs"],
-			"repro": "node tools/test/test-action-catalogue-shared-projection.cjs"
+			"repro": "node tools/test/test-action-catalogue-shared-projection.cjs",
+			"requires": ["lua"]
 		},
 		{
 			"id": "recommended-defaults-rule",
@@ -673,7 +681,8 @@
 			"name": "the shared Lua features manifest loads exactly each Lua driver's own manifest",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-features-manifest-projection.cjs"],
-			"repro": "npm run test:lua-features-manifest-projection"
+			"repro": "npm run test:lua-features-manifest-projection",
+			"requires": ["lua"]
 		},
 		{
 			"id": "tap-hold-migrations",
@@ -689,7 +698,8 @@
 			"name": "keylayout canonical form: the shared Lua parser and the converter's Python parser read every shipped layout the same, and the converter writes the same XKB from it",
 			"cmd": "node",
 			"args": ["tools/test/test-keylayout-canonical-parity.cjs"],
-			"repro": "npm run test:keylayout-canonical-parity"
+			"repro": "npm run test:keylayout-canonical-parity",
+			"requires": ["python"]
 		},
 		{
 			"id": "xkb-row-options",
@@ -1119,7 +1129,7 @@
 		},
 		{
 			"id": "hotstring-english-misspellings",
-			"ordinal": 975,
+			"ordinal": 976,
 			"name": "common English misspellings are corrected and correct English, French and code are left alone",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-english-misspellings.cjs"],
@@ -1127,7 +1137,7 @@
 		},
 		{
 			"id": "keyboard-map-model",
-			"ordinal": 976,
+			"ordinal": 977,
 			"name": "« My keyboard » reads every row the drivers send, finds the settings that hide one another and refuses a snapshot it cannot read whole",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-model.cjs"],
@@ -1135,11 +1145,19 @@
 		},
 		{
 			"id": "keyboard-map-view",
-			"ordinal": 977,
+			"ordinal": 987,
 			"name": "« My keyboard » shows each view its own settings and draws no link over a label",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-view.cjs"],
 			"repro": "npm run test:keyboard-map-view"
+		},
+		{
+			"id": "scroll-notches-single-source",
+			"ordinal": 988,
+			"name": "one scroll action turns the wheel by the same number of notches on every system",
+			"cmd": "node",
+			"args": ["tools/test/test-scroll-notches-single-source.cjs"],
+			"repro": "npm run test:scroll-notches-single-source"
 		}
 	]
 }

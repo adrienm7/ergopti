@@ -46,18 +46,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const reading = require('./site-reading.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
+const { APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-host.cjs');
 const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
+	LOAD_TIMEOUT_MS,
+	sizeOf,
+	statesOf,
+	withFilledWindow
+} = require('../lib/app-window-visit.cjs');
 
 const STATIC_ROOT = APP_SERVE_ROOT;
-const UI = `/${APP_FOLDER}/_shared/ui/`;
-const MANIFEST = JSON.parse(
-	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'), 'utf8')
-);
 const BASELINE_PATH = path.join(__dirname, 'app-windows-zoom-baseline.json');
 
 // WCAG 1.4.10: content reflows at 320 CSS px wide (vertical text) and 256
@@ -118,18 +115,6 @@ const MODES = Object.freeze({
 // state, and four keep a CI runner's two cores busy without starving them.
 const CONCURRENCY = 4;
 
-/** The size a window opens at: its manifest entry, or a pane's own size. */
-function sizeOf(target) {
-	const size = target.size || MANIFEST.apps[target.id];
-	assert.ok(size, 'Unknown app window: ' + target.id);
-	return size;
-}
-
-/** The states of a window: the filled window, then each fixture state. */
-function statesOf(target) {
-	return [{ name: 'filled', enter: null }, ...(target.states || [])];
-}
-
 /** Resolves after two frames, once a style change is laid out. */
 function settle() {
 	return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -141,63 +126,42 @@ function settle() {
  */
 async function measureState(browser, origin, target, state, mode) {
 	const settings = MODES[mode];
-	const context = await browser.newContext({
+	const context = {
 		viewport: settings.viewport(sizeOf(target)),
-		deviceScaleFactor: settings.deviceScaleFactor,
-		reducedMotion: 'reduce'
-	});
-	try {
-		context.setDefaultTimeout(30000);
-		await context.route(
-			(url) => !url.href.startsWith(origin + '/'),
-			(route) => route.abort()
-		);
-		const page = await context.newPage();
-		const errors = [];
-		page.on('pageerror', (error) => errors.push(error.message));
-		page.on('dialog', (dialog) => {
-			errors.push('native dialog: ' + dialog.message());
-			dialog.dismiss().catch(() => {});
-		});
-		await page.addInitScript(installFakeHost, {
-			bridge: target.bridge,
-			family: 'windows',
-			locale: 'fr',
-			host: target.host ? target.host.toString() : null
-		});
-		if (target.seed) await page.addInitScript(target.seed.script, target.seed.arg);
-		await page.goto(origin + UI + target.id + '/index.html');
-		if (target.fill) await target.fill(page);
-		await page.locator(target.ready).first().waitFor({ state: 'visible' });
-		await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
-		if (state.enter) {
-			page.setDefaultTimeout(STEP_TIMEOUT_MS);
-			try {
-				await state.enter(page);
-			} catch (error) {
-				// A control out of reach times out; a step the fixture checks (the
-				// focus moving on, a panel opening) fails its assertion.
-				if (error.name !== 'TimeoutError' && error.code !== 'ERR_ASSERTION') throw error;
-				const step = error.message.split('\n')[0];
-				return { [UNREACHABLE]: ['the state cannot be entered: ' + step] };
+		deviceScaleFactor: settings.deviceScaleFactor
+	};
+	const where = `${target.id} (${state.name}, ${mode})`;
+	return withFilledWindow(
+		browser,
+		origin,
+		target,
+		{ locale: 'fr', context, where },
+		async (page) => {
+			if (state.enter) {
+				page.setDefaultTimeout(STEP_TIMEOUT_MS);
+				try {
+					await state.enter(page);
+				} catch (error) {
+					// A control out of reach times out; a step the fixture checks (the
+					// focus moving on, a panel opening) fails its assertion.
+					if (error.name !== 'TimeoutError' && error.code !== 'ERR_ASSERTION') throw error;
+					const step = error.message.split('\n')[0];
+					return { [UNREACHABLE]: ['the state cannot be entered: ' + step] };
+				}
+				page.setDefaultTimeout(LOAD_TIMEOUT_MS);
 			}
-			page.setDefaultTimeout(30000);
+			if (settings.styleSheet) await page.addStyleTag({ content: settings.styleSheet });
+			await page.evaluate(() => document.fonts.ready);
+			await page.evaluate(settle);
+			return page.evaluate(reading.measureReading, {
+				...reading.optionsFor('zoom'),
+				checks: [...CHECKS],
+				reflowExempt: Object.keys(TWO_DIMENSIONAL),
+				// A box scrolling sideways is no way out of reflow either.
+				reflowScrollers: true
+			});
 		}
-		if (settings.styleSheet) await page.addStyleTag({ content: settings.styleSheet });
-		await page.evaluate(() => document.fonts.ready);
-		await page.evaluate(settle);
-		const measured = await page.evaluate(reading.measureReading, {
-			...reading.optionsFor('zoom'),
-			checks: [...CHECKS],
-			reflowExempt: Object.keys(TWO_DIMENSIONAL),
-			// A box scrolling sideways is no way out of reflow either.
-			reflowScrollers: true
-		});
-		assert.deepEqual(errors, [], `${target.id} (${state.name}, ${mode}): page errors`);
-		return measured;
-	} finally {
-		await context.close();
-	}
+	);
 }
 
 // The overlap measure's own proof: a page line under a dialog's line, both

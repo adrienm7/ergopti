@@ -9,8 +9,8 @@
  * item 6): the toolchain pinned in mise.toml, .node-version and
  * .python-version, the CI-equivalence rules verify-change enforces (pinned
  * Node, Lua 5.4 as `lua`, a normal user, USER and LOGNAME, pwsh), the host
- * prerequisites JS checks declare (a working python3, never the Microsoft
- * Store stub; pwsh; symlink rights; Git long paths on Windows), Wine with the
+ * prerequisites this platform's JS checks declare (a working python3, never the
+ * Microsoft Store stub; pwsh; Lua; symlink rights; and so on), Wine with the
  * pinned AutoHotkey on Linux, the Git hooks and the installed dependencies.
  *
  * FEATURES & RATIONALE:
@@ -31,7 +31,7 @@ const { spawnSync } = require('node:child_process');
 const toolchain = require('../test/lib/host-toolchain.cjs');
 const prerequisites = require('../test/lib/host-prerequisites.cjs');
 const wine = require('../test/lib/wine-host.cjs');
-const { HOST_PREREQUISITES } = require('../test/lib/js-feature-inventory.cjs');
+const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -138,6 +138,18 @@ function versionOf(text) {
 }
 
 /**
+ * What the JS checks of this platform declare they cannot run without.
+ * @param {string} [platform] A process.platform value.
+ * @returns {string[]} The prerequisite names, each once.
+ */
+function checkPrerequisites(platform = process.platform) {
+	const names = loadInventory(ROOT)
+		.checks.filter((check) => !check.platforms || check.platforms.includes(platform))
+		.flatMap((check) => check.requires || []);
+	return [...new Set(names)].sort();
+}
+
+/**
  * Probes the real host.
  * @returns {object} The facts diagnose() reads.
  */
@@ -163,7 +175,7 @@ function probe() {
 			python: versionOf(output(python, ['--version']))
 		},
 		storeStub: stub ? stub.trim() : null,
-		missing: prerequisites.missingPrerequisites(HOST_PREREQUISITES, { hostedCi: false }),
+		missing: prerequisites.missingPrerequisites(checkPrerequisites(), { hostedCi: false }),
 		// Linux alone runs the Windows driver's tests under Wine.
 		wine: process.platform === 'linux' ? wine.unavailable() : null,
 		hooksPath: output('git', ['config', '--get', 'core.hooksPath']),
@@ -182,4 +194,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { diagnose, parseMiseTools, satisfies, probe, STORE_STUB };
+module.exports = { checkPrerequisites, diagnose, parseMiseTools, satisfies, probe, STORE_STUB };

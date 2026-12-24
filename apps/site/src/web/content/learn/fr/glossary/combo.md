@@ -2,7 +2,7 @@
 type: term
 slug: combo
 locale: fr
-translates: '06db97366ec5'
+translates: '721c37da9cf8'
 title: Combinaison de touches
 term: Combinaison de touches
 aliases: [combo, accord de touches, combinaison de touches simultanées, chord, key combo]

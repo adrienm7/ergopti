@@ -2,22 +2,25 @@
 
 /**
  * ==============================================================================
- * MODULE: Folders The JS Checks Scan
+ * MODULE: Files The JS Checks Read
  * DESCRIPTION:
- * Says which JS checks read a file because they read its whole folder. Such a
- * check names no file, so the selection by name never picked it: on 2026-12-23 a
- * new .ahk file with a typed delay passed two pre-push hooks and turned dev red.
+ * Says which JS checks read a file although their source does not name it: they
+ * read its whole folder, or load it through a module. The selection by name never
+ * picked them: on 2026-12-23 a new .ahk file with a typed delay passed two
+ * pre-push hooks and turned dev red, and so did a page of a small folder the next day.
  *
  * FEATURES & RATIONALE:
  * 1. Observed, not listed by hand: record-check-scans.cjs runs each check under
- *    strace and keeps the folders whose files it read, by extension, whatever
- *    program read them. A new file of such a folder is one more it will read.
- * 2. Never trusted once stale: an entry counts for the very source it was recorded
- *    from and while its folders exist. A check without a valid entry is judged by
- *    its source (it lists folders and names the extension), which picks too many
- *    checks rather than too few.
- * 3. A file of a place or a kind that did not exist then is judged by the sources
- *    as well: the record also lists the folders no check scans.
+ *    strace and keeps every file it read, whatever program read it, as a folder
+ *    and an extension when it read most of it, by its own path otherwise.
+ * 2. Never trusted alone once stale: an entry is complete for the very source it
+ *    was recorded from and while its folders exist. A check without a valid entry
+ *    is judged by its source as well (it lists folders and names the extension),
+ *    which picks too many checks rather than too few.
+ * 3. A file of a folder or a kind that did not exist then is judged by the sources
+ *    as well: the record also lists the folders it knew, by extension.
+ * 4. An omission is refused: lib/read-guard.cjs fails a check that opens a file
+ *    no selection would run it for.
  * ==============================================================================
  */
 
@@ -50,28 +53,63 @@ function mayScan(text, extension) {
 }
 
 /**
- * What was recorded: the entries by check id, and the folders no check scans.
+ * What was recorded: the entries by check id, and the folders that existed.
  * Empty when nothing was recorded, as in a scratch copy of the planner.
- * @returns {{checks: object, unscanned: string[]}}
+ * @returns {{checks: object, known: string[]}}
  */
 function readRecord() {
 	return fs.existsSync(RECORD)
 		? JSON.parse(fs.readFileSync(RECORD, 'utf8'))
-		: { checks: {}, unscanned: [] };
+		: { checks: {}, known: [] };
+}
+
+/** Whether an entry of the record is a folder and an extension, not one file. */
+const isPattern = (entry) => path.posix.basename(entry).startsWith('*.');
+
+/**
+ * What a list of files and folder patterns covers, with the owners of each entry.
+ * `*.md` stands for the root alone; any other folder counts with all below it.
+ */
+class Coverage {
+	#owners = new Map();
+
+	/**
+	 * Adds one entry of the record.
+	 * @param {string} entry A path or folder/*.extension, from a manifest place.
+	 * @param {string} [owner] The check that reads it.
+	 */
+	add(entry, owner) {
+		const key = repoPaths.expand(entry);
+		if (!this.#owners.has(key)) this.#owners.set(key, new Set());
+		this.#owners.get(key).add(owner);
+	}
+
+	/**
+	 * The owners of every entry that covers a file, or null when none does.
+	 * @param {string} file Repo-relative path.
+	 * @returns {Set<string>|null}
+	 */
+	ownersOf(file) {
+		const extension = path.posix.extname(file);
+		const keys = [file];
+		if (extension && !file.includes('/')) keys.push(`*${extension}`);
+		else if (extension)
+			for (const folder of foldersAbove(file)) keys.push(`${folder}/*${extension}`);
+		const found = keys.filter((key) => this.#owners.has(key));
+		if (found.length === 0) return null;
+		return new Set(found.flatMap((key) => [...this.#owners.get(key)]));
+	}
 }
 
 /**
- * A pattern folder/*.extension as a test on files; `*.md` stands for the root alone.
- * @param {string} pattern
- * @returns {(file: string) => boolean}
+ * Every folder above a file, the nearest first, the root left out.
+ * @param {string} file Repo-relative path.
+ * @returns {string[]}
  */
-function covering(pattern) {
-	const extension = path.posix.basename(pattern).slice(1);
-	const folder = path.posix.dirname(pattern);
-	const prefix = folder === '.' ? null : `${repoPaths.expand(folder)}/`;
-	return (file) =>
-		path.posix.extname(file) === extension &&
-		(prefix === null ? !file.includes('/') : file.startsWith(prefix));
+function foldersAbove(file) {
+	const folders = [];
+	for (let at = path.posix.dirname(file); at !== '.'; at = path.posix.dirname(at)) folders.push(at);
+	return folders;
 }
 
 /** Whether an entry still says what its check reads. */
@@ -79,9 +117,11 @@ function isValid(entry, sources) {
 	return (
 		entry !== undefined &&
 		entry.source === sourceHash(sources) &&
-		entry.scans.every((scan) =>
-			fs.existsSync(path.join(repoPaths.REPO_ROOT, repoPaths.expand(path.posix.dirname(scan))))
-		)
+		entry.scans
+			.filter(isPattern)
+			.every((scan) =>
+				fs.existsSync(path.join(repoPaths.REPO_ROOT, repoPaths.expand(path.posix.dirname(scan))))
+			)
 	);
 }
 
@@ -96,6 +136,29 @@ function isValid(entry, sources) {
 const isRecorded = (check, sourcesOf, record = readRecord()) =>
 	isValid(record.checks[check.id], sourcesOf(check));
 
+/** A file's own folder and extension, as the record lists the folders it knew. */
+const placeOf = (file) => `${path.posix.dirname(file)}/*${path.posix.extname(file)}`;
+
+/** Every check of a record under the files and folders it reads. */
+function readersOf(record) {
+	const readers = new Coverage();
+	for (const [id, { scans }] of Object.entries(record.checks))
+		for (const scan of scans) readers.add(scan, id);
+	return readers;
+}
+
+let recordedReaders = null;
+/**
+ * Whether the record says a check reads a file.
+ * @param {string} id Check id.
+ * @param {string} file Repo-relative path.
+ * @returns {boolean}
+ */
+function isRecordedRead(id, file) {
+	recordedReaders ??= readersOf(readRecord());
+	return recordedReaders.ownersOf(file)?.has(id) === true;
+}
+
 let recorded = null;
 /**
  * A selection over one record. The planner asks about one file at a time, thousands
@@ -104,16 +167,8 @@ let recorded = null;
  * @returns {(checks: object[], files: string[], sourcesOf: Function) => string[]}
  */
 function createSelection(record) {
-	// Folders by extension, each with the checks that scan it.
-	const folders = new Map();
-	const add = (pattern, id) => {
-		const extension = path.posix.basename(pattern).slice(1);
-		if (!folders.has(extension)) folders.set(extension, []);
-		folders.get(extension).push({ covers: covering(pattern), id });
-	};
-	for (const [id, { scans }] of Object.entries(record.checks))
-		for (const scan of scans) add(scan, id);
-	for (const pattern of record.unscanned) add(pattern, null);
+	const readers = readersOf(record);
+	const known = new Set(record.known.map((place) => repoPaths.expand(place)));
 
 	const judged = new Map();
 	const judge = (check, sourcesOf) => {
@@ -133,28 +188,28 @@ function createSelection(record) {
 	};
 
 	return (checks, files, sourcesOf) => {
-		const scanning = new Set();
+		const reading = new Set();
 		const extensions = new Set();
 		const unseen = new Set();
 		for (const file of files) {
+			for (const id of readers.ownersOf(file) ?? []) reading.add(id);
 			const extension = path.posix.extname(file);
 			if (!extension) continue;
 			extensions.add(extension);
-			const hits = (folders.get(extension) ?? []).filter(({ covers }) => covers(file));
-			for (const { id } of hits) scanning.add(id);
-			if (hits.length === 0) unseen.add(extension);
+			if (!known.has(placeOf(file))) unseen.add(extension);
 		}
 		return checks
 			.filter((check) => {
+				if (reading.has(check.id)) return true;
 				const { valid, mayScan: may } = judge(check, sourcesOf);
-				return (valid && scanning.has(check.id)) || [...(valid ? unseen : extensions)].some(may);
+				return [...(valid ? unseen : extensions)].some(may);
 			})
 			.map((check) => check.id);
 	};
 }
 
 /**
- * The checks that read some of the files by scanning their folder.
+ * The checks that read some of the files without naming them.
  * @param {object[]} checks Inventory checks.
  * @param {string[]} files Repo-relative paths, new ones included.
  * @param {(check: object) => {source: string, depth: number}[]} sourcesOf Sources of a check.
@@ -166,11 +221,16 @@ function checksScanning(checks, files, sourcesOf) {
 }
 
 module.exports = {
+	Coverage,
 	RECORD,
 	checksScanning,
-	covering,
 	createSelection,
+	foldersAbove,
+	isPattern,
 	isRecorded,
+	isRecordedRead,
+	mayScan,
+	placeOf,
 	readRecord,
 	sourceHash
 };

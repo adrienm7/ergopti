@@ -29,7 +29,7 @@ const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
-const LEDGER_CEILING = 405;
+const LEDGER_CEILING = 404;
 
 // ==================================================
 // ==================================================
@@ -137,6 +137,18 @@ let judged = ledger.judge(
 assert.deepEqual(names(judged.unlisted), ['new'], 'a red outside the ledger is a red');
 assert.deepEqual(names(judged.listed), ['listed', 'renamed']);
 assert.deepEqual(names(judged.stale), [], 'an unstable cause proves nothing by passing once');
+// The cause of a listed red is Wine's; what the test leaves to the next one is not.
+judged = ledger.judge(
+	[{ ...result('listed', 'fail'), detail: `— no PowerShell — ${ledger.RESIDUE} (timer 7)` }],
+	sample,
+	'wine-9.0 (Ubuntu)'
+);
+assert.deepEqual(names(judged.unlisted), ['listed'], 'the list never hides a residue');
+const framework = fs.readFileSync(
+	path.join(repoPaths.abs('ergoptia.windows'), 'tests', 'test_framework.ahk'),
+	'utf8'
+);
+assert.ok(framework.includes(ledger.RESIDUE), 'the runner knows the words of the framework');
 const passing = [result('listed', 'pass'), result('shaky', 'fail')];
 judged = ledger.judge(passing, sample, 'wine-9.0 (Ubuntu)');
 assert.deepEqual(

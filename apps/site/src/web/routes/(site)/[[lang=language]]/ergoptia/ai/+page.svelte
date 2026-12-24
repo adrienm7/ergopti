@@ -71,8 +71,8 @@
 				<thead>
 					<tr>
 						<th scope="col">{t('ai.models.maker')}</th>
-						<th scope="col">{t('ai.models.families')}</th>
-						<th scope="col">{t('ai.models.count')}</th>
+						<th class="words" scope="col">{t('ai.models.families')}</th>
+						<th class="amount" scope="col">{t('ai.models.count')}</th>
 						<th scope="col">{t('ai.models.sizes')}</th>
 					</tr>
 				</thead>
@@ -81,7 +81,7 @@
 						<tr>
 							<th scope="row">{name}</th>
 							<td>{families}</td>
-							<td>{models}</td>
+							<td class="amount">{models}</td>
 							<td>{range ?? '–'}</td>
 						</tr>
 					{/each}

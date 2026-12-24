@@ -2,9 +2,9 @@
 type: post
 slug: how-we-measure-sfb
 locale: en
-title: How Ergopti's analyser counts same-finger bigrams and skipgrams
-summary: Ergopti's analyser turns a text into counts of letters, pairs and triples once, then maps them onto each layout's keys. A pair typed by one finger on two different keys is a same-finger bigram. Dead keys count as presses, held modifiers do not. Other tools use other rules, so their numbers differ.
-description: How Ergopti's analyser counts same-finger bigrams and skipgrams, how dead keys and modifiers count, and why other analysers give different numbers.
+title: How Ergopti's analyzer counts same-finger bigrams and skipgrams
+summary: Ergopti's analyzer turns a text into counts of letters, pairs and triples once, then maps them onto each layout's keys. A pair typed by one finger on two different keys is a same-finger bigram. Dead keys count as presses, held modifiers do not. Other tools use other rules, so their numbers differ.
+description: How Ergopti's analyzer counts same-finger bigrams and skipgrams, how dead keys and modifiers count, and why other analyzers give different numbers.
 related_terms:
   - same-finger-bigram
   - same-finger-skipgram
@@ -16,7 +16,7 @@ related:
   - post:how-ergopti-scores-a-layout
   - post:why-ergopti-puts-e-where-it-is
   - article:typing-metrics-explained
-  - article:what-is-keyboard-layout-optimisation
+  - article:what-is-keyboard-layout-optimization
 keywords:
   - how is sfb calculated
   - same finger bigram percentage
@@ -74,21 +74,21 @@ A [same-finger bigram](term:same-finger-bigram) (SFB) is two keys in a row
 pressed by the same finger. On QWERTY, typing `ed` uses the left middle finger
 twice: once on the top row, once on the home row. The finger must travel
 between the two presses, and nothing else can happen in parallel. That is why
-almost every [layout analyser](term:layout-analyser) reports an SFB
+almost every [layout analyzer](term:layout-analyzer) reports an SFB
 percentage.
 
 The idea is simple. The counting is not. This post explains, step by step, how
-the analyser behind [Ergopti Lab](page:lab) counts SFBs and
+the analyzer behind [Ergopti Lab](page:lab) counts SFBs and
 [same-finger skipgrams](term:same-finger-skipgram), and why another tool can
 give a different number for the same layout and the same text.
 
 ## Step 1: count the text once, without any layout
 
-The analyser starts from a [corpus](term:corpus): a book, a set of articles,
+The analyzer starts from a [corpus](term:corpus): a book, a set of articles,
 or text you paste. It reads that text once and keeps only counts:
 
 - how often each character appears (unigrams);
-- how often each pair of neighbouring characters appears
+- how often each pair of neighboring characters appears
   ([bigrams](term:bigram));
 - how often each run of three characters appears
   ([trigrams](term:trigram)).
@@ -99,14 +99,14 @@ itself is not kept.
 
 A skipgram needs the first and the last character of a three-character
 window, with one character between them. Those pairs are simply the two ends
-of each trigram, so the analyser needs no extra table for them.
+of each trigram, so the analyzer needs no extra table for them.
 
 ::demo{name="ngram-counter"}
 
 ## Step 2: map the counts onto keys
 
 Whether a pair is an SFB depends on the layout, so classification happens
-only when a layout is scored. The analyser looks up how each character is
+only when a layout is scored. The analyzer looks up how each character is
 typed and builds a stream of key presses.
 
 A character can need more than one press:
@@ -172,8 +172,8 @@ A plain percentage treats every SFB alike. But a short index move is not as
 bad as a long pinky stretch. So the engine adds a second metric,
 [same-finger travel](term:same-finger-travel) (`sfb_distance`):
 
-1. For each SFB, take the distance between the centres of the two keys, in
-   millimetres (one key width is 19.05 mm).
+1. For each SFB, take the distance between the centers of the two keys, in
+   millimeters (one key width is 19.05 mm).
 2. Multiply it by the finger's factor: pinky {{data:analysis.model.same_finger_factor.pinky}},
    ring {{data:analysis.model.same_finger_factor.ring}}, middle
    {{data:analysis.model.same_finger_factor.middle}} and index
@@ -183,18 +183,18 @@ bad as a long pinky stretch. So the engine adds a second metric,
 4. Add the same sum over the skipgrams, per 100 key trigrams, at a share of
    {{data:analysis.model.sfs_distance_share}}.
 
-The finger factors come from the Cyanophage optimiser. The idea of mixing
+The finger factors come from the Cyanophage optimizer. The idea of mixing
 SFBs, skipgrams and distance comes from genkey's "finger speed", Oxeylyzer's
 distance-weighted same-finger penalty, and the Keyboard Layout Optimizer's
 "finger repeats". In the global score, `sfb` weighs
 {{data:analysis.weights.sfb}} points per percentage point and `sfb_distance`
-{{data:analysis.weights.sfb_distance}} per millimetre. The maintainer chose
+{{data:analysis.weights.sfb_distance}} per millimeter. The maintainer chose
 them so that about half of the cost of a one-key index SFB is flat and half
 follows its travel.
 
-## How other analysers count
+## How other analyzers count
 
-Ergopti Lab also shows each layout's score as other public analysers compute
+Ergopti Lab also shows each layout's score as other public analyzers compute
 it, on the same cached tables. Each one is reimplemented from its published
 source, documentation or results, and the repository records how close each
 reproduction is. Their choices differ in ways that matter for SFB:
@@ -215,9 +215,9 @@ reproduction is. Their choices differ in ways that matter for SFB:
   own.
 - **cmini**, the AKL community bot, reports SFB over every bigram, inside
   words only, with case folded, base-layer characters only.
-- **The Cyanophage optimiser** adds extra weight to pinky and ring SFBs, and
+- **The Cyanophage optimizer** adds extra weight to pinky and ring SFBs, and
   counts only the part of each metric above a floor.
-- **The Ergo-L analyser** (also in Kalamine) follows dead keys and chains of
+- **The Ergo-L analyzer** (also in Kalamine) follows dead keys and chains of
   dead keys with its own preference rule. It reports SFU (same finger, other
   key) and SKU (same key) separately. It gives statistics, not a single score,
   and judges a layout by its worst criterion.
@@ -236,7 +236,7 @@ a bug. Look at these causes first:
    punctuation before counting. Fewer pairs means a different denominator.
 3. **Spaces and line breaks.** Most tools, Ergopti's included, leave the space
    out of SFB. Some cut n-grams at every space or line end.
-4. **Dead keys and AltGr.** Most analysers see one key per character and drop
+4. **Dead keys and AltGr.** Most analyzers see one key per character and drop
    a character behind a dead key, or count it as unknown. Ergopti's engine and
    Ergo-L's follow the dead key and count its press.
 5. **Fingering and geometry.** Which finger presses each key differs: the
@@ -260,7 +260,7 @@ You can check every step yourself in
    metrics.
 4. Open "Other analysers" to see each tool's official score next to its score
    under your own fingering.
-5. Use "Trace" to type a short text and see which pairs are penalised, key by
+5. Use "Trace" to type a short text and see which pairs are penalized, key by
    key.
 6. Copy the link: it keeps the corpus, layouts and settings, so someone else
    sees the same numbers.
@@ -272,7 +272,7 @@ For a measured example, on the French Wikipedia sample Ergopti's SFB is
 {{data:analysis.azerty.sfb.fr_wikipedia_1m}}; on the English sample, Ergopti's
 is {{data:analysis.ergopti.sfb.en_wikipedia_1m}} and QWERTY's
 {{data:analysis.qwerty.sfb.en_wikipedia_1m}}. These values come from the
-analyser, not from this page. They will change with the corpus and the layout
+analyzer, not from this page. They will change with the corpus and the layout
 version, which is exactly the point of the steps above.
 
 ## What to keep in mind
