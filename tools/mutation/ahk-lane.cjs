@@ -34,7 +34,7 @@ function definitions(source) {
 	const found = [];
 	source.split('\n').forEach((text, index) => {
 		const match =
-			/^\s*(?:static\s+)?([A-Za-z_]\w*)\([^)]*\)\s*(?:\{|=>)/.exec(text) ||
+			/^\s*(?:static[ \t]+)?([A-Za-z_]\w*)\([^)]*\)\s*(?:\{|=>)/.exec(text) ||
 			/^\s*class\s+([A-Za-z_]\w*)/i.exec(text);
 		if (match && !/^(?:if|while|for|switch|catch|return|loop)$/i.test(match[1]))
 			found.push({ name: match[1], line: index + 1 });
