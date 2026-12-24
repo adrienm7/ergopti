@@ -585,7 +585,10 @@ end
 --- Writes a TOML file from a hotstrings data structure.
 --- @param path string Destination file path.
 --- @param data table  The configuration dictionary.
---- @param expected_source table|nil Optional exact source precondition.
+--- @param file_adapter table|nil Platform file adapter.
+--- @param create_only boolean|nil Create the file, never replace an existing one.
+--- @param expected_source table|nil Optional exact source precondition; unused by a creation.
+--- @param preserve_source boolean|nil Keep the source's own comments and layout.
 --- @return boolean, string|nil, string|nil Commit, error, and committed payload.
 function M.write(path, data, file_adapter, create_only, expected_source, preserve_source)
 	if type(path) ~= "string" or path == "" then
@@ -762,7 +765,11 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 		publish_err = create_detail or create_status
 		if call_ok and created == true then committed_payload = payload end
 	else
-		published, publish_err = publish_content(path, payload, file_adapter, expected_source)
+		-- Without an exclusive creation, proven absence is the only precondition
+		-- a creation may publish over.
+		local precondition = expected_source
+		if create_only == true then precondition = { status = "absent" } end
+		published, publish_err = publish_content(path, payload, file_adapter, precondition)
 		if published then committed_payload = payload end
 	end
 	if not published then

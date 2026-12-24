@@ -240,9 +240,21 @@ local function register_commits(helpers)
 			end
 			-- A driver without a creation method still creates an absent file.
 			local plain, plain_calls = Fixture.recording_adapter(nil, { write = true })
-			eq((write(plain, nil, nil, true)), created); eq(Fixture.call_names(plain_calls), "write")
+			eq((write(plain, nil, nil, true)), created); eq(Fixture.call_names(plain_calls), "read_with_status write")
 			local disk = Fixture.virtual_disk({}, "stdio")
 			eq((write(nil, nil, { disk = disk }, true)), created); eq(disk.files, { [TARGET] = PAYLOAD })
+			-- It must refuse an existing one: a creation never replaces the user's file.
+			local kept = { count = 2, false, FAILURE .. "source changed before publication: ok" }
+			plain, plain_calls = Fixture.recording_adapter("the user's own", { write = true })
+			eq((write(plain, nil, nil, true)), kept); eq(Fixture.call_names(plain_calls), "read_with_status")
+			for _, mode in ipairs({ "native", "stdio" }) do
+				disk = Fixture.virtual_disk({ [TARGET] = "the user's own" }, mode)
+				eq((write(nil, nil, { disk = disk }, true)), kept, mode)
+				eq(disk.files, { [TARGET] = "the user's own" }, mode)
+				-- Nor may a source the caller read turn the creation into a replacement.
+				eq((write(nil, nil, { disk = disk }, true, { status = "ok", content = "the user's own" })), kept, mode)
+				eq(disk.files, { [TARGET] = "the user's own" }, mode)
+			end
 			for _, raised in ipairs({ "create broke", true }) do
 				local adapter, calls = Fixture.recording_adapter(nil, { create_if_absent = Fixture.raiser(raised), write = true })
 				local result, names = write(adapter, calls, nil, true)
