@@ -135,6 +135,15 @@ assert.deepEqual(
 	'in the order of the names'
 );
 assert.deepEqual(cycles('abc', 'ab bc ca cb'), [['a', 'b', 'c']]);
+for (const names of ['abcz', 'zcba', 'bcaz'])
+	assert.deepEqual(
+		cycles(names, 'az za bc cb'),
+		[
+			['a', 'z'],
+			['b', 'c']
+		],
+		`cycles go by their first module, from ${names}`
+	);
 
 const kinds = [node('app', 'm/app', 'app'), node('pkg'), node('cat', 'm/cat', 'catalog')];
 const forbidden = (from, to) =>
@@ -304,6 +313,18 @@ assert.deepEqual(
 	assert.deepEqual(
 		structural(['catalog/module.json', 'catalog/zz/a'], { modules: [outer, inner] }).length,
 		1
+	);
+	assert.deepEqual(
+		structural(['catalog/module.json', 'catalog/zz/a']),
+		[],
+		'a catalogue with its own module.json is not judged by the outer module'
+	);
+	assert.deepEqual(
+		structural(['extra/module.json', `extra/${SRC}/web/a`], {
+			modules: [outer, { dir: `${DIR}/extra`, kind: 'package' }]
+		}),
+		[],
+		'the outer module does not answer for the files of an inner one'
 	);
 }
 

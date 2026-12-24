@@ -353,6 +353,7 @@ const CALLS = {
 		'localStorage.a': 'browser page call',
 		'navigator.a': 'browser page call',
 		'/* process.env\n document.a */ b': '',
+		'/* a */process.env': 'process state',
 		'"http://a" + process.env': 'process state',
 		'a // process.env': ''
 	},
