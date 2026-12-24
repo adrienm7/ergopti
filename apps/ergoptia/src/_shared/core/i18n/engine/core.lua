@@ -325,7 +325,9 @@ function M.catalogue()
 	if not require_init("catalogue") then return {} end
 	ensure_fallbacks()
 	local merged = {}
-	for _, layer in ipairs({ _state.strings_fr, _state.strings_en, _state.strings }) do
+	-- A file that failed to load is nil: false keeps ipairs going past it.
+	local layers = { _state.strings_fr or false, _state.strings_en or false, _state.strings or false }
+	for _, layer in ipairs(layers) do
 		if type(layer) == "table" then
 			for key, value in pairs(layer) do
 				if type(value) == "string" and (value ~= "" or merged[key] == nil) then

@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.core.i18n.test_engine_catalogue_missing_fallback",
 	"tests.unit.core.crypto.test_os_random_draws",
 	"tests.unit.core.crypto.test_rsa_pkcs1_edges",
 	"tests.unit.core.crypto.test_sha256_padding",
