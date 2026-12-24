@@ -595,6 +595,14 @@ local function valid_decimal_integer(raw)
 	return #compact == 1 or compact:sub(1, 1) ~= "0"
 end
 
+-- 2^63 - 1 in each prefixed radix. The digits are compared, not the number they
+-- give: past this value Lua 5.4 wraps round and LuaJIT rounds.
+local LARGEST_INTEGER = {
+	hexadecimal = "7" .. ("f"):rep(15),
+	octal = ("7"):rep(21),
+	binary = ("1"):rep(63),
+}
+
 --- Parse the TOML 1.0 numeric grammar implemented by this codec.
 --- Returns value, true for a recognized numeric form and nil, false otherwise.
 --- A recognized but unrepresentable value returns PARSE_ERROR, true so it can
@@ -605,19 +613,22 @@ local function parse_number(raw)
 	if raw == "nan" or raw == "+nan" or raw == "-nan" then return 0 / 0, true end
 
 	local prefix = raw:sub(1, 2)
-	local base, digit_pattern
+	local base, digit_pattern, largest
 	if prefix == "0x" then
-		base, digit_pattern = 16, "^[0-9A-Fa-f]$"
+		base, digit_pattern, largest = 16, "^[0-9A-Fa-f]$", LARGEST_INTEGER.hexadecimal
 	elseif prefix == "0o" then
-		base, digit_pattern = 8, "^[0-7]$"
+		base, digit_pattern, largest = 8, "^[0-7]$", LARGEST_INTEGER.octal
 	elseif prefix == "0b" then
-		base, digit_pattern = 2, "^[01]$"
+		base, digit_pattern, largest = 2, "^[01]$", LARGEST_INTEGER.binary
 	end
 	if base then
 		local digits = raw:sub(3)
 		if not valid_digit_run(digits, digit_pattern) then return nil, false end
-		local value = tonumber(compact_number(digits), base)
-		return value or PARSE_ERROR, true
+		local significant = compact_number(digits):gsub("^0+", ""):lower()
+		if #significant > #largest or (#significant == #largest and significant > largest) then
+			return PARSE_ERROR, true
+		end
+		return tonumber(compact_number(digits), base), true
 	end
 
 	local unsigned = raw
