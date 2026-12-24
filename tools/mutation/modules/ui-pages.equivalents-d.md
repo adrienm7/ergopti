@@ -1,0 +1,43 @@
+# ui-pages: mutants proven equivalent (part d)
+
+Sources are relative to the shared UI directory.
+
+- model_browser/script.js L40, `''` to `"Stryker was here!"`: `_backend` is read only by `isCurrent`, which needs a row (and `injectModels` assigns `_backend` with the rows), and by `updateCurrent`, where before any payload no backend exists under either id.
+- model_browser/script.js L49, `''` to `"Stryker was here!"`: at the first render both values differ from a narrowed key (it holds a NUL), and an unnarrowed one only clears `_narrowCollapsed`, still empty.
+- model_browser/script.js L64, `'disk_gb'` to `""`: the `field` property of a column is never read.
+- model_browser/script.js L66, `'ram_gb'` (`field`) to `""`: the `field` property of a column is never read.
+- model_browser/script.js L72, `'params_b'` (`field`) to `""`: the `field` property of a column is never read.
+- model_browser/script.js L140, `typeof update.percent === 'number'` to `true`: a non-number then reaches `Number.isFinite`, which is false for it as for NaN.
+- model_browser/script.js L156, `typeof update.percent === 'number'` to `true`: same proof as L140.
+- model_browser/script.js L233, `name(a) > name(b)` to `true`: only 0 becomes 1; the engine of the tests (V8) asks a comparator only whether its result is below 0.
+- model_browser/script.js L233, `name(a) > name(b)` to `false`: only 1 becomes 0, never below 0 either way (V8, as above).
+- model_browser/script.js L233, `>` to `>=`: the line is reached with `a >= b`, so only ties turn from 0 to 1, never below 0 (V8, as above).
+- model_browser/script.js L233, `>` to `<=`: ties give 1 and greater names 0, never below 0, as before (V8, as above).
+- model_browser/script.js L319, `id === ''` to `false`: an empty id fails the first `ollama` segment, has one `mlx` part, and every other backend returns `false`.
+- model_browser/script.js L319, `''` to `"Stryker was here!"`: that text (spaces, `!`) fails every identifier rule anyway, and `''` is still refused as above.
+- model_browser/script.js L325, `fields.length === 2` to `true`: with one field `fields[1]` is undefined, and `any.test(undefined)` reads "undefined", which matches.
+- model_browser/script.js L328, `i <` to `i <=`: the extra turn has `i >= 1` and tests undefined with `any`, which matches.
+- model_browser/script.js L477, `* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1.
+- model_browser/script.js L479, `* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1.
+- model_browser/script.js L480, `* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1.
+- model_browser/script.js L481, `* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1.
+- model_browser/script.js L484, `-1 * _sortDir` to `-1 / _sortDir`: `_sortDir` is only ever 1 or -1.
+- model_browser/script.js L485, `1 * _sortDir` to `1 / _sortDir`: `_sortDir` is only ever 1 or -1.
+- model_browser/script.js L506, `i <` to `i <=`: the extra turn compares two undefined parts, neither smaller nor greater, then returns the same 0.
+- model_browser/script.js L526, `loose.rows.length` to `true`: the group filter drops an empty group without a backend.
+- model_browser/script.js L572, `''` to `"Stryker was here!"`: both are one constant that no narrowed key (it holds a NUL) equals, so the key changes at the same renders, save a first one that clears an already empty map.
+- model_browser/script.js L988, `''` to `"Stryker was here!"`: an empty input gives a name that every backend refuses either way, with the same message.
+- model_browser/script.js L1241, `isDeletable(m)` to `true`: `runAction(m, 'delete')` asks `isDeletable(m)` itself before posting.
+- user_workflows/script.js L41, `[]` to `["Stryker was here"]`: `_actions` is read only while drawing or adding steps, which needs the catalogue of `initData`, and that call assigns `_actions`.
+- user_workflows/script.js L43, `[]` to `["Stryker was here"]`: same proof as L41, for `_menuItems`.
+- user_workflows/script.js L78, `el.tagName === 'TITLE'` to `false`: setting the text of the page's only translated `<title>` sets `document.title` to the same value.
+- user_workflows/script.js L78, `'TITLE'` to `""`: no element has an empty tag name, so same proof as the line above.
+- user_workflows/script.js L169, `''` to `"Stryker was here!"`: a row's `type` is read only by `applyMenuItem`, and neither text is in `MENU_SWITCH_TYPES`.
+- user_workflows/script.js L384, `to < from` to `to <= from`: `moveStep` is only called with `from - 1` or `from + 1`, so `to` never equals `from`.
+- workflow_model.js L99, `[]` to `["Stryker was here"]`: both callers pass an ASCII-lowercased name, which never equals a text with a capital.
+- workflow_model.js L125, `< 0` to `<= 0`: the UTF-8 size of one code point is -1 or at least 1, never 0.
+- workflow_model.js L140, `wanted === ''` to `false`: an empty text is shorter than 2 and has no `+`, so it returns `null` at the next test.
+- workflow_model.js L140, `''` to `"Stryker was here!"`: neither text has a `+`, so both return `null`.
+- workflow_model.js L143, `wanted.length >= 2` to `true`: a shorter text cannot end with `++`.
+- workflow_model.js L284, `typeof value !== 'number'` to `false`: `Number.isInteger` is false for every non-number, so the same refusal follows.
+- workflow_model.js L385, `workflow.images !== undefined` to `true`: an absent `images` is then `{}`, which `checkImages` accepts, as its count 0 exceeds no budget.
