@@ -1123,6 +1123,11 @@ home_row_watch_ms = 1000
 # end before a home row modifier changes what they type (same module).
 home_row_yield_ms = 1
 
+# Windows: how late the hotkey of a key may start after the hook chose it, for the
+# home row: until then a modifier it let go may still be in the hotkey's name, and the
+# keys struck after it wait their turn (same module).
+home_row_hotkey_backlog_ms = 100
+
 # How long a tap-hold copy (Cmd+C / Ctrl+C) waits before reading the
 # clipboard's change counter, for the copy and again for its one retry. A busy
 # application publishes its selection within the 200 ms the clipboard settle

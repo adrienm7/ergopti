@@ -209,3 +209,75 @@ _THR_EveryWaitingKeyHasItsHotkeys() {
 		}
 }
 Test("home row: every key of the typing block can wait (home-row-hotkeys)", _THR_EveryWaitingKeyHasItsHotkeys)
+
+; A key struck while the module lets its own Shift go is not struck under a Shift,
+; whether the hook still saw it down or chose the hotkey before it went up.
+_THR_StruckAsShiftGoesUp() {
+	Body(World) {
+		global _HomeRowReleaseKey
+		Release := _HomeRowReleaseKey
+		_HomeRowReleaseKey := (Key, Owner, Unused) => (HomeRowKey("+$SC016"), World["held"].Delete("LShift"),
+			Release.Call(Key, Owner, Unused))
+		_THR_Play(World, ["down", 0, "SC021"], ["down", 50, "SC016"], ["up", 90, "SC016"])
+		World["held"]["LShift"] := true
+		AssertEqual("yield -LShift SC016v", _THR_Play(World, ["up", 130, "SC021"]), "struck during the release")
+		_THR_Play(World, ["up", 150, "SC016"])
+		World["log"] := "", World["now"] := 1160
+		HomeRowKey("+$SC016")
+		AssertEqual("{Blind}{SC016 down}", World["log"], "the hotkey was chosen before the Shift went up")
+		_THR_Play(World, ["up", 180, "SC016"])
+		World["log"] := "", World["now"] := 3000
+		HomeRowKey("+$SC016")
+		AssertTrue(InStr(World["log"], "+{SC016 down}") > 0, "a Shift of the user's own counts: " . World["log"])
+	}
+	_THR_With("[home_row]`nenabled = true`n", Body)
+}
+Test("home row: a key struck as its Shift goes up is not a capital (home-row-own-release)", _THR_StruckAsShiftGoesUp)
+
+; Windows asks for the next key before the hotkey of the last one starts.
+_THR_NextKeyWaitsForTheLast() {
+	Body(World) {
+		_THR_Play(World, ["down", 0, "SC021"], ["down", 50, "SC016"], ["up", 90, "SC016"])
+		World["now"] := 1130
+		AssertTrue(HomeRowTakes("*$SC021 up"))
+		AssertTrue(HomeRowTakes("+$SC016"), "a letter struck before the release ran waits behind it")
+		HomeRowKey("*$SC021 up")
+		AssertTrue(HomeRowTakes("*$SC02D"), "and so does the next one, while that letter waits")
+		HomeRowKey("+$SC016")
+		HomeRowKey("*$SC02D")
+		World["now"] := 1140
+		_THR_Play(World, ["up", 140, "SC016"], ["up", 141, "SC02D"])
+		AssertFalse(HomeRowTakes("*$SC016"), "nothing is due any more: the letter is the system's")
+		AssertTrue(HomeRowTakes("*$SC021"))
+		World["now"] := 3000
+		AssertFalse(HomeRowTakes("*$SC016"), "a hotkey that never started holds nothing back for long")
+	}
+	_THR_With("[home_row]`nenabled = true`n", Body)
+}
+Test("home row: a key waits for one taken before it whose hotkey has not started (home-row-own-release)", _THR_NextKeyWaitsForTheLast)
+
+; The Input mode lifts the keyboard hook while it sends, and a key struck then has
+; no hotkey: the home row's own edges go out one by one.
+_THR_EdgesKeepTheHook() {
+	global _AHK_SendBatch, _AHK_SendEvent
+	Saved := [_AHK_SendBatch, _AHK_SendEvent], Sent := ""
+	_AHK_SendBatch := (Keys) => Sent .= "batch " . Keys . ";"
+	_AHK_SendEvent := (Keys) => Sent .= "event " . Keys . ";"
+	try {
+		TextSenderKeepingHook(() => TextPressKey("LShift", "Down"))
+		TextPressKey("LShift", "Up")
+	} finally
+		_AHK_SendBatch := Saved[1], _AHK_SendEvent := Saved[2]
+	AssertEqual("event {Blind}{LShift Down};batch {LShift Up};", Sent)
+	Body(World) {
+		global _HomeRowPressKey, _HomeRowReleaseKey, _TextSenderKeepsHook
+		Kept := []
+		_HomeRowPressKey := (Key, Owner) => (Kept.Push(_TextSenderKeepsHook), true)
+		_HomeRowReleaseKey := (Key, Owner, Unused) => (Kept.Push(_TextSenderKeepsHook), true)
+		_THR_Play(World, ["down", 0, "SC021"], ["down", 50, "SC016"], ["up", 90, "SC016"], ["up", 130, "SC021"])
+		AssertEqual("1 1", Kept[1] . " " . Kept[2])
+		AssertFalse(_TextSenderKeepsHook)
+	}
+	_THR_With("[home_row]`nenabled = true`n", Body)
+}
+Test("home row: its modifiers go out with the keyboard hook in place (home-row-own-release)", _THR_EdgesKeepTheHook)

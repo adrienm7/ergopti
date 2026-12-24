@@ -17,7 +17,9 @@
  *    whose hotkeys type each letter in a thread of their own.
  * 3. A stream is also typed with the home row off: what is plain typing must come
  *    out the same.
- * 4. Each driver has a Windows desktop of its own: one that reloaded itself keeps
+ * 4. The letter struck as a Shift goes up is typed many times over: it met the Shift
+ *    once in some tens of tries, and a single try hid it.
+ * 5. Each driver has a Windows desktop of its own: one that reloaded itself keeps
  *    the single-owner lock, and the next would refuse to start.
  * ==============================================================================
  */
@@ -119,11 +121,15 @@ const STREAMS = [
 ];
 
 const HOME_ROW = '[home_row]\nenabled = true\nhold_ms = 250\n';
-// Blind: a hand does not lift the modifiers the driver holds.
+/** One edge of a key, by its scan code. */
 const LINE_OF = {
-	down: (key) => `{Blind}{${key} down}`,
-	up: (key) => `{Blind}{${key} up}`
+	down: (key) => `Strike(0x${key.slice('sc'.length)}, false)`,
+	up: (key) => `Strike(0x${key.slice('sc'.length)}, true)`
 };
+
+const CAPITAL = STREAMS.find(({ id }) => id === 'letter-then-capital');
+const REPEATS = Array.from({ length: 30 }, (_, index) => `${CAPITAL.id}-${index + 1}`);
+STREAMS.push(...REPEATS.map((id) => ({ ...CAPITAL, id })));
 
 /** The script that runs the driver and says when it serves the keys. */
 const driverScript = () => `\uFEFF#Requires AutoHotkey v2.0+
@@ -151,10 +157,14 @@ _HomeRowLiveEnd() {
 /** The script that types the streams and writes the characters of each. */
 const typistScript = () => `\uFEFF#Requires AutoHotkey v2.0+
 #SingleInstance Off
-; Above the input level of every hotkey of the driver, whose hook then sees the
-; presses as it sees a keyboard's.
-SendLevel(100)
-SetKeyDelay(-1, -1)
+; One edge as a keyboard gives it, unmarked, so the driver's hook takes it for the
+; hand's. Never Send: around its own keys it sets back the modifiers it saw when it
+; began, and pressed again a Shift the driver let go meanwhile.
+Strike(Sc, IsUp) {
+	static KEYEVENTF_KEYUP := 2, MAPVK_VSC_TO_VK := 1
+	DllCall("keybd_event", "UChar", DllCall("MapVirtualKey", "UInt", Sc, "UInt", MAPVK_VSC_TO_VK, "UInt"),
+		"UChar", Sc, "UInt", IsUp ? KEYEVENTF_KEYUP : 0, "UPtr", 0)
+}
 ProcessSetPriority("High")
 SetTimer(() => ProcessClose(ProcessExist()), -${LIFETIME_MS})
 Ledger := EnvGet("ERGOPTI_HOME_ROW_LEDGER")
@@ -173,9 +183,7 @@ ${STREAMS.map(
 	WinActivate(Panel), Sleep(200)
 Received := []
 ${keys
-	.map(([kind, value]) =>
-		kind === 'wait' ? `Sleep(${value})` : `SendEvent("${LINE_OF[kind](value)}")`
-	)
+	.map(([kind, value]) => (kind === 'wait' ? `Sleep(${value})` : LINE_OF[kind](value)))
 	.join('\n')}
 Sleep(${BETWEEN_STREAMS_MS})
 Text := "${id}"
@@ -290,11 +298,12 @@ async function main() {
 		for (const { id, typing } of STREAMS)
 			if (typing) expect(`emulated layout, ${id}`, emulated.get(id), plain.get(id));
 		const letter = plain.get('letter-then-capital');
-		expect(
-			'emulated layout, letter-then-capital',
-			emulated.get('letter-then-capital'),
-			`${letter[0]}${letter[0].toUpperCase()}${letter[0]}`
-		);
+		for (const id of [CAPITAL.id, ...REPEATS])
+			expect(
+				`emulated layout, ${id}`,
+				emulated.get(id),
+				`${letter[0]}${letter[0].toUpperCase()}${letter[0]}`
+			);
 		expect('emulated layout, nested', emulated.get('nested'), letter[0].toUpperCase());
 	} finally {
 		session.dispose();
