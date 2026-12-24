@@ -35,6 +35,7 @@ local function register_create_rows(helpers)
 				{ "a row the file holds in another case is not doubled", "[_META]\nV = 1\n[s]\nk = 1\n", {}, "[_META]\nv = 3\n[s]\nk = 1\n" },
 				{ "a held false is a value", "[_meta]\nv = false\n[s]\nk = false\n", {}, KEPT },
 				{ "a scalar in place of the table is left alone", "_meta = 1\ns = 2\n", {}, KEPT },
+				{ "even when that scalar is false", "_meta = false\ns = false\n", {}, KEPT },
 				{ "an empty file is not an absent one", "", {}, '\n[_meta]\nv = 3\n\n[s]\nk = "seed"\n' },
 			}, { path = PATH })
 			check(helpers, writer, { { "another destination has no such rows", nil, { set("a", "x", 1) }, "\n[a]\nx = 1\n" } })
