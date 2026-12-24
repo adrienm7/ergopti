@@ -233,14 +233,14 @@ _LRRP_AssertHeard(Env, Expected, Message) {
 
 _LRRP_BudgetAdmission(Env) {
 	global LLM_REMOTE_READY_PING_DEADLINE_MS
-	Refusal := "Readiness requires an initialized canonical request budget."
+	Refusal := "Error: Readiness requires an initialized canonical request budget."
 	for Row in [[0, false], [-1, false], ["30000", false], [30000.0, false], [0x80000000, false],
 			[1, true], [0x7fffffff, true]] {
 		LLM_REMOTE_READY_PING_DEADLINE_MS := Row[1]
 		Env.Resolved := [], Thrown := ""
 		try LLM_RemoteIsReady_Async(Map("Provider", "alpha", "Token", "k"), Env.OnResult, 0, _LRRP_Port(Env))
 		catch Error as Err
-			Thrown := Err.Message
+			Thrown := Type(Err) . ": " . Err.Message
 		AssertEqual(Row[2] ? "" : Refusal, Thrown, "the refusal of a budget of " . String(Row[1]) . " (" . Type(Row[1]) . ")")
 		AssertEqual(Row[2] ? 1 : 0, Env.Resolved.Length, "probes started with a budget of " . String(Row[1]))
 	}
@@ -248,7 +248,7 @@ _LRRP_BudgetAdmission(Env) {
 	Thrown := ""
 	try LLM_RemoteIsReady_Async(Map("Provider", "alpha", "Token", "k"), Env.OnResult, 0, _LRRP_Port(Env))
 	catch Error as Err
-		Thrown := Err.Message
+		Thrown := Type(Err) . ": " . Err.Message
 	AssertEqual(Refusal, Thrown, "a budget never set is refused with the same words")
 }
 Test("readiness probe: only a loaded native budget starts one", _LRRP_Run.Bind(_LRRP_BudgetAdmission))
