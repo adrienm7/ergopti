@@ -110,12 +110,10 @@ single-owner mutex.
 | `backspace-undo-hosts`                  | Immediate-Backspace restoration: edit, Notepad, console        | `test_backspace_undo.ahk`, `test_hse_send_failure_transaction.ahk`      |
 | `backspace-restore-rules`               | Backspace restore: terminators, `c★`, late, Escape, option off | `backspace_restore_vectors.json`, `test_backspace_undo.ahk`             |
 | `hotstring-switches-live`               | Hotstring switches, restore and clear without a reload         | `test_hotstrings_scope.ahk`                                             |
-| `tap-holds-live`                        | Tap-Holds restore and clear without a reload                   | `test_live_apply.ahk`                                                   |
 | `shortcuts-live`                        | Shortcuts category, restore and clear without a reload         | `test_keyboard_slot_group_scope.ahk`                                    |
 | `emulation-live`                        | Emulation switch and Layout category without a reload          | `test_live_apply.ahk`                                                   |
 | `metrics-live`                          | Metrics master switch without a reload                         | none                                                                    |
 | `typography-while-typing`               | Typography while typing, points 1 and 2                        | `typography_vectors.json`                                               |
-| `held-keys-stay-themselves`             | Right Ctrl held as Ctrl; Left Alt tapped in an edit            | `test_live_apply.ahk`                                                   |
 | `logs-export`                           | Export the logs (zip): its content                             | `test_log_export.ahk`                                                   |
 
 ## What stays manual

@@ -13,6 +13,8 @@
  *    choice and leaves the old behaviour in place is the defect a user reports.
  * 2. Each behaviour is seen on, off and on again: « off » alone also passes when
  *    nothing ever worked.
+ * 3. No Tap-Hold here: its tap asks the hook for the physical state of the key, which
+ *    no injected key changes. Only a hand decides one.
  * ==============================================================================
  */
 
@@ -32,11 +34,9 @@ const { typing } = require('./windows-live-checks-typing.cjs');
 
 const HOTSTRINGS = 're:Hotstrings \\(';
 const SHORTCUTS = 're:Shortcuts$';
-const TAP_HOLDS = 're:Tap-Holds$';
 const CLEAR = 're:Clear all';
 const RESTORE = 're:Restore recommended';
 const SPACE = ['key', '{Blind}{SC039}'];
-const CAPS_LOCK = ['key', '{Blind}{SC03A}'];
 
 const ASA = shippedRule('autocorrection.toml', 'asa');
 const ASA_TOML = [
@@ -78,35 +78,6 @@ const CHECKS = [
 			tray.pid = await ensureCategoryOn(tray.session, tray.pid, HOTSTRINGS, 'Enable hotstrings');
 			await tray.click('Restore', [HOTSTRINGS, RESTORE]);
 			await tray.types('after Restore', asaThen(SPACE), 'ASA ');
-		})
-	},
-	{
-		id: 'tap-holds-live',
-		title:
-			'Tap-Holds: Restore, Clear all and the category switch act at the next press of Caps Lock',
-		run: typing('tapswitch', '[category_enabled]\ntap_holds = true\n', async (tray) => {
-			// Shipped: a tap of Caps Lock types Enter. Cleared, it is Caps Lock again, so a
-			// second tap puts the light back.
-			const tap = [['key', '{Blind}a'], CAPS_LOCK, ['wait', '400'], ['key', '{Blind}b']];
-			const natural = [
-				['key', '{Blind}a'],
-				CAPS_LOCK,
-				['wait', '400'],
-				CAPS_LOCK,
-				['key', '{Blind}b']
-			];
-			tray.pid = await ensureCategoryOn(tray.session, tray.pid, TAP_HOLDS, 'Enable tap-holds');
-			await tray.click('Restore', [TAP_HOLDS, RESTORE]);
-			await tray.types('after Restore', tap, 'a\\nb');
-			await tray.click('the category off', [TAP_HOLDS, 're:^Enable tap-holds']);
-			await tray.types('the category off', natural, 'ab');
-			await tray.click('the category on', [TAP_HOLDS, 're:^Enable tap-holds']);
-			await tray.types('the category on', tap, 'a\\nb');
-			await tray.click('Clear all', [TAP_HOLDS, CLEAR]);
-			await tray.types('after Clear all', natural, 'ab');
-			tray.pid = await ensureCategoryOn(tray.session, tray.pid, TAP_HOLDS, 'Enable tap-holds');
-			await tray.click('Restore again', [TAP_HOLDS, RESTORE]);
-			await tray.types('after a second Restore', tap, 'a\\nb');
 		})
 	},
 	{
