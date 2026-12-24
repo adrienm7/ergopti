@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4188,
-		"total": 18410,
-		"complex_function": 3161,
+		"files": 4186,
+		"total": 18406,
+		"complex_function": 3160,
 		"dead_export": 872,
 		"long_function": 4925,
 		"duplicate_block": 3355,
-		"long_file": 5779,
+		"long_file": 5776,
 		"import_cycle": 318
 	},
 	"files": {
@@ -13322,9 +13322,6 @@
 			"import_cycle": 1,
 			"long_file": 9
 		},
-		"tools/ci/ci-stage-status.cjs": {
-			"complex_function": 1
-		},
 		"tools/ci/dev-release-qualification.cjs": {
 			"complex_function": 4,
 			"import_cycle": 1,
@@ -14612,9 +14609,6 @@
 			"long_file": 23,
 			"long_function": 3
 		},
-		"tools/test/test-ci-stage-status.cjs": {
-			"long_file": 2
-		},
 		"tools/test/test-click-lock-fix.cjs": {
 			"duplicate_block": 1
 		},
@@ -15067,7 +15061,7 @@
 		},
 		"tools/test/test-linux-xi2-cookie-ci-contract.cjs": {
 			"duplicate_block": 1,
-			"long_file": 3,
+			"long_file": 2,
 			"long_function": 2
 		},
 		"tools/test/test-llm-legacy-basic-prompt-single-source.cjs": {

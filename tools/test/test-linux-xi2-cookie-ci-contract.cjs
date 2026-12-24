@@ -97,59 +97,19 @@ function verify(subject) {
 	const owner = jobs.find((job) => job.id === 'e2e-linux');
 	const gate = jobs.find((job) => job.id === 'linux-ok');
 	assert.strictEqual(pipeline.field(owner.body, 'runs-on'), 'ubuntu-latest');
-	assert.strictEqual(pipeline.field(owner.body, 'if'), null, 'ordinary mandatory owner admission');
+	assert.strictEqual(
+		pipeline.field(owner.body, 'if'),
+		START['e2e-linux'],
+		'ordinary mandatory owner admission'
+	);
 	assert.strictEqual(pipeline.field(owner.body, 'continue-on-error'), null);
-	assert.deepStrictEqual(
-		pipeline.needsOf(owner.body),
-		['integration-linux'],
-		'the full integration prerequisite, after every unit row, must finish before E2E'
-	);
 	const build = jobs.find((job) => job.id === 'package-linux');
-	assert.deepStrictEqual(
-		pipeline.needsOf(build.body),
-		['e2e-linux'],
-		'the package directly waits for E2E, the only link before it'
-	);
-	assert.strictEqual(
-		pipeline.field(build.body, 'if'),
-		START['package-linux'],
-		'a failed E2E admits no released package, manual dispatch included'
-	);
+	assert.strictEqual(pipeline.field(build.body, 'if'), START['package-linux']);
 	assert.strictEqual(pipeline.field(gate.body, 'if'), 'always() && inputs.tail');
-	assert.deepStrictEqual(
-		pipeline.needsOf(gate.body),
-		['install-linux'],
-		'the verdict waits for the latest aggregate testbuild alone'
-	);
-	for (const [id, prior] of [
-		['integration-linux', 'test-linux'],
-		['e2e-linux', 'integration-linux'],
-		['package-linux', 'e2e-linux'],
-		['install-linux', 'package-linux']
-	]) {
-		const stage = jobs.find((job) => job.id === id);
-		assert.deepStrictEqual(pipeline.needsOf(stage.body), [prior]);
-		for (const [key, value] of Object.entries({
-			ci_predecessors: '${{ toJSON(needs) }}',
-			ci_source_sha: '${{ github.sha }}',
-			ci_run_id: '${{ github.run_id }}',
-			ci_attempt: '${{ github.run_attempt }}'
-		}))
-			assert.strictEqual(
-				stage.body.split('      ' + key + ': ' + value + '\n').length,
-				2,
-				'genuine source-bound custody ' + id + ':' + key
-			);
-	}
+	// The stages run side by side; the verdict reads each of them.
 	assert.ok(
-		!owner.body.includes('ci_integration_result'),
-		'E2E forwards no integration predicate: the chain is strictly sequential'
-	);
-	assert.strictEqual(
-		pipeline
-			.runOf(pipeline.step(build.body, 'Admit genuine preceding scheduler results'))
-			.join('\n'),
-		'node tools/ci/ci-stage-status.cjs admit-build linux'
+		pipeline.needsOf(gate.body).includes('e2e-linux'),
+		'the verdict reads the result of E2E'
 	);
 	const verdict = pipeline.step(gate.body, 'Assert all mandatory subjects ran and passed');
 	assert.strictEqual(
@@ -431,11 +391,11 @@ function verifyLuaJitEnrollment(value) {
 		null,
 		'integration failures remain fatal'
 	);
-	assert.deepStrictEqual(pipeline.needsOf(owner.body), ['test-linux']);
+	assert.deepStrictEqual(pipeline.needsOf(owner.body), []);
 	for (const at of [native, evidence])
 		assert.strictEqual(pipeline.stepField(steps[at].body, 'continue-on-error'), null);
 	// Both run once, in the native row of the Integration matrix, beside the
-	// driver row and the distribution rows.
+	// driver row.
 	assert.strictEqual(owner.body.match(/^ {10}- group: native$/gm)?.length, 1);
 	assert.strictEqual(owner.body.match(/^ {10}- group: driver$/gm)?.length, 1);
 	assert.strictEqual(
@@ -667,51 +627,22 @@ console.log(
 	'PASS additive LuaJIT XI2 enrollment: portable16/source refusals22/placement refusals5; ABI29/cookies3 native UNRUN'
 );
 
-// The ordered suites converge before packaging; no release packages after a failed E2E.
-for (const [name, before, replacement] of [
-	['package omits E2E', '    needs: [e2e-linux]', '    needs: []'],
-	[
-		'manual dispatch admits a failed E2E',
-		START['package-linux'],
-		"${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}"
-	],
-	['package runs whatever the E2E result', START['package-linux'], 'always()'],
-	[
-		'unit prerequisite omitted',
-		'    needs: [test-linux]\n    if: inputs.tail\n',
-		'    if: inputs.tail\n'
-	],
-	['integration prerequisite omitted', '    needs: [integration-linux]\n', ''],
-	[
-		'verdict omits unit',
-		'      ci_predecessors: ${{ toJSON(needs) }}',
-		'      ci_predecessors: success'
-	],
-	['verdict omits E2E', '    needs: [package-linux]\n', '    needs: []\n'],
+// The verdict reads the real result of the E2E job, and nothing lets that job off.
+for (const [name, id, before, replacement] of [
+	['conditional E2E', 'e2e-linux', '    if: inputs.tail\n', '    if: inputs.release\n'],
+	['verdict omits E2E', 'linux-ok', '      - e2e-linux\n', ''],
 	[
 		'verdict ignores actual results',
+		'linux-ok',
 		'          NEEDS: ${{ toJSON(needs) }}',
 		'          NEEDS: success'
 	]
 ]) {
-	let workflow = subject.workflow;
-	if (name === 'verdict omits unit' || name === 'verdict ignores actual results') {
-		const owner = name === 'verdict omits unit' ? 'install-linux' : 'linux-ok';
-		const body = pipeline
-			.jobsOfText(workflow, '.github/workflows/ci-linux.yml')
-			.find((job) => job.id === owner).body;
-		assert.strictEqual(
-			body.split(before).length,
-			2,
-			'unique scoped prerequisite mutation: ' + name
-		);
-		workflow = workflow.replace(body, body.replace(before, replacement));
-	} else {
-		assert.strictEqual(workflow.split(before).length, 2, 'unique prerequisite mutation: ' + name);
-		workflow = workflow.replace(before, replacement);
-	}
+	const { body } = pipeline
+		.jobsOfText(subject.workflow, '.github/workflows/ci-linux.yml')
+		.find((job) => job.id === id);
+	assert.strictEqual(body.split(before).length, 2, 'unique prerequisite mutation: ' + name);
+	const workflow = subject.workflow.replace(body, body.replace(before, replacement));
 	assert.throws(() => verify({ ...subject, workflow }), undefined, name);
 }
-console.log(
-	'PASS ordered XI2 prerequisites: 8 causal graph/status/consumer refusals; existing Linux-evidence truth tables remain authoritative; native UNRUN'
-);
+console.log('PASS XI2 prerequisites: 3 graph, status and consumer refusals; native UNRUN');

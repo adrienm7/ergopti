@@ -46,10 +46,21 @@
 		},
 		"integration-linux": {
 			"classification": "mandatory",
-			"shards": ["driver", "native", "debian", "fedora", "arch", "alpine", "opensuse"],
+			"shards": ["driver", "native"],
 			"shard_subjects": {
 				"driver": ["integration-driver"],
-				"native": ["native-metrics-equivalence", "native-xi2-abi"],
+				"native": ["native-metrics-equivalence", "native-xi2-abi"]
+			},
+			"subjects": {
+				"integration-driver": 1,
+				"native-metrics-equivalence": 1,
+				"native-xi2-abi": 1
+			}
+		},
+		"integration-linux-distros": {
+			"classification": "complete",
+			"shards": ["debian", "fedora", "arch", "alpine", "opensuse"],
+			"shard_subjects": {
 				"debian": ["integration-debian"],
 				"fedora": ["integration-fedora"],
 				"arch": ["integration-arch"],
@@ -57,9 +68,6 @@
 				"opensuse": ["integration-opensuse"]
 			},
 			"subjects": {
-				"integration-driver": 1,
-				"native-metrics-equivalence": 1,
-				"native-xi2-abi": 1,
 				"integration-debian": 1,
 				"integration-fedora": 1,
 				"integration-arch": 1,

@@ -18,6 +18,7 @@ const COMPLETE_ONLY = Object.freeze([
 	'Rename drill on the three systems',
 	'Linux layout installer on every distribution',
 	'Update of the published macOS applications',
+	'Linux on the other distributions, and the package formats beside .deb, AppImage and archive',
 	'Unstable tests: every suite, several times, in random order'
 ]);
 

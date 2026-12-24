@@ -6,11 +6,12 @@
 # and publishes. Common exposes JS contracts/parity, properties, and (on main)
 # mutation tests independently, each on a fresh shallow checkout.
 #
-# Every lane follows the same strictly sequential visible stages:
-#   Unit -> Integration -> E2E -> Build -> Install and launch -> Verdict
-# A failing stage skips every later one; no stage runs beside another.
-# Installation variants stay inside one matrix. Each verdict rejects missing
-# mandatory work.
+# Every lane has the same stages, named the same way:
+#   Unit, Integration, E2E, Build, Install and launch, Verdict
+# A job waits only for the one whose files it takes: Install and launch for
+# Build. The others run side by side, since they took nothing from each other
+# and Windows alone lasted 33 minutes one after the other (December 2026). The
+# verdict needs every job of its lane, and rejects missing mandatory work.
 #
 # Each package is built once; launch checks consume those same bytes and the
 # release publishes them. Only Release receives write permission. Signing
@@ -635,6 +636,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_windows }}
       tail: ${{ needs.validate.outputs.tail_windows == 'true' }}
+      complete: ${{ needs.validate.outputs.complete == 'true' }}
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 || '' }}
       WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD || '' }}
@@ -659,6 +661,7 @@ jobs:
       linux_bundle: ${{ needs.validate.outputs.linux_bundle }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_linux }}
       tail: ${{ needs.validate.outputs.tail_linux == 'true' }}
+      complete: ${{ needs.validate.outputs.complete == 'true' }}
     secrets:
       UPDATE_SIGNING_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.UPDATE_SIGNING_KEY || '' }}
 

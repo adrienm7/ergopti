@@ -93,6 +93,7 @@ const {
 } = require('./fixtures/ci-scoped-commands.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const StageStatus = require('../ci/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
 // Initialized before early matrix admission invokes the Mac source guard.
@@ -240,6 +241,7 @@ const LANE_JOB_NAMES = Object.freeze({
 	'windows-rows-ok': ['verdict', 'Unit tests only'],
 	'test-linux': ['unit', null],
 	'integration-linux': ['integration', null],
+	'integration-linux-distros': ['integration', null],
 	'e2e-linux': ['e2e', null],
 	'package-linux': ['build', '.deb, .rpm, AppImage and archive'],
 	'install-linux': ['install', null],
@@ -1065,23 +1067,12 @@ const STEP_CONDITIONS = [
 		'Record mandatory distro unit evidence',
 		"matrix.distro && steps.unit-scope.outputs.run == 'true'"
 	],
-	// The Integration matrix has the same two kinds: the host rows (driver,
-	// native) on Ubuntu, and the integration group on each distribution.
-	[LINUX_BOX, 'integration-linux', 'Install LuaJIT and native event dependencies', 'matrix.group'],
 	[
 		LINUX_BOX,
-		'integration-linux',
-		"The integration group on this distribution's LuaJIT",
-		'matrix.distro'
-	],
-	[
-		LINUX_BOX,
-		'integration-linux',
+		'integration-linux-distros',
 		'Upload the native distro integration log',
-		'${{ !cancelled() && matrix.distro }}'
+		NOT_CANCELLED
 	],
-	[LINUX_BOX, 'integration-linux', 'Record mandatory distro integration evidence', 'matrix.distro'],
-	[LINUX_BOX, 'integration-linux', 'Record mandatory integration evidence', 'matrix.group'],
 	[
 		LINUX_BOX,
 		'install-linux',
@@ -1795,7 +1786,7 @@ function lotTransport(source, rel) {
 									'install-plan',
 									'install_matrix',
 									'install_metadata',
-									'Plan every authored installation lot',
+									'Plan the authored installation lots of this run',
 									'node tools/ci/linux-install-matrix.cjs'
 								]
 							]
@@ -1821,6 +1812,7 @@ function lotTransport(source, rel) {
 			const expected = { name, id, run };
 			if (rel === MACOS_BOX && producer === 'package-macos')
 				expected.env = { MACOS_LAUNCH_SCENARIOS: '${{ steps.profile.outputs.scenarios }}' };
+			if (rel === LINUX_BOX) expected.env = { COMPLETE: '${{ inputs.complete }}' };
 			assert.deepEqual(
 				preceding.steps.filter((step) => step.id === id),
 				[expected],
@@ -2317,6 +2309,11 @@ function callerInputProblems(id, inputs) {
 		if (key === 'tail' && id !== 'core') {
 			if (value !== `\${{ needs.${ROOT}.outputs.tail_${id} == 'true' }}`)
 				problems.push(`caller ${id} must pass its own later stages decision, got: ${value}`);
+			continue;
+		}
+		if (key === 'complete') {
+			if (value !== `\${{ needs.${ROOT}.outputs.complete == 'true' }}`)
+				problems.push(`caller ${id} must pass the level of the run as a Boolean, got: ${value}`);
 			continue;
 		}
 		if (key === 'site' && id === 'core') {
@@ -4104,9 +4101,9 @@ if (JSON.stringify(pipeline.needsOf(pipeline.job('release'))) !== JSON.stringify
 
 /**
  * Each lane's jobs in file order, with the exact needs and the stage of each.
- * Every lane reads unit -> integration -> E2E -> build -> install and launch
- * -> verdict. Stages follow one another strictly: no job runs beside the
- * stage before the verdict, and the verdict waits for the last stage alone. A
+ * Every lane has the stages unit, integration, E2E, build, install and launch
+ * and verdict. On Windows and Linux a job waits only for the one whose files it
+ * takes, and the verdict needs every job of the lane. A
  * run whose later stages the change impact plan left out ends on the verdict of
  * its Unit rows instead: exactly one of the two runs.
  */
@@ -4114,20 +4111,21 @@ const LANE_GRAPHS = {
 	[MACOS_BOX]: macRole.GRAPH,
 	[WINDOWS_BOX]: [
 		['test-ahk', [], 'unit'],
-		['integration-ahk', ['test-ahk'], 'integration'],
-		['e2e-ahk', ['integration-ahk'], 'e2e'],
-		['package-windows', ['e2e-ahk'], 'build'],
+		['integration-ahk', [], 'integration'],
+		['e2e-ahk', [], 'e2e'],
+		['package-windows', [], 'build'],
 		['launch-windows', ['package-windows'], 'testbuild'],
-		['windows-ok', ['launch-windows'], 'verdict'],
+		['windows-ok', StageStatus.JOBS.windows, 'verdict'],
 		['windows-rows-ok', ['test-ahk'], 'rows-verdict']
 	],
 	[LINUX_BOX]: [
 		['test-linux', [], 'unit'],
-		['integration-linux', ['test-linux'], 'integration'],
-		['e2e-linux', ['integration-linux'], 'e2e'],
-		['package-linux', ['e2e-linux'], 'build'],
+		['integration-linux', [], 'integration'],
+		['integration-linux-distros', [], 'integration'],
+		['e2e-linux', [], 'e2e'],
+		['package-linux', [], 'build'],
 		['install-linux', ['package-linux'], 'testbuild'],
-		['linux-ok', ['install-linux'], 'verdict'],
+		['linux-ok', StageStatus.JOBS.linux, 'verdict'],
 		['linux-rows-ok', ['test-linux'], 'rows-verdict']
 	]
 };
@@ -4245,23 +4243,12 @@ function graphProblems(files) {
 			if (!job || JSON.stringify(pipeline.needsOf(job.body)) !== JSON.stringify(expected)) {
 				problems.push(`${rel} ${id} must need exactly ${expected.join(', ')}`);
 			}
-			if (job && rel !== MACOS_BOX && !['unit', 'verdict', 'rows-verdict'].includes(stage)) {
-				const expectedOutputs = [
-					'    outputs:',
-					...(id === 'package-linux'
-						? [
-								'      install_matrix: ${{ steps.install-plan.outputs.matrix }}',
-								'      install_metadata: ${{ steps.install-plan.outputs.metadata }}'
-							]
-						: []),
-					'      ci_predecessors: ${{ toJSON(needs) }}',
-					'      ci_source_sha: ${{ github.sha }}',
-					'      ci_run_id: ${{ github.run_id }}',
-					'      ci_attempt: ${{ github.run_attempt }}'
-				].join('\n');
-				const blocks = [...job.body.matchAll(/^ {4}outputs:\n((?: {6}[^\n]*(?:\n|$)|\n)*)/gm)];
-				if (blocks.length !== 1 || blocks[0][0].trimEnd() !== expectedOutputs)
-					problems.push(`${rel} ${id} must retain genuine adjacent scheduler custody`);
+			// The verdict reads every result itself: only Build hands anything on, the
+			// installation lots of the run.
+			if (job && rel !== MACOS_BOX) {
+				const handsOn = pipeline.field(job.body, 'outputs') !== null;
+				if (handsOn !== (id === 'package-linux'))
+					problems.push(`${rel} ${id} must hand on the installation plan alone`);
 			}
 			if (job && pipeline.field(job.body, 'continue-on-error') !== macRole.toleranceOf(id)) {
 				problems.push(`${rel} ${id} must remain a mandatory phase`);
@@ -4282,8 +4269,9 @@ function graphProblems(files) {
 		const exits = jobs
 			.filter((candidate) => !needed.has(candidate.id))
 			.map((candidate) => candidate.id);
-		if (JSON.stringify(entries) !== JSON.stringify([sequence[0]]))
-			problems.push(rel + ' must retain exactly its unit entry.');
+		const starts = graph.filter(([, needs]) => needs.length === 0).map(([id]) => id);
+		if (JSON.stringify(entries) !== JSON.stringify(starts))
+			problems.push(rel + ' must start exactly the jobs that take nothing from another.');
 		const verdicts = graph.filter(([, , stage]) => stage.endsWith('verdict')).map(([id]) => id);
 		if (JSON.stringify(exits) !== JSON.stringify(verdicts))
 			problems.push(rel + ' must retain exactly its verdict exits.');
@@ -4375,68 +4363,78 @@ for (const [label, before, after] of [
 ])
 	mustCatch(label, MACOS_BOX, before, after, graphProblems);
 
-// Independent Linux suites still gate packaging and the mandatory verdict.
-// Ordered Linux suites still gate packaging and the mandatory verdict.
-for (const [what, from, to] of [
-	[
-		'Linux E2E omits its integration prerequisite',
-		"  e2e-linux:\n    name: 'E2E tests'\n    needs: [integration-linux]\n",
-		"  e2e-linux:\n    name: 'E2E tests'\n"
-	],
-	[
-		'Linux integration omits its unit prerequisite',
-		"  integration-linux:\n    name: 'Integration tests'\n    needs: [test-linux]\n",
-		"  integration-linux:\n    name: 'Integration tests'\n"
-	],
-	['Linux package omits E2E', '    needs: [e2e-linux]\n', '    needs: []\n'],
-	[
-		'Linux package admits a failed E2E on manual dispatch',
-		'    needs: [e2e-linux]\n',
-		"    needs: [e2e-linux]\n    if: ${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}\n"
-	],
-	[
-		'Linux package runs whatever the E2E result',
-		'    needs: [e2e-linux]\n',
-		'    needs: [e2e-linux]\n    if: always()\n'
-	],
-	[
-		'Linux E2E forwards an integration predicate for a diagnostic build',
-		'      ci_attempt: ${{ github.run_attempt }}\n\n    steps:\n      - uses: actions/checkout@v4\n\n      # The rows spent',
-		'      ci_attempt: ${{ github.run_attempt }}\n      ci_integration_result: ${{ needs.integration-linux.result }}\n\n    steps:\n      - uses: actions/checkout@v4\n\n      # The rows spent'
-	]
+// The verdict of a lane needs each of its jobs: one it leaves out gates nothing.
+for (const [rel, names] of [
+	[WINDOWS_BOX, StageStatus.JOBS.windows],
+	[LINUX_BOX, StageStatus.JOBS.linux]
 ]) {
-	mustCatch(what, LINUX_BOX, from, to, graphProblems);
+	const [verdict] = LANE_GRAPHS[rel].filter(([, , stage]) => stage === 'verdict');
+	const body = pipeline.job(verdict[0]);
+	for (const name of names)
+		mustCatch(
+			`the verdict leaves ${name} out`,
+			rel,
+			body,
+			body.replace(new RegExp(`(?:, ${name}(?=[,\\]])|${name}, |\n {6}- ${name}(?=\n))`), ''),
+			graphProblems
+		);
 }
+for (const [what, rel, from, to] of [
+	[
+		'Windows installs whatever its build said',
+		WINDOWS_BOX,
+		'    needs: [package-windows]\n',
+		'    needs: [package-windows]\n    if: always()\n'
+	],
+	[
+		'Linux installs without its build',
+		LINUX_BOX,
+		'    needs: [package-linux]\n',
+		'    needs: [e2e-linux]\n'
+	]
+])
+	mustCatch(what, rel, from, to, graphProblems);
 
-// Unit completion precedes Integration, Integration precedes E2E, and neither
-// conditions nor forgiveness may turn any required phase into a silent success.
+// Neither a condition nor forgiveness may turn a phase into a silent success. On
+// macOS Integration still follows Unit, and E2E follows Integration.
 for (const [rel, id, unit] of [
-	[WINDOWS_BOX, 'integration-ahk', 'test-ahk'],
-	[WINDOWS_BOX, 'e2e-ahk', 'integration-ahk'],
+	[WINDOWS_BOX, 'integration-ahk', null],
+	[WINDOWS_BOX, 'e2e-ahk', null],
+	[WINDOWS_BOX, 'package-windows', null],
 	[MACOS_BOX, 'integration-hs', 'test-hs'],
 	[MACOS_BOX, 'e2e-hs', 'integration-hs'],
-	[LINUX_BOX, 'integration-linux', 'test-linux'],
-	[LINUX_BOX, 'e2e-linux', 'integration-linux']
+	[LINUX_BOX, 'integration-linux', null],
+	[LINUX_BOX, 'e2e-linux', null],
+	[LINUX_BOX, 'package-linux', null]
 ]) {
-	const prerequisite =
-		rel === MACOS_BOX
-			? id === 'integration-hs'
-				? `    needs:\n      - ${unit}\n    outputs:`
-				: `      actions: read\n    needs:\n      - ${unit}\n      - e2e-ollama-build\n    runs-on: \${{ fromJSON(needs.${unit}`
-			: `    needs: [${unit}]\n${id.startsWith('integration-') ? '    if: inputs.tail\n' : ''}`;
-	for (const suffix of ['    if: false\n', '    continue-on-error: true\n']) {
+	const job = pipeline.job(id);
+	const macos =
+		id === 'integration-hs'
+			? `    needs:\n      - ${unit}\n    outputs:`
+			: `      actions: read\n    needs:\n      - ${unit}\n      - e2e-ollama-build\n    runs-on: \${{ fromJSON(needs.${unit}`;
+	const from = rel === MACOS_BOX ? macos : job;
+	for (const [suffix, altered] of [
+		[
+			'    if: false\n',
+			rel === MACOS_BOX ? null : job.replace('    if: inputs.tail\n', '    if: false\n')
+		],
+		[
+			'    continue-on-error: true\n',
+			rel === MACOS_BOX
+				? null
+				: job.replace('    if: inputs.tail\n', '    if: inputs.tail\n    continue-on-error: true\n')
+		]
+	])
 		mustCatch(
 			`${id} must remain mandatory`,
 			rel,
-			prerequisite,
-			rel === MACOS_BOX
-				? id === 'integration-hs'
-					? prerequisite.replace('    outputs:', suffix + '    outputs:')
-					: prerequisite.replace('    runs-on:', suffix + '    runs-on:')
-				: prerequisite + suffix,
+			from,
+			altered ??
+				(id === 'integration-hs'
+					? from.replace('    outputs:', suffix + '    outputs:')
+					: from.replace('    runs-on:', suffix + '    runs-on:')),
 			graphProblems
 		);
-	}
 }
 
 errors.push(...graphProblems(pipeline.files()));
@@ -4576,43 +4574,6 @@ for (const [what, rel, from, to] of [
 		"    name: 'Install and launch'\n    runs-on: ubuntu-latest\n    needs: [package-linux]\n",
 		"    name: 'Install and launch'\n    runs-on: ubuntu-latest\n"
 	],
-	['a third entry in the Windows lane', WINDOWS_BOX, '    needs: [e2e-ahk]\n', ''],
-	[
-		'Windows packaging stops waiting for unit and integration tests',
-		WINDOWS_BOX,
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n    runs-on: windows-latest\n    outputs:\n      ci_predecessors: ${{ toJSON(needs) }}\n",
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n    runs-on: windows-latest\n    outputs:\n      ci_predecessors: success\n"
-	],
-	[
-		'Windows packaging stops waiting for E2E tests',
-		WINDOWS_BOX,
-		'    needs: [e2e-ahk]\n',
-		'    needs: [test-ahk]\n'
-	],
-	[
-		'Windows E2E omits its integration prerequisite',
-		WINDOWS_BOX,
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n",
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n"
-	],
-	[
-		'Windows E2E skips its integration prerequisite',
-		WINDOWS_BOX,
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [integration-ahk]\n",
-		"  e2e-ahk:\n    name: 'E2E tests (Engine E2E corpus)'\n    needs: [test-ahk]\n"
-	],
-	[
-		'Windows integration omits its unit prerequisite',
-		WINDOWS_BOX,
-		"  integration-ahk:\n    name: 'Integration tests'\n    needs: [test-ahk]\n",
-		"  integration-ahk:\n    name: 'Integration tests'\n"
-	],
-	[
-		'Linux E2E skips its integration prerequisite',
-		LINUX_BOX,
-		"  e2e-linux:\n    name: 'E2E tests'\n    needs: [integration-linux]\n",
-		"  e2e-linux:\n    name: 'E2E tests'\n    needs: [test-linux]\n"
-	],
 	[
 		'a second exit in the macOS lane',
 		MACOS_BOX,
@@ -4622,7 +4583,7 @@ for (const [what, rel, from, to] of [
 	[
 		'a second exit in the Linux lane',
 		LINUX_BOX,
-		'    needs: [install-linux]\n    if: always() && inputs.tail\n',
+		'      - install-linux\n    if: always() && inputs.tail\n',
 		'    if: always() && inputs.tail\n'
 	]
 ]) {
@@ -7523,11 +7484,11 @@ const DISTRO_SUITE_ROWS = Object.freeze([
 		logs: 'linux-distro-unit-logs'
 	}),
 	Object.freeze({
-		job: 'integration-linux',
+		job: 'integration-linux-distros',
 		step: "The integration group on this distribution's LuaJIT",
 		id: 'distro_integration',
 		distro: '$LINUX_INTEGRATION_DISTRO',
-		condition: 'matrix.distro',
+		condition: null,
 		suite: 'integration',
 		logs: 'linux-distro-integration-logs'
 	})
@@ -7823,7 +7784,7 @@ const distroUnitBody = pipeline.step(
 	"The unit suite on this distribution's LuaJIT"
 );
 const distroIntegrationBody = pipeline.step(
-	pipeline.job('integration-linux'),
+	pipeline.job('integration-linux-distros'),
 	"The integration group on this distribution's LuaJIT"
 );
 for (const [what, changed] of [
@@ -8096,9 +8057,9 @@ for (const [what, from, to] of [
 		'"$native_status" unit\n'
 	],
 	[
-		'host-row Integration distro suite',
-		'        if: matrix.distro\n',
-		'        if: matrix.group\n'
+		'conditional Integration distro suite',
+		'        id: distro_integration\n',
+		'        id: distro_integration\n        if: inputs.release\n'
 	],
 	[
 		'renamed Integration evidence source',

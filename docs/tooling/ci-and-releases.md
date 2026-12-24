@@ -57,8 +57,13 @@ Validate and plan ─┬─ macOS ───────────────�
                    ├─ Windows ───────────────────┤
                    ├─ Linux ─────────────────────┤
                    └─ Common ───┘
-each lane: Unit tests ─ Integration tests ─ E2E tests ─ Build ─ Install and launch ─ Verdict
+macOS and Common: Unit ─ Integration ─ E2E ─ Build ─ Install and launch ─ Verdict
+Windows and Linux: Unit, Integration, E2E and Build ─ Install and launch ─ Verdict
 ```
+
+On Windows and Linux every stage starts at once; only Install and launch waits, for
+the package. A dev push tests Linux on Ubuntu, with the .deb, the AppImage and the
+archive; the other distributions and formats run in a complete run.
 
 Each lane has one entry stage and one exit stage, so the run graph draws one
 line per lane; Release also reads the plan from the root.
@@ -113,8 +118,9 @@ dependency is published while nothing changes here.
 
 In a run that publishes nothing, Build and Install and launch run even when an
 earlier stage failed, and say so in a warning. The lane's verdict stays red: it
-still requires every stage. A release keeps the strict chain, where a build
-needs every test before it.
+still requires every stage. A macOS release keeps the strict chain, where a build
+needs every test before it; on Windows and Linux nothing is published before the
+verdict of every stage.
 
 On macOS, Build carries the managed Ollama archives, so it still needs the jobs
 that compile them. An archive whose qualifying cell failed, or found no Mac, is

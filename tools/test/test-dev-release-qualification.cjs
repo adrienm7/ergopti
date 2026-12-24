@@ -526,6 +526,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		'ci-linux.yml': [
 			'test-linux',
 			'integration-linux',
+			'integration-linux-distros',
 			'e2e-linux',
 			'package-linux',
 			'install-linux',
@@ -638,7 +639,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs, 53);
+	assert.equal(jobs, 54);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');

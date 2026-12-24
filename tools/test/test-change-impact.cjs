@@ -561,11 +561,11 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	);
 	assert.deepEqual(JSON.parse(run.values.unit_scope_linux), {
 		mode: 'scoped',
-		rows: ['modules', ...DISTROS],
-		whole: DISTROS,
+		rows: ['modules'],
+		whole: [],
 		files: ['tests/unit/x/test_y.lua']
 	});
-	assert.equal(run.values.unit_rows_linux, 'scoped:' + ['modules', ...DISTROS].join());
+	assert.equal(run.values.unit_rows_linux, 'scoped:modules');
 	assert.equal(run.values.tail_linux, 'true');
 	// A lane that does not run keeps the full summary.
 	assert.equal(run.values.unit_rows_windows, 'full');
@@ -576,10 +576,7 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	assert.equal(run.values.site_source_run, '1');
 	assert.equal(run.values.site_source_sha, sha('b'));
 	assert.match(run.summary, /\| Common site chain \| skipped \| .*reuses the site/);
-	assert.match(
-		run.summary,
-		/\| Linux Unit tests \| rows: modules, debian \(whole\).*; 1 listed file\(s\)/
-	);
+	assert.match(run.summary, /\| Linux Unit tests \| rows: modules; 1 listed file\(s\)/);
 	checks++;
 	// A red judge and no proof among the last pushes: the site chain runs.
 	const unproven = runMain(
