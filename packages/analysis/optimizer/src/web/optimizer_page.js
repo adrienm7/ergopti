@@ -1247,7 +1247,9 @@
 		}
 
 		function readInteger(id, min, max, fallback) {
-			const value = Math.floor(Number($(id).value));
+			// An emptied field is no 0: it takes the fallback, as any other value refused.
+			const text = $(id).value;
+			const value = text === '' ? NaN : Math.floor(Number(text));
 			if (!Number.isFinite(value) || value < min || value > max) {
 				$(id).value = String(fallback);
 				return fallback;

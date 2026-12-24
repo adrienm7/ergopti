@@ -64,3 +64,14 @@ test('the bar follows the seconds the run was given, not the field edited since'
 	page.report(100, 1);
 	assert.equal(page.$('lo-progress').value, 0.1);
 });
+
+test('an emptied limit of changes, or seed, takes its default', async () => {
+	const page = open();
+	change(page.$('lo-change-limit'), true);
+	change(page.$('lo-change-max'), '');
+	change(page.$('lo-seed'), '');
+	await run(page);
+	const { options, seed } = page.workers[0].sent[0].request;
+	assert.deepEqual([options.maxChanges, seed], [6, 1]);
+	assert.deepEqual([page.$('lo-change-max').value, page.$('lo-seed').value], ['6', '1']);
+});
