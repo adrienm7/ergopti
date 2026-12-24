@@ -1225,25 +1225,6 @@
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Info.plist": {
-			"app": 1,
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/MacOS/AppCloner": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
-			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/tint_icon.py": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Info.plist": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/apps/adapters/launcher.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"app": 1
 		},
@@ -2567,9 +2548,6 @@
 		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/apps/bundled_app_entry.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"app": 1
 		},
@@ -3849,6 +3827,28 @@
 			"app": 5
 		},
 		"packages/analysis/optimizer/src/web/style.css": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Info.plist": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/MacOS/AppCloner": {
+			"app": 2
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
+			"reverse_dns": 1
+		},
+		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/tint_icon.py": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/Encryptor.app/Contents/Info.plist": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/adapters/launcher.lua": {
+			"app": 1
+		},
+		"packages/features/apps/src/windows/bundled_app_entry.ahk": {
 			"app": 1
 		},
 		"packages/features/hotstrings-web/src/web/matcher.ts": {

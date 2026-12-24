@@ -157,5 +157,6 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `layouts.macos_bundles`          | `packages/layout/layouts/catalog/platforms/macos/bundles`                | `{layouts}/catalog/platforms/macos/bundles`                |
 | `layouts.macos_archive`          | `packages/layout/layouts/catalog/platforms/macos/archive`                | `{layouts}/catalog/platforms/macos/archive`                |
 | `dictionary.package`             | `packages/features/dictionary`                                           | `{packages}/features/dictionary`                           |
+| `apps.package`                   | `packages/features/apps`                                                 | `{packages}/features/apps`                                 |
 
 <!-- END GENERATED: repo-paths table -->

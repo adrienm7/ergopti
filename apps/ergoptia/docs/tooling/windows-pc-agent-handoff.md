@@ -420,7 +420,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   of `windows/tests/unit/core/text/toml/test_reader_publication.ahk`. Rename
   to `keystats` unless `[keylogger]` there pins a real retired section a
   migration still reads; then say so in a comment. The macOS-only leftover is
-  the compiled comment of `macos/apps/Encryptor.app/Contents/Resources/Scripts/main.scpt`
+  the compiled comment of `packages/features/apps/src/macos/Encryptor.app/Contents/Resources/Scripts/main.scpt`
   (its `main.applescript` source already says keystats); it needs `osacompile`
   on a Mac, not the PC.
 - Config policy items 33 and 42 (Windows): the cleanup (`windows/settings/engine/migration/unused_keys.ahk`)

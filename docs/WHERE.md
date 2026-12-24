@@ -60,6 +60,19 @@ Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, di
 - Add a layout to the analyzer's library: [`packages/analysis/analyzer/catalog/common/layout_library.json`](../packages/analysis/analyzer/catalog/common/layout_library.json)
 - Change the layout comparer page: [`packages/analysis/analyzer/src/web`](../packages/analysis/analyzer/src/web)
 
+### apps
+
+App Cloner and Encryptor, and the way the application lists, chooses, opens and excludes the other applications of the computer. (package, `@ergopti/apps`)
+
+- The module: [`packages/features/apps`](../packages/features/apps)
+- Teach App Cloner a new family of applications: [`packages/features/apps/catalog/common/app_cloner/families.json`](../packages/features/apps/catalog/common/app_cloner/families.json)
+- Read the encrypted file's format: [`packages/features/apps/catalog/common/encryptor/format.json`](../packages/features/apps/catalog/common/encryptor/format.json)
+- Add an application whose text is never read: [`packages/features/apps/catalog/common/secure_apps.json`](../packages/features/apps/catalog/common/secure_apps.json)
+- Give a Linux application another name: [`packages/features/apps/catalog/common/linux_app_identities.json`](../packages/features/apps/catalog/common/linux_app_identities.json)
+- Change App Cloner or Encryptor on macOS: [`packages/features/apps/src/macos`](../packages/features/apps/src/macos)
+- Change App Cloner or Encryptor on Windows: [`packages/features/apps/src/windows`](../packages/features/apps/src/windows)
+- Change App Cloner or Encryptor on Linux: [`packages/features/apps/src/linux`](../packages/features/apps/src/linux)
+
 ### corpus
 
 The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)

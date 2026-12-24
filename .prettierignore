@@ -119,6 +119,30 @@ apps/ergoptia/src/macos/ai/engine/managed-python-downloads.json
 **/windows/dictionary/engine/
 **/macos/dictionary/engine/
 **/linux/dictionary/engine/
+**/_shared/apps/engine/
+**/_shared/apps/data/app_cloner/
+**/_shared/apps/data/encryptor/
+**/_shared/data/secure_apps.json
+**/_shared/data/linux_app_identities.json
+**/_shared/tests/corpus/encryptor/
+**/windows/apps/adapters/
+**/windows/apps/engine/
+**/windows/apps/bundled_app_entry.ahk
+**/windows/apps/bundled_apps.ahk
+**/windows/apps/cloner_core.ahk
+**/windows/apps/encryptor_core.ahk
+**/windows/apps/strings.ahk
+**/macos/apps/adapters/
+**/macos/apps/engine/
+**/macos/apps/App Cloner.app/
+**/macos/apps/Encryptor.app/
+**/linux/apps/adapters/
+**/linux/apps/cloner.lua
+**/linux/apps/cloner_core.lua
+**/linux/apps/dialogs.lua
+**/linux/apps/encryptor.lua
+**/linux/apps/encryptor_core.lua
+**/linux/apps/strings.lua
 # Owned by codegen-where.cjs and codegen-glossary.cjs.
 docs/WHERE.md
 docs/glossary.md

@@ -90,7 +90,8 @@ class RepoPaths {
 		"layouts.windows_installers", "packages/layout/layouts/catalog/platforms/windows",
 		"layouts.macos_bundles", "packages/layout/layouts/catalog/platforms/macos/bundles",
 		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive",
-		"dictionary.package", "packages/features/dictionary"
+		"dictionary.package", "packages/features/dictionary",
+		"apps.package", "packages/features/apps"
 	)
 
 	static Products := Map(

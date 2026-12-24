@@ -11,13 +11,6 @@
 		"import_cycle": 318
 	},
 	"files": {
-		"apps/ergoptia/src/_shared/apps/engine/program_provider_picker.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/apps/engine/program_providers.lua": {
-			"complex_function": 3,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
 			"complex_function": 2,
 			"dead_export": 3
@@ -1450,29 +1443,6 @@
 		"apps/ergoptia/src/linux/ai/ui/vision_parameter_prompt.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/apps/adapters/desktop_opener.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/apps/adapters/desktop_opener_worker.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/linux/apps/cloner.lua": {
-			"complex_function": 1,
-			"dead_export": 1,
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/linux/apps/cloner_core.lua": {
-			"complex_function": 1,
-			"dead_export": 1
-		},
-		"apps/ergoptia/src/linux/apps/encryptor.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/linux/apps/encryptor_core.lua": {
-			"complex_function": 3
 		},
 		"apps/ergoptia/src/linux/apps/ui/bundled_apps.lua": {
 			"dead_export": 1
@@ -5550,11 +5520,6 @@
 		"apps/ergoptia/src/macos/ai/ui/prompt_editor/init.lua": {
 			"complex_function": 3,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/apps/engine/picker.lua": {
-			"complex_function": 2,
-			"long_file": 2,
-			"long_function": 4
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"complex_function": 2,
@@ -11732,6 +11697,41 @@
 		},
 		"packages/analysis/optimizer/src/web/optimizer_runner.js": {
 			"long_function": 1
+		},
+		"packages/features/apps/src/common/engine/program_provider_picker.lua": {
+			"complex_function": 1
+		},
+		"packages/features/apps/src/common/engine/program_providers.lua": {
+			"complex_function": 3,
+			"long_function": 1
+		},
+		"packages/features/apps/src/linux/adapters/desktop_opener.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
+		"packages/features/apps/src/linux/adapters/desktop_opener_worker.lua": {
+			"complex_function": 1,
+			"duplicate_block": 1
+		},
+		"packages/features/apps/src/linux/cloner.lua": {
+			"complex_function": 1,
+			"dead_export": 1,
+			"duplicate_block": 1
+		},
+		"packages/features/apps/src/linux/cloner_core.lua": {
+			"complex_function": 1,
+			"dead_export": 1
+		},
+		"packages/features/apps/src/linux/encryptor.lua": {
+			"duplicate_block": 1
+		},
+		"packages/features/apps/src/linux/encryptor_core.lua": {
+			"complex_function": 3
+		},
+		"packages/features/apps/src/macos/engine/picker.lua": {
+			"complex_function": 2,
+			"long_file": 2,
+			"long_function": 4
 		},
 		"packages/features/dictionary/src/common/engine/init.lua": {
 			"complex_function": 3
