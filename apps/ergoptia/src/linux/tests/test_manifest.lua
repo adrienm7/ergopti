@@ -10,6 +10,21 @@
 --- ==============================================================================
 
 local MODULES = {
+	"tests.unit.ai.ui.test_model_browser_outcomes",
+	"tests.unit.ai.ui.test_local_server_rows_outcomes",
+	"tests.unit.ai.ui.test_backend_rows_outcomes",
+	"tests.unit.ai.ui.test_ai_dialog_helpers_outcomes",
+	"tests.unit.ai.ui.test_agent_rows_outcomes",
+	"tests.unit.ai.engine.settings.test_trigger_settings_outcomes",
+	"tests.unit.ai.engine.settings.test_display_settings_outcomes",
+	"tests.unit.ai.engine.runtime.test_serversb_catalogue",
+	"tests.unit.ai.engine.prediction.test_engine_b_runtime",
+	"tests.unit.ai.engine.prediction.test_engine_b_offers",
+	"tests.unit.ai.engine.prediction.test_engine_b_agent",
+	"tests.unit.ai.engine.ollama.test_local_model_offer_behaviour",
+	"tests.unit.ai.engine.ollama.test_bridge_contract_outcomes",
+	"tests.unit.ai.engine.ollama.test_backend_brands_file_outcomes",
+	"tests.unit.ai.engine.context.test_typing_context_ports_outcomes",
 	"tests.unit.ai.ui.test_prompt_editor_outcomes",
 	"tests.unit.ai.engine.settings.test_scope_restoration_outcomes",
 	"tests.unit.ai.engine.settings.test_preferences_contract_outcomes",
