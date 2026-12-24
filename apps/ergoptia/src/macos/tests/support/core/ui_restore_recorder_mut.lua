@@ -20,30 +20,9 @@ local MODULE_NAMES = {
 -- Loaders of the windows a restore requires on demand.
 local LAZY_WINDOWS = { "metrics.ui.metrics_typing", "metrics.ui.metrics_apps" }
 
---- Builds the recording world, before the module under test is loaded.
---- @return table world Controls and recorded calls.
-local function new_world()
-	local world = {
-		log = {}, storage = {}, timings = {}, after = {}, every = {}, cancelled = {},
-		read = { true, nil }, delete_result = true,
-		editor_open = false, editor_calls = {},
-	}
-
-	local function record_log(level)
-		return function(module_name, format, ...)
-			world.log[#world.log + 1] = level .. " " .. module_name .. ": " .. string.format(format, ...)
-		end
-	end
-	package.loaded["core.logger.engine.logger"] = {
-		debug = record_log("debug"), info = record_log("info"), error = record_log("error"),
-	}
-	package.loaded["core.timing.engine.timings"] = {
-		sec = function(section, key)
-			world.timings[#world.timings + 1] = { section, key }
-			return 1.25
-		end,
-	}
-
+--- Installs the settings store double.
+--- @param world table
+local function install_storage(world)
 	package.loaded["core.fs.adapters.storage"] = {
 		set = function(key, value)
 			world.storage[#world.storage + 1] = { "set", key, value }
@@ -62,7 +41,11 @@ local function new_world()
 			return world.read[1], world.read[2]
 		end,
 	}
+end
 
+--- Installs the timer scheduler double.
+--- @param world table
+local function install_scheduler(world)
 	--- Schedules through the scenario's own port when it set one.
 	local function schedule(list, port)
 		return function(seconds, callback)
@@ -90,6 +73,34 @@ local function new_world()
 			return true
 		end,
 	}
+end
+
+--- Builds the recording world, before the module under test is loaded.
+--- @return table world Controls and recorded calls.
+local function new_world()
+	local world = {
+		log = {}, storage = {}, timings = {}, after = {}, every = {}, cancelled = {},
+		read = { true, nil }, delete_result = true,
+		editor_open = false, editor_calls = {},
+	}
+
+	local function record_log(level)
+		return function(module_name, format, ...)
+			world.log[#world.log + 1] = level .. " " .. module_name .. ": " .. string.format(format, ...)
+		end
+	end
+	package.loaded["core.logger.engine.logger"] = {
+		debug = record_log("debug"), info = record_log("info"), error = record_log("error"),
+	}
+	package.loaded["core.timing.engine.timings"] = {
+		sec = function(section, key)
+			world.timings[#world.timings + 1] = { section, key }
+			return 1.25
+		end,
+	}
+
+	install_storage(world)
+	install_scheduler(world)
 
 	package.loaded["hotstrings.ui.hotstring_editor"] = {
 		is_open = function() return world.editor_open end,
