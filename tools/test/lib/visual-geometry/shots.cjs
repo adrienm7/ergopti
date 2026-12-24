@@ -18,9 +18,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { nameOf } = require('./findings.cjs');
 
-// Room shown around what is framed, and the most a picture shows, in pixels.
+// Room shown around what is framed, and the most and the least a picture shows, in pixels.
 const MARGIN = 60;
 const MOST = Object.freeze({ width: 1100, height: 800 });
+const LEAST = Object.freeze({ width: 640, height: 320 });
 // Pictures of one rule on one screen: past them, they repeat each other.
 const PER_KIND = 3;
 
@@ -62,8 +63,8 @@ function drawFrames({ index, boxes }) {
 function clipOf(boxes, frame, viewport) {
 	const left = Math.min(...boxes.map((box) => box.left)) + frame.x - MARGIN;
 	const top = Math.min(...boxes.map((box) => box.top)) + frame.y - MARGIN;
-	const x = Math.max(0, Math.min(left, viewport.width - MARGIN));
-	const y = Math.max(0, Math.min(top, viewport.height - MARGIN));
+	const x = Math.max(0, Math.min(left, viewport.width - LEAST.width));
+	const y = Math.max(0, Math.min(top, viewport.height - LEAST.height));
 	return {
 		x,
 		y,

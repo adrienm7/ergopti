@@ -67,7 +67,11 @@
 		return nearest;
 	}
 
-	const drawn = (part) => model.painted(drawer(part.element));
+	/** A box to tick is a mark of its line, indented with it. */
+	const drawn = (part) => {
+		const source = drawer(part.element);
+		return model.painted(source) && !model.isToggle(source);
+	};
 	const fills = (part, container) =>
 		part.box.right - part.box.left > (container.right - container.left) / 2;
 

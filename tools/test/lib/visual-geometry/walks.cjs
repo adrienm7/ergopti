@@ -29,8 +29,12 @@ const BUSY_TIMEOUT_MS = 60000;
 // follow the browser, so a page without one is walked in one language.
 const PAGE_LANGUAGE = 'fr';
 // The Comparer lays out 800 layouts on each of its thirty views: its walk is
-// split between the workers, each looking at its share of the views.
-const SHARES = Object.freeze({ '/lab/comparer': 4 });
+// split between the workers, each looking at its share of the views, on the
+// page that owns it whichever page shows it first.
+const SPLIT = Object.freeze({
+	'/lab/comparer': Object.freeze({ screen: 'layout_analysis', shares: 4 })
+});
+const sharesOf = (route) => SPLIT[route]?.shares ?? 1;
 
 /** Waits until a document shows its result. */
 function settled(frame) {
@@ -201,11 +205,13 @@ async function openEverything(page, shown, where, look) {
 
 /**
  * Whether a framed screen is to be opened tab by tab here: once per language,
- * on the first page that shows it, and never for a window of the app, which
+ * on the page that owns it or else the first that shows it, and never for a window of the app, which
  * has its own walk.
  */
 function firstShown(name, { route, opened, language }) {
 	if (WINDOWS.some((target) => target.id === name)) return false;
+	const owner = Object.keys(SPLIT).find((each) => SPLIT[each].screen === name);
+	if (owner) return route === owner;
 	const key = `${name} ${language}`;
 	if (!opened.has(key)) opened.set(key, route);
 	return opened.get(key) === route;
@@ -287,11 +293,11 @@ async function walkSite({ browser, languages, only, workers, site, basePath }, l
 	const opened = new Map();
 	const jobs = languages.flatMap((language) =>
 		routes.flatMap((route) =>
-			Array.from({ length: SHARES[route] || 1 }, (_, part) => ({
+			Array.from({ length: sharesOf(route) }, (_, part) => ({
 				route,
 				language,
 				opened,
-				share: { part, of: SHARES[route] || 1 }
+				share: { part, of: sharesOf(route) }
 			}))
 		)
 	);
