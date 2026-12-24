@@ -97,6 +97,15 @@ function M.once(action)
 	return copy
 end
 
+--- What a key set apart is built with: the generator's own context, where the
+--- shared actions Karabiner has no keys for are relayed (relayed_actions.lua).
+--- @param key_ctx table The general keys' context.
+--- @return table
+function M.context(key_ctx)
+	return setmetatable({ action_index = require("keyboard.engine.runtime.relayed_actions").complete(key_ctx.action_index) },
+		{ __index = key_ctx })
+end
+
 --- The catalogue's keys, then the ones a keyboard adds.
 local function all_definitions(key_defs, added)
 	local all = {}

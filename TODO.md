@@ -669,8 +669,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
       `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
 - [ ] **108. Per-keyboard bindings** (decided on 2026-12-23, for 2.0.0; branch `v2-per-device`). Any key of a chosen
       keyboard runs any action, on Linux and macOS; Windows cannot (`docs/memory/maintainer-decisions.md`). Done: the
-      file's shape, every key and the chords on Linux and macOS, and their editor (Tap-Holds menu). Left, each landing complete: a
-      key known only by its HID usage (`usage_...`). Checks on real machines: two keyboards
+      file's shape, every key and the chords on Linux and macOS, their editor (Tap-Holds menu) and, on macOS, the shared
+      actions Karabiner has no keys for. Left: a key known only by its HID usage (`usage_...`). Checks on real machines:
+      play/pause and a screenshot from a pad on a Mac (they go through F17, `relayed_actions.lua`); two keyboards
       on Linux; two on a Mac, one of them the built-in one, with the typing delay measured while every tap-hold key is set
       apart (71 rules more per keyboard); and `keyboard_device_windows_probe.ps1 -Physical` on a PC with two keyboards.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).

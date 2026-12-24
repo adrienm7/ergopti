@@ -89,6 +89,8 @@ helpers.describe("the window of the keyboards editor (keyboards-editor-window)",
 			for _, item in ipairs(host.picker.options.items) do by_id[item.id] = item end
 			helpers.assert_eq(by_id.cut.disabled, true)
 			helpers.assert_nil(by_id.copy.disabled)
+			helpers.assert_true(by_id.lookup.disabled and #by_id.lookup.hint > 0, "an action of the other systems says why")
+			helpers.assert_eq(host.picker.confirm("lookup"), false)
 			helpers.assert_eq(host.picker.confirm("cut"), false)
 			helpers.assert_eq(host.state().keyboards[1].chords, {})
 		end)

@@ -530,6 +530,7 @@ const GENERATORS = [
 		outputs: [
 			'{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua',
 			'{actions.catalog}/_generated/availability.md',
+			'{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua',
 			'{ergoptia.macos}/_generated/action_catalogue.lua',
 			'{ergoptia.linux}/_generated/action_catalogue.lua',
 			'{ergoptia.windows}/_generated/action_catalogue.ahk'

@@ -6623,6 +6623,14 @@ function M.regenerate(
 	local sequences = package.loaded["shortcuts.engine.sequences"]
 	_state.release_pairs = sequences and sequences.pairs_for_rules() or {}
 
+	-- Before the rules that type them: the keys that relay actions, if any key does.
+	-- Loaded only for a file that sets a keyboard apart.
+	if _state.keyboards_apart or package.loaded["keyboard.engine.runtime.relayed_actions"] then
+		local Relayed = require("keyboard.engine.runtime.relayed_actions")
+		Relayed.provide(function() return require("gestures.engine.actions") end)
+		Relayed.sync(Relayed.wanted(_state.keyboards_apart, M.AVAILABLE_ACTIONS))
+	end
+
 	Phases.stop("karabiner.inputs", stage_started)
 	stage_started = Phases.now()
 	local ok_build, result, build_err, legacy_rules, legacy_context = pcall(
@@ -7637,6 +7645,8 @@ local function stop_local_resources()
 	Logger.start(LOG, "Stopping Karabiner bridge…")
 	if clear_managed_output_set() ~= true then all_stopped = false end
 	if stop_lease_bound_inputs() ~= true then all_stopped = false end
+	local relayed = package.loaded["keyboard.engine.runtime.relayed_actions"]
+	if relayed and relayed.stop() ~= true then all_stopped = false end
 	if _layout_rebuild_timer then
 		local timer_ok, timer_result = pcall(function() return _layout_rebuild_timer:stop() end)
 		if not timer_ok or timer_result == false then

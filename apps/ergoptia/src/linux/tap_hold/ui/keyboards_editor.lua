@@ -16,6 +16,7 @@
 --- ==============================================================================
 
 local Editor = require("tap_hold.engine.keyboards_editor")
+local EveryAction = require("shortcuts.engine.actions.every_action")
 local HoldOptions = require("tap_hold.engine.hold_options")
 local I18n = require("core.i18n.engine.i18n")
 local SessionWindow = require("core.ui.ui.session_window")
@@ -34,13 +35,9 @@ end
 --- The picker's items: every tap this driver runs, one that needs a value greyed.
 local function picker_items(TapHolds, Gestures)
 	local items = {}
-	for _, id in ipairs(TapHolds.tap_actions()) do
-		local item = { type = "action", id = id, label = label(id) }
-		if Gestures.get_action_parameter_spec(id) then
-			item.disabled, item.hint = true, I18n.get("shortcut_sequences.editor.needs_value")
-		end
-		items[#items + 1] = item
-	end
+	for _, id in ipairs(TapHolds.tap_actions()) do items[#items + 1] = { type = "action", id = id, label = label(id) } end
+	EveryAction.grey_valued(items, Gestures.get_action_parameter_spec, I18n.get)
+	EveryAction.append_refused(items, "linux", I18n.get)
 	table.sort(items, function(left, right) return left.label < right.label end)
 	return items
 end
@@ -52,7 +49,8 @@ local function pick(target, current, on_picked)
 		presentation_id = "tap_hold_action", presentation_suffix = target.name, current = current,
 		items = picker_items(require("tap_hold.engine.manager"), Gestures),
 	}, function(action)
-		if type(action) ~= "string" or Gestures.get_action_parameter_spec(action) then return false end
+		if type(action) ~= "string" or Gestures.get_action_parameter_spec(action)
+			or not require("tap_hold.engine.manager").is_tap_action(action) then return false end
 		return on_picked(action)
 	end) ~= false
 end

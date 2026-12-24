@@ -133,6 +133,10 @@ delivered, so it cannot, and leaves the table as it is.
 - A chord is exactly its modifiers, held on any keyboard, and its key on this
   one. `AltGr` picks a level of the layout, so no chord has it; a modifier key
   ends none.
+- On macOS, where Karabiner runs the keys, an action it has no keys for (play/pause,
+  a screenshot) is relayed: the rule types the action's number on F17 and
+  Hammerspoon runs it (`macos/keyboard/engine/runtime/relayed_actions.lua`). A
+  general tap-hold key keeps the actions of `actions.json`.
 - The keys no layout types (F13, a media key) are in `keyboard_only_keys.json`,
   read only for a file that sets a keyboard apart.
 - The table needs no new file version: a build that does not know it keeps it
