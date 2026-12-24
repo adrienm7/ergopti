@@ -48,11 +48,14 @@ const LAYOUTS_KEY = 'SYSTEM\\CurrentControlSet\\Control\\Keyboard Layouts';
 // InstallLayoutOrTip flags (input.dll): 0 adds the profile, ILOT_UNINSTALL removes it.
 const ILOT_UNINSTALL = 1;
 
-/** A string inside an NSIS double-quoted literal. */
+/** A checked string inside an NSIS double-quoted literal. */
+const nsisEscape = (text) => text.replace(/\$/g, '$$$$').replace(/"/g, '$\\"');
+
+/** A string the model's check does not cover, inside an NSIS double-quoted literal. */
 function nsisString(text, field) {
 	if (typeof text !== 'string' || /[\u0000-\u001f]/.test(text))
 		throw new Error(`kbd_installer_text: ${field}`);
-	return text.replace(/\$/g, '$$$$').replace(/"/g, '$\\"');
+	return nsisEscape(text);
 }
 
 /**
@@ -244,7 +247,7 @@ function unregistrationLines(names, checks = []) {
 function emitNsis(model, options) {
 	Model.check(model);
 	const dll = model.dll_name;
-	const text = nsisString(model.layout_text, 'layout_text');
+	const text = nsisEscape(model.layout_text);
 	const names = {
 		dll,
 		text,
@@ -549,10 +552,7 @@ function buildStub() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kbd-stub-'));
 	try {
 		fs.writeFileSync(path.join(dir, 'stub.nsi'), script);
-		const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', 'stub.nsi'], {
-			cwd: dir,
-			encoding: 'utf8'
-		});
+		const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', 'stub.nsi'], { cwd: dir });
 		if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
 		if (run.status !== 0)
 			throw new Error(`kbd_installer_build: ${(run.stdout + run.stderr).trim().slice(-2000)}`);
@@ -564,7 +564,7 @@ function buildStub() {
 
 /** Whether makensis can be run. */
 function makensisAvailable() {
-	return spawnSync(MAKENSIS, ['-VERSION'], { encoding: 'utf8' }).status === 0;
+	return spawnSync(MAKENSIS, ['-VERSION']).status === 0;
 }
 
 /**
@@ -600,8 +600,7 @@ function buildInstaller(model, dlls) {
 		}
 		fs.writeFileSync(path.join(dir, 'installer.nsi'), script);
 		const run = spawnSync(MAKENSIS, ['-V2', '-INPUTCHARSET', 'UTF8', 'installer.nsi'], {
-			cwd: dir,
-			encoding: 'utf8'
+			cwd: dir
 		});
 		if (run.error) throw new Error(`kbd_installer_tool: ${run.error.message}`);
 		if (run.status !== 0)
