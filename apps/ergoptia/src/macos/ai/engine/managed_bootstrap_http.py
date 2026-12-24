@@ -26,6 +26,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 DRIVER_ROOT = Path(__file__).resolve().parents[2]
 SHARED_ROOT = DRIVER_ROOT.parent / "_shared"
 REDIRECT_POLICY = SHARED_ROOT / "core/network/data/http/redirect_policy.json"
+DOWNLOAD_RETRY = SHARED_ROOT / "core/network/data/download_retry.json"
 PROXY_POLICY = SHARED_ROOT / "core/network/adapters/python_network_proxy_policy.py"
 PYTHON_RELEASE = SHARED_ROOT / "ai/data/managed_python_release.json"
 NATIVE_ENGINE = DRIVER_ROOT / "core/network/adapters/native_http.py"
@@ -178,12 +179,149 @@ def _direct_route(url):
     return mode == "direct"
 
 
-def download(url, output, digest, size, deadline, idle_timeout, request=_native_request):
+def _retry_policy():
+    """When an interrupted download is taken up again, shared by the three drivers."""
+    policy = json.loads(DOWNLOAD_RETRY.read_text(encoding="utf-8"))
+    if policy.get("schema_version") != 1:
+        raise BootstrapFailure("unavailable")
+    return policy
+
+
+class DownloadRetry:
+    """One download's record: the twin of core/network/engine/download_retry.lua.
+
+    Both answer tests/corpus/network/download_retry_vectors.json.
+    """
+
+    def __init__(self, policy, total):
+        self.policy = policy
+        self.total = total
+        self.attempts = self.failures = self.best = 0
+        self.answered = False
+        self.ranges = True
+
+    def next(self, received, answered, status=0, ranges=True, reason=None):
+        """Answer one failure: (delay in ms, offset of the next attempt), or None."""
+        self.attempts += 1
+        self.failures = 1 if received > self.best else self.failures + 1
+        self.best = max(self.best, received)
+        self.answered = self.answered or answered
+        self.ranges = self.ranges and ranges
+        policy = self.policy
+        if reason in policy["refused_reasons"]:
+            return None
+        if status not in policy["http_statuses"] if status else not self.answered:
+            return None
+        if (
+            self.failures >= policy["max_failures_without_progress"]
+            or self.attempts >= policy["max_attempts"]
+        ):
+            return None
+        delay = min(policy["max_delay_ms"], policy["first_delay_ms"] * 2 ** (self.failures - 1))
+        resumable = self.ranges and (self.total is None or received < self.total)
+        return delay, received if resumable else 0
+
+
+class _Transfer:
+    """What one attempt at a file brought, kept when it breaks half way."""
+
+    def __init__(self, held):
+        self.held = held  # The offset asked for.
+        self.received = held  # The bytes of the file on disk.
+        self.answered = False
+        self.status = 0
+        self.ranges = True
+
+
+def _transfer(url, stream, size, transfer, policy, deadline, idle_timeout, request):
+    """Append one attempt's bytes to the file, following its redirects."""
+    current = url
+    visited = set()
+    headers = (("Accept-Encoding", "identity"),)
+    if transfer.held:
+        headers += (("Range", f"bytes={transfer.held}-"),)
+    for _ in range(policy["max_hops"] + 1):
+        parsed = _url(current, policy["max_url_bytes"])
+        if current in visited:
+            raise BootstrapFailure("redirect")
+        visited.add(current)
+        with request(
+            current,
+            headers=headers,
+            timeout=_remaining(deadline),
+            idle_timeout=idle_timeout,
+            direct=_direct_route(current),
+        ) as response:
+            _report_route_fallback(getattr(response, "route_fallback", None))
+            if policy["status_min"] <= response.status <= policy["status_max"]:
+                locations = [
+                    value for name, value in response.headers if name.lower() == "location"
+                ]
+                if len(locations) != 1 or not locations[0]:
+                    raise BootstrapFailure("redirect")
+                target = urljoin(current, locations[0])
+                next_url = _url(target, policy["max_url_bytes"])
+                if parsed.scheme == "https" and next_url.scheme != "https":
+                    raise BootstrapFailure("redirect")
+                current = target
+                continue
+            _place(response, stream, size, transfer)
+            while True:
+                _remaining(deadline)
+                chunk = response.read()
+                if not chunk:
+                    return
+                if size is not None and transfer.received + len(chunk) > size:
+                    raise BootstrapFailure("integrity")
+                stream.write(chunk)
+                transfer.received += len(chunk)
+    raise BootstrapFailure("redirect")
+
+
+def _place(response, stream, size, transfer):
+    """Set the file where this answer's first byte belongs."""
+    if response.status == 206 and transfer.held:
+        ranges = [value for name, value in response.headers if name.lower() == "content-range"]
+        total = r"\d+" if size is None else str(size)
+        if len(ranges) != 1 or not re.fullmatch(rf"bytes {transfer.held}-\d+/{total}", ranges[0]):
+            # Another part than the one asked for has no place in the file.
+            transfer.answered, transfer.ranges = True, False
+            raise BootstrapFailure("http")
+    elif response.status == 200:
+        # The whole file again: a proxy may drop the Range header.
+        transfer.ranges = not transfer.held
+        transfer.received = 0
+    elif response.status == 416:
+        transfer.answered, transfer.ranges = True, False
+        raise BootstrapFailure("http")
+    else:
+        transfer.status = response.status
+        raise BootstrapFailure("http")
+    transfer.answered = True
+    stream.seek(transfer.received)
+    stream.truncate()
+
+
+def _file_digest(stream, deadline):
+    """The SHA-256 of the whole file, read back: an attempt may have replaced a part."""
+    stream.seek(0)
+    actual = hashlib.sha256()
+    while chunk := stream.read(1024 * 1024):
+        _remaining(deadline)
+        actual.update(chunk)
+    return actual.hexdigest()
+
+
+def download(
+    url, output, digest, size, deadline, idle_timeout, request=_native_request, wait=time.sleep
+):
     """Publish one exact checksum-admitted file after native terminal and reap.
 
     Every redirect is a separate full-URL request under the original absolute
     deadline. Redirect bodies are physically cancelled before the next request.
-    A failed transfer removes only the descriptor this invocation created.
+    A stream that breaks half way is taken up again where it stopped, from the
+    first URL, as the shared policy allows: one reset stream used to end the
+    installation. A failed download removes only the file this call created.
     """
     policy = json.loads(REDIRECT_POLICY.read_text(encoding="utf-8"))["buffered_get"]
     if not isinstance(digest, str) or re.fullmatch(r"[a-f0-9]{64}", digest) is None:
@@ -193,60 +331,27 @@ def download(url, output, digest, size, deadline, idle_timeout, request=_native_
     output = Path(output)
     if not output.is_absolute():
         raise BootstrapFailure("file_create")
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+    flags = os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
     descriptor = os.open(output, flags, 0o600)
     complete = False
     try:
-        with os.fdopen(descriptor, "wb") as stream:
-            current = url
-            visited = set()
-            for _ in range(policy["max_hops"] + 1):
-                parsed = _url(current, policy["max_url_bytes"])
-                if current in visited:
-                    raise BootstrapFailure("redirect")
-                visited.add(current)
-                with request(
-                    current,
-                    headers=(("Accept-Encoding", "identity"),),
-                    timeout=_remaining(deadline),
-                    idle_timeout=idle_timeout,
-                    direct=_direct_route(current),
-                ) as response:
-                    _report_route_fallback(getattr(response, "route_fallback", None))
-                    if policy["status_min"] <= response.status <= policy["status_max"]:
-                        locations = [
-                            value for name, value in response.headers if name.lower() == "location"
-                        ]
-                        if len(locations) != 1 or not locations[0]:
-                            raise BootstrapFailure("redirect")
-                        target = urljoin(current, locations[0])
-                        next_url = _url(target, policy["max_url_bytes"])
-                        if parsed.scheme == "https" and next_url.scheme != "https":
-                            raise BootstrapFailure("redirect")
-                        current = target
-                        continue
-                    if response.status != 200:
-                        raise BootstrapFailure("http")
-                    count = 0
-                    actual = hashlib.sha256()
-                    while True:
-                        _remaining(deadline)
-                        chunk = response.read()
-                        if not chunk:
-                            break
-                        count += len(chunk)
-                        if size is not None and count > size:
-                            raise BootstrapFailure("integrity")
-                        stream.write(chunk)
-                        actual.update(chunk)
-                    if (size is not None and count != size) or actual.hexdigest() != digest:
-                        raise BootstrapFailure("integrity")
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                    _remaining(deadline)
+        with os.fdopen(descriptor, "w+b") as stream:
+            retry = DownloadRetry(_retry_policy(), size)
+            held = 0
+            while True:
+                transfer = _Transfer(held)
+                try:
+                    _transfer(url, stream, size, transfer, policy, deadline, idle_timeout, request)
                     break
-            else:
-                raise BootstrapFailure("redirect")
+                except Exception as failure:
+                    held = _take_up_again(retry, transfer, failure, deadline, wait)
+            if size is not None and transfer.received != size:
+                raise BootstrapFailure("integrity")
+            if _file_digest(stream, deadline) != digest:
+                raise BootstrapFailure("integrity")
+            stream.flush()
+            os.fsync(stream.fileno())
+            _remaining(deadline)
         _remaining(deadline)
         complete = True
         _report_pac_fallback_outcome(None)
@@ -254,6 +359,32 @@ def download(url, output, digest, size, deadline, idle_timeout, request=_native_
     finally:
         if not complete:
             output.unlink(missing_ok=True)
+
+
+# The closed reasons of a transfer another attempt may mend: the connection's own
+# (native_http.py REASONS). Everything else, a full disk included, is final.
+_INTERRUPTIONS = frozenset(("connect", "offline", "protocol", "deadline", "unavailable"))
+
+
+def _take_up_again(retry, transfer, failure, deadline, wait):
+    """Wait for the attempt the policy grants and return its offset, or raise."""
+    reason = getattr(failure, "reason", None)
+    refused_status = transfer.status or not transfer.ranges
+    if reason not in _INTERRUPTIONS and not (reason == "http" and refused_status):
+        raise failure
+    received = transfer.held if transfer.status else transfer.received
+    granted = retry.next(received, transfer.answered, transfer.status, transfer.ranges)
+    if granted is None or granted[0] / 1000 >= deadline - time.monotonic():
+        raise failure
+    delay, offset = granted
+    print(
+        f"WARNING: The download was interrupted after {retry.best} bytes ({reason}): "
+        f"attempt {retry.attempts + 1} in {delay // 1000} s, from byte {offset}.",
+        file=sys.stderr,
+        flush=True,
+    )
+    wait(delay / 1000)
+    return offset
 
 
 def _run_uv(arguments, deadline, environment=None):

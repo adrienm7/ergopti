@@ -593,7 +593,8 @@ end
 --- Loads the navigation layer's bindings from the user's layers.toml.
 --- @param opts table|nil { shared_root, config_dir }; each defaults to the driver's own.
 --- @return table layer { bindings = key code -> resolution for macOS, registry =
----   physical_keys.json, wheel = M.wheel_slots of the bindings }
+---   physical_keys.json, wheel = M.wheel_slots of the bindings, written = key
+---   code -> the value the file binds it to }
 function M.load(opts)
 	local tracker, sources = SourceObservation.tracker(source_ports_current), {}
 	local observing = tracker.eligible
@@ -635,7 +636,7 @@ function M.load(opts)
 	-- START, and no SUCCESS may follow it for a layer that binds nothing.
 	if not result.ok and next(result.layers) == nil then
 		Logger.error(LOG, "'%s' could not be used as a whole: the navigation layer binds no key.", result.path)
-		return { bindings = {}, registry = ctx.registry, wheel = M.wheel_slots({}, ctx.registry) }
+		return { bindings = {}, registry = ctx.registry, wheel = M.wheel_slots({}, ctx.registry), written = {} }
 	end
 	for layer_id in pairs(result.layers) do
 		if layer_id ~= M.NAV_LAYER_ID then
@@ -647,7 +648,8 @@ function M.load(opts)
 	local count = TableUtil.count(bindings)
 	local wheel = M.wheel_slots(bindings, ctx.registry)
 	Logger.success(LOG, "Navigation layer loaded: %d key(s) bound.", count)
-	local layer = { bindings = bindings, registry = ctx.registry, wheel = wheel }
+	local layer = { bindings = bindings, registry = ctx.registry, wheel = wheel,
+		written = result.written[M.NAV_LAYER_ID] or {} }
 	local observation
 	if tracker.eligible and source_ports_current() and #sources == 3
 		and sources[1].path == NativePath.without_trailing_separators(shared_root) .. "/layouts/data/keycodes/physical_keys.json"

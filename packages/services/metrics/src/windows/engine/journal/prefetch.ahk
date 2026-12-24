@@ -1941,7 +1941,14 @@ KLPF_KeycodeLayout() {
 						out[String(sc)] := ch
 				return out
 		}
+		return KLPF_SystemKeycodeLayout()
+}
 
+; What the Windows layout in use types unshifted, scancode → character, whatever
+; the emulation does: the part of KLPF_KeycodeLayout() without it.
+; @returns {Map} Scan code, as text -> character.
+KLPF_SystemKeycodeLayout() {
+		out := Map()
 		; The layout the user types with in the foreground window, through the
 		; driver's one resolver (the focused control's thread, then the script
 		; thread's layout, then the system default).

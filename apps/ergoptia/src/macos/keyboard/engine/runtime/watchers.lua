@@ -47,6 +47,7 @@ local KeVariables   = require("keyboard.adapters.karabiner.ke_variables")
 local CapsWordAutoOff = require("keyboard.engine.capsword_auto_off")
 local CapsWordOutput = require("keyboard.engine.capsword_output")
 local CapsWordTouch = require("keyboard.adapters.capsword_touch")
+local CapsWordReports = require("keyboard.engine.capsword_reports")
 local AutoOffPolicy  = require("keyboard.engine.caps_word_auto_off")
 -- Layout observation does not own keyboard-control resources. Acquire this
 -- dependency only when the CapsWord generation starts its gesture watcher.
@@ -553,7 +554,7 @@ local function handle_capsword_event(watcher_gen, event, types)
 		-- a completed dead key, a French spaced-punctuation carrier.
 		if not KeVariables.capsword_known_active() then return end
 		_capsword_last_activity_ns = TimerScheduler.now_ns()
-		local cause = CapsWordKeys.ending_cause(CapsWordAutoOff.policy(), event)
+		local cause = not CapsWordReports.left_to_sequences(event) and CapsWordKeys.ending_cause(CapsWordAutoOff.policy(), event)
 		if cause then deactivate_capsword(watcher_gen, cause, true) end
 		return
 	end
@@ -738,12 +739,13 @@ function M.note_capsword_activated()
 	return true
 end
 
---- Ends the running CapsWord when its catalogue action is invoked again, the
---- action toggling as on Windows and Linux. A no-op without a running watcher.
+--- Ends the running CapsWord when its catalogue action is invoked again, or for
+--- what keyboard.engine.capsword_reports heard. A no-op without a running watcher.
+--- @param cause string|nil What ends it, for the log.
 --- @return boolean accepted True when a running watcher took the clear.
-function M.deactivate_capsword_by_action()
+function M.deactivate_capsword_by_action(cause)
 	if not _capsword_listener_owned then return false end
-	deactivate_capsword(_capsword_watcher_gen, "switched off by its action", true)
+	deactivate_capsword(_capsword_watcher_gen, cause or "switched off by its action", true)
 	return true
 end
 

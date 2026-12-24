@@ -38,7 +38,7 @@ _HEWR_PayloadKinds() {
 		["{Left}", "arrow"], ["+{Right}", "arrow"], ["^{Up}", "arrow"], ["{Blind}{Down}", "arrow"],
 		["!{Left}", "arrow"],
 		["^{v}", "shortcut"], ["^+{v}", "shortcut"], ["^!{x}", "shortcut"], ["#+{s}", "shortcut"],
-		["{Blind}^{z}", "shortcut"],
+		["{Blind}^{z}", "shortcut"], ["{Blind!#}^+{c}", "shortcut"], ["{Blind+!#}^{Insert}", "edit"],
 		["<^>!{e}", "edit"], ["+{a}", "edit"], ["^{BackSpace}", "edit"], ["^{Delete}", "edit"],
 		["{Home}", "edit"], ["{Tab}", "edit"], ["{Enter}", "edit"],
 		["{BackSpace}", "backspace"], ["{BackSpace 3}", "backspace"], ["{Volume_Up}", "neutral"],

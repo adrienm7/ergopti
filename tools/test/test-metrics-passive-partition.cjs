@@ -57,8 +57,12 @@ function appsWindow() {
 		"manifestData = __manifest; currentPeriod = 'all'; updateCharts = () => {}; renderDashboard();",
 		page.context
 	);
-	assert.match(text('kpi-active-ratio'), /^50\.0/, 'one hour typed in two hours in front is 50 %');
-	assert.equal(text('kpi-hopping-rate'), '0.5', '60 switches in 120 minutes');
+	assert.match(
+		text('kpi-active-ratio'),
+		/^50[.,]0/,
+		'one hour typed in two hours in front is 50 %'
+	);
+	assert.match(text('kpi-hopping-rate'), /^0[.,]5$/, '60 switches in 120 minutes');
 	assert.notEqual(text('kpi-passive-time'), '—', 'the passive time itself stays shown');
 }
 

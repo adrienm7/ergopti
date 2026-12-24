@@ -222,6 +222,11 @@ local module, err = Driver.new({
 })
 assert(module, err)
 
+--- Whether a copy of data.sql is in flight. Another rewrite of the ledger waits
+--- for its end (network_name_cleanup.lua).
+--- @return boolean
+function module.is_rewriting() return _copy ~= nil end
+
 --- Whether no stored row of this Mac is left outside the open vault, in the
 --- cache and in data.sql alike.
 --- @return boolean

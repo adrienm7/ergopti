@@ -743,6 +743,16 @@ game_chat_vision_max_region_px = 200000
 # ──────────────────────────────────────────────────────────────────────
 
 [keystats]
+# Windows: how long the WLAN service gets before its answer is collected. A slower
+# one is collected at the next Wi-Fi turn, 15 s later.
+# AHK: metrics/engine/system/network.ahk KL_Net_WifiPoll.
+wifi_collect_delay_ms = 1000
+
+# Windows: past this age an answer nobody collected is about another moment (a pause
+# or a sleep came between) and says nothing of the network now.
+# AHK: core/network/adapters/wifi_probe.ahk.
+wifi_answer_max_age_ms = 30000
+
 # Windows: the poll while keystats stops, and the wait before the page's first data.
 stop_poll_ms = 50
 first_push_delay_ms = 1500

@@ -30,6 +30,7 @@ local InitGuard = require("core.lifecycle.engine.init_guard")
 local Timings = require("core.timing.engine.timings")
 local TaskLifecycle = require("core.process.adapters.task_lifecycle")
 local TimerScheduler = require("core.events.timer_scheduler")
+local NetworkInfo = require("core.network.adapters.info")
 local LOG     = "keystats.watchers"
 
 -- GC root for live hs.task objects. A task not referenced from a GC root can be
@@ -726,11 +727,11 @@ function M.init_hardware_watchers()
 			if not start_object_watcher("Wi-Fi", function()
 				return hs.wifi.watcher.new(function()
 					run_hardware_callback("Wi-Fi", generation, function()
-						local ssid = hs.wifi.currentNetwork()
-						LogManager.log_system_event("wifi_change", {
-							ssid = ssid or "Disconnected",
-						})
-						Logger.debug(LOG, "Wi-Fi changed: %s.", ssid or "Disconnected")
+						-- A network's name says where the user is: only its hash is kept, as
+						-- on Windows, and the log says no more than that the network changed.
+						local ssid_hash = NetworkInfo.getSsidHash()
+						LogManager.log_system_event("wifi_change", { ssid_hash = ssid_hash })
+						Logger.debug(LOG, "Wi-Fi changed (network known: %s).", tostring(ssid_hash ~= nil))
 					end)
 				end)
 			end, function(candidate) _wifi_watcher = candidate end) then

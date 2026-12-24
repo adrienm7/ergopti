@@ -132,6 +132,18 @@ function Window:is_open()
 	return self.active ~= nil or (self.retiring ~= nil and not WebviewChannel.release(self.retiring))
 end
 
+--- The open native window, for core.ui.ui.window_toggle (nil when closed).
+--- @return userdata|nil view
+function Window:view()
+	return self.active and self.active.view or nil
+end
+
+--- Closes the open window.
+--- @return boolean closed
+function Window:dismiss()
+	return self.active ~= nil and self:close(self.active)
+end
+
 --- Opens or focuses the window.
 --- @param create function Returns the owner of a new session: { session, frame? =
 ---   function(geometry) -> { x, y, w, h } instead of the centred one, on_closed? =

@@ -157,8 +157,8 @@ to assistive technology what the key means on that page. A `pressed` state makes
 them in words. An `action` says what a key runs, such as
 `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. It draws the sign over the words,
 and the character the key usually types in its corner. The words wrap at a readable size and are never squeezed; a
-soft hyphen says where one breaks. A `tooltip` is what a hovering pointer shows; a key
-drawn as a figure has none. An editor passes `onMove({from, to, copy})` to let
+soft hyphen says where one breaks. The text `held` adds a filled band with what the key does while held.
+A `tooltip` is what a hovering pointer shows; a key drawn as a figure has none. An editor passes `onMove({from, to, copy})` to let
 the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
 `layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
 
@@ -176,8 +176,11 @@ const keyboard = mountKeyviz(element, {
 ```
 
 A page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`. It holds the view model,
-the renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader and the
-interactive board. It weighs about half, and draws the same.
+the renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader, the
+interactive board and the legend of a key that runs an `action`. It weighs about a third, and draws the same.
+
+The mounted board draws those legends itself. A page that renders strings passes the legend:
+`renderSvg(view, { actionLegend: renderActionLegend })`.
 
 Without `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a
 page that wants the same rules).

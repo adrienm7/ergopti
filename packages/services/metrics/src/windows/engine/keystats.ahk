@@ -693,8 +693,12 @@ _KL_RestoreBufferSnapshot(Snapshot, AttemptFlushTick, PreviousFlushTime := unset
 
 ; ClosedOnly publishes the rows the shared row rule already closed and leaves
 ; the open row in place: the flush tick's mode until that row is idle.
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
+; Dropped says that a false return left nothing to retry: the privacy filter refused
+; the snapshot, which is gone.
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,
+		&Dropped := false) {
 	DeferredByActiveFlush := false
+	Dropped := false
 	if !Keystats.initialized
 		return false
 
@@ -736,7 +740,7 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnl
 	Published := false
 	try {
 		Published := _KL_PublishBufferSnapshot(
-			Snapshot, AttemptFlushTick, PublishGuard?, PreviousFlushTime)
+			Snapshot, AttemptFlushTick, PublishGuard?, PreviousFlushTime, &Dropped)
 	} finally {
 		ReleaseCritical := Critical("On")
 		try Keystats._flush_in_progress := false
@@ -746,7 +750,7 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnl
 	; latter now so a caller asking for a flush (notably output preparation and
 	; shutdown) still gets the historical all-buffer contract.
 	if (Published && RetryingSnapshot)
-		return KL_FlushBuffer(PublishGuard?, , ClosedOnly)
+		return KL_FlushBuffer(PublishGuard?, , ClosedOnly, &Dropped)
 	return Published
 }
 
@@ -754,7 +758,9 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnl
 ; owner is checked after classification and immediately before publication; a
 ; rejected owner restores the snapshot while the outer serialisation latch is
 ; still held.
-_KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, PreviousFlushTime := unset) {
+_KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, PreviousFlushTime := unset,
+		&Dropped := false) {
+	Dropped := false
 	if (Snapshot.Events.Length = 0 && Snapshot.Clicks = 0 && Snapshot.Scrolls = 0 && Snapshot.Distance = 0)
 		return true
 	total_time_ms := 0
@@ -806,6 +812,7 @@ _KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, Pre
 		_KL_RestoreBufferSnapshot(Snapshot, AttemptFlushTick, PreviousFlushTime?)
 		return false
 	}
+	Dropped := !Accepted
 	return Accepted
 }
 

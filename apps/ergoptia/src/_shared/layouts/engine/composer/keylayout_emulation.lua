@@ -563,6 +563,7 @@ local function row_emulated(session, code)
 	local row = session.rows[code]
 	return row == nil or session.config.row_on[row] == true
 end
+M.row_emulated = row_emulated
 
 --- The character a Ctrl, Alt or Win chord on a key sends while the emulation
 --- runs, without changing the session: a keyboard shortcut slot matches it, as

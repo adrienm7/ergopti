@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4198,
-		"total": 18554,
-		"complex_function": 3176,
-		"long_function": 4958,
-		"dead_export": 889,
-		"duplicate_block": 3387,
-		"long_file": 5826,
+		"files": 4195,
+		"total": 18502,
+		"complex_function": 3173,
+		"long_function": 4943,
+		"dead_export": 888,
+		"duplicate_block": 3380,
+		"long_file": 5800,
 		"import_cycle": 318
 	},
 	"files": {
@@ -1346,33 +1346,21 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_apps/charts.js": {
-			"duplicate_block": 2,
-			"long_file": 9,
-			"long_function": 7
-		},
-		"apps/ergoptia/src/_shared/ui/metrics_apps/main.js": {
-			"complex_function": 1,
-			"long_file": 8,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/_shared/ui/metrics_apps/modal.js": {
-			"complex_function": 1,
-			"long_function": 1
+			"long_file": 4
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_apps/state.js": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/charts.js": {
 			"duplicate_block": 4,
-			"long_file": 8,
-			"long_function": 2
+			"long_file": 6
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/data.js": {
 			"complex_function": 11,
 			"duplicate_block": 2,
-			"long_file": 34,
+			"long_file": 33,
 			"long_function": 13
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/main.js": {
@@ -6095,7 +6083,7 @@
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/init.lua": {
 			"complex_function": 41,
-			"dead_export": 5,
+			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 74,
 			"long_function": 15
@@ -6598,7 +6586,7 @@
 			"complex_function": 5,
 			"duplicate_block": 2,
 			"long_file": 6,
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/user_workflows.lua": {
 			"duplicate_block": 2
@@ -11707,10 +11695,6 @@
 			"long_file": 6,
 			"long_function": 1
 		},
-		"packages/analysis/analyzer/src/web/analyser_tab.js": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"packages/analysis/analyzer/src/web/analysis_panel.js": {
 			"complex_function": 2,
 			"duplicate_block": 2,
@@ -11723,10 +11707,14 @@
 		"packages/analysis/analyzer/src/web/board/keyviz_board.js": {
 			"duplicate_block": 2
 		},
+		"packages/analysis/analyzer/src/web/comparer/analyser_tab.js": {
+			"complex_function": 1,
+			"long_function": 1
+		},
 		"packages/analysis/analyzer/src/web/comparer_page.js": {
 			"complex_function": 7,
 			"duplicate_block": 5,
-			"long_file": 86,
+			"long_file": 78,
 			"long_function": 15
 		},
 		"packages/analysis/analyzer/src/web/corpus_files.js": {
@@ -13371,7 +13359,6 @@
 		"tools/ci/macos-stage-roles.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
-			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 1
@@ -13391,9 +13378,6 @@
 		},
 		"tools/ci/package-publication-plan.cjs": {
 			"complex_function": 1
-		},
-		"tools/ci/publication-plan.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/ci/rename-drill.cjs": {
 			"complex_function": 1,
@@ -14023,7 +14007,7 @@
 		},
 		"tools/test/browser/app-windows-accessibility.playwright.cjs": {
 			"complex_function": 2,
-			"duplicate_block": 5,
+			"duplicate_block": 4,
 			"long_file": 7,
 			"long_function": 5
 		},
@@ -14072,7 +14056,7 @@
 			"long_function": 2
 		},
 		"tools/test/browser/layout-editor.playwright.cjs": {
-			"duplicate_block": 19,
+			"duplicate_block": 18,
 			"long_file": 42,
 			"long_function": 19
 		},
@@ -14141,7 +14125,7 @@
 		},
 		"tools/test/browser/studio-keyboard.playwright.cjs": {
 			"complex_function": 1,
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"long_function": 1
 		},
 		"tools/test/browser/studio-numbers.cjs": {
@@ -14176,7 +14160,7 @@
 			"complex_function": 1,
 			"dead_export": 2,
 			"long_file": 4,
-			"long_function": 3
+			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
 			"complex_function": 6,
@@ -15316,7 +15300,7 @@
 		"tools/test/test-metrics-filter-cache.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 8,
-			"long_file": 49,
+			"long_file": 47,
 			"long_function": 9
 		},
 		"tools/test/test-metrics-freshness-banner.cjs": {

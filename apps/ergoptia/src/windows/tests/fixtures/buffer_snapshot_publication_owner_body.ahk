@@ -258,6 +258,14 @@ _KBSP_Exercise() {
 			"Canonical ordering must retain unique increasing reserved ids and timestamps.")
 		PreviousId := Row["_event_id"]
 	}
+	; What the privacy filter refuses is gone for good, and the caller is told so: an
+	; exit that took it for typing still to save refused the reload.
+	MetricsFilters.disabled_apps["later-fixture.exe"] := true
+	_KBSP_Input("later-fixture.exe")
+	Dropped := false
+	_KBSP_Require(!KL_FlushBuffer(, , , &Dropped) && Dropped && Keystats._retry_snapshots.Length == 0
+		&& Keystats.session_clicks == 0, "A private snapshot is dropped, and said to be.")
+	_KBSP_Require(KL_FlushBuffer(, , , &Dropped) && !Dropped, "Nothing is left to flush after it.")
 	_KBSP_Observe("complete")
 }
 

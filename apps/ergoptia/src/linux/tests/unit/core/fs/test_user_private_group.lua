@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Shell = require("core.text.engine.utils_core")
 local Group = helpers.load_module("core.fs.engine.user_private_group")
 
 local ME = { name = "alice", uid = 1000, gid = 1000 }
@@ -38,6 +39,26 @@ helpers.describe("user private group (umask-0002-private-group)", function()
 		helpers.assert_eq(Group.is_private(ME, { name = "alice", gid = 1000 }, ACCOUNTS), false)
 		helpers.assert_eq(Group.is_current_user_private(-1), false)
 		helpers.assert_eq(Group.is_current_user_private("1000"), false)
+	end)
+	helpers.it("answers the same once the account name was read from the same database (c-declarations-agree)", function()
+		-- One C name typed by the other module's struct made every group shared. A
+		-- new process, because a C name is bound for good.
+		local gid = require("luv").getgid()
+		local program = 'local account, gid = require("core.lifecycle.engine.account_name"), %d '
+			.. 'local group = require("core.fs.engine.user_private_group") '
+			.. 'if arg[1] == "name-first" then account.resolve(function() end) end '
+			.. 'io.write(tostring(group.is_current_user_private(gid)))'
+		local function answer(order)
+			local command = "LUA_PATH=" .. Shell.shell_quote(package.path) .. " luajit -e "
+				.. Shell.shell_quote("arg={'" .. order .. "'} " .. program:format(gid))
+			local pipe = assert(io.popen(command))
+			local text = pipe:read("*a")
+			pipe:close()
+			return text
+		end
+		local alone = answer("group-only")
+		helpers.assert_true(alone == "true" or alone == "false", alone)
+		helpers.assert_eq(answer("name-first"), alone)
 	end)
 	helpers.it("reads the real account databases without raising", function()
 		local gid = require("luv").getgid()

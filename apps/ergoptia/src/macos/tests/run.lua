@@ -209,8 +209,10 @@ if only_filter and only_filter ~= "" then
 end
 
 local total_modules = 0
+local drop_test_modules = ModuleIsolation.capture_test_library(driver_root, shared_lua)
 for _, mod_name in ipairs(modules_to_load) do
 	total_modules = total_modules + 1
+	drop_test_modules()
 	ModuleIsolation.purge(driver_root, shared_lua)
 	print(string.format("\n>>> Loading %s", mod_name))
 	local ok, err = helpers.measure_module(mod_name, function() return require(mod_name) end)

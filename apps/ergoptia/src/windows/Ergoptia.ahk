@@ -537,6 +537,7 @@ if IsSet(UIA)
 #Include layouts/adapters/keyboard_layout_switch.ahk
 #Include apps/adapters/launcher.ahk
 #Include core/network/adapters/info.ahk
+#Include core/network/adapters/wifi_probe.ahk
 #Include platform/input/keyboard_hook.ahk
 #Include ai/adapters/nav_event_owner.ahk
 #Include core/ui/adapters/terminal_output_preview.ahk
@@ -1466,6 +1467,8 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include layouts/ui/layout_manager/init.ahk
 #Include layouts/ui/layout_manager/editor_window.ahk
 #Include layouts/ui/typing_trainer_window.ahk
+#Include keyboard/engine/keyboard_map.ahk
+#Include keyboard/ui/keyboard_map_window.ahk
 #Include layouts/ui/layout_manager/composer.ahk
 #Include layouts/ui/layout_manager/composer_check.ahk
 #Include layouts/ui/layout_manager/source_store.ahk

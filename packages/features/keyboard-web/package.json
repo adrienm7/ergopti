@@ -1,16 +1,53 @@
 {
 	"name": "@ergopti/keyboard-web",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.",
+	"description": "CapsWord, a navigation layer and a repeat key for the browser, decided from plain key events. No DOM, no timer, no dependency.",
+	"keywords": [
+		"keyboard",
+		"caps-word",
+		"layers",
+		"navigation-layer",
+		"repeat-key",
+		"typing",
+		"keydown"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/keyboard-web#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/keyboard-web"
+	},
 	"license": "MIT",
 	"type": "module",
 	"exports": {
 		".": "./src/web/index.js",
 		"./package.json": "./package.json"
 	},
+	"files": [
+		"_generated/web",
+		"src/web",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
 	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
 		"test": "node --test \"tests/*/*/*.test.js\""
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/web/index.d.ts",
+				"default": "./src/web/index.js"
+			},
+			"./package.json": "./package.json"
+		}
 	}
 }

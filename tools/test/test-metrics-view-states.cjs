@@ -179,6 +179,27 @@ function drawingProblems(name, html) {
 			problems.push(`${name}: a drawing with hover titles names no keyboard equivalent`);
 			continue;
 		}
+		// A chart that lists its values as a table: each mark's words, « part · value
+		// (column) » or « column : first → last », are a cell of that column's row.
+		const table = new RegExp(
+			`<details><summary id="${target}">[^<]+</summary>(<table>[\\s\\S]*?</table>)`
+		).exec(html);
+		if (table) {
+			const rows = [...table[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((row) =>
+				[...row[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => unescape(cell[1]))
+			);
+			for (const word of titles.map((m) => unescape(m[1]))) {
+				const mark = /^(.*) · (.*) \((.*)\)$/.exec(word);
+				const [column, values] = mark
+					? [mark[3], [mark[2]]]
+					: [word.split(' : ')[0], word.split(' : ')[1].split(' → ')];
+				const row = rows.find((cells) => cells[0] === column);
+				const at = mark ? rows[0].indexOf(mark[1]) : 1;
+				if (!row || !values.every((value, i) => row[at + i] === value))
+					problems.push(`${name}: « ${word} » is in a hover title only`);
+			}
+			continue;
+		}
 		const disclosure = new RegExp(
 			`<details class="theme-chart-values"><summary id="${target}" data-i18n="common\\.chart_values">[^<]+</summary><ul>([\\s\\S]*?)</ul></details>`
 		).exec(html);

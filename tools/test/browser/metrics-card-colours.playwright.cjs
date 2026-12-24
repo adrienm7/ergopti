@@ -102,6 +102,18 @@ function readView([name, selector]) {
 }
 
 /**
+ * Waits, in the page, for the colours the last change set. Reduced motion keeps a
+ * transition of 0.01 ms on every property (theme.css): until its frame, the
+ * computed colour is the one from before the change.
+ */
+async function settleColours() {
+	await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+	const running = document.getAnimations().filter((one) => one instanceof CSSTransition);
+	// A replaced transition is cancelled, and its finished promise rejects.
+	await Promise.all(running.map((one) => one.finished.catch(() => null)));
+}
+
+/**
  * The information marks without a word, read before any view is opened: a mark
  * filled by its chart alone had no name until then.
  */
@@ -148,6 +160,7 @@ async function main() {
 				);
 				for (const name of views) {
 					await page.evaluate((view) => window.show_typing_view(view), name);
+					await page.evaluate(settleColours);
 					const view = await page.evaluate(readView, [name, CARDS]);
 					if (new Set(view.hues).size !== 1)
 						failures.push(`${where}: ${name} wears ${view.hues.join(', ')}`);

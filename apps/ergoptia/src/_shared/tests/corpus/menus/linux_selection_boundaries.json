@@ -41,7 +41,7 @@
 		},
 		{
 			"key": "sg_actions.paste_plain",
-			"english": "⎘ Paste without formatting",
+			"english": "⎀ Paste without formatting",
 			"type": "command"
 		}
 	],

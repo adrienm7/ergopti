@@ -242,6 +242,7 @@
 	border-radius: 0.625rem;
 	display: flex;
 	gap: 0.25rem;
+	margin: 0;
 	padding-inline-start: 0.5rem;
 }
 
@@ -426,12 +427,12 @@
 	font-size: 0.875rem;
 }
 
-/* A written value and its ground: no line of the grid crosses the figure. */
 .answer-drawing .strong {
 	fill: var(--subject-block-ink);
 	font-weight: 600;
 }
 
+/* The ground of a written value: no line of the grid crosses the figure. */
 .answer-drawing .ground {
 	fill: var(--subject-block);
 }
@@ -553,6 +554,11 @@
 	margin: 0;
 }
 
+.is-drawing text {
+	fill: var(--scale-muted);
+	font-size: 0.625rem;
+}
+
 .is-drawing svg {
 	display: block;
 	height: auto;
@@ -634,15 +640,110 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.page-card,
+	.page-card:where(:not(.is-half)),
 	.page-wide {
 		grid-column: 1 / -1;
 	}
 }
 
+/* ================================ */
+/* ================================ */
+/* ======= 5/ The help marks ====== */
+/* ================================ */
+/* ================================ */
+
+/* A mark drawn as its text: none of the button's own look. */
+button.tooltip {
+	background: none;
+	border: 0;
+	font: inherit;
+	margin: 0;
+	padding: 0;
+	text-align: inherit;
+	text-transform: inherit;
+}
+
+.info-icon {
+	margin-inline-end: 0.25rem;
+	opacity: 0.7;
+	vertical-align: text-bottom;
+}
+
+.tooltip {
+	align-items: center;
+	color: var(--accent);
+	cursor: help;
+	display: inline-flex;
+	font-style: normal;
+	justify-content: center;
+	position: relative;
+}
+
+.tooltip .tooltiptext {
+	background-color: var(--scale-night);
+	border-radius: 0.375rem;
+	bottom: 150%;
+	box-shadow: 0 0.25rem 0.375rem rgba(var(--scale-shadow-rgb), 0.4);
+	color: var(--scale-on-accent-fill);
+	font-size: 0.75rem;
+	font-weight: normal;
+	left: 0;
+	max-width: 18.75rem;
+	opacity: 0;
+	padding: 0.5rem 0.625rem;
+	pointer-events: none;
+	position: absolute;
+	text-align: start;
+	transform: none;
+	transition: opacity 0.2s;
+	/* Hidden by its opacity, not its visibility: the text stays the name of
+	   the mark that holds it, which the keyboard reaches. */
+	white-space: normal;
+	width: max-content;
+	/* Above the sticky top bar (z-index 100) and any other overlay */
+	z-index: 10000;
+}
+
+th .tooltip .tooltiptext {
+	bottom: auto;
+	top: 150%;
+}
+
+/* When the tooltip would overflow the right edge, anchor it to the right side instead */
+.tooltip:where(.tooltip-left) .tooltiptext {
+	left: auto;
+	right: 0;
+}
+
+/* Shown on hover and on keyboard focus alike, and dismissed by Escape until
+   the pointer or the focus leaves it (WCAG 1.4.13). */
+.tooltip:where(:hover, :focus-visible) .tooltiptext {
+	opacity: 1;
+}
+
+.tooltip:where(.tooltip-dismissed) .tooltiptext {
+	opacity: 0;
+}
+
+.stat-inline-tooltip .info-icon {
+	margin-inline-end: 0;
+	opacity: 0.8;
+}
+
+/* An information mark takes the colour of the title or value it sits in, so
+   each card's mark wears that card's colour; every mark was the speed card's
+   orange, the hotstring and AI cards' included. */
+.stat-inline-tooltip {
+	color: inherit;
+}
+
+h2 > .stat-inline-tooltip {
+	margin-inline-start: auto;
+}
+
 /* ============================ */
 /* ============================ */
-/* ======= 5/ Small windows === */
+/* ======= 6/ Small windows === */
 /* ============================ */
 /* ============================ */
 

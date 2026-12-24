@@ -325,6 +325,19 @@ async function exerciseWidgets(frame, page) {
 		((before.expanded !== 'true' && after.expanded === 'true') ||
 			(!before.dialog && after.dialog) ||
 			(before.shown === false && after.shown === true));
+	// What the page showed open: a control that closes it (one sheet at a time)
+	// must not hide what it holds from the probes that follow.
+	const openAtStart = [];
+	for (const { selector } of widgets.disclosures)
+		if ((await state(selector, '')).expanded === 'true') openAtStart.push(selector);
+	const reopen = async () => {
+		for (const selector of openAtStart) {
+			const now = await state(selector, '');
+			if (now === null || now.expanded === 'true') continue;
+			await frame.locator(selector).focus();
+			await page.keyboard.press('Enter');
+		}
+	};
 	for (const disclosure of widgets.disclosures) {
 		// A probe an earlier one's render removed is no longer on the page.
 		const id = await frame.evaluate((target) => {
@@ -332,6 +345,7 @@ async function exerciseWidgets(frame, page) {
 			return element ? element.id : null;
 		}, disclosure.selector);
 		if (id === null) continue;
+		await reopen();
 		const follow = id ? `${disclosure.selector}, [id="${id}"]` : disclosure.selector;
 		const locator = frame.locator(follow).first();
 		await locator.focus();
@@ -372,6 +386,7 @@ async function exerciseWidgets(frame, page) {
 		grid: 'gridcell',
 		keyboard: 'button'
 	};
+	await reopen();
 	for (const composite of widgets.composites) {
 		const target = composite.start || composite.selector;
 		// A probe an earlier one's render removed is no longer on the page.

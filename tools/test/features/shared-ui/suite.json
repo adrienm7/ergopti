@@ -1165,7 +1165,7 @@
 		},
 		{
 			"id": "site-downloads",
-			"ordinal": 953,
+			"ordinal": 954,
 			"name": "the site offers the download of the visitor's system, and Linux files a release publishes and CI installs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-downloads.cjs"],
@@ -1173,7 +1173,7 @@
 		},
 		{
 			"id": "layout-licences",
-			"ordinal": 954,
+			"ordinal": 955,
 			"name": "layout analysis: every layout names its licence, linked to its text, or says none is known",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-licences.cjs"],
@@ -1181,7 +1181,7 @@
 		},
 		{
 			"id": "subject-hues",
-			"ordinal": 955,
+			"ordinal": 956,
 			"name": "one hue per tab, AAA on every ground and apart for every vision",
 			"cmd": "node",
 			"args": ["tools/test/test-subject-hues.cjs"],
@@ -1189,11 +1189,19 @@
 		},
 		{
 			"id": "answer-charts",
-			"ordinal": 956,
+			"ordinal": 957,
 			"name": "the drawings of the answer blocks keep honest axes and whole tables",
 			"cmd": "node",
 			"args": ["tools/test/test-answer-charts.cjs"],
 			"repro": "npm run test:answer-charts"
+		},
+		{
+			"id": "site-reference-layouts",
+			"ordinal": 968,
+			"name": "the site reads AZERTY from the .keylayout the repository generates",
+			"cmd": "node",
+			"args": ["tools/test/test-site-reference-layouts.cjs"],
+			"repro": "npm run test:site-reference-layouts"
 		}
 	]
 }

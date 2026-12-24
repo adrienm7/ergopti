@@ -756,6 +756,22 @@ Action: to find what withdraws a field, log each AT-SPI event with the process
 of its source; to reproduce a race with the identification, delay
 `atspi_context_worker` by less than its deadline instead of repeating runs.
 
+### project-interrupted-download-is-taken-up-again
+
+GitHub reset one stream three seconds into Ollama's archive (curl exit 92, CI run
+51380628741, 2026-12-23) and that ended the installation. Every managed download
+now asks `_shared/core/network/data/download_retry.json`: it continues at the
+bytes it holds, after a wait that doubles, while the deadline lasts; a download
+that never got an answer (offline, a refused proxy) still fails at once. Twins:
+Linux `core/network/engine/download_retry.lua`, Windows
+`vendor/ergopti_updater_download.ps1` (Ollama and the app's update), macOS
+`ai/engine/managed_bootstrap_http.py`. Each attempt starts from the first URL,
+because a release link is signed for minutes, and looks the proxy up again; a
+proxy that drops `Range` sends the whole file, and curl then exits 33.
+Not covered: the first Python of a Mac without one (the Swift spool, which the
+shell runs again from the start), and a model pull, which Ollama itself resumes.
+Action: a new download path goes through one of these; never add a second policy.
+
 ### project-linux-focus-confirmation-round-trips
 
 An expansion confirms its field with the application before the erase and again

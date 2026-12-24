@@ -5,6 +5,22 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The next stable release of the app is 2.0.0, not 1.3 (2026-12-23)
+
+The maintainer chose 2.0.0 for what was planned as v1.3: the windows, the site, the features and the source tree all
+changed. Older entries keep the number of their time: « v1.3 » there names this same release, so what waits for « after
+v1.3 » (the WebView and macOS floors) waits for 2.0.0 to be out. One exception: `_shared` becomes `common` before the
+release, with a probe left at the old place for the Linux updaters already installed (chosen the same day, knowing it
+delays the release). The Ergopti layout keeps its own number,
+2.2.2: a text that shows both says which is the app's. Action: set the number with a `Release-As: 2.0.0` commit (skill
+`release-to-main`) only when the maintainer asks for the release.
+
+## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
+
+Every parameterised action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
+workflow. A shortcut can belong to one physical keyboard, after a design the maintainer has seen. The older Ergopti
+layouts (2.1, 2.0, 1.1) get no plus drawing of their own: the standard one with the plus tap-hold keys stays.
+
 ## Tap dance: five taps, two shipped double taps, none on Backspace (2026-12-22)
 
 Decided by the maintainer on 2026-12-22.
@@ -28,7 +44,9 @@ Decided by the maintainer on 2026-12-22.
   and Paste send that terminal's own keys (`terminal_chords.toml`), once, with
   no second try. Ctrl+Insert is preferred to Ctrl+Shift+C, which some terminals
   let through as Ctrl+C when nothing is selected. A window nobody can name gets
-  Ctrl+Insert too. Not covered: the terminal inside an editor (VS Code,
+  Ctrl+Insert too. These chords go alone: a held modifier is lifted for them and
+  put back, one a tap-hold holds included, which a plain AutoHotkey Send never
+  lifts (`TextPressChordAlone`). Not covered: the terminal inside an editor (VS Code,
   JetBrains), and the actions that read the selection with Ctrl+C. macOS sends
   Cmd+C, which interrupts nothing.
 - Backspace and Delete ship no double tap. Word deletion on two taps is the
@@ -154,7 +172,7 @@ programmable hotstrings stay recommended off. Their default stays off (a
 feature's neutral default). A category row is still ticked only while one of
 its hotstrings is active, never « checked (0) » (2026-11-25), so the row now
 reads ticked after a restore; `test-hotstrings-restore-recommended-ticks.cjs`
-pins which categories a restore leaves unticked (only the English pack).
+pins which categories a restore leaves unticked (only the English magic key).
 
 ## Every external command is named by its absolute path (2026-12-20)
 
@@ -4638,7 +4656,7 @@ brand's own casing), `text_expansion_git` off. French autocorrection:
 on; `circumflex_ambiguous`, `foreign_words` off. French ★:
 `abbreviations_everyday`, `abbreviations_work`, `ordinals`,
 `text_expansion_emojis` on; `abbreviations_tech`, `places` off. The `english`
-pack (`contractions`, `abbreviations`) ships off. A section's on/off is its
+pack recommends `misspellings` only; `contractions` and `abbreviations` are off. A section's on/off is its
 manifest row's `recommended`; the Lua drivers spell the section
 `hotstrings.modules.<group>.<section>` and read that row through the dynamic
 default's `recommended_from` (shared `publication/defaults.lua`, Windows
@@ -4916,11 +4934,20 @@ screenshot.
   word; turn a rule off only when both readings are real words (« même » and « meme », « RIB » and « rib »). So the
   Ergopti rolls `p'` → « ct », `nt'` → « n't », `hc` → « wh » and `qa` → « qua » stay on, and the generated section
   `rolls.english_words` keeps « ship's », « president's » or « Qatar » as typed.
+- « Même » is corrected again in a French sentence (asked for 2.0.0, 2026-12-23): protecting English costs a French writer
+  only where nothing says the sentence is French. A missing correction is a smaller harm than a wrong one in English.
 - Known limits of that protection, agreed: `,'` → « j' » breaks `'Yes,' he said` and `q'` → « qu' » breaks « P's and
   Q's », two rolls French cannot lose; seven possessives give a real word (« trap's », « strip's », « tap's », « pap's »,
   « reap's », « cant's », « wont's »); « François » keeps its cedilla, which is right in English too.
 - « Google », « SSH », « OK » and « TypeScript » keep their correction: they are right in English too. The reasons are in
   `tools/data/wordlists/sources.json`; English is named only there and in the recommended value.
+
+## English misspellings are recommended on (2026-12-23)
+
+The common English misspellings (`english_autocorrection.misspellings`: recieve → receive) are ticked in the recommended
+settings, for every language and layout: none is a French word or a correct English one, so they cost nothing to someone
+who writes only French. English contractions and abbreviations stay off. Action: an entry enters that list only if
+`tools/test/test-hotstring-english-misspellings.cjs` accepts it; never weaken that gate to fit a word in.
 
 ## Website: justified paragraphs, legal pages online (2026-12-23)
 
@@ -4947,14 +4974,18 @@ and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.
 
 The maintainer weighed one repository per package against the single one, and keeps the single one. A rule of the app
 changes on three systems and the site in one tested commit, and the stars, issues and security alerts stay in one
-place. Being found is the packages' job: the useful ones go to npm from here, a first wave of five with v1.3 (« The first
+place. Being found is the packages' job: the useful ones go to npm from here, a first wave of five with 2.0.0 (« The first
 packages on npm »). Action: do not
 propose a split again unless a package has contributors or users of its own who do not know Ergopti.
 
 ## The first packages on npm (2026-12-23)
 
-- keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with v1.3. A package is prepared when its `package.json` has a
+- keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with 2.0.0, the release first planned as 1.3; the
+  npm organisation `ergopti` exists since 2026-12-23. A package is prepared when its `package.json` has a
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
+- The second wave is prepared since 2026-12-24: keyboard-web, emulator (which needs it) and optimizer (beside the
+  analyzer). They stay private until the maintainer publishes them.
+- npm shows the address of the publishing account to everyone: the maintainer's private one must not be on it.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
 - The analyzer goes without the layout library: most of its layouts belong to others, many with no licence stated.

@@ -150,6 +150,16 @@ const WEB_GENERATORS = [
 			'{analyzer}/_generated/corpus_en_taskmaster_chat.js',
 			'{analyzer}/_generated/corpus_fr_88milsms_chat.js'
 		]
+	},
+	{
+		// The usual layouts the site draws beside Ergopti, from the editor's own table.
+		script: 'codegen/codegen-reference-keylayouts.cjs',
+		precommitInputs: [
+			'{editor}/src/common/layout_composer/',
+			'{editor}/_generated/layout_composer/',
+			'{tools}/codegen/codegen-reference-keylayouts.cjs'
+		],
+		outputs: ['{layouts.reference}/azerty.keylayout']
 	}
 ];
 

@@ -172,6 +172,9 @@ The site keeps serving these three folders at their former URLs,
 `/ergopti/macos/bundles/`, `/ergopti/macos/0_old/` and `/ergopti/windows/`,
 through entries of the public map of `manifest/paths.json`.
 
+- `_generated/reference/azerty.keylayout`: French AZERTY, which the site draws beside Ergopti,
+  generated from the layout editor's reference table by `npm run codegen:reference-keylayouts`. It is not in
+  the registry: the apps do not offer it. Do not edit it.
 - `_generated/web/emulation_data.js`: the macOS keycode table, the physical-key
   rows, the `[layout]` defaults and the catalogue the web adapter reads,
   generated from `_shared/layouts/data/`, the features manifest and

@@ -60,8 +60,10 @@ var LAYOUT_KEYVIZ = (function () {
 	// The engine's finger ids: hand then finger.
 	const HANDS = Object.freeze({ l: 'left', r: 'right' });
 	const FINGERS = Object.freeze({ p: 'pinky', r: 'ring', m: 'middle', i: 'index', t: 'thumb' });
-	// The heat scale's stops in theme.css (--theme-chart-heat-1 … 5).
+	// The heat scale's stops in theme.css (--theme-chart-heat-1 … 5), unless the
+	// page draws its boards in a hue of its own (--la-heat-1 … 5).
 	const HEAT_STOPS = 5;
+	const heatStop = (stop) => `var(--la-heat-${stop}, var(--theme-chart-heat-${stop}))`;
 	// The class of a key coloured on the heat scale (layout_analysis/style.css).
 	const HEAT_CLASS = 'la-heat';
 
@@ -307,8 +309,8 @@ var LAYOUT_KEYVIZ = (function () {
 		return {
 			classes: [HEAT_CLASS],
 			style: {
-				'--la-heat-from': `var(--theme-chart-heat-${from + 1})`,
-				'--la-heat-to': `var(--theme-chart-heat-${from + 2})`,
+				'--la-heat-from': heatStop(from + 1),
+				'--la-heat-to': heatStop(from + 2),
 				'--la-heat-at': `${Math.round((at - from) * 100)}%`
 			}
 		};

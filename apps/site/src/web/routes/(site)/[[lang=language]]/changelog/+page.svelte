@@ -16,7 +16,11 @@
 <ol class="wrap releases">
 	{#each data.releases as release (release.version)}
 		<li id={release.anchor}>
-			<h2><a class="title-link" href="#{release.anchor}">{release.version}</a></h2>
+			<h2>
+				<a class="title-link" href="#{release.anchor}"
+					>{t('changelog.release', { version: release.version })}</a
+				>
+			</h2>
 			<time datetime={release.day}>{dates.format(new Date(release.day))}</time>
 			<p>
 				<a class="title-link" href={release.href}

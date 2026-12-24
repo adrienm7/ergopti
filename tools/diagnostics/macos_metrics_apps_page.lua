@@ -4,10 +4,13 @@
 local M = {}
 
 local SNAPSHOT = [=[
+ // A view is drawn when it opens: the categories, then the applications.
+ page.show('days');
+ const types = [...document.querySelectorAll('#types_chart tbody tr')]
+  .map(row => [row.querySelector('th').textContent, row.querySelector('td').textContent]);
+ page.show('apps');
  const rows = [...document.querySelectorAll('#apps-tbody tr')].filter(row => row.querySelector('.app-name-cell'));
  const aggregate = getAggregatedData();
- const pie = Chart.getChart(document.getElementById('category_pie_chart'));
- if (!pie) throw new Error('Actual category Chart instance unavailable');
  const snapshot = {
   row_count: rows.length,
   rows: Object.fromEntries(rows.map(row => [row.querySelector('.app-name-cell').textContent.trim(), {
@@ -17,16 +20,14 @@ local SNAPSHOT = [=[
   times: Object.fromEntries(Object.entries(aggregate.apps).map(([name, app]) => [name, app.time_ms])),
   categories: Object.fromEntries(['Editor', 'Browser'].map(name => [name, getAppCategory(name)])),
   by_category: Object.fromEntries(Object.entries(aggregate.rich.by_category).map(([name, app]) => [name, app.time_ms])),
-  pie_labels: [...pie.data.labels],
-  pie_hours: [...pie.data.datasets[0].data],
+  types,
   filter_buttons: Object.fromEntries([...document.querySelectorAll('#category-filter-buttons button[data-cat]')]
    .map(button => [button.getAttribute('data-cat'), button.classList.contains('active')])),
   filter_selection: currentCategoryFilter === null ? null : [...currentCategoryFilter].sort(),
   render_error: document.getElementById('render-error-banner') !== null,
   script_errors: window.__ergoptiMetricsPageObservation.errors.length,
   same_publishers: window.__ergoptiMetricsPageObservation.data === window.publishMetricsAppsData &&
-   window.__ergoptiMetricsPageObservation.categories === window.publishMetricsAppsCategories,
-  chart_version: Chart.version
+   window.__ergoptiMetricsPageObservation.categories === window.publishMetricsAppsCategories
  };
  return JSON.stringify({applied, snapshot});
 ]=]
@@ -228,7 +229,7 @@ function M.run(config, done)
 			evaluate("readiness", "(()=>{return JSON.stringify({data:" .. config.readiness_query
 				.. ",categories:typeof window.publishMetricsAppsCategories,ready_state:document.readyState,"
 				.. "dependencies:[typeof initDashboard,typeof renderDashboard,typeof renderHourWeekdayHeatmap,typeof openAppDrilldown],"
-				.. "private_owner_exposed:Object.prototype.hasOwnProperty.call(window,'metricsAppsPublications'),chart_version:Chart.version});})()",
+				.. "private_owner_exposed:Object.prototype.hasOwnProperty.call(window,'metricsAppsPublications')});})()",
 				function(result)
 					if result.data ~= "function" or result.categories ~= "function" then later(ready); return end
 					state.readiness = result

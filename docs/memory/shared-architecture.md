@@ -338,7 +338,7 @@ Action: size text on `body`, never on `html` or `:root`
 `_shared/core/ui/data/web_theme_scale.toml` through
 `codegen-web-theme-scale.cjs`, which writes plain hex; do not ship a modern
 colour function or `@layer` to the app windows until the floors move, which the
-maintainer set for the release after v1.3 (`maintainer-decisions.md`).
+maintainer set for the release after v2.0 (`maintainer-decisions.md`).
 
 On 2026-12-22 the hotstring editor, the palette and parts of three other windows
 were written inside `@layer`, because the CSS ratchet asked for it everywhere:

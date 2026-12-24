@@ -85,7 +85,7 @@ button.la-note-info {
 }
 
 .la-popover a {
-	color: var(--theme-accent);
+	color: var(--la-accent, var(--theme-accent));
 	overflow-wrap: anywhere;
 }
 

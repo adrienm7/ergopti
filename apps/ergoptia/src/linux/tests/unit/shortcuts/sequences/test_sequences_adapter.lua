@@ -51,6 +51,10 @@ local function fixture(body, world)
 			return map[key] or key:lower()
 		end,
 	})
+	replace("shortcuts.engine.caps_word_auto_off", {
+		tell_action = function(action) seen.told = (seen.told or "") .. " action:" .. action end,
+		tell_chord = function(modifiers) seen.told = (seen.told or "") .. " chord:" .. table.concat(modifiers, "+") end,
+	})
 	local tap_actions = world.tap_actions or {}
 	replace("tap_hold.engine.manager", {
 		is_initialized = function() return true end,
@@ -93,6 +97,28 @@ local function press_both(Sequences, seen, at, between)
 	seen.advance(at + 110)
 	Sequences.on_physical(EvdevCodes.KEY_LEFTCTRL, 0)
 end
+
+helpers.describe("shortcut sequences: Linux adapter: what CapsWord is told (capsword-sequences)", function()
+	helpers.it("(capsword-sequences) the action, before it runs, never the swallowed steps", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "ctrl_backspace"\n')
+		helpers.assert_eq(Sequences.on_key(key("k", KEY_K, { ctrl = true })), true)
+		helpers.assert_eq(Sequences.on_key(key("s", KEY_S)), true)
+		helpers.assert_eq(seen.told, nil, "both keys were swallowed")
+		seen.advance(1100)
+		helpers.assert_eq(seen.executed[1], "ctrl_backspace@sequence__seq-primary_k-s")
+		helpers.assert_eq(seen.told, " action:ctrl_backspace")
+		restore()
+	end)
+
+	helpers.it("(capsword-sequences) a swallowed first press that is replayed", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-primary_c" = { action = "copy", swallow = true }\n')
+		helpers.assert_eq(Sequences.on_key(key("c", KEY_C, { ctrl = true })), true)
+		seen.advance(5000)
+		helpers.assert_eq(seen.pressed, { "ctrl+c" })
+		helpers.assert_eq(seen.told, " chord:ctrl")
+		restore()
+	end)
+end)
 
 helpers.describe("shortcut sequences: Linux adapter: chords and sequences", function()
 	helpers.it("(sequences-linux) names a chord by its neutral slot and a bare key by its id", function()

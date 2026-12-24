@@ -1,0 +1,96 @@
+{
+	"schema_version": 1,
+	"_comment": "Each case is one download: its failures in order and what the retry policy answers to each. received counts the bytes of the file held so far, the resumed ones included; answered says whether the server's answer (2xx) began in that attempt; status is a refused HTTP status, 0 otherwise; ranges is false when the server refused to continue at an offset; reason names a failure no retry can mend. The answer is null (give up) or the wait and the offset the next attempt starts at.",
+	"total": 1000,
+	"cases": [
+		{
+			"name": "a stream cut half way continues where it stopped",
+			"failures": [{ "received": 400, "answered": true }],
+			"answers": [{ "delay_ms": 2000, "offset": 400 }]
+		},
+		{
+			"name": "no answer at all is told at once",
+			"failures": [{ "received": 0, "answered": false }],
+			"answers": [null]
+		},
+		{
+			"name": "an answer cut before its first byte is tried again from the start",
+			"failures": [{ "received": 0, "answered": true }],
+			"answers": [{ "delay_ms": 2000, "offset": 0 }]
+		},
+		{
+			"name": "the network gone after a cut is waited for, longer each time, then told",
+			"failures": [
+				{ "received": 400, "answered": true },
+				{ "received": 400, "answered": false },
+				{ "received": 400, "answered": false },
+				{ "received": 400, "answered": false },
+				{ "received": 400, "answered": false }
+			],
+			"answers": [
+				{ "delay_ms": 2000, "offset": 400 },
+				{ "delay_ms": 4000, "offset": 400 },
+				{ "delay_ms": 8000, "offset": 400 },
+				{ "delay_ms": 16000, "offset": 400 },
+				null
+			]
+		},
+		{
+			"name": "bytes received since the last failure start the waits again",
+			"failures": [
+				{ "received": 100, "answered": true },
+				{ "received": 100, "answered": false },
+				{ "received": 300, "answered": true }
+			],
+			"answers": [
+				{ "delay_ms": 2000, "offset": 100 },
+				{ "delay_ms": 4000, "offset": 100 },
+				{ "delay_ms": 2000, "offset": 300 }
+			]
+		},
+		{
+			"name": "a server that cannot continue sends the file again from the start",
+			"failures": [
+				{ "received": 400, "answered": true },
+				{ "received": 400, "answered": true, "ranges": false },
+				{ "received": 500, "answered": true }
+			],
+			"answers": [
+				{ "delay_ms": 2000, "offset": 400 },
+				{ "delay_ms": 4000, "offset": 0 },
+				{ "delay_ms": 2000, "offset": 0 }
+			]
+		},
+		{
+			"name": "a busy server is asked again, a refusal is told at once",
+			"failures": [
+				{ "received": 0, "answered": false, "status": 503 },
+				{ "received": 0, "answered": false, "status": 404 }
+			],
+			"answers": [{ "delay_ms": 2000, "offset": 0 }, null]
+		},
+		{
+			"name": "a proxy's sign-in is told at once",
+			"failures": [{ "received": 0, "answered": false, "status": 407 }],
+			"answers": [null]
+		},
+		{
+			"name": "a full disk is told at once",
+			"failures": [{ "received": 400, "answered": true, "reason": "file" }],
+			"answers": [null]
+		},
+		{
+			"name": "an untrusted certificate is told at once, also after a cut",
+			"failures": [
+				{ "received": 400, "answered": true },
+				{ "received": 400, "answered": false, "reason": "certificate" }
+			],
+			"answers": [{ "delay_ms": 2000, "offset": 400 }, null]
+		},
+		{
+			"name": "every byte received but a failed end is asked again from the start",
+			"failures": [{ "received": 1000, "answered": true }],
+			"answers": [{ "delay_ms": 2000, "offset": 0 }]
+		}
+	]
+}

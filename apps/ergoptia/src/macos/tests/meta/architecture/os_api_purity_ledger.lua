@@ -65,7 +65,7 @@ return {
 			["metrics/engine/journal/rotation.lua"] = 2,
 			["metrics/engine/reader/sqlite_reader.lua"] = 2,
 			["metrics/engine/journal/sqlite_writer.lua"] = 3,
-			["metrics/engine/system/watchers.lua"] = 29,
+			["metrics/engine/system/watchers.lua"] = 28,
 			["shortcuts/engine/actions/apps.lua"] = 7,
 			["shortcuts/engine/actions/screenshot_save.lua"] = 3,
 			["shortcuts/engine/actions/system.lua"] = 24,

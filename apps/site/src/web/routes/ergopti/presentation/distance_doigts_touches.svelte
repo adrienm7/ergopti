@@ -6,6 +6,9 @@
 	import KeyvizIllustration from '#lib/keyboard/KeyvizIllustration.svelte';
 	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import { resolve } from '$app/paths';
+
+	/** The keys the eight fingers rest on, left to right, on both drawings. */
+	const HOME_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
 </script>
 
 <section>
@@ -30,21 +33,7 @@
 		fréquentes.
 	</p>
 	<figure class="home-row azerty-row">
-		<!-- No AZERTY .keylayout ships with the site: the page gives the eight letters. -->
-		<KeyvizIllustration
-			id="rangee_milieu_azerty"
-			name="AZERTY"
-			keys={{
-				KeyA: 'Q',
-				KeyS: 'S',
-				KeyD: 'D',
-				KeyF: 'F',
-				KeyJ: 'J',
-				KeyK: 'K',
-				KeyL: 'L',
-				Semicolon: 'M'
-			}}
-		/>
+		<KeyvizIllustration id="rangee_milieu_azerty" name="AZERTY" layout="azerty" only={HOME_KEYS} />
 		<figcaption class="keyboard-legend">Rangée du milieu en AZERTY</figcaption>
 	</figure>
 
@@ -68,11 +57,7 @@
 
 	<figure class="home-row">
 		<!-- Eight keys of an illustration: nothing worth downloading. -->
-		<SiteKeyboard
-			id="rangee_milieu"
-			only={['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon']}
-			downloads={false}
-		/>
+		<SiteKeyboard id="rangee_milieu" only={HOME_KEYS} downloads={false} />
 		<figcaption class="keyboard-legend">Rangée du milieu en <Ergopti></Ergopti></figcaption>
 	</figure>
 	<p>

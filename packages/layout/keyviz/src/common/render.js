@@ -30,7 +30,6 @@ import { NARROW_NO_BREAK_MARK, NO_BREAK_MARK, escapeXml } from './text.js';
 import { lPath } from './geometry.js';
 import { format } from './view_model.js';
 import { LOOKS, checkLook } from './legends.js';
-import { renderActionLegend } from './action_legend.js';
 
 /** Drawing constants, in key units unless named otherwise. */
 export const DRAWING = Object.freeze({ unit: 60, gap: 0.1, radius: 0.12, margin: 0.08 });
@@ -496,13 +495,16 @@ function renderKey(key, drawing, origin, focusId) {
 		);
 	}
 	const texts = arranged.map((entry) => {
-		if (entry.kind === 'action')
-			return renderActionLegend(
+		if (entry.kind === 'action') {
+			if (!drawing.actionLegend)
+				throw new Error('keyviz: drawing a key that runs an action needs the actionLegend option');
+			return drawing.actionLegend(
 				entry.action,
 				{ w: key.w - gap, h: (key.bottom ? 1 : key.h) - gap, r: key.r },
 				unit,
 				textEms
 			);
+		}
 		const whole = entry.slot === 'single';
 		const position = entry.stack
 			? STACK_POSITIONS[entry.stack]
@@ -623,12 +625,13 @@ export function renderSvgParts(view, options = {}) {
 /**
  * The keyboard as one SVG element.
  * @param {object} view - From buildViewModel.
- * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
+ * @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, actionLegend?: Function}} [options] -
  *   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
  *   the role of the keys (`button` by default, `img` for a board that only shows),
  *   and, in a browser, `ink(text,
  *   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
- *   em box's middle, which places the classic look's stacked marks on their ink.
+ *   em box's middle, which places the classic look's stacked marks on their ink; and
+ *   `actionLegend`, renderActionLegend, for a view whose keys run actions.
  * @returns {string} The SVG markup.
  */
 export function renderSvg(view, options = {}) {

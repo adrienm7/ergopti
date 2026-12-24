@@ -741,7 +741,7 @@ Renaming only the checkout's folder was rehearsed first and dropped: the same
 sources run from a checkout and from a package, so every resolver in Lua,
 Python, shell, Go and AutoHotkey would have to accept both names for ever.
 The rename to `common` is one later change that touches the packages too, after
-v1.3 (TODO.md): installed Linux updaters still probe `_shared/build_stamp.txt`
+v2.0 (TODO.md): installed Linux updaters still probe `_shared/build_stamp.txt`
 in what they download.
 
 Drill readiness of the runtime modules (2026-12-19). The shared

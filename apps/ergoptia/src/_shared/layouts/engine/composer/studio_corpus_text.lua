@@ -126,7 +126,8 @@ end
 ---   size(path) -> bytes|nil (nil when absent), read_bounded(path, max_bytes)
 ---   -> bytes|nil, status, detail, ensure_dir(dir) -> ok, err,
 ---   delete(path) -> ok, rename(from, to) -> ok, err (to is absent),
----   download(url, path, max_bytes, done(ok, detail)) writes the response to path,
+---   download(url, path, max_bytes, done(ok, detail, report)) writes the response to
+---   path, report being the managed-network report of an unanswered request,
 ---   log(level, message, ...).
 --- @param env table
 --- @return table { read(payload, on_done), path(request) }
@@ -170,9 +171,12 @@ function M.new(env)
 	local function download(file, request)
 		local url = env.url(request.path)
 		local temp = file .. ".download"
-		local function fail(detail)
+		local function fail(detail, report)
 			env.delete(temp)
-			env.log("error", "The built-in corpus text %s was not downloaded: %s.", request.path, detail)
+			-- A missing network is no fault (maintainer report 2026-12-18): the page
+			-- says so, and INFO keeps the errors file for real failures.
+			local offline = type(report) == "table" and report.kind == "offline"
+			env.log(offline and "info" or "error", "The built-in corpus text %s was not downloaded: %s.", request.path, detail)
 			settle(file, false, detail)
 		end
 		env.log("start", "Downloading the built-in corpus text %s.", request.path)
@@ -181,8 +185,8 @@ function M.new(env)
 		if not env.delete(temp) or not env.delete(file) then
 			return fail("cannot clear the previous copy of " .. file)
 		end
-		env.download(url, temp, request.bytes, function(ok, detail)
-			if not ok then return fail(tostring(detail or "the download failed") .. " (" .. url .. ")") end
+		env.download(url, temp, request.bytes, function(ok, detail, report)
+			if not ok then return fail(tostring(detail or "the download failed") .. " (" .. url .. ")", report) end
 			local size = env.size(temp)
 			if size ~= request.bytes then
 				return fail(string.format("%s has %s bytes instead of %d", url, tostring(size), request.bytes))

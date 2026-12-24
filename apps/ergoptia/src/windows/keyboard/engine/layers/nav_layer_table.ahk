@@ -56,6 +56,10 @@ global NAV_LAYER_CALL_HANDLERS := Map("maximize_window", _NavLayer_MaximizeWindo
 ; (NavLayerSyncPointerRows): the mouse buttons and the wheel.
 global NAV_LAYER_POINTER_KINDS := Map("mouse_button", true, "wheel", true)
 
+; The registered layer as the user's file writes it, key code -> binding value,
+; for the windows that show it.
+global NavLayerWritten := Map()
+
 global _NavLayerRegistered := false
 global _NavLayerRegistrationAttempted := false
 
@@ -303,7 +307,7 @@ NavLayer_Register(Rows, HotkeyFn := Hotkey, HotIfFn := HotIf) {
  * @returns {Integer} The number of hotkeys registered, 0 when none could be.
  */
 NavLayer_Init(SharedDir, ConfigDir, HotkeyFn := Hotkey, HotIfFn := HotIf) {
-	global NAV_LAYER_ID
+	global NAV_LAYER_ID, NavLayerWritten
 	LoggerStart("NavLayer", "Loading the navigation layer from '{1}'…", ConfigDir)
 	try {
 		; This runs on every boot, and decoding the physical-key registry is the
@@ -335,6 +339,7 @@ NavLayer_Init(SharedDir, ConfigDir, HotkeyFn := Hotkey, HotIfFn := HotIf) {
 		}
 		Bindings := Result["layers"].Has(NAV_LAYER_ID) ? Result["layers"][NAV_LAYER_ID] : Map()
 		Registered := NavLayer_Register(NavLayer_BuildTable(Bindings, Ctx), HotkeyFn, HotIfFn)
+		NavLayerWritten := Result["written"].Get(NAV_LAYER_ID, Map())
 	} catch as Err {
 		LoggerError("NavLayer", "The navigation layer could not be registered: {1}.", Err.Message)
 		return 0

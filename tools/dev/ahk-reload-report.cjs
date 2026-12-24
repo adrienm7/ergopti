@@ -15,6 +15,22 @@
 const LOST_BY = { p: 1, c: -1 };
 // How many events are shown on each side of a wait.
 const TIMELINE_EVENTS = 24;
+// The log lines around a wait that may explain it.
+const AROUND_MS = 30;
+// A driver that logs nothing for this long is worth a look.
+const SILENT_MS = 100;
+// The alarm comes when the thread is free again: what held it was logged before.
+const BEFORE_STALL_MS = 1000;
+
+/**
+ * When a line of the driver's log was written.
+ * @param {string} line
+ * @returns {number} The time of day as if in UTC, NaN for a line that carries none.
+ */
+function loggedAt(line) {
+	const [, day, time, ms] = /^\uFEFF?(\S+) (\d\d:\d\d:\d\d):(\d{3})/.exec(line) || [];
+	return Date.parse(`${day}T${time}.${ms}Z`);
+}
 const LAST_KEYS = 5;
 
 /**
@@ -71,18 +87,14 @@ function servesAtTheEnd(report) {
  * @returns {{exit_ms: number, boot_ms: number}[]} One per reload.
  */
 function readPhases(log) {
-	const at = (line) => {
-		const [, day, time, ms] = /^\uFEFF?(\S+) (\d\d:\d\d:\d\d):(\d{3})/.exec(line);
-		return Date.parse(`${day}T${time}.${ms}Z`);
-	};
 	const phases = [];
 	let asked = null;
 	for (const line of log.split(/\r?\n/)) {
-		if (/\] Exit requested: reason=(?:Reload|Single)\b/.test(line)) asked = at(line);
+		if (/\] Exit requested: reason=(?:Reload|Single)\b/.test(line)) asked = loggedAt(line);
 		const served = /\] Keys served again .* (\d+) ms after the previous driver ended\.$/.exec(line);
 		if (!served || asked === null) continue;
 		const boot = Number(served[1]);
-		phases.push({ exit_ms: at(line) - boot - asked, boot_ms: boot });
+		phases.push({ exit_ms: loggedAt(line) - boot - asked, boot_ms: boot });
 		asked = null;
 	}
 	return phases;
@@ -116,4 +128,85 @@ function describeReload(report, index) {
 		.join(' ');
 }
 
-module.exports = { describeReload, readGaps, readPhases, servesAtTheEnd };
+/**
+ * The press of one reload whose character took longest, and what the driver logged
+ * meanwhile: Windows lets a key through once the hook has held it too long.
+ * @param {string} report As readGaps reads it, its « r » lines ending with the time of day.
+ * @param {string} log The driver's log.
+ * @param {number} index Which reload, from 0.
+ * @returns {{wait_ms: number, at_ms: number, lines: string[]}} `at_ms` counts from the
+ *   request.
+ */
+function slowestPress(report, log, index) {
+	const [head, ...rest] = report.split(/^r /m)[index + 1].split('\n');
+	const [asked, wall] = head.trim().split(' ');
+	const waiting = [];
+	let slowest = { wait: 0, tick: Number(asked) };
+	for (const [kind, text] of rest.map((line) => line.trim().split(' '))) {
+		if (kind === 'p') waiting.push(Number(text));
+		if (kind !== 'c' || waiting.length === 0) continue;
+		const tick = waiting.shift();
+		if (Number(text) - tick > slowest.wait) slowest = { wait: Number(text) - tick, tick };
+	}
+	const from = Date.parse(wall) + slowest.tick - Number(asked);
+	const lines = log.split(/\r?\n/).filter((line) => {
+		const time = loggedAt(line);
+		return time >= from - AROUND_MS && time <= from + slowest.wait + AROUND_MS;
+	});
+	return { wait_ms: slowest.wait, at_ms: slowest.tick - Number(asked), lines };
+}
+
+/**
+ * What both drivers logged during each reload, from its request to the served keys:
+ * the life-cycle lines, the warnings, and the two lines around every silence.
+ * @param {string} log The driver's log. The next driver keeps its first lines until its
+ *   log opens, so the file is not in the order of time.
+ * @returns {string[][]} One list per reload.
+ */
+function reloadSteps(log) {
+	const lines = log
+		.split(/\r?\n/)
+		.map((text) => ({ text, at: loggedAt(text) }))
+		.filter(({ at }) => !Number.isNaN(at))
+		.sort((one, other) => one.at - other.at);
+	const reloads = [];
+	let steps = null;
+	lines.forEach(({ text, at }, index) => {
+		if (/\] Reload requested by /.test(text)) steps = [];
+		if (!steps) return;
+		const isSilence =
+			at - (lines[index - 1]?.at ?? at) >= SILENT_MS ||
+			(lines[index + 1]?.at ?? at) - at >= SILENT_MS;
+		if (isSilence || /\[(?:ERROR|WARNING)\]|\[Lifecycle\]/.test(text)) steps.push(text);
+		if (!/\] Keys served again /.test(text)) return;
+		reloads.push(steps);
+		steps = null;
+	});
+	return reloads;
+}
+
+/**
+ * What was logged before each stall of the keyboard hook, up to the alarm itself.
+ * @param {string} log The driver's log.
+ * @returns {string[][]} One list per stall, its alarm last.
+ */
+function beforeStalls(log) {
+	const lines = log.split(/\r?\n/).filter((line) => !Number.isNaN(loggedAt(line)));
+	return lines
+		.filter((line) => line.includes('Keyboard hook stall'))
+		.map((alarm) => {
+			const at = loggedAt(alarm);
+			const isBefore = (line) => loggedAt(line) >= at - BEFORE_STALL_MS && loggedAt(line) <= at;
+			return [...lines.filter((line) => line !== alarm && isBefore(line)), alarm];
+		});
+}
+
+module.exports = {
+	beforeStalls,
+	reloadSteps,
+	slowestPress,
+	describeReload,
+	readGaps,
+	readPhases,
+	servesAtTheEnd
+};

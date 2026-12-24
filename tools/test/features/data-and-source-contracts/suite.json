@@ -1345,6 +1345,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-insertion-policy-single-source.cjs"],
 			"repro": "npm run test:insertion-policy-single-source"
+		},
+		{
+			"id": "social-preview",
+			"ordinal": 969,
+			"name": "the social preview picture is the one its source draws, and lives in one place",
+			"cmd": "node",
+			"args": ["tools/test/test-social-preview.cjs"],
+			"repro": "npm run test:social-preview"
 		}
 	]
 }

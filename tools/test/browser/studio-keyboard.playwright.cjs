@@ -65,25 +65,23 @@ const PAGES = Object.freeze([
 		name: 'editor',
 		path: UI + 'layout_editor/index.html',
 		ready: '#le-board [data-code="KeyA"]',
-		tabs: '.le-tool-tabs'
+		tabs: '.le-tool-tabs [role="tab"]'
 	},
 	{
 		name: 'Comparer',
 		path: UI + 'layout_analysis/index.html',
-		// A fresh visit opens « Home », the corpus, the layouts and the settings.
-		ready: '#la-panel-home #la-corpus',
-		folds: '#la-details details, #la-settings',
-		tabs: '#la-tabs',
-		// The result tabs are swept on a link naming a few layouts: a fresh visit
+		ready: '#la-results[aria-busy="false"]',
+		// Its views, then the sheet of each filter. They are swept on a link naming a few layouts: a fresh visit
 		// ranks the whole library, some 650 rows of a score and 17 percentile
 		// buttons each, over ten thousand Tab stops of one repeated row.
-		sweep: { query: '&layouts=ergopti,azerty,bepo,qwerty', ready: '#la-tabs [role="tab"]' }
+		sweep: { query: '&layouts=ergopti,azerty,bepo,qwerty', ready: '#la-tabs button' },
+		tabs: '.page-steps button, .la-open'
 	},
 	{
 		name: 'Optimiser',
 		path: UI + 'layout_optimizer/index.html',
 		ready: '.layout-optimizer h1',
-		tabs: '.lo-tabs'
+		tabs: '.lo-tabs [role="tab"]'
 	},
 	{
 		name: 'Essayer',
@@ -225,10 +223,16 @@ async function focusedStop() {
 		rect.bottom > 0 &&
 		rect.left < innerWidth &&
 		rect.top < innerHeight;
+	const nodes = (window.__stopNodes = window.__stopNodes || new WeakMap());
+	if (!nodes.has(element)) {
+		window.__stopCount = (window.__stopCount || 0) + 1;
+		nodes.set(element, window.__stopCount);
+	}
 	const name = `${element.tagName.toLowerCase()}${element.id ? '#' + element.id : ''}`;
 	return {
 		id: `${name}@${order} «${label}»`,
 		key: `${name} «${label}»`,
+		node: nodes.get(element),
 		order,
 		visible,
 		tabindex: element.tabIndex,
@@ -336,7 +340,7 @@ async function check(page, label) {
  */
 async function sweepTabs(page, target, everyTab = false) {
 	const { names, first } = await page.evaluate((selector) => {
-		const tabs = Array.from(document.querySelectorAll(selector + ' [role="tab"]'));
+		const tabs = Array.from(document.querySelectorAll(selector));
 		return {
 			names: tabs.map((tab) => tab.textContent.replace(/\s+/g, ' ').trim()),
 			first: tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
@@ -346,7 +350,7 @@ async function sweepTabs(page, target, everyTab = false) {
 	for (let index = 0; index < names.length; index++) {
 		if (index === first && !everyTab) continue;
 		await page.evaluate(
-			([selector, at]) => document.querySelectorAll(selector + ' [role="tab"]')[at].click(),
+			([selector, at]) => document.querySelectorAll(selector)[at].click(),
 			[target.tabs, index]
 		);
 		await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {

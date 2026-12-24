@@ -3,7 +3,6 @@
 	<head>
 		<meta charset="UTF-8" />
 		<title data-i18n="ui_apps.title"></title>
-		<script src="../vendor/chart.umd.js"></script>
 		<script src="../metrics_chart_values.js"></script>
 		<script src="../host_bridge.js"></script>
 		<script src="../dom_utils.js"></script>
@@ -12,32 +11,134 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
+		<link rel="stylesheet" href="../_generated/subject_hues.css" />
 		<link rel="stylesheet" href="style.css" />
+		<link rel="stylesheet" href="../answer_page.css" />
+		<link rel="stylesheet" href="../page_cards.css" />
 	</head>
 	<body>
-		<header class="top-fixed-bar">
-			<h1 class="header" id="apps-title" data-i18n="ui_apps.title"></h1>
-			<!-- Filter bars, not forms: nothing is submitted, each control applies at once. -->
-			<div class="filters-bar" style="display: flex; gap: 15px; align-items: center">
-				<p class="field">
-					<label for="period-select" data-i18n="ui_apps.label_period"></label>
-					<select id="period-select" data-i18n-option-prefix="ui_apps.opt_period">
-						<option value="day" selected data-i18n="ui_apps.opt_period.day"></option>
-						<option value="week" data-i18n="ui_apps.opt_period.week"></option>
-						<option value="month" data-i18n="ui_apps.opt_period.month"></option>
-						<option value="year" data-i18n="ui_apps.opt_period.year"></option>
-						<option value="all" data-i18n="ui_apps.opt_period.all"></option>
+		<header class="page-top">
+			<h1 id="page_title" data-i18n="ui_apps.title"></h1>
+			<nav class="page-tabs" aria-labelledby="page_title">
+				<ul>
+					<li class="subject-green">
+						<button
+							type="button"
+							id="page_tab_days"
+							data-view="days"
+							data-tab-of="days"
+							data-i18n="ui_apps.page_days"
+						></button>
+					</li>
+					<li class="subject-yellow">
+						<button
+							type="button"
+							id="page_tab_apps"
+							data-view="apps"
+							data-tab-of="apps"
+							data-i18n="ui_apps.page_apps"
+						></button>
+					</li>
+					<li class="subject-violet">
+						<button
+							type="button"
+							id="page_tab_switches"
+							data-view="switches"
+							data-tab-of="switches"
+							data-i18n="ui_apps.page_switches"
+						></button>
+					</li>
+					<li class="subject-black">
+						<button
+							type="button"
+							id="page_tab_computer"
+							data-view="computer"
+							data-tab-of="computer"
+							data-i18n="ui_apps.page_computer"
+						></button>
+					</li>
+				</ul>
+			</nav>
+			<section
+				class="page-search search-field"
+				role="search"
+				aria-labelledby="measure_search_label"
+			>
+				<label
+					id="measure_search_label"
+					for="measure_search"
+					data-i18n="ui_typing.page_search"
+				></label
+				><input
+					type="search"
+					id="measure_search"
+					autocomplete="off"
+					aria-describedby="measure_search_status"
+				/><output id="measure_search_status" class="theme-sr-only"></output>
+				<ul id="measure_search_results" hidden></ul>
+			</section>
+			<button
+				type="button"
+				id="page_filters_toggle"
+				class="page-filters-toggle"
+				aria-expanded="false"
+				aria-controls="page_filters"
+				data-i18n="ui_typing.page_filters"
+			></button>
+			<section id="page_filters" class="page-filters" aria-labelledby="page_filters_toggle">
+				<p class="filter-field">
+					<label for="period-select" data-i18n="ui_apps.label_period"></label
+					><select id="period-select" data-i18n-option-prefix="ui_apps.opt_period">
+						<option value="day"></option>
+						<option value="week"></option>
+						<option value="month"></option>
+						<option value="year"></option>
+						<option value="all"></option>
 					</select>
 				</p>
-				<p class="field" id="date-select-container">
-					<label for="date-select" data-i18n="ui_apps.label_date"></label>
-					<select id="date-select"></select>
+				<p class="filter-field" id="date-select-container">
+					<label for="date-select" data-i18n="ui_apps.label_date"></label
+					><select id="date-select"></select>
 				</p>
+				<details class="filter-list">
+					<summary
+						class="filter-btn"
+						id="category-filter-label"
+						data-i18n="ui_apps.label_categories"
+					></summary>
+					<ul
+						class="pill-list"
+						id="category-filter-buttons"
+						aria-labelledby="category-filter-label"
+					></ul>
+				</details>
+				<details class="filter-list">
+					<summary
+						class="filter-btn"
+						id="weekday-filter-label"
+						data-i18n="ui_apps.label_days"
+					></summary>
+					<ul
+						class="pill-list"
+						id="weekday-filter-buttons"
+						aria-labelledby="weekday-filter-label"
+					></ul>
+				</details>
 				<button
 					type="button"
-					class="filter-btn active push-end"
-					id="btn-refresh"
-					data-i18n="ui_apps.btn_refresh"
+					class="filter-btn"
+					id="btn-compare-prev"
+					aria-pressed="false"
+					data-i18n="ui_apps.btn_compare"
+					data-i18n-title="ui_apps.tip_compare_btn"
+				></button>
+				<button
+					type="button"
+					class="filter-btn"
+					id="btn-count-awake"
+					aria-pressed="false"
+					data-i18n="ui_apps.btn_count_awake"
+					data-i18n-title="ui_apps.tip_count_awake_btn"
 				></button>
 				<button
 					type="button"
@@ -48,679 +149,385 @@
 				<button
 					type="button"
 					class="filter-btn"
-					id="btn-compare-prev"
-					data-i18n="ui_apps.btn_compare"
-					data-i18n-title="ui_apps.tip_compare_btn"
+					id="btn-refresh"
+					data-i18n="ui_apps.btn_refresh"
 				></button>
-				<button
-					type="button"
-					class="filter-btn"
-					id="btn-count-awake"
-					data-i18n="ui_apps.btn_count_awake"
-					data-i18n-title="ui_apps.tip_count_awake_btn"
-				></button>
-			</div>
-			<!-- Filtres catégorie (#53) et jour de semaine (#54) — toggle pour exclure des apps ou des jours du calcul. -->
-			<div
-				class="filters-bar"
-				style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 8px"
-			>
-				<fieldset class="filter-group">
-					<legend class="filter-label" data-i18n="ui_apps.label_categories"></legend>
-					<ul class="pill-list" id="category-filter-buttons"></ul>
-				</fieldset>
-				<fieldset class="filter-group">
-					<legend class="filter-label" data-i18n="ui_apps.label_days"></legend>
-					<ul class="pill-list" id="weekday-filter-buttons"></ul>
-				</fieldset>
-			</div>
+			</section>
 		</header>
-
-		<main class="main-content">
-			<!-- Comparateur 2 périodes (#55) — affiché lorsque le bouton "Comparer" est actif. -->
-			<section
-				aria-labelledby="compare-title"
-				id="compare-panel"
-				style="
-					display: none;
-					background: rgba(10, 132, 255, 0.08);
-					border: 1px solid rgba(10, 132, 255, 0.3);
-					border-radius: 10px;
-					padding: 12px;
-					margin-bottom: 14px;
-				"
+		<main class="page-main">
+			<nav class="page-steps subject-green" data-steps-of="days" aria-labelledby="page_tab_days">
+				<ul>
+					<li><button type="button" data-view="days" data-i18n="ui_apps.page_by_day"></button></li>
+					<li>
+						<button type="button" data-view="hours" data-i18n="ui_apps.page_by_hour"></button>
+					</li>
+					<li><button type="button" data-view="focus" data-i18n="ui_apps.page_focus"></button></li>
+					<li>
+						<button type="button" data-view="records" data-i18n="ui_apps.page_records"></button>
+					</li>
+				</ul>
+			</nav>
+			<nav
+				class="page-steps subject-yellow"
+				data-steps-of="apps"
+				aria-labelledby="page_tab_apps"
+				hidden
 			>
-				<header
-					style="
-						display: flex;
-						align-items: center;
-						gap: 10px;
-						font-size: 12px;
-						color: var(--text-muted);
-						margin-bottom: 8px;
-					"
-				>
-					<h2 id="compare-title" class="compare-title" data-i18n="ui_apps.compare_title"></h2>
-					<p id="compare-window" class="compare-window">--</p>
-				</header>
-				<ul
-					class="compare-rows"
-					id="compare-rows"
-					style="
-						display: grid;
-						grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-						gap: 10px;
-					"
-				></ul>
-			</section>
-
-			<!-- Onglets (#57) — 5 thèmes pour regrouper les ~30 cartes par finalité. -->
-			<p class="filters-bar tab-bar" role="tablist" aria-labelledby="apps-title">
-				<button
-					type="button"
-					role="tab"
-					id="tab-overview"
-					aria-controls="panel-overview"
-					aria-selected="true"
-					class="filter-btn tab-btn active"
-					data-tab-target="overview"
-					data-i18n="ui_apps.tab_overview"
-				></button>
-				<button
-					type="button"
-					role="tab"
-					id="tab-time"
-					aria-controls="panel-time"
-					aria-selected="false"
-					tabindex="-1"
-					class="filter-btn tab-btn"
-					data-tab-target="time"
-					data-i18n="ui_apps.tab_time"
-				></button>
-				<button
-					type="button"
-					role="tab"
-					id="tab-apps"
-					aria-controls="panel-apps"
-					aria-selected="false"
-					tabindex="-1"
-					class="filter-btn tab-btn"
-					data-tab-target="apps"
-					data-i18n="ui_apps.tab_apps"
-				></button>
-				<button
-					type="button"
-					role="tab"
-					id="tab-typing"
-					aria-controls="panel-typing"
-					aria-selected="false"
-					tabindex="-1"
-					class="filter-btn tab-btn"
-					data-tab-target="typing"
-					data-i18n="ui_apps.tab_typing"
-				></button>
-				<button
-					type="button"
-					role="tab"
-					id="tab-system"
-					aria-controls="panel-system"
-					aria-selected="false"
-					tabindex="-1"
-					class="filter-btn tab-btn"
-					data-tab-target="system"
-					data-i18n="ui_apps.tab_system"
-				></button>
-			</p>
-
-			<section class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
-				<h2 class="theme-sr-only" data-i18n="ui_apps.tab_overview"></h2>
-				<!-- Primary KPI row: global time + productivity + context signals -->
-				<ul class="stats-grid">
-					<li class="stat-card card-global">
-						<h3 data-i18n="ui_apps.h2_screen_time"></h3>
-						<p class="stat-value" id="kpi-total-time">--</p>
-						<p class="stat-details" data-i18n="ui_apps.detail_global_activity"></p>
+				<ul>
+					<li><button type="button" data-view="apps" data-i18n="ui_apps.page_time"></button></li>
+					<li>
+						<button type="button" data-view="typing" data-i18n="ui_apps.page_typing"></button>
 					</li>
-					<li class="stat-card card-hs">
-						<h3 data-i18n="ui_apps.h2_productivity"></h3>
-						<p class="stat-value" id="kpi-productivity">--</p>
-						<p
-							class="stat-details"
-							id="kpi-productivity-desc"
-							data-i18n="ui_apps.detail_productivity_score"
-						></p>
-					</li>
-					<li class="stat-card card-llm card-context">
-						<dl class="context-list">
-							<dt data-i18n="ui_apps.lbl_switches"></dt>
-							<dd><strong id="kpi-switches">--</strong></dd>
-							<dt data-i18n="ui_apps.lbl_unlocks"></dt>
-							<dd><strong id="kpi-unlocks">--</strong></dd>
-							<dt data-i18n="ui_apps.lbl_top_wifi"></dt>
-							<dd><strong id="kpi-wifi">--</strong></dd>
-						</dl>
+					<li>
+						<button type="button" data-view="windows" data-i18n="ui_apps.page_windows"></button>
 					</li>
 				</ul>
-
-				<!-- Second KPI row: time / rhythm signals derived from the rich manifest fields -->
-				<ul class="stats-grid stats-grid-secondary">
-					<li class="stat-card" tabindex="0" aria-describedby="tip-active-time">
-						<h3 data-i18n="ui_apps.h2_active_time"></h3>
-						<p class="stat-value" id="kpi-active-time">--</p>
-						<p class="stat-details" id="kpi-active-ratio">--</p>
-						<p
-							class="stat-tip"
-							id="tip-active-time"
-							role="tooltip"
-							data-i18n="ui_apps.tip_active_time"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-passive-system">
-						<h3 data-i18n="ui_apps.h2_passive_system"></h3>
-						<p class="stat-value" id="kpi-passive-time">--</p>
-						<p class="stat-details" id="kpi-passive-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-passive-system"
-							role="tooltip"
-							data-i18n="ui_apps.tip_passive_system"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-first-last">
-						<h3 data-i18n="ui_apps.h2_first_last"></h3>
-						<p class="stat-value" id="kpi-day-bounds">--</p>
-						<p class="stat-details" id="kpi-day-amplitude">--</p>
-						<p
-							class="stat-tip"
-							id="tip-first-last"
-							role="tooltip"
-							data-i18n="ui_apps.tip_first_last"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-longest-session">
-						<h3 data-i18n="ui_apps.h2_longest_session"></h3>
-						<p class="stat-value" id="kpi-longest-session">--</p>
-						<p class="stat-details" id="kpi-longest-session-app">--</p>
-						<p
-							class="stat-tip"
-							id="tip-longest-session"
-							role="tooltip"
-							data-i18n="ui_apps.tip_longest_session"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-sessions">
-						<h3 data-i18n="ui_apps.h2_sessions"></h3>
-						<p class="stat-value" id="kpi-sessions-count">--</p>
-						<p class="stat-details" id="kpi-sessions-mean">--</p>
-						<p
-							class="stat-tip"
-							id="tip-sessions"
-							role="tooltip"
-							data-i18n="ui_apps.tip_sessions"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-density">
-						<h3 data-i18n="ui_apps.h2_density"></h3>
-						<p class="stat-value" id="kpi-density">--</p>
-						<p class="stat-details" id="kpi-density-detail">--</p>
-						<p class="stat-tip" id="tip-density" role="tooltip" data-i18n="ui_apps.tip_density"></p>
-					</li>
-				</ul>
-
-				<div class="chart-row" style="display: flex; gap: 20px; margin-bottom: 20px">
-					<figure
-						class="chart-container"
-						style="
-							flex: 2;
-							height: 260px;
-							background: var(--chart-panel);
-							border: 1px solid rgba(255, 255, 255, 0.1);
-							border-radius: 10px;
-							padding: 15px;
-						"
-					>
-						<h3
-							style="margin: 0 0 10px 0; font-size: 14px; color: var(--strong-color)"
-							data-i18n="ui_apps.chart_top7"
-						></h3>
-						<div style="position: relative; height: 210px">
-							<canvas id="apps_bar_chart"></canvas>
-						</div>
-					</figure>
-					<figure
-						class="chart-container"
-						style="
-							flex: 1;
-							height: 260px;
-							background: var(--chart-panel);
-							border: 1px solid rgba(255, 255, 255, 0.1);
-							border-radius: 10px;
-							padding: 15px;
-						"
-					>
-						<h3
-							style="margin: 0 0 10px 0; font-size: 14px; color: var(--strong-color)"
-							data-i18n="ui_apps.chart_time_by_cat"
-						></h3>
-						<div style="position: relative; height: 210px">
-							<canvas id="category_pie_chart"></canvas>
-						</div>
-					</figure>
-				</div>
-
-				<figure
-					class="chart-container"
-					style="
-						height: 260px;
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						id="timeline_chart_title"
-						style="margin: 0 0 10px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_timeline"
-					></h3>
-					<div style="position: relative; height: 210px">
-						<canvas id="timeline_stacked_chart"></canvas>
-					</div>
-				</figure>
-			</section>
-
-			<section class="tab-panel" role="tabpanel" id="panel-time" aria-labelledby="tab-time" hidden>
-				<h2 class="theme-sr-only" data-i18n="ui_apps.tab_time"></h2>
-				<!-- Calendrier 12 mois glissants — vue style GitHub, intensité = activité du jour. -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<header
-						style="
-							display: flex;
-							align-items: center;
-							justify-content: space-between;
-							margin-bottom: 10px;
-						"
-					>
-						<h3
-							style="margin: 0; font-size: 14px; color: var(--strong-color)"
-							data-i18n="ui_apps.chart_activity_cal"
-						></h3>
-						<p class="mode-group">
-							<button
-								class="filter-btn"
-								id="cal-mode-time"
-								type="button"
-								aria-pressed="false"
-								onclick="setCalendarMode('time')"
-								data-i18n="ui_apps.btn_mode_time"
-							></button>
-							<button
-								class="filter-btn active"
-								id="cal-mode-chars"
-								type="button"
-								aria-pressed="true"
-								onclick="setCalendarMode('chars')"
-								data-i18n="ui_apps.btn_mode_chars"
-							></button>
-						</p>
-					</header>
-					<div id="activity_calendar_container" style="overflow-x: auto"></div>
-				</figure>
-
-				<!-- Heure × jour de semaine : où votre activité se concentre dans la grille hebdo. -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<header
-						style="
-							display: flex;
-							align-items: center;
-							justify-content: space-between;
-							margin-bottom: 10px;
-						"
-					>
-						<h3
-							style="margin: 0; font-size: 14px; color: var(--strong-color)"
-							data-i18n="ui_apps.chart_hour_weekday"
-						></h3>
-						<p class="mode-group">
-							<button
-								class="filter-btn"
-								id="hwk-mode-time"
-								type="button"
-								aria-pressed="false"
-								onclick="setHourWeekdayMode('time')"
-								data-i18n="ui_apps.btn_mode_time"
-							></button>
-							<button
-								class="filter-btn active"
-								id="hwk-mode-chars"
-								type="button"
-								aria-pressed="true"
-								onclick="setHourWeekdayMode('chars')"
-								data-i18n="ui_apps.btn_mode_chars"
-							></button>
-						</p>
-					</header>
-					<div id="hour_weekday_heatmap_container" style="overflow-x: auto"></div>
-				</figure>
-
-				<!-- Frise annotée d’une journée (#33) — bandes par app et marqueurs verrou/wifi/audio. -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_annotated_strip"
-					></h3>
-					<div id="day_timeline_container" style="overflow-x: auto"></div>
-				</figure>
-
-				<!-- Trajectoires journalières (#29-32). -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_daily_evolution"
-					></h3>
-					<div style="position: relative; height: 230px">
-						<canvas id="daily_trio_chart"></canvas>
-					</div>
-				</figure>
-
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_active_ratio"
-					></h3>
-					<div style="position: relative; height: 200px">
-						<canvas id="daily_active_ratio_chart"></canvas>
-					</div>
-				</figure>
-
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_cat_evolution"
-					></h3>
-					<div style="position: relative; height: 240px">
-						<canvas id="daily_categories_chart"></canvas>
-					</div>
-				</figure>
-
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_wake_sleep"
-					></h3>
-					<div style="position: relative; height: 220px">
-						<canvas id="daily_bounds_chart"></canvas>
-					</div>
-				</figure>
-
-				<!-- Ribbon journée (#25) — bande horizontale par jour, couleur = catégorie dominante à chaque heure. -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_day_strip"
-					></h3>
-					<div id="ribbon_container" style="overflow-x: auto"></div>
-					<ul id="ribbon_legend" class="legend-list"></ul>
-				</figure>
-			</section>
-
-			<section class="tab-panel" role="tabpanel" id="panel-apps" aria-labelledby="tab-apps" hidden>
-				<h2 class="theme-sr-only" data-i18n="ui_apps.tab_apps"></h2>
-				<!-- Third KPI row: multitâche / context switching signals -->
-				<ul class="stats-grid stats-grid-secondary">
-					<li class="stat-card" tabindex="0" aria-describedby="tip-app-hopping">
-						<h3 data-i18n="ui_apps.h2_app_hopping"></h3>
-						<p class="stat-value" id="kpi-hopping-rate">--</p>
-						<p class="stat-details" id="kpi-hopping-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-app-hopping"
-							role="tooltip"
-							data-i18n="ui_apps.tip_app_hopping"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-depth">
-						<h3 data-i18n="ui_apps.h2_depth"></h3>
-						<p class="stat-value" id="kpi-depth-mean">--</p>
-						<p class="stat-details" id="kpi-depth-detail">--</p>
-						<p class="stat-tip" id="tip-depth" role="tooltip" data-i18n="ui_apps.tip_depth"></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-top-trio">
-						<h3 data-i18n="ui_apps.h2_top_trio"></h3>
-						<p class="stat-value" id="kpi-top-trio-share">--</p>
-						<p class="stat-details" id="kpi-top-trio-list">--</p>
-						<p
-							class="stat-tip"
-							id="tip-top-trio"
-							role="tooltip"
-							data-i18n="ui_apps.tip_top_trio"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-pivot-app">
-						<h3 data-i18n="ui_apps.h2_pivot_app"></h3>
-						<p class="stat-value" id="kpi-pivot-app">--</p>
-						<p class="stat-details" id="kpi-pivot-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-pivot-app"
-							role="tooltip"
-							data-i18n="ui_apps.tip_pivot_app"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-focus-index">
-						<h3 data-i18n="ui_apps.h2_focus_index"></h3>
-						<p class="stat-value" id="kpi-focus-index">--</p>
-						<p class="stat-details" id="kpi-focus-index-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-focus-index"
-							role="tooltip"
-							data-i18n="ui_apps.tip_focus_index"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-context-volume">
-						<h3 data-i18n="ui_apps.h2_context_volume"></h3>
-						<p class="stat-value" id="kpi-context-volume">--</p>
-						<p class="stat-details" id="kpi-context-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-context-volume"
-							role="tooltip"
-							data-i18n="ui_apps.tip_context_volume"
-						></p>
-					</li>
-				</ul>
-
-				<!-- Table des paires d’app (#36) — bascules A→B les plus fréquentes. -->
-				<section class="table-container" style="margin-bottom: 20px">
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color); padding: 0 10px"
-						data-i18n="ui_apps.chart_top_switch_pairs"
-					></h3>
-					<table id="app_pairs_table">
+			</nav>
+			<header class="answer subject-green">
+				<h2 id="answer_title" class="answer-title"></h2>
+				<p class="answer-note"></p>
+				<p class="answer-figure"><strong></strong> <small></small></p>
+				<figure class="answer-drawing"></figure>
+			</header>
+			<section class="page-card compare-panel" id="compare-panel" hidden>
+				<h3 id="compare-title" data-i18n="ui_apps.compare_title"></h3>
+				<p id="compare-window"></p>
+				<section class="table-scroll" tabindex="0" aria-labelledby="compare-title">
+					<table>
 						<thead>
 							<tr>
-								<th data-i18n="ui_apps.col_from"></th>
-								<th data-i18n="ui_apps.col_to"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_switches"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_share"></th>
+								<th scope="col" data-i18n="ui_apps.cmp_measure"></th>
+								<th scope="col" class="num" data-i18n="ui_apps.cmp_now"></th>
+								<th scope="col" class="num" data-i18n="ui_apps.cmp_previous"></th>
+								<th scope="col" class="num" data-i18n="ui_apps.cmp_change"></th>
 							</tr>
 						</thead>
-						<tbody id="app_pairs_tbody"></tbody>
+						<tbody id="compare-rows"></tbody>
 					</table>
 				</section>
-
-				<!-- Top 8 apps en radar (#27) — temps + caractères en double série. -->
-				<figure
-					class="chart-container"
-					style="
-						height: 360px;
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 10px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_top8"
-					></h3>
-					<div style="position: relative; height: 310px">
-						<canvas id="radial_top8_chart"></canvas>
+			</section>
+			<section
+				class="page-view subject-green"
+				id="view_days"
+				data-tab="days"
+				aria-labelledby="answer_title"
+			>
+				<dl class="page-card page-facts">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_active_time"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_active_time"></button>
+						</dt>
+						<dd><strong id="kpi-active-time">—</strong> <small id="kpi-active-ratio"></small></dd>
 					</div>
-				</figure>
-
-				<!-- Sankey-like flow (#26) — flux entre apps, largeur = nombre de bascules. -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_app_switches"
-					></h3>
-					<div id="sankey_container" style="overflow-x: auto"></div>
-				</figure>
-
-				<figure class="table-container">
-					<table id="apps-table">
-						<thead>
-							<tr>
-								<th data-i18n="ui_apps.col_app_name"></th>
-								<th data-i18n="ui_apps.col_category"></th>
-								<th
-									aria-describedby="col-help-focus"
-									data-i18n-title="ui_apps.tip_col_focus"
-									data-i18n="ui_apps.col_focus"
-								></th>
-								<th
-									aria-describedby="col-help-typing-pct"
-									data-i18n-title="ui_apps.tip_col_typing_pct"
-									data-i18n="ui_apps.col_typing_pct"
-								></th>
-								<th
-									aria-describedby="col-help-density"
-									data-i18n-title="ui_apps.tip_col_density"
-									data-i18n="ui_apps.col_density"
-								></th>
-								<th
-									aria-describedby="col-help-sessions"
-									data-i18n-title="ui_apps.tip_col_sessions"
-									data-i18n="ui_apps.col_sessions"
-								></th>
-								<th
-									aria-describedby="col-help-latency"
-									data-i18n-title="ui_apps.tip_col_latency"
-									data-i18n="ui_apps.col_latency"
-								></th>
-								<th
-									aria-describedby="col-help-hs-pct"
-									data-i18n-title="ui_apps.tip_col_hs_pct"
-									data-i18n="ui_apps.col_hs_pct"
-								></th>
-								<th aria-describedby="col-help-sfb" data-i18n-title="ui_apps.tip_col_sfb">SFB</th>
-								<th
-									aria-describedby="col-help-hold"
-									data-i18n-title="ui_apps.tip_col_hold"
-									data-i18n="ui_apps.col_hold"
-								></th>
-								<th data-i18n="ui_apps.col_top_dests"></th>
-							</tr>
-						</thead>
-						<tbody id="apps-tbody" class="apps-rows">
-							<tr>
-								<td
-									class="app-name-cell"
-									colspan="9"
-									style="text-align: center"
-									data-i18n="ui_apps.loading_data"
-								></td>
-							</tr>
-						</tbody>
-					</table>
-					<!-- The columns' explanations, which a header's title shows to a
-					     pointer only: listed here for the keyboard, and each header
-					     is described by its entry (WCAG 2.1.1, 3.3.2). -->
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_first_last"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_first_last"></button>
+						</dt>
+						<dd><strong id="kpi-day-bounds">—</strong> <small id="kpi-day-amplitude"></small></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_density"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_density"></button>
+						</dt>
+						<dd><strong id="kpi-density">—</strong></dd>
+					</div>
+				</dl>
+				<section class="page-card is-half">
+					<h3 data-i18n="ui_apps.chart_time_by_cat"></h3>
+					<figure class="answer-drawing is-card" id="types_chart"></figure>
+				</section>
+				<section class="page-card is-half">
+					<h3 data-i18n="ui_apps.chart_cat_evolution"></h3>
+					<figure class="answer-drawing is-card" id="timeline_stacked_chart"></figure>
+				</section>
+				<section class="page-card is-half by-day">
+					<h3 data-i18n="ui_typing.answer.records_chart"></h3>
+					<figure class="answer-drawing is-card" id="daily_trio_chart"></figure>
+				</section>
+				<section class="page-card is-half by-day">
+					<h3 data-i18n="ui_apps.col_typing_pct"></h3>
+					<figure class="answer-drawing is-card" id="daily_active_ratio_chart"></figure>
+				</section>
+				<section class="page-card by-day">
+					<h3 data-i18n="ui_apps.chart_wake_sleep"></h3>
+					<figure class="answer-drawing is-card" id="daily_bounds_chart"></figure>
+				</section>
+			</section>
+			<section
+				class="page-view subject-green"
+				id="view_hours"
+				data-tab="days"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="page-wide" id="hour_weekday_heatmap_container"></section>
+				<section class="page-card">
+					<h3 data-i18n="ui_apps.chart_annotated_strip"></h3>
+					<figure class="answer-drawing is-card" id="day_timeline_container"></figure>
+				</section>
+				<section class="page-wide long-map" id="ribbon_container"></section>
+				<section class="page-wide" id="activity_calendar_container"></section>
+			</section>
+			<section
+				class="page-view subject-green"
+				id="view_focus"
+				data-tab="days"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<dl class="page-card page-facts">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_productivity"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_prod_vs_dist"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-productivity">—</strong> <small id="kpi-productivity-detail"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_best_hour"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_best_hour"></button>
+						</dt>
+						<dd><strong id="kpi-best-hour">—</strong> <small id="kpi-best-hour-detail"></small></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_dominant_cat"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_dominant_cat"></button>
+						</dt>
+						<dd><strong id="kpi-dom-cat">—</strong> <small id="kpi-dom-cat-detail"></small></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_sessions"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_sessions"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-sessions-count">—</strong> <small id="kpi-sessions-mean"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_longest_session"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_longest_session"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-longest-session">—</strong>
+							<small id="kpi-longest-session-app"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_long_sessions"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_long_sessions"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-tx-long-sessions">—</strong>
+							<small id="kpi-tx-long-sessions-detail"></small>
+						</dd>
+					</div>
+				</dl>
+				<section class="page-card">
+					<h3 data-i18n="ui_apps.chart_session_durations"></h3>
+					<figure class="is-drawing" id="session_boxplot_container"></figure>
+				</section>
+			</section>
+			<section
+				class="page-view subject-green"
+				id="view_records"
+				data-tab="days"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="page-card is-half">
+					<h3 id="goal-heading">
+						<dfn data-i18n="ui_apps.h2_daily_goal"></dfn>
+						<button type="button" class="tooltip" data-tip="ui_apps.tip_daily_goal"></button>
+					</h3>
+					<p class="goal-row">
+						<button
+							type="button"
+							class="filter-btn goal-edit"
+							id="kpi-goal-value"
+							data-i18n-title="ui_apps.goal_edit"
+						>
+							—</button
+						><output id="kpi-goal-progress">—</output>
+					</p>
+					<progress id="kpi-goal-bar" max="100" value="0" aria-labelledby="goal-heading"></progress>
+					<p id="kpi-goal-detail">—</p>
+				</section>
+				<dl class="page-card page-facts is-half">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_streak_chars"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_streak_chars"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-streak-chars">—</strong> <small id="kpi-streak-chars-detail"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_streak_focus"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_streak_focus"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-streak-focus">—</strong> <small id="kpi-streak-focus-detail"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_record_day"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_record_day"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-rec-day-chars">—</strong>
+							<small id="kpi-rec-day-chars-detail"></small>
+						</dd>
+					</div>
+				</dl>
+				<section class="page-card">
+					<h3 id="top_days_table_title" data-i18n="ui_apps.chart_top_days"></h3>
+					<section class="table-scroll" tabindex="0" aria-labelledby="top_days_table_title">
+						<table id="top_days_table">
+							<thead>
+								<tr>
+									<th scope="col" data-i18n="ui_apps.col_day"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_chars"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_focus_time"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_switches"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_sessions"></th>
+								</tr>
+							</thead>
+							<tbody id="top_days_tbody"></tbody>
+						</table>
+					</section>
+				</section>
+				<section class="page-card">
+					<h3 id="top_sessions_table_title" data-i18n="ui_apps.chart_top_sessions"></h3>
+					<section class="table-scroll" tabindex="0" aria-labelledby="top_sessions_table_title">
+						<table id="top_sessions_table">
+							<thead>
+								<tr>
+									<th scope="col" data-i18n="ui_apps.col_day"></th>
+									<th scope="col" data-i18n="ui_apps.col_app"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_duration"></th>
+									<th scope="col" class="num" data-i18n="ui_typing.lbl_longest_chars"></th>
+								</tr>
+							</thead>
+							<tbody id="top_sessions_tbody"></tbody>
+						</table>
+					</section>
+				</section>
+			</section>
+			<section
+				class="page-view subject-yellow"
+				id="view_apps"
+				data-tab="apps"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<dl class="page-card page-facts">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_top_trio"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_top_trio"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-top-trio-share">—</strong> <small id="kpi-top-trio-list"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_focus_index"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_focus_index"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-focus-index">—</strong> <small id="kpi-focus-index-detail"></small>
+						</dd>
+					</div>
+				</dl>
+				<section class="page-card">
+					<h3 id="apps_table_title" data-i18n="ui_apps.chart_apps_table"></h3>
+					<section class="table-scroll" tabindex="0" aria-labelledby="apps_table_title">
+						<table id="apps-table">
+							<thead>
+								<tr>
+									<th scope="col" data-i18n="ui_apps.col_app_name"></th>
+									<th scope="col" data-i18n="ui_apps.col_category"></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-focus"
+										data-i18n-title="ui_apps.tip_col_focus"
+										data-i18n="ui_apps.col_focus"
+									></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-typing-pct"
+										data-i18n-title="ui_apps.tip_col_typing_pct"
+										data-i18n="ui_apps.col_typing_pct"
+									></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-density"
+										data-i18n-title="ui_apps.tip_col_density"
+										data-i18n="ui_apps.col_density"
+									></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-sessions"
+										data-i18n-title="ui_apps.tip_col_sessions"
+										data-i18n="ui_apps.col_sessions"
+									></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-latency"
+										data-i18n-title="ui_apps.tip_col_latency"
+										data-i18n="ui_apps.col_latency"
+									></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-hs-pct"
+										data-i18n-title="ui_apps.tip_col_hs_pct"
+										data-i18n="ui_apps.col_hs_pct"
+									></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-sfb"
+										data-i18n-title="ui_apps.tip_col_sfb"
+										data-i18n="ui_apps.col_sfb"
+									></th>
+									<th
+										scope="col"
+										class="num"
+										aria-describedby="col-help-hold"
+										data-i18n-title="ui_apps.tip_col_hold"
+										data-i18n="ui_apps.col_hold"
+									></th>
+									<th scope="col" data-i18n="ui_apps.col_top_dests"></th>
+								</tr>
+							</thead>
+							<tbody id="apps-tbody" class="apps-rows">
+								<tr>
+									<td colspan="11" data-i18n="ui_apps.loading_data"></td>
+								</tr>
+							</tbody>
+						</table>
+					</section>
+					<!-- The columns' explanations, which a header's title shows to a pointer only: listed here for the keyboard, and each header is described by its entry (WCAG 2.1.1, 3.3.2). -->
 					<details class="column-help">
 						<summary data-i18n="ui_apps.columns_help_title"></summary>
 						<dl>
@@ -736,490 +543,249 @@
 							<dd id="col-help-latency" data-i18n="ui_apps.tip_col_latency"></dd>
 							<dt data-i18n="ui_apps.col_hs_pct"></dt>
 							<dd id="col-help-hs-pct" data-i18n="ui_apps.tip_col_hs_pct"></dd>
-							<dt>SFB</dt>
+							<dt data-i18n="ui_apps.col_sfb"></dt>
 							<dd id="col-help-sfb" data-i18n="ui_apps.tip_col_sfb"></dd>
 							<dt data-i18n="ui_apps.col_hold"></dt>
 							<dd id="col-help-hold" data-i18n="ui_apps.tip_col_hold"></dd>
 						</dl>
 					</details>
-				</figure>
+				</section>
 			</section>
-
 			<section
-				class="tab-panel"
-				role="tabpanel"
-				id="panel-typing"
-				aria-labelledby="tab-typing"
+				class="page-view subject-yellow"
+				id="view_typing"
+				data-tab="apps"
+				aria-labelledby="answer_title"
 				hidden
 			>
-				<h2 class="theme-sr-only" data-i18n="ui_apps.tab_typing"></h2>
-				<!-- Typing × Temps (#40-43, 49) : signaux croisés frappe/temps. -->
-				<ul class="stats-grid stats-grid-secondary">
-					<li class="stat-card" tabindex="0" aria-describedby="tip-focus-latency">
-						<h3 data-i18n="ui_apps.h2_focus_latency"></h3>
-						<p class="stat-value" id="kpi-tx-focus-lat">--</p>
-						<p class="stat-details" id="kpi-tx-focus-lat-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-focus-latency"
-							role="tooltip"
-							data-i18n="ui_apps.tip_focus_latency"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-layouts">
-						<h3 data-i18n="ui_apps.h2_layouts"></h3>
-						<p class="stat-value" id="kpi-tx-layouts">--</p>
-						<p class="stat-details" id="kpi-tx-layouts-detail">--</p>
-						<p class="stat-tip" id="tip-layouts" role="tooltip" data-i18n="ui_apps.tip_layouts"></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-long-sessions">
-						<h3 data-i18n="ui_apps.h2_long_sessions"></h3>
-						<p class="stat-value" id="kpi-tx-long-sessions">--</p>
-						<p class="stat-details" id="kpi-tx-long-sessions-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-long-sessions"
-							role="tooltip"
-							data-i18n="ui_apps.tip_long_sessions"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-autorepeat">
-						<h3 data-i18n="ui_apps.h2_autorepeat"></h3>
-						<p class="stat-value" id="kpi-tx-autorepeat">--</p>
-						<p class="stat-details" id="kpi-tx-autorepeat-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-autorepeat"
-							role="tooltip"
-							data-i18n="ui_apps.tip_autorepeat"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-most-errors">
-						<h3 data-i18n="ui_apps.h2_most_errors"></h3>
-						<p class="stat-value" id="kpi-tx-error-app" style="font-size: 1.3em">--</p>
-						<p class="stat-details" id="kpi-tx-error-app-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-most-errors"
-							role="tooltip"
-							data-i18n="ui_apps.tip_most_errors"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-slowest-recovery">
-						<h3 data-i18n="ui_apps.h2_slowest_recovery"></h3>
-						<p class="stat-value" id="kpi-tx-recovery-app" style="font-size: 1.3em">--</p>
-						<p class="stat-details" id="kpi-tx-recovery-app-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-slowest-recovery"
-							role="tooltip"
-							data-i18n="ui_apps.tip_slowest_recovery"
-						></p>
-					</li>
-				</ul>
-
-				<!-- CPM par catégorie (#47). -->
-				<figure
-					class="chart-container"
-					style="
-						height: 240px;
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 10px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_speed_by_cat"
-					></h3>
-					<div style="position: relative; height: 190px">
-						<canvas id="cpm_by_category_chart"></canvas>
+				<dl class="page-card page-facts">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_most_errors"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_most_errors"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-tx-error-app">—</strong> <small id="kpi-tx-error-app-detail"></small>
+						</dd>
 					</div>
-				</figure>
-
-				<!-- Productivité (#20–22) : split tri-color, meilleure heure, catégorie dominante du jour. -->
-				<ul class="stats-grid stats-grid-secondary">
-					<li
-						class="stat-card"
-						style="grid-column: span 2"
-						tabindex="0"
-						aria-describedby="tip-prod-vs-dist"
-					>
-						<h3 data-i18n="ui_apps.chart_prod_vs_dist"></h3>
-						<svg
-							id="kpi-prod-bar"
-							class="prod-bar"
-							viewBox="0 0 100 1"
-							preserveAspectRatio="none"
-							aria-hidden="true"
-						></svg>
-						<p class="stat-details" id="kpi-prod-bar-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-prod-vs-dist"
-							role="tooltip"
-							data-i18n="ui_apps.tip_prod_vs_dist"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-best-hour">
-						<h3 data-i18n="ui_apps.h2_best_hour"></h3>
-						<p class="stat-value" id="kpi-best-hour">--</p>
-						<p class="stat-details" id="kpi-best-hour-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-best-hour"
-							role="tooltip"
-							data-i18n="ui_apps.tip_best_hour"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-dominant-cat">
-						<h3 data-i18n="ui_apps.h2_dominant_cat"></h3>
-						<p class="stat-value" id="kpi-dom-cat" style="font-size: 1.3em">--</p>
-						<p class="stat-details" id="kpi-dom-cat-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-dominant-cat"
-							role="tooltip"
-							data-i18n="ui_apps.tip_dominant_cat"
-						></p>
-					</li>
-				</ul>
-
-				<!-- Vitesse par heure : à quels créneaux du jour vous frappez le plus vite (CPM moyen). -->
-				<figure
-					class="chart-container"
-					style="
-						height: 240px;
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 10px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_speed_by_hour"
-					></h3>
-					<div style="position: relative; height: 190px">
-						<canvas id="cpm_by_hour_chart"></canvas>
-					</div>
-				</figure>
-
-				<!-- Boxplot durées de séance (#28) — distribution par app. -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_session_durations"
-					></h3>
-					<div id="session_boxplot_container" style="overflow-x: auto"></div>
-				</figure>
-
-				<!-- Histogramme longueur des bursts (#34, dérivé) — distribution des salves de frappe. -->
-				<figure
-					class="chart-container"
-					style="
-						background: var(--chart-panel);
-						border: 1px solid rgba(255, 255, 255, 0.1);
-						border-radius: 10px;
-						padding: 15px;
-						margin-bottom: 20px;
-					"
-				>
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color)"
-						data-i18n="ui_apps.chart_burst_hist"
-					></h3>
-					<div style="position: relative; height: 220px">
-						<canvas id="burst_histogram_chart"></canvas>
-					</div>
-				</figure>
-			</section>
-
-			<section
-				class="tab-panel"
-				role="tabpanel"
-				id="panel-system"
-				aria-labelledby="tab-system"
-				hidden
-			>
-				<h2 class="theme-sr-only" data-i18n="ui_apps.tab_system"></h2>
-				<!-- Système & matériel : signaux machine (#13–19). -->
-				<ul class="stats-grid stats-grid-secondary">
-					<li class="stat-card" tabindex="0" aria-describedby="tip-locks">
-						<h3 data-i18n="ui_apps.h2_locks"></h3>
-						<p class="stat-value" id="kpi-sys-passive">--</p>
-						<p class="stat-details" id="kpi-sys-passive-detail">--</p>
-						<p class="stat-tip" id="tip-locks" role="tooltip" data-i18n="ui_apps.tip_locks"></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-lock-vs-sleep">
-						<h3 data-i18n="ui_apps.h2_lock_vs_sleep"></h3>
-						<p class="stat-value" id="kpi-sys-lock-vs-sleep">--</p>
-						<p class="stat-details" id="kpi-sys-lock-vs-sleep-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-lock-vs-sleep"
-							role="tooltip"
-							data-i18n="ui_apps.tip_lock_vs_sleep"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-wifi-changes">
-						<h3 data-i18n="ui_apps.h2_wifi_changes"></h3>
-						<p class="stat-value" id="kpi-sys-wifi">--</p>
-						<p class="stat-details" id="kpi-sys-wifi-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-wifi-changes"
-							role="tooltip"
-							data-i18n="ui_apps.tip_wifi_changes"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-battery">
-						<h3 data-i18n="ui_apps.h2_battery"></h3>
-						<p class="stat-value" id="kpi-sys-battery">--</p>
-						<p class="stat-details" id="kpi-sys-battery-detail">--</p>
-						<p class="stat-tip" id="tip-battery" role="tooltip" data-i18n="ui_apps.tip_battery"></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-muted">
-						<h3 data-i18n="ui_apps.h2_muted"></h3>
-						<p class="stat-value" id="kpi-sys-mute">--</p>
-						<p class="stat-details" id="kpi-sys-mute-detail">--</p>
-						<p class="stat-tip" id="tip-muted" role="tooltip" data-i18n="ui_apps.tip_muted"></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-spaces">
-						<h3 data-i18n="ui_apps.h2_spaces"></h3>
-						<p class="stat-value" id="kpi-sys-spaces">--</p>
-						<p class="stat-details" id="kpi-sys-spaces-detail">--</p>
-						<p class="stat-tip" id="tip-spaces" role="tooltip" data-i18n="ui_apps.tip_spaces"></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-night-wakeups">
-						<h3 data-i18n="ui_apps.h2_night_wakeups"></h3>
-						<p class="stat-value" id="kpi-sys-night">--</p>
-						<p class="stat-details" id="kpi-sys-night-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-night-wakeups"
-							role="tooltip"
-							data-i18n="ui_apps.tip_night_wakeups"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-keep-awake">
-						<h3 data-i18n="ui_apps.h2_keep_awake"></h3>
-						<p class="stat-value" id="kpi-sys-awake">--</p>
-						<p class="stat-details" id="kpi-sys-awake-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-keep-awake"
-							role="tooltip"
-							data-i18n="ui_apps.tip_keep_awake"
-						></p>
-					</li>
-				</ul>
-
-				<!-- Streaks (#58) et objectifs (#60). -->
-				<ul class="stats-grid stats-grid-secondary">
-					<li class="stat-card" tabindex="0" aria-describedby="tip-streak-chars">
-						<h3 data-i18n="ui_apps.h2_streak_chars"></h3>
-						<p class="stat-value" id="kpi-streak-chars">--</p>
-						<p class="stat-details" id="kpi-streak-chars-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-streak-chars"
-							role="tooltip"
-							data-i18n="ui_apps.tip_streak_chars"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-streak-focus">
-						<h3 data-i18n="ui_apps.h2_streak_focus"></h3>
-						<p class="stat-value" id="kpi-streak-focus">--</p>
-						<p class="stat-details" id="kpi-streak-focus-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-streak-focus"
-							role="tooltip"
-							data-i18n="ui_apps.tip_streak_focus"
-						></p>
-					</li>
-					<li
-						class="stat-card"
-						style="grid-column: span 2"
-						tabindex="0"
-						aria-describedby="tip-daily-goal"
-					>
-						<h3 id="goal-heading" data-i18n="ui_apps.h2_daily_goal"></h3>
-						<p class="goal-row">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_slowest_recovery"></dfn>
 							<button
 								type="button"
-								class="stat-value goal-edit"
-								id="kpi-goal-value"
-								data-i18n-title="ui_apps.goal_edit"
-							>
-								--
-							</button>
-							<output class="stat-details goal-progress" id="kpi-goal-progress">--</output>
-						</p>
-						<progress
-							class="goal-bar"
-							id="kpi-goal-bar"
-							max="100"
-							value="0"
-							aria-labelledby="goal-heading"
-						></progress>
-						<p class="stat-details" id="kpi-goal-detail" style="margin-top: 6px">--</p>
-						<p
-							class="stat-tip"
-							id="tip-daily-goal"
-							role="tooltip"
-							data-i18n="ui_apps.tip_daily_goal"
-						></p>
-					</li>
-				</ul>
-
-				<!-- Records personnels : meilleurs scores observés sur la période. -->
-				<ul class="stats-grid stats-grid-secondary">
-					<li class="stat-card" tabindex="0" aria-describedby="tip-burst-record">
-						<h3 data-i18n="ui_apps.h2_burst_record"></h3>
-						<p class="stat-value" id="kpi-rec-burst">--</p>
-						<p class="stat-details" id="kpi-rec-burst-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-burst-record"
-							role="tooltip"
-							data-i18n="ui_apps.tip_burst_record"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-longest-burst">
-						<h3 data-i18n="ui_apps.h2_longest_burst"></h3>
-						<p class="stat-value" id="kpi-rec-burst-chars">--</p>
-						<p class="stat-details" id="kpi-rec-burst-chars-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-longest-burst"
-							role="tooltip"
-							data-i18n="ui_apps.tip_longest_burst"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-session-record">
-						<h3 data-i18n="ui_apps.h2_session_record"></h3>
-						<p class="stat-value" id="kpi-rec-session">--</p>
-						<p class="stat-details" id="kpi-rec-session-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-session-record"
-							role="tooltip"
-							data-i18n="ui_apps.tip_session_record"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-finger-streak">
-						<h3 data-i18n="ui_apps.h2_finger_streak"></h3>
-						<p class="stat-value" id="kpi-rec-finger-streak">--</p>
-						<p class="stat-details" id="kpi-rec-finger-streak-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-finger-streak"
-							role="tooltip"
-							data-i18n="ui_apps.tip_finger_streak"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-max-cascade">
-						<h3 data-i18n="ui_apps.h2_max_cascade"></h3>
-						<p class="stat-value" id="kpi-rec-cascade">--</p>
-						<p class="stat-details" id="kpi-rec-cascade-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-max-cascade"
-							role="tooltip"
-							data-i18n="ui_apps.tip_max_cascade"
-						></p>
-					</li>
-					<li class="stat-card" tabindex="0" aria-describedby="tip-record-day">
-						<h3 data-i18n="ui_apps.h2_record_day"></h3>
-						<p class="stat-value" id="kpi-rec-day-chars">--</p>
-						<p class="stat-details" id="kpi-rec-day-chars-detail">--</p>
-						<p
-							class="stat-tip"
-							id="tip-record-day"
-							role="tooltip"
-							data-i18n="ui_apps.tip_record_day"
-						></p>
-					</li>
-				</ul>
-
-				<!-- Top fenêtres (#39) — titres de fenêtre les plus tapés. -->
-				<section class="table-container" style="margin-bottom: 20px">
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color); padding: 0 10px"
-						data-i18n="ui_apps.chart_top_windows"
-					></h3>
-					<table id="top_windows_table">
-						<thead>
-							<tr>
-								<th data-i18n="ui_apps.col_window"></th>
-								<th data-i18n="ui_apps.col_app"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_chars"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_duration"></th>
-							</tr>
-						</thead>
-						<tbody id="top_windows_tbody"></tbody>
-					</table>
+								class="tooltip"
+								data-tip="ui_apps.tip_slowest_recovery"
+							></button>
+						</dt>
+						<dd>
+							<strong id="kpi-tx-recovery-app">—</strong>
+							<small id="kpi-tx-recovery-app-detail"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_layouts"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_layouts"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-tx-layouts">—</strong> <small id="kpi-tx-layouts-detail"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_autorepeat"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_autorepeat"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-tx-autorepeat">—</strong>
+							<small id="kpi-tx-autorepeat-detail"></small>
+						</dd>
+					</div>
+				</dl>
+				<section class="page-card is-half">
+					<h3 data-i18n="ui_apps.chart_time_and_text"></h3>
+					<figure class="answer-drawing is-card" id="time_and_text_chart"></figure>
 				</section>
-
-				<!-- Top sessions (#37) — les plus longues sessions observées par app-jour. -->
-				<section class="table-container" style="margin-bottom: 20px">
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color); padding: 0 10px"
-						data-i18n="ui_apps.chart_top_sessions"
-					></h3>
-					<table id="top_sessions_table">
-						<thead>
-							<tr>
-								<th data-i18n="ui_apps.col_day"></th>
-								<th data-i18n="ui_apps.col_app"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_duration"></th>
-								<th style="text-align: end" data-i18n="ui_typing.lbl_longest_chars"></th>
-							</tr>
-						</thead>
-						<tbody id="top_sessions_tbody"></tbody>
-					</table>
+				<section class="page-card is-half">
+					<h3 data-i18n="ui_apps.chart_speed_by_cat"></h3>
+					<figure class="answer-drawing is-card" id="cpm_by_category_chart"></figure>
 				</section>
-
-				<!-- Top journées (#38) — meilleures journées par caractères, temps focus, bascules. -->
-				<section class="table-container" style="margin-bottom: 20px">
-					<h3
-						style="margin: 0 0 12px 0; font-size: 14px; color: var(--strong-color); padding: 0 10px"
-						data-i18n="ui_apps.chart_top_days"
-					></h3>
-					<table id="top_days_table">
-						<thead>
-							<tr>
-								<th data-i18n="ui_apps.col_day"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_chars"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_focus_time"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_switches"></th>
-								<th style="text-align: end" data-i18n="ui_apps.col_sessions"></th>
-							</tr>
-						</thead>
-						<tbody id="top_days_tbody"></tbody>
-					</table>
+				<section class="page-card">
+					<h3 data-i18n="ui_apps.chart_speed_by_hour"></h3>
+					<figure class="answer-drawing is-card" id="cpm_by_hour_chart"></figure>
 				</section>
 			</section>
-		</main>
-
-		<!-- Drill-down modal: opens on click on an app row in the apps table. -->
-		<div id="app_drilldown_modal" class="app-modal" style="display: none">
 			<section
-				class="app-modal-card"
+				class="page-view subject-yellow"
+				id="view_windows"
+				data-tab="apps"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<section class="page-card">
+					<h3 id="top_windows_table_title" data-i18n="ui_apps.chart_top_windows"></h3>
+					<section class="table-scroll" tabindex="0" aria-labelledby="top_windows_table_title">
+						<table id="top_windows_table">
+							<thead>
+								<tr>
+									<th scope="col" data-i18n="ui_apps.col_window"></th>
+									<th scope="col" data-i18n="ui_apps.col_app"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_chars"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_duration"></th>
+								</tr>
+							</thead>
+							<tbody id="top_windows_tbody"></tbody>
+						</table>
+					</section>
+				</section>
+			</section>
+			<section
+				class="page-view subject-violet"
+				id="view_switches"
+				data-tab="switches"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<dl class="page-card page-facts">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_app_hopping"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_app_hopping"></button>
+						</dt>
+						<dd><strong id="kpi-hopping-rate">—</strong></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_depth"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_depth"></button>
+						</dt>
+						<dd><strong id="kpi-depth-mean">—</strong></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_pivot_app"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_pivot_app"></button>
+						</dt>
+						<dd><strong id="kpi-pivot-app">—</strong> <small id="kpi-pivot-detail"></small></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_focus_latency"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_focus_latency"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-tx-focus-lat">—</strong> <small id="kpi-tx-focus-lat-detail"></small>
+						</dd>
+					</div>
+				</dl>
+				<section class="page-card">
+					<h3 data-i18n="ui_apps.chart_app_switches"></h3>
+					<figure class="is-drawing" id="sankey_container"></figure>
+				</section>
+				<section class="page-card">
+					<h3 id="app_pairs_table_title" data-i18n="ui_apps.chart_top_switch_pairs"></h3>
+					<section class="table-scroll" tabindex="0" aria-labelledby="app_pairs_table_title">
+						<table id="app_pairs_table">
+							<thead>
+								<tr>
+									<th scope="col" data-i18n="ui_apps.col_from"></th>
+									<th scope="col" data-i18n="ui_apps.col_to"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_switches"></th>
+									<th scope="col" class="num" data-i18n="ui_apps.col_share"></th>
+								</tr>
+							</thead>
+							<tbody id="app_pairs_tbody"></tbody>
+						</table>
+					</section>
+				</section>
+			</section>
+			<section
+				class="page-view subject-black"
+				id="view_computer"
+				data-tab="computer"
+				aria-labelledby="answer_title"
+				hidden
+			>
+				<dl class="page-card page-facts">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_locks"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_locks"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-sys-passive">—</strong> <small id="kpi-sys-passive-detail"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_lock_vs_sleep"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_lock_vs_sleep"></button>
+						</dt>
+						<dd><strong id="kpi-sys-lock-vs-sleep">—</strong></dd>
+					</div>
+					<div>
+						<dt data-i18n="ui_apps.h2_unlocks"></dt>
+						<dd><strong id="kpi-unlocks">—</strong></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_night_wakeups"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_night_wakeups"></button>
+						</dt>
+						<dd><strong id="kpi-sys-night">—</strong> <small id="kpi-sys-night-detail"></small></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_keep_awake"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_keep_awake"></button>
+						</dt>
+						<dd><strong id="kpi-sys-awake">—</strong> <small id="kpi-sys-awake-detail"></small></dd>
+					</div>
+				</dl>
+				<dl class="page-card page-facts">
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_battery"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_battery"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-sys-battery">—</strong> <small id="kpi-sys-battery-detail"></small>
+						</dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_muted"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_muted"></button>
+						</dt>
+						<dd><strong id="kpi-sys-mute">—</strong> <small id="kpi-sys-mute-detail"></small></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_wifi_changes"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_wifi_changes"></button>
+						</dt>
+						<dd><strong id="kpi-sys-wifi">—</strong> <small id="kpi-sys-wifi-detail"></small></dd>
+					</div>
+					<div>
+						<dt data-i18n="ui_apps.h2_top_wifi"></dt>
+						<dd><strong id="kpi-wifi">—</strong></dd>
+					</div>
+					<div>
+						<dt>
+							<dfn data-i18n="ui_apps.h2_spaces"></dfn>
+							<button type="button" class="tooltip" data-tip="ui_apps.tip_spaces"></button>
+						</dt>
+						<dd>
+							<strong id="kpi-sys-spaces">—</strong> <small id="kpi-sys-spaces-detail"></small>
+						</dd>
+					</div>
+				</dl>
+			</section>
+		</main>
+		<!-- Drill-down: opens from an application of the table. -->
+		<div id="app_drilldown_modal" class="app-modal" hidden>
+			<section
+				class="app-modal-card subject-yellow"
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="app_modal_title"
@@ -1229,19 +795,17 @@
 					<button
 						type="button"
 						id="app_modal_close"
-						class="app-modal-close"
+						class="filter-btn"
 						onclick="closeAppDrilldown()"
 						data-i18n="ui_apps.btn_close"
 					></button>
 				</header>
-				<ul class="app-modal-tiles" id="app_modal_tiles"></ul>
-				<section class="app-modal-section">
+				<dl class="page-facts" id="app_modal_tiles"></dl>
+				<section>
 					<h3 data-i18n="ui_apps.modal_activity_hour"></h3>
-					<div style="position: relative; height: 160px">
-						<canvas id="app_modal_hourly"></canvas>
-					</div>
+					<figure class="answer-drawing is-card" id="app_modal_hourly"></figure>
 				</section>
-				<div class="app-modal-section app-modal-grid-2">
+				<section class="app-modal-lists" aria-labelledby="app_modal_title">
 					<section>
 						<h3 data-i18n="ui_apps.modal_destinations"></h3>
 						<ul class="modal-list" id="app_modal_dests"></ul>
@@ -1250,8 +814,6 @@
 						<h3 data-i18n="ui_apps.modal_layouts"></h3>
 						<ul class="modal-list" id="app_modal_layouts"></ul>
 					</section>
-				</div>
-				<div class="app-modal-section app-modal-grid-2">
 					<section>
 						<h3 data-i18n="ui_apps.modal_records"></h3>
 						<ul class="modal-list" id="app_modal_records"></ul>
@@ -1260,22 +822,31 @@
 						<h3 data-i18n="ui_apps.modal_hs_ai"></h3>
 						<ul class="modal-list" id="app_modal_assist"></ul>
 					</section>
-				</div>
+				</section>
 			</section>
 		</div>
-
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../metrics_rebuild_banner.js"></script>
 		<script src="../metrics_freshness.js"></script>
 		<script src="../_generated/metrics_general_category_aliases.js"></script>
-		<!-- Load order: helpers (colors/format) → state → main (init+render) → charts → modal -->
+		<!-- Load order: shared parts → helpers → state → cards, charts, answers → modal → main (init and render) -->
 		<script src="../metrics_calendar.js"></script>
 		<script src="../metrics_manifest_keys.js"></script>
+		<script src="../metrics_numbers.js"></script>
+		<script src="../view_drawings.js"></script>
+		<script src="../activity_maps.js"></script>
+		<script src="../answer_drawing.js"></script>
+		<script src="../answer_charts.js"></script>
+		<script src="../card_charts.js"></script>
+		<script src="../metrics_answer_parts.js"></script>
+		<script src="../answer_page.js"></script>
 		<script src="helpers.js"></script>
 		<script src="state.js"></script>
 		<script src="main.js"></script>
+		<script src="cards.js"></script>
 		<script src="charts.js"></script>
+		<script src="answers.js"></script>
 		<script src="modal.js"></script>
 
 		<!--

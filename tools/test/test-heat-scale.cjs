@@ -166,12 +166,12 @@ assert.match(
 );
 assert.match(
 	heatKey,
-	/--keyviz-text: var\(--theme-chart-heat-ink\);/,
+	/--keyviz-text: var\(--la-heat-fill-ink, var\(--theme-chart-heat-ink\)\);/,
 	'a heat key prints in the heat ink'
 );
 assert.match(
 	KEYVIZ_BOARD,
-	/'--la-heat-from': `var\(--theme-chart-heat-\$\{from \+ 1\}\)`,\s*'--la-heat-to': `var\(--theme-chart-heat-\$\{from \+ 2\}\)`/,
+	/`var\(--la-heat-\$\{stop\}, var\(--theme-chart-heat-\$\{stop\}\)\)`;[\s\S]*'--la-heat-from': heatStop\(from \+ 1\),\s*'--la-heat-to': heatStop\(from \+ 2\)/,
 	'heat() picks two adjacent stops of the theme scale'
 );
 for (const selector of ['.la-matrix .la-cell-count', '.la-heat-table .la-cell-count']) {

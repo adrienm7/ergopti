@@ -90,9 +90,14 @@ const locales = Object.fromEntries(
 // follows any change to how the search matches.
 const pickerSource = read(SP, '_shared', 'ui', 'action_picker', 'script.js');
 const matcherSource = pickerSource.match(/^function matches\(actionEntry, q\) \{[\s\S]*?^\}/m);
+const alsoSource = pickerSource.match(/^function alsoCalled\(id\) \{[\s\S]*?^\}/m);
 assert.ok(matcherSource, 'the picker page must define function matches(actionEntry, q)');
+assert.ok(alsoSource, 'the picker page must define function alsoCalled(id)');
 const matcherContext = vm.createContext({});
-vm.runInContext(`${matcherSource[0]}\nthis.matches = matches;`, matcherContext);
+vm.runInContext(
+	`${matcherSource[0]}\n${alsoSource[0]}\nObject.assign(this, { matches });`,
+	matcherContext
+);
 
 /**
  * The ids the picker lists for a query, as the page normalises it.
@@ -104,10 +109,17 @@ vm.runInContext(`${matcherSource[0]}\nthis.matches = matches;`, matcherContext);
 function search(driver, locale, query) {
 	const q = query.trim().toLowerCase().normalize('NFC');
 	const model = models[driver];
+	matcherContext.pageString = (key) => locales[locale][key];
 	return model.sgItems
 		.filter((item) => item.kind === 'action')
 		.filter((item) =>
-			matcherContext.matches({ label: locales[locale][model.actions[item.id].labelKey] }, q)
+			matcherContext.matches(
+				{
+					label: locales[locale][model.actions[item.id].labelKey],
+					id: item.id
+				},
+				q
+			)
 		)
 		.map((item) => item.id);
 }

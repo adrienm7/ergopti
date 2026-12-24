@@ -2818,6 +2818,16 @@ ScriptShortcutAssignedCount() {
 		return Count
 }
 
+; Opens the action picker of one script chord slot, on its assignment of now.
+; @param Slot {String} One of SCRIPT_SHORTCUT_SLOTS.
+; @returns {Any} What the picker returns.
+ScriptShortcutOpenPicker(Slot) {
+		global SCRIPT_SHORTCUT_LABELS, ScriptShortcutAssignments
+		return ShowActionPicker(t(SCRIPT_SHORTCUT_LABELS[Slot]),
+				ScriptShortcutAssignments.Has(Slot) ? ScriptShortcutAssignments[Slot] : "none",
+				(Id) => SetScriptShortcutAction(Slot, Id), false, GestureBindingId("script", Slot))
+}
+
 ; The four slot rows of « Raccourcis de gestion du script », each opening the
 ; shared action picker.
 ; @return {Array} Renderer rows.
@@ -2830,7 +2840,7 @@ ScriptShortcutRows() {
 				SlotLabel := t(SCRIPT_SHORTCUT_LABELS[Slot])
 				Rows.Push(Map(
 					"label",  LabelValue(SlotLabel, CurrentLabel),
-					"action", ((_s, _l) => (*) => ShowActionPicker(_l, ScriptShortcutAssignments.Has(_s) ? ScriptShortcutAssignments[_s] : "none", (Id) => SetScriptShortcutAction(_s, Id), false, GestureBindingId("script", _s)))(Slot, SlotLabel)))
+					"action", ((_s) => (*) => ScriptShortcutOpenPicker(_s))(Slot)))
 		}
 		return Rows
 }

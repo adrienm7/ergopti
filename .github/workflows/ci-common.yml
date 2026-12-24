@@ -443,6 +443,9 @@ jobs:
       - name: Test the metrics dashboards when the system turns dark
         run: npm run test:browser:metrics-live-appearance
 
+      - name: Test the social preview picture
+        run: npm run test:browser:social-preview
+
       - name: Plan both production site targets
         id: site-plan
         run: node tools/ci/site-matrix.cjs plan

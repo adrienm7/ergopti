@@ -18,7 +18,7 @@ separate check (macos-update-identity.cjs).
 
 Verdict, for each published release:
 
-1. its launcher installed the new build after its own two confirmations;
+1. its launcher installed the new build after its own one or two confirmations;
 2. one application remains, under the current name, with an intact signature;
 3. the launcher and its engine of the new build run from there;
 4. a preference of the former application is still there;
@@ -69,7 +69,8 @@ OLDEST_TAG = "v1.1.5"
 ARCHIVES = (CURRENT_BUNDLE + ".zip", FORMER_BUNDLE + ".zip")
 # The menu's update command, under the URL scheme the published bundle declares.
 UPDATE_COMMAND = "{scheme}://updater/check"
-CONFIRMATIONS = 2
+# A version before 1.2.1-dev.7 asks to install, then to restart; later ones ask once.
+CONFIRMATIONS = (1, 2)
 # Above any release, so every published application takes it for an update.
 NEW_VERSION = "99.0.0"
 NEW_BUILD = "999999"
@@ -183,13 +184,12 @@ def create_identity(directory):
         "-config", str(configuration), "-keyout", str(key), "-passout", "env:PROOF_PASSWORD",
         "-out", str(certificate), environment=environment,
     )  # fmt: skip
-    # `security import` reads only this older form of the file.
-    legacy = ["-keypbe", "PBE-SHA1-3DES", "-certpbe", "PBE-SHA1-3DES"]
-    if command("openssl", "version").startswith("OpenSSL 3"):
-        legacy += ["-macalg", "sha1"]
+    # `security import` reads only this older form of the file. The options are
+    # the ones macOS's own LibreSSL and every OpenSSL share.
+    older_form = ["-keypbe", "PBE-SHA1-3DES", "-certpbe", "PBE-SHA1-3DES", "-macalg", "sha1"]
     package = directory / "certificate.p12"
     command(
-        "openssl", "pkcs12", "-export", *legacy, "-name", CERTIFICATE_NAME,
+        "openssl", "pkcs12", "-export", *older_form, "-name", CERTIFICATE_NAME,
         "-inkey", str(key), "-passin", "env:PROOF_PASSWORD", "-in", str(certificate),
         "-passout", "env:PROOF_PASSWORD", "-out", str(package), environment=environment,
     )  # fmt: skip
@@ -418,10 +418,8 @@ def judge(facts):
         One line per failure, empty when the update succeeded.
     """
     failures = []
-    if len(facts["pressed"]) != CONFIRMATIONS:
-        failures.append(
-            f"the published launcher asked {len(facts['pressed'])} times instead of {CONFIRMATIONS}"
-        )
+    if len(facts["pressed"]) not in CONFIRMATIONS:
+        failures.append(f"the published launcher asked {len(facts['pressed'])} times")
     if facts["installed_build"] != facts["expected_build"]:
         failures.append(
             f"the installed build is {facts['installed_build']}, not {facts['expected_build']}"

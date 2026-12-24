@@ -51,6 +51,7 @@ return {
 	"tests.meta.harness.test_helper_assertions",
 	"tests.meta.boot.test_i18n_is_ready_before_the_tray",
 	"tests.meta.architecture.test_keycode_single_source",
+	"tests.meta.architecture.test_c_declarations_agree",
 	"tests.meta.architecture.test_logger_shim_only",
 	"tests.meta.boot.test_metrics_persist_before_shutdown",
 	"tests.meta.architecture.test_no_method_call_on_plain_function",

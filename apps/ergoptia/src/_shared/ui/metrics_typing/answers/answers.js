@@ -123,7 +123,7 @@ function answer_records() {
 		figure: answer_count(best.value),
 		unit: _t('ui_typing.answer.records_unit'),
 		draw: answer_columns(
-			days.map(({ day, value }) => ({ name: answer_date(day), value })),
+			answer_day_points(days),
 			_t('ui_typing.answer.records_chart'),
 			[_t('ui_typing.answer.day'), _t('ui_typing.col_chars')],
 			answer_count,
@@ -339,7 +339,7 @@ function answer_gains() {
 		figure: percent_text((saved / written) * 100),
 		unit: _t('ui_typing.answer.gains_unit'),
 		draw: answer_columns(
-			days.map(({ day, value }) => ({ name: answer_date(day), value })),
+			answer_day_points(days),
 			_t('ui_typing.unit_chars_saved'),
 			[_t('ui_typing.answer.day'), _t('ui_typing.unit_chars_saved')],
 			answer_count,

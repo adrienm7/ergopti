@@ -115,6 +115,9 @@ class Verdict(unittest.TestCase):
     def test_a_complete_update_passes(self):
         self.assertEqual(proof.judge(GOOD), [])
 
+    def test_a_launcher_that_asks_once_passes(self):
+        self.assertEqual(proof.judge({**GOOD, "pressed": GOOD["pressed"][:1]}), [])
+
     def test_every_single_loss_is_reported(self):
         for name, value in {
             "pressed": [],
@@ -144,14 +147,14 @@ class Identity(unittest.TestCase):
             opened = subprocess.run(
                 [
                     "openssl", "pkcs12", "-in", str(identity / "certificate.p12"),
-                    "-passin", f"pass:{password}", "-nokeys", "-legacy",
+                    "-passin", f"pass:{password}", "-nokeys",
                 ],
                 capture_output=True,
                 check=False,
                 text=True,
             )  # fmt: skip
             self.assertIn(proof.CERTIFICATE_NAME, opened.stdout + opened.stderr)
-            self.assertNotIn(b"BEGIN PRIVATE KEY", (identity / "certificate.key").read_bytes())
+            self.assertIn(b"ENCRYPTED", (identity / "certificate.key").read_bytes())
 
 
 if __name__ == "__main__":

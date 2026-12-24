@@ -23,12 +23,7 @@
 // ============================================================
 // ============================================================
 
-/**
- * Returns the translated string for a given i18n key, or the key itself as fallback.
- * Reads from window._i18n_strings populated by the shared i18n loader.
- * @param {string} key - The dotted i18n key (e.g. "ui_typing.day_0").
- * @returns {string} The translated string, or the key if not found.
- */
+/** The words of a locale key (window._i18n_strings, i18n.js), or the key itself. */
 function _t(key) {
 	return (window._i18n_strings && window._i18n_strings[key]) || key;
 }
@@ -349,8 +344,7 @@ function _fill_precision_info() {
 				? `${ms / 60000}\u00a0min`
 				: `${ms / 1000}\u00a0s`;
 	const tip = _t('ui_typing.tooltip_precision_formula').replace('{thresh}', thresh_label);
-	document.getElementById('precision_info').innerHTML =
-		`${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${tip}</small>`;
+	document.getElementById('precision_info').innerHTML = info_help(tip);
 }
 
 /**
@@ -942,21 +936,6 @@ function _render_minute5_precision_chart(pts, color, hourWindow) {
 // =================================================
 // =================================================
 
-// The tints of a drawn cell, from the least to the most (answer_page.css).
-const HEAT_STEPS = 6;
-
-/**
- * The class that tints one cell in the hue of its view.
- * @param {number} value - What the cell counts.
- * @param {number} most - The highest count of the drawing.
- * @returns {string} heat-none, or heat-1 to heat-6. The square root keeps one
- *     exceptional day from flattening the others.
- */
-function heat_step(value, most) {
-	if (!(value > 0)) return 'heat-none';
-	return `heat-${Math.min(HEAT_STEPS, Math.ceil(Math.sqrt(value / most) * HEAT_STEPS))}`;
-}
-
 /**
  * Renders a GitHub-style daily activity calendar : 7 rows (weekdays) × ~53
  * columns (weeks), one cell per day in the rolling last 12 months. Cell
@@ -971,140 +950,37 @@ function _render_activity_calendar() {
 	const container = document.getElementById('activity_calendar_container');
 	if (!container) return;
 
-	const CELL = 12; // cell side in px
-	const GAP = 3; // gap between cells
-	const PAD_TOP = 18; // space for month labels
-	const PAD_LEFT = 28; // space for weekday labels
-	const ROWS = 7; // Mon..Sun
-	const DAYS = METRICS_CALENDAR_YEAR_DAYS; // 52*7 + 1 — covers a full year
-	const today = new Date(metricsLocalDayOrdinal(new Date()));
-	const first_day = shiftMetricsDay(today.getTime(), 1 - DAYS);
-
-	// Build the full date map from the manifest so the calendar shows historical
-	// days even when they're not currently in the filter selection.
-	const date_chars = {};
-	if (window.metrics_manifest) {
-		Object.keys(window.metrics_manifest).forEach((date_str) => {
-			const ordinal = parseDateKey(date_str);
-			if (!(ordinal >= first_day && ordinal <= today.getTime())) return;
-			let total = 0;
-			Object.values(window.metrics_manifest[date_str] || {}).forEach((app) => {
-				total += app.chars || 0;
-			});
-			date_chars[date_str] = total;
-		});
-	}
-	if (app_state.today_live_data) {
-		const today = get_local_date_string();
-		let total = 0;
-		Object.values(app_state.today_live_data).forEach((app) => {
-			total += app.chars || 0;
-		});
-		date_chars[today] = (date_chars[today] || 0) + total;
-	}
-
-	const start = new Date(first_day);
-	// Start the grid on the Monday of `start`'s week so columns align to weeks.
-	const start_dow = (start.getUTCDay() + 6) % 7; // 0 = Mon, 6 = Sun
-	start.setUTCDate(start.getUTCDate() - start_dow);
-
-	// The busiest day, the top of the scale.
-	let max_chars = 0;
-	Object.values(date_chars).forEach((n) => {
-		if (n > max_chars) max_chars = n;
+	// Every day of the manifest, those outside the filter selection included.
+	const by_day = {};
+	const add_day = (date_str, apps) => {
+		const total = Object.values(apps || {}).reduce((sum, app) => sum + (app.chars || 0), 0);
+		by_day[date_str] = (by_day[date_str] || 0) + total;
+	};
+	const last = metricsLocalDayOrdinal(new Date());
+	const first = shiftMetricsDay(last, 1 - METRICS_CALENDAR_YEAR_DAYS);
+	Object.entries(window.metrics_manifest || {}).forEach(([date_str, apps]) => {
+		const day = parseDateKey(date_str);
+		if (day >= first && day <= last) add_day(date_str, apps);
 	});
-	// One formatter for the year's cells: toLocaleDateString() builds one per
-	// call, which took most of the calendar's time.
-	const day_format = new Intl.DateTimeFormat(window._i18n_locale || 'fr', {
-		weekday: 'long',
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
+	if (app_state.today_live_data) add_day(get_local_date_string(), app_state.today_live_data);
 
-	let cells = '';
-	const tips = [];
-	let month_labels = '';
-	let last_month = -1;
-	const cursor = new Date(start);
-	let cell_count = 0;
-	while (cursor <= today) {
-		const dow = (cursor.getUTCDay() + 6) % 7; // 0 = Mon
-		const col = Math.floor(cell_count / ROWS);
-		const x = PAD_LEFT + col * (CELL + GAP);
-		const y = PAD_TOP + dow * (CELL + GAP);
-		const date_str = formatMetricsDateKey(cursor.getTime());
-		const n = date_chars[date_str] || 0;
-		const fill = heat_step(n, max_chars);
-		const tip = `${day_format.format(cursor)} — ${n === 0 ? _t('ui_typing.calendar_no_keystrokes') : format_number(n) + ' ' + _t('ui_typing.calendar_chars')}`;
-		tips.push(tip);
-		cells += `<rect x="${x}" y="${y}" width="${CELL}" height="${CELL}" rx="2" class="${fill}"><title>${tip}</title></rect>`;
-
-		// Month label appears once at the start of each new month
-		if (cursor.getUTCMonth() !== last_month && dow === 0) {
-			const month_short = [
-				_t('ui_typing.calendar_month_0'),
-				_t('ui_typing.calendar_month_1'),
-				_t('ui_typing.calendar_month_2'),
-				_t('ui_typing.calendar_month_3'),
-				_t('ui_typing.calendar_month_4'),
-				_t('ui_typing.calendar_month_5'),
-				_t('ui_typing.calendar_month_6'),
-				_t('ui_typing.calendar_month_7'),
-				_t('ui_typing.calendar_month_8'),
-				_t('ui_typing.calendar_month_9'),
-				_t('ui_typing.calendar_month_10'),
-				_t('ui_typing.calendar_month_11')
-			][cursor.getUTCMonth()];
-			month_labels += `<text x="${x}" y="${PAD_TOP - 6}" font-size="10" fill="var(--text-muted, ${ThemeTokens.color('grey-888')})">${month_short}</text>`;
-			last_month = cursor.getUTCMonth();
-		}
-
-		cursor.setUTCDate(cursor.getUTCDate() + 1);
-		cell_count++;
-	}
-
-	const weekday_labels = [
-		_t('ui_typing.calendar_day_mon'),
-		_t('ui_typing.calendar_day_wed'),
-		_t('ui_typing.calendar_day_fri')
-	]
-		.map(
-			(lbl, i) =>
-				`<text x="0" y="${PAD_TOP + i * 2 * (CELL + GAP) + CELL - 2}" font-size="9" fill="var(--text-muted, ${ThemeTokens.color('grey-888')})">${lbl}</text>`
-		)
-		.join('');
-
-	const total_cols = Math.ceil(cell_count / ROWS);
-	const svg_w = PAD_LEFT + total_cols * (CELL + GAP);
-	const svg_h = PAD_TOP + ROWS * (CELL + GAP);
-
-	let total_chars = 0,
-		active_days = 0;
-	Object.values(date_chars).forEach((n) => {
-		if (n > 0) {
-			total_chars += n;
-			active_days++;
-		}
-	});
-
-	// Each day's words, for the keyboard and a screen reader (MET-16).
-	const values = window.ErgoptiChartValues.markup('activity_calendar_values', tips);
-	container.innerHTML =
-		`<figure class="page-card is-drawing">` +
-		`<figcaption id="activity_calendar_caption">` +
-		`<h3>${_t('ui_typing.calendar_title')} <small>— ${_t('ui_typing.calendar_subtitle')}</small></h3>` +
-		`<p>${active_days} ${_t('ui_typing.calendar_active_days')} · ${format_number(total_chars)} ${_t('ui_typing.calendar_chars')}</p>` +
-		`</figcaption>` +
-		`<svg viewBox="0 0 ${svg_w} ${svg_h}" role="img" aria-labelledby="activity_calendar_caption"${values.attribute} xmlns="http://www.w3.org/2000/svg" >` +
-		weekday_labels +
-		month_labels +
-		cells +
-		`</svg>${values.html}</figure>`;
-	// Where the year is wider than the window, its latest weeks come first.
-	const drawing = container.firstElementChild;
-	if (drawing && document.dir !== 'rtl') drawing.scrollLeft = drawing.scrollWidth;
+	const counts = Object.values(by_day).filter((count) => count > 0);
+	const total = counts.reduce((sum, count) => sum + count, 0);
+	const chars_text = (count) =>
+		count
+			? `${format_number_plain(count)} ${_t('ui_typing.calendar_chars')}`
+			: _t('ui_typing.calendar_no_keystrokes');
+	write_map(
+		container,
+		{
+			id: 'activity_calendar',
+			title: _t('ui_typing.calendar_title'),
+			subtitle: _t('ui_typing.calendar_subtitle'),
+			note: `${counts.length} ${_t('ui_typing.calendar_active_days')} · ${number_text(total)} ${_t('ui_typing.calendar_chars')}`
+		},
+		draw_calendar(by_day, chars_text)
+	);
+	show_latest_weeks(container);
 }
 
 // ===================================================
@@ -1131,7 +1007,6 @@ function _render_hour_weekday_heatmap() {
 
 	// matrix[weekday][hour] = total chars
 	const matrix = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => 0));
-	let max_cell = 0;
 
 	const accumulate_day = (date_str, app_data_map, encodedKeys = false) => {
 		const d = new Date(parseDateKey(date_str));
@@ -1145,7 +1020,6 @@ function _render_hour_weekday_heatmap() {
 				if (isNaN(h)) return;
 				const c = hd.c || 0;
 				matrix[dow][h] += c;
-				if (matrix[dow][h] > max_cell) max_cell = matrix[dow][h];
 			});
 		});
 	};
@@ -1163,64 +1037,22 @@ function _render_hour_weekday_heatmap() {
 		if (today_in_range) accumulate_day(today, app_state.today_live_data);
 	}
 
-	const CELL_W = 22,
-		CELL_H = 18,
-		GAP = 2;
-	const PAD_LEFT = 36,
-		PAD_TOP = 18;
-	const SVG_W = PAD_LEFT + 24 * (CELL_W + GAP) + 4;
-	const SVG_H = PAD_TOP + 7 * (CELL_H + GAP) + 4;
-
-	const days_fr = [
-		_t('ui_typing.heatmap_day_mon'),
-		_t('ui_typing.heatmap_day_tue'),
-		_t('ui_typing.heatmap_day_wed'),
-		_t('ui_typing.heatmap_day_thu'),
-		_t('ui_typing.heatmap_day_fri'),
-		_t('ui_typing.heatmap_day_sat'),
-		_t('ui_typing.heatmap_day_sun')
-	];
-
-	let cells = '';
-	const tips = [];
-	for (let dow = 0; dow < 7; dow++) {
-		for (let h = 0; h < 24; h++) {
-			const x = PAD_LEFT + h * (CELL_W + GAP);
-			const y = PAD_TOP + dow * (CELL_H + GAP);
-			const n = matrix[dow][h];
-			const tip = `${days_fr[dow]} ${String(h).padStart(2, '0')}h — ${n === 0 ? _t('ui_typing.heatmap_hour_no_keystrokes') : format_number(n) + ' ' + _t('ui_typing.heatmap_hour_chars_abbrev')}`;
-			tips.push(tip);
-			cells += `<rect x="${x}" y="${y}" width="${CELL_W}" height="${CELL_H}" rx="2" class="${heat_step(n, max_cell)}"><title>${tip}</title></rect>`;
-		}
-	}
-	const day_labels = days_fr
-		.map(
-			(lbl, i) =>
-				`<text x="0" y="${PAD_TOP + i * (CELL_H + GAP) + CELL_H - 4}" font-size="10" fill="var(--text-muted, ${ThemeTokens.color('grey-888')})">${lbl}</text>`
+	const total = matrix.reduce(
+		(sum, hours) => sum + hours.reduce((part, count) => part + count, 0),
+		0
+	);
+	write_map(
+		container,
+		{
+			id: 'hour_weekday',
+			title: _t('ui_typing.heatmap_hour_title'),
+			subtitle: _t('ui_typing.heatmap_hour_subtitle'),
+			note: `${number_text(total)} ${_t('ui_typing.heatmap_hour_total')}`
+		},
+		draw_week_hours(matrix, (count) =>
+			count
+				? `${format_number_plain(count)} ${_t('ui_typing.heatmap_hour_chars_abbrev')}`
+				: _t('ui_typing.heatmap_hour_no_keystrokes')
 		)
-		.join('');
-	const hour_labels = [];
-	for (let h = 0; h < 24; h += 3) {
-		const x = PAD_LEFT + h * (CELL_W + GAP) + CELL_W / 2;
-		hour_labels.push(
-			`<text x="${x}" y="${PAD_TOP - 6}" font-size="9" fill="var(--text-muted, ${ThemeTokens.color('grey-888')})" text-anchor="middle">${String(h).padStart(2, '0')}h</text>`
-		);
-	}
-
-	let total_chars = 0;
-	for (let i = 0; i < 7; i++) for (let j = 0; j < 24; j++) total_chars += matrix[i][j];
-
-	// Each hour's words, for the keyboard and a screen reader (MET-16).
-	const values = window.ErgoptiChartValues.markup('hour_weekday_values', tips);
-	container.innerHTML =
-		`<figure class="page-card is-drawing">` +
-		`<figcaption id="hour_weekday_caption">` +
-		`<h3>${_t('ui_typing.heatmap_hour_title')} <small>— ${_t('ui_typing.heatmap_hour_subtitle')}</small></h3>` +
-		`<p style="margin:0;font-size:11px;color:var(--text-muted);">${format_number(total_chars)} ${_t('ui_typing.heatmap_hour_total')}</p>` +
-		`</figcaption>` +
-		`<svg viewBox="0 0 ${SVG_W} ${SVG_H}" role="img" aria-labelledby="hour_weekday_caption"${values.attribute} xmlns="http://www.w3.org/2000/svg" >` +
-		day_labels +
-		hour_labels.join('') +
-		cells +
-		`</svg>${values.html}</figure>`;
+	);
 }

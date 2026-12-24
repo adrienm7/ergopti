@@ -37,6 +37,12 @@ The no-drift gate regenerates them and fails on any difference.
     `platform_parity.toml` (`platform_status`, null when none: no badge) and
     the real parity `gaps` the badge links to (`kind`, `path`, `label`,
     `status`, `reason`, `finding`).
+  - `comparisons`: every product of the modules' `competitors.json`, with what
+    each module says of it.
+  - `comparison_translations`: by language, the sentences of `comparisons` a
+    page shows and their translation, from the `competitors.<language>.json`
+    beside each `competitors.json`. The English sentence is the key: a changed
+    sentence without its new translation stops the generator.
   - `counts`: hotstrings, actions and settings (also per OS), layouts, UI and
     hotstring languages, and the test files of each suite.
   - `gaps`: the label keys without English text and the rows restricted

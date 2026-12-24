@@ -513,20 +513,21 @@ end
 --- Obtains the verified bytes of one layout: from the copy shipped with the
 --- app when it is the described file, from the registry otherwise.
 --- deps.bundled_index, deps.read_bundled(relative_path) -> text|nil, deps.transport
---- ({ get, sha256 }). on_done(true, { text, source }) or on_done(false, reason)
---- is called exactly once.
+--- ({ get, sha256 }). on_done(true, { text, source }) or on_done(false, reason,
+--- report) is called exactly once, report being the managed-network report of
+--- an unanswered download (nil otherwise).
 --- @param settings table
 --- @param entry table
 --- @param deps table
 --- @param on_done function
 function M.acquire(settings, entry, deps, on_done)
 	local finished = false
-	local function finish(ok, detail)
+	local function finish(ok, detail, report)
 		if finished then return end
 		finished = true
-		if not ok or entry.extension == nil then on_done(ok, detail) return end
-		Extension.acquire(settings, entry, deps, function(complete, content)
-			if not complete then on_done(false, content) return end
+		if not ok or entry.extension == nil then on_done(ok, detail, report) return end
+		Extension.acquire(settings, entry, deps, function(complete, content, extension_report)
+			if not complete then on_done(false, content, extension_report) return end
 			detail.content = content
 			on_done(true, detail)
 		end)
@@ -552,9 +553,9 @@ function M.acquire(settings, entry, deps, on_done)
 			return
 		end
 	end
-	Registry.fetch_layout(settings, entry, deps.transport, function(ok, detail)
+	Registry.fetch_layout(settings, entry, deps.transport, function(ok, detail, report)
 		if not ok then
-			finish(false, detail)
+			finish(false, detail, report)
 			return
 		end
 		finish(true, { text = detail, source = M.SOURCE_NETWORK })

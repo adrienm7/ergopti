@@ -33,6 +33,11 @@ vs_BuildTools.exe --quiet --wait --add Microsoft.VisualStudio.Component.VC.Tools
   pinned toolset make the bytes reproducible: two checkouts at different paths build
   the same SHA-256.
 
+Without a Windows PC, start the `bench` workflow by hand on a branch with the
+`native_patch` input: `git diff <branch> -- <native sources> <script> | gzip -9n | base64 -w0`.
+The job installs the pinned toolset, gives the tracked DLL again byte for byte to prove
+it, builds the patched source and uploads the DLL and its manifest as `native-dll`.
+
 Any edit of a `.c`, `.h` or `.def` in `native/nav_event_owner/`, of `CMakeLists.txt` or
 of the script changes the fingerprint, so CI fails until the pair is published again.
 Commit the DLL and the manifest with the source change they come from.

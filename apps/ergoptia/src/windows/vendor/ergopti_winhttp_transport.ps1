@@ -135,6 +135,9 @@ function New-ErgoptiWinHttpAttemptEngine {
                     $Metrics.delivered -ne ([IO.FileInfo]::new($InputValue.response_path)).Length) {
                     throw 'Native response accounting was refused.'
                 }
+            } elseif ($Native.RawHeaders -ne '') {
+                # A body cut half way: its headers say which part of the file came.
+                $Metrics.headers = ConvertFrom-RawHeaders $Native.RawHeaders
             }
             return $Metrics
         }

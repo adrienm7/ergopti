@@ -167,6 +167,16 @@ local function source_code(registry, name)
 	return key_code(registry, name)
 end
 
+-- What the file writes on each key of a compiled layer, for the keyboard map
+-- window: the compiled one keeps the chords alone.
+local written_of = setmetatable({}, { __mode = "k" })
+
+--- @param map table A layer of M.load.
+--- @return table written key code -> the value layers.toml binds it to.
+function M.written(map)
+	return written_of[map] or {}
+end
+
 function M.compile(bindings, registry)
 	local layer = {}
 	for source, resolved in pairs(bindings) do
@@ -277,6 +287,7 @@ function M.load(opts)
 		end
 	end
 	local map = invoke(compile, result.layers.nav or {}, ctx.registry)
+	written_of[map] = result.written.nav or {}
 	local observation
 	local complete = type(shared_root) == "string" and type(config_dir) == "string"
 		and #sources == 3 and sources[3].path == result.path

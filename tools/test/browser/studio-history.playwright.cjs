@@ -32,6 +32,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const { shared } = require('../../lib/paths.cjs');
+const { openSheet } = require('./comparer-frame.cjs');
 
 const TYPES = {
 	'.html': 'text/html',
@@ -315,12 +316,8 @@ async function comparer(browser, origin) {
 	);
 	assert.equal(await page.getAttribute('#la-undo', 'aria-disabled'), 'true');
 	assert.equal(await name(page, '#la-undo'), 'Undo');
-	// The weights are under « Settings », a disclosure of the home tab.
-	if ((await page.getAttribute('#la-tab-home', 'aria-selected')) !== 'true')
-		await page.click('#la-tab-home');
-	await page.evaluate(() => {
-		document.querySelector('#la-settings').open = true;
-	});
+	// The weights are in the sheet of the score.
+	await openSheet(page, 'score');
 	const weight = page.locator('.la-weight-list input').first();
 	const original = await weight.inputValue();
 	const changed = String(Number(original) + 3);

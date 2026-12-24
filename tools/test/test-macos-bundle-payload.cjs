@@ -1238,7 +1238,7 @@ try {
 		`${DRIVER_ROOT}/launcher/Package.swift`,
 		`${SHARED_ROOT}/ai/data/validate_api_providers.py`,
 		'locales/fr.json',
-		'img/og_image.jpg',
+		'img/social-preview.png',
 		`${DRIVER_ROOT}/paths.toml`
 	];
 	for (const injected of injections) {

@@ -16,6 +16,7 @@ local Logger = require("core.logger.engine.shim")
 local Modal = require("core.ui.ui.modal")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local TextPrompt = require("core.ui.ui.text_prompt")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
@@ -242,8 +243,10 @@ end
 --- @param bound string The action currently bound ("none" when unbound).
 --- @param binding string The binding the slot dispatches its action under.
 --- @param assign function(option, picked) Transactional assignment; true on commit.
+--- @param ref table|nil The setting, for the windows that open its picker too
+---   (keyboard/engine/setting_editors.lua); nil offers it to none.
 --- @return table Provider rows.
-local function slot_binding_rows(slot_label, bound, binding, assign)
+local function slot_binding_rows(slot_label, bound, binding, assign, ref)
 	if not ManifestMenu then return {} end
 	local function pick() open_action_picker(slot_label, bound, binding, assign) end
 	local function clear() assign("none") end
@@ -256,6 +259,7 @@ local function slot_binding_rows(slot_label, bound, binding, assign)
 	-- A missing late declaration must withdraw the entire slot submenu. The
 	-- renderer may already have translated earlier rows; no picker or write runs.
 	if type(rows) ~= "table" or #rows ~= (bound ~= "none" and 2 or 1) then return {} end
+	if ref ~= nil then SettingEditors.offer(ref, pick) end
 	return rows
 end
 

@@ -1156,6 +1156,26 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 	return (Stroke == "") ? false : _TextSenderSendBatch(Stroke, "key press")
 }
 
+; Presses a chord with its own modifiers only, whatever holds another one: the
+; program must not read Ctrl+Shift+Insert for Ctrl+Insert. A plain Send lifts the
+; modifiers a hand holds, never the ones AutoHotkey pressed itself, such as a
+; tap-hold's Shift; {Blind} followed by symbols lifts those too, and puts them all
+; back after the chord.
+; @param Key {String} AHK key name.
+; @param Mods {Array} The chord's modifiers ("Ctrl", "Shift", "Alt", "Win").
+; @return {Boolean} The sender's verdict.
+TextPressChordAlone(Key, Mods) {
+	Stroke := _TextSenderKeystroke(Mods, Key)
+	if (Stroke == "")
+		return false
+	Lifted := ""
+	for _, Symbol in ["^", "+", "!", "#"] {
+		if !InStr(SubStr(Stroke, 1, InStr(Stroke, "{")), Symbol)
+			Lifted .= Symbol
+	}
+	return _TextSenderSendBatch("{Blind" . Lifted . "}" . Stroke, "modified key press")
+}
+
 ; Emits one plain key press that the CALLER feeds to the hotstring engine itself,
 ; so the send must not also be declared to the buffers: TextPressKey declares an
 ; unmodified key as a caret edit, which empties both buffers, and a trigger fed

@@ -120,6 +120,9 @@ ERGOPTI_AHK_RESULTS_FILE="$(winepath -w "$results" 2>/dev/null)"
 export ERGOPTI_AHK_RESULTS_FILE
 # Wine's own debug channels would interleave with the runner's TAP on stderr.
 export WINEDEBUG="${WINEDEBUG:--all}"
+# Wine starts a menu builder for every shortcut a test creates, and it holds the
+# file open while the test deletes it. Windows has no such process.
+export WINEDLLOVERRIDES="winemenubuilder.exe=;${WINEDLLOVERRIDES:-}"
 # Wine maps Windows file names to Unix ones through the Unix locale. Under C or
 # POSIX a name such as "script space é" fails with "(2) File not found", which
 # turned every Unicode-path test red; Windows itself has no such limit.

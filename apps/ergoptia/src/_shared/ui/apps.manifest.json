@@ -177,6 +177,14 @@
 			"min_height": 560,
 			"vhost": "ergopti.typingtrainer"
 		},
+		"keyboard_map": {
+			"title_key": "keyboard_map.window_title",
+			"width": 1280,
+			"height": 860,
+			"min_width": 640,
+			"min_height": 560,
+			"vhost": "ergopti.keyboardmap"
+		},
 		"layout_manager": {
 			"title_key": "layout_manager.window_title",
 			"width": 720,

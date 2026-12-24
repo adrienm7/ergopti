@@ -547,6 +547,16 @@ entry back on through the same write path (`enable_entry`). macOS publishes the
 settings before the groups load at boot (`init.lua`), otherwise the first load
 ignores the disabled list.
 
+An entry its languages keep out fires again where the sentence is in another one
+(`matcher/sentence_language.lua`, Windows twin `expander/sentence_language.ahk`): two function
+words of French before it, or one right before it, and none of English
+(`function_words.json`, written by hand). It is asked only of an entry that matched and
+is kept out. Measured on the corpus texts (`test_sentence_language_texts.lua`): of
+68,000 English words at risk, one is released, in a French book title; 77 % of the
+French corrections come back. One word further back is not enough: « Las Vegas hotel ».
+A word in capitals is no evidence: « UN operations ». The macOS gate test replays the
+shared `match` cases since 2026-12-24; before, only Windows and Linux did.
+
 ### project-hotstring-application-scope
 
 `hotstrings.disabled_apps` (nothing fires) and `hotstrings.personal_only_apps`

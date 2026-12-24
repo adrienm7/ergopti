@@ -584,6 +584,23 @@ _Stub_OutputHostTitleProbe(Hwnd, Pid) {
 	return Map("Ok", true, "Title", _Stub_OutputHostTitle, "TimedOut", false)
 }
 
+; Runs Fn with the focused window stated, then gives the resolver back as it was:
+; a test of what Copy, Cut or Paste sends states its window, never the machine's.
+; @param Exe {String} Its program, "" for a window nobody can name.
+_Stub_WithOutputHost(Exe, Fn, ClassName := "fixture") {
+	global _OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE
+	Saved := [_OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE]
+	SavedCache := _OUTPUT_HOST_CACHE
+	OutputHostResolverConfigure(() => Exe == "" ? Map("Hwnd", 0, "Pid", 0) : _Stub_OutputHostIdentity(),
+		(*) => Map("Exe", Exe, "Class", ClassName), _Stub_OutputHostTitleProbe)
+	try
+		return Fn.Call()
+	finally {
+		OutputHostResolverConfigure(Saved*)
+		_OUTPUT_HOST_CACHE := SavedCache
+	}
+}
+
 _Stub_SetOutputHost(Exe, Title) {
 	global _Stub_OutputHostExe, _Stub_OutputHostTitle
 	_Stub_OutputHostExe := Exe
@@ -917,7 +934,8 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset, PublishC
 	return _Stub_AppendLogAccept
 }
 
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,
+		&Dropped := false) {
 	global _Stub_FlushBufferCalls, _Stub_FlushBufferMutates
 	global _Stub_FlushBufferDeferred
 	DeferredByActiveFlush := _Stub_FlushBufferDeferred

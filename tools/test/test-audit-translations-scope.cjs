@@ -86,6 +86,14 @@ for (const word of ['legend_title', 'dead_key']) {
 	assert(!unused.has(key), `${key}, built from its select's prefix, must stay alive`);
 }
 
+// A family whose name ends below its last dot (`ui.day_${name}`) is used too: the
+// audit read whole families only, and called every weekday and month dead.
+{
+	const key = ['ui_typing', 'calendar_month_3'].join('.');
+	assert(available.has(key), `${key} is in the catalogue`);
+	assert(!unused.has(key), `${key}, built from its month's number, must stay alive`);
+}
+
 // A key the antivirus site inventory lists is a bundle site, not a reader: a
 // baseline key that inventory names stays unused.
 const avSites = fs.readFileSync(

@@ -25,7 +25,7 @@
 	background: var(--theme-surface);
 	border: 0.0625rem solid var(--theme-separator);
 	border-radius: 0.625rem;
-	border-top: 0.25rem solid var(--la-ngram-colour, var(--theme-accent));
+	border-top: 0.25rem solid var(--la-ngram-colour, var(--la-accent, var(--theme-accent)));
 	/* Its rows fold under a narrow card (section 2). */
 	container-type: inline-size;
 	padding: 0.625rem 0.75rem 0.75rem;
@@ -33,23 +33,23 @@
 
 /* One colour per event, the charts' categorical palette (theme.css). */
 .la-ngram-sfb {
-	--la-ngram-colour: var(--theme-chart-cat-1);
+	--la-ngram-colour: var(--la-mark, var(--theme-chart-cat-1));
 }
 
 .la-ngram-sfs {
-	--la-ngram-colour: var(--theme-chart-cat-2);
+	--la-ngram-colour: var(--la-mark, var(--theme-chart-cat-2));
 }
 
 .la-ngram-lsb {
-	--la-ngram-colour: var(--theme-chart-cat-3);
+	--la-ngram-colour: var(--la-mark, var(--theme-chart-cat-3));
 }
 
 .la-ngram-scissors {
-	--la-ngram-colour: var(--theme-chart-cat-4);
+	--la-ngram-colour: var(--la-mark, var(--theme-chart-cat-4));
 }
 
 .la-ngram-redirect_bad {
-	--la-ngram-colour: var(--theme-chart-cat-5);
+	--la-ngram-colour: var(--la-mark, var(--theme-chart-cat-5));
 }
 
 .la-ngram-title {
@@ -74,7 +74,7 @@
 .la-ngram-list .la-ngram-words {
 	background: transparent;
 	border: 0;
-	color: var(--theme-accent);
+	color: var(--la-accent, var(--theme-accent));
 	cursor: pointer;
 	font: inherit;
 	font-size: 0.85em;
@@ -103,7 +103,7 @@
 	background: transparent;
 	border: 0.0625rem dashed var(--theme-separator);
 	border-radius: 0.5rem;
-	color: var(--theme-accent);
+	color: var(--la-accent, var(--theme-accent));
 	cursor: pointer;
 	font: inherit;
 	font-size: 0.9em;
@@ -124,7 +124,7 @@
 
 .la-ngram-more:hover,
 .la-ngram-more:focus-visible {
-	background: var(--theme-accent-soft);
+	background: var(--la-accent-soft, var(--theme-accent-soft));
 	border-style: solid;
 }
 
@@ -138,7 +138,8 @@
 
 @media (min-width: 68.75em) {
 	.la-ngrams-view {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		/* The board whole, its keys at their full size: a fifteenth column was cut. */
+		grid-template-columns: minmax(0, 44rem) minmax(0, 1fr);
 	}
 
 	.la-ngrams-view .la-ngrams {
@@ -177,8 +178,8 @@
 
 .la-ngram-card .la-ngram:hover,
 .la-ngram-card .la-ngram:focus-visible {
-	background: var(--theme-accent-soft);
-	border-color: var(--theme-accent);
+	background: var(--la-accent-soft, var(--theme-accent-soft));
+	border-color: var(--la-accent, var(--theme-accent));
 }
 
 /* A narrow card (a phone, or larger text): the share goes under the keys
@@ -235,7 +236,7 @@
 /* A key of the n-gram shown on a keyviz board: a thick outline, its order
    (1, 2, 3) in keyviz's corner badge. */
 .la-ngram-key .keyviz-cap {
-	stroke: var(--theme-accent);
+	stroke: var(--la-accent, var(--theme-accent));
 	stroke-width: 0.25rem;
 }
 

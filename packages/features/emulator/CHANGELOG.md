@@ -2,7 +2,6 @@
 
 # @ergopti/emulator
 
-## Unreleased
+## 0.1.0
 
-- Created.
-- Typography while typing: the optional `typography` part and its demo switch.
+- First version: the composer of the web adapters, with type declarations.

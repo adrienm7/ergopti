@@ -2,7 +2,6 @@
 
 # @ergopti/optimizer
 
-## Unreleased
+## 0.1.0
 
-- Created from the Lab's layout_optimizer folder of the app tree.
-- The keys to pin are at least 44 px wide (WCAG 2.5.5).
+- First version: the search, its constraints and its methods as one ES module, with type declarations.

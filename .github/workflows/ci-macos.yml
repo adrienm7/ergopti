@@ -2,7 +2,9 @@
 #
 # macOS lane, strictly sequential: Unit -> Integration -> E2E -> Build ->
 # Install and launch -> Verdict. A failing stage skips every later one, and no
-# stage runs beside another. Native roles stay parallel inside their authored
+# stage runs beside another. A run that publishes nothing builds and launches on
+# Intel; the cells only an Apple silicon Mac can run stand beside its stages, in
+# the apple-* jobs, with a verdict of their own. Native roles stay parallel inside their authored
 # stage matrices; inside E2E, the clean managed Ollama builds run first, in the
 # e2e-ollama-build job that the E2E job needs.
 # Lua unit and stubbed engine E2E tests run on Ubuntu. Every macOS cell names
@@ -10,15 +12,15 @@
 # labels and versions, and each cell's admission refuses a runner of another
 # version): the E2E cells, the cold cell and most launch lots run on macOS 15
 # (Apple silicon macos-15, Intel macos-15-intel); the E2E launcher cell, Build
-# and the last Apple silicon launch lot on macOS 26 (macos-latest; the first two
-# macos-26-intel outside a release). The Swift
+# and the last launch lot on macOS 26 (macos-latest for a release and for Apple
+# silicon, macos-26-intel otherwise). The Swift
 # launcher XCTest classes the Managed Ollama cells run on macOS 15 run again
 # in the launcher cell on macOS 26: that repetition is
 # deliberate cross-version coverage, not duplicated work; do not deduplicate
 # it. Build only builds, packages and signs, after the crash-on-launch smoke
 # test of the release archive that gates the signature. The launch matrix
 # installs the exact uploaded archive over the canonical user-state profile on
-# Apple silicon (macOS 15 and 26) and, for a release, Intel; the macOS 26 lot
+# Apple silicon (macOS 15 and 26) and Intel; the Apple silicon macOS 26 lot
 # and the cold cell each receive the cold MLX bootstrap of an application they
 # build. The verdict checks every expected runner/scenario, cold receipt and commit.
 # Every stage is a job of this workflow, so GitHub renders it in two levels,
@@ -225,6 +227,8 @@ jobs:
     outputs:
       e2e_matrix: ${{ steps.stage-plan.outputs.e2e_matrix }}
       e2e_ollama_build_matrix: ${{ steps.stage-plan.outputs.e2e_ollama_build_matrix }}
+      apple_ollama_build_matrix: ${{ steps.stage-plan.outputs.apple_ollama_build_matrix }}
+      apple_e2e_matrix: ${{ steps.stage-plan.outputs.apple_e2e_matrix }}
       e2e_metadata: ${{ steps.stage-plan.outputs.e2e_metadata }}
     steps:
       - uses: actions/checkout@v4
@@ -306,7 +310,7 @@ jobs:
       MACOS_STAGE_RUNNER: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
       MACOS_STAGE_ARCHITECTURE: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].architecture }}
       MACOS_STAGE_SCENARIO: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].scenario }}
-    steps:
+    steps: &ollama-build-steps
       - uses: actions/checkout@v4
       - name: Download exact prior stage receipts
         uses: actions/download-artifact@v4
@@ -429,7 +433,7 @@ jobs:
       MACOS_STAGE_RUNNER: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
       MACOS_STAGE_ARCHITECTURE: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].architecture }}
       MACOS_STAGE_SCENARIO: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].scenario }}
-    steps:
+    steps: &e2e-steps
       - uses: actions/checkout@v4
       - name: Download exact prior stage receipts
         uses: actions/download-artifact@v4
@@ -2362,14 +2366,14 @@ jobs:
 
   package-macos:
     name: Build (Ergoptia.app, macOS 26)
-    # Runs only after every E2E cell succeeded. It reads this run's jobs and
+    # Runs only after every E2E cell of its stage succeeded. It reads this run's jobs and
     # artifacts for the qualified native inputs and the native qualification
     # receipts those cells uploaded. It builds, packages and signs; the
     # launcher XCTest and the native probes of macOS 26 are the E2E cell
     # "Launcher XCTest and native probes (macOS 26)".
     # Outside a release both run on Intel, which GitHub had when Apple silicon was
     # missing: the application is universal, and the two images have the same macOS
-    # and Xcode (DEV_BUILD_RUNNER of macos-stage-roles.cjs).
+    # and Xcode (host_amd64 of macos-stage-roles.cjs).
     permissions:
       contents: read
       actions: read
@@ -2381,6 +2385,7 @@ jobs:
     outputs:
       scenarios: ${{ steps.profile.outputs.scenarios }}
       testbuild_matrix: ${{ steps.stage-plan.outputs.testbuild_matrix }}
+      apple_launch_matrix: ${{ steps.stage-plan.outputs.apple_launch_matrix }}
       testbuild_metadata: ${{ steps.stage-plan.outputs.testbuild_metadata }}
     env:
       ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
@@ -2518,7 +2523,7 @@ jobs:
       - name: Record actual stage role outcome
         if: always()
         env:
-          MACOS_STAGE_CELL: ${{ format('{{"role":"package-macos","runner":"{0}","architecture":"host","timeout_minutes":45,"scenario":""}}', inputs.release && 'macos-latest' || 'macos-26-intel') }}
+          MACOS_STAGE_CELL: ${{ format('{{"role":"package-macos","runner":"{0}","architecture":"{1}","timeout_minutes":45,"scenario":""}}', inputs.release && 'macos-latest' || 'macos-26-intel', inputs.release && 'host' || 'host_amd64') }}
           MACOS_STAGE_RESULT: ${{ job.status }}
         run: node tools/ci/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
@@ -2548,7 +2553,7 @@ jobs:
       MACOS_STAGE_RUNNER: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}
       MACOS_STAGE_ARCHITECTURE: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].architecture }}
       MACOS_STAGE_SCENARIO: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].scenario }}
-    steps:
+    steps: &launch-steps
       - uses: actions/checkout@v4
       - name: Download exact prior stage receipts
         uses: actions/download-artifact@v4
@@ -3002,6 +3007,81 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  # ======================================================================
+  # Outside a release, the cells only an Apple silicon Mac can run stand beside
+  # the stages: GitHub often has no such Mac, and one missing cell used to hide
+  # Build, every launch and their failures. They run the very steps of the stage
+  # job they left, and hold no stage; « Verdict (Apple silicon) » is theirs, so
+  # that alone turns the run red: GitHub's queue is not a defect of the code
+  # (maintainer, 2026-12-24). On main it stays one.
+  # ======================================================================
+  apple-ollama-build:
+    name: E2E tests
+    continue-on-error: ${{ github.ref_name != 'main' }}
+    needs:
+      - integration-hs
+    if: ${{ !inputs.release }}
+    runs-on: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
+    timeout-minutes: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.integration-hs.outputs.apple_ollama_build_matrix) }}
+    env:
+      MACOS_STAGE_LOT: ${{ matrix.lot }}
+      MACOS_STAGE_METADATA: ${{ needs.integration-hs.outputs.e2e_metadata }}
+      MACOS_STAGE_CELL: ${{ toJSON(fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot]) }}
+      MACOS_STAGE_ROLE: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].role }}
+      MACOS_STAGE_RUNNER: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
+      MACOS_STAGE_ARCHITECTURE: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].architecture }}
+      MACOS_STAGE_SCENARIO: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].scenario }}
+    steps: *ollama-build-steps
+
+  apple-e2e:
+    name: E2E tests
+    continue-on-error: ${{ github.ref_name != 'main' }}
+    permissions:
+      contents: read
+      actions: read
+    needs:
+      - integration-hs
+      - apple-ollama-build
+    runs-on: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
+    timeout-minutes: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}
+    if: ${{ !cancelled() && !inputs.release && needs.integration-hs.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.integration-hs.outputs.apple_e2e_matrix) }}
+    env:
+      MACOS_STAGE_LOT: ${{ matrix.lot }}
+      MACOS_STAGE_METADATA: ${{ needs.integration-hs.outputs.e2e_metadata }}
+      MACOS_STAGE_CELL: ${{ toJSON(fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot]) }}
+      MACOS_STAGE_ROLE: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].role }}
+      MACOS_STAGE_RUNNER: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}
+      MACOS_STAGE_ARCHITECTURE: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].architecture }}
+      MACOS_STAGE_SCENARIO: ${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].scenario }}
+    steps: *e2e-steps
+
+  apple-launch:
+    name: Install and launch
+    continue-on-error: ${{ github.ref_name != 'main' }}
+    needs:
+      - package-macos
+    if: ${{ !inputs.release }}
+    runs-on: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}
+    timeout-minutes: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].timeout_minutes }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.package-macos.outputs.apple_launch_matrix) }}
+    env:
+      MACOS_STAGE_LOT: ${{ matrix.lot }}
+      MACOS_STAGE_METADATA: ${{ needs.package-macos.outputs.testbuild_metadata }}
+      MACOS_STAGE_CELL: ${{ toJSON(fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot]) }}
+      MACOS_STAGE_ROLE: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].role }}
+      MACOS_STAGE_RUNNER: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].runner }}
+      MACOS_STAGE_ARCHITECTURE: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].architecture }}
+      MACOS_STAGE_SCENARIO: ${{ fromJSON(needs.package-macos.outputs.testbuild_metadata)[matrix.lot].scenario }}
+    steps: *launch-steps
+
   macos-ok:
     name: Verdict (All mandatory results)
     needs:
@@ -3050,6 +3130,76 @@ jobs:
           NEEDS: ${{ steps.stage-verdict.outputs.needs }}
           RELEASE: ${{ inputs.release }}
         run: node tools/test/desktop-ci-evidence.cjs verify macos "$RUNNER_TEMP/launch-evidence"
+
+  # The Apple silicon cells of an unpublished run: red when one ran and failed. One
+  # GitHub never started is « not proven »: the job after this one shows it in red
+  # beside a run it does not fail, but on main, where it fails this verdict. The
+  # Intel verdict above waits for none of them.
+  apple-ok:
+    name: Verdict (Apple silicon)
+    permissions:
+      contents: read
+      actions: read
+    needs:
+      - package-macos
+      - apple-ollama-build
+      - apple-e2e
+      - apple-launch
+    if: always() && inputs.tail && !inputs.release
+    runs-on: ubuntu-latest
+    outputs:
+      unproven: ${{ steps.judge.outputs.unproven }}
+    env:
+      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
+      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
+      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
+      ERGOPTI_DEV_RELEASE_TAG: ${{ inputs.tag }}
+      ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Download the stage receipts of this run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: macos-stage-*-${{ github.run_id }}
+          path: ${{ runner.temp }}/macos-stage-inputs
+
+      - name: Download the launch evidence of this run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: launch-gate-ci-*
+          path: ${{ runner.temp }}/launch-evidence
+
+      - name: Download the cold bootstrap evidence of this run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: cold-bootstrap-native-ci-*
+          path: ${{ runner.temp }}/launch-evidence/cold-bootstrap-native
+
+      - name: Judge every Apple silicon cell
+        id: judge
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/ci/macos-apple-verdict.cjs "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/launch-evidence"
+
+  apple-unproven:
+    name: Verdict (Not proven on Apple silicon)
+    continue-on-error: ${{ github.ref_name != 'main' }}
+    needs:
+      - apple-ok
+    if: always() && needs.apple-ok.outputs.unproven != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Name the cells no Apple silicon Mac ran
+        env:
+          UNPROVEN: ${{ needs.apple-ok.outputs.unproven }}
+        run: |
+          echo "::error::Not proven on Apple silicon: $UNPROVEN"
+          exit 1
 
   # The verdict of a run whose changes reach this lane's unit tests alone: the
   # persisted plan must leave the later stages out, and the Unit stage pass. It

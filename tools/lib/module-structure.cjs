@@ -56,6 +56,9 @@ const ROOT_FILES = Object.freeze([
 	'package.json'
 ]);
 
+/** What the site shows of the module in another language, beside its English file. */
+const TRANSLATED_FILE = /^(competitors\.[a-z]{2}\.json|README\.[a-z]{2}\.md)$/;
+
 /** Tool configuration a module root may hold beside the template's files. */
 const TOOL_CONFIG_FILE = /^(tsconfig\.json|[a-z]+\.config\.(js|cjs|mjs|ts))$/;
 
@@ -83,8 +86,15 @@ const ROOT_FOLDERS = Object.freeze([APPS_DIR, 'manifest']);
 /** The path ids of manifest/paths.json whose folders are allowed at the repository root. */
 const ROOT_PATH_IDS = Object.freeze(['agents', 'docs', 'github', 'packages', 'tools']);
 
-/** Tool configuration folders the repository root keeps (hooks, editors, agents, signing). */
-const TOOL_FOLDERS = Object.freeze(['.claude', '.husky', '.signpath', '.vscode', '.zed']);
+/** Tool configuration folders the repository root keeps (changesets, hooks, editors, agents, signing). */
+const TOOL_FOLDERS = Object.freeze([
+	'.changeset',
+	'.claude',
+	'.husky',
+	'.signpath',
+	'.vscode',
+	'.zed'
+]);
 
 /**
  * Lists the direct children of a folder in a file list.
@@ -140,7 +150,10 @@ function checkModule(files, module, problems, independent) {
 	const isCatalog = module.kind === 'catalog';
 	const rootDirs = isCatalog ? ['_generated', ...CATALOG_DIRS, 'locales', 'schema'] : ROOT_DIRS;
 	const rootFiles = isCatalog ? [...ROOT_FILES, ...CATALOG_FILES] : ROOT_FILES;
-	const toolFile = (name) => TOOL_CONFIG_FILE.test(name) || (independent && name === OWN_LOCKFILE);
+	const toolFile = (name) =>
+		TOOL_CONFIG_FILE.test(name) ||
+		TRANSLATED_FILE.test(name) ||
+		(independent && name === OWN_LOCKFILE);
 	const present = checkFolder(files, dir, rootDirs, rootFiles, problems, toolFile);
 	const catalog = isCatalog ? dir : present.has('catalog') ? `${dir}/catalog` : null;
 	if (catalog && catalog !== dir && !files.some((f) => f === `${catalog}/${MODULE_FILE}`))

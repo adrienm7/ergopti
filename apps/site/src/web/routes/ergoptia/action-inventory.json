@@ -126,7 +126,7 @@
 	},
 	{
 		"path": "sg_actions.paste",
-		"labels": { "fr": "⎘ Coller", "en": "⎘ Paste" },
+		"labels": { "fr": "⎀ Coller", "en": "⎀ Paste" },
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
@@ -138,7 +138,7 @@
 	},
 	{
 		"path": "sg_actions.cut",
-		"labels": { "fr": "⎘ Couper", "en": "⎘ Cut" },
+		"labels": { "fr": "✂ Couper", "en": "✂ Cut" },
 		"platforms": { "windows": true, "macos": false, "linux": true },
 		"reasons": {
 			"macos": {
@@ -216,7 +216,7 @@
 	},
 	{
 		"path": "sg_actions.backspace",
-		"labels": { "fr": "⌫ Suppr. arrière", "en": "⌫ Backspace" },
+		"labels": { "fr": "⌫ Retour arrière", "en": "⌫ Backspace" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
@@ -594,13 +594,13 @@
 	},
 	{
 		"path": "sg_actions.word_prev",
-		"labels": { "fr": "W ← Mot précédent", "en": "W ← Previous word" },
+		"labels": { "fr": "↞ Mot précédent", "en": "↞ Previous word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "sg_actions.word_next",
-		"labels": { "fr": "W → Mot suivant", "en": "W → Next word" },
+		"labels": { "fr": "↠ Mot suivant", "en": "↠ Next word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
@@ -678,37 +678,37 @@
 	},
 	{
 		"path": "sg_actions.sel_up",
-		"labels": { "fr": "✎ ↑ Sélection Haut", "en": "✎ ↑ Select Up" },
+		"labels": { "fr": "⬚ ↑ Sélection Haut", "en": "⬚ ↑ Select Up" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "sg_actions.sel_down",
-		"labels": { "fr": "✎ ↓ Sélection Bas", "en": "✎ ↓ Select Down" },
+		"labels": { "fr": "⬚ ↓ Sélection Bas", "en": "⬚ ↓ Select Down" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "sg_actions.sel_left",
-		"labels": { "fr": "✎ ← Sélection Gauche", "en": "✎ ← Select Left" },
+		"labels": { "fr": "⬚ ← Sélection Gauche", "en": "⬚ ← Select Left" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "sg_actions.sel_right",
-		"labels": { "fr": "✎ → Sélection Droite", "en": "✎ → Select Right" },
+		"labels": { "fr": "⬚ → Sélection Droite", "en": "⬚ → Select Right" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "sg_actions.sel_word_prev",
-		"labels": { "fr": "✎ W ← Sél. Mot préc.", "en": "✎ W ← Sel. prev. word" },
+		"labels": { "fr": "⬚ ↞ Sél. Mot préc.", "en": "⬚ ↞ Sel. prev. word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "sg_actions.sel_word_next",
-		"labels": { "fr": "✎ W → Sél. Mot suiv.", "en": "✎ W → Sel. next word" },
+		"labels": { "fr": "⬚ ↠ Sél. Mot suiv.", "en": "⬚ ↠ Sel. next word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
@@ -1117,6 +1117,12 @@
 	{
 		"path": "sg_actions.open_layer_editor",
 		"labels": { "fr": "🧭 Couche de navigation", "en": "🧭 Navigation layer" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.open_keyboard_map",
+		"labels": { "fr": "⌨ Mon clavier", "en": "⌨ My keyboard" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
@@ -1635,7 +1641,7 @@
 	},
 	{
 		"path": "sg_actions.paste_plain",
-		"labels": { "fr": "⎘ Coller sans mise en forme", "en": "⎘ Paste without formatting" },
+		"labels": { "fr": "⎀ Coller sans mise en forme", "en": "⎀ Paste without formatting" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
@@ -2138,7 +2144,7 @@
 	},
 	{
 		"path": "ax_actions.char_sel",
-		"labels": { "fr": "✎ A Sél. Lettres", "en": "✎ A Sel. Characters" },
+		"labels": { "fr": "⬚ A Sél. Lettres", "en": "⬚ A Sel. Characters" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2172,7 +2178,7 @@
 	},
 	{
 		"path": "ax_actions.line_sel",
-		"labels": { "fr": "✎ ↕ Sél. Lignes", "en": "✎ ↕ Sel. Lines" },
+		"labels": { "fr": "⬚ ↕ Sél. Lignes", "en": "⬚ ↕ Sel. Lines" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2189,7 +2195,7 @@
 	},
 	{
 		"path": "ax_actions.words",
-		"labels": { "fr": "W Mots", "en": "W Words" },
+		"labels": { "fr": "↞↠ Mots", "en": "↞↠ Words" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2206,7 +2212,7 @@
 	},
 	{
 		"path": "ax_actions.words_sel",
-		"labels": { "fr": "✎ W Sél. Mots", "en": "✎ W Sel. Words" },
+		"labels": { "fr": "⬚ ↞↠ Sél. Mots", "en": "⬚ ↞↠ Sel. Words" },
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
@@ -2400,49 +2406,49 @@
 	},
 	{
 		"path": "layers.actions.sel_up",
-		"labels": { "fr": "✎ ↑ Sélection Haut", "en": "✎ ↑ Select Up" },
+		"labels": { "fr": "⬚ ↑ Sélection Haut", "en": "⬚ ↑ Select Up" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "layers.actions.sel_down",
-		"labels": { "fr": "✎ ↓ Sélection Bas", "en": "✎ ↓ Select Down" },
+		"labels": { "fr": "⬚ ↓ Sélection Bas", "en": "⬚ ↓ Select Down" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "layers.actions.sel_left",
-		"labels": { "fr": "✎ ← Sélection Gauche", "en": "✎ ← Select Left" },
+		"labels": { "fr": "⬚ ← Sélection Gauche", "en": "⬚ ← Select Left" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "layers.actions.sel_right",
-		"labels": { "fr": "✎ → Sélection Droite", "en": "✎ → Select Right" },
+		"labels": { "fr": "⬚ → Sélection Droite", "en": "⬚ → Select Right" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "layers.actions.word_prev",
-		"labels": { "fr": "W ← Mot précédent", "en": "W ← Previous word" },
+		"labels": { "fr": "↞ Mot précédent", "en": "↞ Previous word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "layers.actions.word_next",
-		"labels": { "fr": "W → Mot suivant", "en": "W → Next word" },
+		"labels": { "fr": "↠ Mot suivant", "en": "↠ Next word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "layers.actions.sel_word_prev",
-		"labels": { "fr": "✎ W ← Sél. Mot préc.", "en": "✎ W ← Sel. prev. word" },
+		"labels": { "fr": "⬚ ↞ Sél. Mot préc.", "en": "⬚ ↞ Sel. prev. word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
 	{
 		"path": "layers.actions.sel_word_next",
-		"labels": { "fr": "✎ W → Sél. Mot suiv.", "en": "✎ W → Sel. next word" },
+		"labels": { "fr": "⬚ ↠ Sél. Mot suiv.", "en": "⬚ ↠ Sel. next word" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
@@ -2550,7 +2556,7 @@
 	},
 	{
 		"path": "layers.actions.backspace",
-		"labels": { "fr": "⌫ Suppr. arrière", "en": "⌫ Backspace" },
+		"labels": { "fr": "⌫ Retour arrière", "en": "⌫ Backspace" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},

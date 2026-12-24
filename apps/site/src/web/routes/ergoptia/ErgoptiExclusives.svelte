@@ -18,6 +18,7 @@ FEATURES & RATIONALE:
 -->
 
 <script>
+	import { resolve } from '$app/paths';
 	import Ergoptia from '#lib/components/Ergoptia.svelte';
 	import SiteKeyboard from '#lib/keyboard/SiteKeyboard.svelte';
 	import KeyboardControls from '#lib/keyboard/controls/KeyboardControls.svelte';
@@ -117,7 +118,7 @@ FEATURES & RATIONALE:
 				{t(
 					'— AZERTY, QWERTY, Bépo… Tout ce qui précède marche sans rien changer à votre clavier. Les fonctionnalités ci-dessous, elles, exploitent les positions exactes des touches de la disposition'
 				)}
-				<a href="./" class="ergo-link">Ergopti</a>{t(
+				<a href={resolve('/ergopti')} class="ergo-link">Ergopti</a>{t(
 					' : adoptez la disposition et Ergoptia les active automatiquement.'
 				)}
 			</p>

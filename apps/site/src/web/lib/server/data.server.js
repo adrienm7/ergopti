@@ -11,8 +11,6 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import vm from 'node:vm';
 import {
 	buildViewModel,
 	getGeometry,
@@ -27,8 +25,9 @@ import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
+import { REFERENCE_CONVENTION, referenceFile } from '../keyboard/referenceLayouts.js';
 import { SITE_GEOMETRY } from '../keyboard/siteGeometry.js';
-import { repoPaths } from './driver-files.server.js';
+import { appText, repoPaths } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
 
 export { content };
@@ -125,11 +124,12 @@ export function betterOn(corpusId, metric, ids) {
 
 /**
  * The measures of every layout on one corpus, best score first.
+ * @param {string|undefined} lang The language of the page's address, none for the default one.
  * @param {string} corpusId The corpus.
  * @param {string[]} metricIds The measures to show after the score.
  * @returns {object} The corpus, its metrics and a row per layout, best values marked.
  */
-export function metricTable(corpusId, metricIds) {
+export function metricTable(lang, corpusId, metricIds) {
 	const corpus = byId(metrics.corpora, corpusId);
 	const shown = metricIds.map((id) => byId(metrics.metrics, id));
 	const complete = corpus.results.filter((result) => !result.incomplete);
@@ -140,10 +140,13 @@ export function metricTable(corpusId, metricIds) {
 	].map((column) => ({ ...column, best: best(column.read, column.better) }));
 	return {
 		id: corpusId,
-		title: corpus.title,
 		licence: corpus.licence,
 		language: corpus.language,
-		metrics: shown.map(({ id, name, unit }) => ({ id, name, unit })),
+		metrics: shown.map(({ id, name, unit }) => ({
+			id,
+			name: appText(name, lang),
+			unit
+		})),
 		rows: [...complete]
 			.sort((a, b) => b.mark - a.mark)
 			.map((result) => ({
@@ -246,14 +249,12 @@ export function homeRow() {
  * @throws {Error} When a resting key of that layout types no character.
  */
 export function referenceHomeRow(id) {
-	// The usual layouts no file of ours holds: a classic script of the layout editor.
-	const composer = repoPaths.abs('editor', 'src', 'common', 'layout_composer');
-	const script = readFileSync(join(composer, 'reference_layouts.js'), 'utf8');
-	const layouts = vm.runInNewContext(`${script}\nLAYOUT_COMPOSER_REFERENCE;`);
+	const text = readFileSync(repoPaths.abs('layouts.reference', referenceFile(id)), 'utf8');
+	const reference = parseKeylayout(text, { convention: REFERENCE_CONVENTION });
 	return HOME_KEYS.map((code) => {
-		const [base] = layouts[id].rows[code];
-		if (typeof base !== 'string') throw new Error(`site data: ${id} types nothing on ${code}`);
-		return base;
+		const { base } = reference.keys[code];
+		if (base?.kind !== 'text') throw new Error(`site data: ${id} types nothing on ${code}`);
+		return base.text;
 	});
 }
 

@@ -46,6 +46,8 @@ _EDOT_Source(Root, LogOpeners := false) {
 		. "global _LogsDir := " . _EDOT_Quote(Root . "\logs\") . "`n"
 		. "global ConfigurationFile := " . _EDOT_Quote(Root . "\config\absent.toml") . "`n"
 		. 'global _AhkSubDir := "autohotkey\", _ALTGR_KANA_FIXUP := false' . "`n"
+		; This child never reloads.
+		. "ReloadTerminalHandoffActive() => false`n"
 	; The logger observes the real constructor journal even before admission.
 	; Whole configuration owners keep this isolated graph faithful and inert.
 	for Vendor in ["Promise.ahk", "ComVar.ahk", "WebView2.ahk"] {

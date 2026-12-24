@@ -246,6 +246,16 @@ _GES_PushStatusRows(Rows, Status) {
 	return true
 }
 
+; Opens the action picker of one gesture slot, on its assignment of now.
+; @param Slot {String}
+; @returns {Any} What the picker returns.
+GestureSlotOpenPicker(Slot) {
+	global GestureAssignments
+	return ShowActionPicker(t("gesture.slots." . Slot),
+		GestureAssignments.Has(Slot) ? GestureAssignments[Slot] : "none",
+		(Id) => SetGestureSlotAction(Slot, Id), false, GestureBindingId("gesture", Slot))
+}
+
 ; One slot row: the slot, the action bound to it, and its availability. A
 ; swipe slot with a mode opens the shared swipe template (change action, mode,
 ; step), as on macOS; a tap slot opens its action picker directly.
@@ -259,9 +269,7 @@ _GES_SlotRow(Slot) {
 		? GestureActionDisplayLabel(CurrentAction, GestureBindingId("gesture", Slot))
 		: t("dialog.action_picker.disabled")
 	ReasonKey := GestureSystemUnavailableReasonKey(Slot)
-	PickAction := ((_s, _l) => (*) => ShowActionPicker(_l,
-		GestureAssignments.Has(_s) ? GestureAssignments[_s] : "none",
-		(Id) => SetGestureSlotAction(_s, Id), false, GestureBindingId("gesture", _s)))(Slot, SlotLabel)
+	PickAction := (*) => GestureSlotOpenPicker(Slot)
 	Row := Map(
 		"label",    LabelValue(SlotLabel, CurrentLabel),
 		"disabled", !GestEnabled || ReasonKey != "")

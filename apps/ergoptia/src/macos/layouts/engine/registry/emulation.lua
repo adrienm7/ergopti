@@ -60,6 +60,7 @@
 --- ==============================================================================
 
 local Emulation = require("layouts.engine.composer.keylayout_emulation")
+local EmulationLevels = require("layouts.engine.composer.emulation_levels")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local SourceEmulation = require("layouts.engine.composer.source_emulation")
 local Settings = require("layouts.engine.emulation.settings")
@@ -709,5 +710,10 @@ function M.start(ports)
 	})
 	return M.reload()
 end
+
+--- What the running emulation types on every key, level by level, for the
+--- keyboard map window (emulation_levels.lua).
+--- @return table|nil levels nil when the emulation is off.
+function M.levels() return _status.active and _session and EmulationLevels.of(_session) or nil end
 
 return M

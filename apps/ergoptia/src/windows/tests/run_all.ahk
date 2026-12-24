@@ -469,6 +469,7 @@ InstallHotstringHooks()
 #Include ../apps/cloner_core.ahk
 #Include ../apps/bundled_apps.ahk
 #Include ../core/network/adapters/info.ahk
+#Include ../core/network/adapters/wifi_probe.ahk
 #Include ../platform/focus/window_manager.ahk
 #Include ../platform/system/control.ahk
 #Include ../shortcuts/adapters/mouse_control.ahk
@@ -1035,6 +1036,8 @@ _LLM_Deps_State := "ready"
 #Include ../layouts/ui/layout_manager/init.ahk
 #Include ../layouts/ui/layout_manager/editor_window.ahk
 #Include ../layouts/ui/typing_trainer_window.ahk
+#Include ../keyboard/engine/keyboard_map.ahk
+#Include ../keyboard/ui/keyboard_map_window.ahk
 #Include ../layouts/ui/layout_manager/composer.ahk
 #Include ../layouts/ui/layout_manager/composer_check.ahk
 #Include ../layouts/ui/layout_manager/source_store.ahk
@@ -1057,6 +1060,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_source_store.ahk
 #Include unit/layouts/engine/registry/test_composer_source.ahk
 #Include unit/layouts/test_typing_trainer_window.ahk
+#Include unit/keyboard/engine/test_keyboard_map.ahk
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
 #Include unit/layouts/engine/registry/test_source_emulation.ahk
 #Include unit/diagnostics/ui/test_network_check.ahk

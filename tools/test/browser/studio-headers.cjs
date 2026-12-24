@@ -30,6 +30,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
+const { openSheet, openTable, openView } = require('./comparer-frame.cjs');
 
 const LANGS = ['fr', 'en'];
 const ACRONYMS = { sfb: 'SFB', sfs: 'SFS', lsb: 'LSB' };
@@ -75,11 +76,8 @@ async function openFromKeyboard(page, key) {
  * key, and a key chosen with Enter keeps the focus through the map's redraw.
  */
 async function checkFingeringKeys(page, lang) {
-	// The settings, fingering included, sit under « Home ».
-	await page.click('#la-tab-home');
-	await page.evaluate(() => {
-		document.getElementById('la-settings').open = true;
-	});
+	// The fingering sits in the keyboard's sheet.
+	await openSheet(page, 'board');
 	const focusedKey = () =>
 		page.evaluate(() => {
 			const map = document.querySelector('#la-fingering .la-fingering-map');
@@ -147,8 +145,8 @@ async function checkHeaders(browser, origin, lang) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=${lang}&corpus=fr_nemolivier`);
-	await page.waitForSelector('#la-table thead th.la-th-metric', { timeout: 120000 });
-	await page.click('#la-tab-overview');
+	await openTable(page);
+	await page.waitForSelector('#la-table thead th.la-th-metric');
 	const headers = await page.$$eval(
 		'#la-table thead th.la-th-metric',
 		(cells, source) => {
@@ -307,7 +305,7 @@ async function checkAnalysersScoring(browser, origin) {
 			held.splice(0).forEach((fn) => setTimeout(fn, 0));
 		};
 	});
-	await page.click('#la-tab-analysers');
+	await openView(page, 'analysers');
 	const info = page.locator('#la-analysers thead .la-info').first();
 	await info.waitFor({ state: 'visible' });
 	const pending = () =>

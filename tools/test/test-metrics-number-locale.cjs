@@ -23,8 +23,8 @@ const vm = require('node:vm');
 const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const NBSP = /[\u00A0\u202F]/g;
 
-/** Loads one page file in a fresh sandbox seeded with `locale`. */
-function load(file, locale) {
+/** Loads page files in a fresh sandbox seeded with `locale`. */
+function load(files, locale) {
 	const context = vm.createContext({
 		document: { addEventListener() {}, getElementById: () => null },
 		escapeHtml: (value) => String(value),
@@ -32,7 +32,8 @@ function load(file, locale) {
 	});
 	context.window = context;
 	context._i18n_locale = locale;
-	vm.runInContext(fs.readFileSync(path.join(UI, file), 'utf8'), context, { filename: file });
+	for (const file of files)
+		vm.runInContext(fs.readFileSync(path.join(UI, file), 'utf8'), context, { filename: file });
 	return context;
 }
 
@@ -44,7 +45,7 @@ const typing = {
 const values = [1234, 12345.5, 1234567, 3400000000, -1234];
 let checks = 0;
 for (const [locale, expected] of Object.entries(typing)) {
-	const page = load('metrics_typing/format.js', locale);
+	const page = load(['metrics_numbers.js', 'metrics_typing/format.js'], locale);
 	values.forEach((value, index) => {
 		assert.equal(
 			page.format_number_plain(value).replace(NBSP, ' '),

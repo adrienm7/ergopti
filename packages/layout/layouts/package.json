@@ -32,6 +32,7 @@
 	"files": [
 		"src",
 		"_generated",
+		"!_generated/reference",
 		"types",
 		"catalog/common",
 		"!catalog/common/*/kbdedit",

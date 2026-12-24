@@ -10,6 +10,8 @@ that every path and npm script a recipe names exists.
 - [Add a language](add-a-language.md): a new locale of the app's interface.
 - [Add a layout](add-a-layout.md): a keyboard layout in the downloadable
   registry.
+- [Change the social preview picture](../../tools/social-preview/README.md): the
+  image shown for a link to the repository or the website.
 - [Publish a package](publish-a-package.md): a module released on npm or PyPI.
 - [Debug a Windows keyboard stall](debug-a-windows-keyboard-stall.md): keys
   that stop answering or lag on Windows.

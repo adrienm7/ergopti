@@ -51,7 +51,7 @@ end
 helpers.describe("layout registry transport (macos, offline-layout-catalogue)", function()
 	helpers.it("classifies the worker's receipt for the catalogue", function()
 		local saved = package.loaded["core.network.adapters.managed_http_worker"]
-		local options, answer
+		local options, answer, corpus
 		package.loaded["core.network.adapters.managed_http_worker"] = {
 			new = function(opts)
 				options = opts
@@ -66,6 +66,8 @@ helpers.describe("layout registry transport (macos, offline-layout-catalogue)", 
 			local Registry = require("layouts.engine.registry.registry")
 			local deps = Registry._default_deps(assert(Registry.settings()))
 			deps.transport.get("https://example.invalid/index.json", {}, 1000, function(...) answer = table.pack(...) end)
+			deps.studio_corpus_text.download("https://example.invalid/a.txt", "/tmp/a", 10,
+				function(...) corpus = table.pack(...) end)
 		end)
 		package.loaded["core.network.adapters.managed_http_worker"] = saved
 		if not ok then error(err, 0) end
@@ -73,6 +75,8 @@ helpers.describe("layout registry transport (macos, offline-layout-catalogue)", 
 		helpers.assert_eq(type(options.classify), "function")
 		helpers.assert_eq(answer[1], 0)
 		helpers.assert_eq(answer[5].kind, "offline", "the classified report reaches the catalogue")
+		helpers.assert_eq(corpus and corpus[1], false)
+		helpers.assert_eq(corpus[3] and corpus[3].kind, "offline", "and the corpus text reader (offline-corpus-text)")
 	end)
 end)
 

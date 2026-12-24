@@ -202,9 +202,11 @@ _KDSC_ShutdownRepairsDebt() {
 		FileAppend("prior", Path, "UTF-8-RAW")
 		AssertThrows(() => KL_AppendDataSqlDurable(Path, "incomplete", 0, 0,
 			_KDSC_MapPartialWrite.Bind(State, Path)))
-		AssertFalse(KL_FlushShutdownReady(0, (*) => true),
+		Reason := ""
+		AssertFalse(KL_FlushShutdownReady(0, (*) => true, &Reason),
 			"an empty journal must not hide unrepaired SQL bytes")
 		AssertEqual("priorincompl", FileRead(Path, "UTF-8"))
+		AssertFalse(KL_FlushRefusalSettles(Reason), "a failed rollback is a debt, not a wait")
 		_KDSC_ReleaseMapping(State)
 		AssertTrue(KL_FlushShutdownReady(0, (*) => true))
 		AssertEqual("prior", FileRead(Path, "UTF-8"),
@@ -224,22 +226,30 @@ Test("keystats: empty shutdown repairs SQL compensation (keystats-sql-repair-deb
 	_KDSC_ShutdownRepairsDebt)
 
 _KDSC_ReentrantWrite(State, Handle, Bytes, ByteCount, &Written) {
-	State.Shutdown := KL_DataSqlShutdownReady()
+	State.Shutdown := KL_FlushShutdownReady(0, (*) => true, &Reason)
+	State.Reason := Reason
+	State.Settled := KL_FlushHandoffSettled()
 	return _FSNativeWrite(Handle, Bytes, ByteCount, &Written)
 }
 
 _KDSC_ActiveAppendRefusesShutdown() {
 	global _KL_SQL_ACTIVE_APPENDS
 	Path := _FSWL_Path()
-	State := {Shutdown: true}
+	State := {Shutdown: true, Reason: "", Settled: true}
+	SavedFlush := Keystats._flush_in_progress
+	Keystats._flush_in_progress := false
 	try {
 		AssertTrue(KL_AppendDataSqlDurable(Path, "complete", 0, 0,
 			_KDSC_ReentrantWrite.Bind(State)))
 		AssertFalse(State.Shutdown, "shutdown must refuse before the active write has a receipt")
+		AssertTrue(KL_FlushRefusalSettles(State.Reason), "an append under way ends by itself: it is no debt")
+		AssertFalse(State.Settled, "the exit waits for the append")
 		AssertEqual("complete", FileRead(Path, "UTF-8"))
 		AssertEqual(0, _KL_SQL_ACTIVE_APPENDS)
+		AssertTrue(KL_FlushHandoffSettled(), "the exit is retried once the append has its receipt")
 		AssertTrue(KL_DataSqlShutdownReady())
 	} finally {
+		Keystats._flush_in_progress := SavedFlush
 		_KDSC_ReleaseOwnedDebt(Path)
 		if FileExist(Path)
 			FileDelete(Path)

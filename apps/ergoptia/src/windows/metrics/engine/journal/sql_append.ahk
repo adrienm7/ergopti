@@ -114,6 +114,13 @@ _KL_RepairDataSqlAppend(Path, FlushFn := 0) {
 	}
 }
 
+; Whether an append or a repair is under way. An exit that interrupted it lets it
+; end first: it resumes only once OnExit has returned.
+KL_DataSqlAppendActive() {
+	global _KL_SQL_ACTIVE_APPENDS
+	return _KL_SQL_ACTIVE_APPENDS > 0
+}
+
 ; Shutdown must repair even when no new SQL batch is waiting. Claim the entire
 ; finite pass so reentrant shutdown cannot acknowledge a half-repaired file.
 KL_DataSqlShutdownReady() {

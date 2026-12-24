@@ -47,6 +47,7 @@ M.APP_BRIDGES = {
 	download_window          = "dl_bridge",
 	emulation_picker         = "emulation_picker_bridge",
 	ergotype                 = "ergotype_bridge",
+	keyboard_map             = "keyboard_map_bridge",
 	error_dialog             = "error_dialog",
 	field_report             = "field_report", -- config-key-literal-ok: a bridge name
 	healthcheck              = "healthcheck",

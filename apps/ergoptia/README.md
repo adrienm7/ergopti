@@ -129,7 +129,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: Runs as a Linux daemon below the display server, so it works under Wayland.
   - Deliberate difference: Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.
   - Deliberate difference: Ergoptia covers Windows and macOS with the same feature set, and adds hotstrings, predictions and metrics.
-  - Deliberate difference: Its Linux driver is still an alpha; keyd is the more proven choice on Linux today.
+  - Deliberate difference: keyd is the more proven choice on Linux today.
 - **[xremap](https://github.com/xremap/xremap)**, compared with xremap v0.16.6 (git tag) on 2026-12-21 (Linux; open-source, free).
   - An application-aware remapper for Linux.
   - [Multi-purpose key reference](https://github.com/xremap/xremap/blob/master/doc/reference_multipurpose_key.md): Decision phases and interrupts

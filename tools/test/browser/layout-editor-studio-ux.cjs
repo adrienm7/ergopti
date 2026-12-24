@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
+const { openTable, openView } = require('./comparer-frame.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const KEYLAYOUT = path.join(
@@ -161,8 +162,8 @@ async function exerciseOneInfoPerRow(browser, origin) {
 	await page.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier&layouts=ergopti,azerty&details=ergopti&versus=azerty`
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
-	await page.click('#la-tab-details');
+	await openTable(page);
+	await openView(page, 'figures');
 	await page.waitForSelector('#la-metrics tbody tr');
 	const rows = await infoPerRow(page, '#la-metrics tbody');
 	assert.ok(rows.length >= 20, `all measures: ${rows.length} rows`);
@@ -445,7 +446,7 @@ async function exerciseShareLinkLayouts(browser, origin) {
 	await page.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier&layouts=ergopti,azerty`
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	await page.evaluate(() => {
 		const azerty = window.LAYOUT_ANALYSIS.libraryLayouts().find((l) => l.id === 'azerty');
 		const rows = Object.assign({}, azerty.rows, { KeyQ: azerty.rows.KeyW, KeyW: azerty.rows.KeyQ });
@@ -509,7 +510,7 @@ async function exerciseShareLinkLayouts(browser, origin) {
 			refusal.includes(EN['layout_analysis.formats.refused.link_damaged'].split(' (')[0]),
 		`a damaged link is refused in words: ${refusal}`
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	assert.deepEqual(errors, []);
 	await context.close();
 }
@@ -561,14 +562,12 @@ async function exerciseWorstNgrams(browser, origin) {
 	await comparer.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier&layouts=ergopti,azerty&details=azerty`
 	);
-	// A link that names a detailed layout opens « One layout »: back to the overview.
-	await comparer.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
-	await comparer.click('#la-tab-overview');
+	await openView(comparer, 'chains');
 	await comparer.waitForSelector('#la-ngrams-list .la-ngram-sfb .la-ngram');
 	assert.match(await comparer.textContent('#la-ngrams-caption'), /AZERTY/, 'the detailed layout');
 	await comparer.locator('#la-ngrams-list .la-ngram-sfb .la-ngram').first().focus();
 	const onBoard = await outlined(comparer, '#la-ngrams-board');
-	assert.equal(onBoard.length, 2, `the overview's board outlines the pair: ${onBoard}`);
+	assert.equal(onBoard.length, 2, `the board outlines the pair: ${onBoard}`);
 	// Each row ends with its « Corpus words » button (dab055a9a67): Tab reaches
 	// it, then the next pair.
 	await comparer.keyboard.press('Tab');
@@ -764,7 +763,7 @@ async function exerciseBoardImage(browser, origin) {
 	await comparer.waitForSelector('#la-heatmap svg.keyviz [data-key-id]');
 	const heat = await downloadOf(comparer, '#la-heatmap-image-svg');
 	assert.match(heat.name, /^ergopti-heatmap-.+\.svg$/, heat.name);
-	await comparer.click('#la-tab-heatmaps');
+	await openView(comparer, 'heatmaps');
 	await comparer.waitForSelector('.la-heat-card .la-image-save');
 	const card = await downloadOf(comparer, '.la-heat-card [id$="-png"]');
 	pngSize(card.bytes);

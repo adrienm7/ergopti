@@ -56,6 +56,12 @@ local function fixture(body, world)
 		regenerate = function() seen.regenerated = seen.regenerated + 1 end,
 		get_lone_modifier_tap_max_ms = function() error("asked the keyboard module before its init") end,
 	})
+	replace("keyboard.engine.capsword_reports", {
+		running = function() return world.capsword ~= false end,
+		action = function(action) seen.told = (seen.told or "") .. " action:" .. action end,
+		key = function() seen.told = (seen.told or "") .. " key" end,
+		chord = function(modifiers) seen.told = (seen.told or "") .. " chord:" .. table.concat(modifiers, "+") end,
+	})
 	replace("core.timing.engine.deferred_work", { after = function(delay, fn, label)
 		assert(type(label) == "string" and label ~= "", "deferred work names its owner")
 		seen.queue[#seen.queue + 1] = { at = seen.now + delay * 1000, fn = fn }
@@ -103,6 +109,59 @@ local function press_both(Sequences, seen, at, between)
 	seen.advance(at + 110)
 	Sequences.on_flags_changed(59, {})
 end
+
+--- A keyDown event of the test layout, as the keymap tap hands it.
+local function event(Sequences, keycode, flags)
+	local saved = hs.keycodes.map
+	hs.keycodes.map = MAP
+	local consumed = Sequences.on_event({ getFlags = function() return flags or {} end,
+		getProperty = function() return 0 end }, keycode)
+	hs.keycodes.map = saved
+	return consumed
+end
+
+helpers.describe("shortcut sequences: macOS adapter: what CapsWord is told (capsword-sequences)", function()
+	helpers.it("(capsword-sequences) the action, never the swallowed steps", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "ctrl_backspace"\n')
+		helpers.assert_eq(event(Sequences, KEY_K, { cmd = true }), true)
+		helpers.assert_eq(event(Sequences, KEY_S), true)
+		helpers.assert_eq(seen.told, nil, "both keys were swallowed")
+		seen.advance(1100)
+		helpers.assert_eq(seen.executed[1], "ctrl_backspace@sequence__seq-primary_k-s")
+		helpers.assert_eq(seen.told, " action:ctrl_backspace", "told before its action runs")
+		restore()
+	end)
+
+	helpers.it("(capsword-sequences) the key it lets through once, and only the ones it had to decide", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "copy"\n')
+		helpers.assert_eq(event(Sequences, KEY_K, { ctrl = true }), false, "Ctrl+K starts nothing")
+		helpers.assert_eq(seen.told, " key")
+		helpers.assert_eq(event(Sequences, KEY_C, { cmd = true }), false)
+		helpers.assert_eq(seen.told, " key", "the watcher judges Cmd+C itself")
+		local hs_map = hs.keycodes.map
+		hs.keycodes.map = MAP
+		helpers.assert_eq(Sequences.decides(KEY_K, { cmd = true }), true)
+		helpers.assert_eq(Sequences.decides(KEY_C, { cmd = true }), false)
+		hs.keycodes.map = hs_map
+		restore()
+	end)
+
+	helpers.it("(capsword-sequences) nothing is told of a key while no CapsWord runs", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "copy"\n', { capsword = false })
+		event(Sequences, KEY_K, { ctrl = true })
+		helpers.assert_eq(seen.told, nil)
+		restore()
+	end)
+
+	helpers.it("(capsword-sequences) a swallowed first press that is replayed", function()
+		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-primary_c" = { action = "copy", swallow = true }\n')
+		helpers.assert_eq(event(Sequences, KEY_C, { cmd = true }), true)
+		seen.advance(5000)
+		helpers.assert_eq(seen.pressed, { "cmd+c" })
+		helpers.assert_eq(seen.told, " chord:cmd")
+		restore()
+	end)
+end)
 
 helpers.describe("shortcut sequences: macOS adapter: chords and sequences", function()
 	helpers.it("(sequences-macos) reads the lone-tap window from config.toml, not from the keyboard module", function()

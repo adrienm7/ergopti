@@ -295,7 +295,8 @@ _MAD_Eval(Script) {
 
 _MAD_Row() {
 	global _MAD
-	return _MAD_Eval('(function(){const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
+	; The table of the applications is drawn once its tab is open.
+	return _MAD_Eval('(function(){document.querySelector("[data-tab-of=apps]").click();const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
 		. JsonStringLiteral(_MAD.App) . ');return r?{name:r.querySelector(".app-name-cell").textContent,category:r.querySelector(".app-cat-cell").textContent}:null})()')
 }
 
@@ -389,7 +390,7 @@ _MAD_RunDom(Action) {
 		_MVSP_Require(_MAD_Eval('(function(){const b=document.getElementById("btn-add-app");if(!b||!b.getClientRects().length)return false;b.click();return true})()'),
 			"The actual visible Apps button must be clicked through the DOM.")
 	} else {
-		_MVSP_Require(_MAD_Eval('(function(){document.querySelector("[data-tab-target=apps]").click();const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
+		_MVSP_Require(_MAD_Eval('(function(){document.querySelector("[data-tab-of=apps]").click();const r=[...document.querySelectorAll("#apps-tbody tr")].find(x=>x.querySelector(".app-name-cell .app-name-btn")?.textContent==='
 			. JsonStringLiteral(_MAD.App) . ');const c=r?.querySelector(".app-cat-cell .app-cat-btn");if(!c)return false;c.scrollIntoView({block:"center",inline:"center"});const b=c.getBoundingClientRect();if(b.width<=0||b.height<=0||b.top<0||b.bottom>innerHeight)return false;c.click();return true})()'),
 			"The actual visible category cell must emit its own edit action.")
 	}

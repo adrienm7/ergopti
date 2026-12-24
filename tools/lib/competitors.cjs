@@ -572,6 +572,7 @@ module.exports = Object.freeze({
 	EXTRA_MODULE_DIRS,
 	INTERNAL_MODULES,
 	PLATFORM_NAMES,
+	resolveText,
 	validateFile,
 	validateCompetitors,
 	loadCompetitors,

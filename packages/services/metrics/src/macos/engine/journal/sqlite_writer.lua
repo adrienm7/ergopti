@@ -44,7 +44,10 @@ local TextCipher = require("metrics.engine.privacy.text_cipher")
 -- Statement shapes for the at-rest migration (section 8). Shared with Linux so
 -- the two drivers cannot drift on which columns a conversion may rewrite.
 local Migration  = require("metrics.engine.privacy.text_migration_core")
+local NetworkName = require("metrics.engine.privacy.network_name")
+local Crypto = require("core.crypto.crypto")
 local MediaStore = require("metrics.engine.media.store")
+local Literal = require("core.fs.engine.sqlite.literal")
 local LOG    = "keystats.sqlite_writer"
 
 
@@ -678,6 +681,9 @@ function _builders.system(e, id, action_override)
 			meta[k] = v
 		end
 	end
+	-- today.log may still hold a line of an earlier version, with a readable name.
+	local hashed = NetworkName.scrub(meta, Crypto.sha256)
+	if hashed then meta = hashed else meta[NetworkName.FIELD] = nil end
 	return Queries.render("events.system", "native", {
 		device_id = tostring(_device_id), id = id,
 		ts = _utc_ts(e), date = e.timestamp:sub(1, 10), utc_offset_min = _utc_offset(e),
@@ -1016,6 +1022,46 @@ function M.clear_rich_text(device_id)
 		return false
 	end
 	return true
+end
+
+--- Changes the stored fields of every event of one action, in one transaction.
+--- @param action string The events_system.action to change.
+--- @param convert function fn(metadata_json) -> string|nil, reason: the text to
+---   store instead, nil to leave the row; a reason refuses the whole change.
+--- @param target table { path = string|nil: a database file other than the cache,
+---   skipped when absent; record = table|nil: { key, value } of the meta row written with it }
+--- @return integer|nil changed Rows changed, nil when nothing was.
+function M.replace_event_metadata(action, convert, target)
+	local db = _db
+	if target.path then
+		if fs.attributes(target.path) == nil then return 0 end
+		db = sqlite3.open(target.path)
+	end
+	if not db then return nil end
+	local function run(sql) return db:exec(sql) == sqlite3.OK end
+	local changed, begun = 0, false
+	local done = pcall(function()
+		assert(run(Migration.SECURE_DELETE_SQL))
+		assert(run("BEGIN IMMEDIATE;"))
+		begun = true
+		local rows = {}
+		for row in db:nrows("SELECT rowid AS position, metadata_json FROM events_system WHERE action='"
+			.. Literal.escape(action) .. "' AND metadata_json IS NOT NULL;") do rows[#rows + 1] = row end
+		for _, row in ipairs(rows) do
+			local text, reason = convert(row.metadata_json)
+			assert(reason == nil)
+			if text then
+				assert(run(string.format("UPDATE events_system SET metadata_json='%s' WHERE rowid=%d;",
+					Literal.escape(text), row.position)))
+				changed = changed + 1
+			end
+		end
+		if target.record then assert(run(Queries.render("meta.set", "native", target.record))) end
+		assert(run("COMMIT;"))
+	end)
+	if not done and begun then pcall(run, "ROLLBACK;") end
+	if target.path then pcall(db.close, db) end
+	return done and changed or nil
 end
 
 --- Reads one meta key. The migration stores its resume cursor there so a restart

@@ -615,17 +615,21 @@ local function default_deps(settings)
 			download = function(url, path, max_bytes, done)
 				-- A refused dispatch may also answer its callback: done runs once.
 				local answered = false
-				local function answer(ok, detail)
+				local function answer(ok, detail, report)
 					if answered then return end
 					answered = true
-					done(ok, detail)
+					done(ok, detail, report)
 				end
 				local dispatched = HttpClient.download(url, {}, path, { timeout_ms = settings.timeout_ms,
-					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true }, function(result)
+					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true,
+					-- The corpus reader names a missing network from the report below
+					failure_log_level = "info" }, function(result)
 					if type(result) == "table" and result.ok == true then
 						answer(true, nil)
 					else
-						answer(false, type(result) == "table" and tostring(result.error) or "the request failed")
+						local answered_result = type(result) == "table" and result or { error = "the request failed" }
+						answer(false, tostring(answered_result.error), NetworkFailure.report(network_contract,
+							answered_result.failure_receipt, Logger, LOG, "corpus text"))
 					end
 				end)
 				if dispatched ~= true then answer(false, "the download was not dispatched") end
@@ -1029,10 +1033,10 @@ function M.install(id, on_done, deps)
 		return false
 	end
 	if not acquire_slot(id, "install", on_done) then return false end
-	local function finish(ok, code_or_detail, detail)
+	local function finish(ok, code_or_detail, detail, network_kind)
 		if not current(epoch) then return end
 		_busy = nil
-		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true)
+		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true, network_kind)
 		if ok then on_done(true, code_or_detail) else on_done(false, code_or_detail, detail, user_message(deps, code_or_detail)) end
 	end
 	Logger.start(LOG, "Installing the '%s' layout…", id)
@@ -1046,7 +1050,8 @@ function M.install(id, on_done, deps)
 	M.refresh(function(outcome)
 		if not current(epoch) then return end
 		if not outcome.index then
-			finish(false, M.FAILURE_DOWNLOAD, outcome.error and outcome.error.detail or "no registry index")
+			local problem = outcome.error or { detail = "no registry index" }
+			finish(false, M.FAILURE_DOWNLOAD, problem.detail, problem.kind)
 			return
 		end
 		local entry = Registry.find_entry(outcome.index, id)
@@ -1068,10 +1073,10 @@ function M.install(id, on_done, deps)
 				return type(deps.bundled_dir) == "string" and deps.read(deps.bundled_dir .. rel) or nil
 			end,
 			transport = deps.transport,
-		}, function(ok, detail)
+		}, function(ok, detail, report)
 			if not current(epoch) then return end
 			if not ok then
-				finish(false, M.FAILURE_DOWNLOAD, detail)
+				finish(false, M.FAILURE_DOWNLOAD, detail, type(report) == "table" and report.kind or nil)
 				return
 			end
 			if entry.extension ~= nil then

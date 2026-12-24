@@ -142,7 +142,8 @@ const INVENTORY = {
 	'KL.ContextRefresh': 'the keystats focus projection every 250 ms',
 	'Process.FocusPoll': 'the process lifecycle poll every 250 ms (foreground process and title)',
 	'KL.NetWifi':
-		'the 15 s Wi-Fi poll of the metrics (WlanOpenHandle, an RPC to the WLAN service): stalls 15 s apart with no segment in the field log of 2026-12-17',
+		'the 15 s Wi-Fi poll of the metrics: it asks the native thread for a read (the WLAN calls held this thread, stalls 15 s apart in the field log of 2026-12-17)',
+	'KL.NetWifiCollect': 'the metrics taking what the native Wi-Fi thread found',
 	'KL.NetReach': 'the 30 s internet reachability poll of the metrics',
 	'KL.NetVpn': 'the 20 s VPN adapter poll of the metrics',
 	'KL.Sensors': 'the one-minute system sensor snapshot of the metrics',

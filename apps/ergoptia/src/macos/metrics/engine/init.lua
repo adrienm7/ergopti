@@ -2600,6 +2600,7 @@ function M.start(script_control)
 		-- No deferred rebuild dance is needed at boot — the ingest tick will
 		-- catch up on any today.log entries written by a previous keystats
 		-- session that did not get flushed before exit.
+		require("metrics.engine.privacy.network_name_cleanup").start()
 		return true
 	end, physical_lifecycle_snapshot)
 end

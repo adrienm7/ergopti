@@ -165,15 +165,23 @@ local function new_factory(ports, private_adopter)
 		end
 
 		-- Initial and relay attempts share one original deadline. A caller must
-		-- separately admit policy; reset never grants retry after delivered bytes.
+		-- separately admit policy. An attempt starts at its base: the bytes the
+		-- file keeps from an interrupted transfer ("resume"), 0 otherwise.
+		local TRUNCATING = { redirect = true, rewind = true, restart = true }
+		local function base_after(disposition)
+			if not attempt or disposition == nil or disposition == "restart" then return 0 end
+			if disposition == "resume" then return attempt.bytes end
+			return attempt.base
+		end
 		local function begin_attempt(previous, previous_producer, disposition, final_native_admit)
 			if acquiring or beginning or sealed then return nil end
-			if disposition ~= nil and (disposition ~= "relay" and disposition ~= "redirect"
+			if disposition ~= nil and (disposition ~= "relay" and disposition ~= "resume" and not TRUNCATING[disposition]
 				or not attempt or not rawequal(previous_producer, attempt.producer)
 				or type(final_native_admit) ~= "function") then return nil end
 			local predecessor = attempt
 			beginning = true
-			if (attempt and (not rawequal(previous, attempt.public) or (disposition ~= "redirect" and attempt.bytes ~= 0)
+			if (attempt and (not rawequal(previous, attempt.public) or (not TRUNCATING[disposition]
+				and disposition ~= "resume" and attempt.bytes ~= attempt.base)
 				or attempt.failed or not producer_settled(attempt)))
 				or (not attempt and previous ~= nil) or not admitted() then
 				beginning = false
@@ -190,10 +198,11 @@ local function new_factory(ports, private_adopter)
 			end
 			if attempt ~= predecessor or retired or sealed or descriptor ~= "open" then beginning = false; return nil end
 			sequence = sequence + 1
-			local item = { public = {}, sequence = sequence, bytes = 0, pending = nil,
+			local base = base_after(disposition)
+			local item = { public = {}, sequence = sequence, base = base, bytes = base, pending = nil,
 				eof = false, starting = true, failed = false, producer = nil }
 			attempt = item -- Block reentrant successor before truncate/probes.
-			local called, ack, err = pcall(ports.truncate, fd)
+			local called, ack, err = pcall(ports.truncate, fd, base)
 			item.starting = false
 			beginning = false
 			if not called or ack ~= true then
@@ -364,6 +373,9 @@ local function new_factory(ports, private_adopter)
 		function lease:write_pending(ticket)
 			if not attempt or not rawequal(attempt.public, ticket) then return nil end
 			return attempt.pending ~= nil
+		end
+		function lease:base(ticket)
+			return attempt and rawequal(attempt.public, ticket) and attempt.base or nil
 		end
 		function lease:bytes(ticket)
 			return attempt and rawequal(attempt.public, ticket) and attempt.bytes or nil
@@ -570,8 +582,8 @@ local function native_ports()
 			if fd < 0 then return nil, errno() end
 			return tonumber(fd)
 		end,
-		truncate = function(fd)
-			if ffi.C.ftruncate(fd, 0) ~= 0 then return false, errno() end
+		truncate = function(fd, length)
+			if ffi.C.ftruncate(fd, length) ~= 0 then return false, errno() end
 			return true
 		end,
 		write = function(fd, chunk, offset, callback)

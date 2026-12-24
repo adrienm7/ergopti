@@ -589,6 +589,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-network-connections-document.cjs"],
 			"repro": "node tools/test/test-network-connections-document.cjs"
+		},
+		{
+			"id": "js-windows-download-resume",
+			"ordinal": 953,
+			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-download-resume.cjs"],
+			"repro": "npm run test:windows-download-resume"
 		}
 	]
 }

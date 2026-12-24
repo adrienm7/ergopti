@@ -239,7 +239,7 @@ local function build_ffi_backend()
 	end
 
 	local ok_cdef, cdef_err = pcall(ffi.cdef, [[
-		int open(const char *pathname, int flags);
+		int open(const char *pathname, int flags, ...);
 		int close(int fd);
 		int ioctl(int fd, unsigned long request, ...);
 		long read(int fd, void *buf, unsigned long count);

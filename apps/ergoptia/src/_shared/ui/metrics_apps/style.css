@@ -1,69 +1,24 @@
-/* ui/metrics_apps/style.css */
+/* _shared/ui/metrics_apps/style.css */
 
 /* =========================================================================== */
-/* Apps Time UI Styles.                                                        */
-/* */
-/* Dynamic Light/Dark mode, grid layouts, and unified metric look.             */
+/* The screen-time window: what its pages own beside the shared frame          */
+/* (answer_page.css), loaded after this file.                                  */
 /* =========================================================================== */
 
-/* =================================== */
-/* =================================== */
-/* ======= 1/ Variables & Base ======= */
-/* =================================== */
-/* =================================== */
+/* ============================== */
+/* ============================== */
+/* ======= 1/ The window ======== */
+/* ============================== */
+/* ============================== */
 
 :root {
-	--bg-color: var(--theme-metrics-bg);
-	--panel-bg: var(--theme-metrics-panel);
-	--text-color: var(--theme-metrics-text);
-	--text-muted: var(--theme-metrics-text-muted);
-	--accent: var(--theme-accent);
-	--border: var(--theme-metrics-border);
-	--th-bg: var(--theme-metrics-th-bg);
-	--th-hover: var(--theme-metrics-th-hover);
-	--td-hover: var(--theme-metrics-td-hover);
-
-	--filter-bg: var(--bg-color);
-	--filter-text: var(--text-muted);
-	--filter-hover: var(--th-hover);
-
-	/* Each card wears one hue of the scale (web_theme_scale.toml, categories):
-	   the series paints its tint and edge, the ink its heading at 7:1, the
-	   vivid title its large figure at 4.5:1. */
-	--card-veil: 0.05;
-	--card-edge-veil: 0.5;
-	--hs-bg: rgba(var(--scale-red-series-rgb), var(--card-veil));
-	--llm-bg: rgba(var(--scale-purple-series-rgb), var(--card-veil));
-	--global-bg: rgba(var(--scale-orange-series-rgb), var(--card-veil));
-	--hs-border: rgba(var(--scale-red-series-rgb), var(--card-edge-veil));
-	--llm-border: rgba(var(--scale-purple-series-rgb), var(--card-edge-veil));
-	--global-border: rgba(var(--scale-orange-series-rgb), var(--card-edge-veil));
-
-	--strong-color: var(--theme-metrics-strong);
-	/* The chart cards' ground: a stronger veil turned the light page grey and
-	   held their headings at 6.4:1 (WCAG 1.4.6 asks for 7:1). */
-	--chart-panel: rgba(var(--scale-text-rgb), 0.04);
-
-	/* The productivity score */
-	--score-pos-color: var(--scale-green-title);
-	--score-neg-color: var(--scale-red-title);
-	--score-neutral-color: var(--text-muted);
-	--score-pos-bg: rgba(var(--scale-green-series-rgb), 0.08);
-	--score-neg-bg: rgba(var(--scale-red-series-rgb), 0.08);
-	--score-neutral-bg: rgba(var(--scale-text-rgb), 0.04);
-}
-
-/* The dark appearance lays its tints a little stronger. */
-@media (prefers-color-scheme: dark) {
-	:root {
-		--card-veil: 0.1;
-	}
+	--text-muted: var(--scale-muted);
 }
 
 body {
-	background-color: var(--bg-color);
+	background: var(--scale-page);
 	box-sizing: border-box;
-	color: var(--text-color);
+	color: var(--scale-text);
 	display: flex;
 	flex-direction: column;
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -72,216 +27,241 @@ body {
 	overflow: hidden;
 }
 
-/* ================================== */
-/* ================================== */
-/* ======= 2/ Layout & Header ======= */
-/* ================================== */
-/* ================================== */
-
-.top-fixed-bar {
-	background-color: var(--bg-color);
-	border-bottom: 0.0625rem solid var(--border);
-	flex-shrink: 0;
-	padding: 0.625rem 1.25rem 0 1.25rem;
-	z-index: 100;
+.filter-btn {
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.625rem;
+	color: var(--scale-text);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.875rem;
+	min-height: 2.75rem;
+	padding: 0 0.75rem;
 }
 
-.main-content {
-	flex-grow: 1;
-	overflow-y: auto;
-	padding: 1.25rem;
+.filter-btn:hover {
+	background: var(--scale-head);
 }
 
-.header {
-	margin: 0 0 0.9375rem 0;
-	text-align: center;
+/* A choice that is on says it with a mark, not by its colour alone. */
+.filter-btn.active {
+	font-weight: 600;
 }
 
-h1 {
-	font-size: 1.375rem;
-	margin: 0;
+.filter-btn.active::before {
+	content: '✓ ';
 }
 
-/* ============================== */
-/* ============================== */
-/* ======= 3/ Filters Bar ======= */
-/* ============================== */
-/* ============================== */
+/* The types and the weekdays: a list that opens over the page. */
+.filter-list {
+	position: relative;
+}
 
-.filters-bar {
+.filter-list > summary {
 	align-items: center;
-	background: var(--panel-bg);
-	border: 0.0625rem solid var(--border);
-	border-radius: 0.375rem;
+	box-sizing: border-box;
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.9375rem;
-	justify-content: flex-start;
-	margin-bottom: 0.9375rem;
-	padding: 0.625rem 0.9375rem;
+	list-style: none;
 }
 
-.filters-bar .field {
-	margin: 0;
+.filter-list > summary::-webkit-details-marker {
+	display: none;
 }
 
-/* The refresh button pushes the actions after it to the bar's end. */
-.push-end {
-	margin-inline-start: auto;
+.filter-list > summary::after {
+	content: ' ▾';
+	white-space: pre;
 }
 
-/* A filter row: its name, then its toggle buttons. The legend floats so the
-   fieldset lays it out as a flex item, beside the buttons. */
-.filter-group {
-	align-items: center;
-	border: 0;
-	display: flex;
-	gap: 0.375rem;
-	margin: 0;
-	min-inline-size: 0;
-	padding: 0;
-}
-.filter-label {
-	color: var(--text-muted);
-	float: left;
-	font-size: 0.75rem;
-	padding: 0;
-}
 .pill-list {
-	display: flex;
-	flex-wrap: wrap;
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-border);
+	border-radius: 0.875rem;
+	box-shadow: 0 1rem 2.5rem rgba(var(--scale-shadow-rgb), 0.25);
+	display: grid;
 	gap: 0.25rem;
+	inset-inline-start: 0;
 	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-/* A flex item, so the button inside sits without a line box under it. */
-.pill-list li {
-	display: flex;
-}
-
-.tab-bar {
-	flex-wrap: wrap;
-	gap: 0.375rem;
-	margin: 0 0 0.875rem 0;
-}
-
-.compare-title {
-	color: var(--strong-color);
-	font-size: 0.8125rem;
-	margin: 0;
-}
-.compare-window {
-	margin: 0;
-}
-.compare-rows {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.compare-card {
-	background: rgba(var(--scale-shadow-rgb), 0.25);
-	border-radius: 0.375rem;
+	margin: 0.375rem 0 0;
+	max-height: 60vh;
+	min-width: 14rem;
+	overflow-y: auto;
 	padding: 0.5rem;
+	position: absolute;
+	top: 100%;
+	z-index: 2;
 }
-.compare-card p {
-	margin: 0;
+
+.page-filters :where(.pill-list) .filter-btn {
+	border-color: transparent;
+	padding-inline-start: 2rem;
+	position: relative;
+	text-align: start;
+	width: 100%;
 }
-.compare-label {
-	color: var(--text-muted);
-	font-size: 0.6875rem;
-	margin-bottom: 0.25rem !important;
+
+.page-filters :where(.pill-list) .active::before {
+	inset-inline-start: 0.625rem;
+	position: absolute;
 }
-.compare-value {
-	color: var(--strong-color);
+
+/* ============================== */
+/* ============================== */
+/* ======= 2/ The cards ========= */
+/* ============================== */
+/* ============================== */
+
+.compare-panel {
+	margin: 0 auto 1rem;
+	max-width: 78rem;
+}
+
+.compare-panel[hidden],
+.page-card[hidden] {
+	display: none;
+}
+
+.compare-panel p {
+	color: var(--scale-muted);
+	margin: 0 0 0.5rem;
+}
+
+.goal-row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 0 0 0.75rem;
+}
+
+.goal-edit {
 	font-size: 1.125rem;
 	font-weight: 600;
 }
-.compare-delta {
-	font-size: 0.6875rem;
-}
-.compare-before {
-	color: var(--text-muted);
-	font-size: 0.625rem;
+
+.goal-edit::after {
+	content: ' ✎';
 }
 
-.filters-bar label {
-	font-size: 0.875rem;
-	font-weight: 500;
+.page-card progress {
+	accent-color: var(--subject-accent);
+	display: block;
+	height: 1rem;
+	width: 100%;
 }
 
-.filters-bar select {
-	background: var(--bg-color);
-	border: 0.0625rem solid var(--border);
-	border-radius: 0.25rem;
-	color: var(--text-color);
-	font-family: inherit;
-	padding: 0.375rem 0.625rem;
+.mode-group {
+	display: flex;
+	gap: 0.375rem;
 }
 
-.filter-btn {
-	background: var(--filter-bg);
-	border: 0.0625rem solid var(--border);
-	border-radius: 0.375rem;
-	color: var(--filter-text);
-	cursor: pointer;
-	font-size: 0.8125rem;
-	font-weight: 500;
-	padding: 0.5rem 0.75rem;
-}
-
-/* White on the dark appearance's accent was 3.6:1 (WCAG 1.4.3): the fill
-   accent holds 4.5:1 behind white in both appearances. */
-.filter-btn.active {
-	background: var(--scale-accent-fill);
-	border-color: var(--scale-accent-fill);
-	color: var(--scale-on-accent-fill);
-	font-weight: bold;
-}
-
-/* ============================= */
-/* ============================= */
-/* ======= 4/ Stats Grid ======= */
-/* ============================= */
-/* ============================= */
-
-.stats-grid {
-	display: grid;
-	gap: 0.9375rem;
-	grid-template-columns: repeat(3, 1fr);
-	list-style: none;
-	margin: 0 0 1.25rem 0;
-	padding: 0;
-}
-
-/* Second KPI row holds smaller, denser cards (6 across) for time / rhythm */
-.stats-grid-secondary {
-	gap: 0.75rem;
-	grid-template-columns: repeat(6, 1fr);
-	margin-top: -0.5rem; /* tighten gap with the primary KPI strip above */
-}
-.stats-grid-secondary .stat-card {
-	padding: 0.75rem 0.875rem;
-}
-.stats-grid-secondary .stat-card h3 {
-	color: var(--text-muted);
-	font-size: 0.75rem;
-	letter-spacing: 0.03125rem;
-	margin: 0 0 0.25rem 0;
-	text-transform: uppercase;
-}
-.stats-grid-secondary .stat-value {
-	color: var(--strong-color);
-	font-size: 1.4em;
+/* The number of a type over its square: dark on a light tint, light on the hue. */
+.long-map [class^='on-heat'] {
+	fill: var(--scale-text);
 	font-weight: 600;
 }
-.stats-grid-secondary .stat-details {
-	color: var(--text-muted);
-	font-size: 0.6875rem;
-	margin-top: 0.125rem;
+
+.long-map .on-heat-6 {
+	fill: var(--scale-card);
 }
 
-/* App drill-down modal: dark in both appearances. */
+/* The hours of a year of days: read in a box of its own. */
+.long-map .is-drawing {
+	max-height: 40rem;
+	overflow: auto;
+}
+
+.is-drawing :where(.box-plot, .flows) text {
+	fill: var(--scale-text);
+}
+
+.is-drawing :where(.box-plot) line {
+	stroke: var(--scale-muted);
+}
+
+.is-drawing .strong {
+	stroke: var(--subject-accent);
+	stroke-width: 3;
+}
+
+.is-drawing .tip-area {
+	fill: transparent;
+}
+
+.is-drawing .flow {
+	fill: none;
+	stroke: var(--subject-heat-5);
+	stroke-opacity: 0.6;
+}
+
+/* ============================== */
+/* ============================== */
+/* ======= 3/ Applications ====== */
+/* ============================== */
+/* ============================== */
+
+.apps-rows tr {
+	cursor: pointer;
+}
+
+.apps-rows tr:hover td {
+	background: var(--subject-tint);
+}
+
+/* The row's own buttons look like its text: the name opens the drill-down,
+   the category its editor. */
+.app-cell-btn {
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	min-height: 2.75rem;
+	padding: 0;
+	text-align: start;
+}
+
+.app-name-btn {
+	align-items: center;
+	display: flex;
+	font-weight: 600;
+	gap: 0.5rem;
+}
+
+.app-icon {
+	height: 1.375rem;
+	width: 1.375rem;
+}
+
+.column-help {
+	font-size: 0.9375rem;
+	margin-top: 0.625rem;
+}
+
+.column-help > summary {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	min-height: 2.75rem;
+	text-decoration: underline;
+	text-underline-offset: 0.22em;
+}
+
+.column-help dl {
+	display: grid;
+	gap: 0.5rem 1rem;
+	grid-template-columns: max-content minmax(0, 1fr);
+	margin: 0.5rem 0 0;
+}
+
+.column-help dt {
+	font-weight: 600;
+}
+
+.column-help dd {
+	margin: 0;
+}
+
 .app-modal {
 	align-items: flex-start;
 	background: rgba(var(--scale-shadow-rgb), 0.7);
@@ -293,406 +273,65 @@ h1 {
 	position: fixed;
 	z-index: 999;
 }
+
+.app-modal[hidden] {
+	display: none;
+}
+
 .app-modal-card {
-	background: var(--scale-night);
-	border: 0.0625rem solid rgba(var(--scale-on-night-rgb), 0.12);
-	border-radius: 0.75rem;
-	color: var(--scale-on-night);
+	background: var(--scale-card);
+	border-radius: 1.125rem;
+	box-sizing: border-box;
 	max-width: 57.5rem;
 	padding: 1.25rem 1.5rem;
 	width: 100%;
 }
+
 .app-modal-header {
 	align-items: center;
-	border-bottom: 0.0625rem solid rgba(var(--scale-on-night-rgb), 0.08);
 	display: flex;
+	gap: 1rem;
 	justify-content: space-between;
 	margin-bottom: 1rem;
-	padding-bottom: 0.625rem;
 }
-.app-modal-header h2 {
-	color: var(--scale-on-night);
-	font-size: 1.125rem;
+
+.app-modal h2 {
+	font-size: 1.375rem;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.app-modal h3 {
+	color: var(--subject-accent);
+	font-size: 1.0625rem;
+	margin: 1.25rem 0 0.5rem;
+}
+
+.app-modal .answer-drawing {
 	margin: 0;
 }
-.app-modal-close {
-	background: transparent;
-	border: 0;
-	color: var(--scale-on-night-muted);
-	cursor: pointer;
-	font-size: 1.5rem;
-	line-height: 1;
-	/* The accent ring vanished on the dark card in the light appearance. */
-	outline-color: var(--scale-on-night);
-	padding: 0 0.5rem;
-}
-.app-modal-close:hover {
-	color: var(--scale-on-night);
-}
-.app-modal-tiles {
+
+.app-modal-lists {
 	display: grid;
-	gap: 0.625rem;
-	grid-template-columns: repeat(6, 1fr);
-	list-style: none;
-	margin: 0 0 1rem 0;
-	padding: 0;
+	gap: 0 1.5rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
-.app-modal-tile {
-	background: rgba(var(--scale-on-night-rgb), 0.03);
-	border: 0.0625rem solid rgba(var(--scale-on-night-rgb), 0.06);
-	border-radius: 0.5rem;
-	padding: 0.625rem 0.75rem;
-}
-.app-modal-tile-label {
-	color: var(--scale-on-night-muted);
-	font-size: 0.625rem;
-	letter-spacing: 0.03125rem;
-	margin: 0;
-	text-transform: uppercase;
-}
-.app-modal-tile-value {
-	color: var(--scale-on-night);
-	font-size: 1rem;
-	font-weight: 600;
-	margin: 0.125rem 0 0 0;
-}
-.app-modal-tile-detail {
-	color: var(--scale-on-night-muted);
-	font-size: 0.625rem;
-	margin: 0.125rem 0 0 0;
-}
-/* The drill-down's lists: a name and its count per row, or a line each. */
+
 .modal-list {
-	font-size: 0.75rem;
+	font-size: 0.9375rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
+
 .modal-list li {
-	padding: 0.1875rem 0;
+	padding: 0.25rem 0;
 }
+
 .modal-list .pair {
 	display: flex;
+	gap: 1rem;
 	justify-content: space-between;
-}
-.modal-list data {
-	color: var(--scale-on-night-muted);
-}
-.modal-list .muted {
-	color: var(--scale-on-night-muted);
-	padding: 0;
-}
-.app-modal-section {
-	margin-top: 0.875rem;
-}
-.app-modal-section h3 {
-	color: var(--scale-on-night-muted);
-	font-size: 0.75rem;
-	letter-spacing: 0.03125rem;
-	margin: 0 0 0.5rem 0;
-	text-transform: uppercase;
-}
-.app-modal-grid-2 {
-	display: grid;
-	gap: 1.125rem;
-	grid-template-columns: 1fr 1fr;
-}
-/* Hint that table rows are clickable */
-.apps-rows tr {
-	cursor: pointer;
-}
-.apps-rows tr:hover {
-	background: var(--td-hover);
-}
-/* The row's own buttons look like its text: the name opens the drill-down,
-   the category its editor. */
-.app-cell-btn {
-	background: none;
-	border: 0;
-	color: inherit;
-	cursor: pointer;
-	font: inherit;
-	padding: 0;
-	text-align: start;
-}
-.app-name-btn {
-	font-weight: bold;
-}
-.app-cat-btn {
-	color: var(--text-muted);
-	font-size: 0.85em;
-}
-
-.stat-card {
-	background: var(--panel-bg);
-	border: 0.0625rem solid var(--border);
-	border-radius: 0.75rem;
-	display: flex;
-	flex-direction: column;
-	padding: 1.25rem;
-	position: relative;
-}
-
-/* A card's explanation, shown on hover and on keyboard focus, hoverable,
-   and dismissed with Escape (WCAG 1.4.13): it was a title only a mouse read. */
-.stat-tip {
-	background: var(--bg-color);
-	border: 0.0625rem solid var(--border);
-	border-radius: 0.5rem;
-	box-shadow: 0 0.25rem 0.875rem rgba(var(--scale-shadow-rgb), 0.25);
-	color: var(--text-color);
-	display: none;
-	font-size: 0.75rem;
-	font-weight: normal;
-	left: 0;
-	letter-spacing: normal;
-	margin: 0;
-	max-width: 20rem;
-	padding: 0.5rem 0.625rem;
-	position: absolute;
-	text-transform: none;
-	top: calc(100% - 0.0625rem);
-	width: max(100%, 13.75rem);
-	z-index: 20;
-}
-.stat-card:hover > .stat-tip,
-.stat-card:focus > .stat-tip {
-	display: block;
-}
-.stat-card.tip-dismissed > .stat-tip {
-	display: none;
-}
-
-/* The context card: three label and value rows. */
-.card-context {
-	justify-content: center;
-}
-.context-list {
-	align-items: baseline;
-	display: grid;
-	grid-template-columns: 1fr auto;
-	margin: 0;
-	row-gap: 0.5rem;
-}
-.context-list dt {
-	color: var(--text-muted);
-	font-size: 0.85em;
-}
-.context-list dd {
-	margin: 0;
-	text-align: end;
-}
-.context-list strong {
-	color: var(--strong-color);
-}
-
-/* The daily goal: its value edits it, a bar shows the day's progress. */
-.goal-row {
-	align-items: center;
-	display: flex;
-	gap: 0.5rem;
-	margin: 0.375rem 0;
-}
-.goal-edit {
-	background: none;
-	border: 0;
-	cursor: pointer;
-	font-family: inherit;
-	margin: 0 !important;
-	padding: 0;
-}
-.goal-row .goal-progress {
-	margin-inline-start: auto;
-}
-.goal-bar {
-	appearance: none;
-	background: rgba(var(--scale-text-rgb), 0.05);
-	border: 0;
-	border-radius: 0.375rem;
-	display: block;
-	height: 0.875rem;
-	overflow: hidden;
-	width: 100%;
-}
-.goal-bar::-webkit-progress-bar {
-	background: rgba(var(--scale-text-rgb), 0.05);
-	border-radius: 0.375rem;
-}
-.goal-bar::-webkit-progress-value {
-	background: linear-gradient(90deg, var(--scale-blue-series), var(--scale-green-series));
-	border-radius: 0;
-	transition: width 0.3s;
-}
-
-/* The productivity split, drawn; its shares are written in the line below. */
-.prod-bar {
-	background: rgba(var(--scale-text-rgb), 0.05);
-	border-radius: 0.375rem;
-	display: block;
-	height: 1.375rem;
-	margin: 0.375rem 0;
-	overflow: hidden;
-	width: 100%;
-}
-
-/* Chart figures and their parts. */
-.chart-container,
-.table-container {
-	margin: 0;
-}
-/* A chart without data keeps its canvas's default 300 px width: it must not
-   push a narrow window sideways (WCAG 1.4.10). */
-.chart-container canvas {
-	max-width: 100%;
-}
-.mode-group {
-	display: flex;
-	gap: 0.375rem;
-	margin: 0;
-}
-.chart-empty {
-	color: var(--text-muted);
-	font-size: 0.75rem;
-	margin: 0;
-	padding: 0.625rem;
-}
-.chart-caption {
-	color: var(--text-muted);
-	font-size: 0.6875rem;
-	margin: 0 0 0.375rem 0;
-}
-.chart-caption.below {
-	margin: 0.375rem 0 0 0;
-}
-.legend-list {
-	color: var(--text-muted);
-	display: flex;
-	flex-wrap: wrap;
-	font-size: 0.6875rem;
-	gap: 0.625rem;
-	list-style: none;
-	margin: 0.625rem 0 0 0;
-	padding: 0;
-}
-.legend-list li {
-	align-items: center;
-	display: inline-flex;
-	gap: 0.3125rem;
-}
-.legend-list li::before {
-	background: var(--swatch);
-	border-radius: 0.1875rem;
-	content: '';
-	height: 0.75rem;
-	width: 0.75rem;
-}
-
-.stat-card.card-hs {
-	--card-ink: var(--scale-red-ink);
-	--card-title: var(--scale-red-title);
-	background: var(--hs-bg);
-	border-color: var(--hs-border);
-}
-.stat-card.card-llm {
-	--card-ink: var(--scale-purple-ink);
-	--card-title: var(--scale-purple-title);
-	background: var(--llm-bg);
-	border-color: var(--llm-border);
-}
-.stat-card.card-global {
-	--card-ink: var(--scale-orange-ink);
-	--card-title: var(--scale-orange-title);
-	background: var(--global-bg);
-	border-color: var(--global-border);
-}
-
-.stat-card h3 {
-	color: var(--card-ink, inherit);
-	font-size: 1rem;
-	margin: 0 0 0.625rem 0;
-}
-
-.stat-value {
-	color: var(--card-title, inherit);
-	font-size: 2.2em;
-	font-weight: bold;
-	margin: 0.625rem 0;
-}
-
-.stat-details {
-	color: var(--text-muted);
-	font-size: 0.95em;
-	margin: 0;
-}
-
-.stat-details strong {
-	color: var(--strong-color);
-}
-
-/* Score badge used in KPI area to ensure contrast with colored cards */
-.score-badge {
-	border: 0.0625rem solid transparent;
-	border-radius: 0.5rem;
-	display: inline-block;
-	font-size: 0.9em;
-	font-weight: 700;
-	line-height: 1;
-	padding: 0.25rem 0.5rem;
-	vertical-align: middle;
-}
-.score-badge.positive {
-	background: var(--score-pos-bg);
-	border-color: rgba(var(--scale-green-series-rgb), 0.3);
-	color: var(--score-pos-color);
-}
-.score-badge.negative {
-	background: var(--score-neg-bg);
-	border-color: rgba(var(--scale-red-series-rgb), 0.3);
-	color: var(--score-neg-color);
-}
-.score-badge.neutral {
-	background: var(--score-neutral-bg);
-	border-color: rgba(var(--scale-text-rgb), 0.12);
-	color: var(--score-neutral-color);
-}
-
-/* ========================= */
-/* ========================= */
-/* ======= 5/ Tables ======= */
-/* ========================= */
-/* ========================= */
-
-/* A table wider than its panel (320 px, 400 % zoom, wide text spacing)
-   scrolls sideways inside it, as WCAG 1.4.10 allows a data table to, instead
-   of having its last columns cut off by the rounded panel. */
-.table-container {
-	background: var(--panel-bg);
-	border: 0.0625rem solid var(--border);
-	border-radius: 0.5rem;
-	overflow: auto;
-}
-
-table {
-	border-collapse: collapse;
-	width: 100%;
-}
-
-th {
-	background: var(--th-bg);
-	border-bottom: 0.0625rem solid var(--border);
-	font-weight: 600;
-	padding: 0.75rem;
-	text-align: start;
-}
-
-td {
-	border-bottom: 0.0625rem solid var(--border);
-	font-size: 0.875rem;
-	padding: 0.625rem 0.75rem;
-}
-
-tr:hover td {
-	background: var(--td-hover);
 }
 
 /* The render error, shown at the window's foot. */
@@ -702,7 +341,7 @@ tr:hover td {
 	border-radius: 0.375rem;
 	bottom: 0.5rem;
 	color: var(--scale-on-accent-fill);
-	font: 0.75rem/1.4 system-ui;
+	font: 0.875rem/1.4 system-ui;
 	left: 0.5rem;
 	margin: 0;
 	max-height: 10rem;
@@ -714,29 +353,9 @@ tr:hover td {
 	z-index: 9999;
 }
 
-/* The apps table's column explanations, folded under it. */
-.column-help {
-	font-size: 0.9em;
-	margin-top: 0.625rem;
-}
-.column-help > summary {
-	cursor: pointer;
-	font-weight: 600;
-}
-.column-help dl {
-	display: grid;
-	gap: 0.25rem 0.75rem;
-	grid-template-columns: max-content 1fr;
-	margin: 0.5rem 0 0;
-}
-.column-help dd {
-	margin: 0;
-}
-
-/* On a narrow window or at 400 % zoom (WCAG 1.4.10) the filters wrap onto
-   more rows than the window holds and the cards and charts stack: the whole
-   page scrolls, so nothing sits cut off under the fixed header or past the
-   window's right edge. */
+/* On a narrow window or at 400 % zoom (WCAG 1.4.10) the filters wrap onto more
+   rows than the window holds: the whole page scrolls, so nothing sits cut off
+   under the fixed header. */
 @media (max-width: 40em) {
 	body {
 		height: auto;
@@ -744,36 +363,15 @@ tr:hover td {
 		overflow-y: auto;
 	}
 
-	.main-content {
-		overflow-y: visible;
+	.app-modal {
+		padding: 1rem 0.5rem;
 	}
 
-	.stats-grid,
-	.stats-grid-secondary {
+	.column-help dl {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.chart-row {
-		flex-direction: column;
-	}
-
-	/* A card's explanation opens in the card's flow: laid over the stacked
-	   cards it would cover the next card's text. */
-	.stat-tip {
-		max-width: none;
+	.pill-list {
 		position: static;
-		width: auto;
-	}
-
-	.app-modal {
-		padding: 1.25rem 0.5rem;
-	}
-
-	.app-modal-card {
-		padding: 1rem 0.75rem;
-	}
-
-	.app-modal-tiles {
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
 	}
 }

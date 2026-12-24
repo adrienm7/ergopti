@@ -242,28 +242,51 @@
 	"match": [
 		{
 			"name": "an entry tagged en fires for a French-only typist",
-			"rules": [{ "trigger": "diner", "output": "dîner", "conflicts": ["en"] }],
+			"rules": [
+				{
+					"trigger": "diner",
+					"output": "dîner",
+					"conflicts": ["en"]
+				}
+			],
 			"languages": [],
 			"typed": "diner",
 			"expect": "dîner "
 		},
 		{
 			"name": "the same entry stays out when English is typed too",
-			"rules": [{ "trigger": "diner", "output": "dîner", "conflicts": ["en"] }],
+			"rules": [
+				{
+					"trigger": "diner",
+					"output": "dîner",
+					"conflicts": ["en"]
+				}
+			],
 			"languages": ["en"],
 			"typed": "diner",
 			"expect": "diner "
 		},
 		{
 			"name": "an untagged entry is never out",
-			"rules": [{ "trigger": "chaine", "output": "chaîne" }],
+			"rules": [
+				{
+					"trigger": "chaine",
+					"output": "chaîne"
+				}
+			],
 			"languages": ["de", "en", "es", "fr", "it"],
 			"typed": "chaine",
 			"expect": "chaîne "
 		},
 		{
 			"name": "a tagged entry in another language still fires",
-			"rules": [{ "trigger": "coeur", "output": "cœur", "conflicts": ["de"] }],
+			"rules": [
+				{
+					"trigger": "coeur",
+					"output": "cœur",
+					"conflicts": ["de"]
+				}
+			],
 			"languages": ["en"],
 			"typed": "coeur",
 			"expect": "cœur "
@@ -271,12 +294,228 @@
 		{
 			"name": "a lower-ranked untagged entry takes over the blocked one",
 			"rules": [
-				{ "trigger": "diner", "output": "dîner", "conflicts": ["en"] },
-				{ "trigger": "iner", "output": "INER", "word": false }
+				{
+					"trigger": "diner",
+					"output": "dîner",
+					"conflicts": ["en"]
+				},
+				{
+					"trigger": "iner",
+					"output": "INER",
+					"word": false
+				}
 			],
 			"languages": ["en"],
 			"typed": "diner",
 			"expect": "dINER "
+		},
+		{
+			"name": "it fires in a sentence the words before it say is French",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "je veux le meme",
+			"expect": "je veux le même "
+		},
+		{
+			"name": "a French word English also uses says nothing against French",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "on me dit que le meme",
+			"expect": "on me dit que le même "
+		},
+		{
+			"name": "an English sentence keeps it out",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "this is the meme",
+			"expect": "this is the meme "
+		},
+		{
+			"name": "one English word rules French out",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "il dit que the meme",
+			"expect": "il dit que the meme "
+		},
+		{
+			"name": "a sentence start has no words to judge by",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "je suis avec vous. Meme",
+			"expect": "je suis avec vous. Meme "
+		},
+		{
+			"name": "a quotation opens a sentence of its own",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "je lui dis dans \"meme",
+			"expect": "je lui dis dans \"meme "
+		},
+		{
+			"name": "capitals and accents are read as words",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "Où êtes VOUS meme",
+			"expect": "Où êtes VOUS même "
+		},
+		{
+			"name": "a sentence in a language the tag names keeps it out",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en", "fr"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "je veux le meme",
+			"expect": "je veux le meme "
+		},
+		{
+			"name": "an English correction fires in English although German is typed",
+			"rules": [
+				{
+					"trigger": "wich",
+					"output": "which",
+					"conflicts": ["de"]
+				}
+			],
+			"languages": ["de"],
+			"typed": "this is the one wich",
+			"expect": "this is the one which "
+		},
+		{
+			"name": "it stays out in the German sentence",
+			"rules": [
+				{
+					"trigger": "wich",
+					"output": "which",
+					"conflicts": ["de"]
+				}
+			],
+			"languages": ["de"],
+			"typed": "ich bin nicht wich",
+			"expect": "ich bin nicht wich "
+		},
+		{
+			"name": "one French word right before it is enough",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "le meme",
+			"expect": "le même "
+		},
+		{
+			"name": "one French word further back is not: English names hold some",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "Las Vegas meme",
+			"expect": "Las Vegas meme "
+		},
+		{
+			"name": "the same word twice counts once",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "La La Land meme",
+			"expect": "La La Land meme "
+		},
+		{
+			"name": "a word in capitals is no French word: UN, for one",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "UN meme",
+			"expect": "UN meme "
+		},
+		{
+			"name": "an English prefix says nothing for French",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "non-meme",
+			"expect": "non-meme "
+		},
+		{
+			"name": "only the last fourteen words count",
+			"rules": [
+				{
+					"trigger": "meme",
+					"output": "même",
+					"conflicts": ["en"]
+				}
+			],
+			"languages": ["en"],
+			"typed": "the dog et je suis avec vous dans cette maison où il est toujours resté sans meme",
+			"expect": "the dog et je suis avec vous dans cette maison où il est toujours resté sans même "
 		}
 	]
 }

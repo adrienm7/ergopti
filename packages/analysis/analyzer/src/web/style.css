@@ -27,66 +27,91 @@ body:has(> main.layout-analysis) {
 }
 
 .layout-analysis {
-	--la-surface: var(--theme-surface);
-	--la-surface-2: var(--theme-surface-2);
-	--la-border: var(--theme-separator);
-	--la-sub: var(--theme-sub);
+	--la-surface: var(--scale-card);
+	--la-surface-2: var(--scale-head);
+	--la-border: var(--scale-border);
+	--la-sub: var(--scale-muted);
 	--la-accent: var(--theme-accent);
 	--la-accent-soft: var(--theme-accent-soft);
 	--la-good: var(--theme-good-text);
 	--la-bad: var(--theme-bad-text);
-	/* Chart colours (theme.css « Chart look », validated in light and dark):
-	   points gained blue, points lost orange; the heat scale (blue for the
-	   least to red for the most) for the heat maps and the counts, read
-	   through --la-share by the gradient's own colour at that point. */
-	--la-gain: var(--theme-chart-gain);
-	--la-loss: var(--theme-chart-loss);
-	--la-load: var(--theme-chart-gain);
 	--la-heat-scale: var(--theme-chart-heat-scale);
-	--la-heat-edge: var(--theme-chart-ramp-edge);
-	--la-heat-ink: var(--theme-text);
 	--la-heat-fill-ink: var(--theme-chart-heat-ink);
-	/* The analysers' ranks: one blue hue, the first rank darkest. */
-	--la-rank-low: var(--theme-chart-ramp-low);
-	--la-rank-high: var(--theme-chart-ramp-high);
-	--la-rank-ink-strong: var(--theme-chart-ramp-ink-strong);
-	--la-target: var(--theme-text);
-	/* The stacked figures' parts (and the two hands), categorical slots in
-	   their fixed order: the colour follows the part, never its rank. */
-	--la-cat-1: var(--theme-chart-cat-1);
-	--la-cat-2: var(--theme-chart-cat-2);
-	--la-cat-3: var(--theme-chart-cat-3);
-	--la-cat-4: var(--theme-chart-cat-4);
-	--la-cat-5: var(--theme-chart-cat-5);
-	--la-cat-6: var(--theme-chart-cat-6);
+	--la-heat-edge: var(--theme-chart-ramp-edge);
+	--la-heat-ink: var(--scale-text);
+	--la-target: var(--scale-text);
+	background: var(--scale-page);
+	color: var(--scale-text);
 	font:
-		0.875rem/1.45 system-ui,
+		0.9375rem/1.5 system-ui,
 		sans-serif;
-	margin: 0 auto;
-	/* Wide screens show figures side by side rather than one long column. */
-	max-width: 105rem;
-	padding: 1rem 1.25rem 1.5rem;
+	/* The height of the bar of tabs and filters, which stays in view. */
+	--la-bar: 7.25rem;
 }
 
-@media (max-width: 30em) {
-	.layout-analysis {
-		padding: 0.75rem 0.75rem 1.25rem;
-	}
+/* A view is drawn in its tab's one hue: its bars, its scales and its parts are
+   shades of it, and what goes against a layout is grey, with its sign. */
+.layout-analysis .page-view {
+	--la-accent: var(--subject-accent);
+	--la-accent-soft: var(--subject-tint);
+	--la-gain: var(--subject-accent);
+	--la-loss: var(--scale-muted);
+	--la-load: var(--subject-accent);
+	--la-heat-1: var(--subject-heat-0);
+	--la-heat-2: var(--subject-heat-1);
+	--la-heat-3: var(--subject-heat-2);
+	--la-heat-4: var(--subject-heat-3);
+	--la-heat-5: var(--subject-heat-5);
+	--la-heat-scale: linear-gradient(
+		to right,
+		var(--subject-heat-0),
+		var(--subject-heat-1),
+		var(--subject-heat-2),
+		var(--subject-heat-3),
+		var(--subject-heat-5)
+	);
+	--la-heat-fill-ink: var(--scale-text);
+	--la-rank-low: var(--subject-heat-0);
+	--la-rank-high: var(--subject-heat-5);
+	--la-rank-ink-strong: var(--scale-text);
+	--la-cat-1: var(--subject-accent);
+	--la-cat-2: var(--subject-second);
+	--la-cat-3: var(--subject-heat-5);
+	--la-cat-4: var(--subject-heat-2);
+	--la-cat-5: var(--scale-border);
+	--la-cat-6: var(--scale-muted);
+	--la-mark: var(--subject-mark);
 }
 
-.layout-analysis h1 {
-	font-size: 1.4em;
-	margin: 0 0 0.75rem;
-}
-
-.layout-analysis h2 {
-	font-size: 1.1em;
-	margin: 1.25rem 0 0.5rem;
+/* An « i » is a small ring in the middle of its 44 px target. */
+.layout-analysis button.la-info {
+	background: radial-gradient(
+		circle,
+		transparent 0.5625rem,
+		var(--la-sub) 0.5625rem,
+		var(--la-sub) 0.625rem,
+		transparent 0.6875rem
+	);
+	border: 0;
+	color: var(--la-sub);
 }
 
 .layout-analysis h3 {
-	font-size: 1em;
-	margin: 0.875rem 0 0.375rem;
+	font-size: 1.1875rem;
+	margin: 0 0 0.5rem;
+}
+
+.layout-analysis .page-view h3 {
+	color: var(--subject-accent);
+}
+
+.layout-analysis h4 {
+	margin: 1.25rem 0 0.375rem;
+}
+
+/* A drawing: its card gives it its place. */
+:where(.layout-analysis figure) {
+	margin: 0;
 }
 
 /* The hidden attribute wins over the display of the field classes. */
@@ -129,6 +154,11 @@ body:has(> main.layout-analysis) {
 	padding: 0.3125rem 0.5rem;
 }
 
+/* A list of long choices keeps to its card. */
+.layout-analysis select {
+	max-width: 100%;
+}
+
 .layout-analysis button {
 	cursor: pointer;
 }
@@ -160,14 +190,6 @@ body:has(> main.layout-analysis) {
 	position: absolute;
 	white-space: nowrap;
 	width: 0.0625rem;
-}
-
-.la-heading-wide {
-	align-items: baseline;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem 1rem;
-	justify-content: space-between;
 }
 
 .la-legend {
@@ -216,18 +238,139 @@ body:has(> main.layout-analysis) {
 /* ============================== */
 /* ============================== */
 
-/* The page's head: its title and « Copy the link » on one line. */
-.la-top {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem 1rem;
-	justify-content: space-between;
-	margin-bottom: 0.75rem;
+/* The bar of tabs and filters stays in view where the page is high enough. */
+@media (min-width: 52em) and (min-height: 40em) {
+	.layout-analysis .page-top {
+		position: sticky;
+		top: 0;
+	}
 }
 
-.layout-analysis .la-top h1 {
+.layout-analysis .page-main {
+	overflow: visible;
+}
+
+/* What a filter is set to, on its own button. */
+.la-open strong {
+	font-weight: 600;
+}
+
+/* A text may have a long title: its button keeps to one line. */
+.la-open strong {
+	display: inline-block;
+	max-width: 13rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: bottom;
+	white-space: nowrap;
+}
+
+.la-open small {
+	color: var(--la-sub);
+	font-size: inherit;
+	margin-inline-end: 0.25rem;
+}
+
+.la-open[aria-controls]::after {
+	content: ' ▾';
+}
+
+.la-open[aria-expanded='true'] {
+	background: var(--scale-head);
+	box-shadow: inset 0 0 0 0.0625rem var(--scale-text);
+}
+
+/* The sheet of one filter, beside the results: a setting is seen at work. */
+.la-side {
+	background: var(--la-surface);
+	border: 0.0625rem solid var(--scale-card-edge);
+	border-radius: 1.125rem;
+	margin: 1rem;
+	min-width: 0;
+	padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.la-side > header {
+	align-items: center;
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	margin-bottom: 1rem;
+}
+
+.la-side h2 {
+	font-size: 1.1875rem;
 	margin: 0;
+}
+
+.la-side > * + * {
+	margin-top: 1rem;
+}
+
+@media (max-width: 60em) {
+	/* A narrow page shows the sheet alone; its button or « Close » leads back. */
+	.has-side .la-results {
+		display: none;
+	}
+}
+
+/* A phone writes two of the longest view names on a line. */
+@media (max-width: 32.5em) {
+	.layout-analysis .page-steps button {
+		padding-inline: 0.5rem;
+	}
+
+	.layout-analysis .page-steps ul {
+		column-gap: 0;
+	}
+}
+
+@media (min-width: 60em) {
+	.layout-analysis.has-side {
+		align-items: start;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(24rem, 34%);
+	}
+
+	.has-side > .page-top {
+		grid-column: 1 / -1;
+	}
+
+	.has-side > .la-side {
+		grid-column: 2;
+		grid-row: 2;
+		max-height: calc(100vh - var(--la-bar) - 2rem);
+		overflow-y: auto;
+		position: sticky;
+		top: calc(var(--la-bar) + 1rem);
+	}
+
+	.has-side > .la-results {
+		grid-column: 1;
+		grid-row: 2;
+	}
+}
+
+/* The two layouts the views read, and the lines between the cards. */
+.layout-analysis .la-frame,
+.layout-analysis .la-line {
+	margin: 0 auto 1rem;
+	max-width: 78rem;
+}
+
+/* The two layouts share the line of a phone. */
+.layout-analysis .la-frame {
+	align-items: end;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 14rem));
+}
+
+.layout-analysis .la-frame[hidden] {
+	display: none;
+}
+
+.la-frame select {
+	width: 100%;
 }
 
 /* Undo and Redo (edit_history.js), before « Share »; a button with nothing to
@@ -244,48 +387,19 @@ body:has(> main.layout-analysis) {
 	opacity: 0.55;
 }
 
-/* A card: one group of controls or one figure on the surface colour. */
+/* One figure among those of a theme. */
 .la-card,
 .la-figure {
 	background: var(--la-surface);
-	border: 0.0625rem solid var(--la-border);
-	border-radius: 0.625rem;
+	border-radius: 1.125rem;
 	min-width: 0;
-	padding: 0.75rem 0.875rem;
-}
-
-.layout-analysis .la-card-title {
-	display: block;
-	font-size: 1.05em;
-	font-weight: 600;
-	margin: 0 0 0.5rem;
-}
-
-/* The corpus beside the text and keyboard choices; stacked on a phone. */
-.la-setup {
-	display: grid;
-	gap: 1rem;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26.25rem), 1fr));
-}
-
-.la-options {
-	display: flex;
-	flex-direction: column;
-	gap: 0.75rem;
+	padding: 1.25rem 1.5rem 1.5rem;
 }
 
 .la-option-pair {
 	display: grid;
 	gap: 0.75rem;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.25rem), 1fr));
-}
-
-.la-layouts {
-	margin-top: 1rem;
-}
-
-.la-layouts .la-row + .la-row {
-	margin-top: 0.5rem;
 }
 
 /* A field: its label, its control and its note (a p when it holds no note,
@@ -380,15 +494,6 @@ body:has(> main.layout-analysis) {
 
 .la-row input[type='search'] {
 	flex: 1 1 12.5rem;
-}
-
-/* The layout list folds under one line naming the compared layouts. */
-/* The summary names a bounded number of layouts (SUMMARY_NAMES): it wraps
-   rather than being cut, so larger text or wider spacing hides none of it
-   (WCAG 1.4.12). */
-.la-layouts-box > summary {
-	cursor: pointer;
-	padding: 0.25rem 0;
 }
 
 /* « My typing » chosen: the corpus picker carries the accent. */
@@ -718,6 +823,8 @@ body:has(> main.layout-analysis) {
 	white-space: nowrap;
 }
 
+.la-table th[scope='row'],
+.la-table th:first-child,
 .la-table th:nth-child(2),
 .la-table td:nth-child(2) {
 	text-align: left;
@@ -758,6 +865,11 @@ body:has(> main.layout-analysis) {
 .la-table tbody tr:hover > .la-name-col,
 .la-table tr.la-selected > .la-name-col {
 	background: linear-gradient(var(--la-accent-soft), var(--la-accent-soft)), var(--la-surface);
+}
+
+/* A table that stands in its card without a scrolling box wraps its words. */
+.page-card > .la-table th {
+	white-space: normal;
 }
 
 .la-sortable {
@@ -840,34 +952,9 @@ body:has(> main.layout-analysis) {
 /* ============================== */
 /* ============================== */
 
-.la-details {
-	background: var(--la-surface);
-	border: 0.0625rem solid var(--la-border);
-	border-radius: 0.5rem;
-	margin-top: 1rem;
-	overflow-x: auto;
-	padding: 0.75rem;
-}
-
-.la-details .la-table th {
-	font-weight: normal;
-	text-align: left;
-}
-
 /* The layout's credit, an attribution in the line's own size. */
 .la-details-credit {
 	font-size: inherit;
-}
-
-.la-versus {
-	margin: 0.25rem 0 0.5rem;
-	max-width: 20rem;
-}
-
-.la-detail-grid {
-	display: grid;
-	gap: 0 1.5rem;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
 }
 
 /* A keyviz board (board/keyviz_board.js) that scales with the page: its
@@ -916,14 +1003,14 @@ body:has(> main.layout-analysis) {
 	font-size: inherit;
 }
 
-/* Against another layout: orange where this one puts more, blue where less,
-   mixed into the neutral surface so the midpoint is grey, never a hue. */
+/* Against another layout: the tab's hue where this one puts more, grey where
+   less, mixed into the neutral surface. */
 .la-heatmap .keyviz-key.la-key-more {
-	--keyviz-key-bg: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
+	--keyviz-key-bg: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
 }
 
 .la-heatmap .keyviz-key.la-key-less {
-	--keyviz-key-bg: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
+	--keyviz-key-bg: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
 }
 
 .la-heatmap .keyviz-key.la-key-same {
@@ -951,11 +1038,11 @@ body:has(> main.layout-analysis) {
 }
 
 .la-swatch-more {
-	background: var(--la-loss);
+	background: var(--la-gain);
 }
 
 .la-swatch-less {
-	background: var(--la-gain);
+	background: var(--la-loss);
 }
 
 /* The details' other figures fold, so the phone page stays short. */
@@ -1045,13 +1132,6 @@ body:has(> main.layout-analysis) {
 	padding: 0.25rem 0;
 }
 
-.la-columns {
-	border: 0.0625rem solid var(--la-border);
-	border-radius: 0.375rem;
-	margin: 0.375rem 0;
-	padding: 0.375rem 0.625rem;
-}
-
 /* The column choices: a group of boxes named by its summary, unframed. */
 .la-column-list {
 	border: 0;
@@ -1061,13 +1141,6 @@ body:has(> main.layout-analysis) {
 	margin: 0;
 	min-inline-size: 0;
 	padding: 0;
-}
-
-.la-table-filters {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem 1rem;
-	margin: 0.375rem 0;
 }
 
 .la-filter-field {
@@ -1089,22 +1162,6 @@ body:has(> main.layout-analysis) {
 	display: inline-block;
 	height: 0.625rem;
 	width: 7.5rem;
-}
-
-/* The score settings, folded by default: the ranking comes first. */
-.la-settings {
-	background: var(--la-surface);
-	border: 0.0625rem solid var(--la-border);
-	border-radius: 0.5rem;
-	margin-top: 1.25rem;
-	padding: 0.25rem 0.75rem;
-}
-
-.la-settings > summary {
-	cursor: pointer;
-	font-size: 1.1em;
-	font-weight: 600;
-	padding: 0.5rem 0;
 }
 
 .la-settings > .la-weights > .la-heading h2 {
@@ -1425,96 +1482,14 @@ body:has(> main.layout-analysis) {
 	margin: 0.25rem 0 0.5rem;
 }
 
-/* The tab strip leads the page and wraps instead of scrolling it at phone
-   width, so no tab is ever hidden. Each tab carries its icon in its accent
-   slot; the chosen one stands on the surface with a bar in that colour and
-   heavier text (not colour alone). */
-.la-tabs {
-	background: var(--la-surface-2);
-	border: 0.0625rem solid var(--la-border);
-	border-radius: 0.75rem;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem;
-	margin: 0.75rem 0 1rem;
-	padding: 0.375rem;
-}
-
-.layout-analysis .la-tab {
-	align-items: center;
-	background: none;
-	border: 0;
-	border-bottom: 0.1875rem solid transparent;
-	border-radius: 0.5rem;
-	color: var(--la-sub);
-	display: inline-flex;
-	font-weight: 600;
-	gap: 0.5rem;
-	/* A name wider than a phone's row wraps instead of widening the page. */
-	hyphens: auto;
-	max-width: 100%;
-	min-height: var(--theme-target-min);
-	min-width: 0;
-	overflow-wrap: anywhere;
-	padding: 0.375rem 0.75rem;
-}
-
-.layout-analysis .la-tab:hover {
-	background: var(--la-accent-soft);
-	color: inherit;
-}
-
-.layout-analysis .la-tab[aria-selected='true'] {
-	background: var(--la-surface);
-	border-bottom-color: var(--la-tab-accent);
-	box-shadow: 0 0.0625rem 0.1875rem rgba(var(--scale-shadow-rgb), 0.12);
-	color: inherit;
-	font-weight: 700;
-}
-
-/* Each tab's mark (theme.css « Marks », 3:1 on the surfaces). */
-.la-tab-accent-1 {
-	--la-tab-accent: var(--theme-mark-1);
-}
-
-.la-tab-accent-2 {
-	--la-tab-accent: var(--theme-mark-2);
-}
-
-.la-tab-accent-3 {
-	--la-tab-accent: var(--theme-mark-3);
-}
-
-.la-tab-accent-4 {
-	--la-tab-accent: var(--theme-mark-4);
-}
-
-.la-tab-accent-5 {
-	--la-tab-accent: var(--theme-mark-5);
-}
-
-.la-tab-accent-6 {
-	--la-tab-accent: var(--theme-mark-6);
-}
-
-.la-tab-icon {
-	fill: none;
-	flex: none;
-	height: 1.3em;
-	stroke: var(--la-tab-accent);
-	stroke-linecap: round;
-	stroke-linejoin: round;
-	stroke-width: 2;
-	width: 1.3em;
-}
-
-.la-tab-panel {
-	min-width: 0;
-}
-
 .layout-analysis .la-tab-intro {
 	margin: 0 0 0.75rem;
 	max-width: 90ch;
+}
+
+/* The table of a whole theme takes the width. */
+.la-chart-grid > :last-child {
+	grid-column: 1 / -1;
 }
 
 /* The figures of a tab, as many columns as the width holds. */
@@ -1529,28 +1504,12 @@ body:has(> main.layout-analysis) {
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 27.5rem), 1fr));
 }
 
-.la-figure-wide {
-	grid-column: 1 / -1;
-}
-
-.la-tab-panel > .la-figure {
-	margin-bottom: 1rem;
-}
-
 .layout-analysis .la-figure h3 {
 	margin: 0 0 0.25rem;
 }
 
 .la-direction {
 	font-size: 0.9em;
-}
-
-/* The overview: the score chart beside the ranking when the width holds both. */
-.la-overview {
-	align-items: start;
-	display: grid;
-	gap: 1rem;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 32.5rem), 1fr));
 }
 
 /* The tiles fill the column beside the score chart. */
@@ -1567,15 +1526,13 @@ body:has(> main.layout-analysis) {
 }
 
 .la-leader {
-	background: var(--la-surface);
-	border: 0.0625rem solid var(--la-border);
-	border-radius: 0.5rem;
+	border-top: 0.0625rem solid var(--scale-card-edge);
 	min-width: 0;
-	padding: 0.5rem 0.625rem;
+	padding: 0.75rem 0 0;
 }
 
 .la-leader-mine {
-	border-color: var(--la-accent);
+	border-top-color: var(--la-accent);
 }
 
 .la-leader dt {
@@ -1666,11 +1623,11 @@ body:has(> main.layout-analysis) {
 }
 
 .la-heat-table .la-cell-over {
-	background: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
+	background: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
 }
 
 .la-heat-table .la-cell-under {
-	background: color-mix(in oklab, var(--la-gain) var(--la-share), var(--la-surface-2));
+	background: color-mix(in oklab, var(--la-loss) var(--la-share), var(--la-surface-2));
 }
 
 /* Each finger's gap to the ideal, written under its share. */
@@ -1741,26 +1698,6 @@ body:has(> main.layout-analysis) {
 	border-color: var(--la-accent);
 }
 
-.la-details-pick {
-	margin-bottom: 0.75rem;
-	max-width: 22.5rem;
-}
-
-.layout-analysis .la-details {
-	margin-top: 0;
-}
-
-/* The details' heatmap takes a row of its own, two columns where three fit. */
-.la-detail-main {
-	grid-column: 1 / -1;
-}
-
-@media (min-width: 81.25em) {
-	.la-detail-main {
-		grid-column: span 2;
-	}
-}
-
 .la-heat-table thead th:first-child {
 	text-align: left;
 }
@@ -1780,11 +1717,6 @@ body:has(> main.layout-analysis) {
 /* The other analysers' view choice keeps its own width. */
 .la-analysers .la-filter-field {
 	align-items: flex-start;
-}
-
-/* The finger load and the rows under the details' heatmap, at a readable width. */
-.la-detail-loads {
-	max-width: 45rem;
 }
 
 /* « Add a layout »: a framed card with a drop zone, the file button inside
@@ -2327,23 +2259,6 @@ body:has(> main.layout-analysis) {
 	border: 0.125rem dashed var(--theme-text);
 	height: 0.75rem;
 	width: 0.75rem;
-}
-
-/* The Principal − Comparison table above a frame tab's figures, framed as
-   the filters are; its summary a 44 px target. */
-.la-frame-diff {
-	background: var(--la-surface);
-	border: 0.0625rem solid var(--la-border);
-	border-radius: 0.625rem;
-	margin-top: 0.75rem;
-	padding: 0.375rem 0.875rem;
-}
-
-.la-frame-diff > summary {
-	cursor: pointer;
-	font-weight: 600;
-	line-height: 1.4;
-	padding: 0.6875rem 0;
 }
 
 .la-table tr.la-pareto-row-front th {

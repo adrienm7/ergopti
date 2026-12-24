@@ -18,7 +18,8 @@
 //    holds the focus or is open (theme.css, .theme-chart-values).
 // 3. Loaded by both metrics dashboards. The typing dashboard defers Chart.js,
 //    so the plugin registers once the document is parsed when Chart is not
-//    there yet; a page without Chart.js then is an error, never silence.
+//    there yet; a page that holds a canvas without Chart.js then is an error,
+//    never silence. A page of drawings alone (the screen time) needs neither.
 // 4. Drawings too. A calendar or heatmap the page writes as SVG markup shows
 //    its values in <title> tooltips, out of reach of the keyboard and of a
 //    screen reader inside its role="img" (MET-16); markup() gives it the same
@@ -158,10 +159,11 @@
 	};
 
 	function register() {
+		if (typeof Chart === 'undefined' && !document.querySelector('canvas')) return;
 		if (typeof Chart === 'undefined')
 			throw new Error('metrics_chart_values.js: Chart.js is not loaded on this page');
 		Chart.register(PLUGIN, READING_PLUGIN);
-		// The apps dashboard loads Chart.js in the head, before the body exists.
+		// A page may load Chart.js in its head, before the body exists.
 		if (document.readyState === 'loading')
 			document.addEventListener('DOMContentLoaded', applyReading);
 		else applyReading();

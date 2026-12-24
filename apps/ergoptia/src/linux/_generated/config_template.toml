@@ -540,6 +540,12 @@ time_activation_seconds = 0.5
 
 
 
+[hotstrings.english_autocorrection.misspellings]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
 [hotstrings.english_magickey.abbreviations]
 enabled = false
 time_activation_seconds = 2

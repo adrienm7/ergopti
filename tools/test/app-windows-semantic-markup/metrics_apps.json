@@ -3,45 +3,23 @@
 		"index.html": [
 			{
 				"tag": "div",
-				"where": "style=\"position: relative; height:",
-				"count": 12,
-				"reason": "Chart.js sizes its canvas from a dedicated, relatively positioned parent of fixed height; the figure also holds the heading, so no element of its own carries that box."
-			},
-			{
-				"tag": "div",
-				"where": "_container\" style=\"overflow-x: auto\"",
-				"count": 6,
-				"reason": "A horizontal scroll box the script fills with a drawn chart (an svg named as an image) and its caption, so the figure's heading and buttons stay in place; scrolling is not a meaning any element carries."
-			},
-			{
-				"tag": "div",
-				"where": "style=\"display: flex; gap: 20px; margin-bottom: 20px\"",
-				"count": 1,
-				"reason": "Places the two overview chart figures side by side; it groups nothing a reader needs, each figure carries its own heading."
+				"count": 32,
+				"reason": "Groups one figure of a card's list, its name and its value; the wrapper HTML allows inside a dl.",
+				"where": "<div>"
 			},
 			{
 				"tag": "div",
 				"where": "id=\"app_drilldown_modal\"",
 				"count": 1,
 				"reason": "The dimmed backdrop behind the drill-down dialog, which a click closes as Escape and the close button do; the dialog itself is the section with role dialog inside."
-			},
+			}
+		],
+		"modal.js": [
 			{
 				"tag": "div",
-				"where": "class=\"app-modal-section app-modal-grid-2\"",
-				"count": 2,
-				"reason": "A two-column grid that lays out a pair of headed sections of the drill-down side by side; the sections carry the meaning."
-			},
-			{
-				"tag": "div",
-				"where": "class=\"filters-bar\" style=\"display: flex; gap: 15px",
 				"count": 1,
-				"reason": "A bar of filter controls, not a form: nothing is submitted, each control applies at once; each control carries its own label."
-			},
-			{
-				"tag": "div",
-				"where": "class=\"filters-bar\"\n",
-				"count": 1,
-				"reason": "A bar of filter controls, not a form: nothing is submitted, each control applies at once; its fieldsets carry their own legends."
+				"reason": "Groups one figure of the drill-down's list, its name and its value; the wrapper HTML allows inside a dl.",
+				"where": "<div>"
 			}
 		]
 	}

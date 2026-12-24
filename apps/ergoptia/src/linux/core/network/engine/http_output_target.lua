@@ -6,6 +6,10 @@ local M = {}
 local function byte_count(value)
 	return type(value) == "number" and value >= 0 and value % 1 == 0 and value <= 9007199254740991
 end
+-- What may follow one attempt: another relay before any byte, the next hop of a
+-- redirect, the rest of an interrupted file, the same place without a refused
+-- answer's body, or the whole file again.
+local DISPOSITIONS = { relay = true, redirect = true, resume = true, rewind = true, restart = true }
 local targets = {}
 local completions = setmetatable({}, { __mode = "k" })
 
@@ -28,6 +32,7 @@ function M.create(lease, ticket)
 	local record = { lease = lease, ticket = ticket, bind = lease.bind_input, write = lease.write,
 		cancel = lease.cancel, failure = lease.failure, bytes = lease.bytes,
 		eof = lease.eof, write_pending = lease.write_pending,
+		base = rawget(lease, "base"),
 		resume_admit = lease.resume_admit, begin_continuation = rawget(lease, "begin_continuation"),
 		seal = rawget(lease, "seal_sha256"), claimed = false }
 	targets[target] = record
@@ -71,6 +76,26 @@ function M.resume_admit(target, producer, final_native_admit)
 		and not record.stopped and record.pending == nil
 end
 
+--- The bytes an attempt starts after: what the file kept from an interrupted
+--- transfer, 0 for a fresh one.
+--- @return number|nil base
+function M.base(target)
+	local record = targets[target]
+	if not record then return nil end
+	if type(record.base) ~= "function" then return 0 end
+	local ok, base = pcall(record.base, record.lease, record.ticket)
+	return ok and byte_count(base) and base or nil
+end
+
+--- The bytes the file holds now.
+--- @return number|nil bytes
+function M.bytes(target)
+	local record = targets[target]
+	if not record then return nil end
+	local ok, bytes = pcall(record.bytes, record.lease, record.ticket)
+	return ok and byte_count(bytes) and bytes or nil
+end
+
 --- Consumes only the actual retired native output receipt for a successor.
 --- The canonical managed policy owns the redirect/relay decision; this owner
 --- proves exact result identity, native EOF/physical ACK and parent writer debt.
@@ -79,7 +104,7 @@ function M.next(target, producer, result, disposition, final_native_admit)
 	local record = targets[target]
 	if not record or not record.claimed or not rawequal(record.producer, producer)
 		or record.continuing or type(record.report) ~= "function" or type(record.begin_continuation) ~= "function"
-		or (disposition ~= "relay" and disposition ~= "redirect") or type(final_native_admit) ~= "function" then return nil end
+		or not DISPOSITIONS[disposition] or type(final_native_admit) ~= "function" then return nil end
 	record.continuing = true -- Reserve before any native/lease probe can reenter.
 	local reported, observed = pcall(record.report, record.input, record.ticket, producer, result)
 	if not reported or type(observed) ~= "table" or targets[target] ~= record
@@ -92,7 +117,9 @@ function M.next(target, producer, result, disposition, final_native_admit)
 	if not counted or not byte_count(bytes)
 		or bytes ~= observed.received_bytes or not inspected or pending ~= false
 		or not failure_checked or failed ~= nil or targets[target] ~= record then return nil end
-	if disposition == "relay" and (bytes ~= 0 or observed.received_bytes ~= 0 or result.ok ~= false) then return nil end
+	if disposition ~= "redirect" and result.ok ~= false then return nil end
+	if disposition == "relay" and bytes ~= (M.base(target) or 0) then return nil end
+	if disposition == "resume" and bytes == 0 then return nil end
 	if disposition == "redirect" and type(result.redirect_receipt) ~= "table" then return nil end
 	local called, ticket = pcall(record.begin_continuation, record.lease, record.ticket, producer, disposition, final_native_admit)
 	if not called or ticket == nil or targets[target] ~= record then return nil end

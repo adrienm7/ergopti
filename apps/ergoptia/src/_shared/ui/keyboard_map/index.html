@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="keyboard_map.window_title"></title>
+		<script src="../a11y_prefs.js"></script>
+		<script src="../page_locale.js"></script>
+		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="../search_field.css" />
+		<link rel="stylesheet" href="../keyviz.css" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="../host_bridge.js"></script>
+		<script src="../_generated/identifiers.js"></script>
+		<script src="../i18n.js"></script>
+		<script src="../_generated/key_names.js"></script>
+		<script src="../key_names.js"></script>
+		<script src="../layer_editor/_generated/layer_data.js"></script>
+		<script src="../layer_editor/layer_model.js"></script>
+		<script src="../_generated/keyviz_bundle.js"></script>
+		<script src="../layout_analysis/board/keyviz_board.js"></script>
+		<script src="model.js"></script>
+		<script src="view.js"></script>
+		<script src="routes.js"></script>
+		<script src="marks.js"></script>
+	</head>
+	<body>
+		<header>
+			<h1 data-i18n="keyboard_map.window_title"></h1>
+			<p id="layout" class="layout"></p>
+			<p class="form">
+				<label for="form" data-i18n="keyviz.geometry_selector"></label>
+				<select id="form"></select>
+			</p>
+		</header>
+		<main>
+			<p id="message" class="message" role="status"></p>
+			<article id="map" class="map" hidden>
+				<header id="views" class="views">
+					<fieldset id="view" class="view"></fieldset>
+					<fieldset id="narrow" class="narrow" hidden></fieldset>
+				</header>
+				<section id="drawing" class="drawing" aria-labelledby="note">
+					<ul id="kinds" class="kinds"></ul>
+					<p id="note"></p>
+					<figure id="board" class="board"></figure>
+					<p id="sideways" data-i18n="keyboard_map.sideways" hidden></p>
+					<p id="missing" class="missing"></p>
+					<p>
+						<input type="checkbox" id="function-row" />
+						<label for="function-row" data-i18n="layout_editor.board.function_row"></label>
+						<small id="on-row"></small>
+					</p>
+					<p>
+						<input type="checkbox" id="off" />
+						<label for="off" data-i18n="keyboard_map.off.show"></label>
+					</p>
+				</section>
+				<section id="list" class="list" aria-labelledby="list-title">
+					<h2 id="list-title" tabindex="-1"></h2>
+					<section class="search-field" role="search" aria-labelledby="search-label">
+						<label for="search" id="search-label" data-i18n="keyboard_map.search.label"></label>
+						<input type="search" id="search" autocomplete="off" spellcheck="false" />
+					</section>
+					<output for="search" id="found" class="found"></output>
+					<article id="entries" class="entries"></article>
+				</section>
+			</article>
+		</main>
+		<script src="words.js"></script>
+		<script src="board.js"></script>
+		<script src="list.js"></script>
+		<script src="script.js"></script>
+	</body>
+</html>

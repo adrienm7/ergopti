@@ -1184,6 +1184,9 @@ platform = "all"
 [sg_actions.open_layer_editor]
 platform = "all"
 
+[sg_actions.open_keyboard_map]
+platform = "all"
+
 [sg_actions.open_model_browser]
 platform = "all"
 
@@ -2186,6 +2189,7 @@ items = [
     "open_layout_manager",
     "open_typing_trainer",
     "open_layer_editor",
+    "open_keyboard_map",
     "open_model_browser",
     "open_changelog",
     "open_healthcheck",

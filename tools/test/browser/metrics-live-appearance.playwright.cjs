@@ -38,18 +38,19 @@ function paintedColours() {
 				options.grid.color
 			])
 		}));
-	const drawings = [...document.querySelectorAll('svg [fill], svg [stroke]')].map((shape) => [
-		shape.getAttribute('fill'),
-		shape.getAttribute('stroke')
-	]);
+	// As painted: a drawing takes its colours from the page's own variables.
+	const drawings = [...document.querySelectorAll('main svg *')].map((shape) => {
+		const { fill, stroke } = getComputedStyle(shape);
+		return [fill, stroke];
+	});
 	return JSON.stringify({ charts, drawings });
 }
 
-/** Opens every view in turn: a drawing waits for its view (metrics_typing). */
+/** Opens every view in turn: a drawing waits for its view. */
 function showEveryView() {
 	document
-		.querySelectorAll('.page-steps [data-view]')
-		.forEach((button) => window.show_typing_view(button.dataset.view));
+		.querySelectorAll('.page-tabs [data-view], .page-steps [data-view]')
+		.forEach((button) => button.click());
 }
 
 /** Opens a filled dashboard in one appearance. */

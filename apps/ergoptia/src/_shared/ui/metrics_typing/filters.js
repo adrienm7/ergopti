@@ -9,17 +9,15 @@
  * data/rendering pipeline.
  *
  * FEATURES & RATIONALE:
- * 1. Quick Date Ranges: Presets (today, week, month, 3m, 6m, year, all) save
- *    time when jumping to common analysis windows.
- * 2. Source Mode: Two independent toggles (+ Hotstrings, + IA) switch between
+ * 1. Source Mode: Two independent toggles (+ Hotstrings, + IA) switch between
  *    output view (default, no toggle) and raw-input view (toggle active).
  *    Output view: tables show the final text that appeared on screen.
  *    Raw-input view: tables show only the trigger chars the user actually typed;
  *    MPM still counts output chars so the productivity boost remains visible.
  *    All KPIs, charts, and table sections respond to the selected mode.
- * 3. Pause Threshold: Filters only the per-row WPM in the table; the global
+ * 2. Pause Threshold: Filters only the per-row WPM in the table; the global
  *    KPI always uses the full manifest time (which already excludes pauses).
- * 4. Tab-Preserving Reset: Resetting filters does not change the active tab,
+ * 3. Tab-Preserving Reset: Resetting filters does not change the active tab,
  *    which would discard the user's current view.
  * ==============================================================================
  */

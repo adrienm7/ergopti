@@ -50,9 +50,13 @@ local DEFAULTS_JSON = "layouts/data/defaults.json"
 --- @param code_or_detail any The installed result on success, the failure code otherwise.
 --- @param detail any The failure detail.
 --- @param with_verified boolean Whether the success line names the verification.
-function M.log_install(logger, tag, id, ok, code_or_detail, detail, with_verified)
+--- @param network_kind string|nil Presentation kind of the unanswered download's
+---   managed-network report: a missing network ("offline") is no fault, so it
+---   is logged at INFO (maintainer report 2026-12-18). Never read from the code.
+function M.log_install(logger, tag, id, ok, code_or_detail, detail, with_verified, network_kind)
 	if not ok then
-		logger.error(tag, "The '%s' layout was not installed (%s): %s.", id, tostring(code_or_detail), tostring(detail))
+		local log_failure = network_kind == "offline" and logger.info or logger.error
+		log_failure(tag, "The '%s' layout was not installed (%s): %s.", id, tostring(code_or_detail), tostring(detail))
 	elseif with_verified then
 		logger.success(tag, "Installed the '%s' layout, version %s, from the %s copy (verified: %s).", id,
 			tostring(code_or_detail.entry.version), code_or_detail.source, tostring(code_or_detail.verified))

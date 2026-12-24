@@ -12,10 +12,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
-const { loadMetricsAppsPage } = require('./support/metrics-apps-page.cjs');
+const { loadMetricsAppsPage, loadMetricsTypingPage } = require('./support/metrics-apps-page.cjs');
 const cases = [];
 let passed = 0;
 let failed = 0;
@@ -406,8 +407,8 @@ test('loaded HTML admits the exact Lua readiness query and paints normal native 
 	const f = loadMetricsAppsPage();
 	assert.equal(
 		f.scripts.length,
-		20,
-		'all nineteen external scripts (a11y_prefs.js, page_locale.js, metrics_chart_values.js and the generated identifiers.js included) and the actual inline script execute'
+		29,
+		'all twenty-eight external scripts (a11y_prefs.js, page_locale.js, metrics_chart_values.js and the generated identifiers.js included) and the actual inline script execute'
 	);
 	assert.equal(f.scripts.includes('script.js'), false, 'the legacy dashboard is not loaded');
 	const lua = fs.readFileSync(
@@ -432,7 +433,7 @@ test('loaded HTML admits the exact Lua readiness query and paints normal native 
 	const body = f.elements.get('apps-tbody');
 	assert.equal(body.children.length, 1, 'the actual renderer paints the accepted application');
 	assert.match(body.children[0].children[0].innerHTML, /Editor/);
-	assert.equal(body.children[0].children[2].textContent, '1m');
+	assert.equal(body.children[0].children[2].textContent, '1\u00A0min');
 	assert.equal(
 		f.context.publishMetricsAppsCategories({ Editor: { type: 'Productivity', score: 2 } }, 2),
 		true
@@ -524,9 +525,8 @@ test('defensive order control exposes native publishers only after the final ext
 	});
 	const external = phases.filter(({ name }) => name !== '#inline');
 	// a11y_prefs.js leads the head (the reading preferences apply before the first
-	// paint), page_locale.js sets the root language and direction, and
-	// metrics_chart_values.js follows Chart.js.
-	assert.equal(external.length, 19);
+	// paint) and page_locale.js sets the root language and direction.
+	assert.equal(external.length, 28);
 	assert.equal(external[external.length - 1].name, 'modal.js');
 	for (const phase of external.slice(0, -1)) {
 		assert.equal(
@@ -583,28 +583,24 @@ function readingStyle(font, spacing) {
 	return style;
 }
 
-/** Loads the apps page and runs the DOMContentLoaded work of metrics_chart_values.js alone. */
+/**
+ * Loads the typing page, the window that still draws on a canvas, and runs the
+ * work its chart values wait for the parsed page to do.
+ */
 function chartReadingPage(style) {
-	const owned = [];
-	let last = null;
-	const page = loadMetricsAppsPage('macos', (name, context) => {
-		if (last === null) {
-			const add = context.document.addEventListener;
-			context.document.addEventListener = function (event, callback) {
-				if (event === 'DOMContentLoaded') owned.push({ after: last, callback });
-				return add.call(this, event, callback);
-			};
-		}
-		last = name;
-	});
-	const values = page.scripts.indexOf('../metrics_chart_values.js');
-	assert.ok(values > 0, 'the apps dashboard loads metrics_chart_values.js');
+	const page = loadMetricsTypingPage('macos');
+	assert.ok(
+		page.scripts.includes('../metrics_chart_values.js'),
+		'the typing dashboard loads metrics_chart_values.js'
+	);
 	const context = page.context;
 	context.getComputedStyle = (node) => {
 		assert.equal(node, context.document.body, 'the chart text reads the page body');
 		return style;
 	};
-	for (const entry of owned) if (entry.after === page.scripts[values - 1]) entry.callback();
+	const reading = page.listeners.filter(({ callback }) => callback?.name === 'applyReading');
+	assert.equal(reading.length, 1, 'the reading waits for the page body');
+	reading[0].callback();
 	const plugin = context.Chart.registry.plugins.get('ergoptiChartReading');
 	assert.ok(plugin, 'the reading plugin is registered with Chart.js');
 	const spaced = (hook) => {
@@ -614,6 +610,19 @@ function chartReadingPage(style) {
 	};
 	return { defaults: context.Chart.defaults.font, spaced };
 }
+
+test('the screen-time window draws every text in the page font', () => {
+	const { html, scripts } = loadMetricsAppsPage('macos');
+	assert.doesNotMatch(html, /<canvas\b/, 'a canvas would not follow the reading font by itself');
+	assert.equal(scripts.includes('../vendor/chart.umd.js'), false, 'no chart library to load');
+	const ui = repoPaths.abs('lab.ui');
+	for (const file of ['metrics_apps/charts.js', 'activity_maps.js', 'card_charts.js'])
+		assert.doesNotMatch(
+			fs.readFileSync(path.join(ui, file), 'utf8'),
+			/font-family|letter-spacing/,
+			`${file} leaves the font to the page, where theme.css sets the reading one`
+		);
+});
 
 test('loaded page draws the chart text in the reading font and spacing', () => {
 	const style = readingStyle('dyslexic', 'wide');

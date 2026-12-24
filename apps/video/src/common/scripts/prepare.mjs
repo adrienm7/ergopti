@@ -63,6 +63,8 @@ const PUBLIC_MIRRORS = {
 	'ergopti_plus/_shared': SHARED_ROOT,
 	demo: repoFolder('site_demo'),
 	img: repoFolder('site_img'),
+	// The picture a link to the site shows.
+	picture: repoPaths.abs('tools', 'social-preview', 'picture'),
 	// Unedited recordings of the installed driver (src/windows/record-screen.ps1).
 	real: join(VIDEO_ROOT, 'catalog/common/real')
 };

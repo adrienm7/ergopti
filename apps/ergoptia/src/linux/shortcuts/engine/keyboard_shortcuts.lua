@@ -282,6 +282,13 @@ function M.physical_slot(detail)
 			shift = held.shift == true, super = held.meta == true } })
 end
 
+--- Names the key of an evdev code, for the keyboard map window.
+--- @param evdev integer
+--- @return string|nil code Its W3C code; nil for a modifier or an unlisted key.
+function M.physical_code(evdev)
+	return physical_slots().code_for(evdev, "evdev")
+end
+
 --- Splits a slot id into its modifier list and its key suffix.
 --- @param slot_id string
 --- @return table|nil mods, string|nil suffix
