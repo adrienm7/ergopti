@@ -14,6 +14,13 @@
 const assert = require('node:assert/strict');
 const { word, drain, layout, open, scoredView, run } = require('./analysers-view.cjs');
 
+/** A view's very first sort, on a higher-is-better column, says its order. */
+function firstSort() {
+	const view = scoredView([layout('a', [70, 3], [2, 30]), layout('b', [90, 1], [3, 10])]);
+	view.sortButton('kla.official').click();
+	assert.deepEqual(view.sorted(), ['kla.official descending']);
+}
+
 function sorting() {
 	const view = scoredView([
 		layout('a', [70, 3], [2, 30]),
@@ -169,4 +176,4 @@ function summaries() {
 	assert.deepEqual(view.tab.summary(), expected);
 }
 
-run('analysers ranking', [sorting, rankView, rankShades, summaries]);
+run('analysers ranking', [firstSort, sorting, rankView, rankShades, summaries]);
