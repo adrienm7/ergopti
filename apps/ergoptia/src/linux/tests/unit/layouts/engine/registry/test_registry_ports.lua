@@ -155,6 +155,8 @@ local function files()
 		local R, stage = Stage.new()
 		stage.with(nil, function()
 			helpers.assert_eq({ R.snapshot().installed, R.snapshot().capabilities.install_system.scope }, { {}, "listed" })
+			helpers.assert_eq(#stage.logged.warn, 1, "a driver that ships no catalogue says so once")
+			helpers.assert_contains(stage.logged.warn[1], "registry")
 			local ABSENT = "the layout 'ergol' "
 			for name, case in pairs({
 				install = { { "../x" }, "unknown_layout", "'../x' is not a registry layout id" },
@@ -220,6 +222,7 @@ local function shipped_files()
 			package.loaded["core.text.engine.repo_paths"] = RepoPaths
 			helpers.assert_eq(loaded, false, lost)
 			helpers.assert_contains(tostring(problem), "the paths manifest names no Linux driver or ergopti.linux.xkb_", lost)
+			helpers.assert_contains(tostring(problem), " folder", lost)
 		end
 	end)
 
@@ -283,7 +286,7 @@ local function settings()
 			helpers.assert_eq({ pcall(R.shipped_extension_root) }, { false, "_shared/" .. name .. " is unreadable" })
 		end
 		local R, stage = Stage.new()
-		for _, updater in ipairs({ "not a module", { installed_channel = "dev" } }) do
+		for _, updater in ipairs({ 7, { installed_channel = "dev" } }) do
 			stage.with({ ["updater.engine.manager"] = updater }, function()
 				local resolved, problem = R.settings()
 				helpers.assert_nil(resolved)
