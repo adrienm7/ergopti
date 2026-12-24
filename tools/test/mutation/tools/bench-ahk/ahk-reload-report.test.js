@@ -52,7 +52,7 @@ test('each reload counts its unserved time, raw, lost, unfocused and asked', () 
 test('CR LF lines, padding and blank lines do not change the figures', () => {
 	const report = `c 1 ${PLAIN}\r\n  r 5 w  \r\n   \r\nc 9 ${SERVED}\r\np 10\r\nc 40 ${PLAIN}\r\n`;
 	assert.deepEqual(Report.readGaps(report), [
-		{ unserved_ms: 9, raw: 1, lost: -1, unfocused: 0, asked: false }
+		{ unserved_ms: 9, raw: 1, lost: 0, unfocused: 0, asked: false }
 	]);
 });
 
@@ -71,7 +71,7 @@ test('the plain character is the first « c » line, read at the start of a line
 	assert.deepEqual(Report.readGaps(second)[0], {
 		unserved_ms: 0,
 		raw: 1,
-		lost: -1,
+		lost: 0,
 		unfocused: 0,
 		asked: false
 	});
@@ -320,4 +320,50 @@ test('a date further on in a line, or a line without one, is no time stamp', () 
 			at('00:130', 'Keyboard hook stall')
 		]
 	]);
+});
+
+test('a letter on its way when a reload is asked does not make up for a lost one', () => {
+	const report = lines(
+		`c 0 ${PLAIN}`,
+		'p 10',
+		'r 20',
+		`c 30 ${SERVED}`,
+		'p 40',
+		'p 50',
+		`c 60 ${SERVED}`
+	);
+	assert.deepEqual(
+		Report.readGaps(report).map(({ lost }) => lost),
+		[1]
+	);
+});
+
+test('a press that comes out after the next reload is lost by neither', () => {
+	const report = lines('r 0', 'p 10', 'r 20', `c 30 ${SERVED}`);
+	assert.deepEqual(
+		Report.readGaps(report).map(({ lost }) => lost),
+		[0, 0]
+	);
+});
+
+test('a reload the bench asked for leaves every request and hand-off', () => {
+	const log = lines(
+		at('00:000', '[Life] Reload requested by _ReloadBenchTick.'),
+		at('01:000', '[Life] Keys served again.'),
+		at('02:000', '[Life] Exit requested.'),
+		at('03:000', '[Other] started.'),
+		'[Life] Reload requested by a line without a time.'
+	);
+	assert.deepEqual(Report.unexpectedReloads(log), log.split('\n').slice(0, 3));
+});
+
+test('a reload nobody asked for is shown with what was logged around it', () => {
+	const log = lines(
+		at('00:000', '[Life] far before.'),
+		at('04:100', '[Life] just before.'),
+		at('05:000', '[Life] Reload requested by Watcher.'),
+		at('05:900', '[Life] just after.'),
+		at('09:000', '[Life] Keys served again.')
+	);
+	assert.deepEqual(Report.unexpectedReloads(log), log.split('\n').slice(1, 4));
 });

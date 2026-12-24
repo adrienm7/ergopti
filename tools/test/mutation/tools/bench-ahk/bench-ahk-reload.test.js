@@ -41,21 +41,26 @@ test('the command line', () => {
 		every: 15,
 		prepared: false,
 		compiled: false,
+		slowKeys: false,
+		trace: false,
+		noLoss: false,
 		wine: false
 	});
-	assert.deepEqual(
-		api.parseArgs(['--reloads=1', '--every=1000', '--prepared', '--compiled', '--wine']),
-		{
-			reloads: 1,
-			every: 1000,
-			prepared: true,
-			compiled: true,
-			wine: true
-		}
-	);
+	const flags = ['--prepared', '--compiled', '--slow-keys', '--trace', '--no-loss', '--wine'];
+	assert.deepEqual(api.parseArgs(['--reloads=1', '--every=1000', ...flags]), {
+		reloads: 1,
+		every: 1000,
+		prepared: true,
+		compiled: true,
+		slowKeys: true,
+		trace: true,
+		noLoss: true,
+		wine: true
+	});
 	assert.equal(api.parseArgs(['--reloads=50', '--every=1']).reloads, 50);
 	const usage = {
-		message: 'Usage: [--reloads=1..50] [--every=1..1000] [--prepared] [--compiled] [--wine]'
+		message:
+			'Usage: [--reloads=1..50] [--every=1..1000] [--prepared] [--compiled] [--slow-keys] [--trace] [--no-loss] [--wine]'
 	};
 	for (const arg of [
 		'--reloads=0',
@@ -316,10 +321,10 @@ test('a typist that cannot start fails the run', async (t) => {
 
 test('a count of gaps or of log pairs that differs is refused', async (t) => {
 	await assert.rejects(run(harness(t, { report: healthyReport(4) })), {
-		message: '5 reloads left 4 gaps and 5 log pairs.'
+		message: /^5 reloads left 4 gaps and 5 log pairs:\n.*Reload requested by menu\n/
 	});
 	await assert.rejects(run(harness(t, { log: healthyLog(3) })), {
-		message: '5 reloads left 5 gaps and 3 log pairs.'
+		message: /^5 reloads left 5 gaps and 3 log pairs:\n/
 	});
 });
 
@@ -412,7 +417,7 @@ test('a lost key, a slow reload and a slow press are explained', async (t) => {
 			.slice(waited + 1)
 			.includes(`    ${press.slice(0, 200)}`)
 	);
-	assert.deepEqual(block(4), [], 'a 199 ms press is fast');
+	assert.deepEqual(block(4), ['Presses lost: 1 in 5 reloads.'], 'a 199 ms press is fast');
 	assert.deepEqual(
 		printed.slice(printed.indexOf('The longest stages of these boots, median:') + 1),
 		[`The driver held a key:\n  ${alarm}\n  Before it:`, `    ${held.slice(0, 200)}`]
@@ -465,4 +470,54 @@ test('run as a script, an error is printed and fails the process', async (t) => 
 	const idle = harness(t);
 	idle.load();
 	assert.equal(idle.seen.fixtures.length, 0);
+});
+
+/** A trace module that records its calls and reports one loss. */
+function fakeTracing(calls, lost) {
+	return {
+		TRACE_SUFFIX: '.keys',
+		traceKeys: (windows) => calls.push(['traceKeys', windows]),
+		traceFunctions: () => '; traced\n',
+		slowKeys: (windows) => calls.push(['slowKeys', windows]),
+		describeLosses: (typed, trace) => {
+			calls.push(['describe', typed, trace]);
+			return ['the loss'];
+		},
+		lostPresses: () => lost
+	};
+}
+
+test('--trace marks the copy, appends the trace functions and tells each loss', async (t) => {
+	const calls = [];
+	const machine = harness(t, { args: ['--trace'], tracing: fakeTracing(calls, [10]) });
+	await machine.load().main();
+	assert.equal(machine.seen.files.driver, `${scripts.driverScript(APP, 5)}; traced\n`);
+	assert.deepEqual(
+		calls.map(([name]) => name),
+		['traceKeys', 'describe']
+	);
+	assert.equal(calls[0][1], machine.seen.windows);
+	assert.equal(calls[1][2], '', 'no driver wrote a trace');
+	assert.ok(machine.logs.includes('A press came out nowhere:\nthe loss'));
+});
+
+test('--slow-keys slows the keys of the copy, and nothing is traced', async (t) => {
+	const calls = [];
+	const machine = harness(t, { args: ['--slow-keys'], tracing: fakeTracing(calls, []) });
+	await machine.load().main();
+	assert.deepEqual(calls, [['slowKeys', machine.seen.windows]]);
+	assert.equal(machine.seen.files.driver, scripts.driverScript(APP, 5));
+	assert.ok(machine.logs.includes('Presses lost: 0 in 5 reloads.'));
+});
+
+test('--no-loss fails a run that lost a press, and only that one', async (t) => {
+	for (const [args, lost, code] of [
+		[['--no-loss'], [10], 1],
+		[['--no-loss'], [], undefined],
+		[[], [10], undefined]
+	]) {
+		const machine = harness(t, { args, tracing: fakeTracing([], lost) });
+		await machine.load().main();
+		assert.equal(machine.proc.exitCode, code, `${args} ${lost.length}`);
+	}
 });

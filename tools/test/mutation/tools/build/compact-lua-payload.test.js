@@ -167,12 +167,15 @@ test('a broken file is named and a tree without Lua is refused', (t) => {
 /** Runs the command line with a fake Git. */
 function main(argv, git) {
 	const calls = [];
+	const written = [];
 	const console = fakeConsole();
+	const process = fakeProcess({ argv });
+	process.stdout = { write: (text) => written.push(text) };
 	const attempt = () =>
 		load(NAME, {
 			main: true,
 			console,
-			process: fakeProcess({ argv }),
+			process,
 			modules: {
 				'node:child_process': {
 					spawnSync: (...args) => {
@@ -182,14 +185,16 @@ function main(argv, git) {
 				}
 			}
 		});
-	return { attempt, calls, console };
+	return { attempt, calls, console, written };
 }
 
-test('the command line takes exactly one folder', () => {
-	for (const argv of [[], ['a', 'b']]) {
+test('the command line takes one folder, or --print and one source', () => {
+	for (const argv of [[], ['a', 'b'], ['--print'], ['a', 'b', 'c'], ['--print', 'a', 'b'], ['']]) {
 		const run = main(argv, { status: 128, stdout: '' });
 		assert.throws(run.attempt, (error) => error instanceof ExitError && error.code === 2);
-		assert.deepEqual(run.console.errors, ['Usage: compact-lua-payload.cjs <staged-root>']);
+		assert.deepEqual(run.console.errors, [
+			'Usage: compact-lua-payload.cjs <staged-root> | --print <source.lua>'
+		]);
 		assert.deepEqual(run.calls, []);
 	}
 });
@@ -213,4 +218,14 @@ test('an untracked or unversioned tree is compacted and reported', (t) => {
 		assert.equal(fs.readFileSync(path.join(root, 'a.lua'), 'utf8'), 'a');
 		assert.deepEqual(run.console.logs, ['[compact-lua-payload] 1 files, 3 -> 1 bytes']);
 	}
+});
+
+test('--print writes what one source becomes and touches nothing', (t) => {
+	const root = tree(t, { 'a.lua': '  a' });
+	const run = main(['--print', path.join(root, 'a.lua')], { status: 0, stdout: 'a.lua\n' });
+	run.attempt();
+	assert.deepEqual(run.written, ['a']);
+	assert.deepEqual(run.calls, []);
+	assert.deepEqual(run.console.logs, []);
+	assert.equal(fs.readFileSync(path.join(root, 'a.lua'), 'utf8'), '  a');
 });

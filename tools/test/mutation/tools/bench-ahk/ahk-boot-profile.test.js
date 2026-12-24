@@ -16,7 +16,9 @@ import path from 'node:path';
 import test from 'node:test';
 import Profile from '../../../../dev/lib/ahk-boot-profile.cjs';
 
-const mark = (id) => `__BootProfileMarkLocal := __BootProfileMark("${id}")`;
+// A helper that loads a marked file without the marks' class calls nothing
+const mark = (id) =>
+	`__BootProfileMarkLocal := IsSet(__BootProfileMark) ? __BootProfileMark("${id}") : 0`;
 const marked = (source, busy = []) => Profile.markSource(source, new Set(busy));
 
 test('a top-level function and a class method are marked on their first line', () => {
@@ -96,7 +98,8 @@ test('the profile marks every source outside vendor and tests, from the original
 		'vendor/c.ahk',
 		'tests/d.ahk',
 		'e.txt',
-		'core/vendor/f.ahk'
+		'core/vendor/f.ahk',
+		'core/.wrapper.ahk'
 	];
 	for (const file of files) {
 		fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -108,7 +111,8 @@ test('the profile marks every source outside vendor and tests, from the original
 	profile.mark(new Set());
 	for (const file of ['a.ahk', 'core/b.ahk', 'core/vendor/f.ahk'])
 		assert.equal(read(file), `Été() {\n}\nF() {\n${mark('F')}\n}`, file);
-	for (const file of ['vendor/c.ahk', 'tests/d.ahk', 'e.txt'])
+	// A benchmark's own wrapper holds the marks: marked, they would call themselves
+	for (const file of ['vendor/c.ahk', 'tests/d.ahk', 'e.txt', 'core/.wrapper.ahk'])
 		assert.equal(read(file), 'Été() {\n}\nF() {\n}', file);
 	profile.mark(new Set(['F']));
 	assert.equal(read('a.ahk'), 'Été() {\n}\nF() {\n}', 'a second mark starts from the sources');
