@@ -255,10 +255,11 @@ local function register_commits(helpers)
 				eq((write(nil, nil, { disk = disk }, true, { status = "ok", content = "the user's own" })), kept, mode)
 				eq(disk.files, { [TARGET] = "the user's own" }, mode)
 			end
-			for _, raised in ipairs({ "create broke", true }) do
+			for raised, cause in pairs({ ["create broke"] = "create broke", [true] = "true" }) do
 				local adapter, calls = Fixture.recording_adapter(nil, { create_if_absent = Fixture.raiser(raised), write = true })
 				local result, names = write(adapter, calls, nil, true)
-				eq(result[1], false, "a raised value never acknowledges a creation"); eq(names, "create_if_absent")
+				eq(result, { count = 2, false, FAILURE .. cause }, "a raised value never acknowledges and names its cause")
+				eq(names, "create_if_absent")
 			end
 			-- Only a literal request takes the creation route.
 			for _, request in ipairs({ false, 1 }) do
