@@ -115,6 +115,17 @@ async function decisions() {
 	assert.match(left.text, /ran and failed[^]*Never started and not run again:[^]*Tooltip canvas/);
 }
 
+async function greenWithoutThem() {
+	// A run is green without its Apple silicon cells: they are still asked for, one by one.
+	const shown = job('macOS / Verdict (Not proven on Apple silicon)', 'failure');
+	const jobs = [green, macA, macB, verdict('macOS'), shown];
+	const run = { conclusion: 'success' };
+	const asked = await judge({ run, jobs });
+	assert.deepEqual(asked.posts, [`${PREFIX}/actions/jobs/${macA.id}/rerun`]);
+	assert.match(asked.text, /their turn comes next:[^]*Managed Ollama/);
+	assert.equal((await judge({ run, jobs: [green] })).kind, 'none');
+}
+
 async function moreDecisions() {
 	// The cell that receives a build no Mac made is red for that alone: it goes with it.
 	const build = unstarted('macOS / E2E tests (Managed Ollama build (macOS 15, Apple silicon))');
@@ -329,6 +340,7 @@ async function waits() {
 	console.log('[OK] only jobs GitHub never started run again, three times at most, each named.');
 }
 decisions()
+	.then(greenWithoutThem)
 	.then(moreDecisions)
 	.then(recorded)
 	.then(otherWorkflows)

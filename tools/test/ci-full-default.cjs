@@ -79,13 +79,14 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'test-hs', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'integration-hs', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-ollama-build', null],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
-		'e2e-hs',
-		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
-	],
+	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-hs', macRole.E2E_CONDITION],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', null],
+	// The Apple silicon cells beside the stages of a run that publishes nothing.
+	...Object.entries(macRole.APPLE_CONDITIONS).map((row) => [
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
+		...row
+	]),
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'macos-ok', 'always() && inputs.tail'],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -478,7 +479,7 @@ const FULL_STEPS = [
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 		'package-macos',
 		'Admit the received native qualification receipts',
-		"${{ steps.stage-admission.outcome == 'success' }}"
+		"${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}"
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
@@ -624,7 +625,7 @@ function validateRaw(files) {
 		requireEqual(raw.field(found[0].body, 'if'), condition, `${id} full job condition`);
 		requireEqual(
 			raw.field(found[0].body, 'continue-on-error'),
-			null,
+			macRole.toleranceOf(id),
 			`${id} job failure must remain fatal`
 		);
 	}
@@ -800,7 +801,9 @@ function validateRaw(files) {
 		scenarios: ['clean']
 	};
 	assert.deepEqual(
-		macPlans.plan('e2e', context).filter((cell) => cell.role === 'lease-silence-native'),
+		[...macPlans.applePlan('e2e', context), ...macPlans.plan('e2e', context)].filter(
+			(cell) => cell.role === 'lease-silence-native'
+		),
 		originalSilence.strategy.matrix.include.map((cell) => ({
 			role: 'lease-silence-native',
 			...cell,

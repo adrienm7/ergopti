@@ -284,7 +284,7 @@ const slicedSteps = memoizeBySource((body) => deepFreeze(sliceSteps(body)));
 
 function sliceSteps(body) {
 	const lines = body.split('\n');
-	const at = lines.findIndex((line) => /^ {4}steps:\s*$/.test(line));
+	const at = lines.findIndex((line) => /^ {4}steps:(?: &[\w-]+)?\s*$/.test(line));
 	if (at < 0) return [];
 	let end = lines.length;
 	for (let index = at + 1; index < lines.length; index++) {

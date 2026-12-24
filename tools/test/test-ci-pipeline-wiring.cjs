@@ -103,7 +103,7 @@ function macConditionalPrefix(head, stage = null) {
 	const name = /- name: ([^\n]+)/.exec(head)?.[1];
 	const expected = macContract.jobs
 		.filter((job) => stage === null || job.id === stage)
-		.flatMap((job) => job.steps)
+		.flatMap((job) => job.steps ?? [])
 		.filter((step) => step.name === name);
 	assert.equal(expected.length, 1, 'One authored Mac step condition.');
 	const actual = pipeline
@@ -140,17 +140,18 @@ function macConditionEntry(row) {
 function macStageProblems(source) {
 	try {
 		const actual = YAML.parse(source, { uniqueKeys: true });
-		const observed = Object.entries(actual.jobs).map(([id, job]) => ({
-			id,
-			metadata: Object.fromEntries(Object.entries(job).filter(([key]) => key !== 'steps')),
-			steps: job.steps.map((step) =>
-				Object.fromEntries(
-					macContract.step_fields
-						.filter((key) => Object.hasOwn(step, key))
-						.map((key) => [key, step[key]])
-				)
-			)
-		}));
+		// A job that runs another one's steps through its anchor is that one's alias.
+		const jobs = Object.entries(actual.jobs);
+		const kept = (step) => macContract.step_fields.filter((key) => Object.hasOwn(step, key));
+		const pick = (step) => Object.fromEntries(kept(step).map((key) => [key, step[key]]));
+		const observed = jobs.map(([id, { steps, ...metadata }]) => {
+			const [owner] = jobs.find(([, other]) => other.steps === steps);
+			return {
+				id,
+				metadata,
+				...(owner === id ? { steps: steps.map(pick) } : { same_steps: owner })
+			};
+		});
 		assert.deepEqual(
 			observed,
 			macContract.jobs,
@@ -254,6 +255,11 @@ const LANE_JOB_NAMES = Object.freeze({
 		`Ergoptia.app, ${require('../ci/macos-stage-roles.cjs').macosName('host')}`
 	],
 	launch: ['install', null],
+	'apple-ollama-build': ['e2e', null],
+	'apple-e2e': ['e2e', null],
+	'apple-launch': ['install', null],
+	'apple-ok': ['verdict', 'Apple silicon'],
+	'apple-unproven': ['verdict', 'Not proven on Apple silicon'],
 	'macos-ok': ['verdict', 'All mandatory results'],
 	'macos-rows-ok': ['verdict', 'Unit tests only']
 });
@@ -1704,6 +1710,7 @@ const LUA_TIMING_RETENTION = [
 /** The jobs of its own stage a lot consumer also needs, authored independently of the roles owner. */
 const SAME_STAGE_NEEDS = Object.freeze({
 	'e2e-hs': Object.freeze(['e2e-ollama-build']),
+	'apple-e2e': Object.freeze(['apple-ollama-build']),
 	// Build waits for both shared UI E2E jobs, whose first plans the site, and
 	// for the Integration lots that run beside them.
 	'common-build': Object.freeze(['common-e2e-studio', 'common-integration'])
@@ -1719,33 +1726,32 @@ function lotTransport(source, rel) {
 		const routes =
 			rel === MACOS_BOX
 				? [
-						[
+						...[
+							['e2e-ollama-build', 'e2e_ollama_build_matrix'],
+							['e2e-hs', 'e2e_matrix'],
+							['apple-ollama-build', 'apple_ollama_build_matrix'],
+							['apple-e2e', 'apple_e2e_matrix']
+						].map(([consumer, matrix]) => [
 							'integration-hs',
-							'e2e-ollama-build',
+							consumer,
 							'stage-plan',
-							'e2e_ollama_build_matrix',
+							matrix,
 							'e2e_metadata',
 							'Resolve exact E2E stage roles',
 							'node tools/ci/macos-stage-roles.cjs plan e2e'
-						],
-						[
-							'integration-hs',
-							'e2e-hs',
-							'stage-plan',
-							'e2e_matrix',
-							'e2e_metadata',
-							'Resolve exact E2E stage roles',
-							'node tools/ci/macos-stage-roles.cjs plan e2e'
-						],
-						[
+						]),
+						...[
+							['launch', 'testbuild_matrix'],
+							['apple-launch', 'apple_launch_matrix']
+						].map(([consumer, matrix]) => [
 							'package-macos',
-							'launch',
+							consumer,
 							'stage-plan',
-							'testbuild_matrix',
+							matrix,
 							'testbuild_metadata',
 							'Resolve exact test-build stage roles',
 							'node tools/ci/macos-stage-roles.cjs plan testbuild'
-						]
+						])
 					]
 				: rel === COMMON_BOX
 					? [
@@ -1944,6 +1950,9 @@ function planReferenceProblems(files) {
 				continue;
 			// The update proof builds once and hands its own releases to its Macs.
 			if (file.rel === UPDATE_PROOF_BOX && match[0] === 'needs.build.outputs.releases') continue;
+			// The Apple silicon verdict names, to the one job after it, what no Mac ran.
+			if (owner?.id === 'apple-unproven' && match[0] === 'needs.apple-ok.outputs.unproven')
+				continue;
 			if (
 				file.rel === ENTRY &&
 				owner?.id === 'core' &&
@@ -4102,18 +4111,7 @@ if (JSON.stringify(pipeline.needsOf(pipeline.job('release'))) !== JSON.stringify
  * its Unit rows instead: exactly one of the two runs.
  */
 const LANE_GRAPHS = {
-	[MACOS_BOX]: [
-		['test-hs', [], 'unit'],
-		['integration-hs', ['test-hs'], 'integration'],
-		// A matrix cell cannot need another cell: the managed Ollama builds run
-		// in their own E2E job, which the receiving E2E job and Build need.
-		['e2e-ollama-build', ['integration-hs'], 'e2e'],
-		['e2e-hs', ['integration-hs', 'e2e-ollama-build'], 'e2e'],
-		['package-macos', ['e2e-ollama-build', 'e2e-hs'], 'build'],
-		['launch', ['package-macos'], 'testbuild'],
-		['macos-ok', ['launch'], 'verdict'],
-		['macos-rows-ok', ['test-hs'], 'rows-verdict']
-	],
+	[MACOS_BOX]: macRole.GRAPH,
 	[WINDOWS_BOX]: [
 		['test-ahk', [], 'unit'],
 		['integration-ahk', ['test-ahk'], 'integration'],
@@ -4256,7 +4254,7 @@ function graphProblems(files) {
 				if (blocks.length !== 1 || blocks[0][0].trimEnd() !== expectedOutputs)
 					problems.push(`${rel} ${id} must retain genuine adjacent scheduler custody`);
 			}
-			if (job && pipeline.field(job.body, 'continue-on-error') !== null) {
+			if (job && pipeline.field(job.body, 'continue-on-error') !== macRole.toleranceOf(id)) {
 				problems.push(`${rel} ${id} must remain a mandatory phase`);
 			}
 			const expectedCondition = macRole.admission(id, STAGE_CONDITIONS[stage]);
@@ -4277,8 +4275,9 @@ function graphProblems(files) {
 			.map((candidate) => candidate.id);
 		if (JSON.stringify(entries) !== JSON.stringify([sequence[0]]))
 			problems.push(rel + ' must retain exactly its unit entry.');
-		if (JSON.stringify(exits) !== JSON.stringify(sequence.slice(-2)))
-			problems.push(rel + ' must retain exactly its two verdict exits.');
+		const verdicts = graph.filter(([, , stage]) => stage.endsWith('verdict')).map(([id]) => id);
+		if (JSON.stringify(exits) !== JSON.stringify(verdicts))
+			problems.push(rel + ' must retain exactly its verdict exits.');
 		for (const [id, needs] of needsOfJob) {
 			for (const need of needs) {
 				if (!needsOfJob.has(need))
@@ -4696,8 +4695,7 @@ function permissionProblems(files) {
 		`${ENTRY}:validate`,
 		`${COMMON_BOX}:common-verdict`,
 		`${ENTRY}:macos`,
-		`${MACOS_BOX}:e2e-hs`,
-		`${MACOS_BOX}:package-macos`,
+		...['e2e-hs', 'package-macos', 'apple-e2e', 'apple-ok'].map((id) => `${MACOS_BOX}:${id}`),
 		// SignPath reads the Windows Build job and downloads its unsigned exe
 		// with that job's token; its caller grants the same ceiling.
 		`${ENTRY}:windows`,
@@ -5073,7 +5071,7 @@ const CONDITIONS = new Map(
 );
 if (CONDITIONS.size !== STEP_CONDITIONS.length) errors.push('STEP_CONDITIONS names one step twice');
 for (const job of macContract.jobs)
-	for (const [index, step] of job.steps.entries()) {
+	for (const [index, step] of (job.steps ?? []).entries()) {
 		const key = conditionKey(MACOS_BOX, job.id, step.name || '@' + index);
 		if (CONDITIONS.has(key)) assert.equal(CONDITIONS.get(key), step.if ?? null);
 		CONDITIONS.set(key, step.if ?? null);
@@ -6141,6 +6139,7 @@ function assertLotTransportControls() {
 			producer === null ? 'inputs.common_plan' : 'needs.' + producer + '.outputs.' + metadata;
 		const metadataLine = job.body.split('\n').find((line) => line.includes(metadataRef));
 		assert.ok(metadataLine, 'Actual metadata owner read exists');
+		const [stepsLine] = /^ {4}steps:[^\n]*\n/m.exec(job.body);
 		for (const [label, before, after] of [
 			['missing matrix', matrixLine, ''],
 			[
@@ -6176,8 +6175,9 @@ function assertLotTransportControls() {
 			],
 			[
 				'extra script reader',
-				'    steps:\n',
-				'    steps:\n      - name: Foreign metadata reader\n        run: echo "${{ ' +
+				stepsLine,
+				stepsLine +
+					'      - name: Foreign metadata reader\n        run: echo "${{ ' +
 					metadataRef +
 					' }}"\n'
 			]
@@ -6727,7 +6727,7 @@ const REPORTER_COMMAND = 'node tools/test/test-report.cjs';
 // The macOS reporter self-test belongs to the launcher cell on the build host.
 const MAC_REPORTER_ROLE = "env.MACOS_STAGE_ROLE == 'launcher-native'";
 const MAC_REPORTER_CELLS = require('../ci/macos-stage-roles.cjs')
-	.plan('e2e', {
+	.applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'push',
