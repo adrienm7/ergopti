@@ -151,6 +151,11 @@
 			padding: 0;
 			position: static;
 		}
+
+		/* On a line of their own, the words stand under the name of the site. */
+		.menu ul {
+			margin-inline-start: -0.5rem;
+		}
 	}
 
 	@media (max-width: 79.99rem) {
@@ -923,7 +928,19 @@
 		border-block-end: var(--hairline) solid var(--line);
 		padding: 0.75rem 1rem 0.75rem 0;
 		text-align: start;
-		vertical-align: top;
+		/* A name that is a link stands in a target taller than the words of its row. */
+		vertical-align: baseline;
+	}
+
+	/* Enough for a word a line: a table that lacks room scrolls. */
+	.matrix thead th {
+		min-inline-size: 5.75rem;
+	}
+
+	/* Units under units, tenths under tenths, whatever the length of the number. */
+	:is(.matrix, .prose) .amount {
+		font-variant-numeric: tabular-nums;
+		text-align: end;
 	}
 
 	/* The abbreviation lists: two columns of text, whatever its length. */

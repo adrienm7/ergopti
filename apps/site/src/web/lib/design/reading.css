@@ -47,6 +47,7 @@
 		display: inline-flex;
 		min-block-size: var(--target);
 		min-inline-size: var(--target);
+		overflow-wrap: anywhere;
 		text-decoration: none;
 	}
 
@@ -391,7 +392,8 @@
 		quotes: '“' '”' '‘' '’';
 	}
 
-	@media (min-width: 64rem) {
+	/* Two columns by the room in letters: in large text the contents stand above the prose. */
+	@container (min-width: 64rem) {
 		.reading {
 			grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
 		}

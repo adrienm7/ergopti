@@ -92,6 +92,7 @@
 		.reference {
 			display: grid;
 			gap: 3rem;
+			/* A long line of code wraps in its box, it does not widen the page. */
 			grid-template-columns: minmax(0, 1fr);
 			padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--band);
 		}

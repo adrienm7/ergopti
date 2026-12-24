@@ -31,18 +31,18 @@
 			<thead>
 				<tr>
 					<th scope="col">{t('learn.layouts.measures.name')}</th>
-					{#each layouts as layout (layout)}<th scope="col">{layout}</th>{/each}
+					{#each layouts as layout (layout)}<th class="amount" scope="col">{layout}</th>{/each}
 				</tr>
 			</thead>
 			<tbody>
 				<tr>
 					<th scope="row">{t('compare.layouts.score')}</th>
-					{#each score as cell, i (i)}<td>{@render value(cell)}</td>{/each}
+					{#each score as cell, i (i)}<td class="amount">{@render value(cell)}</td>{/each}
 				</tr>
 				{#each measures as { id, name, unit, cells } (id)}
 					<tr>
 						<th scope="row">{name} ({unit})</th>
-						{#each cells as cell, i (i)}<td>{@render value(cell)}</td>{/each}
+						{#each cells as cell, i (i)}<td class="amount">{@render value(cell)}</td>{/each}
 					</tr>
 				{/each}
 			</tbody>
@@ -56,10 +56,6 @@
 			font-weight: 650;
 			padding-block-end: 0.5rem;
 			text-align: start;
-		}
-
-		td {
-			font-variant-numeric: tabular-nums;
 		}
 	}
 </style>

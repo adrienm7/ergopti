@@ -170,6 +170,9 @@ function originalMarks(t, quotes) {
 	};
 }
 
+/** A cell that is a number, with its unit, or the dash of a missing one. */
+const AMOUNT = /^(?:[-+−~≈]?\d[\d\s.,]*(?:%|[a-z]{1,3})?|[–—-])$/i;
+
 /**
  * Render a body.
  * @param {string} language Its language.
@@ -207,10 +210,14 @@ function render(language, source, slug) {
 					: label;
 			},
 			table(token) {
+				const amounts = token.header.map(
+					(_, i) => i > 0 && token.rows.every((row) => AMOUNT.test(row[i].text))
+				);
 				const cells = (row, tag, scope) =>
 					row
 						.map((cell, i) => {
-							const name = tag === 'td' && i === 0 ? 'th scope="row"' : `${tag}${scope}`;
+							const side = amounts[i] ? ' class="amount"' : '';
+							const name = tag === 'td' && i === 0 ? 'th scope="row"' : `${tag}${side}${scope}`;
 							return `<${name}>${this.parser.parseInline(cell.tokens)}</${name.split(' ')[0]}>`;
 						})
 						.join('');

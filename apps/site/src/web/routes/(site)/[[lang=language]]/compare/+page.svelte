@@ -59,9 +59,9 @@
 				<thead>
 					<tr>
 						<th scope="col">{t('compare.layouts.layout')}</th>
-						<th scope="col">{t('compare.layouts.score')}</th>
+						<th class="amount" scope="col">{t('compare.layouts.score')}</th>
 						{#each table.metrics as metric (metric.id)}
-							<th scope="col">{metric.name} ({metric.unit})</th>
+							<th class="amount" scope="col">{metric.name} ({metric.unit})</th>
 						{/each}
 					</tr>
 				</thead>
@@ -70,7 +70,7 @@
 						<tr class:ours={row.ours}>
 							<th scope="row">{row.name}</th>
 							{#each row.values as { value, best, digits }, i (i)}
-								<td>
+								<td class="amount">
 									{#if best}<strong>{number(value, { minimumFractionDigits: digits })}</strong
 										>{:else}{number(value, { minimumFractionDigits: digits })}{/if}
 								</td>
