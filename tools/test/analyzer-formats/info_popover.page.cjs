@@ -41,14 +41,9 @@ const SOURCES = {
 	}
 };
 
-/**
- * @param {object} [options] - strings, lang, host, loading, before(document),
- *   items (replaces SOURCES.items), globals (extra page globals).
- */
-function page(options = {}) {
-	const document = createDocument();
+/** dom.cjs has no parentElement; the popover walks up with it. */
+function addParentElement(document) {
 	const proto = Object.getPrototypeOf(document.body);
-	// dom.cjs has no parentElement; the popover walks up with it.
 	if (!Object.getOwnPropertyDescriptor(proto, 'parentElement'))
 		Object.defineProperty(proto, 'parentElement', {
 			configurable: true,
@@ -56,6 +51,11 @@ function page(options = {}) {
 				return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null;
 			}
 		});
+}
+
+/** Makes the page's queries and creations refuse an empty value. */
+function refuseBlanks(document) {
+	const proto = Object.getPrototypeOf(document.body);
 	// A browser refuses an empty tag or selector; dom.cjs would answer them.
 	const refuseBlank = (owner, name) => {
 		const answer = owner[name];
@@ -70,12 +70,47 @@ function page(options = {}) {
 	refuseBlank(proto, 'querySelectorAll');
 	refuseBlank(document, 'querySelectorAll');
 	refuseBlank(document, 'createElement');
+}
+
+/** Keeps the document's capture listeners apart and returns them by type. */
+function captureListeners(document) {
 	const capture = new Map();
 	const bubble = document.addEventListener;
 	document.addEventListener = (type, listener, useCapture) => {
 		if (!useCapture) return bubble.call(document, type, listener);
 		capture.set(type, [...(capture.get(type) || []), listener]);
 	};
+	return capture;
+}
+
+/** Sends one event: the document's capture listeners, then the bubbling. */
+function sender(capture) {
+	return (node, type, fields) => {
+		const event = {
+			type,
+			bubbles: true,
+			defaultPrevented: false,
+			stopped: false,
+			preventDefault: () => (event.defaultPrevented = true),
+			stopPropagation: () => (event.stopped = true),
+			...fields
+		};
+		event.target = node;
+		for (const listener of capture.get(type) || []) listener(event);
+		if (!event.stopped) node.dispatchEvent(event);
+		return event;
+	};
+}
+
+/**
+ * @param {object} [options] - strings, lang, host, loading, before(document),
+ *   items (replaces SOURCES.items), globals (extra page globals).
+ */
+function page(options = {}) {
+	const document = createDocument();
+	addParentElement(document);
+	refuseBlanks(document);
+	const capture = captureListeners(document);
 	document.documentElement.lang = options.lang ?? 'en';
 	document.documentElement.clientWidth = 1000;
 	if (options.loading) document.readyState = 'loading';
@@ -102,22 +137,7 @@ function page(options = {}) {
 		...options.globals
 	});
 
-	/** Sends one event: the document's capture listeners, then the bubbling. */
-	const send = (node, type, fields) => {
-		const event = {
-			type,
-			bubbles: true,
-			defaultPrevented: false,
-			stopped: false,
-			preventDefault: () => (event.defaultPrevented = true),
-			stopPropagation: () => (event.stopped = true),
-			...fields
-		};
-		event.target = node;
-		for (const listener of capture.get(type) || []) listener(event);
-		if (!event.stopped) node.dispatchEvent(event);
-		return event;
-	};
+	const send = sender(capture);
 	const click = (node) => (node.disabled ? null : send(node, 'click'));
 	const key = (node, name, fields) => {
 		const event = send(node, 'keydown', { key: name, ...fields });

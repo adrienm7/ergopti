@@ -112,7 +112,8 @@ function namesAtStart() {
 // ======= 2/ Contents ===========
 // ===============================
 
-function popoverContents() {
+/** The popover of an item with a metric; returns its page. */
+function metricContents() {
 	const p = page({ strings: { ...STRINGS } });
 	const info = p.INFO.button('sfb');
 	p.document.body.append(info);
@@ -143,7 +144,13 @@ function popoverContents() {
 		]
 	);
 	assert.equal(anchors[0].onclick, undefined, 'the browser opens it');
+	return p;
+}
 
+/** The popover of items other than a single metric's. */
+function otherContents(p) {
+	const name = p.part('.la-popover-name');
+	const formula = p.part('.la-popover-formula');
 	// The left hand's shortcuts add the letters' explanation and each reference once.
 	p.window._i18n_strings['layout_analysis.info.close'] = 'Shut';
 	const left = p.make('button', { class: 'la-info', 'data-info': 'shortcut_left' });
@@ -181,7 +188,11 @@ function popoverContents() {
 	assert.deepEqual(texts(p), [
 		`P ${one(ideal.lp)} R ${one(ideal.lr)} M ${one(ideal.lm)} I ${one(ideal.li)}`
 	]);
+	return weights;
+}
 
+/** A note's popover, after the score's button `weights`. */
+function noteContents(p, weights) {
 	// A note after them: its text only, nothing left of the earlier popover.
 	p.click(weights);
 	p.window._i18n_strings['layout_analysis.info.close'] = 'Done';
@@ -202,6 +213,11 @@ function popoverContents() {
 
 	const bad = p.make('button', { class: 'la-info', 'data-info': 'nothing' });
 	assert.throws(() => p.click(bad), /no sources for nothing/);
+}
+
+function popoverContents() {
+	const p = metricContents();
+	noteContents(p, otherContents(p));
 }
 
 function hostLinks() {
@@ -225,7 +241,8 @@ function hostLinks() {
 // ======= 3/ Handling ===========
 // ===============================
 
-function mouseAndKeyboard() {
+/** A button inside a listening box, and what the mouse does with it. */
+function mouseHandling() {
 	const p = page({ strings: STRINGS });
 	const header = p.make('div', { id: 'head' });
 	const seen = [];
@@ -277,10 +294,14 @@ function mouseAndKeyboard() {
 	p.key(close, 'Tab');
 	assert.ok(open(p));
 	p.key(close, 'Escape');
+	return { p, info, elsewhere, seen };
+}
 
+/** Enter on a button inside a listening box; `seen` is what reached the box. */
+function enterKey({ p, info, elsewhere, seen }) {
 	// Enter opens once, before anything around sees it, and closes on a second.
 	seen.length = 0;
-	event = p.key(info, 'Enter');
+	let event = p.key(info, 'Enter');
 	assert.ok(open(p));
 	assert.equal(event.defaultPrevented, true);
 	assert.deepEqual(seen, []);
@@ -297,6 +318,10 @@ function mouseAndKeyboard() {
 	assert.equal(event.defaultPrevented, false);
 	p.send(p.document, 'keydown', { key: 'Enter' });
 	assert.ok(!open(p));
+}
+
+function mouseAndKeyboard() {
+	enterKey(mouseHandling());
 }
 
 function enterOnNotes() {

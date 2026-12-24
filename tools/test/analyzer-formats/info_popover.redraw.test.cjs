@@ -23,7 +23,8 @@ const restyled = (button) => {
 // ======= 4/ Redraws ============
 // ===============================
 
-function redraws() {
+/** A page whose table is redrawn, and its second « i » found again. */
+function redrawnTable() {
 	const p = page({ strings: STRINGS });
 	const table = p.make('div', { id: 'table' });
 	let row;
@@ -46,16 +47,21 @@ function redraws() {
 	assert.ok(p.document.activeElement === buttons[1], 'the second « i » again');
 	assert.equal(buttons[1].getAttribute('aria-expanded'), 'false');
 	assert.equal(buttons[0].getAttribute('aria-expanded'), 'false');
+	return { p, table, draw, buttons: () => buttons, row: () => row };
+}
 
+function redrawnNotes({ p, draw, row }) {
 	// Each of the notes finds itself, by its class, words and name.
 	for (const at of [1, 2, 3]) {
-		const nth = () => row.children[at];
+		const nth = () => row().children[at];
 		p.click(nth());
 		draw();
 		p.key(p.part('.la-popover-close'), 'Escape');
 		assert.ok(p.document.activeElement === nth(), `note ${at}`);
 	}
+}
 
+function redrawnAmongAlikes({ p, table }) {
 	// A redraw that adds look-alikes before the button, each differing in one
 	// thing only (class, item, words, name): the focus finds the right one.
 	for (const [make, decoys] of [
@@ -82,7 +88,9 @@ function redraws() {
 			assert.ok(p.document.activeElement === again, again.getAttribute('aria-label'));
 		}
 	}
+}
 
+function movedButtons({ p, table }) {
 	// The same button, moved while open, keeps the focus it gave.
 	const [moved, still] = [p.INFO.button('sfb'), p.INFO.button('sfb')];
 	table.replaceChildren(moved, still);
@@ -103,9 +111,11 @@ function redraws() {
 	p.make('div', {}, table).append(unboxed);
 	p.click(p.part('.la-popover-close'));
 	assert.ok(p.document.activeElement === unboxed);
+}
 
+function goneButtons({ p, table, draw, buttons }) {
 	// Nothing alike left: the focus stays where it is.
-	p.click(buttons[1]);
+	p.click(buttons()[1]);
 	table.replaceChildren();
 	p.make('div', { id: 'row' }, table);
 	const elsewhere = p.make('button');
@@ -116,11 +126,19 @@ function redraws() {
 
 	// The whole page redrawn, body included, finds nothing and does not fail.
 	draw();
-	p.click(buttons[0]);
+	p.click(buttons()[0]);
 	const popover = p.popover();
 	p.document.body.remove();
 	p.send(p.document, 'keydown', { key: 'Escape' });
 	assert.equal(popover.hidden, true);
+}
+
+function redraws() {
+	const redrawn = redrawnTable();
+	redrawnNotes(redrawn);
+	redrawnAmongAlikes(redrawn);
+	movedButtons(redrawn);
+	goneButtons(redrawn);
 }
 
 function redrawnOwner() {
