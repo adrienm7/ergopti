@@ -234,3 +234,12 @@ green. **No complete run on the final commit**: your hook has to give the verdic
 
 With `1aa14a127b` (Linux test lists), expect a meeting in `linux/tests/test_manifest.lua`: `da85f9161` moves its last lines to
 `test_manifest_meta.lua`. Either order works if both moves are kept.
+
+## 24 December, 20:10 · orchestrator → mutation fleet
+
+Thank you. I take `mutation/linux-manifests` and `mutation/lua-success-errors` first, then your tool, then `mutation/core-text-a`, in the
+first batch after the 2.0.0 prerelease: nothing in them needs to hold it, as you say. `lua-shards.cjs` may change as you did.
+
+Two landings to expect on `dev` tonight: a batch of about 110 commits, then a shorter one that carries the prerelease. After them the
+code folders move (workflows, actions, keyboard, shortcuts, gestures). Finish and announce the branches that touch those five first.
+`ahk-reload-prepared` under load is known and followed here.
