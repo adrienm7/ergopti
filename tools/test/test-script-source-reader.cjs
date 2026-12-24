@@ -63,6 +63,22 @@ const LUA = {
 		['id', 'c', 21, 22]
 	],
 	'--[[]]c': [['id', 'c', 6, 7]],
+	'--[==[ ]==x ]==]c': [['id', 'c', 16, 17]],
+	']]--[[x]]c': [
+		['sy', ']', 0, 1],
+		['sy', ']', 1, 2],
+		['id', 'c', 9, 10]
+	],
+	']][[x]]c': [
+		['sy', ']', 0, 1],
+		['sy', ']', 1, 2],
+		['st', 'x', 2, 7],
+		['id', 'c', 7, 8]
+	],
+	'[=[ ]=x ]=]c': [
+		['st', ' ]=x ', 0, 11],
+		['id', 'c', 11, 12]
+	],
 	'a --[[ open': [['id', 'a', 0, 1]],
 	'a -- last': [['id', 'a', 0, 1]],
 	'a - -b': [
@@ -121,6 +137,15 @@ const LUA = {
 };
 for (const [source, expected] of Object.entries(LUA))
 	assert.deepEqual(read(source, '.lua'), expected, `Lua ${JSON.stringify(source)}`);
+
+assert.deepEqual(
+	scriptTokens('a [[ open "b', '.lua').map(({ kind, end }) => [kind, end]),
+	[
+		['identifier', 1],
+		['string', 12]
+	],
+	'a long string never closed takes the rest of the file'
+);
 
 // ==============================
 // ======= 2/ AutoHotkey =======
@@ -181,6 +206,10 @@ const AHK = {
 	'#Include a;b.ahk\rc': [
 		['in', 'a;b.ahk', 0, 16],
 		['id', 'c', 17, 18]
+	],
+	'#Include a; b\nc': [
+		['in', 'a; b', 0, 13],
+		['id', 'c', 14, 15]
 	],
 	'#Include a `; b\nc': [
 		['in', 'a `; b', 0, 15],
@@ -303,6 +332,19 @@ const BLOCKS = {
 	'': ['', '', []],
 	'a = b': ['000', '000', []],
 	'function f ( ) return end': ['011111', '011111', [[0, 5]]],
+	'function f end b': ['0110', '0110', [[0, 2]]],
+	'if a then do b end end': [
+		'0111221',
+		'0000000',
+		[
+			[3, 5],
+			[0, 6]
+		]
+	],
+	': end': ['00', '00', []],
+	': : end': ['000', '000', []],
+	'a : : end': ['0000', '0000', []],
+	': a : : end': ['00000', '00000', []],
 	'if a then b end c': ['011110', '000000', [[0, 4]]],
 	'for a in b do c end d': ['01111110', '00000000', [[0, 6]]],
 	'while a do do b end end': [
