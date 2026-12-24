@@ -218,6 +218,18 @@ local function publication_admitted(admission)
 	return called and admitted == true
 end
 
+--- Whether a source read just now is still the one a caller planned from.
+--- Only a file read in full or proven absent can match: two failed reads are
+--- two unknown contents, never an unchanged file.
+--- @param expected table `{ status, content }` precondition.
+--- @param content string|nil Bytes of the current read.
+--- @param status string Status of the current read.
+--- @return boolean unchanged
+local function source_unchanged(expected, content, status)
+	if status == "ok" then return expected.status == "ok" and expected.content == content end
+	return status == "absent" and expected.status == "absent"
+end
+
 --- Acquires Linux staging exclusively; other drivers keep their stdio owner.
 --- An installed native module which refuses or fails to load never falls back.
 --- @param tmp_path string Adjacent staging path.
@@ -278,8 +290,7 @@ local function publish(path, content, expected_source, admission)
 	end
 	if type(expected_source) == "table" then
 		local current, current_err, current_status = read_batch_source(path)
-		if current_status ~= expected_source.status
-			or (current_status == "ok" and current ~= expected_source.content) then
+		if not source_unchanged(expected_source, current, current_status) then
 			pcall(discard_staging)
 			return false, "source changed before publication: " .. tostring(current_err or current_status)
 		end
@@ -497,8 +508,7 @@ local function publish_content(path, content, file_adapter, expected_source, on_
 	if type(file_adapter) == "table" then
 		if type(expected_source) == "table" then
 			local current, current_status, current_detail = read_existing(path, file_adapter, on_error)
-			if current_status ~= expected_source.status
-				or (current_status == "ok" and current ~= expected_source.content) then
+			if not source_unchanged(expected_source, current, current_status) then
 				return false, "source changed before publication: "
 					.. tostring(current_detail or current_status)
 			end
