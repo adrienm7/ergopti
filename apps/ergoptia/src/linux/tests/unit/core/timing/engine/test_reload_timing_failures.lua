@@ -31,7 +31,10 @@ local function with_timing(body)
 	-- What the ports answer, and what they were asked.
 	local disk = { commands = {}, writes = {}, deletes = {}, mkdir = true, write = true, delete = true }
 	for level in pairs(native) do
-		Logger[level] = function(_, format, ...) log[level][#log[level] + 1] = string.format(format, ...) end
+		Logger[level] = function(tag, format, ...)
+			helpers.assert_eq(tag, MODULE, "a report names the module a log search looks for")
+			log[level][#log[level] + 1] = string.format(format, ...)
+		end
 	end
 	package.loaded[PORTS.shell] = { quote = quote, run = function(command)
 		disk.commands[#disk.commands + 1] = command
