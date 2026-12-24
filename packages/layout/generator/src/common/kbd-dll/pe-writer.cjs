@@ -65,10 +65,7 @@ const Bytes = Object.freeze({
 	of: (values) => Uint8Array.from(values),
 	utf16: (text) => {
 		const out = new Uint8Array(2 * text.length);
-		for (let i = 0; i < text.length; i++) {
-			out[2 * i] = text.charCodeAt(i) & 0xff;
-			out[2 * i + 1] = text.charCodeAt(i) >>> 8;
-		}
+		for (let i = 0; i < text.length; i++) Bytes.u16(out, text.charCodeAt(i), 2 * i);
 		return out;
 	},
 	concat: (parts) => {
@@ -87,7 +84,10 @@ const Bytes = Object.freeze({
 	u64: (bytes, v, at) => Bytes.view(bytes).setBigUint64(at, BigInt(v), true),
 	read16: (bytes, at) => Bytes.view(bytes).getUint16(at, true),
 	latin1: (bytes, text, at) => {
-		for (let i = 0; i < text.length; i++) bytes[at + i] = text.charCodeAt(i);
+		bytes.set(
+			Array.from(text, (ch) => ch.charCodeAt(0)),
+			at
+		);
 	}
 });
 
@@ -488,10 +488,13 @@ function resources(model, rva) {
 	return out;
 }
 
-/** The .reloc section: one block per 4 KiB page, padded to a 4-byte size. */
+/**
+ * The .reloc section: one block per 4 KiB page, padded to a 4-byte size. The
+ * relocations come in ascending order: the code's, then each table's in turn.
+ */
 function relocationSection(relocations) {
 	const pages = new Map();
-	for (const r of relocations.slice().sort((a, b) => a.rva - b.rva)) {
+	for (const r of relocations) {
 		const page = r.rva & ~0xfff;
 		if (!pages.has(page)) pages.set(page, []);
 		pages.get(page).push(((r.type << 12) | (r.rva & 0xfff)) >>> 0);
@@ -516,7 +519,6 @@ function peChecksum(bytes, checksumOffset) {
 		sum += i + 1 < bytes.length ? Bytes.read16(bytes, i) : bytes[i];
 		sum = (sum & 0xffff) + Math.floor(sum / 0x10000);
 	}
-	sum = (sum & 0xffff) + (sum >>> 16);
 	return (sum + bytes.length) >>> 0;
 }
 
@@ -530,9 +532,8 @@ function writeImage(model, arch) {
 	if (!Object.keys(IMAGES).includes(arch)) throw new Model.ModelError('kbd_arch_unknown', arch);
 	const image = IMAGES[arch];
 	const codeRva = SECTION_ALIGN;
-	const codeSize =
-		image.machine === 0x014c ? (image.width === 8 ? 7 : 6) : image.machine === 0x8664 ? 8 : 12;
-	const rdataRva = codeRva + align(codeSize, SECTION_ALIGN);
+	// The code, 12 bytes at most (arm64), fits in one page.
+	const rdataRva = codeRva + SECTION_ALIGN;
 	const data = rdata(model, image, rdataRva);
 	const code = descriptorCode(image, codeRva, data.tablesRva);
 	data.exportsDir.patch(data.bytes, codeRva);
@@ -569,7 +570,6 @@ function writeImage(model, arch) {
 	file[opt + 2] = 14;
 	Bytes.u32(file, sizeOf(SCN.code), opt + 4);
 	Bytes.u32(file, sizeOf(SCN.rdata) + sizeOf(SCN.reloc), opt + 8);
-	Bytes.u32(file, 0, opt + 16);
 	Bytes.u32(file, codeRva, opt + 20);
 	if (image.plus) Bytes.u64(file, image.base, opt + 24);
 	else {
