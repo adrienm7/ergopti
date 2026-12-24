@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4194,
-		"total": 18470,
-		"complex_function": 3171,
-		"dead_export": 873,
+		"files": 4193,
+		"total": 18445,
+		"complex_function": 3170,
+		"dead_export": 849,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -539,7 +539,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/platform/input/keycodes/evdev_abs.lua": {
-			"dead_export": 4
+			"dead_export": 3
 		},
 		"apps/ergoptia/src/_shared/platform/input/keycodes/key_names.lua": {
 			"complex_function": 1
@@ -1681,7 +1681,7 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/core/process/engine/system_commands.lua": {
-			"dead_export": 6
+			"dead_export": 5
 		},
 		"apps/ergoptia/src/linux/core/timing/engine/timings.lua": {
 			"import_cycle": 1
@@ -2091,7 +2091,6 @@
 		},
 		"apps/ergoptia/src/linux/platform/focus/atspi_focus.lua": {
 			"complex_function": 8,
-			"dead_export": 1,
 			"duplicate_block": 4,
 			"import_cycle": 1,
 			"long_file": 3,
@@ -2102,13 +2101,12 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/platform/focus/atspi_focus_watch_worker.lua": {
-			"dead_export": 1,
 			"duplicate_block": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/platform/focus/compositor_focus.lua": {
 			"complex_function": 2,
-			"dead_export": 4,
+			"dead_export": 3,
 			"import_cycle": 1,
 			"long_function": 1
 		},
@@ -2119,7 +2117,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/platform/focus/cosmic_toplevel_worker.lua": {
-			"dead_export": 8,
+			"dead_export": 6,
 			"duplicate_block": 5,
 			"long_file": 1,
 			"long_function": 2
@@ -2141,8 +2139,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/platform/input/access.lua": {
-			"complex_function": 1,
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/platform/input/capture_gate.lua": {
 			"long_function": 1
@@ -2152,7 +2149,6 @@
 		},
 		"apps/ergoptia/src/linux/platform/input/evdev_reader.lua": {
 			"complex_function": 14,
-			"dead_export": 4,
 			"long_file": 9,
 			"long_function": 2
 		},
@@ -2161,7 +2157,6 @@
 		},
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
 			"complex_function": 48,
-			"dead_export": 1,
 			"duplicate_block": 2,
 			"import_cycle": 1,
 			"long_file": 48,
@@ -2175,7 +2170,6 @@
 		},
 		"apps/ergoptia/src/linux/platform/input/uinput_writer.lua": {
 			"complex_function": 8,
-			"dead_export": 1,
 			"long_file": 9,
 			"long_function": 1
 		},
@@ -2184,7 +2178,6 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/platform/system/portal_screenshot.lua": {
-			"dead_export": 2,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/platform/system/region_capture.lua": {
@@ -2207,7 +2200,6 @@
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/platform/system/vision/tesseract_ocr.lua": {
-			"dead_export": 5,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/platform/system/vision/x11_capture.lua": {
@@ -6283,7 +6275,6 @@
 		},
 		"apps/ergoptia/src/macos/platform/input/hotkey_registrar.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
@@ -6312,9 +6303,6 @@
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/platform/input/unicode_carrier.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/macos/platform/system/auto_click_ports.lua": {
 			"import_cycle": 1
@@ -6996,7 +6984,6 @@
 		},
 		"apps/ergoptia/src/macos/tests/support/core/synthetic_input_fixture.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
