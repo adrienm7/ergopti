@@ -2,6 +2,6 @@
 
 # @ergopti/corpus
 
-## Unreleased
+## 0.1.0
 
-- Created.
+- First version: the frequency tables of seven languages, with their licences and credits.

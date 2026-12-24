@@ -2,11 +2,12 @@
 
 # @ergopti/ai
 
-<!-- translates: b5f7f50a9cab -->
+<!-- translates: 8f4bf2bcd171 -->
 
 Fait tourner des modèles de langage locaux et distants pour la prédiction de texte. Le paquet réunit le
 catalogue des modèles, les serveurs Ollama et MLX que l’application installe et le moteur de requêtes de
-chaque pilote.
+chaque pilote. Installé depuis npm, il donne le catalogue seul : les fournisseurs distants, les serveurs locaux et
+les modèles ouverts, avec la mémoire que chacun demande.
 
 ## Rôle
 
@@ -28,13 +29,16 @@ réécrivent.
 
 ## API publique
 
-<!-- translates: 2afddb64310a -->
+<!-- translates: 8abdf43846fb -->
 
 Le point d’entrée public est `catalog/common/models.json`, le catalogue des modèles (nom, taille, mémoire
 estimée, moteurs compatibles). Dans `src/common/engine/` se trouve le moteur Lua partagé (préparation des
 requêtes, prédiction, règles, serveurs locaux, clients des API). Les utilitaires de l’Ollama géré par
 l’application sont dans `src/common/adapters/python/`. La partie propre à chaque pilote se trouve dans
 `src/<os>/engine/` et `src/<os>/adapters/`.
+
+npm reçoit `src/common/index.js` (`listProviders`, `listLocalServers`, `listModels`) et les trois fichiers
+qu’il lit.
 
 ## Données
 

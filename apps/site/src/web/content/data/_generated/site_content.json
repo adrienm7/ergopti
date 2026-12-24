@@ -2746,7 +2746,7 @@
 			"parent": null,
 			"dir": "packages/analysis/corpus",
 			"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -2792,7 +2792,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/corpus",
-				"summary": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
+				"summary": "How often each word, letter, letter pair and letter triple comes, in seven languages.\n\n- **Seven languages**: English, French, German, Spanish, Italian, Portuguese and Dutch.\n- **Many registers**: news, Wikipedia, books, subtitles, text messages, everyday sentences.\n- **Ready to use**: each table is already counted, so a layout analyser, a typing trainer or a word game loads it in\n  one call.\n- **Credited**: every table comes with its source, its licence and the credit to give.\n\nIt runs in Node and has no dependency. The licence of the code is MIT; **each table keeps its own**, CC BY or\nCC BY-SA, which `listTables()` gives with the credit it asks for.\n\n```sh\nnpm install @ergopti/corpus\n```\n\n<!-- example -->\n\n```js\nimport { listTables, readTable } from '@ergopti/corpus';\n\nfor (const table of listTables('dutch')) console.log(table.id, '|', table.licence);\n\nconst { words, bigrams } = readTable('french/leipzig/fr_news_2024_1M');\nconsole.log(Object.keys(words).slice(0, 5).join(' '));\n\nconst pairs = Object.entries(bigrams).filter(([pair]) => !pair.includes(' '));\npairs.sort(([, a], [, b]) => b - a);\nconsole.log(\n\tpairs\n\t\t.slice(0, 5)\n\t\t.map(([pair]) => pair)\n\t\t.join(' ')\n);\n```\n\nIt prints:\n\n```text\ndutch/leipzig/nl_wikipedia_2021_1M | CC BY 4.0\nde la le les et\nes de en on le\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -2800,7 +2800,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/index.js`. It exports where the data lives,\nso a consumer never spells the layout: `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (the language folder names), `languageDir(name)`\n(refuses an unknown language), `REGISTER_PATH`, `TEXT_SOURCES_PATH`,\n`COUNT_TABLE_SOURCES_PATH` and `CODE_DIR`. Repository tools read the same\nfolders through the `corpus`, `corpus.common` and `corpus.languages` ids of\n`manifest/paths.json`.\n\n`src/common/conversion_corpus.py` is the Python script the site offers for\ndownload, which rewrites a folder of texts for Ergopti+ shortcuts."
+						"markdown": "The public entry is `src/common/index.js`. It exports where the data lives,\nso a consumer never spells the layout: `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (the language folder names), `languageDir(name)`\n(refuses an unknown language), `REGISTER_PATH`, `TEXT_SOURCES_PATH`,\n`COUNT_TABLE_SOURCES_PATH` and `CODE_DIR`. Repository tools read the same\nfolders through the `corpus`, `corpus.common` and `corpus.languages` ids of\n`manifest/paths.json`.\n\nnpm receives `src/node/index.js` (`listTables`, `readTable`) and the frequency\ntables whose licence is open, without the texts.\n\n`src/common/conversion_corpus.py` is the Python script the site offers for\ndownload, which rewrites a folder of texts for Ergopti+ shortcuts."
 					},
 					{
 						"heading": "Data",
@@ -2817,6 +2817,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/corpus"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { listTables, readTable } from '@ergopti/corpus';\n\nfor (const table of listTables('dutch')) console.log(table.id, '|', table.licence);\n\nconst { words, bigrams } = readTable('french/leipzig/fr_news_2024_1M');\nconsole.log(Object.keys(words).slice(0, 5).join(' '));\n\nconst pairs = Object.entries(bigrams).filter(([pair]) => !pair.includes(' '));\npairs.sort(([, a], [, b]) => b - a);\nconsole.log(\n\tpairs\n\t\t.slice(0, 5)\n\t\t.map(([pair]) => pair)\n\t\t.join(' ')\n);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "dutch/leipzig/nl_wikipedia_2021_1M | CC BY 4.0\nde la le les et\nes de en on le"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/corpus"
@@ -2825,7 +2840,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Le corpus que compte l’analyse des dispositions : des textes, des listes de fréquences de mots et des tables de comptage par langue, avec le registre de leurs licences.",
+					"description": "Le corpus que compte l’analyse des dispositions : des textes, des listes de fréquences de mots et des tables de comptage par langue, avec le registre de leurs licences. Installé depuis npm, il donne les fréquences des mots, des lettres, des paires et des triplets de lettres dans sept langues. Chaque table vient avec sa source, sa licence et la mention à citer.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -2833,7 +2848,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte l’emplacement des données, pour que\npersonne n’ait à écrire l’arborescence en dur. Ses exports sont `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (les noms des dossiers de langue), `languageDir(name)` (qui refuse\nune langue inconnue), `REGISTER_PATH`, `TEXT_SOURCES_PATH`, `COUNT_TABLE_SOURCES_PATH` et\n`CODE_DIR`. Les outils du dépôt lisent les mêmes dossiers par les identifiants `corpus`,\n`corpus.common` et `corpus.languages` de `manifest/paths.json`.\n\n`src/common/conversion_corpus.py` est le script Python que le site propose au\ntéléchargement : il réécrit un dossier de textes avec les raccourcis d’Ergopti+."
+							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte l’emplacement des données, pour que\npersonne n’ait à écrire l’arborescence en dur. Ses exports sont `CATALOG_DIR`, `COMMON_DIR`,\n`LANGUAGES_DIR`, `LANGUAGES` (les noms des dossiers de langue), `languageDir(name)` (qui refuse\nune langue inconnue), `REGISTER_PATH`, `TEXT_SOURCES_PATH`, `COUNT_TABLE_SOURCES_PATH` et\n`CODE_DIR`. Les outils du dépôt lisent les mêmes dossiers par les identifiants `corpus`,\n`corpus.common` et `corpus.languages` de `manifest/paths.json`.\n\nnpm reçoit `src/node/index.js` (`listTables`, `readTable`) et les tables de fréquences dont la\nlicence est ouverte, sans les textes.\n\n`src/common/conversion_corpus.py` est le script Python que le site propose au\ntéléchargement : il réécrit un dossier de textes avec les raccourcis d’Ergopti+."
 						},
 						{
 							"heading": "Données",
@@ -2852,10 +2867,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created."
+						"First version: the frequency tables of seven languages, with their licences and credits."
 					]
 				}
 			],
@@ -10339,7 +10354,7 @@
 			"parent": null,
 			"dir": "packages/services/ai",
 			"description": "Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -10385,7 +10400,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/ai",
-				"summary": "Runs local and remote language models for text prediction: the model\ncatalogue, the Ollama and MLX servers it installs, and the request engine of\neach driver.",
+				"summary": "A catalogue that lets your users choose a language model.\n\n- **Remote providers**: over fifty, with the address of their API, its dialect and a sensible first model.\n- **Local servers**: Ollama's neighbours, from LM Studio to llama.cpp, with the address each listens on.\n- **Open models**: who made each one, and the disk and memory it needs with Ollama or MLX, so you offer only what the\n  computer can run.\n\nIt is data and three functions, without a dependency or a request: calling the model stays yours.\n\n```sh\nnpm install @ergopti/ai\n```\n\n<!-- example -->\n\n```js\nimport { listLocalServers, listModels, listProviders } from '@ergopti/ai';\n\nconst mistral = listProviders().find(({ id }) => id === 'mistral');\nconsole.log(mistral?.label, mistral?.baseUrl, mistral?.format);\n\nconst lmStudio = listLocalServers().find(({ id }) => id === 'lmstudio');\nconsole.log(lmStudio?.baseUrl);\n\nconst fits = listModels({ engine: 'ollama', maxRamGb: 8 });\nconsole.log(fits.every(({ memory }) => memory.ollama && memory.ollama.ramGb <= 8));\n```\n\nIt prints:\n\n```text\nMistral https://api.mistral.ai/v1 openai\nhttp://127.0.0.1:1234/v1\ntrue\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -10393,7 +10408,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `catalog/common/models.json`, the model catalogue (name,\nsize, memory estimate, engine compatibility). `src/common/engine/` is the\nshared Lua engine (request plans, prediction, policies, local servers, the\nAPI clients) and `src/common/adapters/python/` the managed Ollama helpers;\n`src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side."
+						"markdown": "The public entry is `catalog/common/models.json`, the model catalogue (name,\nsize, memory estimate, engine compatibility). `src/common/engine/` is the\nshared Lua engine (request plans, prediction, policies, local servers, the\nAPI clients) and `src/common/adapters/python/` the managed Ollama helpers;\n`src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side.\n\nnpm receives `src/common/index.js` (`listProviders`, `listLocalServers`,\n`listModels`) and the three files it reads."
 					},
 					{
 						"heading": "Data",
@@ -10414,6 +10429,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/ai"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { listLocalServers, listModels, listProviders } from '@ergopti/ai';\n\nconst mistral = listProviders().find(({ id }) => id === 'mistral');\nconsole.log(mistral?.label, mistral?.baseUrl, mistral?.format);\n\nconst lmStudio = listLocalServers().find(({ id }) => id === 'lmstudio');\nconsole.log(lmStudio?.baseUrl);\n\nconst fits = listModels({ engine: 'ollama', maxRamGb: 8 });\nconsole.log(fits.every(({ memory }) => memory.ollama && memory.ollama.ramGb <= 8));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "Mistral https://api.mistral.ai/v1 openai\nhttp://127.0.0.1:1234/v1\ntrue"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:llm-model-single-source"
@@ -10422,7 +10452,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Fait tourner des modèles de langage locaux et distants pour la prédiction de texte. Le paquet réunit le catalogue des modèles, les serveurs Ollama et MLX que l’application installe et le moteur de requêtes de chaque pilote.",
+					"description": "Fait tourner des modèles de langage locaux et distants pour la prédiction de texte. Le paquet réunit le catalogue des modèles, les serveurs Ollama et MLX que l’application installe et le moteur de requêtes de chaque pilote. Installé depuis npm, il donne le catalogue seul : les fournisseurs distants, les serveurs locaux et les modèles ouverts, avec la mémoire que chacun demande.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -10430,7 +10460,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `catalog/common/models.json`, le catalogue des modèles (nom, taille, mémoire\nestimée, moteurs compatibles). Dans `src/common/engine/` se trouve le moteur Lua partagé (préparation des\nrequêtes, prédiction, règles, serveurs locaux, clients des API). Les utilitaires de l’Ollama géré par\nl’application sont dans `src/common/adapters/python/`. La partie propre à chaque pilote se trouve dans\n`src/<os>/engine/` et `src/<os>/adapters/`."
+							"markdown": "Le point d’entrée public est `catalog/common/models.json`, le catalogue des modèles (nom, taille, mémoire\nestimée, moteurs compatibles). Dans `src/common/engine/` se trouve le moteur Lua partagé (préparation des\nrequêtes, prédiction, règles, serveurs locaux, clients des API). Les utilitaires de l’Ollama géré par\nl’application sont dans `src/common/adapters/python/`. La partie propre à chaque pilote se trouve dans\n`src/<os>/engine/` et `src/<os>/adapters/`.\n\nnpm reçoit `src/common/index.js` (`listProviders`, `listLocalServers`, `listModels`) et les trois fichiers\nqu’il lit."
 						},
 						{
 							"heading": "Données",
@@ -10453,10 +10483,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the ai folders of the app tree; the AI menus and windows stay in the app."
+						"First version: the providers, the local servers and the open models, with their memory needs."
 					]
 				}
 			],
@@ -10961,7 +10991,7 @@
 			"parent": null,
 			"dir": "packages/services/i18n",
 			"description": "Loads the user-facing strings of every locale with their fallback cascade, for the three drivers and the WebView pages.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -11007,7 +11037,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/i18n",
-				"summary": "Loads the user-facing strings of every locale with their fallback cascade,\nfor the three drivers and the WebView pages.",
+				"summary": "The interface strings of a keyboard app in 21 languages, ready for a tool or a port of your own.\n\nKeys, layers, shortcuts, tap-holds, settings, typing statistics: over 8,000 strings, each in every language. A string\nmissing in one language comes in English, then in French, so nothing is ever blank. The names of the products are\nyours to give.\n\nIt runs in Node, reads a language only when it is asked for, and has no dependency.\n\n```sh\nnpm install @ergopti/i18n\n```\n\n<!-- example -->\n\n```js\nimport { createTranslator, listLocales } from '@ergopti/i18n';\n\nconst locales = listLocales();\nconsole.log(\n\tlocales.length,\n\tlocales\n\t\t.map(({ code }) => code)\n\t\t.slice(0, 5)\n\t\t.join(' ')\n);\n\nfor (const code of ['en', 'fr', 'de', 'ja']) {\n\tconst { get } = createTranslator(code, { names: { app: 'My app' } });\n\tconsole.log(`${get('button.cancel')} | ${get('accessibility.tray_tip_paused')}`);\n}\n```\n\nIt prints:\n\n```text\n21 da de en es fr\nCancel | My app (paused)\nAnnuler | My app (en pause)\nAbbrechen | My app (pausiert)\nキャンセル | My app（一時停止中）\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -11015,7 +11045,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/core.lua`, the shared cascade: the\nfallback chain, the key lookup and the ★ substitution, with its JSON\ndecoder and file paths injected by each driver. `src/common/scope.lua` and `src/common/label_value.lua` are its\nhelpers. The macOS and Linux drivers wrap it in `src/<os>/locale.lua` and\n`src/<os>/i18n.lua`; Windows reads the same locale files through its own\nAutoHotkey loader, `src/windows/locale.ahk` and `src/windows/i18n.ahk`. `src/web/i18n.js` fills a page's\n`data-i18n` elements from the seeded strings or the locale files."
+						"markdown": "The public entry is `src/common/core.lua`, the shared cascade: the\nfallback chain, the key lookup and the ★ substitution, with its JSON\ndecoder and file paths injected by each driver. `src/common/scope.lua` and `src/common/label_value.lua` are its\nhelpers. The macOS and Linux drivers wrap it in `src/<os>/locale.lua` and\n`src/<os>/i18n.lua`; Windows reads the same locale files through its own\nAutoHotkey loader, `src/windows/locale.ahk` and `src/windows/i18n.ahk`. `src/web/i18n.js` fills a page's\n`data-i18n` elements from the seeded strings or the locale files.\n\nnpm receives `src/node/index.js` (`listLocales`, `createTranslator`), the\nsame cascade in JavaScript for a tool outside the app, with the locale files."
 					},
 					{
 						"heading": "Data",
@@ -11036,6 +11066,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/i18n"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { createTranslator, listLocales } from '@ergopti/i18n';\n\nconst locales = listLocales();\nconsole.log(\n\tlocales.length,\n\tlocales\n\t\t.map(({ code }) => code)\n\t\t.slice(0, 5)\n\t\t.join(' ')\n);\n\nfor (const code of ['en', 'fr', 'de', 'ja']) {\n\tconst { get } = createTranslator(code, { names: { app: 'My app' } });\n\tconsole.log(`${get('button.cancel')} | ${get('accessibility.tray_tip_paused')}`);\n}"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "21 da de en es fr\nCancel | My app (paused)\nAnnuler | My app (en pause)\nAbbrechen | My app (pausiert)\nキャンセル | My app（一時停止中）"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:locale-resolution-single-source"
@@ -11044,7 +11089,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Charge les textes de l’interface dans toutes les langues, avec leur cascade de repli, pour les trois pilotes et les pages WebView.",
+					"description": "Charge les textes de l’interface dans toutes les langues, avec leur cascade de repli, pour les trois pilotes et les pages WebView. Installé depuis npm, il donne ces textes en 21 langues à un outil ou à un portage, qui choisit lui-même les noms de produits.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -11052,7 +11097,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/core.lua`, la cascade partagée : la chaîne de repli, la recherche\ndes clés et le remplacement de ★. Chaque pilote lui fournit son décodeur JSON et ses chemins de fichiers.\n`src/common/scope.lua` et `src/common/label_value.lua` l’assistent. Les pilotes macOS et Linux l’enveloppent\ndans `src/<os>/locale.lua` et `src/<os>/i18n.lua`. Windows lit les mêmes fichiers de langue avec son propre\nchargeur AutoHotkey, `src/windows/locale.ahk` et `src/windows/i18n.ahk`. Sur le web, `src/web/i18n.js` remplit\nles éléments `data-i18n` d’une page à partir des textes fournis d’avance ou des fichiers de langue."
+							"markdown": "Le point d’entrée public est `src/common/core.lua`, la cascade partagée : la chaîne de repli, la recherche\ndes clés et le remplacement de ★. Chaque pilote lui fournit son décodeur JSON et ses chemins de fichiers.\n`src/common/scope.lua` et `src/common/label_value.lua` l’assistent. Les pilotes macOS et Linux l’enveloppent\ndans `src/<os>/locale.lua` et `src/<os>/i18n.lua`. Windows lit les mêmes fichiers de langue avec son propre\nchargeur AutoHotkey, `src/windows/locale.ahk` et `src/windows/i18n.ahk`. Sur le web, `src/web/i18n.js` remplit\nles éléments `data-i18n` d’une page à partir des textes fournis d’avance ou des fichiers de langue.\n\nnpm reçoit `src/node/index.js` (`listLocales`, `createTranslator`) et les fichiers de langue. C’est la même\ncascade en JavaScript, pour un outil extérieur à l’application."
 						},
 						{
 							"heading": "Données",
@@ -11075,10 +11120,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the shared and per-driver i18n folders of the app tree and the WebView loader."
+						"First version: the strings of 21 languages and their fallback cascade."
 					]
 				}
 			],
@@ -50677,7 +50722,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 996,
+			"js_checks": 997,
 			"windows_ahk_files": 2116,
 			"macos_lua_files": 2506,
 			"linux_lua_files": 1164,
