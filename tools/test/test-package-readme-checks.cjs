@@ -157,7 +157,7 @@ try {
 assert.equal(Links.isSitePage('/'), true);
 assert.equal(Links.isSitePage('/404'), true, 'a page without a language');
 assert.equal(
-	Links.isSitePage('/ergoptia/text-expansion/entries.json'),
+	Links.isSitePage('/app/text-expansion/entries.json'),
 	false,
 	'a folder that serves data is no page'
 );

@@ -14,6 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const Parity = require('../lib/platform-parity.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -391,7 +392,7 @@ assert.equal(
 			everyFile.filter((rel) => !rel.endsWith(extension) || rel.includes('/native/')),
 			[]
 		);
-		const made = `${repoPaths.rel(`ergoptia.${os}`)}/_generated/`;
+		const made = `${path.posix.dirname(repoPaths.rel('ergoptia.shared'))}/${os}/_generated/`;
 		assert.deepEqual(
 			names.generated.filter((rel) => !rel.startsWith(made) || !/action|emit|layer/.test(rel)),
 			[]

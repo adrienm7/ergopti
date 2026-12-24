@@ -1,11 +1,11 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4196,
-		"total": 18498,
+		"files": 4192,
+		"total": 18484,
 		"complex_function": 3172,
 		"long_function": 4942,
-		"dead_export": 886,
+		"dead_export": 872,
 		"duplicate_block": 3382,
 		"long_file": 5798,
 		"import_cycle": 318
@@ -13174,7 +13174,6 @@
 		},
 		"tools/audit/structure/rules.cjs": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"long_file": 7,
 			"long_function": 1
 		},
@@ -13754,9 +13753,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/lib/app-metadata.cjs": {
-			"dead_export": 1
-		},
 		"tools/lib/behavior-capabilities.cjs": {
 			"complex_function": 1,
 			"long_function": 1
@@ -13774,7 +13770,7 @@
 		},
 		"tools/lib/config-template-projection.cjs": {
 			"complex_function": 2,
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"tools/lib/configuration-scopes.cjs": {
 			"complex_function": 1
@@ -13782,26 +13778,15 @@
 		"tools/lib/deprecations.cjs": {
 			"complex_function": 1
 		},
-		"tools/lib/driver-source-owner.cjs": {
-			"dead_export": 1
-		},
 		"tools/lib/feature-platform-reads.cjs": {
 			"duplicate_block": 1
 		},
 		"tools/lib/feature-requirements.cjs": {
 			"complex_function": 4,
-			"dead_export": 2,
 			"long_file": 3
-		},
-		"tools/lib/key-names.cjs": {
-			"dead_export": 1
-		},
-		"tools/lib/keyboard-forms.cjs": {
-			"dead_export": 2
 		},
 		"tools/lib/keymap-layers.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/lib/linux-menu-parts.cjs": {
@@ -13810,8 +13795,7 @@
 			"long_function": 2
 		},
 		"tools/lib/literal-ratchet.cjs": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"tools/lib/log-vocabulary-scan.cjs": {
 			"complex_function": 1
@@ -13860,7 +13844,6 @@
 		},
 		"tools/lib/menu-native-startup-binding.cjs": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -13889,7 +13872,7 @@
 		},
 		"tools/lib/platform-parity.cjs": {
 			"complex_function": 2,
-			"dead_export": 3,
+			"dead_export": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
