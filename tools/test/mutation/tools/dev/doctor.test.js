@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { load, exitCode, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
+import { load, tool, exitCode, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
 
 const PREREQUISITES = [{ name: 'p' }];
 
@@ -36,7 +36,7 @@ function doctor({
 		...files
 	});
 	if (modules) fs.dirs.add('/root/node_modules');
-	const loaded = load('tools/dev/doctor.cjs', {
+	const loaded = load(tool('dev', 'doctor.cjs'), {
 		main,
 		console: console_,
 		process: fakeProcess({ platform, version: 'v22' }),

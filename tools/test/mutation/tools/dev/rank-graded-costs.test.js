@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 
-import { load, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
+import { load, tool, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
 
 const LA = '/ui/layout_analysis';
 const SCRIPTS = [
@@ -90,7 +90,7 @@ function run({ args = [], files = {}, incomplete = ['h'], extra, tables = true, 
 	};
 	const console_ = fakeConsole();
 	const process_ = fakeProcess({ argv: ['node', 'x', ...args] });
-	load('tools/dev/rank-graded-costs.cjs', {
+	load(tool('dev', 'rank-graded-costs.cjs'), {
 		console: console_,
 		process: process_,
 		fakes: {

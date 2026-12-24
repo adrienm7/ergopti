@@ -15,7 +15,15 @@ import path from 'node:path';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import { REPO, load, exitCode, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
+import {
+	REPO,
+	load,
+	tool,
+	exitCode,
+	fakeFs,
+	fakeProcess,
+	fakeConsole
+} from '../lib/load-source.js';
 
 const PM2 = path.join(REPO, 'node_modules', '.bin', 'pm2');
 
@@ -23,7 +31,7 @@ const PM2 = path.join(REPO, 'node_modules', '.bin', 'pm2');
 function uninstall(failing) {
 	const calls = [];
 	const console_ = fakeConsole();
-	load('tools/dev/uninstall-ahk-watcher.js', {
+	load(tool('dev', 'uninstall-ahk-watcher.js'), {
 		console: console_,
 		fakes: {
 			child_process: {
@@ -57,7 +65,7 @@ test('the branch writer writes the context in the assets folder and at the root'
 	const git = [];
 	const console_ = fakeConsole();
 	const process_ = fakeProcess({ env: { MARK: '1' } });
-	load('tools/dev/write-branch.js', {
+	load(tool('dev', 'write-branch.js'), {
 		console: console_,
 		process: process_,
 		fakes: {
@@ -69,7 +77,7 @@ test('the branch writer writes the context in the assets folder and at the root'
 				}
 			},
 			'./site-context.cjs': {
-				SITE_ASSETS: 'site/assets',
+				SITE_ASSETS: 'out/assets',
 				resolveSiteContext: (env, run) => {
 					assert.equal(env, process_.env);
 					assert.equal(run(['a', 'b']), 'out');
@@ -83,12 +91,12 @@ test('the branch writer writes the context in the assets folder and at the root'
 	]);
 	const text = '{\n  "branch": "topic"\n}\n';
 	assert.deepEqual(fs.log, [
-		['mkdir', '/work/site/assets', { recursive: true }],
-		['write', '/work/site/assets/version.json', text, 'utf8'],
+		['mkdir', '/work/out/assets', { recursive: true }],
+		['write', '/work/out/assets/version.json', text, 'utf8'],
 		['write', '/work/version.json', text, 'utf8']
 	]);
 	assert.deepEqual(console_.out, [
-		'Wrote /work/site/assets/version.json branch= topic',
+		'Wrote /work/out/assets/version.json branch= topic',
 		'Wrote /work/version.json branch= topic'
 	]);
 });
@@ -105,7 +113,7 @@ function deprecated(id) {
 	};
 	const fs = fakeFs({ '/root/manifest/deprecations.json': JSON.stringify(register) });
 	const code = exitCode(() =>
-		load('tools/dev/deprecated-script.cjs', {
+		load(tool('dev', 'deprecated-script.cjs'), {
 			console: console_,
 			process: fakeProcess({ argv: ['node', 'f', id] }),
 			fakes: { fs, '../lib/repo-paths.cjs': { REPO_ROOT: '/root' } }
@@ -132,7 +140,7 @@ test('an id the register lacks exits 1 before any warning', () => {
 });
 
 test('no letter starts more sequences than it was typed', () => {
-	const { sequenceTotal } = load('tools/dev/lib/demo-sequences.cjs').exports;
+	const { sequenceTotal } = load(tool('dev', 'lib', 'demo-sequences.cjs')).exports;
 	const letters = { a: { c: 10 }, b: { c: 100 } };
 	// sum 8, a starts 6 (2 + 4), b starts 2: a allows floor(10 * 8 / 6) = 13.
 	const weights = { ab: 2, ac: 4, ba: 2 };
@@ -144,7 +152,7 @@ test('no letter starts more sequences than it was typed', () => {
 });
 
 const SHA = 'a'.repeat(40);
-const context = () => load('tools/dev/site-context.cjs').exports;
+const context = () => load(tool('dev', 'site-context.cjs')).exports;
 const refusal = (message) => ({ message: `Site build context refused: ${message}` });
 
 test('the site lots map each human name to its target and base path', () => {
@@ -250,6 +258,12 @@ test('a half-declared or malformed target is refused', () => {
 		);
 });
 
+const LIB_SOURCE = repoPaths.rel('tools.lib', 'a');
+const GENERATED = repoPaths.rel('tools.lib', 'generated');
+
+/** A path id as a marker no real path can be. */
+const fakeRel = (...parts) => `<${parts.join('+')}>`;
+
 /** A fake world for the pre-commit regeneration. */
 function regen({ staged = [], unstaged = [[]], generators, outputs = [], fail, main = true }) {
 	const git = [];
@@ -259,7 +273,7 @@ function regen({ staged = [], unstaged = [[]], generators, outputs = [], fail, m
 	let code = -1;
 	let exports;
 	code = exitCode(() => {
-		exports = load('tools/dev/regen-staged.cjs', {
+		exports = load(tool('dev', 'regen-staged.cjs'), {
 			main,
 			console: console_,
 			fakes: {
@@ -279,7 +293,7 @@ function regen({ staged = [], unstaged = [[]], generators, outputs = [], fail, m
 						if (fail && fail.script === script) throw fail.error;
 					}
 				},
-				'../lib/repo-paths.cjs': { rel: (...parts) => parts.join('/') }
+				'../lib/repo-paths.cjs': { rel: fakeRel }
 			}
 		}).exports;
 	});
@@ -289,24 +303,32 @@ function regen({ staged = [], unstaged = [[]], generators, outputs = [], fail, m
 test('a generator runs for its own inputs, or for a source root', () => {
 	const { mustRun } = regen({ main: false, generators: [] }).exports;
 	const never = () => assert.fail('the outputs must not be asked');
-	assert.equal(mustRun({ precommitSkip: 'no tool' }, ['tools/lib/x'], never), false);
+	assert.equal(
+		mustRun({ precommitSkip: 'no tool' }, [repoPaths.rel('tools.lib', 'x')], never),
+		false
+	);
 	for (const source of [
-		'apps/ergoptia/src/_shared/a',
-		'corpus/a',
-		'packages/a',
-		'site_img/logo/a',
-		'tools/codegen/a',
-		'tools/build/a',
-		'tools/lib/a',
-		'tools.test/features/a'
+		repoPaths.rel('ergoptia.shared', 'a'),
+		`${fakeRel('corpus')}/a`,
+		`${fakeRel('packages')}/a`,
+		`${fakeRel('site_img', 'logo')}/a`,
+		repoPaths.rel('tools.codegen', 'a'),
+		repoPaths.rel('tools.build', 'a'),
+		repoPaths.rel('tools.lib', 'a'),
+		`${fakeRel('tools.test', 'features')}/a`
 	])
 		assert.equal(mustRun({}, ['other', source], never), true, source);
-	for (const source of ['corpus2/a', 'x/tools/lib/a', 'tools/test/a', 'docs/a'])
+	for (const source of [
+		`${fakeRel('corpus')}2/a`,
+		`x/${repoPaths.rel('tools.lib', 'a')}`,
+		repoPaths.rel('tools.test', 'a'),
+		repoPaths.rel('docs', 'a')
+	])
 		assert.equal(mustRun({}, [source], never), false, source);
 	const g = { precommitInputs: ['in/', 'two/'] };
 	assert.equal(mustRun(g, ['x', 'two/a'], never), true);
 	assert.equal(
-		mustRun(g, ['tools/lib/a'], () => []),
+		mustRun(g, [LIB_SOURCE], () => []),
 		false
 	);
 	assert.equal(
@@ -321,8 +343,8 @@ test('a generator runs for its own inputs, or for a source root', () => {
 
 test('nothing is regenerated without a relevant staged source', () => {
 	const run = regen({
-		staged: ['docs/a', 'tools/lib/generated'],
-		outputs: ['tools/lib/generated'],
+		staged: [repoPaths.rel('docs', 'a'), GENERATED],
+		outputs: [GENERATED],
 		generators: [{ script: 'g', precommitInputs: ['in/'] }, { script: 'h' }]
 	});
 	assert.deepEqual(run.ran, []);
@@ -337,12 +359,12 @@ test('nothing is regenerated without a relevant staged source', () => {
 });
 
 test('loading it as a module runs nothing', () => {
-	assert.deepEqual(regen({ main: false, staged: ['tools/lib/a'], generators: [{}] }).git, []);
+	assert.deepEqual(regen({ main: false, staged: [LIB_SOURCE], generators: [{}] }).git, []);
 });
 
 test('unstaged generated files stop the commit before any generator', () => {
 	const run = regen({
-		staged: ['tools/lib/a'],
+		staged: [LIB_SOURCE],
 		unstaged: [['out/b', 'not/generated', 'out/c']],
 		outputs: ['out/b', 'out/c'],
 		generators: [{ script: 'g' }]
@@ -385,7 +407,7 @@ test('generators run in order, then their changed outputs are staged', () => {
 });
 
 test('unchanged outputs stage nothing', () => {
-	const run = regen({ staged: ['tools/lib/a'], generators: [{ script: 'g' }] });
+	const run = regen({ staged: [LIB_SOURCE], generators: [{ script: 'g' }] });
 	assert.deepEqual(run.ran, ['g']);
 	assert.equal(run.git.filter((c) => c[1][0] === 'add').length, 0);
 	assert.deepEqual(run.lines, []);
@@ -393,7 +415,7 @@ test('unchanged outputs stage nothing', () => {
 
 test('a failing generator stops the commit with its own output', () => {
 	const run = regen({
-		staged: ['tools/lib/a'],
+		staged: [LIB_SOURCE],
 		generators: [{ script: 'g' }, { script: 'h' }],
 		fail: { script: 'g', error: { stdout: Buffer.from('OUT '), stderr: 'ERR' } }
 	});
@@ -404,7 +426,7 @@ test('a failing generator stops the commit with its own output', () => {
 		['error', 'OUT ERR']
 	]);
 	const silent = regen({
-		staged: ['tools/lib/a'],
+		staged: [LIB_SOURCE],
 		generators: [{ script: 'g' }],
 		fail: { script: 'g', error: {} }
 	});

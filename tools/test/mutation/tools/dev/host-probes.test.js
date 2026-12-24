@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 
-import { REPO, load, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
+import { REPO, load, tool, fakeFs, fakeProcess, fakeConsole } from '../lib/load-source.js';
 
 /** Lets a script's unawaited main() run to its end. */
 const settle = async () => {
@@ -31,7 +31,7 @@ async function measure(args, answer) {
 	const drained = [];
 	const console_ = fakeConsole();
 	const exits = [];
-	load('tools/dev/measure-issue-url-limits.cjs', {
+	load(tool('dev', 'measure-issue-url-limits.cjs'), {
 		console: console_,
 		process: fakeProcess({
 			argv: ['node', 'x', ...args],
@@ -139,26 +139,18 @@ test('a malformed argument fails with its reason', async () => {
 	}
 });
 
-/**
- * Runs the exit probe on a fake Windows. The clock advances only by the
- * script's own timers.
- */
-async function exitProbe(options = {}) {
-	const { platform = 'win32', env = {}, finishes = () => true, running = () => '' } = options;
-	const { crash = () => '', logs = null, psError = false } = options;
+/** The probe's file system and the clock its own timers advance. */
+function probeHost({ finishes, logs, events }) {
 	const fs = fakeFs();
-	const events = [];
-	const sleeps = [];
-	let now = Date.parse('2026-01-02T03:04:05.000Z');
-	let run = 0;
+	const clock = { now: Date.parse('2026-01-02T03:04:05.000Z'), run: 0 };
 	let polls = 0;
 	fs.mkdtempSync = (prefix) => {
-		run++;
+		clock.run++;
 		events.push(['mkdtemp', prefix]);
-		return `/tmp/scratch${run}`;
+		return `/tmp/scratch${clock.run}`;
 	};
 	fs.existsSync = (p) => {
-		if (p.endsWith('done')) return finishes(run, ++polls);
+		if (p.endsWith('done')) return finishes(clock.run, ++polls);
 		return logs !== null && p === '/fixture/logs';
 	};
 	fs.readdirSync = () => Object.keys(logs);
@@ -167,20 +159,33 @@ async function exitProbe(options = {}) {
 		return logs[path.basename(p)];
 	};
 	fs.promises = { rm: async (p, how) => events.push(['rm', p, how]) };
+	return { fs, clock };
+}
+
+/**
+ * Runs the exit probe on a fake Windows. The clock advances only by the
+ * script's own timers.
+ */
+async function exitProbe(options = {}) {
+	const { platform = 'win32', env = {}, finishes = () => true, running = () => '' } = options;
+	const { crash = () => '', logs = null, psError = false } = options;
+	const events = [];
+	const sleeps = [];
+	const { fs, clock } = probeHost({ finishes, logs, events });
 	const process_ = fakeProcess({ platform, env });
 	const console_ = fakeConsole();
 	const errors = [];
 	console_.error = (error) => errors.push(error);
-	load('tools/dev/try-ahk-exit-while-opening.cjs', {
+	load(tool('dev', 'try-ahk-exit-while-opening.cjs'), {
 		console: console_,
 		process: process_,
 		globals: {
 			Date: class extends Date {
 				constructor() {
-					super(now);
+					super(clock.now);
 				}
 				static now() {
-					return now;
+					return clock.now;
 				}
 			}
 		},
@@ -199,14 +204,14 @@ async function exitProbe(options = {}) {
 					assert.deepEqual(how, { encoding: 'utf8', timeout: 60000 });
 					events.push(['ps', args[3]]);
 					if (psError) return { error: new Error('no powershell') };
-					if (args[3].startsWith('Get-WinEvent')) return { stdout: crash(run) };
-					return { stdout: args[3].includes('Stop-Process') ? '' : running(run) };
+					if (args[3].startsWith('Get-WinEvent')) return { stdout: crash(clock.run) };
+					return { stdout: args[3].includes('Stop-Process') ? '' : running(clock.run) };
 				}
 			},
 			'timers/promises': {
 				setTimeout: async (ms) => {
 					sleeps.push(ms);
-					now += ms;
+					clock.now += ms;
 				}
 			},
 			'../lib/identifiers.cjs': { app: { ahk: 'Main.ahk' } },

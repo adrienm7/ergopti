@@ -17,8 +17,13 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-const REPO = path.resolve(import.meta.dirname, '../../../../..');
+import repoPaths from '../../../../lib/repo-paths.cjs';
+
+const REPO = repoPaths.REPO_ROOT;
 const HOST_MODULES = /^(node:)?(fs|child_process|https?|net)(\/promises)?$/;
+
+/** The repository-relative path of a script under the tools root. */
+const tool = (...segments) => repoPaths.rel('tools', ...segments);
 
 /** Thrown by the fake process.exit, so that nothing runs after it. */
 class Exit extends Error {
@@ -182,4 +187,4 @@ function fakeFs(initial = {}) {
 	return api;
 }
 
-export { REPO, Exit, load, exitCode, fakeFs, fakeProcess, fakeConsole };
+export { REPO, tool, Exit, load, exitCode, fakeFs, fakeProcess, fakeConsole };
