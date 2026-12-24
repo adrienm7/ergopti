@@ -51,7 +51,7 @@ helpers.describe("a page's window (Linux)", function()
 			helpers.assert_eq(manager.page_current(APP, epoch + 1), false)
 			helpers.assert_eq(manager.is_visible(APP), true)
 			local info = Double.logged(native, "info")
-			helpers.assert_true(info[#info]:find("25 ms", 1, true) ~= nil, info[#info])
+			helpers.assert_true(info[#info]:find(" 25 ms", 1, true) ~= nil, info[#info])
 
 			helpers.assert_eq(manager.show(APP, "fr"), true)
 			helpers.assert_eq(#native.windows, 1)
@@ -138,7 +138,7 @@ helpers.describe("what a closed window gives back (Linux)", function()
 			local epoch, first = manager.current_epoch(APP), #native.calls + 1
 			helpers.assert_eq(manager.hide(APP, epoch + 1), false, "another window's close")
 			helpers.assert_eq(#native.calls, first - 1)
-			native.now = native.now + 3500
+			native.now = native.now + 100000
 			helpers.assert_eq(manager.hide(APP, epoch), true)
 			helpers.assert_eq(Double.names(native, first),
 				{ "view.destroy", "signal.disconnect", "ucm.unregister", "window.destroy" })
@@ -147,7 +147,7 @@ helpers.describe("what a closed window gives back (Linux)", function()
 			helpers.assert_eq(gate.released, { { APP, epoch } })
 			helpers.assert_eq(bridge.closed, { epoch })
 			local info = Double.logged(native, "info")
-			helpers.assert_true(info[#info]:find("3.5 s", 1, true) ~= nil, info[#info])
+			helpers.assert_true(info[#info]:find("100.0 s", 1, true) ~= nil, info[#info])
 			helpers.assert_eq(manager.hide(APP), false, "nothing left to close")
 			helpers.assert_eq(manager._destroy_gtk_window(APP), false)
 		end)
@@ -238,6 +238,13 @@ helpers.describe("the input of a closing window (Linux)", function()
 			helpers.assert_eq(manager.hide(APP), true)
 			helpers.assert_eq(#bridge.closed, 1)
 			helpers.assert_eq(#Double.calls(native, "window.destroy"), 1, "the window went only once")
+			manager.show(APP, "fr")
+			gate.answer = false
+			manager.hide(APP)
+			gate.answer = true
+			helpers.assert_eq(manager.show(APP, "fr"), true, "asked again, it is finished and opened anew")
+			helpers.assert_eq(#native.windows, 3)
+			manager.hide(APP)
 			for _, state in ipairs({ {}, { input_capture_gate = {} }, { input_capture_gate = true } }) do
 				manager.set_daemon_state(state)
 				manager.show(APP, "fr")
@@ -356,6 +363,7 @@ helpers.describe("raising and toggling a window (Linux)", function()
 			window.is_active = nil
 			setmetatable(window, { __index = function() error("gone") end })
 			helpers.assert_eq(manager.is_frontmost(APP), false, "unreadable is not in front")
+			helpers.assert_eq(manager._gtk_window_active("healthcheck"), false, "no window to read")
 			manager._gtk_window_active = function() return true end
 			helpers.assert_eq(manager.is_frontmost("healthcheck"), false, "a page without a window")
 		end)
@@ -428,6 +436,8 @@ helpers.describe("raising and naming a window (Linux)", function()
 			local gate = install_gate(manager)
 			native.on = {}
 			helpers.assert_eq(manager.bring_to_front(APP), false, "its input belongs to a gate that was replaced")
+			manager.set_daemon_state({ input_capture_gate = true })
+			helpers.assert_eq(manager.bring_to_front(APP), false, "whatever replaced it")
 			manager.set_daemon_state({})
 			helpers.assert_eq(manager.bring_to_front(APP), true)
 			native.on["window.present"] = function() manager.set_daemon_state({ input_capture_gate = gate }) end

@@ -93,7 +93,9 @@ helpers.describe("curl client: owner names", function()
 		h.state.complete_request(1, OK_TEXT)
 		helpers.assert_true(h.client.get_owned(URL, {}, {}, ignore).started)
 	end)
+end)
 
+helpers.describe("curl client: owner reservation and release", function()
 	helpers.it("curl-owner: a reserved owner refuses a second permission holder without asking it", function()
 		local h = start()
 		local asked, answers = 0, 0
