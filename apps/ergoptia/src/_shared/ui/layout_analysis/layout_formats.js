@@ -1159,8 +1159,6 @@ var LAYOUT_FORMATS = (function () {
 	function xkbLevels(body) {
 		for (const bracket of body.matchAll(/\[([^\]]*)\]/g)) {
 			const before = body.slice(0, bracket.index);
-			// An index ([Group1]) follows a name.
-			if (/\w\s*$/.test(before)) continue;
 			const statement = before.slice(before.lastIndexOf(',') + 1);
 			if (/^\s*$/.test(statement) || /^\s*symbols\s*\[\s*group1\s*\]\s*=\s*$/i.test(statement))
 				return bracket[1];
@@ -1515,7 +1513,7 @@ var LAYOUT_FORMATS = (function () {
 						[values[2], values[3]].forEach((made, i) => {
 							if (made !== NONE && typeof plain[i] === 'string') odk[plain[i]] = made;
 						});
-					} else if (right) {
+					} else {
 						if (values[2] !== NONE) put(result, code, right[0], values[2]);
 						if (values[3] !== NONE) put(result, code, right[1], values[3]);
 					}
@@ -1585,7 +1583,6 @@ var LAYOUT_FORMATS = (function () {
 						point >= 0 && point <= MAX_CODE_POINT ? String.fromCodePoint(point) : KEYSYMS[sym];
 					if (char === undefined) char = accentedKeysym(sym);
 					if (char === undefined && Array.from(sym).length === 1) char = sym;
-					if (char === undefined && /^[0-9]$/.test(sym)) char = sym;
 					if (char === undefined)
 						result.unmapped.push({ what: 'keysym', detail: `${key[1]}:${sym}` });
 					else put(result, code, layer, char);
@@ -1719,7 +1716,6 @@ var LAYOUT_FORMATS = (function () {
 		);
 		const seen = new Map();
 		rows.slice(0, ROW_CODES.length).forEach((row, r) => {
-			if (!Array.isArray(row) && typeof row !== 'string') fail('format_invalid', `rows[${r}]`);
 			// Trimmed first: an indented row is still one key per character, and a tab
 			// separates keys as a space does.
 			const text = Array.isArray(row) ? '' : row.trim();
@@ -2121,7 +2117,6 @@ var LAYOUT_FORMATS = (function () {
 		if (lists.length === 0)
 			fail('format_invalid', 'kawalyzer: no essentialCorrections nor optionalCorrections');
 		const result = { format: 'kawalyzer_rules', rules: [], fallback: null, unmapped: [] };
-		const unmapped = [];
 		for (const name of lists) {
 			if (!Array.isArray(json[name])) fail('format_invalid', `kawalyzer ${name} is not a list`);
 			json[name].forEach((rule, index) => {
@@ -2194,7 +2189,6 @@ var LAYOUT_FORMATS = (function () {
 				// A damaged JSON is still JSON: its reader says where it breaks.
 				return 'kla';
 			}
-			if (!json || typeof json !== 'object') return null;
 			if (Array.isArray(json.keys)) return 'kla';
 			if (json.keymap) return 'kalamine_json';
 			if (json.layers) return 'dof';
