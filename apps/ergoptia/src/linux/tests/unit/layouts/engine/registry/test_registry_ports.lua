@@ -265,9 +265,7 @@ local function settings()
 			local resolved, problem = R.settings()
 			helpers.assert_nil(resolved)
 			helpers.assert_contains(problem, name)
-			local called, raised = pcall(R.shipped_extension_root)
-			helpers.assert_eq(called, false)
-			helpers.assert_contains(tostring(raised), name)
+			helpers.assert_eq({ pcall(R.shipped_extension_root) }, { false, "_shared/" .. name .. " is unreadable" })
 		end
 		local R, stage = Stage.new()
 		for _, updater in ipairs({ "not a module", { installed_channel = "dev" } }) do
@@ -283,7 +281,7 @@ local function settings()
 		end)
 		stage.files[shared("layouts/data/defaults.json")] = "{}"
 		helpers.assert_eq({ R.composer_settings() }, { nil, "the layout defaults have no composer table" })
-		helpers.assert_eq(pcall(R.shipped_extension_root), false)
+		helpers.assert_eq({ pcall(R.shipped_extension_root) }, { false, "layout defaults declare no registry table" })
 		stage.files[shared("layouts/data/defaults.json")] = false
 		local composer, problem = R.composer_settings()
 		helpers.assert_nil(composer)

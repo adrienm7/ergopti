@@ -142,7 +142,7 @@ end
 local function composed()
 	helpers.it("refuses a composed layout it cannot name, verify or record", function()
 		local function local_install(entry, text) return function(R, done, deps) return R.install_local(entry, text or "text", done, deps) end end
-		answered(nil, local_install("own"), { false, "unknown_layout", "'nil' is not a layout id" })
+		helpers.assert_eq(answered(nil, local_install("own"), { false, "unknown_layout", "'nil' is not a layout id" }).dispatched, false)
 		answered(nil, local_install(Stage.entry("own", { id = "Own!" })), { false, "unknown_layout", "'Own!' is not a layout id" })
 		local stage = answered(nil, local_install(Stage.entry("own"), "longer"), { false, "invalid", "the layout 'own' has 6 bytes instead of 4" })
 		helpers.assert_eq({ stage.dispatched, stage.trace }, { true, {} })

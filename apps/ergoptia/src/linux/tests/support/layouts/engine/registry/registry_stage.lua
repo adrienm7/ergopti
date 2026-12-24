@@ -58,6 +58,7 @@ end
 
 --- The modules the registry only hands work to, answering from the stage.
 local function doubles_of(stage)
+	local Entries = require("layouts.engine.registry.entries")
 	return {
 		["settings.engine.paths"] = over("settings.engine.paths", { config = function(name) return "/home/cfg" .. name end }),
 		["layouts.engine.composer.catalogue"] = over("layouts.engine.composer.catalogue", {
@@ -76,7 +77,27 @@ local function doubles_of(stage)
 			parse = function(text) stage.parsed = text; return stage.canonical[1], stage.canonical[2] end,
 		}),
 		["layouts.engine.composer.composer"] = over("layouts.engine.composer.composer", {
+			registry_copy = function(...) stage.copy_asked = { ... }; return "copy", "copy error" end,
 			read_target = function(settings, dir) stage.target_read = { settings.id, dir }; return stage.target[1], stage.target[2] end,
+		}),
+		["layouts.engine.registry.entries"] = over("layouts.engine.registry.entries", {
+			install = function(R, ctx)
+				local entries = Entries.install(R, ctx)
+				local function scripted(run_with)
+					return function(deps, run, refuse)
+						if stage.operations == nil then return run_with(deps, run, refuse) end
+						run(stage.operations)
+						return true
+					end
+				end
+				local composer = entries.composer_operations
+				entries.composer_operations = function(deps)
+					if stage.operations == nil then return composer(deps) end
+					return stage.operations or nil, "no composer table"
+				end
+				entries.with_source, entries.with_studio = scripted(entries.with_source), scripted(entries.with_studio)
+				return entries
+			end,
 		}),
 		["layouts.engine.composer.xkb_converter"] = {
 			keycodes = function(codes, convention)
