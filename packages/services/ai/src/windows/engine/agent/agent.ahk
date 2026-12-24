@@ -562,9 +562,13 @@ LLM_Agent_ValidateAction(Config, Action, Tools, &Reason := "") {
 	}
 	if (ActionType == "calendar") {
 		Start := LLM_Agent_ParseDatetime(Out["start"])
-		if !Out.Has("end")
+		if !Out.Has("end") {
 			Out["end"] := LLM_Agent_FormatDatetime(Start + Config["default_duration_minutes"])
-		else if (LLM_Agent_ParseDatetime(Out["end"]) <= Start) {
+			; Past the last minute of year 9999 the default end is no local time
+			_LLM_Agent_CheckField("end", Schema["end"], Out["end"], Tools, &Reason)
+			if (Reason != "")
+				return ""
+		} else if (LLM_Agent_ParseDatetime(Out["end"]) <= Start) {
 			Reason := "end is not after start"
 			return ""
 		}
