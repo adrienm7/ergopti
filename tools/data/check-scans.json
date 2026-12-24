@@ -151,6 +151,53 @@
 				"{ergoptia.windows}/updater/*.ahk"
 			]
 		},
+		"ahk-reload-prepared-boot": {
+			"source": "89467e16c4cd1388",
+			"scans": [
+				"apps/*.bmp",
+				"apps/*.cs",
+				"apps/*.csv",
+				"apps/*.go",
+				"apps/*.sql",
+				"apps/*.toml",
+				"apps/*.woff2",
+				"{ergoptia.shared}/*.ahk",
+				"{ergoptia.shared}/*.lua",
+				"{ergoptia.shared}/*.md",
+				"{ergoptia.shared}/*.py",
+				"{ergoptia.shared}/*.txt",
+				"{ergoptia.windows}/*.c",
+				"{ergoptia.windows}/*.h",
+				"{ergoptia.windows}/*.md",
+				"{ergoptia.windows}/_generated/*.ahk",
+				"{ergoptia.windows}/ai/*.ahk",
+				"{ergoptia.windows}/ai/*.ps1",
+				"{ergoptia.windows}/apps/*.ahk",
+				"{ergoptia.windows}/core/*.ahk",
+				"{ergoptia.windows}/diagnostics/*.ahk",
+				"{ergoptia.windows}/gestures/*.ahk",
+				"{ergoptia.windows}/hotstrings/*.ahk",
+				"{ergoptia.windows}/keyboard/*.ahk",
+				"{ergoptia.windows}/layouts/*.ahk",
+				"{ergoptia.windows}/menu/*.ahk",
+				"{ergoptia.windows}/metrics/*.ahk",
+				"{ergoptia.windows}/onboarding/*.ahk",
+				"{ergoptia.windows}/platform/*.ahk",
+				"{ergoptia.windows}/settings/*.ahk",
+				"{ergoptia.windows}/shortcuts/*.ahk",
+				"{ergoptia.windows}/tap_hold/*.ahk",
+				"{ergoptia.windows}/tray/*.ahk",
+				"{ergoptia.windows}/updater/*.ahk",
+				"{ergoptia.windows}/vendor/*.ahk",
+				"{ergoptia.windows}/vendor/*.ps1",
+				"{ergoptia}/*.css",
+				"{ergoptia}/*.html",
+				"{ergoptia}/*.js",
+				"{ergoptia}/*.json",
+				"{ergoptia}/*.png",
+				"{layouts.registry}/ergopti/hotstrings/*.toml"
+			]
+		},
 		"ahk-tray-rows-read-as-text": {
 			"source": "8e1af1352f56c9df",
 			"scans": []
@@ -1117,8 +1164,8 @@
 			"scans": []
 		},
 		"js-0037": {
-			"source": "41babb2df182d4de",
-			"scans": []
+			"source": "31f3cc797bb98fb4",
+			"scans": ["{tools.build}/*.cjs", "{tools.codegen}/*.cjs", "{tools.lib}/*.cjs"]
 		},
 		"js-0038": {
 			"source": "4902654530eab3dc",
@@ -1705,7 +1752,7 @@
 			]
 		},
 		"js-0064": {
-			"source": "bf0cd8fe8321187b",
+			"source": "0c7a90337b043b22",
 			"scans": [
 				"apps/*.ahk",
 				"apps/*.json",
@@ -1720,7 +1767,7 @@
 			"scans": []
 		},
 		"js-0066": {
-			"source": "a75f28203f32aabc",
+			"source": "9477b4b34220ff39",
 			"scans": [
 				"apps/*.ahk",
 				"apps/*.json",
@@ -1731,7 +1778,7 @@
 			]
 		},
 		"js-0067": {
-			"source": "5ce4b2b86469fe9e",
+			"source": "f358444fce92775a",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0068": {
@@ -1852,7 +1899,7 @@
 			]
 		},
 		"js-0071": {
-			"source": "2ef97de3b6bb7fe5",
+			"source": "0c8a804008d63ff3",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0072": {
@@ -1860,7 +1907,7 @@
 			"scans": []
 		},
 		"js-0073": {
-			"source": "e8255de8e9970374",
+			"source": "196294d3f781a40c",
 			"scans": ["{ergoptia.windows}/keyboard/engine/keys/*.ahk", "{i18n}/*.json"]
 		},
 		"js-0074": {
@@ -1920,7 +1967,7 @@
 			"scans": []
 		},
 		"js-0087": {
-			"source": "d2f6d5754be1d6c3",
+			"source": "edef85d6b6d52ec5",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0088": {
@@ -2082,7 +2129,7 @@
 			]
 		},
 		"js-0095": {
-			"source": "d096c61d72717d99",
+			"source": "8d09568811bf0573",
 			"scans": []
 		},
 		"js-0096": {
@@ -2856,7 +2903,7 @@
 			"scans": []
 		},
 		"js-0161": {
-			"source": "c12cdcaeaabd09b6",
+			"source": "a5e27a1ec5b3f717",
 			"scans": [
 				"{ergoptia.macos}/ai/*.lua",
 				"{ergoptia.macos}/core/*.lua",
@@ -2977,7 +3024,7 @@
 			]
 		},
 		"js-0165": {
-			"source": "cc1f524e6be476af",
+			"source": "e2e253a181e3e480",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0166": {
@@ -2985,7 +3032,7 @@
 			"scans": []
 		},
 		"js-0167": {
-			"source": "0b195cf30b34961c",
+			"source": "a858faca9833338a",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0168": {
@@ -2997,7 +3044,7 @@
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0170": {
-			"source": "025a37fbe2bcdb26",
+			"source": "4a21a88ed472f10c",
 			"scans": []
 		},
 		"js-0171": {
@@ -3795,7 +3842,7 @@
 			"scans": ["{ergoptia.macos}/launcher/Sources/*.swift"]
 		},
 		"js-0225": {
-			"source": "54c60e6c380ba1e2",
+			"source": "0ab75d84833b19a2",
 			"scans": [
 				"apps/*.csv",
 				"apps/*.go",
@@ -4599,7 +4646,7 @@
 			]
 		},
 		"js-0250": {
-			"source": "54fdb4998005fa22",
+			"source": "068ee1753113f851",
 			"scans": [
 				"{ai}/*.lua",
 				"{ergoptia.linux}/ai/*.lua",
@@ -5103,7 +5150,7 @@
 			]
 		},
 		"js-0270": {
-			"source": "5ef31ffa06f8de9c",
+			"source": "f3d9412f91c7377b",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0271": {
@@ -5304,7 +5351,7 @@
 			"scans": []
 		},
 		"js-0286": {
-			"source": "af4f87f85e69fb6c",
+			"source": "ead63569bfa41151",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0287": {
@@ -5344,7 +5391,7 @@
 			"scans": ["{github}/actions/*.yml"]
 		},
 		"js-0297": {
-			"source": "5235ed95177618b4",
+			"source": "60805d6b2fd8cbf0",
 			"scans": [
 				"{ergoptia.linux}/_generated/*.lua",
 				"{ergoptia.linux}/ai/*.lua",
@@ -5489,7 +5536,7 @@
 			]
 		},
 		"js-0299": {
-			"source": "c4641d5c34d7de83",
+			"source": "68c414aba6a3b1fc",
 			"scans": [
 				"{ergoptia.windows}/_generated/*.ahk",
 				"{ergoptia.windows}/ai/*.ahk",
@@ -5663,7 +5710,7 @@
 			"scans": []
 		},
 		"js-0330": {
-			"source": "53b240f8cbce6423",
+			"source": "7d50b7af1e97227a",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0331": {
@@ -5805,7 +5852,7 @@
 			"scans": []
 		},
 		"js-0353": {
-			"source": "e0ff9813a7241823",
+			"source": "de08f5fcec0a6ebe",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0354": {
@@ -5825,7 +5872,7 @@
 			"scans": []
 		},
 		"js-0358": {
-			"source": "3ffa4a24c9de789b",
+			"source": "860798c9614b1018",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0359": {
@@ -6089,7 +6136,7 @@
 			"scans": []
 		},
 		"js-0381": {
-			"source": "94f216f6df7acf3d",
+			"source": "b63a00044f43f568",
 			"scans": ["{i18n}/*.json", "{lab.ui}/onboarding/*.js"]
 		},
 		"js-0382": {
@@ -6441,7 +6488,7 @@
 			]
 		},
 		"js-0431": {
-			"source": "6b1e505e01e02ee1",
+			"source": "9d2d3e77358d042a",
 			"scans": []
 		},
 		"js-0432": {
@@ -6493,7 +6540,7 @@
 			"scans": []
 		},
 		"js-0443": {
-			"source": "917c804a59fd8ff4",
+			"source": "70db637b93768dd1",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0446": {
@@ -7504,7 +7551,7 @@
 			]
 		},
 		"js-0476": {
-			"source": "db2bb90a5821cbeb",
+			"source": "ec865d50845c1342",
 			"scans": ["{i18n}/*.json"]
 		},
 		"js-0477": {
@@ -8519,7 +8566,7 @@
 			"scans": ["{ergoptia.shared}/tests/lua/menu/*.lua"]
 		},
 		"js-contributor-templates": {
-			"source": "ea2ac162b5d9f497",
+			"source": "d9e9df170d13b84a",
 			"scans": []
 		},
 		"js-corpus-table-pack": {
@@ -8747,7 +8794,7 @@
 			"scans": []
 		},
 		"js-i18n-missing": {
-			"source": "5b976dc103bb89ef",
+			"source": "d7c7745b2d4ad1b6",
 			"scans": ["{i18n.package}/locales/*.json"]
 		},
 		"js-keystats-token-encoding": {
@@ -9652,8 +9699,8 @@
 			"scans": []
 		},
 		"js-new-scaffolds": {
-			"source": "1eb592af82466d04",
-			"scans": ["{i18n.package}/locales/*.json", "{keyviz}/*.js", "{keyviz}/*.png"]
+			"source": "30002673cf82618f",
+			"scans": ["{i18n.package}/locales/*.json", "{keyviz}/*.js", "{keyviz}/*.md", "{keyviz}/*.png"]
 		},
 		"js-no-pinned-source-reads-linux": {
 			"source": "6019f55ea9fe882a",
@@ -10168,11 +10215,11 @@
 			"scans": []
 		},
 		"layout-capability-contract": {
-			"source": "eea466655a25941d",
+			"source": "8008b61762fd7b3e",
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-comparer-page": {
-			"source": "3e319f698c4d103b",
+			"source": "20cab09cf2d85d23",
 			"scans": [
 				"{i18n}/*.json",
 				"{lab.ui}/layout_analysis/comparer/*.js",
@@ -10204,7 +10251,7 @@
 			"scans": []
 		},
 		"layout-formats": {
-			"source": "274431e6cec38490",
+			"source": "608fb2cf4a9767c2",
 			"scans": [
 				"{i18n}/*.json",
 				"{layouts.kbdedit}/*.keylayout",
@@ -10226,7 +10273,7 @@
 			"scans": []
 		},
 		"layout-optimizer-page": {
-			"source": "cdfa3af02ff6c012",
+			"source": "ce02e9de2759c23d",
 			"scans": ["{i18n}/*.json"]
 		},
 		"layout-optimizer-search": {
@@ -10724,19 +10771,19 @@
 			"scans": []
 		},
 		"onboarding-import-step": {
-			"source": "d92e4c44a7e27f9a",
+			"source": "d9c3e2872ee1b6cb",
 			"scans": ["{i18n}/*.json", "{lab.ui}/onboarding/*.js"]
 		},
 		"onboarding-practice-step": {
-			"source": "a3a48029b15afb6e",
+			"source": "861a5816f354ac15",
 			"scans": ["{i18n}/*.json", "{lab.ui}/onboarding/*.js"]
 		},
 		"onboarding-typed-english": {
-			"source": "0d5bfa43b76078b0",
+			"source": "e2d6763304aa9435",
 			"scans": ["{i18n}/*.json", "{lab.ui}/onboarding/*.js"]
 		},
 		"onboarding-typography-page": {
-			"source": "9096e31a7d33568e",
+			"source": "f976a26b30dcc6c6",
 			"scans": ["{lab.ui}/onboarding/*.js"]
 		},
 		"package-publication": {
@@ -11030,9 +11077,10 @@
 			]
 		},
 		"site-content-generators": {
-			"source": "9f808f81bb8ff9e7",
+			"source": "a857516c632d185a",
 			"scans": [
 				"{ai}/*.lua",
+				"{docs}/howto/*.md",
 				"{ergoptia.linux}/ai/*.lua",
 				"{ergoptia.linux}/apps/*.lua",
 				"{ergoptia.linux}/clipboard/*.lua",
@@ -11109,7 +11157,7 @@
 			]
 		},
 		"site-directory-redirect": {
-			"source": "cc7dbeec0bf8501d",
+			"source": "0054a65e9ee62277",
 			"scans": []
 		},
 		"site-downloads": {
@@ -11133,8 +11181,8 @@
 			"scans": ["{keyviz}/src/common/geometries/*.js"]
 		},
 		"site-languages": {
-			"source": "c1fe94794b7ada32",
-			"scans": ["apps/*.svelte"]
+			"source": "a289def8e4eb6fd2",
+			"scans": ["apps/*.svelte", "{keyviz}/src/*.js"]
 		},
 		"site-layout-library": {
 			"source": "a70e9bb6378f7807",
@@ -11149,13 +11197,15 @@
 			"scans": []
 		},
 		"site-locale-packs": {
-			"source": "2f1ce91a2579a477",
+			"source": "13c132fdbae3d37a",
 			"scans": [
 				"{i18n}/*.json",
 				"{lab.ui}/ergotype/*.js",
 				"{lab.ui}/layout_analysis/board/*.js",
+				"{lab.ui}/layout_analysis/comparer/*.js",
 				"{lab.ui}/layout_composer/*.js",
 				"{lab.ui}/layout_editor/*.js",
+				"{lab.ui}/layout_optimizer/*.js",
 				"{site.routes}/*.svelte"
 			]
 		},
@@ -11236,7 +11286,7 @@
 			"scans": []
 		},
 		"studio-edit-history": {
-			"source": "f402355d31ff3e92",
+			"source": "5a641286a9b2d006",
 			"scans": ["{i18n}/*.json"]
 		},
 		"studio-plain-language": {
