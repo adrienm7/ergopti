@@ -297,7 +297,9 @@ async function main() {
 	const { mutants, total } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
-	const sandboxes = openSandboxes(options.workers, files);
+	// The Go lane compiles through an overlay: it needs no copy of the tree.
+	const copied = config.targets.some(({ lane }) => lane !== 'go');
+	const sandboxes = openSandboxes(copied ? options.workers : 0, files);
 	const interrupt = () => {
 		sandboxes.dispose();
 		process.exit(130);

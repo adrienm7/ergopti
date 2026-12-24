@@ -255,4 +255,4 @@ async function openLuaLane(options) {
 	return lane;
 }
 
-module.exports = { LuaLane, openLuaLane };
+module.exports = { LuaLane, openLuaLane, run };
