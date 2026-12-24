@@ -85,4 +85,19 @@ assert.throws(
 );
 assert.throws(() => owner.driverFileDefining('linux', '.lua', /\blocal\b/), /found \d{2,}: /);
 assert.throws(() => owner.driverProductionFiles('nowhere'), /nowhere/);
+// The folders left out, one of each, and a driver whose every file is left out.
+let listed;
+const gitPaths = require.cache[require.resolve('../lib/git-paths.cjs')];
+gitPaths.exports = { ...gitPaths.exports, gitPaths: () => listed };
+delete require.cache[require.resolve('../lib/driver-source-owner.cjs')];
+const planted = require('../lib/driver-source-owner.cjs');
+const linux = repoPaths.rel('ergoptia.linux');
+const names = [...LEFT_OUT, 'core', 'tests_kept'].map((folder) => `${linux}/${folder}/build/x.lua`);
+listed = names.map((name) => name.split('/').join(path.sep));
+assert.deepEqual(planted.driverProductionFiles('linux'), names.slice(-2));
+listed = listed.slice(0, 1);
+assert.throws(
+	() => planted.driverProductionFiles('linux'),
+	(error) => error.message.includes(`${linux}/`)
+);
 console.log('[OK] driver source owner: one production file answers, or the lookup says which do.');
