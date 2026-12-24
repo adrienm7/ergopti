@@ -42,6 +42,9 @@ class RelayTests(unittest.TestCase):
             action(*arguments)
         self.assertEqual(str(caught.exception), reason)
 
+    def test_the_name_of_the_installed_relay(self):
+        self.assertEqual(relay.EXECUTABLE_NAME, "ergopti-proxy-relay")
+
     def test_the_contract(self):
         policy = self.policy
         self.assertEqual(policy.refusals, set(self.contract["refusals"]))
