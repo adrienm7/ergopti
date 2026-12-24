@@ -379,9 +379,19 @@ local function register_numbers(helpers)
 				{ "a key of another case", "[A]\nK = 1\n", { set("a", "k", given) }, "[A]\nk = " .. written .. "\n" },
 				{ "a changed quoted key", '[A]\n"k" = 1\n', { set("a", "k", given) }, "[A]\nk = " .. written .. "\n" },
 				{ "a table of its own beside a twin of its parent", "[A.c]\nk = 1\n", { set("a.b", "x", given) }, "[A.c]\nk = 1\n\n[a.b]\nx = " .. written .. "\n" },
+				{ "a dotted key", "[a]\n", { set("a", "x.y", given) }, "[a]\nx.y = " .. written .. "\n" },
+				{ "a dotted key under a header of another case", "[A]\n", { set("a", "x.y.z", given) }, "[A]\nx.y.z = " .. written .. "\n" },
+				{ "a dotted key of a new table", "", { set("a", "x.y", given) }, "\n[a]\nx.y = " .. written .. "\n" },
+				{ "a literal dot", "[a]\n", { literal("a", "x.y", given) }, '[a]\n"x.y" = ' .. written .. "\n" },
+				{ "a dot in a key that needs quotes", "[a]\n", { set("a", "x y.z", given) }, '[a]\n"x y.z" = ' .. written .. "\n" },
 				{ "two spellings of one table", "[a]\n", { set("a", "x", given), set("A", "y", given) }, "[a]\nx = " .. written .. "\ny = " .. written .. "\n" },
 			})
 		end
+	end)
+
+	it("batch shapes accept a dotted number beside the dotted lines of its table", function()
+		local text = prepare(Writer, "[p]\na.x = 1\n", { set("p.a", "y.z", "2") })[3]
+		eq(prepare(Writer, "[p]\na.x = 1\n", { set("p.a", "y.z", 2) })[3], (text:gsub('"2"', "2")), "the number takes the place of the text")
 	end)
 
 	it("batch shapes write a number with the digits that read back as itself", function()
