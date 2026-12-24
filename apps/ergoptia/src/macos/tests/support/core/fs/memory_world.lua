@@ -201,17 +201,4 @@ function M.raise(message)
 	return function() error(message, 0) end
 end
 
---- Refuses both receipts of a lock release, every other stream untouched.
-function M.hold_lock(world)
-	world.before.unlock = M.refuse(nil, "unlock refused")
-	world.before.close = function(path)
-		if Tree.readable(path) == "LOCK" then return world.reply(nil, "close refused") end
-	end
-end
-
--- What the first refused release answers, then each retry: the refused close
--- consumed the stream, so only the unlock can still settle the lock.
-M.NOT_RELEASED = "unlock failed (unlock refused); close failed (close refused)"
-M.STILL_HELD = "unlock failed (unlock refused); close failed (attempt to use a closed file)"
-
 return M
