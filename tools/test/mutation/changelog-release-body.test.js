@@ -189,7 +189,7 @@ test('the title heading names the release and leaves the intro', () => {
 			heading
 		);
 	}
-	for (const text of ['## Ergoptia', '### Ergopti', '    ## Ergopti', 'x ## Ergopti', '## The']) {
+	for (const text of ['## Ergoptix', '### Ergopti', '    ## Ergopti', 'x ## Ergopti', '## The']) {
 		assert.deepEqual(
 			split(text, '## Downloads', 'd'),
 			result('legacy', { intro: text, downloads: 'd' }),

@@ -13,17 +13,19 @@ import os from 'node:os';
 import path from 'node:path';
 import loader from '../../lib/load.cjs';
 import identifiers from '../../../../../lib/identifiers.cjs';
+import products from '../../../../../lib/products.cjs';
 
 const { load, fakeProcess } = loader;
 const SCRIPT = 'dev/bench-ahk-startup.cjs';
 const APP = identifiers.app.ahk;
+const STEM = products.manifest.products.app.current.file_stem;
 const PUMP = 'while !TickExpired(_StartupSmokePumpStarted, 650)';
 const BROWSER = 'if _DriverStartupSmokeDir == ""\n\tWebView_BeginBrowserWarmup()';
 const ENTRY = `Boot() {\n}\nBusy() {\n}\n${PUMP}\n${BROWSER}\n`;
 
 const api = load(SCRIPT).exports;
 
-const scratchLogName = (index) => `Ergoptia_${index + 1}.log`;
+const scratchLogName = (index) => `${STEM}_${index + 1}.log`;
 
 /** The interpreter: records each boot, writes its log and takes its time. */
 function fakeBoot(seen, clock, { newLogs, logLines, forwarder, durations, outcome }) {
@@ -47,7 +49,7 @@ function fakeBoot(seen, clock, { newLogs, logLines, forwarder, durations, outcom
 		const name = scratchLogName(newLogs ? index : 0);
 		fs.appendFileSync(path.join(logDir, name), `${logLines(index).join('\r\n')}\r\n`);
 		fs.writeFileSync(path.join(logDir, 'other.log'), '[ERROR] not the driver');
-		fs.writeFileSync(path.join(logDir, 'xErgoptia_1.log'), '[ERROR] not the driver');
+		fs.writeFileSync(path.join(logDir, `x${STEM}_1.log`), '[ERROR] not the driver');
 		if (wrapper.includes('_prepare_') && forwarder) {
 			fs.mkdirSync(path.dirname(variant), { recursive: true });
 			fs.writeFileSync(variant, 'forwarder');
