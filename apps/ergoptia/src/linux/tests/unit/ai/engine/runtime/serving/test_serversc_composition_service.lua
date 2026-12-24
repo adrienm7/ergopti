@@ -25,14 +25,18 @@ local function network()
 		} }
 end
 --- Composes with the proxy stage replaced by a recording one.
-local function compose(world, deps)
-	return World.with_modules({ [PROXY] = {
+--- @return table ports
+--- @return table|nil bound What the stage was built with.
+local function compose(world)
+	local bound
+	local ports = World.with_modules({ [PROXY] = {
 		VARIABLE = "HTTPS_PROXY", VARIABLES = { "HTTPS_PROXY", "NO_PROXY" },
 		new = function(proxy_deps)
-			world.proxy_deps = proxy_deps
+			bound = proxy_deps
 			return function(...) world.proxy_call = { ... }; return "proxy operation" end
 		end,
-	} }, function() return World.compose(world, deps).ports end)
+	} }, function() return World.compose(world).ports end)
+	return ports, bound
 end
 local function serve(world, options)
 	local request = { authorized = world.authorized, owner = "service owner", host = "127.0.0.1:12345" }
@@ -111,8 +115,7 @@ helpers.describe("runtime composition: proxy stage", function()
 		local world = World.new()
 		local bound = network()
 		world.network = bound
-		local ports = compose(world)
-		local deps = world.proxy_deps
+		local ports, deps = compose(world)
 		eq(type(deps.environment), "function")
 		eq(deps.environment(), world.environment)
 		deps.environment = nil
@@ -149,20 +152,20 @@ helpers.describe("runtime composition: proxy stage", function()
 	end)
 end)
 
-helpers.describe("runtime composition: readiness", function()
-	--- Asks the version, after starting the daemon unless told otherwise.
-	local function answered(world, answer, unstarted)
-		local ports = compose(world)
-		if not unstarted then
-			ports.start_service("/managed/daemon", { "serve" },
-				{ authorized = world.authorized, host = "127.0.0.1:12345" }, function() end)
-		end
-		ports.probe(URL, world.budget, world.authorized, world.done)
-		world.request.done(answer)
-		return world
+--- Asks the version, after starting the daemon unless told otherwise.
+local function answered(world, answer, unstarted)
+	local ports = compose(world)
+	if not unstarted then
+		ports.start_service("/managed/daemon", { "serve" },
+			{ authorized = world.authorized, host = "127.0.0.1:12345" }, function() end)
 	end
-	local PINNED = { ok = true, status = 200, body = '{"version":"1.2.3"}' }
+	ports.probe(URL, world.budget, world.authorized, world.done)
+	world.request.done(answer)
+	return world
+end
+local PINNED = { ok = true, status = 200, body = '{"version":"1.2.3"}' }
 
+helpers.describe("runtime composition: readiness", function()
 	helpers.it("asks the loopback over plain HTTP, following nothing", function()
 		local world = World.new()
 		eq(compose(world).probe(URL, world.budget, world.authorized, world.done).name, "http")
@@ -195,6 +198,9 @@ helpers.describe("runtime composition: readiness", function()
 		eq(world.logged("warn", "port 12345 answered that is not the managed Ollama (listener_foreign)"), 1)
 		helpers.assert_nil(world.cancelled)
 	end)
+end)
+
+helpers.describe("runtime composition: the pinned version", function()
 	helpers.it("stops a daemon of another version and names both", function()
 		local world = answered(World.new(), { ok = true, status = 200, body = '{"version":"9.9.9"}' })
 		eq(world.answers, { { ok = false, error = "runtime_version_mismatch" } })

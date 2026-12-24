@@ -73,10 +73,10 @@ helpers.describe("api_entries: a row the load only reports", function()
 	end
 
 	case("names a row without an id by its position", function(world)
-		world.store({ row("good"), row(""), row("x", { id = 7 }), "text" })
+		world.store({ row("good"), row(""), row("x", { id = 7 }), "text", 5 })
 		helpers.assert_eq(ids(world.open()), { "good" })
-		helpers.assert_eq({ world.reports[1].name, world.reports[2].name, world.reports[3].name, #world.reports },
-			{ "entries[#2]", "entries[#3]", "entries[#4]", 3 })
+		helpers.assert_eq({ world.reports[1].name, world.reports[2].name, world.reports[3].name, world.reports[4].name, #world.reports },
+			{ "entries[#2]", "entries[#3]", "entries[#4]", "entries[#5]", 4 })
 	end)
 
 	case("says that a provider left both catalogues", function(world)
@@ -87,9 +87,9 @@ helpers.describe("api_entries: a row the load only reports", function()
 
 	case("keeps a keyless row while the catalogues are unavailable", function(world)
 		world.receipt = { published = false, ids = {} }
-		world.store({ row("a", { provider = "retired_provider", token = "" }) })
+		world.store({ row("a", { provider = "retired_provider", token = "" }), row("b", { token = 3 }) })
 		helpers.assert_eq(ids(world.open()), { "a" })
-		helpers.assert_eq(world.reports, {})
+		helpers.assert_eq({ #world.reports, world.reports[1].name }, { 1, "entries[id=b]" })
 	end)
 end)
 
@@ -149,10 +149,12 @@ helpers.describe("api_entries: a file this build reads but never rewrites", func
 		end)
 	end
 
-	case("refuses entries that are not a list", function(world)
-		world.write('{"version":1,"active_id":"","entries":{"first":{"id":"a"}}}')
-		refused(world, "its entries are not a list, as this build writes them;")
-	end)
+	for label, text in pairs({ ["named entries"] = '{"first":{"id":"a"}}', ["an empty object"] = "{}" }) do
+		case("refuses entries that are not a list: " .. label, function(world)
+			world.write('{"version":1,"active_id":"","entries":' .. text .. "}")
+			refused(world, "its entries are not a list, as this build writes them;")
+		end)
+	end
 
 	case("refuses two entries that share an id", function(world)
 		world.store({ row("a"), row("a", { label = "second" }) })
@@ -185,12 +187,9 @@ helpers.describe("api_entries: a malformed file", function()
 
 	case("refuses to replace a source it could not set aside", function(world)
 		world.write("{broken")
-		local name = "core.fs.engine.corrupt_aside"
-		local saved = package.loaded[name]
-		package.loaded[name] = { preserve = function() return nil, "EACCES" end }
+		world.replace("core.fs.engine.corrupt_aside", { preserve = function() return nil, "EACCES" end })
 		local entries = world.open()
 		helpers.assert_eq(ids(entries), {})
-		package.loaded[name] = saved
 		helpers.assert_eq(select(2, entries.add(CEREBRAS)), "the API entries file cannot be rewritten")
 		helpers.assert_eq(world.read(), "{broken")
 		helpers.assert_eq(world.logged("error", "its malformed source could not be kept aside;"), 1)

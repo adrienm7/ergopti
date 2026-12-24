@@ -102,6 +102,9 @@ helpers.describe("model inventory: a lost source", function()
 		eq(authorized(), false)
 		eq(world.checks, checks, "a revoked request asks the engine nothing")
 	end)
+end)
+
+helpers.describe("model inventory: an owner replaced under it", function()
 	local losses = {
 		{ "is no longer retained", function(world) world.retained = false end },
 		{ "answers only truthy", function(world) world.source_answer = "yes" end, asked = true },

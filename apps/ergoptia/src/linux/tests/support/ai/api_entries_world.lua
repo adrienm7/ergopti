@@ -139,7 +139,7 @@ function M.case(name, body)
 			end },
 			[REMOTE] = remote_port(world),
 		}
-		local saved, clock, rename = {}, os.time, os.rename
+		local saved, clock, rename, execute = {}, os.time, os.rename, os.execute
 		--- Doubles a module until the case ends.
 		function world.replace(module, double)
 			if saved[module] == nil then saved[module] = package.loaded[module] or false end
@@ -154,7 +154,7 @@ function M.case(name, body)
 			return entries
 		end
 		local ok, err = pcall(body, world)
-		os.time, os.rename = clock, rename
+		os.time, os.rename, os.execute = clock, rename, execute
 		for module, original in pairs(saved) do package.loaded[module] = original or nil end
 		os.execute(helpers.program("rm") .. " -rf '" .. folder .. "'")
 		if not ok then error(err, 0) end

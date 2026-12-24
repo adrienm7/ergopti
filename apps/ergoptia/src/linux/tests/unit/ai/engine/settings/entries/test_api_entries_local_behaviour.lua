@@ -58,7 +58,7 @@ helpers.describe("upsert_local: a server without an entry", function()
 
 	case("never takes the id of a row it cannot use or of an entry", function(world)
 		local prefix = "lmstudio-" .. World.NOW .. "-"
-		local _, upsert = open(world, { { id = prefix .. "1" }, row(prefix .. "2"), "text" })
+		local _, upsert = open(world, { { id = prefix .. "1" }, row(prefix .. "2"), "text", 5, { label = "no id" } })
 		helpers.assert_eq(upsert("lmstudio", { model = "m" }).id, prefix .. "3")
 	end)
 
@@ -146,6 +146,14 @@ helpers.describe("upsert_local: a configured endpoint", function()
 		helpers.assert_eq(upsert(VIEW, { base_url = "http://localhost:7777/v1" }, false, "c").base_url, "http://localhost:7777/v1")
 	end)
 
+	case("tells two entries at one address apart", function(world)
+		local rows = {}
+		for index, id in ipairs({ "c", "twin" }) do rows[index] = local_row(id, { provider = "openai_compat", base_url = OWN }) end
+		local _, upsert = open(world, rows)
+		helpers.assert_eq(upsert("configured:twin", { model = "m" }, false, "twin").id, "twin")
+		helpers.assert_eq({ world.decoded().entries[1].model, world.decoded().entries[2].model }, { "model-c", "m" })
+	end)
+
 	case("refuses another or an absent identity", function(world)
 		local entries, upsert = configured(world)
 		for _, vector in ipairs({ { VIEW }, { VIEW, "other" }, { "configured:gone", "gone" } }) do
@@ -230,7 +238,7 @@ helpers.describe("upsert_local: its source and admission", function()
 				local entries, asked = open(world, rows, "a"), 0
 				local function admission() asked = asked + 1; return asked < question or nil end
 				helpers.assert_eq(attempt(world, entries, entries.capture_source(), admission), "local API publication was refused")
-				helpers.assert_eq(world.logged("error", "local API admission changed after private staging"), question - 2)
+				helpers.assert_eq(world.logged("error", "local API admission changed after private staging."), question - 2)
 				helpers.assert_eq(entries.set_active("a"), true, "the refusal releases the publication")
 			end)
 		end
