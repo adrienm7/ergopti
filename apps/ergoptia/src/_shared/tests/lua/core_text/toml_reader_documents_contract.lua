@@ -189,6 +189,7 @@ function M.register(helpers)
 				meta .. "[[one]]\n" .. ENTRY, "[[one]]\n" .. ENTRY .. meta,
 				table_meta .. "[[one]]\n" .. ENTRY, "[[one]]\n" .. ENTRY .. table_meta,
 				"[one]\n" .. ENTRY .. meta, "[one]\n" .. ENTRY .. table_meta,
+				meta .. "[one]\n" .. ENTRY, table_meta .. "[one]\n" .. ENTRY,
 			}) do
 				local document = accepted(text)
 				helpers.assert_eq(document.sections.one.description, "First", text)

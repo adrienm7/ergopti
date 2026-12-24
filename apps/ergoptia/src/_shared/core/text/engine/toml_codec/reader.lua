@@ -657,8 +657,8 @@ local function parse_lines(lines)
 					goto continue
 				end
 
-				-- Hotstring table array: [[name]]
-				local sec_name = line:match("^%[%[(.-)%]%]$")
+				-- A hotstring table array, [[name]], or a simple table, [name]
+				local sec_name = line:match("^%[%[(.-)%]%]$") or line:match("^%[([%w_%-]+)%]$")
 				if sec_name then
 					mode        = "section"
 					current_sec = sec_name
@@ -668,21 +668,6 @@ local function parse_lines(lines)
 						local desc = (type(existing_meta) == "table") and existing_meta.description or ""
 						result.sections[current_sec] = {
 							description = desc,
-							entries     = {},
-						}
-					end
-					goto continue
-				end
-
-				-- Simple table header: [name]
-				local simple_sec_name = line:match("^%[([%w_%-]+)%]$")
-				if simple_sec_name then
-					mode        = "section"
-					current_sec = simple_sec_name
-					if not result.sections[current_sec] then
-						table.insert(file_order, current_sec)
-						result.sections[current_sec] = {
-							description = "",
 							entries     = {},
 						}
 					end
