@@ -98,6 +98,7 @@ return {
 	"tests.unit.ai.engine.runtime.serving.test_serversc_inventory_reentrancy",
 	"tests.unit.ai.engine.runtime.serving.test_serversc_source_observations",
 	"tests.unit.ai.engine.runtime.serving.test_serversc_source_outcomes",
+	"tests.unit.ai.engine.runtime.serving.test_serversc_source_owners",
 	"tests.unit.ai.engine.runtime.test_serversb_catalogue",
 	"tests.unit.ai.engine.runtime.test_serversb_inference",
 	"tests.unit.ai.engine.runtime.test_serversb_model_delete",
