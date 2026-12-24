@@ -100,7 +100,7 @@ local function register_read(helpers, Preset)
 end
 
 local function register_studio(helpers, Preset)
-	helpers.describe("layer preset: the text Ergopti Studio opens", function()
+	helpers.describe("layer preset: the text the layout editor opens", function()
 		local function studio(files, fault)
 			local adapter = Store.adapter(files)
 			adapter.fault.read = fault
