@@ -563,6 +563,75 @@
 			"typed": "Qatar ",
 			"max_arrows": 3,
 			"expect_screen": "Qatar "
+		},
+		{
+			"id": "same-key-end-rule-of-higher-priority-wins",
+			"description": "The space completes both rules: the end-character rule of higher priority wins, though its trigger is shorter.",
+			"rules": [
+				{
+					"trigger": "xab ",
+					"replacement": "auto",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ab",
+					"replacement": "end",
+					"auto": false,
+					"word_start": false,
+					"priority": 50
+				}
+			],
+			"typed": "xab ",
+			"max_arrows": 1,
+			"expect_screen": "xend "
+		},
+		{
+			"id": "same-key-immediate-rule-of-higher-priority-wins",
+			"description": "The space completes both rules: the immediate rule of higher priority wins, though its trigger is no longer.",
+			"rules": [
+				{
+					"trigger": "b ",
+					"replacement": "auto",
+					"auto": true,
+					"word_start": false,
+					"priority": 50
+				},
+				{
+					"trigger": "xab",
+					"replacement": "end",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xab ",
+			"max_arrows": 1,
+			"expect_screen": "xaauto"
+		},
+		{
+			"id": "same-key-equal-priority-longer-end-rule-wins",
+			"description": "The space completes both rules at equal priority: the longer trigger wins.",
+			"rules": [
+				{
+					"trigger": "b ",
+					"replacement": "auto",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "xab",
+					"replacement": "end",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "xab ",
+			"max_arrows": 1,
+			"expect_screen": "end "
 		}
 	]
 }
