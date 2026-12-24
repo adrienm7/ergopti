@@ -278,6 +278,7 @@ local MODULES = {
 	"tests.unit.gestures.engine.programs.test_providers",
 	"tests.unit.core.process.test_lifecycle",
 	"tests.unit.core.process.test_runner",
+	"tests.unit.core.process.test_runner_shutdown_race",
 	"tests.unit.platform.focus.atspi.test_secure_field_detector",
 	"tests.unit.layouts.adapters.test_shortcut_keys_follow_layout",
 	"tests.unit.core.process.test_spawn_args_are_strings",
