@@ -40,11 +40,11 @@ local function answered(options, call, expected, name)
 	return stage, R, deps
 end
 
-local function installs()
-	local function install(id) return function(R, done, deps) return R.install(id or "ergol", done, deps) end end
+local function installing(id) return function(R, done, deps) return R.install(id or "ergol", done, deps) end end
 
+local function installs()
 	helpers.it("installs a layout with its languages and records it", function()
-		local stage, R, deps = answered(nil, install(), { true, { entry = Stage.entry("ergol"), source = "network", verified = true } })
+		local stage, R, deps = answered(nil, installing(), { true, { entry = Stage.entry("ergol"), source = "network", verified = true } })
 		helpers.assert_eq(stage.dispatched, true)
 		helpers.assert_eq(asked(stage), { "install", "--layout-id", "ergol", "--display-name", "Layout ergol", "--source-dir",
 			DIR .. "ergol", "--language", "fr", "--language", "en" })
@@ -61,7 +61,7 @@ local function installs()
 	helpers.it("installs a layout that names no language, and reads no shipped copy it lacks", function()
 		local stage = answered({ change = function(deps)
 			deps.bundled_index, deps.bundled_dir = { layouts = { Stage.entry("ergol", { languages = false }) } }, nil
-		end }, install(), { true, { entry = Stage.entry("ergol", { languages = false }), source = "network", verified = true } })
+		end }, installing(), { true, { entry = Stage.entry("ergol", { languages = false }), source = "network", verified = true } })
 		helpers.assert_eq(#asked(stage), 7)
 		helpers.assert_nil(stage.acquired.ports.read_bundled("ergol/ergol.keylayout"))
 	end)
@@ -80,10 +80,12 @@ local function installs()
 		helpers.assert_eq({ stage.staged.ports.write("/cfg/ext/a.toml", "x") }, { true })
 		helpers.assert_eq(stage.files["/cfg/ext/a.toml"], "x")
 		local refused = answered({ acquire = acquire, extension = { false, "content changed" }, change = with_extension },
-			install(), { false, "write_failed", "content changed" })
+			installing(), { false, "write_failed", "content changed" })
 		helpers.assert_eq(refused.trace, {}, "the layout is not written without its extension")
 	end)
+end
 
+local function install_refusals()
 	helpers.it("says why a layout cannot be installed, before it writes anything", function()
 		for name, case in pairs({
 			bad_id = { "../x", nil, "unknown_layout", "'../x' is not a registry layout id", false },
@@ -98,26 +100,26 @@ local function installs()
 			acquire = { "ergol", { acquire = { false, "checksum" } }, "download_failed", "checksum", true },
 			damaged = { "ergol", { files = { [Stage.RECORD] = "damaged" } }, "record_failed", DAMAGED, false },
 		}) do
-			local stage = answered(case[2], install(case[1]), { false, case[3], case[4] }, name)
+			local stage = answered(case[2], installing(case[1]), { false, case[3], case[4] }, name)
 			helpers.assert_eq({ stage.dispatched, stage.trace }, { case[5], {} }, name)
 		end
 	end)
 
 	helpers.it("takes a machine without a network for no fault", function()
 		for _, case in ipairs({ { { kind = "offline" }, 0 }, { { kind = "tls" }, 1 }, { nil, 1 } }) do
-			local stage = answered({ acquire = { false, "unreachable", case[1] } }, install(), { false, "download_failed", "unreachable" })
+			local stage = answered({ acquire = { false, "unreachable", case[1] } }, installing(), { false, "download_failed", "unreachable" })
 			helpers.assert_eq(#stage.logged.error, case[2])
 		end
 	end)
 
 	helpers.it("reports the step that failed after the download", function()
-		answered({ refused_write = DIR .. "ergol.keylayout" }, install(),
+		answered({ refused_write = DIR .. "ergol.keylayout" }, installing(),
 			{ false, "write_failed", "cannot write " .. DIR .. "ergol.keylayout: ENOSPC" })
-		answered({ canonical = { nil, "line 3" } }, install(), { false, "conversion_failed", "line 3" })
-		local stage = answered({ answers = { REFUSED } }, install(), { false, "installer_failed", "refused" })
+		answered({ canonical = { nil, "line 3" } }, installing(), { false, "conversion_failed", "line 3" })
+		local stage = answered({ answers = { REFUSED } }, installing(), { false, "installer_failed", "refused" })
 		helpers.assert_eq(Stage.recorded(stage), {})
-		answered({ refused_write = Stage.RECORD }, install(), { false, "record_failed", "cannot write " .. Stage.RECORD .. ": ENOSPC" })
-		answered({ python = { false, "declined", "no" } }, install(),
+		answered({ refused_write = Stage.RECORD }, installing(), { false, "record_failed", "cannot write " .. Stage.RECORD .. ": ENOSPC" })
+		answered({ python = { false, "declined", "no" } }, installing(),
 			{ false, "python_missing", "declined: no", "translated layouts.linux_needs_python" })
 		local R, deps, held = Stage.new({ hold = true })
 		local outcome = Stage.ask(function(done) return R.install("ergol", done, deps) end)
@@ -128,7 +130,7 @@ local function installs()
 
 	helpers.it("asks the Xorg permission on X11 only", function()
 		for _, case in ipairs({ { "x11", "--allow-xorg" }, { "wayland", "en" }, { "tty", "en" } }) do
-			local stage = answered({ session = case[1] }, install(), { true, { entry = Stage.entry("ergol"), source = "network", verified = true } })
+			local stage = answered({ session = case[1] }, installing(), { true, { entry = Stage.entry("ergol"), source = "network", verified = true } })
 			local args = asked(stage)
 			helpers.assert_eq(args[#args], case[2], case[1])
 		end
@@ -325,6 +327,7 @@ local function rows()
 end
 
 helpers.describe("layout registry operations: install", installs)
+helpers.describe("layout registry operations: refused install", install_refusals)
 helpers.describe("layout registry operations: composed install", composed)
 helpers.describe("layout registry operations: uninstall", uninstalls)
 helpers.describe("layout registry operations: select", selects)

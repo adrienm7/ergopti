@@ -80,7 +80,9 @@ local function shutdown()
 			helpers.assert_eq(last, "write " .. path, "nothing follows the write that saw the stop")
 		end
 	end)
+end
 
+local function shutdown_owners()
 	helpers.it("cancels each transport once and answers for the children", function()
 		local R, _, stage = machine({ on_stop = function() return false end })
 		helpers.assert_eq(R.shutdown(), false, "a child is still running")
@@ -328,6 +330,7 @@ local function unusable()
 end
 
 helpers.describe("layout registry lifetime: shutdown", shutdown)
+helpers.describe("layout registry lifetime: what a shutdown ends", shutdown_owners)
 helpers.describe("layout registry lifetime: the operation slot", slot)
 helpers.describe("layout registry lifetime: the next start", next_start)
 helpers.describe("layout registry lifetime: what is shown", shown)

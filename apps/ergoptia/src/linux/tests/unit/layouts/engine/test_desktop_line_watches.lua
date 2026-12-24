@@ -14,6 +14,7 @@ local Logged = require("tests.support.layouts.engine.logged_module")
 local Stage = require("tests.support.layouts.engine.line_watch_stage")
 
 local KINDS = { KDE = Stage.KDE, Hyprland = Stage.HYPRLAND }
+local KDE, HYPRLAND = "layouts.engine.kde_layout_watch", "layouts.engine.hyprland_reload_watch"
 local THIS_FILE = "test_desktop_line_watches.lua:"
 
 --- Asserts a call raises for its caller: the message names the misuse and where it is.
@@ -132,10 +133,8 @@ local function ending(name, kind)
 end
 
 local function kde()
-	local NAME = "layouts.engine.kde_layout_watch"
-
 	helpers.it("needs a spawn port", function()
-		local Watch = Logged.load(NAME)
+		local Watch = Logged.load(KDE)
 		assert_misuse(function() Watch.new(nil) end, "needs a spawn port")
 		assert_misuse(function() Watch.new({ spawn = "gdbus" }) end, "needs a spawn port")
 	end)
@@ -158,13 +157,13 @@ local function kde()
 			-- The first cause is the one named.
 			["code 127, signal 0"] = function(on_exit) on_exit(127, 0); return nil, "gone" end,
 		}) do
-			local Watch, logged = Logged.load(NAME)
+			local Watch, logged = Logged.load(KDE)
 			local owner = Watch.new({ spawn = spawn })
 			helpers.assert_eq(owner.start(function() end), false)
 			helpers.assert_eq(owner.status(), "stopped")
 			assert_logged(logged, "error", cause)
 		end
-		local Watch, logged = Logged.load(NAME)
+		local Watch, logged = Logged.load(KDE)
 		local events, exit, during = {}, nil, nil
 		local owner
 		owner = Watch.new({ spawn = function(on_exit)
@@ -182,7 +181,7 @@ local function kde()
 
 	helpers.it("ends a child that lost one of its handles", function()
 		for _, kept in ipairs({ "stdout", "process" }) do
-			local Watch = Logged.load(NAME)
+			local Watch = Logged.load(KDE)
 			local events, child = {}, nil
 			child = { stdout = Stage.handle("stdout", events), process = Stage.handle("process", events) }
 			local owner = Watch.new({ spawn = function() return child end })
@@ -196,7 +195,7 @@ local function kde()
 		watch.owner.shutdown()
 		local closing = Stage.handle("process", {}, { closing = true })
 		local events = {}
-		local Watch = Logged.load(NAME)
+		local Watch = Logged.load(KDE)
 		local owner = Watch.new({ spawn = function() return { stdout = Stage.handle("stdout", events), process = closing } end })
 		owner.start(function() end)
 		owner.shutdown()
@@ -211,7 +210,7 @@ local function with_fake_gdbus(options, body)
 	local seen = { events = {} }
 	local shell_name, uv_name = "core.process.adapters.shell_runner", "luv"
 	local shell, uv = package.loaded[shell_name], package.loaded[uv_name]
-	local Watch, logged = Logged.load("layouts.engine.kde_layout_watch",
+	local Watch, logged = Logged.load(KDE,
 		{ ["core.process.engine.system_commands"] = { path = function(name) return "/trusted/" .. name end } })
 	package.loaded[shell_name] = { has_command = function(...) seen.probe = { ... }; return options.present end }
 	package.loaded[uv_name] = {
@@ -267,10 +266,8 @@ local function production_kde()
 end
 
 local function hyprland()
-	local NAME = "layouts.engine.hyprland_reload_watch"
-
 	helpers.it("finds the event socket of the running instance only", function()
-		local Watch = Logged.load(NAME)
+		local Watch = Logged.load(HYPRLAND)
 		local function socket(runtime, signature)
 			return { Watch.socket_path(function(name)
 				return ({ XDG_RUNTIME_DIR = runtime, HYPRLAND_INSTANCE_SIGNATURE = signature })[name]
@@ -286,7 +283,7 @@ local function hyprland()
 	end)
 
 	helpers.it("needs both of its ports", function()
-		local Watch = Logged.load(NAME)
+		local Watch = Logged.load(HYPRLAND)
 		local function noop() end
 		for _, ports in ipairs({ "none", { getenv = noop }, { new_pipe = noop } }) do
 			assert_misuse(function() Watch.new(ports) end, "needs getenv and new_pipe ports")
@@ -303,7 +300,7 @@ local function hyprland()
 			-- A native connect may answer before it returns.
 			refused_connect = { { connect = function(_, _, callback) callback("ENOENT") end }, "ENOENT", 2 },
 		}) do
-			local Watch, logged = Logged.load(NAME)
+			local Watch, logged = Logged.load(HYPRLAND)
 			local events = {}
 			local owner = Watch.new({ getenv = environment, new_pipe = type(case[1]) == "function" and case[1]
 				or function() return Stage.handle("pipe", events, case[1]) end })
@@ -312,11 +309,13 @@ local function hyprland()
 			helpers.assert_eq(#events, case[3], name .. ": the pipe is closed")
 			assert_logged(logged, "error", case[2], name)
 		end
-		local Watch, logged = Logged.load(NAME)
+		local Watch, logged = Logged.load(HYPRLAND)
 		helpers.assert_eq(Watch.new({ getenv = function() return nil end, new_pipe = function() end }).start(function() end), false)
 		helpers.assert_eq(#logged.error, 1)
 	end)
+end
 
+local function production_hyprland()
 	helpers.it("takes one answer to its connection", function()
 		local watch = Stage.watching(Stage.HYPRLAND)
 		watch.stream.on_connect("late refusal")
@@ -325,7 +324,7 @@ local function hyprland()
 	end)
 
 	helpers.it("watches the session's socket through one libuv pipe, once", function()
-		local Watch = Logged.load(NAME)
+		local Watch = Logged.load(HYPRLAND)
 		local uv, real_getenv = package.loaded["luv"], os.getenv
 		local pipe, ipc = Stage.handle("pipe", {}), nil
 		package.loaded["luv"] = { new_pipe = function(flag) ipc = flag; return pipe end }
@@ -356,3 +355,4 @@ end
 helpers.describe("KDE layout watch: its own cases", kde)
 helpers.describe("KDE layout watch: production", production_kde)
 helpers.describe("Hyprland reload watch: its own cases", hyprland)
+helpers.describe("Hyprland reload watch: production", production_hyprland)

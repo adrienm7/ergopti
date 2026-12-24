@@ -161,7 +161,9 @@ local function progress()
 		helpers.assert_eq({ trace[#trace], last[1] }, { DONE, DONE })
 		helpers.assert_eq(logged.error, 1)
 	end)
+end
 
+local function watching()
 	helpers.it("watches the archive only for a window and a transfer that started", function()
 		local watched = 0
 		local function watch_size() watched = watched + 1; return function() end end
@@ -194,3 +196,4 @@ end
 
 helpers.describe("managed Python transfer: ownership", ownership)
 helpers.describe("managed Python transfer: progress", progress)
+helpers.describe("managed Python transfer: size watch and later installs", watching)
