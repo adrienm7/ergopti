@@ -245,9 +245,10 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
-      emulator and optimizer (2026-12-24), then layout-optimot. Left out on purpose: `ergotype-engine`, whose key reader
-      and measures its caller passes in, and `hotstrings-catalog` until the provenance of its derived sections is
-      settled. Next candidates: the layout parsers of the Lab, the format, the corpus texts whose licence allows it.
+      emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
+      Then corpus (the frequency tables whose licence is open), i18n and ai. Next: editor, the pip package of the Python
+      parts, then `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived
+      sections is settled, and the modules that leave the app tree.
 
 ## Ergopti Studio
 

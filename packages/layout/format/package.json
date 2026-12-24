@@ -1,12 +1,69 @@
 {
 	"name": "@ergopti/format",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "The Ergopti layout source format: its specification and the loader that reads, validates and compiles a source.",
+	"description": "Read, check, write and compile keyboard layouts written in TOML: layers, dead keys, tap-holds and shortcuts, to and from macOS .keylayout.",
+	"keywords": [
+		"keyboard-layout",
+		"keylayout",
+		"toml",
+		"dead-keys",
+		"layout-converter",
+		"macos",
+		"xkb",
+		"klc",
+		"tap-hold"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/format#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/layout/format"
+	},
 	"license": "MIT",
 	"type": "commonjs",
 	"main": "src/common/index.js",
+	"exports": {
+		".": "./src/common/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src",
+		"model",
+		"schema",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
 		"test": "node --test --test-reporter=spec \"tests/**/*.test.cjs\""
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/index.d.ts",
+				"default": "./src/node/index.js"
+			},
+			"./package.json": "./package.json"
+		},
+		"include": {
+			"model/composer_model.js": "../editor/src/common/layout_composer/composer_model.js",
+			"model/source_model.js": "../editor/src/common/layout_composer/source_model.js",
+			"model/source_compiler.js": "../editor/src/common/layout_composer/source_compiler.js",
+			"model/source_emulation.js": "../editor/src/common/layout_composer/source_emulation.js",
+			"model/target_compiler.js": "../editor/src/common/layout_composer/target_compiler.js",
+			"model/target_export.js": "../editor/src/web/layout_composer/target_export.js",
+			"model/smol-toml.js": "{lab.ui}/vendor/smol-toml.js",
+			"model/mac_keycodes.json": "{ergoptia.shared}/layouts/data/mac_keycodes.json",
+			"model/physical_keys.json": "{ergoptia.shared}/layouts/data/keycodes/physical_keys.json",
+			"model/hid_usages.json": "{ergoptia.shared}/layouts/data/keycodes/hid_usages.json"
+		}
 	}
 }

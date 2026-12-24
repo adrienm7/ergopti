@@ -45,6 +45,109 @@
 				}
 			}
 		},
+		"@ergopti/ergotype-engine": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"index.d.mts": true,
+					"index.mjs": true
+				},
+				"package.json": true
+			},
+			"max_bytes": 20000
+		},
+		"@ergopti/format": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"model": {
+					"composer_model.js": true,
+					"hid_usages.json": true,
+					"mac_keycodes.json": true,
+					"physical_keys.json": true,
+					"smol-toml.js": true,
+					"source_compiler.js": true,
+					"source_emulation.js": true,
+					"source_model.js": true,
+					"target_compiler.js": true,
+					"target_export.js": true
+				},
+				"package.json": true,
+				"schema": {
+					"layout-source-format.md": true
+				},
+				"src": {
+					"common": {
+						"index.js": true
+					},
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"index.d.ts": true
+						},
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 108000
+		},
+		"@ergopti/generator": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"data": {
+					"physical_keys.json": true
+				},
+				"package.json": true,
+				"src": {
+					"common": {
+						"kbd-dll": {
+							"constants.cjs": true,
+							"emit-c.cjs": true,
+							"klc.cjs": true,
+							"model.cjs": true,
+							"pe-writer.cjs": true,
+							"reader.cjs": true,
+							"shortcut-keys.cjs": true,
+							"source.cjs": true
+						}
+					},
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"kbd-dll": {
+								"constants.d.cts": true,
+								"emit-c.d.cts": true,
+								"klc.d.cts": true,
+								"model.d.cts": true,
+								"pe-writer.d.cts": true,
+								"reader.d.cts": true,
+								"shortcut-keys.d.cts": true,
+								"source.d.cts": true
+							}
+						},
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 57000
+		},
 		"@ergopti/hotstrings-web": {
 			"max_bytes": 38000,
 			"files": {
