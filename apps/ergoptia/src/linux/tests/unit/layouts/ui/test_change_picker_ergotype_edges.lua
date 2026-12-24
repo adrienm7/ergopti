@@ -250,4 +250,97 @@ helpers.describe("typing trainer bridge: a page or a port that misbehaves", func
 	end)
 end)
 
+--- Runs a body with the shim lines of one level counted.
+--- @param level string
+--- @param body function
+--- @return number lines
+local function lines_of(level, body)
+	local Logger = require("core.logger.engine.shim")
+	local real, lines = Logger[level], 0
+	Logger[level] = function() lines = lines + 1 end
+	local ok, err = pcall(body)
+	Logger[level] = real
+	assert(ok, err)
+	return lines
+end
+
+helpers.describe("typing trainer bridge: the daemon's own ports", function()
+	helpers.it("uses the daemon's modules when the state injects none", function()
+		local record = { scripts = {} }
+		local stubs = {
+			["core.ui.ui.webview_manager"] = { page_current = function() return true end,
+				eval_js = function(_, script) record.scripts[#record.scripts + 1] = script; return true end },
+			["layouts.engine.registry.emulation"] = { status = function() return { active = true, id = "live" } end },
+			["layouts.engine.registry.registry"] = {
+				studio_corpus = function(_, done) done(true, "TABLES") end,
+				studio_corpus_text = function(_, done) done(true, "foo") end,
+			},
+		}
+		local saved = {}
+		for name, stub in pairs(stubs) do saved[name], package.loaded[name] = package.loaded[name], stub end
+		local ok, err = pcall(function()
+			local Bridge = helpers.load_module("layouts.ui.ergotype")
+			Bridge.on_message("ready", nil, CONTEXT)
+			Bridge.on_message({ action = "studio_corpus", request = 1, id = "fr" }, nil, CONTEXT)
+			Bridge.on_message({ action = "studio_corpus_text", request = 2, path = "p", sha256 = "s", bytes = 3 },
+				nil, CONTEXT)
+		end)
+		for name in pairs(stubs) do package.loaded[name] = saved[name] end
+		assert(ok, err)
+		helpers.assert_eq(#record.scripts, 4)
+		helpers.assert_true(record.scripts[1]:match('^if%(window%.initData%) window%.initData%(%{.*"layout":"live".*%}%)$')
+			~= nil, record.scripts[1])
+		helpers.assert_eq(record.scripts[2], "TABLES")
+	end)
+
+	helpers.it("refuses a push for a page that closed while it was being prepared", function()
+		local live = true
+		local Bridge, state, record = trainer({ page_current = function() return live end })
+		state.layout_emulation.status = function() live = false; return {} end
+		helpers.assert_eq(Bridge.on_message("ready", state, CONTEXT), { handled = false })
+		helpers.assert_eq(record.scripts, {})
+	end)
+
+	helpers.it("drops a late corpus for a closed page without calling it refused", function()
+		local live, done = true, nil
+		local Bridge, state, record = trainer({ page_current = function() return live end,
+			registry = { studio_corpus = function(_, callback) done = callback end } })
+		Bridge.on_message({ action = "studio_corpus", request = 1, id = "fr" }, state, CONTEXT)
+		live = false
+		helpers.assert_eq(lines_of("error", function() done(true, "TABLES") end), 0)
+		helpers.assert_eq(record.scripts, {})
+	end)
+
+	helpers.it("names the missing registry operation exactly", function()
+		for _, action in ipairs({ "studio_corpus", "studio_corpus_text" }) do
+			local Bridge, state = trainer()
+			local _, err = pcall(Bridge.on_message, { action = action, request = 1 }, state, CONTEXT)
+			helpers.assert_eq(err, "the layout registry exposes no " .. action .. " operation")
+		end
+	end)
+
+	helpers.it("warns once for each refused message", function()
+		local Bridge, state = trainer({ registry = { studio_corpus = function() end } })
+		for index, call in ipairs({
+			function() Bridge.on_message("ready", state, nil) end,
+			function() Bridge.on_message({ action = "studio_save" }, state, CONTEXT) end,
+			function() Bridge.on_message({ action = "studio_corpus" }, state, CONTEXT) end,
+		}) do
+			helpers.assert_eq(lines_of("warn", call), 1, "case " .. index)
+		end
+		helpers.assert_eq(lines_of("error", function() Bridge.open(nil) end), 1)
+	end)
+end)
+
+helpers.describe("layout change log lines", function()
+	helpers.it("opens and closes the extension reload", function()
+		local state = daemon()
+		local started, succeeded = 0, 0
+		started = lines_of("start", function()
+			succeeded = lines_of("success", function() helpers.load_module(CHANGE).apply(state, nil, "a", true) end)
+		end)
+		helpers.assert_eq({ started, succeeded }, { 1, 1 })
+	end)
+end)
+
 return true
