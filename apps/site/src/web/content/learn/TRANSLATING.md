@@ -23,7 +23,9 @@ figures, quotations, typography, and that no English word changed since.
 ## Voice
 
 - Address nobody (maintainer, 2026-12-23): no « vous », « tu », « votre », « vos »
-  and no imperative.
+  and no imperative. The privacy, contact and licences pages keep « vous »: when a
+  page speaks of a person's rights, naming that person is clearer (maintainer,
+  2026-12-23). `test-site-design.cjs` names these exceptions.
 - Write whole, natural sentences that flow when read aloud, never telegraphic
   ones. The maintainer's example: « Taper « rdv » fait apparaître « rendez-vous ». »,
   and not « Taper « rdv » puis une espace : « rendez-vous » apparaît ».

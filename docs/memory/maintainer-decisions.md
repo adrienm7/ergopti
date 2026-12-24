@@ -5045,7 +5045,8 @@ The French of the website (pages, Learn, comparisons, package pages, legal pages
 no imperative, in whole sentences that flow read aloud, never telegraphic: « Taper « rdv » fait apparaître « rendez-vous ». » « Tap-hold » stays the word, explained at its
 first use on a page. A quotation is translated, marked « traduit de l'anglais », its original listed at the end of the
 page. The code reference and the changelogs of the package pages stay in English, marked as such. The app's own texts
-are not concerned. Action: write a French text of the site by
+are not concerned. The privacy, contact and licences pages keep « vous », on purpose: where a page speaks of a person's
+rights, naming that person is clearer. Action: write a French text of the site by
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
 word per idea; `tools/lib/french-voice.cjs` is the check.
 

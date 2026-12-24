@@ -31,7 +31,7 @@ export const PRODUCTS = Object.freeze([
 		name: 'Ergoptia',
 		icon: 'img/logo/logo_simple.svg',
 		summary:
-			'Le logiciel qui accélère votre frappe : expansions de texte, touches à double fonction, raccourcis, statistiques de frappe et IA locale.'
+			'Le logiciel qui accélère la frappe : expansions de texte, touches tap-hold, raccourcis, statistiques de frappe et IA locale.'
 	}),
 	Object.freeze({
 		id: 'lab',
@@ -39,7 +39,7 @@ export const PRODUCTS = Object.freeze([
 		menuLabel: 'Lab',
 		name: 'Ergopti Lab',
 		icon: 'img/logo/studio.svg',
-		summary: 'L’éditeur pour créer, modifier et exporter votre propre disposition clavier.'
+		summary: 'L’éditeur pour créer, modifier et exporter sa propre disposition de clavier.'
 	})
 ]);
 
