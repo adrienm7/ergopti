@@ -49,6 +49,19 @@ try {
 	assert.throws(() => windows({}), /LOCALAPPDATA is not set/);
 	assert.throws(() => File.personalFile({ platform: 'aix', env: {}, home }), /runs on aix/);
 
+	const here = { platform: process.platform, env: process.env, home: os.homedir() };
+	assert.equal(File.personalFile(), File.personalFile(here), 'this machine unless told otherwise');
+	const everywhere = { base: 'HOME', segments: [] };
+	const homes = {
+		sources: [
+			{
+				id: 'home',
+				name: 'Home',
+				locations: { linux: [everywhere], macos: [everywhere], windows: [everywhere] }
+			}
+		]
+	};
+	assert.deepEqual(File.detectInstalled(homes), [{ id: 'home', name: 'Home', path: os.homedir() }]);
 	const mac = () => File.personalFile({ platform: 'darwin', env: {}, home });
 	const usual = path.join(home, '.config', XDG, ...TAIL);
 	assert.equal(mac(), usual);
@@ -114,6 +127,7 @@ try {
 			source('star', { linux: [at('HOME', ['lib', 'app-*'])] }),
 			source('inside', { linux: [at('HOME', ['lib', 'app-*', 'x'])] }),
 			source('none', { linux: [at('HOME', ['missing', 'app-*'])] }),
+			source('deep', { linux: [at('HOME', ['missing', 'app-*', 'x'])] }),
 			source('mac', { macos: [at('HOME', ['a', 'match'])] }),
 			{ id: 'bare', name: 'Bare' }
 		]),
