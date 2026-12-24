@@ -16,6 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const layers = require('../lib/keymap-layers.cjs');
 
 const ctx = {
@@ -100,6 +101,9 @@ for (const [text, said] of [
 	['x = "\\u123"', /^"\\u" is not/],
 	['x = "\\U0001234"', /^"\\U" is not/],
 	['x = "ok\\n\\x"', /^"\\x" is not/],
+	['x = "\\u0041\\q"', /^"\\q" is not/],
+	['x = "\\x1"', /^"\\x" is not/],
+	['x = "\\x00000041"', /^"\\x" is not/],
 	['x = "\\u0000"', /^"\\u0000" is not a character/],
 	['x = "\\uD800"', /^"\\uD800" is not a character/],
 	['x = "\\uDFFF"', /^"\\uDFFF" is not a character/],
@@ -259,6 +263,40 @@ assert.deepEqual(
 assert.deepEqual(Object.keys(override('"absent"').layers.nav), ['KeyB']);
 assert.deepEqual(signatures(override('"absent"')), ['unknown_action|nav|linux|KeyA|']);
 
+// Every refusal names what it refuses, for the person who wrote the file.
+for (const [text, os, ...details] of [
+	[LAYER, 'linux', '[_meta].schema_version is required'],
+	['[_meta]\nschema_version = 2\n', 'linux', 'schema_version 2 is not 1'],
+	[`${HEAD}z = 1\n`, 'linux', '[_meta].z is not a field'],
+	[`zed = 1\n${HEAD}`, 'linux', 'top-level "zed" is not a field'],
+	[`layers = 5\n${HEAD}`, 'linux', '"layers" must be a table'],
+	[`${HEAD}[layers]\nflat = 1\n`, 'linux', 'a layer must be a table'],
+	[`${HEAD}[layers.nav]\nlinux = 5\n`, 'linux', 'a layer section must be a table'],
+	[`${HEAD}[layers.nav.bsd]\n`, 'linux', '"bsd" is not one of all, windows, macos, linux'],
+	[`${HEAD}[layers.nav.all]\nKeyZ = "x"\n`, 'linux', '"KeyZ" is not in the physical-key registry'],
+	...[
+		['5', 'linux', 'a binding must be a string'],
+		['"absent"', 'linux', '"absent" is not a layer action'],
+		['":paste"', 'linux', '":" is not a binding form'],
+		['"call:open"', 'linux', '"call:" is not a binding form'],
+		['"repeat_count:1"', 'linux', 'repeat_count takes an integer from 2 to 9'],
+		['"repeat_count:3"', 'macos', 'repeat_count does not exist on macos'],
+		['"keystroke:cmd+KeyA"', 'linux', 'modifier "cmd" does not exist on linux'],
+		['"open"', 'linux', 'action "open" has no resolution on linux']
+	].map(([value, ...rest]) => [`${HEAD}[layers.nav.all]\nKeyB = ${value}\n`, ...rest]),
+	[
+		`${HEAD}[layers.nav.all]\nWheel = "nothing"\n`,
+		'macos',
+		'a scroll input cannot be a layer key on macos'
+	]
+])
+	assert.deepEqual(
+		load(text, os).errors.map(({ detail }) => detail),
+		details,
+		text
+	);
+assert.match(load(`${HEAD}[layers.Bad.all]\n`).errors[0].detail, /^layer id "Bad" must match/);
+
 // ================================
 // ======= 4/ The vocabulary ======
 // ================================
@@ -289,6 +327,7 @@ assert.equal(
 	layers.errorSignature({ code: 'c', section: undefined, key: 0, reason_key: null }),
 	'c|||0|'
 );
+assert.match(fs.readFileSync(layers.RECOMMENDED_PATH, 'utf8'), /^\[layers\./m);
 const real = layers.loadContext();
 assert.deepEqual(real.platforms, real.vocabulary._meta.platforms);
 assert.ok(real.platforms.length === 3 && real.registry.keys.KeyA);
