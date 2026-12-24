@@ -152,7 +152,7 @@ M.TARGETS = {
 	quit_frontmost_app = ACTIVE_WINDOW_OWNER,
 	force_quit_frontmost = ACTIVE_WINDOW_OWNER,
 	minimize_window = ACTIVE_WINDOW,
-	always_on_top_toggle = ACTIVE_WINDOW,
+	always_on_top_toggle = ACTIVE_WINDOW_OWNER, -- never one of the driver's own windows
 }
 
 --- The actions of COMMANDS that read a state and write the one derived from
