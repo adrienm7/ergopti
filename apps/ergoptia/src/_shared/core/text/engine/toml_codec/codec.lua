@@ -97,17 +97,12 @@ local encode_value, encode_table
 
 --- Ensures exactly `count` blank lines immediately before the next emitted line.
 local function ensure_blank_lines(out, count)
-	if count < 0 then count = 0 end
 	local trailing = 0
 	for i = #out, 1, -1 do
 		if out[i] == "" then trailing = trailing + 1
 		else break end
 	end
-	if trailing > count then
-		for _ = 1, (trailing - count) do out[#out] = nil end
-	elseif trailing < count then
-		for _ = 1, (count - trailing) do out[#out + 1] = "" end
-	end
+	for _ = 1, (count - trailing) do out[#out + 1] = "" end
 end
 
 encode_value = function(v, shapes, owner, key)
@@ -373,8 +368,6 @@ local function strip_comments(source)
 			elseif char == '"' then
 				quote = nil
 				index = index + 1
-			else
-				index = index + 1
 			end
 		elseif quote == "'" then
 			out[#out + 1] = char
@@ -393,9 +386,6 @@ local function strip_comments(source)
 			if not newline then break end
 			out[#out + 1] = "\n"
 			index = newline + 1
-		else
-			out[#out + 1] = char
-			index = index + 1
 		end
 	end
 	return table.concat(out)
@@ -468,8 +458,6 @@ local function split_top_level_commas(body, with_spans)
 				index = index + 2
 			elseif char == '"' then
 				quote = nil
-				index = index + 1
-			else
 				index = index + 1
 			end
 		elseif quote == "'" then
@@ -835,12 +823,6 @@ local function decode_document(content, shapes)
 	local function resolve_container(segments, limit)
 		local target = root
 		for index = 1, limit do
-			if type(target) ~= "table"
-				or aot_arrays[target]
-				or sealed_values[target] then
-				return nil
-			end
-
 			local next_value = target[segments[index]]
 			if next_value == nil then
 				next_value = {}
@@ -851,7 +833,6 @@ local function decode_document(content, shapes)
 
 			if aot_arrays[next_value] then
 				next_value = next_value[#next_value]
-				if type(next_value) ~= "table" then return nil end
 			end
 			target = next_value
 		end
@@ -1039,6 +1020,15 @@ function M.inline_member_spans(raw)
 	return result
 end
 
+--- Earliest position at which the string token opened at `first` can close. The
+--- first two quotes of a multiline string alone read as an empty string: its
+--- token closes with the third quote of a second run at the earliest.
+local function shortest_token_end(raw, first)
+	local opening = raw:sub(first, first + 2)
+	local multiline = opening == '"""' or opening == "'''"
+	return multiline and first + 5 or first
+end
+
 --- Describes one plain string token through the canonical decoder.
 --- @param raw string Exact assignment RHS, including its trailing comment.
 --- @return table|nil span Token byte boundaries; date literals are not strings.
@@ -1049,11 +1039,7 @@ function M.string_value_span(raw)
 	for key in pairs(document) do if key ~= "value" then return nil end end
 	local first = raw:find("%S")
 	if not first then return nil end
-	-- The first two quotes of a multiline string alone read as an empty string:
-	-- its token closes with the third quote of a second run at the earliest.
-	local opening = raw:sub(first, first + 2)
-	local multiline = opening == '"""' or opening == "'''"
-	for last = multiline and first + 5 or first, #raw do
+	for last = shortest_token_end(raw, first), #raw do
 		local char = raw:sub(last, last)
 		if char == '"' or char == "'" then
 			local candidate = M.decode("value = " .. raw:sub(first, last))
