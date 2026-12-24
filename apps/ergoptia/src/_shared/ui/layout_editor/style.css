@@ -1159,6 +1159,25 @@ body {
 	vertical-align: top;
 }
 
+/* A narrow editor: what a target needs goes under its name and state, in lines
+   of a readable length. */
+@container layout-editor (max-width: 37.5rem) {
+	.le-report tr {
+		border-bottom: 0.0625rem solid var(--le-border);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.le-report td {
+		border-bottom: 0;
+		padding-inline-end: 0;
+	}
+
+	.le-report td:last-child {
+		grid-column: 1 / -1;
+	}
+}
+
 .le-status.native {
 	color: var(--le-ok);
 }
