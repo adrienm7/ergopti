@@ -201,6 +201,18 @@ test('a control the host cannot hold writes nothing', () => {
 	assert.deepEqual(finish(page).operations, [op('m', true)]);
 });
 
+test('a ticked check control is kept and written', () => {
+	const choices = [choice(false, ['n', false]), choice(true, ['n', true])];
+	const definition = withControl({ kind: 'check', choices });
+	const check = (page) => {
+		const box = page.el('page-controls').kids[0].kids[0].kids[0];
+		box.checked = true;
+		box.fire('change');
+		assert.notEqual(page.el('page-controls').kids[0].kids[0].kids[0], box);
+	};
+	assert.deepEqual(writes(definition, { n: false }, check), [op('m', true), op('n', true)]);
+});
+
 const keyed = () =>
 	makePage('x', {
 		master: { path: 'm', default: true },

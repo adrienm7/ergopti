@@ -269,6 +269,11 @@ test('the import step is told when the hotstrings are left off', () => {
 	const page = open({ data: { current: { hs: true } } });
 	toPage(page, 1);
 	assert.equal(page.hidden('import-hotstrings-off'), true);
+	const two = open({
+		pages: [makePage('other'), makePage('hotstrings', { master: { path: 'hs', default: false } })]
+	});
+	toPage(two, 2);
+	assert.equal(two.hidden('import-hotstrings-off'), false);
 });
 
 test('finish carries the locale, folder, operations and import answer', () => {
