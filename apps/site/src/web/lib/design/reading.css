@@ -273,6 +273,31 @@
 		vertical-align: middle;
 	}
 
+	/* A number, its digits under those of the next row, and its bar in what is left. */
+	.prose .measure {
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+	}
+
+	.prose .gauged {
+		text-align: start;
+	}
+
+	.gauge {
+		background: linear-gradient(90deg, var(--accent) var(--share), transparent var(--share));
+		block-size: 0.75rem;
+		display: inline-block;
+		inline-size: calc(100% - 5rem);
+		margin-inline-start: 1rem;
+		vertical-align: middle;
+	}
+
+	.gauged > span:first-child {
+		display: inline-block;
+		inline-size: 3.75rem;
+		text-align: end;
+	}
+
 	.timeline ol {
 		list-style: none;
 		padding: 0;

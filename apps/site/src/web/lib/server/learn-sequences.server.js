@@ -21,7 +21,6 @@ import { hotstring, requiredValue } from './data.server.js';
 import { readJson, repoPaths } from './driver-files.server.js';
 import {
 	ARROW,
-	BETWEEN,
 	drawKeyboard,
 	escape,
 	figure,
@@ -74,7 +73,10 @@ function timeline({ cases }, { t }) {
 		.join('');
 }
 
-/** A layer over a layout: the keys that change show what they do. */
+/**
+ * A layer over a layout: the keys that change show what they do. The list of them is
+ * the drawing's name, for a reader who does not see it.
+ */
 function overlay({ layout, legends, keep = false, caption }, { id }) {
 	const legend = (code) => legends[code] ?? (keep ? keycap(layout, code) : undefined);
 	const keys = Object.fromEntries(
@@ -82,11 +84,11 @@ function overlay({ layout, legends, keep = false, caption }, { id }) {
 	);
 	const list = Object.entries(legends)
 		.map(([code, text]) => `${keycap(layout, code)}${ARROW}${text}`)
-		.join(BETWEEN);
+		.join(', ');
 	return figure(
 		drawKeyboard({ id, layout, keys, legend }),
 		`${layoutOf(layout).name}: ${list}`,
-		`${caption} ${list}.`
+		caption
 	);
 }
 

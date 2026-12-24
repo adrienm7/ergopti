@@ -124,19 +124,53 @@ export function figure(svg, label, caption) {
 	return `<figure class="board"><div class="keyviz-root" role="img" aria-label="${escape(label)}">${svg}</div><figcaption>${escape(caption)}</figcaption></figure>\n`;
 }
 
+/** The classes of a measure's cell and of its column's name: none for a text. */
+function measureClass(cell) {
+	if (typeof cell === 'string') return '';
+	return ` class="measure${cell.share === undefined ? '' : ' gauged'}"`;
+}
+
+/** A cell: a text, or a measure with the share of the greatest one its bar is drawn at. */
+function cellHtml(cell) {
+	if (typeof cell === 'string') return `<td>${escape(cell)}</td>`;
+	const bar =
+		cell.share === undefined
+			? ''
+			: `<span class="gauge" aria-hidden="true" style="--share:${(cell.share * WHOLE).toFixed(1)}%"></span>`;
+	return `<td${measureClass(cell)}><span>${escape(cell.text)}</span>${bar}</td>`;
+}
+
+/**
+ * Measures ready for a table.
+ * @param {number[]} values What was measured.
+ * @param {(value: number) => string} print How it is written.
+ * @param {boolean} [bars] Whether each one has a bar.
+ * @returns {{text: string, share?: number}[]} The cells.
+ */
+export function measureCells(values, print, bars = true) {
+	const greatest = Math.max(...values.map(Math.abs));
+	return values.map((value) => ({
+		text: print(value),
+		share: bars && greatest > 0 ? Math.abs(value) / greatest : undefined
+	}));
+}
+
 /**
  * A table with its caption.
  * @param {string} caption What it lists.
  * @param {string[]} heads The columns' names.
- * @param {string[][]} rows The cells, the first one naming its row.
+ * @param {(string | {text: string, share?: number})[][]} rows The cells, the first one
+ *   naming its row.
  * @returns {string} HTML.
  */
 export function table(caption, heads, rows) {
-	const head = heads.map((text) => `<th scope="col">${escape(text)}</th>`).join('');
+	const head = heads
+		.map((text, i) => `<th scope="col"${measureClass(rows[0][i])}>${escape(text)}</th>`)
+		.join('');
 	const body = rows
 		.map(
 			([name, ...cells]) =>
-				`<tr><th scope="row">${escape(name)}</th>${cells.map((cell) => `<td>${escape(cell)}</td>`).join('')}</tr>`
+				`<tr><th scope="row">${escape(name)}</th>${cells.map(cellHtml).join('')}</tr>`
 		)
 		.join('');
 	return `<div class="scroll" role="region" tabindex="0" aria-label="${escape(caption)}"><table><caption>${escape(caption)}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>\n`;

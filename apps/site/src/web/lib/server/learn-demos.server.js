@@ -31,6 +31,7 @@ import {
 	figure,
 	keycap,
 	layoutOf,
+	measureCells,
 	table,
 	tinted
 } from './learn-keyboards.server.js';
@@ -182,24 +183,28 @@ function dead({ layout: name, dead: sign }, { id, t }) {
 	);
 }
 
-/** Some measures of several layouts, side by side. */
-function measures({ measures: ids, layouts }, { language, t, number }) {
+/** Some measures of several layouts, side by side, the best first by the one it sorts on. */
+function measures({ measures: ids, sort = ids[0], layouts }, { language, t, number }) {
 	const corpus = CORPORA[language];
 	const { results } = metrics.corpora.find((entry) => entry.id === corpus);
 	const columns = ids.map((id) => metrics.metrics.find((metric) => metric.id === id));
-	const rows = layouts.map((id) => {
-		const result = results.find((entry) => entry.layout === id);
-		if (!result) throw new Error(`learn: ${id} is not measured on ${corpus}`);
-		return [
-			layoutOf(id).name,
-			...columns.map((column) =>
-				number(result.metrics[column.id], {
-					minimumFractionDigits: column.digits,
-					maximumFractionDigits: column.digits
-				})
-			)
-		];
-	});
+	const main = columns[ids.indexOf(sort)];
+	const measured = layouts
+		.map((id) => {
+			const result = results.find((entry) => entry.layout === id);
+			if (!result) throw new Error(`learn: ${id} is not measured on ${corpus}`);
+			return { name: layoutOf(id).name, metrics: result.metrics };
+		})
+		.sort((a, b) => a.metrics[main.id] - b.metrics[main.id]);
+	if (main.better === 'higher') measured.reverse();
+	const cells = columns.map(({ id, digits }) =>
+		measureCells(
+			measured.map((entry) => entry.metrics[id]),
+			(value) => number(value, { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+			columns.length === 1
+		)
+	);
+	const rows = measured.map(({ name }, i) => [name, ...cells.map((column) => column[i])]);
 	return table(
 		t('learn.demos.measures.caption', { text: t(`learn.figures.corpora.${corpus}`) }),
 		[
@@ -219,13 +224,12 @@ function ngrams({ corpus, size, count }, { t, number }) {
 		const lower = text.toLowerCase();
 		if (LETTERS.test(lower)) counts.set(lower, (counts.get(lower) ?? 0) + times);
 	}
-	const rows = [...counts]
-		.sort((a, b) => b[1] - a[1])
-		.slice(0, count)
-		.map(([text, times]) => [
-			text,
-			number(times / total, { style: 'percent', minimumFractionDigits: 2 })
-		]);
+	const first = [...counts].sort((a, b) => b[1] - a[1]).slice(0, count);
+	const shares = measureCells(
+		first.map(([, times]) => times / total),
+		(share) => number(share, { style: 'percent', minimumFractionDigits: 2 })
+	);
+	const rows = first.map(([text], i) => [text, shares[i]]);
 	return table(
 		t(`learn.demos.ngrams.caption_${size}`, { text: t(`learn.figures.corpora.${corpus}`) }),
 		[t(`learn.demos.ngrams.head_${size}`), t('learn.demos.ngrams.share')],

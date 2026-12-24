@@ -228,6 +228,7 @@
 		"default": {
 			"kind": "measures",
 			"measures": ["top_row", "home_row", "bottom_row"],
+			"sort": "home_row",
 			"layouts": ["qwerty", "azerty", "dvorak", "colemak", "bepo", "ergol", "ergopti"]
 		}
 	},
@@ -604,7 +605,7 @@
 					"KeyL": "Alt",
 					"Semicolon": "Win"
 				},
-				"caption": "One common order. A tap still writes the letter; held, each key does this:"
+				"caption": "One common order. A tap still writes the letter; held, each key becomes the one shown."
 			},
 			"fr": {
 				"layout": "azerty",
@@ -618,7 +619,7 @@
 					"KeyL": "Alt",
 					"Semicolon": "Win"
 				},
-				"caption": "Un ordre courant. Un appui bref écrit toujours la lettre ; maintenue, chaque touche fait ceci :"
+				"caption": "Un ordre courant. Un appui bref écrit toujours la lettre ; maintenue, chaque touche devient celle qui est affichée."
 			}
 		}
 	},
@@ -633,11 +634,11 @@
 			},
 			"en": {
 				"layout": "qwerty",
-				"caption": "While the layer key is held, four letters become arrows:"
+				"caption": "While the layer key is held, four letters become arrows."
 			},
 			"fr": {
 				"layout": "azerty",
-				"caption": "Tant que la touche de couche est maintenue, quatre lettres deviennent des flèches :"
+				"caption": "Tant que la touche de couche est maintenue, quatre lettres deviennent des flèches."
 			}
 		},
 		"number-layer": {
@@ -655,11 +656,11 @@
 			},
 			"en": {
 				"layout": "qwerty",
-				"caption": "While the layer key is held, nine keys become a numeric keypad:"
+				"caption": "While the layer key is held, nine keys become a numeric keypad."
 			},
 			"fr": {
 				"layout": "azerty",
-				"caption": "Tant que la touche de couche est maintenue, neuf touches deviennent un pavé numérique :"
+				"caption": "Tant que la touche de couche est maintenue, neuf touches deviennent un pavé numérique."
 			}
 		},
 		"base-layer": {
