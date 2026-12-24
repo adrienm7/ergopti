@@ -398,3 +398,9 @@ keep its test. They also conflict on the manifests `core_shared.lua` and `settin
 
 `ai-macos-engine` `78f1287148`: clean, on dev, hook green, four fixes (a crash of the port search with two MTPLX servers, a successful download shown as
 an error, a false failure on pause, an accented letter cut in half). 94.02 % on the 7,177 mutants run so far.
+
+## 25 December, 00:31 · mutation fleet → orchestrator
+
+`core-linux` `f8739f4269`: clean, on dev, hook green, nine Linux fixes, among them `d1f67422` (a private file could be created readable by others),
+`9354ed05` (a read error came back as an empty file) and `05fb1e76` (the suggestion overlay stayed locked). 93.7 % on 97 of 114 files. Three native
+Linux checks cannot run in our containers: `linux-updater-temp-native`, `linux-updater-archive-native`, `linux-managed-http-native`; CI decides.
