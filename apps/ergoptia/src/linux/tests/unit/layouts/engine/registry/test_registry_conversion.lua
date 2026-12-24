@@ -79,7 +79,9 @@ local function conversion()
 			assert_refused(name, case[1], case[2], case[3], case[4], COPIED)
 		end
 	end)
+end
 
+local function converted_files()
 	helpers.it("stops at the first file it cannot write", function()
 		for index, name in ipairs({ "own.keylayout", "own/own.xkb", "own/own.XCompose", "own/xkb_types.txt" }) do
 			local written = {}
@@ -92,6 +94,9 @@ local function conversion()
 	helpers.it("names the folder it cannot create", function()
 		assert_refused("no folder", nil, function(deps) deps.ensure_dir = function() return false end end, "write_failed",
 			"cannot create /cfg/layouts", {})
+		local called, problem = pcall(install, nil, function(deps) deps.local_dir = "" end)
+		helpers.assert_eq(called, false, "a folder nobody resolved is a defect, not a refusal")
+		helpers.assert_contains(tostring(problem), "absolute parent")
 	end)
 
 	helpers.it("warns of each kind of key it leaves out, and only of those", function()
@@ -208,5 +213,6 @@ local function installer()
 end
 
 helpers.describe("layout registry: conversion", conversion)
+helpers.describe("layout registry: converted files", converted_files)
 helpers.describe("layout registry: interpreter", interpreter)
 helpers.describe("layout registry: installer", installer)

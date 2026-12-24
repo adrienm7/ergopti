@@ -90,6 +90,7 @@ helpers.describe("layout registry fence: collaborators", function()
 		for _, name in ipairs({ "write", "run", "python", "transport" }) do helpers.assert_eq(scoped[name], "not callable", name) end
 		helpers.assert_true(scoped.read == deps.read and scoped ~= deps, "a copy: the caller's table is not changed")
 		R, deps = Stage.new()
+		helpers.assert_true(fenced(R, deps).transport ~= deps.transport, "nor is its transport")
 		deps.transport = { get = "none", sha256 = "none", other = 7 }
 		helpers.assert_eq(fenced(R, deps).transport, { get = "none", sha256 = "none", other = 7 })
 	end)
