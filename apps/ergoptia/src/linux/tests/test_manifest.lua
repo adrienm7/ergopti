@@ -609,6 +609,7 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_migration",
 	"tests.unit.keyboard.tap_hold.test_shared_file",
 	"tests.unit.keyboard.tap_hold.test_keyboards_apart",
+	"tests.unit.keyboard.tap_hold.test_keyboards_editor",
 	"tests.unit.keyboard.tap_hold.test_keyboards_apart_every_key",
 	"tests.unit.hotstrings.engine.terminators.test_no_fallback",
 	"tests.unit.platform.system.runtime.test_timer_scheduler_adapter",
