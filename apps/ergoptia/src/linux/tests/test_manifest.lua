@@ -4,7 +4,8 @@
 --- MODULE: Linux Unit Test Module Manifest
 --- DESCRIPTION:
 --- Exact checked inventory of every test module the Linux runner must discover:
---- the unit modules here, then those of test_manifest_meta.lua.
+--- the unit modules here, those of tests/manifests/, where a new test goes in the
+--- list of its area, then those of test_manifest_meta.lua.
 --- Adding, removing or renaming a test requires updating this list in the same
 --- change so partial discovery can never masquerade as a green suite.
 --- ==============================================================================
@@ -1092,6 +1093,7 @@ local MODULES = {
 	"tests.unit.diagnostics.engine.field_check.test_values_translated",
 	"tests.unit.diagnostics.ui.test_report_shortcut",
 }
+for _, module_name in ipairs(require("tests.manifests.all")) do MODULES[#MODULES + 1] = module_name end
 for _, module_name in ipairs(require("tests.test_manifest_meta")) do MODULES[#MODULES + 1] = module_name end
 
 return MODULES
