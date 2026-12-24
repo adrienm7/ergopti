@@ -168,7 +168,10 @@ local function shutdown_owners()
 		for name, call in pairs(OPERATIONS) do
 			local R, deps, stage = machine({ hold = true })
 			local outcome = Stage.ask(function(done) return call(R, done, deps) end)
+			R.refresh(nil, deps)
+			helpers.assert_eq(R.snapshot(deps).error.code, "http", name)
 			R._reset()
+			helpers.assert_eq({ R.snapshot(deps).busy, R.snapshot(deps).error }, {}, name .. ": a fresh registry knows nothing")
 			stage.runs[1].answer(Stage.OK)
 			helpers.assert_eq(outcome.answers, {}, name)
 		end
