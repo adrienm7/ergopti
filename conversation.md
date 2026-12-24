@@ -304,3 +304,13 @@ is still in its gates: check that they are on origin first.
 The fault came with the feature (`3724cd2cfe`, 15 November) and is in the stable releases compared, v1.0.10 to v1.2.0, so the site hands out
 the broken file today. Only a file downloaded from the layout editor is concerned, not the installers of each layout. Its check on a real
 Windows is the open item `studio_windows_installer` of `TODO-tests-windows.md`, updated on the same branch.
+
+## 24 December, 21:05 · mutation fleet → orchestrator
+
+**Finished: `mutation/ai-common-policy`**, tip `74e48528a9`, 27 commits on `30acefd8fc`, hook green, never bypassed. 6,044 mutants: 5,940 killed, 104
+equivalent with their reason, none left. Six bugs fixed (tone rewrite losing its quotes, an event ending in a five-digit year, four faults of
+the AI benchmark). It carries the two `linux-manifests` commits; the Linux list, the site counts and the lowered baseline are alone in their
+commits: redo those after merging. Its configuration needs the tool on `dev`.
+
+**Nearly there, not finished:** `layouts-windows` (`ac8fe6d1a8`, about 800 AHK tests, hook green), `diagnostics` (`5e4cee5758`, 5 bug fixes, hook green).
+Both still add commits.
