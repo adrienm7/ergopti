@@ -506,6 +506,18 @@ module.exports = async () => {
 	assert.equal(loading.view.status.textContent, word('swaps.stopped'));
 	assert.equal(loading.timers.length, 0);
 
+	// A given-up search whose context then fails says nothing over the next one.
+	const rejects = [];
+	const late = setup({ context: () => new Promise((_, reject) => rejects.push(reject)) });
+	late.view.run.click();
+	const first = late.tick();
+	late.view.stop.click();
+	late.view.run.click();
+	rejects[0](new Error('gone'));
+	await first;
+	assert.equal(late.view.status.textContent, word('swaps.preparing'));
+	assert.equal(late.view.stop.hidden, false);
+
 	// ===============================
 	// ======= 5/ Failures ===========
 	// ===============================
