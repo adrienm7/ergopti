@@ -1239,6 +1239,12 @@ _LogBootProgress("loading menu_llm/persist")
 ; Changelog host is likewise definitions-only until Changelog_Open is called.
 ; Load it so the request/window epoch can be exercised with deterministic fakes.
 #Include ../updater/ui/changelog/init.ahk
+#Include unit/ai/ui_mutation/api_entries.ahk
+#Include unit/ai/ui_mutation/profiles.ahk
+#Include unit/ai/ui_mutation/settings.ahk
+#Include unit/ai/ui_mutation/browser.ahk
+#Include unit/ai/ui_mutation/transactions.ahk
+#Include unit/ai/ui_mutation/menu.ahk
 _LogBootProgress("menu_llm persist + tests included")
 
 ; Gestures module — included here because its pure logic (assignments, action
