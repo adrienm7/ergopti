@@ -94,13 +94,15 @@ local function interrupted_install_cases()
 	helpers.it("keeps the copies it made when the record cannot follow, and names them", function()
 		for _, case in ipairs({
 			{ "record_failed", function(deps) deps.write = function() return false, "disk full" end end, { COPY, LOCAL_COPY } },
+			{ "record_failed", function(deps)
+				deps.prepare_parent = function(path) return path ~= Fixture.RECORD, "no such volume" end
+			end, { "folder of " .. Fixture.RECORD .. ": no such volume", COPY, LOCAL_COPY } },
 			{ "write_failed", function(deps, mac)
 				local create = deps.create
 				deps.create = function(path, text)
 					if path == COPY then return false, "error" end
 					return create(path, text)
 				end
-				mac.only_local = true
 			end, { LOCAL_COPY } },
 		}) do
 			Fixture.run({}, function(registry, deps, mac)
@@ -137,13 +139,12 @@ local function composed_cases()
 			{ "foreign_file", COPY, false, function(_, mac) mac.files[COPY] = "the user's own" end },
 			{ "bundle_scan_failed", "", false, function(_, mac) mac.provided = nil end },
 			{ "provided_by_bundle", "Demo Keyboard", false, function(_, mac) mac.provided = { ["Demo Keyboard"] = true } end },
-			{ "composer_invalid", "checksum", true, function(_, mac) mac.entry.sha256 = string.rep("0", 64) end },
-			{ "composer_invalid", "", true, function(deps) deps.transport.sha256 = function(_, done) done(nil, "no digest") end end },
+			{ "invalid", "checksum", true, function(_, mac) mac.entry.sha256 = string.rep("0", 64) end },
+			{ "invalid", "", true, function(deps) deps.transport.sha256 = function(_, done) done(nil, "no digest") end end },
 			{ "write_failed", "no folder", true, function(deps) deps.prepare_parent = function() return false, "no folder" end end },
 		}) do
 			Fixture.run({}, function(registry, deps, mac)
 				case[4](deps, mac)
-				if case[1] == "composer_invalid" then case[1] = registry.FAILURE_INVALID end
 				refused(registry, call(registry.install_local, mac.entry, mac.text, deps), case[1], case[2], case[3], case[1])
 				helpers.assert_eq(mac.calls, {})
 			end)
