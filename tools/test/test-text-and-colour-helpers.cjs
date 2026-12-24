@@ -213,6 +213,7 @@ assert.equal(colour.veiled('#ff0000', '#0a0a0a', 0.2), '#3b0808');
 const ratio = (a, b) => Number(colour.contrast(a, b).toFixed(2));
 assert.equal(ratio('#000000', '#ffffff'), 21);
 assert.equal(ratio('#ffffff', '#000000'), 21, 'the order of the colours changes nothing');
+assert.equal(ratio('#ffffff', '#0a0a0a'), 19.8, 'the straight part of the transfer curve');
 assert.equal(ratio('#123456', '#123456'), 1);
 assert.equal(ratio('#767676', '#ffffff'), 4.54);
 assert.equal(ratio('#777777', '#ffffff'), 4.48);
