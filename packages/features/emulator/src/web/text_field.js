@@ -24,17 +24,18 @@
 
 const WORD = /[\p{L}\p{N}_]/u;
 
+// charAt gives '' beyond the text, which is no letter of a word.
 function wordLeft(value, at) {
 	let i = at;
-	while (i > 0 && !WORD.test(value[i - 1])) i -= 1;
-	while (i > 0 && WORD.test(value[i - 1])) i -= 1;
+	while (i > 0 && !WORD.test(value.charAt(i - 1))) i -= 1;
+	while (WORD.test(value.charAt(i - 1))) i -= 1;
 	return i;
 }
 
 function wordRight(value, at) {
 	let i = at;
-	while (i < value.length && !WORD.test(value[i])) i += 1;
-	while (i < value.length && WORD.test(value[i])) i += 1;
+	while (i < value.length && !WORD.test(value.charAt(i))) i += 1;
+	while (WORD.test(value.charAt(i))) i += 1;
 	return i;
 }
 
@@ -79,8 +80,8 @@ function target(value, head, key, ctrl) {
 }
 
 function key(state, name, mods) {
-	const ctrl = mods.includes('ctrl');
-	const shift = mods.includes('shift');
+	const ctrl = mods?.includes('ctrl');
+	const shift = mods?.includes('shift');
 	const { value, start, end } = state;
 	const anchor = state.anchor ?? start;
 	const head = anchor === start ? end : start;
@@ -90,9 +91,7 @@ function key(state, name, mods) {
 			return start === 0
 				? state
 				: replace(state, ctrl ? wordLeft(value, start) : start - 1, start, '');
-		return end === value.length
-			? state
-			: replace(state, start, ctrl ? wordRight(value, end) : end + 1, '');
+		return replace(state, start, ctrl ? wordRight(value, end) : end + 1, '');
 	}
 	if (name === 'Enter') return replace(state, start, end, '\n');
 	// A bare arrow leaves a selection at the edge it points to.
@@ -128,7 +127,7 @@ export function applyOps(state, ops) {
 			const from = Math.max(0, current.start - op.count);
 			current = replace(current, from, current.end, '');
 		} else if (op.op === 'key' || op.op === 'pass') {
-			const next = key(current, op.op === 'key' ? op.key : op.code, op.mods || []);
+			const next = key(current, op.op === 'key' ? op.key : op.code, op.mods);
 			if (next === null) rest.push(op);
 			else current = next;
 		} else rest.push(op);
