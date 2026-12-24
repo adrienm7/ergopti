@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { mount, corpusOf } = require('../lib/comparer-mount.cjs');
 const {
 	plain,
 	barRows,
@@ -287,16 +288,47 @@ async function checkNoTravel() {
 	}
 }
 
+/** The one board of the user's own layout says so, and what it lacks. */
+async function checkOwnCard(page, results) {
+	await page.openView('heatmaps');
+	await page.choose('la-heats-count', '6');
+	const at = results.findIndex((r) => r.layout.id === 'half');
+	const card = page.$('la-heats').children[at];
+	assert.equal(card.className, 'la-figure la-heat-card la-heat-mine');
+	assert.equal(card.querySelector('h3').textContent, `Half — rank ${at + 1} incomplete: lacks e`);
+}
+
+/**
+ * Capitals only, so Shift is pressed more than any letter: a held key is not
+ * one of the layout's keys and does not set the scale.
+ */
+async function checkHeldKeysLeftOut() {
+	const page = await mount({
+		host: { corpora: [corpusOf('caps', 'AB CD EF GH IJ KL ')] },
+		saved: { selected: ['qwerty'], tab: 'heatmaps' }
+	});
+	let result;
+	page.comparer.onResults(([first]) => (result = first));
+	const card = page.$('la-heats').children[0];
+	const letters = cardValues(card).filter(([key]) => key !== '␣');
+	const largest = Math.max(...letters.map(([, value]) => value));
+	const shift = Math.max(result.keys.ShiftLeft.presses, result.keys.ShiftRight.presses);
+	assert.ok(shift > largest + 0.01, 'the data must make Shift the most pressed');
+	assert.equal(page.$('la-heats-legend').childNodes[2].textContent, `≥ ${largest.toFixed(2)}%`);
+}
+
 async function main() {
 	const { page, results } = await mountFigures();
 	await page.openView('rows');
 	await checkTravel(page, results);
 	await checkSharedScale(page, results);
 	await checkOwnScale(page);
+	await checkOwnCard(page, results);
 	await checkOpen(page, results);
 	await checkRowOpens(page, results);
 	await checkNothingShown(page);
 	await checkNoTravel();
+	await checkHeldKeysLeftOut();
 }
 
 main().catch((e) => {
