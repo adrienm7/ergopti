@@ -322,9 +322,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   reinstall only for `runtime` and name an app reinstall for the bundle proofs (today every identity refusal offers
   the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build. The
   application name placeholder is done (`{@app}`, filled by `_shared/core/i18n/engine/product_names.lua`).
-- **Localized-reason leftovers (2026-12-16).** The sweep moved every raw reason it found into the log
-  (tools/test/test-i18n-no-raw-reasons.cjs guards the call sites). Left: a `layout.game_chat_vision` map split by 1.1.3 on macOS is not rebuilt (its members are tables, which a nested path
-  cannot tell from the bundle identifier) and keeps its outdated-entry warning.
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
   authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
@@ -372,11 +369,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
-- **SendInput to 0 in the compiled script (maintainer choice, 2026-11-25: after the v1.0.10 release).** The exe
-  AV surface counts 73 `SendInput` occurrences (`tools/ci/windows-exe-av-surface.json`). Rewrite the `SendInput()`
-  calls as `Send()` where no other `SendMode` is active, rename the internal wrappers (`_AHK_SendInput`,
-  `_TextSenderSendInput`, `SendInputFn`, `_LLM_TerminalOutputSendInput*`) and lower the ceiling to 0, in a dedicated
-  pass with Windows field checks. Cosmetic for antivirus engines (the AutoHotkey runtime imports the API anyway).
 - **Tests.** Maintainer request (2026-12-16, « fais la conversion des tests Windows »): convert the Windows tests that
   read driver source into behaviour tests, highest value first, each converted test seen failing once against a
   deliberately broken production line; 3,672 source reads when the request was made.
@@ -423,7 +415,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       layout manager: the window stays open with the result line, the tray follows, Ergopti's hotstrings still expand
       and the log has no « Restarting the daemon » line.
 
-- [ ] **[LATER] Legacy Linux updater probes.** `tools/build/add-linux-legacy-update-probes.sh` adds
+- [ ] **[AFTER 2.0] Legacy Linux updater probes, kept in 2.0.0 (2026-12-24).** `tools/build/add-linux-legacy-update-probes.sh` adds
       `_shared/data/locales/en.json` and an empty `_shared/lua/` to the release tarball so pre-move updaters (v1.0.9
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged
@@ -644,9 +636,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
 [maintainer decisions](docs/memory/maintainer-decisions.md). Coverage and mutation gates are no longer tracked here
 (the maintainer handles them separately, 2026-12-01).
 
-- [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
-      says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
-      `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
 - [ ] **108. Per-keyboard bindings** (decided on 2026-12-23, for 2.0.0; branch `v2-per-device`). Any key of a chosen
       keyboard runs any action, on Linux and macOS; Windows cannot (`docs/memory/maintainer-decisions.md`). Done: the
       file's shape, every key and the chords on Linux and macOS, the ones known only by their HID usage included, their
