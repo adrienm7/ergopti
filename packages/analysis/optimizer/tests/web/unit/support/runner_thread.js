@@ -1,4 +1,4 @@
-// packages/analysis/optimizer/tests/web/support/runner_thread.js
+// packages/analysis/optimizer/tests/web/unit/support/runner_thread.js
 
 /**
  * ==============================================================================

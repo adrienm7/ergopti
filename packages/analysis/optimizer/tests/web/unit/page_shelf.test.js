@@ -15,8 +15,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun: startRunOn, traded: tradedOf } = require('../support/answered_run.js');
-const { openPage, plain, said } = require('../support/optimizer_page.js');
+const { startRun: startRunOn, traded: tradedOf } = require('./support/answered_run.js');
+const { openPage, plain, said } = require('./support/optimizer_page.js');
 
 const POINTS = `\u00a0${said('layout_analysis.unit.points')}`;
 const opened = [];

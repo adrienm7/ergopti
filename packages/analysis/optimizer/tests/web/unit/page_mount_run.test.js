@@ -14,8 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { openPage, plain, said } = require('../support/optimizer_page.js');
-const { startRun, traded } = require('../support/answered_run.js');
+const { openPage, plain, said } = require('./support/optimizer_page.js');
+const { startRun, traded } = require('./support/answered_run.js');
 
 const SVG = 'http://www.w3.org/2000/svg';
 const POINTS = said('layout_analysis.unit.points');

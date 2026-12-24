@@ -15,8 +15,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun } = require('../support/answered_run.js');
-const { change, openPage, plain, said } = require('../support/optimizer_page.js');
+const { startRun } = require('./support/answered_run.js');
+const { change, openPage, plain, said } = require('./support/optimizer_page.js');
 
 const open = (options) =>
 	openPage({ workers: true, threads: 2, library: ['azerty', 'qwerty'], ...options });

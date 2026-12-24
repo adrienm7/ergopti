@@ -14,8 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun } = require('../support/answered_run.js');
-const { openPage } = require('../support/optimizer_page.js');
+const { startRun } = require('./support/answered_run.js');
+const { openPage } = require('./support/optimizer_page.js');
 
 const LIMIT = 240;
 

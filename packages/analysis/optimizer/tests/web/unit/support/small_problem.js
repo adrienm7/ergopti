@@ -1,4 +1,4 @@
-// packages/analysis/optimizer/tests/web/support/small_problem.js
+// packages/analysis/optimizer/tests/web/unit/support/small_problem.js
 
 /**
  * ==============================================================================

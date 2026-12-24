@@ -26,8 +26,8 @@ const {
 	place,
 	press,
 	pressedOn
-} = require('../support/boards.js');
-const { change, openPage, plain, said } = require('../support/optimizer_page.js');
+} = require('./support/boards.js');
+const { change, openPage, plain, said } = require('./support/optimizer_page.js');
 
 const SAVED = 'ergopti.layout_optimizer.v1';
 const LAYOUTS = ['azerty', 'qwerty'];

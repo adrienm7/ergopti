@@ -15,7 +15,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, openPage } = require('../support/optimizer_page.js');
+const { TEXT, openPage } = require('./support/optimizer_page.js');
 
 const page = openPage({ mount: false });
 const RUNNER = page.window.LAYOUT_OPTIMIZER_RUNNER;

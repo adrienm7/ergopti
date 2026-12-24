@@ -14,8 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, change, fire, openPage, said, settle } = require('../support/optimizer_page.js');
-const { storedKeys } = require('../support/stored_keys.js');
+const { TEXT, change, fire, openPage, said, settle } = require('./support/optimizer_page.js');
+const { storedKeys } = require('./support/stored_keys.js');
 
 const MEGABYTE = 1024 * 1024;
 

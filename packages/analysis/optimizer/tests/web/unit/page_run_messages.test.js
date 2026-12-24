@@ -15,8 +15,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, plain, said, settle } = require('../support/optimizer_page.js');
-const { launch, open, status } = require('../support/search_launch.js');
+const { change, plain, said, settle } = require('./support/optimizer_page.js');
+const { launch, open, status } = require('./support/search_launch.js');
 
 const LOADING = said('layout_optimizer.status.loading');
 const DONE = { shown: ['lo-run'], enabled: ['lo-run'], focus: 'lo-run' };

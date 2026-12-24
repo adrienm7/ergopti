@@ -15,7 +15,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, change, plain, said, settle } = require('../support/optimizer_page.js');
+const { TEXT, change, plain, said, settle } = require('./support/optimizer_page.js');
 const {
 	FAILED,
 	IDLE,
@@ -25,8 +25,8 @@ const {
 	open,
 	run,
 	status
-} = require('../support/search_launch.js');
-const { storedKeys } = require('../support/stored_keys.js');
+} = require('./support/search_launch.js');
+const { storedKeys } = require('./support/stored_keys.js');
 
 const READY = (seconds) => said('layout_optimizer.status.ready', { seconds });
 const LOADING = said('layout_optimizer.status.loading');

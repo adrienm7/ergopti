@@ -15,7 +15,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, openPage, plain, said } = require('../support/optimizer_page.js');
+const { change, openPage, plain, said } = require('./support/optimizer_page.js');
 
 const word = (key, values) => said(`layout_optimizer.library.${key}`, values);
 const failed = () => word('failed', { message: said('common.reason.unexpected') });

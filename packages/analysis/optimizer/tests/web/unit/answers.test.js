@@ -14,7 +14,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { openPage, plain } = require('../support/optimizer_page.js');
+const { openPage, plain } = require('./support/optimizer_page.js');
 
 const { window } = openPage({ mount: false });
 const { AnswerCharts, LAYOUT_OPTIMIZER_ANSWERS } = window;

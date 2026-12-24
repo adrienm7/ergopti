@@ -1,4 +1,4 @@
-// packages/analysis/optimizer/tests/web/support/dom_events.js
+// packages/analysis/optimizer/tests/web/unit/support/dom_events.js
 
 /**
  * ==============================================================================

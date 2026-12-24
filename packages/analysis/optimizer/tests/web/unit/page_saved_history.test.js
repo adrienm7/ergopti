@@ -16,9 +16,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, change, fire, openPage, said } = require('../support/optimizer_page.js');
-const { press } = require('../support/boards.js');
-const { storedKeys } = require('../support/stored_keys.js');
+const { TEXT, change, fire, openPage, said } = require('./support/optimizer_page.js');
+const { press } = require('./support/boards.js');
+const { storedKeys } = require('./support/stored_keys.js');
 
 // The names of what the page and the Studio store, read from a page that writes them.
 let keys;

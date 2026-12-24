@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { PAGE_DIR } = require('../support/optimizer_page.js');
+const { PAGE_DIR } = require('./support/optimizer_page.js');
 
 const SHARED_UI = path.dirname(PAGE_DIR);
 const FILE = path.join(__dirname, '../../../src/web/optimizer_worker.js');

@@ -14,8 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, change, openPage, said } = require('../support/optimizer_page.js');
-const { storedKeys } = require('../support/stored_keys.js');
+const { TEXT, change, openPage, said } = require('./support/optimizer_page.js');
+const { storedKeys } = require('./support/stored_keys.js');
 
 const ORIGIN = 'http://studio.test';
 // The names of what the page and the Studio store, read from a page that writes them.

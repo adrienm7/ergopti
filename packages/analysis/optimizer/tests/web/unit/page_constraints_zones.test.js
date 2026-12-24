@@ -14,7 +14,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, openPage, said } = require('../support/optimizer_page.js');
+const { change, openPage, said } = require('./support/optimizer_page.js');
 
 const SAVED = 'ergopti.layout_optimizer.v1';
 const EDITOR_LAYOUTS = 'ergopti.studio.editor_layouts.v1';

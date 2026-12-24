@@ -22,7 +22,7 @@ const {
 	traded,
 	typed,
 	unitOf
-} = require('../../web/support/small_problem.js');
+} = require('../../web/unit/support/small_problem.js');
 
 const THREE = layout({ KeyF: 'a', KeyJ: 'b', KeyK: 'c' });
 const slotOf = (p, wanted) =>

@@ -14,8 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun: startRunOn, traded } = require('../support/answered_run.js');
-const { openPage, plain, said } = require('../support/optimizer_page.js');
+const { startRun: startRunOn, traded } = require('./support/answered_run.js');
+const { openPage, plain, said } = require('./support/optimizer_page.js');
 
 // ============================
 // ======= 1/ A run ===========

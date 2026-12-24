@@ -1,4 +1,4 @@
-// packages/analysis/optimizer/tests/web/support/boards.js
+// packages/analysis/optimizer/tests/web/unit/support/boards.js
 
 /**
  * ==============================================================================

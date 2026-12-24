@@ -15,7 +15,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { openPage, plain } = require('../../web/support/optimizer_page.js');
+const { openPage, plain } = require('../../web/unit/support/optimizer_page.js');
 
 const { E, O } = openPage({ mount: false });
 

@@ -22,8 +22,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, openPage, plain, said } = require('../support/optimizer_page.js');
-const { startRun, traded } = require('../support/answered_run.js');
+const { change, openPage, plain, said } = require('./support/optimizer_page.js');
+const { startRun, traded } = require('./support/answered_run.js');
 
 const ORIGIN = 'http://studio.test';
 const EDITOR_PAGE = `${ORIGIN}/ui/layout_editor/index.html?lang=fr`;

@@ -24,8 +24,8 @@ const {
 	place,
 	press,
 	pressedOn
-} = require('../support/boards.js');
-const { openPage, said } = require('../support/optimizer_page.js');
+} = require('./support/boards.js');
+const { openPage, said } = require('./support/optimizer_page.js');
 
 // Layouts with what the usual ones lack: a dead key without an accent
 // (engram_es), a on Caps Lock and q on Tab (typematrix), t on a thumb key

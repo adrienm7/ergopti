@@ -29,7 +29,7 @@ const {
 	slice,
 	steps,
 	timers
-} = require('../support/runner_thread.js');
+} = require('./support/runner_thread.js');
 
 /** A weight so high that no swap is worth its change: the start stays the best. */
 const NEVER_BETTER = 1e9;

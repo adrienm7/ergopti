@@ -16,7 +16,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, openPage, said } = require('../support/optimizer_page.js');
+const { TEXT, openPage, said } = require('./support/optimizer_page.js');
 
 const page = openPage({ mount: false });
 const { libraryCard } = page.window.LAYOUT_OPTIMIZER_PAGE;

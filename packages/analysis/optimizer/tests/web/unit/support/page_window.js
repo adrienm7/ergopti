@@ -1,4 +1,4 @@
-// packages/analysis/optimizer/tests/web/support/page_window.js
+// packages/analysis/optimizer/tests/web/unit/support/page_window.js
 
 /**
  * ==============================================================================

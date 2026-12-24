@@ -14,8 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change, fire, openPage, plain, said } = require('../support/optimizer_page.js');
-const { storedKeys } = require('../support/stored_keys.js');
+const { change, fire, openPage, plain, said } = require('./support/optimizer_page.js');
+const { storedKeys } = require('./support/stored_keys.js');
 
 const MINE = 'editor_1';
 

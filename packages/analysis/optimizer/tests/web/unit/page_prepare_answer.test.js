@@ -14,8 +14,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun } = require('../support/answered_run.js');
-const { TEXT, change, openPage } = require('../support/optimizer_page.js');
+const { startRun } = require('./support/answered_run.js');
+const { TEXT, change, openPage } = require('./support/optimizer_page.js');
 
 // Longer than the pause of a typed text and the start's measure together.
 const A_WHILE = 1000;

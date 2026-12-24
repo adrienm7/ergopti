@@ -1,4 +1,4 @@
-// packages/analysis/optimizer/tests/web/support/dom_selectors.js
+// packages/analysis/optimizer/tests/web/unit/support/dom_selectors.js
 
 /**
  * ==============================================================================

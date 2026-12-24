@@ -24,7 +24,7 @@ const {
 	reset,
 	slice,
 	timers
-} = require('../support/runner_thread.js');
+} = require('./support/runner_thread.js');
 
 // ============================
 // ======= 1/ The library =====

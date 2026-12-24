@@ -15,8 +15,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun: startRunOn, traded } = require('../support/answered_run.js');
-const { openPage, said } = require('../support/optimizer_page.js');
+const { startRun: startRunOn, traded } = require('./support/answered_run.js');
+const { openPage, said } = require('./support/optimizer_page.js');
 
 const NBSP = '\u00a0';
 const POINTS = `${NBSP}${said('layout_analysis.unit.points')}`;

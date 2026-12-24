@@ -1,4 +1,4 @@
-// packages/analysis/optimizer/tests/web/support/optimizer_page.js
+// packages/analysis/optimizer/tests/web/unit/support/optimizer_page.js
 
 /**
  * ==============================================================================
@@ -31,7 +31,7 @@ const { createRequire } = require('node:module');
 const { Document } = require('./page_dom.js');
 const { Clock, PAGE_URL, Storage, plain, settle, windowOf } = require('./page_window.js');
 
-const PACKAGE = path.join(__dirname, '..', '..', '..');
+const PACKAGE = path.join(__dirname, '..', '..', '..', '..');
 const MARKER = path.join('manifest', 'paths.json');
 let root = PACKAGE;
 while (!fs.existsSync(path.join(root, MARKER))) {

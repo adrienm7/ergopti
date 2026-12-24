@@ -15,9 +15,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { keyOf, pressedOn } = require('../support/boards.js');
-const { change, openPage, plain } = require('../support/optimizer_page.js');
-const { storedKeys } = require('../support/stored_keys.js');
+const { keyOf, pressedOn } = require('./support/boards.js');
+const { change, openPage, plain } = require('./support/optimizer_page.js');
+const { storedKeys } = require('./support/stored_keys.js');
 
 const PINS = 'lo-pin-board';
 const { E } = openPage({ mount: false });

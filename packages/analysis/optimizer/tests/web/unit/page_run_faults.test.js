@@ -15,9 +15,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startRun, traded } = require('../support/answered_run.js');
-const { change, openPage, said } = require('../support/optimizer_page.js');
-const { launch, open, run, status } = require('../support/search_launch.js');
+const { startRun, traded } = require('./support/answered_run.js');
+const { change, openPage, said } = require('./support/optimizer_page.js');
+const { launch, open, run, status } = require('./support/search_launch.js');
 
 test('a text on which QWERTY costs nothing is refused in words, with a way to try again', async () => {
 	const page = open();

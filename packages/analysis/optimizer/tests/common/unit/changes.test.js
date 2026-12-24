@@ -15,7 +15,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { E, O, layout, traded, unitOf } = require('../../web/support/small_problem.js');
+const { E, O, layout, traded, unitOf } = require('../../web/unit/support/small_problem.js');
 
 /** The weight moved, and the whole weight, once two characters have traded places. */
 function moved(start, text, [a, b], options) {

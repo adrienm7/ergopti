@@ -14,7 +14,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { TEXT, change, fire, openPage, said, settle } = require('../support/optimizer_page.js');
+const { TEXT, change, fire, openPage, said, settle } = require('./support/optimizer_page.js');
 
 // ====================================
 // ======= 1/ Helpers =================
