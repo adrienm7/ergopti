@@ -93,3 +93,28 @@ Focus investigation on **Survived** mutants. For each one, ask:
 When adding new domain logic, add corresponding tests to
 `scripts/test-mutation-targets.cjs` that assert the boundary conditions of the
 new code. The goal is to keep the score in the green band (≥ 80%).
+
+## The Lua and AutoHotkey drivers
+
+Stryker knows neither language, so `tools/mutation/` covers them with the same
+rule: every mutant is killed by a unit test, or named one by one as equivalent
+with the reason nothing can observe it.
+
+```bash
+npm run test:mutation-drivers -- tools/mutation/modules/shared-dictionary.mutation.json
+```
+
+- One `tools/mutation/modules/<name>.mutation.json` per module names the lanes
+  (`linux`, `macos`, `windows`), the files to mutate and, to go faster, the unit
+  tests that may kill them. A shared file mutated in two lanes is killed by
+  either one.
+- Name a module's package source, never its mount: both receive the mutant.
+- `--file=<path>`, `--sample=<n>`, `--shard=<i>/<n>` and `--budget=<s>` serve the
+  work in progress; a partial run never passes. `--report=<json>` lists the
+  survivors with the tests that reached them.
+- Verdicts are kept in `.mutation-cache/`, so a run after a new test replays
+  only what that test can change.
+- Meta tests never count: they read the source text and would kill a mutant
+  without running the code.
+- The AutoHotkey lane runs under Wine (skill `verify-change`, section 1b) and
+  takes several seconds per mutant.
