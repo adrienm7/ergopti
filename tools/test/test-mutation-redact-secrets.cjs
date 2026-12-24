@@ -20,46 +20,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const { loadWindowScript } = require('./support/mutation-ui-script.cjs');
+const { ALNUM, ASCII, rules } = require('./support/mutation-redact-rules.cjs');
 
-const paths = require('../lib/repo-paths.cjs');
-const { withMutant } = require('./support/mutant-sandbox.cjs');
-
-const SOURCE = path.join(paths.REPO_ROOT, paths.rel('lab.ui'), 'redact.js');
-const sandbox = withMutant({ window: {} });
-vm.runInContext(fs.readFileSync(SOURCE, 'utf8'), vm.createContext(sandbox), { filename: SOURCE });
-const { apply } = sandbox.window.ErgoptiRedact;
-
-const ASCII = Array.from({ length: 0x80 }, (_, code) => String.fromCharCode(code));
-const ALNUM = ASCII.filter((ch) => /[A-Za-z0-9]/.test(ch));
-
-/**
- * Rules where only the named keys are active.
- * @param {object} [changes] Keys to set.
- * @returns {object}
- */
-function rules(changes = {}) {
-	return {
-		home_placeholder: '~',
-		account_placeholder: '<user>',
-		secret_placeholder: '<secret>',
-		email_placeholder: '<email>',
-		foreign_home_markers: [],
-		shared_profile_names: [],
-		path_name_max_words: 3,
-		config_placeholder: '<config>',
-		config_name_placeholder: '<name>',
-		config_known_names: [],
-		min_account_name_length: 3,
-		token_prefixes: [],
-		bearer_min_length: 8,
-		secret_keys: [],
-		secret_value_min_length: 6,
-		...changes
-	};
-}
+const { apply } = loadWindowScript('redact.js').ErgoptiRedact;
 
 /**
  * Asserts the redaction of each input.

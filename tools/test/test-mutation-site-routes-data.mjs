@@ -26,7 +26,9 @@ function driverFiles(files, locales = {}) {
 	};
 }
 
-const AI = '/repo/ergoptia.shared/ai/data';
+/** The shared tree as the path double names it: by its id. */
+const SHARED = 'ergoptia.shared';
+const AI = `/repo/${SHARED}/ai/data`;
 
 /** The AI module over a catalogue and provider list. */
 async function ai(models, providers = {}) {
@@ -173,7 +175,7 @@ test('a build under a base path is a copy', async () => {
 });
 
 test('the languages of the app are named in the app order', async () => {
-	const root = '/repo/ergoptia.shared/core/i18n/data';
+	const root = `/repo/${SHARED}/core/i18n/data`;
 	const { appLanguages } = await loadSite('lib/server/languages.server.js', {
 		'./driver-files.server.js': driverFiles({
 			[`${root}/locale_names.json`]: { locales: { a: { name: 'Aa' }, b: { name: 'Bb' } } },

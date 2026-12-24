@@ -4,127 +4,36 @@
  * ==============================================================================
  * MODULE: Site Keyboard — Drawing Options
  * DESCRIPTION:
- * What siteKeyboard.js makes of a drawing's store without any request: its
- * keyviz options, its layer states and choices, the layer it keeps when the
- * layout changes, and the registry the typing animation reads.
- *
- * FEATURES & RATIONALE:
- * 1. The models, the stores and the character frequencies are written here, so
- *    each heat step is worked out by hand and each store has one reason to be
- *    left alone.
- * 2. Every option object is compared whole: a field too many fails as well.
- * 3. The typing animation runs on timers the test fires itself.
+ * What siteKeyboard.js makes of a drawing's store without any request: its layer
+ * states and choices, the layer it keeps when the layout changes, and its keyviz
+ * options. Every option object is compared whole: a field too many fails as well.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
 
 import { getGeometry } from '@ergopti/keyviz';
-import { get, writable } from 'svelte/store';
+import { get } from 'svelte/store';
 
-import { load, mockImport, run, test } from './support/site-lib-loader.mjs';
-
-/** The exports of the stores module: drawings, and values that are none. */
-const stores = {
-	nothing: null,
-	missing: undefined,
-	list: ['x'],
-	word: 'x',
-	empty: writable(null),
-	unset: writable(undefined),
-	callable: writable(Object.assign(() => {}, { emplacement: 'x', plus: 'no', layer: 'Layer' })),
-	foreign: writable({ plus: 'no', layer: 'Layer' }),
-	standard: writable({}),
-	plus: writable({}),
-	layoutModels: writable()
-};
-globalThis.__stores = stores;
-
-const SITE = 'keyboard/siteKeyboard.js';
-mockImport(SITE, '$app/paths', 'export const asset = (file) => file;');
-mockImport(
-	SITE,
-	'#lib/stores_infos.js',
-	`export const { ${Object.keys(stores).join(', ')} } = globalThis.__stores;`
-);
-mockImport(
-	SITE,
-	'#lib/keyboard/data/characterFrequencies.json',
-	`export default ${JSON.stringify({ a: 24, b: 9, c: 5, d: 4, '\t': 24 })};`
-);
-
-const site = await load(SITE);
-
-const text = (value) => ({ kind: 'text', text: value });
-const dead = (state, terminator) => ({ kind: 'dead', state, terminator });
-const deadKey = (state, terminator) => ({ state, terminator, keys: {} });
-
-const STANDARD = {
-	combinations: { shift: 'shift', option: 'option' },
-	keys: {
-		Digit1: { base: text('a') },
-		KeyA: { base: text('a'), shift: text('A') },
-		KeyB: { base: text('b') },
-		KeyC: { base: text('c') },
-		KeyD: { base: text('d') },
-		KeyE: { base: text('z') },
-		KeyF: { shift: text('a') },
-		KeyG: { base: dead('circ', '^') },
-		KeyH: { base: { kind: 'control', text: '\t' } }
-	},
-	deadKeys: { circ: deadKey('circ', '\u0302'), std: deadKey('std', '~') }
-};
-const PLUS = {
-	combinations: { shift: 'shift' },
-	keys: { KeyA: { base: text('d') }, KeyB: { base: text('a') } },
-	deadKeys: { circ: deadKey('circ', '^') }
-};
-const TAP_HOLD = {
-	apple_iso: { KeyA: { tap: 'cut', classes: ['own'] }, Space: { tap: 'tab' } },
-	ergodox: { L_T0: { tap: 'cut' } }
-};
-const HOTSTRINGS = {
-	comma: { KeyA: { symbol: 'ka', name: 'ka' } },
-	suffixes_a: { KeyB: { symbol: 'able', name: 'able' } }
-};
-const MODELS = {
-	name: 'Ergopti v2.2',
-	standard: STANDARD,
-	plus: PLUS,
-	tapHold: TAP_HOLD,
-	hotstrings: HOTSTRINGS
-};
-const ALONE = { name: 'Bépo', standard: STANDARD, plus: null, tapHold: null, hotstrings: null };
-const LABELS = {
-	layers: {
-		keycap: 'Touches',
-		base: 'Normale',
-		shift: 'Maj',
-		option: 'AltGr',
-		shift_option: 'Maj AltGr',
-		command: 'Raccourcis',
-		layer: 'Navigation',
-		comma: 'Virgule',
-		suffixes_a: 'Suffixes',
-		caps: 'Verr'
-	},
-	deadKeyChoice: 'Touche morte',
-	frequencyTitle: 'Fréquence',
-	frequencyLow: 'rare',
-	frequencyHigh: 'fréquent'
-};
-const NAV = { name: 'Navigation', keys: {} };
-
-/** A store's value: the board of the site, one flat colour, the keycap view. */
-const config = (changes = {}) => ({
-	plus: 'no',
-	type: 'apple_iso',
-	layer: 'Visuel',
-	color: 'no',
-	...changes
-});
-const options = (changes, models = MODELS, nav = null, extra) =>
-	site.keyboardOptions(models, config(changes), nav, LABELS, extra);
+import { run, test } from './support/site-lib-loader.mjs';
+import {
+	stores,
+	site,
+	text,
+	dead,
+	STANDARD,
+	PLUS,
+	TAP_HOLD,
+	HOTSTRINGS,
+	MODELS,
+	ALONE,
+	LABELS,
+	NAV,
+	options,
+	KEYCAP,
+	REMAP,
+	FUNCTION_KEYS
+} from './support/site-keyboard-options-fixture.mjs';
 
 // ===============================
 // ======= 1/ Layer states =======
@@ -288,50 +197,6 @@ test('a latched combination the list lacks is added last, in words', () => {
 // ======= 3/ Drawing options =======
 // ==================================
 
-const KEYCAP = { slots: ['base', 'shift'], keycap: true };
-
-/** Ergopti's ErgoDox: the ISO key each position shows, then its function keys. */
-const REMAP = {
-	KeyZ: 'IntlBackslash',
-	KeyX: 'KeyZ',
-	KeyC: 'KeyX',
-	KeyV: 'KeyC',
-	KeyB: 'KeyG',
-	KeyG: 'KeyV',
-	KeyH: 'KeyN',
-	KeyN: 'KeyH',
-	BracketLeft: 'Backslash',
-	Quote: 'BracketLeft',
-	ShiftRight: 'BracketRight',
-	L_B3: 'Equal',
-	L_B4: 'KeyB',
-	R_B4: 'Quote',
-	R_B3: { code: 'KeyO', layer: 'option' },
-	R_I0: null,
-	R_I1: null,
-	R_I2: null
-};
-const FUNCTION_KEYS = Object.fromEntries(
-	Object.entries({
-		Tab: 'copy',
-		CapsLock: 'paste',
-		ShiftLeft: 'cut',
-		L_B0: 'alt_tab',
-		L_T0: 'control',
-		L_T1: 'alt',
-		L_T2: 'delete',
-		L_T3: 'enter',
-		L_T4: 'space',
-		L_T5: 'backspace',
-		R_T0: 'control',
-		R_T1: 'escape',
-		R_T2: 'meta',
-		R_T3: 'tab',
-		R_T4: 'alt_graph',
-		R_T5: 'shift'
-	}).map(([id, legend]) => [id, { legend }])
-);
-
 test('the keycap view names the layout on the space bar', () => {
 	assert.deepEqual(options({}), {
 		model: STANDARD,
@@ -450,145 +315,6 @@ test('an unknown board or colour is refused', () => {
 	assert.throws(() => options({ color: 'fingers' }), {
 		message: 'Unknown keyboard colour fingers'
 	});
-});
-
-// ===================================
-// ======= 4/ Colours ================
-// ===================================
-
-test('each colour has its value, and the fingers their own legend', () => {
-	const legends = { yes: ['fingers', 'fingers'], ergopti: ['ergopti', null], no: ['none', null] };
-	for (const [color, [colors, colorLegend]] of Object.entries(legends)) {
-		const drawn = options({ color, layer: 'Primary' });
-		assert.equal(drawn.colors, colors);
-		assert.equal(drawn.colorLegend, colorLegend);
-		assert.deepEqual(drawn.options.keys, {});
-	}
-});
-
-const heat = (step) => ({ classes: [`site-heat-${step}`] });
-
-test('the frequencies heat the keys that type a counted character alone', () => {
-	const drawn = options({ color: 'freq', layer: 'Primary' });
-	assert.equal(drawn.colors, 'freq');
-	// Over 4 to 24: 24 is the whole scale, 9 a quarter, 5 a twentieth, 4 nothing;
-	// ln(1 + 40 x) / ln 41 gives 1, 0.65, 0.30 and 0.
-	assert.deepEqual(drawn.options.keys, {
-		Digit1: heat(9),
-		KeyA: heat(9),
-		KeyB: heat(6),
-		KeyC: heat(2),
-		KeyD: heat(0)
-	});
-	assert.deepEqual(drawn.colorLegend, {
-		title: 'Fréquence',
-		items: [
-			{ classes: ['site-heat-0'], label: 'rare' },
-			...[1, 2, 3, 4, 5, 6, 7, 8].map((step) => ({ ...heat(step), label: '' })),
-			{ classes: ['site-heat-9'], label: 'fréquent' }
-		]
-	});
-});
-
-test('the heat joins what a key already shows', () => {
-	const { keys } = options({ color: 'freq', layer: 'Primary', plus: 'yes' }).options;
-	assert.deepEqual(keys, {
-		KeyA: { tap: 'cut', classes: ['own', 'site-heat-0'] },
-		KeyB: heat(9),
-		Space: { tap: 'tab' }
-	});
-	assert.deepEqual(TAP_HOLD.apple_iso.KeyA.classes, ['own']);
-});
-
-test('the heat of the ErgoDox leaves its function keys alone', () => {
-	const digits = { ...ALONE, standard: { ...STANDARD, keys: { Digit1: { base: text('a') } } } };
-	assert.deepEqual(
-		options({ color: 'freq', layer: 'Primary', type: 'ergodox' }, digits).options.keys,
-		{ ...FUNCTION_KEYS, Digit1: heat(9) }
-	);
-});
-
-// ===================================
-// ======= 5/ Typing animation =======
-// ===================================
-
-test('a drawing registers once and can only be forgotten once', () => {
-	const again = { message: 'Keyboard twice is already registered' };
-	const unknown = { message: 'Keyboard twice is not registered' };
-	assert.throws(() => site.unregisterKeyboard('twice'), unknown);
-	site.registerKeyboard('twice', {});
-	assert.throws(() => site.registerKeyboard('twice', {}), again);
-	site.unregisterKeyboard('twice');
-	assert.throws(() => site.unregisterKeyboard('twice'), unknown);
-	site.registerKeyboard('twice', {});
-	assert.throws(() => site.registerKeyboard('twice', {}), again);
-});
-
-/** One key's element, whose class list is a set. */
-function keyElement(...classes) {
-	const held = new Set(classes);
-	return {
-		held,
-		classList: { add: (name) => held.add(name), remove: (name) => held.delete(name) }
-	};
-}
-
-test('a text lights its keys one after another, after the last one went out', () => {
-	const legend = (value, kind = 'text') => ({ kind, value });
-	const keys = [
-		{ id: 'dead', legends: [legend('a', 'dead')] },
-		{ id: 'one', legends: [legend('b'), legend('a')] },
-		{ id: 'two', legends: [legend('A')] },
-		{ id: 'capital', legends: [legend('E')] },
-		{ id: 'wide', legends: [legend('\u{1F600}')] },
-		{ id: 'hidden', legends: [legend('h')] }
-	];
-	const elements = Object.fromEntries(
-		['dead', 'one', 'two', 'capital', 'wide'].map((id) => [id, keyElement('key')])
-	);
-	elements.two = keyElement('key', 'site-typed');
-	const root = {
-		querySelectorAll: (selector) => {
-			assert.equal(selector, '.site-typed');
-			return Object.values(elements).filter(({ held }) => held.has('site-typed'));
-		},
-		querySelector: (selector) => {
-			const [, id] = /^\[data-key-id="(\w+)"\]$/.exec(selector);
-			return elements[id] ?? null;
-		}
-	};
-	const lit = () => Object.keys(elements).filter((id) => elements[id].held.has('site-typed'));
-	const timers = [];
-	const realTimeout = globalThis.setTimeout;
-	globalThis.setTimeout = (callback, delay) => timers.push({ callback, delay });
-	try {
-		site.registerKeyboard('typed', { element: root, view: () => ({ keys }) });
-		site.typeText('typed', 'a\u{1F600}?he', 30);
-		assert.throws(() => site.typeText('absent', 'a', 30), {
-			message: 'Keyboard absent is not mounted'
-		});
-	} finally {
-		globalThis.setTimeout = realTimeout;
-	}
-	assert.deepEqual(lit(), []);
-	assert.ok(elements.two.held.has('key'));
-	assert.deepEqual(
-		timers.map(({ delay }) => delay),
-		[0, 30, 60, 90, 120]
-	);
-	// An unknown character and a key the page does not draw light nothing.
-	const steps = [
-		['one'],
-		['one', 'wide'],
-		['one', 'wide'],
-		['one', 'wide'],
-		['one', 'capital', 'wide']
-	];
-	timers.forEach(({ callback }, index) => {
-		callback();
-		assert.deepEqual(lit(), steps[index]);
-	});
-	assert.ok(!elements.two.held.has('site-typed'));
 });
 
 await run('site keyboard drawing options');

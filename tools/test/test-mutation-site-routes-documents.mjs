@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 import { loadSite, siteGlob } from './support/site-routes-loader.mjs';
+import { up } from './support/site-specifiers.mjs';
 
 const NBSP = '\u00a0';
 const REPO = 'https://github.com/adrienm7/ergopti';
@@ -25,7 +26,7 @@ const breakable = (text) => text.replaceAll(NBSP, ' ');
 
 const page = (body, title = 'T', description = 'D') =>
 	`---\ntitle: ${title}\ndescription: ${description}\n---\n${body}`;
-const path = (language, name) => `../../content/legal/${language}/${name}.md`;
+const path = (language, name) => `${up(2)}content/legal/${language}/${name}.md`;
 
 /** The legal module over virtual pages and editable facts. */
 async function legal({ pages = {}, facts = {}, storage, connections = false, updated = {} } = {}) {
@@ -46,9 +47,9 @@ async function legal({ pages = {}, facts = {}, storage, connections = false, upd
 	const mod = await loadSite('lib/server/legal.server.js', {
 		'node:fs': { existsSync: (file) => (checked.push(file), connections) },
 		'$app/paths': { resolve: (href) => `/base${href}` },
-		'../../content/data/_history/site_history.json': { default: { last_updated: updated } },
-		'../../content/legal/facts.json': { default: sharedFacts },
-		'../../content/legal/storage.json': {
+		[`${up(2)}content/data/_history/site_history.json`]: { default: { last_updated: updated } },
+		[`${up(2)}content/legal/facts.json`]: { default: sharedFacts },
+		[`${up(2)}content/legal/storage.json`]: {
 			default: storage ?? [
 				{ key: 'k1', en: 'Theme', fr: 'Thème' },
 				{ key: 'k2', en: 'Zoom', fr: 'Loupe' }

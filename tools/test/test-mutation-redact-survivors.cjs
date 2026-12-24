@@ -16,17 +16,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const { loadWindowScript } = require('./support/mutation-ui-script.cjs');
 
-const paths = require('../lib/repo-paths.cjs');
-const { withMutant } = require('./support/mutant-sandbox.cjs');
-
-const SOURCE = path.join(paths.REPO_ROOT, paths.rel('lab.ui'), 'redact.js');
-const sandbox = withMutant({ window: {} });
-vm.runInContext(fs.readFileSync(SOURCE, 'utf8'), vm.createContext(sandbox), { filename: SOURCE });
-const { apply } = sandbox.window.ErgoptiRedact;
+const { apply } = loadWindowScript('redact.js').ErgoptiRedact;
 
 const rules = {
 	home_placeholder: '~',

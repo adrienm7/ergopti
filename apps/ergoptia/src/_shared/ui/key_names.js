@@ -30,8 +30,10 @@ function keyNameLabel(spelling, platform) {
 	const lower = String(spelling).toLowerCase();
 	// Own properties only: every object inherits "constructor" and its siblings.
 	const { keys, aliases } = KEY_NAMES_DATA;
-	const id = Object.hasOwn(keys, lower) ? lower : Object.hasOwn(aliases, lower) && aliases[lower];
-	if (!id || !Object.hasOwn(keys, id)) throw new Error('key names: no key ' + spelling);
+	// Object.hasOwn is newer than the oldest WebView the pages support.
+	const own = (table, name) => Object.prototype.hasOwnProperty.call(table, name);
+	const id = own(keys, lower) ? lower : own(aliases, lower) && aliases[lower];
+	if (!id || !own(keys, id)) throw new Error('key names: no key ' + spelling);
 	const key = keys[id][platform];
 	const strings = window._i18n_strings || {};
 	return typeof strings[key] === 'string' && strings[key] !== '' ? strings[key] : key;

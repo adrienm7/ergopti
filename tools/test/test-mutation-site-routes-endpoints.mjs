@@ -12,6 +12,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kitDouble, loadSite } from './support/site-routes-loader.mjs';
+import products from '../lib/products.cjs';
+
+const APP = products.name('app', 'route');
+/** The application's address before its rename. */
+const FORMER = products.manifest.products.app.former.find((entry) => entry.route).route;
 
 test('each layer drawing is served as SVG, and an unknown one is not found', async () => {
 	const route = await loadSite('routes/(site)/ergopti/layers/[layer].svg/+server.js', {
@@ -36,7 +41,7 @@ test('each layer drawing is served as SVG, and an unknown one is not found', asy
 });
 
 test('the abbreviations file holds every entry of every section of every family', async () => {
-	const route = await loadSite('routes/(site)/ergoptia/text-expansion/entries.json/+server.js', {
+	const route = await loadSite(`routes/(site)/${APP}/text-expansion/entries.json/+server.js`, {
 		'#lib/server/hotstring-catalogue.server.js': {
 			hotstringFamilies: () => [
 				{ sections: [{ entries: [['a', 'A']] }, { entries: [['b', 'B']] }] },
@@ -81,7 +86,7 @@ test('the former feature and installation pages load only their own summaries', 
 		['fonctionnalites', 'featuresData'],
 		['installation', 'installationData']
 	]) {
-		const route = await loadSite(`routes/ergoptia/${page}/+page.server.js`, {
+		const route = await loadSite(`routes/${APP}/${page}/+page.server.js`, {
 			'../site-data.server.js': { [reader]: () => ({ from: reader }) }
 		});
 		assert.deepEqual(route.load(), { from: reader });
@@ -107,20 +112,20 @@ test('every forwarding page ships no client app and is written as a folder', asy
 	for (const page of [
 		'benchmarks',
 		'editeur',
-		'ergopti-plus-old',
-		'ergopti-plus',
-		'ergopti-plus/configuration',
-		'ergopti-plus/faq',
-		'ergopti-plus/fonctionnalites',
-		'ergopti-plus/hotstrings',
-		'ergopti-plus/ia',
-		'ergopti-plus/installation',
-		'ergopti-plus/presentation',
+		`${FORMER}-old`,
+		`${FORMER}`,
+		`${FORMER}/configuration`,
+		`${FORMER}/faq`,
+		`${FORMER}/fonctionnalites`,
+		`${FORMER}/hotstrings`,
+		`${FORMER}/ia`,
+		`${FORMER}/installation`,
+		`${FORMER}/presentation`,
 		'ergopti/utilisation',
-		'ergoptia/configuration',
-		'ergoptia/faq',
-		'ergoptia/hotstrings',
-		'ergoptia/ia',
+		`${APP}/configuration`,
+		`${APP}/faq`,
+		`${APP}/hotstrings`,
+		`${APP}/ia`,
 		'informations',
 		'studio',
 		'studio/comparer',

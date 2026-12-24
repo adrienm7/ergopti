@@ -16,15 +16,16 @@
  */
 
 import { registerHooks } from 'node:module';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import repoPaths from '../../lib/repo-paths.cjs';
 
-export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-export const WEB = 'apps/site/src/web';
+export const ROOT = repoPaths.REPO_ROOT;
+export const WEB = repoPaths.rel('site');
 
 const OUTSIDE = [
 	['#manifest/', 'manifest'],
-	['#site-seo/', 'tools/site-seo']
+	['#site-seo/', `${repoPaths.rel('tools')}/site-seo`]
 ];
 
 const doubles = new Map();
@@ -69,7 +70,7 @@ globalThis.__siteDoubles = doubles;
 
 /**
  * Imports a fresh instance of a file of the site.
- * @param {string} path Path under apps/site/src/web.
+ * @param {string} path Path under the site's source.
  * @param {Record<string, object>} [mocks] Import specifier to the exports that replace it.
  * @returns {Promise<object>} The module.
  */

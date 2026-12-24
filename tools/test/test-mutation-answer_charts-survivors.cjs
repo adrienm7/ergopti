@@ -13,30 +13,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const repoPaths = require('../lib/repo-paths.cjs');
-const { withMutant } = require('./support/mutant-sandbox.cjs');
+const { chartMaker, loadAnswerCharts } = require('./support/mutation-answer-charts.cjs');
 
-const context = vm.createContext(withMutant({}));
-for (const file of ['dom_utils.js', 'answer_drawing.js', 'answer_charts.js'])
-	vm.runInContext(fs.readFileSync(path.join(repoPaths.abs('lab.ui'), file), 'utf8'), context);
-const A = context.AnswerCharts;
-
-const words = {
-	label: 'L',
-	head: ['N', 'V'],
-	valuesLabel: 'T',
-	format: (value) => `${value}u`,
-	share: (value) => `${value}`
-};
-/** A chart of the given values, named d1, d2… unless names are given. */
-const chart = (values, more, names) => ({
-	...words,
-	points: values.map((value, i) => ({ name: names ? names[i] : `d${i + 1}`, value })),
-	...more
-});
+const A = loadAnswerCharts();
+const chart = chartMaker((value) => `${value}`);
 
 // A name that would run over the previous one is left out, even far from the last.
 assert.equal(

@@ -14,9 +14,16 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 import { load, run, test } from './support/site-lib-loader.mjs';
+import products from '../lib/products.cjs';
 
 const { withMutant } = createRequire(import.meta.url)('./support/mutant-sandbox.cjs');
 const site = await load('js/siteNavigation.js');
+
+const APP = products.name('app', 'route');
+const APP_NAME = products.name('app', 'display');
+const LAB_NAME = products.name('lab', 'display');
+/** The application's address before its rename. */
+const FORMER = products.manifest.products.app.former.find((entry) => entry.route).route;
 
 /** The map as the header, the home page and the redirects must read it. */
 const EXPECTED = {
@@ -27,21 +34,23 @@ const EXPECTED = {
 			menuLabel: 'Ergopti',
 			name: 'Disposition Ergopti',
 			icon: 'img/logo/logo.svg',
-			summary: 'La disposition clavier ergonomique qui rend la frappe plus fluide, plus rapide et plus confortable.'
+			summary:
+				'La disposition clavier ergonomique qui rend la frappe plus fluide, plus rapide et plus confortable.'
 		},
 		{
-			id: 'ergoptia',
-			route: '/ergoptia',
-			menuLabel: 'Ergoptia',
-			name: 'Ergoptia',
+			id: APP,
+			route: `/${APP}`,
+			menuLabel: APP_NAME,
+			name: APP_NAME,
 			icon: 'img/logo/logo_simple.svg',
-			summary: 'Le logiciel qui accélère la frappe : expansions de texte, touches tap-hold, raccourcis, statistiques de frappe et IA locale.'
+			summary:
+				'Le logiciel qui accélère la frappe : expansions de texte, touches tap-hold, raccourcis, statistiques de frappe et IA locale.'
 		},
 		{
 			id: 'lab',
 			route: '/lab',
 			menuLabel: 'Lab',
-			name: 'Ergopti Lab',
+			name: LAB_NAME,
 			icon: 'img/logo/studio.svg',
 			summary: 'L’éditeur pour créer, modifier et exporter sa propre disposition de clavier.'
 		}
@@ -55,13 +64,14 @@ const EXPECTED = {
 		{
 			route: '/ergopti/presentation',
 			label: 'Présentation',
-			summary: 'La disposition et ses principes : distances, SFBs, alternance, roulements, symboles.'
+			summary:
+				'La disposition et ses principes : distances, SFBs, alternance, roulements, symboles.'
 		},
 		{
 			route: '/lab/essayer',
 			query: 'layout=ergopti',
 			label: 'Essayer',
-			summary: 'Taper avec la disposition dans le navigateur, dans Ergopti Lab.'
+			summary: `Taper avec la disposition dans le navigateur, dans ${LAB_NAME}.`
 		},
 		{
 			route: '/ergopti/installation',
@@ -79,24 +89,24 @@ const EXPECTED = {
 			summary: 'Genèse, autocritiques, historique des versions, licence et contact.'
 		}
 	],
-	ERGOPTIA_PAGES: [
+	[`${products.name('app', 'env_prefix')}_PAGES`]: [
 		{
-			route: '/ergoptia',
+			route: `/${APP}`,
 			label: 'Aperçu',
 			summary: ''
 		},
 		{
-			route: '/ergoptia/presentation',
+			route: `/${APP}/presentation`,
 			label: 'Présentation',
 			summary: 'Pour qui, ce qu’il ajoute à la disposition Ergopti et comment il se compare.'
 		},
 		{
-			route: '/ergoptia/fonctionnalites',
+			route: `/${APP}/fonctionnalites`,
 			label: 'Fonctionnalités',
 			summary: 'Tap-holds, raccourcis, gestes trackpad et métriques de frappe.'
 		},
 		{
-			route: '/ergoptia/installation',
+			route: `/${APP}/installation`,
 			label: 'Installation',
 			summary: 'Démarrer en quelques étapes et télécharger pour Windows, macOS ou Linux.'
 		}
@@ -138,8 +148,8 @@ const EXPECTED = {
 			target: '/lab',
 			anchors: {}
 		},
-		'/ergopti-plus-old': {
-			target: '/ergoptia',
+		[`/${FORMER}-old`]: {
+			target: `/${APP}`,
 			anchors: {}
 		},
 		'/informations': {
@@ -173,68 +183,68 @@ const EXPECTED = {
 			target: '/lab/essayer',
 			anchors: {}
 		},
-		'/ergopti-plus': {
-			target: '/ergoptia',
+		[`/${FORMER}`]: {
+			target: `/${APP}`,
 			anchors: {
-				'ep-pourqui': '/ergoptia/presentation',
-				'ep-ergopti': '/ergoptia/presentation',
-				'ep-comparatif': '/ergoptia/presentation',
-				'ep-hotstrings': '/ergoptia/text-expansion',
-				'ep-perso-hotstrings': '/ergoptia/text-expansion',
-				'ep-ia': '/ergoptia/ai',
-				'ep-tapholds': '/ergoptia/fonctionnalites',
-				'ep-raccourcis': '/ergoptia/fonctionnalites',
-				'ep-trackpad': '/ergoptia/fonctionnalites',
-				'ep-metriques': '/ergoptia/fonctionnalites',
-				'ep-personnalisation': '/ergoptia/settings',
-				'ep-confidentialite': '/ergoptia/settings',
-				'ep-demarrer': '/ergoptia/installation',
-				'ep-telecharger': '/ergoptia/installation',
-				'ep-faq': '/ergoptia/help'
+				'ep-pourqui': `/${APP}/presentation`,
+				'ep-ergopti': `/${APP}/presentation`,
+				'ep-comparatif': `/${APP}/presentation`,
+				'ep-hotstrings': `/${APP}/text-expansion`,
+				'ep-perso-hotstrings': `/${APP}/text-expansion`,
+				'ep-ia': `/${APP}/ai`,
+				'ep-tapholds': `/${APP}/fonctionnalites`,
+				'ep-raccourcis': `/${APP}/fonctionnalites`,
+				'ep-trackpad': `/${APP}/fonctionnalites`,
+				'ep-metriques': `/${APP}/fonctionnalites`,
+				'ep-personnalisation': `/${APP}/settings`,
+				'ep-confidentialite': `/${APP}/settings`,
+				'ep-demarrer': `/${APP}/installation`,
+				'ep-telecharger': `/${APP}/installation`,
+				'ep-faq': `/${APP}/help`
 			}
 		},
-		'/ergoptia/hotstrings': {
-			target: '/ergoptia/text-expansion',
+		[`/${APP}/hotstrings`]: {
+			target: `/${APP}/text-expansion`,
 			anchors: {}
 		},
-		'/ergopti-plus/hotstrings': {
-			target: '/ergoptia/text-expansion',
+		[`/${FORMER}/hotstrings`]: {
+			target: `/${APP}/text-expansion`,
 			anchors: {}
 		},
-		'/ergoptia/ia': {
-			target: '/ergoptia/ai',
+		[`/${APP}/ia`]: {
+			target: `/${APP}/ai`,
 			anchors: {}
 		},
-		'/ergopti-plus/ia': {
-			target: '/ergoptia/ai',
+		[`/${FORMER}/ia`]: {
+			target: `/${APP}/ai`,
 			anchors: {}
 		},
-		'/ergoptia/configuration': {
-			target: '/ergoptia/settings',
+		[`/${APP}/configuration`]: {
+			target: `/${APP}/settings`,
 			anchors: {}
 		},
-		'/ergopti-plus/configuration': {
-			target: '/ergoptia/settings',
+		[`/${FORMER}/configuration`]: {
+			target: `/${APP}/settings`,
 			anchors: {}
 		},
-		'/ergoptia/faq': {
-			target: '/ergoptia/help',
+		[`/${APP}/faq`]: {
+			target: `/${APP}/help`,
 			anchors: {}
 		},
-		'/ergopti-plus/faq': {
-			target: '/ergoptia/help',
+		[`/${FORMER}/faq`]: {
+			target: `/${APP}/help`,
 			anchors: {}
 		},
-		'/ergopti-plus/presentation': {
-			target: '/ergoptia/presentation',
+		[`/${FORMER}/presentation`]: {
+			target: `/${APP}/presentation`,
 			anchors: {}
 		},
-		'/ergopti-plus/fonctionnalites': {
-			target: '/ergoptia/fonctionnalites',
+		[`/${FORMER}/fonctionnalites`]: {
+			target: `/${APP}/fonctionnalites`,
 			anchors: {}
 		},
-		'/ergopti-plus/installation': {
-			target: '/ergoptia/installation',
+		[`/${FORMER}/installation`]: {
+			target: `/${APP}/installation`,
 			anchors: {}
 		}
 	}
@@ -289,17 +299,14 @@ test('the script carries the query and the anchor, and follows a moved anchor', 
 	assert.equal(at('/studio', { search: '?layout=x' }), '/lab?layout=x');
 	assert.equal(at('/studio', { hash: '#top' }), '/lab#top');
 	assert.equal(at('/studio', { hash: '#' }), '/lab#');
-	assert.equal(at('/ergopti-plus', { hash: '#ep-ia' }), '/ergoptia/ai#ep-ia');
-	assert.equal(at('/ergopti-plus', { hash: '#ep-%69a' }), '/ergoptia/ai#ep-%69a');
-	assert.equal(at('/ergopti-plus', { hash: '#%' }), '/ergoptia#%');
+	assert.equal(at(`/${FORMER}`, { hash: '#ep-ia' }), `/${APP}/ai#ep-ia`);
+	assert.equal(at(`/${FORMER}`, { hash: '#ep-%69a' }), `/${APP}/ai#ep-%69a`);
+	assert.equal(at(`/${FORMER}`, { hash: '#%' }), `/${APP}#%`);
 	assert.equal(
 		at('/utilisation', { hash: '#input-text', search: '?a=1' }),
 		'/lab/essayer?layout=ergopti&a=1#input-text'
 	);
-	assert.equal(
-		at('/utilisation', { search: '?a=1' }),
-		'/ergopti/installation?a=1'
-	);
+	assert.equal(at('/utilisation', { search: '?a=1' }), '/ergopti/installation?a=1');
 	assert.equal(at('/ergopti/utilisation', { search: '?a=1' }), '/lab/essayer?layout=ergopti&a=1');
 	assert.equal(at('/ergopti/utilisation'), '/lab/essayer?layout=ergopti');
 });

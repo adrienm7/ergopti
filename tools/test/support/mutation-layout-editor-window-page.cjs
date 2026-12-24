@@ -23,12 +23,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const { shared } = require('../../lib/paths.cjs');
 const { withMutant } = require('./mutant-sandbox.cjs');
 
-const SCRIPT = path.resolve(
-	__dirname,
-	'../../../apps/ergoptia/src/_shared/ui/layout_editor_window/script.js'
-);
+const SCRIPT = path.join(shared('ui'), 'layout_editor_window/script.js');
 
 /**
  * Copies a value made inside the context into this realm.
@@ -102,46 +100,8 @@ function element(tagName, attributes = {}) {
 	};
 }
 
-/**
- * Loads the page script.
- * @param {object} [options]
- * @param {*} [options.locale] window._i18n_locale; absent when not given.
- * @param {object} [options.seeded] window._i18n_strings.
- * @param {object} [options.analysisHost] A LAYOUT_ANALYSIS_HOST already there.
- * @param {object} [options.translated] Elements by selector for querySelectorAll.
- * @returns {object} The page and what it recorded.
- */
-function loadPage(options = {}) {
-	const record = {
-		posted: [],
-		timers: [],
-		delays: [],
-		bridges: [],
-		locales: [],
-		errors: [],
-		events: [],
-		windowEvents: [],
-		calls: [],
-		mounts: []
-	};
-	const elements = {
-		'layout-editor': element('DIV'),
-		'studio-comparer': element('DIV'),
-		'studio-optimizer': element('DIV'),
-		'studio-tab-edit': element('BUTTON'),
-		'studio-tab-compare': element('BUTTON')
-	};
-	const translated = options.translated || {};
-	const document = {
-		title: 'untouched',
-		getElementById: (id) => elements[id] || null,
-		querySelectorAll: (selector) => translated[selector] || [],
-		dispatchEvent(event) {
-			record.events.push({ type: event.type, detail: plain(event.detail) });
-		}
-	};
-	/** Records one call on a collaborator. */
-	const call = (name, ...args) => record.calls.push([name, ...args.map(plain)]);
+/** The collaborators and globals of the window, each recording its calls. */
+function buildHost(record, call, document) {
 	const editor = {
 		format: () => 'iso-format',
 		open: (...args) => call('editor.open', ...args),
@@ -216,6 +176,50 @@ function loadPage(options = {}) {
 		},
 		LAYOUT_HOTSTRING_CATALOGUE: { sections: [{ id: 'first' }, { id: 'second' }] }
 	};
+	return { editor, sandbox };
+}
+
+/**
+ * Loads the page script.
+ * @param {object} [options]
+ * @param {*} [options.locale] window._i18n_locale; absent when not given.
+ * @param {object} [options.seeded] window._i18n_strings.
+ * @param {object} [options.analysisHost] A LAYOUT_ANALYSIS_HOST already there.
+ * @param {object} [options.translated] Elements by selector for querySelectorAll.
+ * @returns {object} The page and what it recorded.
+ */
+function loadPage(options = {}) {
+	const record = {
+		posted: [],
+		timers: [],
+		delays: [],
+		bridges: [],
+		locales: [],
+		errors: [],
+		events: [],
+		windowEvents: [],
+		calls: [],
+		mounts: []
+	};
+	const elements = {
+		'layout-editor': element('DIV'),
+		'studio-comparer': element('DIV'),
+		'studio-optimizer': element('DIV'),
+		'studio-tab-edit': element('BUTTON'),
+		'studio-tab-compare': element('BUTTON')
+	};
+	const translated = options.translated || {};
+	const document = {
+		title: 'untouched',
+		getElementById: (id) => elements[id] || null,
+		querySelectorAll: (selector) => translated[selector] || [],
+		dispatchEvent(event) {
+			record.events.push({ type: event.type, detail: plain(event.detail) });
+		}
+	};
+	/** Records one call on a collaborator. */
+	const call = (name, ...args) => record.calls.push([name, ...args.map(plain)]);
+	const { editor, sandbox } = buildHost(record, call, document);
 	sandbox.window = sandbox;
 	if ('locale' in options) sandbox._i18n_locale = options.locale;
 	if (options.seeded) sandbox._i18n_strings = options.seeded;
@@ -245,4 +249,38 @@ function loadPage(options = {}) {
 	};
 }
 
-module.exports = { element, loadPage, outcome, plain };
+/** A loaded page whose « ready » message is already delivered. */
+function ready(options) {
+	const page = loadPage(options);
+	page.flush();
+	return page;
+}
+
+/** The states announced to the Comparer. */
+function states(page) {
+	return page.record.events
+		.filter((event) => event.type === 'studio-ngrams-state')
+		.map((event) => event.detail);
+}
+
+/**
+ * Starts a request and answers it.
+ * @param {object} page
+ * @param {Function} start Opens the request.
+ * @param {string} handler The window handler the host calls.
+ * @param {object} answer The answer, without its request number.
+ * @returns {Promise<{sent: object[], result: object}>}
+ */
+async function exchange(page, start, handler, answer) {
+	const promise = start();
+	await outcome(promise);
+	const sent = page.flush();
+	assert.equal(sent.length, 1);
+	page.window[handler]({ request: sent[0].request, ...answer });
+	return { sent: sent[0], result: await outcome(promise) };
+}
+
+const rejected = (code, path = '') => ({ state: 'rejected', error: { code, path } });
+const resolved = (value) => ({ state: 'resolved', value });
+
+module.exports = { element, exchange, loadPage, outcome, plain, ready, rejected, resolved, states };

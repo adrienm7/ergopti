@@ -12,13 +12,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { globOf, loadServerModule } from './support/mutation-site-server-loader.mjs';
+import { up } from './support/site-specifiers.mjs';
 
-const FILES = '../../content/learn/*/*/*.md';
-const SETS = '../../content/learn/*/glossary-set.json';
+const FILES = `${up(2)}content/learn/*/*/*.md`;
+const SETS = `${up(2)}content/learn/*/glossary-set.json`;
 const NBSP = '\u00a0';
 
 const page = (front, body) => `---\n${front}\n---\n${body}`;
-const file = (path, raw) => [`../../content/learn/${path}`, { raw, value: { wrong: true } }];
+const file = (path, raw) => [`${up(2)}content/learn/${path}`, { raw, value: { wrong: true } }];
 const words = (count) => Array.from({ length: count }, () => 'w').join('  ');
 
 const dataValues = {
@@ -31,7 +32,7 @@ const dataValues = {
 };
 const fakes = {
 	'$app/paths': { resolve: (path) => `[${path}]` },
-	'../../content/data/_history/site_history.json': {
+	[`${up(2)}content/data/_history/site_history.json`]: {
 		default: {
 			posts: {
 				'en/old': { published: '2025-01-02T10:00:00Z' },
@@ -40,10 +41,10 @@ const fakes = {
 			}
 		}
 	},
-	'../../content/learn/pages.json': {
+	[`${up(2)}content/learn/pages.json`]: {
 		default: { lab: { route: '/lab', title: 'The lab' } }
 	},
-	'../../content/learn/statuses.json': {
+	[`${up(2)}content/learn/statuses.json`]: {
 		default: { en: { beta: 'In beta' }, fr: { beta: 'En bêta' } }
 	},
 	'../i18n/index.js': {
@@ -130,10 +131,13 @@ const files = [
 ];
 const learn = await load(files, [
 	[
-		'../../content/learn/en/glossary-set.json',
+		`${up(2)}content/learn/en/glossary-set.json`,
 		{ value: { name: 'Words : all', description: 'D' } }
 	],
-	['../../content/learn/fr/glossary-set.json', { value: { name: 'Mots : tous', description: 'D' } }]
+	[
+		`${up(2)}content/learn/fr/glossary-set.json`,
+		{ value: { name: 'Mots : tous', description: 'D' } }
+	]
 ]);
 
 const HTML = (language, nbsp) => {
@@ -255,7 +259,7 @@ test('the front-matter ends at its first closing line and only .md is cut', () =
 test('a file without front-matter stops the build', async () => {
 	for (const raw of ['no front-matter', 'before\n---\ntitle: x\n---\nbody'])
 		await assert.rejects(load([file('en/articles/bad.md', raw)]), {
-			message: 'learn: ../../content/learn/en/articles/bad.md has no front-matter'
+			message: `learn: ${up(2)}content/learn/en/articles/bad.md has no front-matter`
 		});
 });
 

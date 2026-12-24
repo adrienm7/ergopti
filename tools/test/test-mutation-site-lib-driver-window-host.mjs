@@ -13,10 +13,13 @@
 import assert from 'node:assert/strict';
 
 import { load, run, test } from './support/site-lib-loader.mjs';
+import repoPaths from '../lib/repo-paths.cjs';
 
 const host = await load('js/driverWindowHost.js');
-const I18N = 'ergopti_plus/_shared/core/i18n/data/locales';
-const MODELS = 'ergopti_plus/_shared/ai/data/models.json';
+/** Where the site publishes the application's sources. */
+const PUBLIC = repoPaths.manifest.public.find((entry) => entry.path === 'src').url;
+const I18N = `${PUBLIC}/_shared/core/i18n/data/locales`;
+const MODELS = `${PUBLIC}/_shared/ai/data/models.json`;
 
 let asset;
 let base = 0;
@@ -55,15 +58,15 @@ test("a window's address; a dashboard names its demo data", () => {
 	const at = (file) => `/root/${file}`;
 	assert.equal(
 		host.driverWindowSrc('changelog', at),
-		'/root/ergopti_plus/_shared/ui/changelog/index.html'
+		`/root/${PUBLIC}/_shared/ui/changelog/index.html`
 	);
 	assert.equal(
 		host.driverWindowSrc('metrics_apps', at),
-		'/root/ergopti_plus/_shared/ui/metrics_apps/index.html#prefetch=/root/demo/metrics_apps_prefetch.json'
+		`/root/${PUBLIC}/_shared/ui/metrics_apps/index.html#prefetch=/root/demo/metrics_apps_prefetch.json`
 	);
 	assert.equal(
 		host.driverWindowSrc('x_metrics_', at),
-		'/root/ergopti_plus/_shared/ui/x_metrics_/index.html'
+		`/root/${PUBLIC}/_shared/ui/x_metrics_/index.html`
 	);
 });
 
@@ -198,7 +201,11 @@ test('the model browser gets one row per model of the catalogue', async () => {
 	const given = await models([
 		{ label: 'empty' },
 		{ label: 'E', families: [{ label: 'none' }] },
-		...catalogOf(full, { name: 'beta', hardware_requirements: { mlx: { ram_gb: 9 } } }, { name: 'c', hardware_requirements: {} })
+		...catalogOf(
+			full,
+			{ name: 'beta', hardware_requirements: { mlx: { ram_gb: 9 } } },
+			{ name: 'c', hardware_requirements: {} }
+		)
 	]);
 	const row = { family: 'F', provider: 'P' };
 	const bare = {
@@ -342,10 +349,14 @@ test('each edit of the personal editor is reported', async () => {
 	assert.deepEqual(Object.keys(listeners), ['input']);
 	listeners.input();
 	assert.deepEqual(edits, [{ email: 'a@b', phone: '1' }]);
-	await host.hostDriverWindow({ document: { getElementById: () => null } }, 'personal_info_editor', {
-		asset,
-		onInfoChange: () => {}
-	});
+	await host.hostDriverWindow(
+		{ document: { getElementById: () => null } },
+		'personal_info_editor',
+		{
+			asset,
+			onInfoChange: () => {}
+		}
+	);
 });
 
 /** A dashboard of applications, recording its rebuild. */

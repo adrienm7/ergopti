@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 
 import { load, run, test } from './support/site-lib-loader.mjs';
+import products from '../lib/products.cjs';
 
 const isDev = await load('js/isDev.js');
 const API = 'https://api.github.com/repos/adrienm7/ergopti';
@@ -145,7 +146,11 @@ test('production reads the latest stable release once', async () => {
 	visit('/');
 	const module = await releases();
 	const requests = github({
-		[`${API}/releases/latest`]: { tag_name: 'v2', prerelease: false, assets: [asset('a'), asset('b')] }
+		[`${API}/releases/latest`]: {
+			tag_name: 'v2',
+			prerelease: false,
+			assets: [asset('a'), asset('b')]
+		}
 	});
 	for (let call = 0; call < 2; call++) {
 		const release = await module.getRelease();
@@ -247,7 +252,10 @@ test('one doubtful entry refuses the whole dev answer', async () => {
 
 test('a missing asset leads to the page that lists it', async () => {
 	const module = await releases();
-	assert.equal(module.LINUX_APPIMAGE_ASSET, 'Ergoptia-x86_64.AppImage');
+	assert.equal(
+		module.LINUX_APPIMAGE_ASSET,
+		`${products.name('app', 'asset_stem')}-x86_64.AppImage`
+	);
 	assert.equal(module.RELEASES_PAGE, PAGE);
 	assert.equal(module.assetUrlOrPage(null, 'a'), PAGE);
 	assert.equal(module.assetUrlOrPage(undefined, 'a'), PAGE);

@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadSite } from './support/site-routes-loader.mjs';
+import { up } from './support/site-specifiers.mjs';
 
 const LATEST = 'https://github.com/adrienm7/ergopti/releases/latest';
 const file = (name) => `${LATEST}/download/${name}`;
@@ -20,7 +21,7 @@ const file = (name) => `${LATEST}/download/${name}`;
 function downloads(copy = false) {
 	const method = (id, files, distributions = []) => ({ id, files, distributions });
 	return loadSite('lib/server/downloads.server.js', {
-		'../../content/data/_history/site_history.json': {
+		[`${up(2)}content/data/_history/site_history.json`]: {
 			default: {
 				releases: [
 					{ version: '2.1', date: '2026-05-06T07:08:09Z' },
@@ -28,7 +29,7 @@ function downloads(copy = false) {
 				]
 			}
 		},
-		'../../content/downloads/linux.json': {
+		[`${up(2)}content/downloads/linux.json`]: {
 			default: {
 				methods: [
 					method('deb', ['{app}.deb'], [{ id: 'ubuntu', name: 'Ubuntu' }, { id: 'mint' }]),

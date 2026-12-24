@@ -5,7 +5,7 @@
  * MODULE: Video Library, Film Assembly And Typing Tests
  * DESCRIPTION:
  * lib/data.ts, lib/motion.ts, the composition registry, the film assembly and
- * the typing engine of apps/video, on fixed data.
+ * the typing engine of the video app, on fixed data.
  * ==============================================================================
  */
 
@@ -235,33 +235,39 @@ const shortcutScenes = ['Case', 'Color', 'Search', 'SelectLine', 'Teleport', 'Wr
 sceneStubs['./ShortcutActions'] = Object.fromEntries(
 	shortcutScenes.map((n) => [`Shortcut${n}`, `Shortcut${n}`])
 );
-assert.deepEqual(h.load('scenes/index.ts', { stubs: sceneStubs }).SCENES, {
-	hook: 'Hook',
-	menu: 'Menu',
-	'three-os': 'ThreeOs',
-	'extreme-hotstrings': 'ExtremeHotstrings',
-	'personal-hotstrings': 'PersonalHotstrings',
-	'ai-predictions': 'AiPredictions',
-	'ai-everywhere': 'AiEverywhere',
-	'ai-local': 'AiLocal',
-	'ai-actions': 'AiActions',
-	'tap-holds': 'TapHolds',
-	'nav-layer': 'NavLayer',
-	shortcuts: 'Shortcuts',
-	'shortcut-teleport': 'ShortcutTeleport',
-	'shortcut-any': 'ShortcutAny',
-	'shortcut-select-line': 'ShortcutSelectLine',
-	'shortcut-case': 'ShortcutCase',
-	'shortcut-color': 'ShortcutColor',
-	'shortcut-search': 'ShortcutSearch',
-	'shortcut-wrap': 'ShortcutWrap',
-	gestures: 'Gestures',
-	metrics: 'Metrics',
-	'screen-time': 'ScreenTime',
-	private: 'Private',
-	real: 'Real',
-	outro: 'Outro'
-});
+assert.deepEqual(
+	h.load('scenes/index.ts', { stubs: sceneStubs }).SCENES,
+	// Scene id, then the component that draws it.
+	Object.fromEntries(
+		[
+			'hook Hook',
+			'menu Menu',
+			'three-os ThreeOs',
+			'extreme-hotstrings ExtremeHotstrings',
+			'personal-hotstrings PersonalHotstrings',
+			'ai-predictions AiPredictions',
+			'ai-everywhere AiEverywhere',
+			'ai-local AiLocal',
+			'ai-actions AiActions',
+			'tap-holds TapHolds',
+			'nav-layer NavLayer',
+			'shortcuts Shortcuts',
+			'shortcut-teleport ShortcutTeleport',
+			'shortcut-any ShortcutAny',
+			'shortcut-select-line ShortcutSelectLine',
+			'shortcut-case ShortcutCase',
+			'shortcut-color ShortcutColor',
+			'shortcut-search ShortcutSearch',
+			'shortcut-wrap ShortcutWrap',
+			'gestures Gestures',
+			'metrics Metrics',
+			'screen-time ScreenTime',
+			'private Private',
+			'real Real',
+			'outro Outro'
+		].map((pair) => pair.split(' '))
+	)
+);
 
 // ======= Typewriter =======
 const T = h.load('components/Typewriter.tsx', {

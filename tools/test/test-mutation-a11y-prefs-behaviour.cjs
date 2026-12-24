@@ -22,24 +22,28 @@ const vm = require('node:vm');
 
 const { shared } = require('../lib/paths.cjs');
 const { withMutant } = require('./support/mutant-sandbox.cjs');
+const { createSuite } = require('./support/mutation-suite.cjs');
 
 const SOURCE = path.join(shared('ui'), 'a11y_prefs.js');
 const CODE = fs.readFileSync(SOURCE, 'utf8');
 const KEY = 'ergopti-a11y-preferences';
 const SRC = 'https://host.test/base/ui/a11y_prefs.js';
-const EXPECTED = {
-	motion: { attribute: 'data-a11y-motion', values: ['system', 'reduce'] },
-	font: { attribute: 'data-a11y-font', values: ['default', 'hyperlegible', 'dyslexic'] },
-	text: { attribute: 'data-a11y-text', values: ['100', '125', '150', '200'] },
-	spacing: { attribute: 'data-a11y-spacing', values: ['default', 'wide'] },
-	measure: { attribute: 'data-a11y-measure', values: ['default', 'short'] },
-	align: { attribute: 'data-a11y-align', values: ['default', 'start'] },
-	contrast: { attribute: 'data-a11y-contrast', values: ['default', 'high'] },
-	colors: { attribute: 'data-a11y-colors', values: ['default', 'cvd'] }
+// Each axis is stored under its name and written to data-a11y-<name>.
+const AXES = {
+	motion: ['system', 'reduce'],
+	font: ['default', 'hyperlegible', 'dyslexic'],
+	text: ['100', '125', '150', '200'],
+	spacing: ['default', 'wide'],
+	measure: ['default', 'short'],
+	align: ['default', 'start'],
+	contrast: ['default', 'high'],
+	colors: ['default', 'cvd']
 };
+const EXPECTED = Object.fromEntries(
+	Object.entries(AXES).map(([key, values]) => [key, { attribute: `data-a11y-${key}`, values }])
+);
 
-const tests = [];
-const test = (name, fn) => tests.push([name, fn]);
+const { test, run } = createSuite('test-mutation-a11y-prefs-behaviour');
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 /** A document recording attributes and head children. */
@@ -240,18 +244,4 @@ test('a storage change of this key, or a clear, applies again', () => {
 	assert.deepEqual(document.attributes, { 'data-a11y-measure': 'short' });
 });
 
-let failed = 0;
-for (const [name, fn] of tests) {
-	try {
-		fn();
-		console.log(`ok - ${name}`);
-	} catch (error) {
-		failed += 1;
-		console.error(`not ok - ${name}\n${error.stack}`);
-	}
-}
-if (failed) {
-	console.error(`FAIL test-mutation-a11y-prefs-behaviour (${failed} of ${tests.length})`);
-	process.exit(1);
-}
-console.log(`PASS test-mutation-a11y-prefs-behaviour (${tests.length} tests)`);
+run();

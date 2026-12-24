@@ -15,20 +15,22 @@ import path from 'node:path';
 import { get } from 'svelte/store';
 
 import { LIB, load, mockImport, run, test } from './support/site-lib-loader.mjs';
+import products from '../lib/products.cjs';
 
 const navigation = await load('navigation.js');
+const APP = products.name('app', 'route');
 
 /** The pages as every link must find them. */
 const EXPECTED = {
 	ROUTES: {
 		home: '/',
 		layout: '/ergopti',
-		app: '/ergoptia',
-		expansion: '/ergoptia/text-expansion',
-		variables: '/ergoptia/text-expansion/variables',
-		ai: '/ergoptia/ai',
-		settings: '/ergoptia/settings',
-		help: '/ergoptia/help',
+		app: `/${APP}`,
+		expansion: `/${APP}/text-expansion`,
+		variables: `/${APP}/text-expansion/variables`,
+		ai: `/${APP}/ai`,
+		settings: `/${APP}/settings`,
+		help: `/${APP}/help`,
 		playground: '/playground',
 		lab: '/lab',
 		trainer: '/lab/ergotype',
@@ -58,14 +60,7 @@ const EXPECTED = {
 		macos: '/download/macos',
 		linux: '/download/linux'
 	},
-	HEADER: [
-		'layout',
-		'app',
-		'lab',
-		'learn',
-		'compare',
-		'search'
-	],
+	HEADER: ['layout', 'app', 'lab', 'learn', 'compare', 'search'],
 	FOOTER: [
 		'layout',
 		'app',
@@ -98,7 +93,10 @@ test('the addresses outside the site', () => {
 	assert.equal(navigation.REPOSITORY, repository);
 	assert.equal(navigation.ISSUES, `${repository}/issues`);
 	assert.equal(navigation.LATEST_RELEASE, `${repository}/releases/latest`);
-	assert.equal(navigation.RELEASE_API, 'https://api.github.com/repos/adrienm7/ergopti/releases/latest');
+	assert.equal(
+		navigation.RELEASE_API,
+		'https://api.github.com/repos/adrienm7/ergopti/releases/latest'
+	);
 	assert.equal(navigation.DISCORD, 'https://discord.gg/ptxRzBqcQP');
 });
 
@@ -153,8 +151,8 @@ const MANIFEST = {
 		web: '{site}/web.x',
 		deep: '{web.x}/deep',
 		served: '{static}/img/logo',
-		registry: 'packages/layouts',
-		other: 'packages/layoutsmore',
+		registry: 'store/layouts',
+		other: 'store/layoutsmore',
 		hidden: 'secret',
 		bare: 'bare/inner'
 	},
@@ -190,7 +188,7 @@ test('a folder no entry publishes is refused, a sibling with a longer name too',
 		message: 'The hidden path is not public: secret'
 	});
 	assert.throws(() => root.publicRoot(MANIFEST, 'other'), {
-		message: 'The other path is not public: packages/layoutsmore'
+		message: 'The other path is not public: store/layoutsmore'
 	});
 	const starred = {
 		roots: { a: 'x/*', x: 'x' },
@@ -206,7 +204,10 @@ const PATHS = {
 	release_download: 'https://dl/{tag}/{asset}'
 };
 const PRODUCTS = {
-	products: { app: { current: { stem: 'App', empty: '', n: 3 } }, layout: { current: { stem: 'L' } } }
+	products: {
+		app: { current: { stem: 'App', empty: '', n: 3 } },
+		layout: { current: { stem: 'L' } }
+	}
 };
 
 test('an asset is named from the products', () => {
@@ -220,10 +221,9 @@ test('an asset is named from the products', () => {
 			message: `manifest/paths.json has no release medium ${id}`
 		});
 	for (const ref of ['app.none', 'app.empty', 'app.n', 'none.stem'])
-		assert.throws(
-			() => media.releaseAsset({ release_media: { m: `{${ref}}` } }, PRODUCTS, 'm'),
-			{ message: `manifest/products.json has no ${ref} for m` }
-		);
+		assert.throws(() => media.releaseAsset({ release_media: { m: `{${ref}}` } }, PRODUCTS, 'm'), {
+			message: `manifest/products.json has no ${ref} for m`
+		});
 	assert.throws(() => media.releaseAsset({ release_media: { m: '{a.b}' } }, {}, 'm'), {
 		message: 'manifest/products.json has no a.b for m'
 	});

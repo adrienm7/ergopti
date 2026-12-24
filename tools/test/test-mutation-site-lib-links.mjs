@@ -83,7 +83,9 @@ test('the theme is posted to a loaded frame of the same origin', () => {
 	assert.deepEqual(sent, [[{ type: 'ergopti-theme', theme: 'dark' }, 'https://ergopti.example']]);
 	theme.sendTheme({ contentWindow: null }, 'light');
 	assert.equal(sent.length, 1);
-	assert.throws(() => theme.sendTheme(frame, 'blue'), { message: 'frame theme: unknown theme blue' });
+	assert.throws(() => theme.sendTheme(frame, 'blue'), {
+		message: 'frame theme: unknown theme blue'
+	});
 	assert.equal(sent.length, 1);
 });
 

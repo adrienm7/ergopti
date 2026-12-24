@@ -24,8 +24,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { withMutant } = require('./mutant-sandbox.cjs');
+const { SHARED_DIR } = require('../../lib/paths.cjs');
 
-const SHARED = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared');
+const SHARED = SHARED_DIR;
 const UI = path.join(SHARED, 'ui');
 
 /**
@@ -35,6 +36,36 @@ const UI = path.join(SHARED, 'ui');
  */
 function readUi(...parts) {
 	return fs.readFileSync(path.join(UI, ...parts), 'utf8');
+}
+
+/** The class list of an element, read and written through its class name. */
+function makeClassList(el) {
+	return {
+		contains: (name) => el.className.split(' ').includes(name),
+		toggle(name, on) {
+			const names = new Set(el.className.split(' ').filter(Boolean));
+			if (on) names.add(name);
+			else names.delete(name);
+			el.className = [...names].join(' ');
+		}
+	};
+}
+
+/** What a user or a script does to an element: events, clicks and focus. */
+function userEvents(el, listeners, doc) {
+	return {
+		/** Delivers an event to the element's listeners, disabled or not. */
+		dispatch(type, fields) {
+			for (const handler of listeners[type] || []) handler({ type, target: el, ...fields });
+		},
+		/** A user's click: a disabled control receives none. */
+		click() {
+			if (!el.disabled) el.dispatch('click');
+		},
+		focus() {
+			doc.activeElement = el;
+		}
+	};
 }
 
 /**
@@ -83,15 +114,6 @@ function makeElement(tag, doc) {
 		set className(names) {
 			attributes.class = String(names);
 		},
-		classList: {
-			contains: (name) => el.className.split(' ').includes(name),
-			toggle(name, on) {
-				const names = new Set(el.className.split(' ').filter(Boolean));
-				if (on) names.add(name);
-				else names.delete(name);
-				el.className = [...names].join(' ');
-			}
-		},
 		get firstChild() {
 			return el.children[0] || null;
 		},
@@ -112,18 +134,9 @@ function makeElement(tag, doc) {
 		addEventListener(type, handler) {
 			(listeners[type] = listeners[type] || []).push(handler);
 		},
-		/** Delivers an event to the element's listeners, disabled or not. */
-		dispatch(type, fields) {
-			for (const handler of listeners[type] || []) handler({ type, target: el, ...fields });
-		},
-		/** A user's click: a disabled control receives none. */
-		click() {
-			if (!el.disabled) el.dispatch('click');
-		},
-		focus() {
-			doc.activeElement = el;
-		}
 	};
+	el.classList = makeClassList(el);
+	Object.assign(el, userEvents(el, listeners, doc));
 	return el;
 }
 
@@ -335,6 +348,21 @@ function entry(id, over = {}) {
 	return { id, sha256: 's-' + id, platforms: ['linux'], ...over };
 }
 
+/** A page with its strings and one state, its ready message consumed. */
+function open(over, options) {
+	const page = loadLayoutManager(options);
+	page.context.initData({ strings: STRINGS, state: state(over) });
+	page.flush();
+	page.messages.length = 0;
+	return page;
+}
+
+/** What the page posted since the last call, once its timers ran. */
+function posted(page) {
+	page.flush();
+	return page.messages.splice(0);
+}
+
 /**
  * The action buttons of a rendered row, in order.
  * @param {object} page
@@ -391,8 +419,10 @@ module.exports = {
 	loadLayoutManager,
 	loadScript,
 	makeDocument,
+	open,
 	picture,
 	plain,
+	posted,
 	raw,
 	readUi,
 	rowItem,

@@ -13,17 +13,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { STRINGS, loadPage, plain } = require('./support/mutation-model-browser-page.cjs');
-
-const LOCAL = { id: 'ollama', brand: 'Ollama', emoji: '🦙', kind: 'local', available: true };
-const REMOTE = { id: 'api', brand: 'API', emoji: '☁', kind: 'remote', available: true };
-
-/** Loads a page holding the given rows on a local and a remote backend. */
-function pageWith(models, extra = {}) {
-	const page = loadPage();
-	page.inject({ backend: 'ollama', backends: [LOCAL, REMOTE], models, ...extra });
-	return page;
-}
+const { API, STRINGS, loadPage, plain, LOCAL, REMOTE, pageOfRows } = require('./support/mutation-model-browser-page.cjs');
 
 test('ready is posted at once, or when the document finishes loading', () => {
 	assert.deepEqual(loadPage().messages, ['ready']);
@@ -69,7 +59,7 @@ test('a missing locale or key reads as empty; placeholders are filled by name', 
 });
 
 test('a payload without a model list is ignored', () => {
-	const page = pageWith([{ name: 'a', backend: 'ollama' }]);
+	const page = pageOfRows([{ name: 'a', backend: 'ollama' }]);
 	for (const payload of [null, undefined, {}, { models: 'x' }, { models: {} }]) {
 		page.inject(payload);
 	}
@@ -154,7 +144,7 @@ test('only an object of capabilities can offer disabling', () => {
 });
 
 test('a filter on a backend that left the payload is dropped', () => {
-	const page = pageWith([{ name: 'a', backend: 'ollama' }]);
+	const page = pageOfRows([{ name: 'a', backend: 'ollama' }]);
 	page.filterTo('api');
 	page.inject({ backends: [LOCAL, REMOTE], models: [{ name: 'a', backend: 'ollama' }] });
 	assert.equal(page.byId['backend-filter'].value, 'api');
@@ -171,7 +161,7 @@ test('download progress marks the named row of the named backend, clamped', () =
 		{ name: 'bare' },
 		{ name: 5 }
 	];
-	const page = pageWith(models);
+	const page = pageOfRows(models);
 	const state = () => models.map((m) => [m.pending, m.progress]);
 	for (const [percent, expected] of [
 		[45.9, 45],
@@ -266,7 +256,7 @@ test('row identity is its backend and its name', () => {
 });
 
 test('a row is found by identity first, then by bare name', () => {
-	const page = pageWith([
+	const page = pageOfRows([
 		{ name: 'm', backend: 'api' },
 		{ name: 'm', backend: 'ollama' },
 		{ name: 'ollama\u0000m', backend: 'api' }
@@ -452,7 +442,7 @@ test('any other column sorts as lowercase text, missing values first', () => {
 });
 
 test('the name sort key of local and API rows', () => {
-	const page = pageWith([]);
+	const page = pageOfRows([]);
 	const key = (m) => plain(page.context.nameSortKey(m));
 	assert.deepEqual(key({ name: 'Ab/Cd', backend: 'ollama' }), ['ab/cd', '']);
 	assert.deepEqual(key({}), ['', '']);
@@ -470,7 +460,7 @@ test('the name sort key of local and API rows', () => {
 });
 
 test('API rows keep each provider together', () => {
-	const page = pageWith([
+	const page = pageOfRows([
 		{ name: 'b/a', backend: 'api' },
 		{ name: 'a/z', backend: 'api' },
 		{ name: 'a-x/a', backend: 'api' },
@@ -485,7 +475,7 @@ test('progress of one backend leaves the same name of a later one alone', () => 
 		{ name: 'a', backend: 'ollama' },
 		{ name: 'a', backend: 'mlx' }
 	];
-	const page = pageWith(models);
+	const page = pageOfRows(models);
 	page.context.injectProgress({ name: 'a', backend: 'ollama', percent: 3 });
 	assert.deepEqual([models[0].progress, models[1].progress], [3, undefined]);
 });

@@ -12,17 +12,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
-const { shared } = require('../lib/paths.cjs');
 const { withMutant } = require('./support/mutant-sandbox.cjs');
+const { CODE, NONCE, SOURCE } = require('./support/mutation-host-bridge.cjs');
 
-const SOURCE = path.join(shared('ui'), 'host_bridge.js');
-const CODE = fs.readFileSync(SOURCE, 'utf8');
-// The nonce of the injected random bytes 0, 1, … 17.
-const NONCE = '000102030405060708090a0b0c0d0e0f1011';
 const TOKEN = 'A'.repeat(24);
 
 /** A fresh Linux host page counting its random draws and posts. */

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Server Module Loader
  * DESCRIPTION:
- * Loads the real files of apps/site/src/web/lib/server in Node: a test names
+ * Loads the real files of the site's lib/server in Node: a test names
  * the collaborators it replaces and the files a glob import finds.
  *
  * FEATURES & RATIONALE:
@@ -15,10 +15,12 @@
  */
 
 import { registerHooks } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import repoPaths from '../../lib/repo-paths.cjs';
 
-const SERVER_FOLDER = '/apps/site/src/web/lib/server/';
+const SERVER_FOLDER = `/${repoPaths.rel('site.lib')}/server/`;
 const SCHEME = 'site-fake:';
-const SOURCES = new URL('../../../apps/site/src/web/lib/server/', import.meta.url);
+const SOURCES = pathToFileURL(`${repoPaths.abs('site.lib', 'server')}/`);
 
 /** The replacements of each instance, by its number. */
 const instances = new Map();

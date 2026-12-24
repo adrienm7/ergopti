@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { loadServerModule } from './support/mutation-site-server-loader.mjs';
+import { up } from './support/site-specifiers.mjs';
 
 const folder = mkdtempSync(join(tmpdir(), 'site-data-'));
 process.on('exit', () => rmSync(folder, { recursive: true, force: true }));
@@ -135,9 +136,9 @@ const repoPaths = {
 const data = await loadServerModule('data.server.js', {
 	'@ergopti/keyviz': keyviz,
 	'#layouts-registry/ergopti/ergopti.keylayout?raw': { default: 'the layout' },
-	'../../content/data/_generated/site_content.json': { default: content },
-	'../../content/data/_generated/data_keys.json': { default: dataKeys },
-	'../../content/data/_generated/layout_metrics.json': { default: metrics },
+	[`${up(2)}content/data/_generated/site_content.json`]: { default: content },
+	[`${up(2)}content/data/_generated/data_keys.json`]: { default: dataKeys },
+	[`${up(2)}content/data/_generated/layout_metrics.json`]: { default: metrics },
 	'../keyboard/referenceLayouts.js': {
 		REFERENCE_CONVENTION: 'ref-convention',
 		referenceFile: (id) => `${id}.keylayout`

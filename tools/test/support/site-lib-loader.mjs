@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Library Loader
  * DESCRIPTION:
- * Loads the real modules of apps/site/src/web/lib under Node, and runs a test
+ * Loads the real modules of the site's library under Node, and runs a test
  * file's cases one after the other.
  *
  * FEATURES & RATIONALE:
@@ -20,14 +20,15 @@ import fs from 'node:fs';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import repoPaths from '../../lib/repo-paths.cjs';
 
-export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-export const LIB = path.join(ROOT, 'apps/site/src/web/lib');
+export const ROOT = repoPaths.REPO_ROOT;
+export const LIB = repoPaths.abs('site.lib');
 
 const ALIASES = {
 	'#manifest/': 'manifest/',
-	'#layouts-registry/': 'packages/layout/layouts/catalog/common/',
-	'#hotstrings-catalogue/': 'packages/features/hotstrings/_generated/web/catalogue/'
+	'#layouts-registry/': `${repoPaths.rel('layouts.registry')}/`,
+	'#hotstrings-catalogue/': `${repoPaths.rel('hotstrings')}/_generated/web/catalogue/`
 };
 
 const VIRTUAL = {
@@ -58,7 +59,7 @@ registerHooks({
 			return { url: virtualUrl(VIRTUAL[specifier]), shortCircuit: true };
 		if (specifier === '@ergopti/hotstrings-web')
 			return nextResolve(
-				pathToFileURL(path.join(ROOT, 'packages/features/hotstrings-web/src/web/index.ts')).href,
+				pathToFileURL(repoPaths.abs('hotstrings_web', 'src', 'web', 'index.ts')).href,
 				context
 			);
 		for (const [prefix, folder] of Object.entries(ALIASES)) {
@@ -105,7 +106,7 @@ let fresh = 0;
 
 /**
  * Imports a module of the site's library.
- * @param {string} file Its path below apps/site/src/web/lib.
+ * @param {string} file Its path below the site's library.
  * @param {{fresh?: boolean}} [options] `fresh` evaluates it again, with empty module state.
  * @returns {Promise<object>} Its namespace.
  */

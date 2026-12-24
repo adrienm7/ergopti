@@ -17,6 +17,8 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 import { ROOT, load, mockImport, run, test } from './support/site-lib-loader.mjs';
+import products from '../lib/products.cjs';
+import repoPaths from '../lib/repo-paths.cjs';
 
 const BOARD = '/islands/keyviz/index.js';
 const PLAYGROUND = '/islands/playground/index.js';
@@ -31,7 +33,11 @@ mockImport(
 	export const parseKeylayout = (text, options) => ({ text, options });
 	export const mountKeyviz = (...args) => globalThis.__calls.push(['keyviz', ...args]);`
 );
-mockImport(PLAYGROUND, 'svelte', `export const mount = (...args) => globalThis.__calls.push(['mount', ...args]);`);
+mockImport(
+	PLAYGROUND,
+	'svelte',
+	`export const mount = (...args) => globalThis.__calls.push(['mount', ...args]);`
+);
 
 /** Serves a package to engine.js with some factories recording their arguments. */
 function observe(specifier, file, names) {
@@ -49,8 +55,12 @@ function observe(specifier, file, names) {
 		`export * from '${real}'; import * as real from '${real}';\n${spies.join('\n')}`
 	);
 }
-observe('@ergopti/emulator', 'packages/features/emulator/src/web/index.js', ['createEmulator']);
-observe('@ergopti/tap-hold', 'packages/features/tap-hold/src/web/index.js', ['createTapHoldEngine']);
+observe('@ergopti/emulator', `${repoPaths.rel('packages')}/features/emulator/src/web/index.js`, [
+	'createEmulator'
+]);
+observe('@ergopti/tap-hold', `${repoPaths.rel('packages')}/features/tap-hold/src/web/index.js`, [
+	'createTapHoldEngine'
+]);
 
 const board = await load('islands/keyviz/index.js');
 const playground = await load('islands/playground/index.js');
@@ -71,7 +81,7 @@ test('the board is emptied, then drawn by the package in English', () => {
 	const target = box(calls);
 	board.start(target, 'Ergopti');
 	const keylayout = fs.readFileSync(
-		path.join(ROOT, 'packages/layout/layouts/catalog/common/ergopti/ergopti.keylayout'),
+		path.join(ROOT, repoPaths.rel('layouts.registry'), 'ergopti/ergopti.keylayout'),
 		'utf8'
 	);
 	assert.equal(target.lang, 'en');
@@ -108,7 +118,7 @@ test('the playground component is mounted in its emptied box with the props', ()
 const family = (id, language, sections) => ({ id, language, sections });
 
 test('abbreviations: recommended shared ones, and every one of the language', async () => {
-	const catalogue = path.join(ROOT, 'packages/features/hotstrings/_generated/web/catalogue');
+	const catalogue = path.join(ROOT, repoPaths.rel('hotstrings'), '_generated/web/catalogue');
 	const read = async (file) => JSON.parse(fs.readFileSync(path.join(catalogue, file), 'utf8'));
 	const index = await read('index.json');
 	const hotstrings = await import('@ergopti/hotstrings/web');
@@ -165,9 +175,9 @@ test('only a family whose name ends in autocorrection or magic key suits any lay
 	assert.deepEqual(list, ['autocorrection.a', 'x_magic_key.a', 'x_magic_key.b']);
 });
 
-const entry = layouts.catalogueEntry('ergopti_plus');
+const entry = layouts.catalogueEntry(`${products.name('layout', 'slug')}_plus`);
 const text = fs.readFileSync(
-	path.join(ROOT, 'packages/layout/layouts/catalog/common', entry.file),
+	path.join(ROOT, repoPaths.rel('layouts.registry'), entry.file),
 	'utf8'
 );
 const compiled = layouts.compileLayout(text, entry.keycode_convention);
@@ -176,7 +186,7 @@ let shipped;
 
 /** Opens the playground with some features; `parts` is what its emulator got. */
 async function open(features) {
-	const catalogue = path.join(ROOT, 'packages/features/hotstrings/_generated/web/catalogue');
+	const catalogue = path.join(ROOT, repoPaths.rel('hotstrings'), '_generated/web/catalogue');
 	shipped ??= await engine.loadAbbreviations('en', async (file) =>
 		JSON.parse(fs.readFileSync(path.join(catalogue, file), 'utf8'))
 	);
@@ -289,17 +299,16 @@ test('abbreviations expand, and Backspace gives back what was typed', async () =
 });
 
 test('abbreviations asked for but not loaded are refused', () => {
-	assert.throws(
-		() => engine.createPlayground({ entry, text, features: new Set(['hotstrings']) }),
-		{ message: 'playground: the abbreviations are not loaded' }
-	);
+	assert.throws(() => engine.createPlayground({ entry, text, features: new Set(['hotstrings']) }), {
+		message: 'playground: the abbreviations are not loaded'
+	});
 });
 
 test('refused CapsWord defaults stop the playground', async () => {
 	mockImport(
 		ENGINE,
 		'@ergopti/keyboard-web',
-		`export * from '${pathToFileURL(path.join(ROOT, 'packages/features/keyboard-web/src/web/index.js')).href}';
+		`export * from '${pathToFileURL(path.join(ROOT, repoPaths.rel('packages'), 'features/keyboard-web/src/web/index.js')).href}';
 		export const compilePolicy = () => ({ ok: false, reason: 'no-reason' });`
 	);
 	const broken = await load('islands/playground/engine.js', { fresh: true });

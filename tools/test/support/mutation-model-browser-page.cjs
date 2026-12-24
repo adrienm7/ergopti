@@ -163,7 +163,7 @@ class Element {
 		this.attributes[name] = String(value);
 	}
 	getAttribute(name) {
-		return Object.prototype.hasOwnProperty.call(this.attributes, name)
+		return Object.hasOwn(this.attributes, name)
 			? this.attributes[name]
 			: null;
 	}
@@ -202,6 +202,32 @@ class Element {
 /** A structured clone into this realm, so deepStrictEqual compares values. */
 function plain(value) {
 	return value === undefined ? value : JSON.parse(JSON.stringify(value));
+}
+
+/** Reads what the last render drew, and types into the tools above it. */
+function tableQueries(byId) {
+	const table = byId.models;
+	/** The tbodies the last render drew. */
+	const bodies = () => table.children.filter((c) => c.tagName === 'TBODY');
+	const group = (id) => bodies().find((b) => b.getAttribute('data-group') === id);
+	const headRow = (id) => group(id).children[0];
+	const cell = (id) => headRow(id).children[0];
+	const toggle = (id) => cell(id).children[0].children[0];
+	const paragraph = (id, cls) => cell(id).children.find((c) => c.className === cls);
+	const rows = () => table.querySelectorAll('tr[data-key]');
+	const names = () => rows().map((tr) => tr.getAttribute('data-key').split('\u0000')[1]);
+	const row = (name) => rows().find((tr) => tr.getAttribute('data-key').split('\u0000')[1] === name);
+	const sectionToggle = (key) =>
+		table.querySelectorAll('button[data-section]').find((b) => b.getAttribute('data-section') === key);
+	const search = (text) => {
+		byId.search.value = text;
+		byId.search.dispatch('input');
+	};
+	const filterTo = (id) => {
+		byId['backend-filter'].value = id;
+		byId['backend-filter'].dispatch('change');
+	};
+	return { bodies, group, headRow, cell, toggle, paragraph, rows, names, row, sectionToggle, search, filterTo };
 }
 
 /**
@@ -248,51 +274,18 @@ function loadPage(options = {}) {
 	vm.runInContext(BRIDGE_SOURCE, context);
 	vm.runInContext(SCRIPT_SOURCE, context, { filename: SCRIPT_PATH });
 
-	const table = byId.models;
 	const fire = (type, event) => (listeners[type] || []).forEach((fn) => fn(event));
-	/** The tbodies the last render drew. */
-	const bodies = () => table.children.filter((c) => c.tagName === 'TBODY');
-	const group = (id) => bodies().find((b) => b.getAttribute('data-group') === id);
-	const headRow = (id) => group(id).children[0];
-	const cell = (id) => headRow(id).children[0];
-	const toggle = (id) => cell(id).children[0].children[0];
-	const paragraph = (id, cls) => cell(id).children.find((c) => c.className === cls);
-	const rows = () => table.querySelectorAll('tr[data-key]');
-	const names = () => rows().map((tr) => tr.getAttribute('data-key').split('\u0000')[1]);
-	const row = (name) => rows().find((tr) => tr.getAttribute('data-key').split('\u0000')[1] === name);
-	const sectionToggle = (key) =>
-		table.querySelectorAll('button[data-section]').find((b) => b.getAttribute('data-section') === key);
-	const search = (text) => {
-		byId.search.value = text;
-		byId.search.dispatch('input');
-	};
-	const filterTo = (id) => {
-		byId['backend-filter'].value = id;
-		byId['backend-filter'].dispatch('change');
-	};
-
 	return {
 		context,
 		window,
 		document,
 		byId,
-		table,
+		table: byId.models,
 		messages,
 		listeners,
 		fire,
 		inject: (payload) => context.injectModels(payload),
-		bodies,
-		group,
-		headRow,
-		cell,
-		toggle,
-		paragraph,
-		rows,
-		names,
-		row,
-		sectionToggle,
-		search,
-		filterTo,
+		...tableQueries(byId),
 		take: () => messages.splice(0)
 	};
 }
@@ -313,4 +306,33 @@ function event(properties = {}) {
 	return ev;
 }
 
-module.exports = { Element, STRINGS, PAGE_IDS, loadPage, event, plain };
+/** The backends the page tests declare. */
+const OLLAMA = { id: 'ollama', brand: 'Ollama', emoji: '🦙', kind: 'local', available: true };
+const MLX = { id: 'mlx', brand: 'MLX', emoji: '🍎', kind: 'local', available: true };
+const API = { id: 'api', brand: 'API', emoji: '☁', kind: 'remote', available: true };
+
+/** Loads a page and injects one payload over the three backends. */
+function pageWith(payload, options) {
+	const page = loadPage(options);
+	page.inject({ backend: 'ollama', models: [], backends: [OLLAMA, MLX, API], ...payload });
+	return page;
+}
+
+/** Loads a page, injects one payload and forgets the ready message. */
+function quietPage(payload, options) {
+	const page = pageWith(payload, options);
+	page.take();
+	return page;
+}
+
+const LOCAL = { id: 'ollama', brand: 'Ollama', emoji: '🦙', kind: 'local', available: true };
+const REMOTE = { id: 'api', brand: 'API', emoji: '☁', kind: 'remote', available: true };
+
+/** Loads a page holding the given rows on a local and a remote backend. */
+function pageOfRows(models, extra = {}) {
+	const page = loadPage();
+	page.inject({ backend: 'ollama', backends: [LOCAL, REMOTE], models, ...extra });
+	return page;
+}
+
+module.exports = { LOCAL, REMOTE, pageOfRows, quietPage, API, MLX, OLLAMA, pageWith, Element, STRINGS, PAGE_IDS, loadPage, event, plain };

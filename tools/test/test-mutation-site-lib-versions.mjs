@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict';
 
 import { load, run, test } from './support/site-lib-loader.mjs';
+import repoPaths from '../lib/repo-paths.cjs';
 
 const versions = await load('js/getVersions.js');
 
@@ -35,8 +36,8 @@ const PATTERNS = {
 	kbdedit_exe: [`${CATALOG}/windows/*.exe`, URLS],
 	kbdedit_kbe: [`${CATALOG}/windows/*.kbe`, URLS],
 	macos_keylayout: [`${CATALOG}/macos/bundles/zipped_bundles/*.zip`, URLS],
-	autohotkey: ['/apps/ergoptia/src/windows/*.ahk', URLS],
-	autohotkey_exe: ['/apps/ergoptia/src/windows/compiled/*.exe', URLS],
+	autohotkey: [`/${repoPaths.rel('ergoptia.windows')}/*.ahk`, URLS],
+	autohotkey_exe: [`/${repoPaths.rel('ergoptia.windows')}/compiled/*.exe`, URLS],
 	kla_iso: [`${CATALOG}/web/kla_iso/*.json`],
 	kla_iso_plus: [`${CATALOG}/web/kla_iso/*+.json`],
 	kla_ergodox: [`${CATALOG}/web/kla_ergodox/*.json`],

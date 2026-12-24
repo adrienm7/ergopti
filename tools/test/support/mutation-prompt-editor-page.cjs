@@ -21,12 +21,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const repoPaths = require('../../lib/repo-paths.cjs');
+const { shared } = require('../../lib/paths.cjs');
 const { createClassList } = require('./class-list.cjs');
 const { withMutant } = require('./mutant-sandbox.cjs');
 
-const ROOT = path.resolve(__dirname, '../../..');
-const UI = path.join(ROOT, repoPaths.rel('lab.ui'));
+const UI = shared('ui');
 
 /** Shared members of every node. */
 class Node {
@@ -291,42 +290,8 @@ class Document extends Node {
 	}
 }
 
-/**
- * Loads the page: index.html's ids, the host bridge and the editor script.
- * @returns {object} The context, its elements and the helpers of a test.
- */
-function loadPage() {
-	const document = new Document();
-	const html = fs.readFileSync(path.join(UI, 'prompt_editor/index.html'), 'utf8');
-	for (const match of html.matchAll(/<(\w+)[^>]*?\sid="([^"]+)"/g)) {
-		const element = document.createElement(match[1]);
-		element.id = match[2];
-		document.body.appendChild(element);
-	}
-	const messages = [];
-	const alerts = [];
-	const timers = [];
-	const sandbox = withMutant({
-		console,
-		document,
-		alert: (text) => alerts.push(text),
-		setTimeout: (run, delay) => timers.push({ run, delay }),
-		getSelection: () => document.selection,
-		webkit: {
-			messageHandlers: {
-				prompt_bridge: {
-					postMessage: (message) => messages.push(JSON.parse(JSON.stringify(message)))
-				}
-			}
-		}
-	});
-	sandbox.window = sandbox;
-	const context = vm.createContext(sandbox);
-	for (const file of ['host_bridge.js', 'prompt_editor/script.js']) {
-		const filename = path.join(UI, file);
-		vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename });
-	}
-
+/** The elements of the loaded page and the gestures a test makes on them. */
+function editorTools(document) {
 	const byId = (id) => document.getElementById(id);
 	const editor = byId('e-out');
 	const popup = byId('ac-popup');
@@ -399,25 +364,55 @@ function loadPage() {
 		select(node, data.length);
 		return node;
 	};
+	return { editor, popup, placeholder, byId, contents, text, element, fill, select, caret, fire, type };
+}
+
+/**
+ * Loads the page: index.html's ids, the host bridge and the editor script.
+ * @returns {object} The context, its elements and the helpers of a test.
+ */
+function loadPage() {
+	const document = new Document();
+	const html = fs.readFileSync(path.join(UI, 'prompt_editor/index.html'), 'utf8');
+	for (const match of html.matchAll(/<(\w+)[^>]*?\sid="([^"]+)"/g)) {
+		const element = document.createElement(match[1]);
+		element.id = match[2];
+		document.body.appendChild(element);
+	}
+	const messages = [];
+	const alerts = [];
+	const timers = [];
+	const sandbox = withMutant({
+		console,
+		document,
+		alert: (text) => alerts.push(text),
+		setTimeout: (run, delay) => timers.push({ run, delay }),
+		getSelection: () => document.selection,
+		webkit: {
+			messageHandlers: {
+				prompt_bridge: {
+					postMessage: (message) => messages.push(JSON.parse(JSON.stringify(message)))
+				}
+			}
+		}
+	});
+	sandbox.window = sandbox;
+	const context = vm.createContext(sandbox);
+	for (const file of ['host_bridge.js', 'prompt_editor/script.js']) {
+		const filename = path.join(UI, file);
+		vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename });
+	}
+
+	const tools = editorTools(document);
+	const { popup } = tools;
 
 	return {
 		context,
 		document,
-		editor,
-		popup,
-		placeholder,
-		byId,
 		messages,
 		alerts,
 		timers,
-		contents,
-		text,
-		element,
-		fill,
-		select,
-		caret,
-		fire,
-		type,
+		...tools,
 		options: () => Array.from(popup.childNodes, (option) => option.textContent),
 		active: () =>
 			Array.from(popup.childNodes).findIndex((option) => option.classList.contains('active')),

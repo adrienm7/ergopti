@@ -11,39 +11,71 @@
 
 'use strict';
 
-const { load, host } = require('./video-harness.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const products = require('../../lib/products.cjs');
+const { load, host, specifier } = require('./video-harness.cjs');
+
+/** The folder of public/ and of the site media that the video scripts spell. */
+const PUBLISHED_FOLDER = products.manifest.products.app.former[0].folder;
+
+const facts = () => ({
+	actions: { windows: 173, macos: 150 },
+	aiModels: 110,
+	aiModelProviders: 12,
+	apiProviders: 7,
+	locales: 21,
+	gestureSlots: 26,
+	llm: { numPredictions: 3, debounceMs: 500 }
+});
+
+const tooltip = () => ({
+	layout: { corner_radius: 8, pad_x: 10, pad_y: 6, line_spacing: 4 },
+	colors: {
+		bg_hex: '#101010',
+		border_alpha_ahk: 0.2,
+		dim_hex: '#111111',
+		sep_alpha_ahk: 0.3,
+		label_hex: '#222222'
+	},
+	tint: { saturation: 0.5, lightness: 0.25 },
+	llm_colors: {
+		unsel_gray_hex: '#333333',
+		cursor_hex: '#444444',
+		corr_sel_hex: '#555555',
+		nw_sel_hex: '#666666'
+	},
+	llm_ui: { active_prefix: '> ' },
+	positioning: { caret_offset_x: 6, caret_offset_y: 4 },
+	accent_colors: { hotstring_personal: { red: 0.2, green: 0.5, blue: 1 } }
+});
+
+const shortcuts = () =>
+	[
+	'teleport_mouse',
+	'select_line',
+	'uppercase_selection',
+	'pick_color',
+	'copy_selected_path'
+].map((action, i) => ({
+	action,
+	label: `S:${action} [x]`,
+	windows: `Win + ${i}`,
+	macos: action === 'select_line' ? null : { keys: `Ctrl + ${i}`, label: `M${i}` }
+}));
+
+const hotstrings = () => ({
+	chatgpt: { output: 'ChatGPT', category: 'c', color: '#aa0000' },
+	youtube: { output: 'YouTube', category: 'c', color: '#aa0000' },
+	'ecq★': { output: 'est-ce que', category: 'm', color: '#e53935' },
+	'(for all)★': { output: '∀', category: 'm', color: '#e53935' },
+	'< = >★': { output: '⇔', category: 'm', color: '#e53935' },
+	'pex★': { output: 'par exemple', category: 'm', color: '#e53935' }
+});
 
 /** A small driver-data.json, in the shape prepare.mjs writes. */
 const driverData = () => ({
-	facts: {
-		actions: { windows: 173, macos: 150 },
-		aiModels: 110,
-		aiModelProviders: 12,
-		apiProviders: 7,
-		locales: 21,
-		gestureSlots: 26,
-		llm: { numPredictions: 3, debounceMs: 500 }
-	},
-	tooltip: {
-		layout: { corner_radius: 8, pad_x: 10, pad_y: 6, line_spacing: 4 },
-		colors: {
-			bg_hex: '#101010',
-			border_alpha_ahk: 0.2,
-			dim_hex: '#111111',
-			sep_alpha_ahk: 0.3,
-			label_hex: '#222222'
-		},
-		tint: { saturation: 0.5, lightness: 0.25 },
-		llm_colors: {
-			unsel_gray_hex: '#333333',
-			cursor_hex: '#444444',
-			corr_sel_hex: '#555555',
-			nw_sel_hex: '#666666'
-		},
-		llm_ui: { active_prefix: '> ' },
-		positioning: { caret_offset_x: 6, caret_offset_y: 4 },
-		accent_colors: { hotstring_personal: { red: 0.2, green: 0.5, blue: 1 } }
-	},
+	facts: facts(),
+	tooltip: tooltip(),
 	webviews: [
 		{ id: 'editor', width: 400, height: 300 },
 		{ id: 'other', width: 10, height: 20 }
@@ -85,26 +117,8 @@ const driverData = () => ({
 	product: { name: 'Prod', route: 'prod-route' },
 	bestOf: [],
 	navLayer: [],
-	shortcuts: [
-		'teleport_mouse',
-		'select_line',
-		'uppercase_selection',
-		'pick_color',
-		'copy_selected_path'
-	].map((action, i) => ({
-		action,
-		label: `S:${action} [x]`,
-		windows: `Win + ${i}`,
-		macos: action === 'select_line' ? null : { keys: `Ctrl + ${i}`, label: `M${i}` }
-	})),
-	hotstrings: {
-		chatgpt: { output: 'ChatGPT', category: 'c', color: '#aa0000' },
-		youtube: { output: 'YouTube', category: 'c', color: '#aa0000' },
-		'ecq★': { output: 'est-ce que', category: 'm', color: '#e53935' },
-		'(for all)★': { output: '∀', category: 'm', color: '#e53935' },
-		'< = >★': { output: '⇔', category: 'm', color: '#e53935' },
-		'pex★': { output: 'par exemple', category: 'm', color: '#e53935' }
-	}
+	shortcuts: shortcuts(),
+	hotstrings: hotstrings()
 });
 
 const timeline = () => ({
@@ -138,8 +152,8 @@ const clips = () => ({
 /** lib/data.ts and lib/motion.ts over fixed data. */
 function libraries(data = driverData(), line = timeline()) {
 	const stubs = {
-		'../../../_generated/driver-data.json': data,
-		'../../../catalog/common/timeline.json': line
+		[specifier('lib/data.ts', repoPaths.rel('video', '_generated/driver-data.json'))]: data,
+		[specifier('lib/data.ts', repoPaths.rel('video', 'catalog/common/timeline.json'))]: line
 	};
 	return { data: load('lib/data.ts', { stubs }), motion: load('lib/motion.ts') };
 }
@@ -178,4 +192,12 @@ const styles = {
 	NAME_GRADIENT_CLASS: 'gradient'
 };
 
-module.exports = { driverData, timeline, clips, libraries, sceneStubs, styles };
+module.exports = {
+	PUBLISHED_FOLDER,
+	driverData,
+	timeline,
+	clips,
+	libraries,
+	sceneStubs,
+	styles
+};

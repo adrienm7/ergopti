@@ -17,23 +17,17 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
-const { shared } = require('../lib/paths.cjs');
 const { withMutant } = require('./support/mutant-sandbox.cjs');
+const { CODE, NONCE, SOURCE } = require('./support/mutation-host-bridge.cjs');
+const { createSuite } = require('./support/mutation-suite.cjs');
 
-const SOURCE = path.join(shared('ui'), 'host_bridge.js');
-const CODE = fs.readFileSync(SOURCE, 'utf8');
 const LINUX_NAMES = ['changelog_bridge', 'dl_bridge', 'model_browser_bridge', 'hsPersonalInfo'];
-// The nonce of the injected random bytes 0, 1, … 17.
-const NONCE = '000102030405060708090a0b0c0d0e0f1011';
 const TOKEN = 'AZaz09+/AZaz09+/AZaz09+/';
 const TOKEN_2 = 'B'.repeat(24);
 
-const tests = [];
-const test = (name, fn) => tests.push([name, fn]);
+const { test, run } = createSuite('test-mutation-host-bridge-behaviour');
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 /** Loads the script with the given window globals and document. */
@@ -448,18 +442,4 @@ test('the script loads without a usable document', () => {
 	}
 });
 
-let failed = 0;
-for (const [name, fn] of tests) {
-	try {
-		fn();
-		console.log(`ok - ${name}`);
-	} catch (error) {
-		failed += 1;
-		console.error(`not ok - ${name}\n${error.stack}`);
-	}
-}
-if (failed) {
-	console.error(`FAIL test-mutation-host-bridge-behaviour (${failed} of ${tests.length})`);
-	process.exit(1);
-}
-console.log(`PASS test-mutation-host-bridge-behaviour (${tests.length} tests)`);
+run();

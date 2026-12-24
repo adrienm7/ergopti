@@ -22,13 +22,13 @@ const vm = require('node:vm');
 
 const { shared } = require('../lib/paths.cjs');
 const { withMutant } = require('./support/mutant-sandbox.cjs');
+const { createSuite } = require('./support/mutation-suite.cjs');
 
 const SOURCE = path.join(shared('ui'), 'transfer_progress.js');
 const CODE = fs.readFileSync(SOURCE, 'utf8');
 const NOW = 123456;
 
-const tests = [];
-const test = (name, fn) => tests.push([name, fn]);
+const { test, run } = createSuite('test-mutation-transfer-progress-behaviour');
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 /** Loads the meter; `formats` records each Intl request. */
@@ -231,18 +231,4 @@ test('without a time the clock is read', () => {
 	assert.equal(meter.sample(4000, null).speed, '2 kilobyte-per-second');
 });
 
-let failed = 0;
-for (const [name, fn] of tests) {
-	try {
-		fn();
-		console.log(`ok - ${name}`);
-	} catch (error) {
-		failed += 1;
-		console.error(`not ok - ${name}\n${error.stack}`);
-	}
-}
-if (failed) {
-	console.error(`FAIL test-mutation-transfer-progress-behaviour (${failed} of ${tests.length})`);
-	process.exit(1);
-}
-console.log(`PASS test-mutation-transfer-progress-behaviour (${tests.length} tests)`);
+run();

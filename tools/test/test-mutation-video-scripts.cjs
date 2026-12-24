@@ -5,103 +5,31 @@
  * MODULE: Video Render Script Tests
  * DESCRIPTION:
  * The flicker check, the film, GIF, poster and still renders, the repository
- * path lookup and the keyviz aliases of apps/video, over a recorded file
+ * path lookup and the keyviz aliases of the video app, over a recorded file
  * system, renderer and ffmpeg. Nothing is rendered or written.
  * ==============================================================================
  */
 
 'use strict';
-
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { fileURLToPath, pathToFileURL } = require('node:url');
+const repoPaths = require('../lib/repo-paths.cjs');
 const h = require('./support/video-harness.cjs');
-
-const VIDEO = '/r/video';
-const abs = (...parts) => `/r/${parts.join('/')}`;
-const SCRIPTS = 'scripts';
-
-/** What a script does to the outside world, in order. */
-function world({
-	argv = [],
-	platform = 'linux',
-	arch = 'x64',
-	installed = ['-gnu', ''],
-	files
-} = {}) {
-	const log = [];
-	const out = [];
-	const errors = [];
-	class Exit extends Error {}
-	const process = {
-		argv: ['node', 'script', ...argv],
-		platform,
-		arch,
-		execPath: '/bin/node',
-		exit: (code) => {
-			log.push(['exit', code]);
-			throw new Exit();
-		}
-	};
-	const console = { log: (m) => out.push(m), error: (m) => errors.push(m) };
-	const fs = {
-		existsSync: (file) => (files ? files(file) : true),
-		mkdirSync: (dir, o) => log.push(['mkdir', dir, o.recursive]),
-		renameSync: (a, b) => log.push(['rename', a, b]),
-		rmSync: (file, o) => log.push(['rm', file, o])
-	};
-	const nodeModule = {
-		createRequire: () => ({
-			resolve: (name) => {
-				log.push(['resolve', name]);
-				const suffix = name.replace(/^.*compositor-[a-z0-9]+-[a-z0-9]+/, '').split('/')[0];
-				if (!installed.includes(suffix)) throw new Error('not installed');
-				return `/nm/comp${suffix}/package.json`;
-			}
-		})
-	};
-	return { log, out, errors, process, console, fs, nodeModule, Exit };
-}
-
-/** The bundler and renderer, recording their options. */
-function remotionRender(w, { fail = false, duration = 100 } = {}) {
-	return {
-		'@remotion/bundler': {
-			bundle: async (options) => (w.log.push(['bundle', options]), '/tmp/bundle')
-		},
-		'@remotion/renderer': {
-			selectComposition: async (options) => {
-				w.log.push(['select', options]);
-				return { id: options.id, width: 1920, durationInFrames: duration };
-			},
-			renderMedia: async (options) => {
-				w.log.push(['media', options]);
-				if (fail) throw new Error('render failed');
-			},
-			renderStill: async (options) => {
-				w.log.push(['still', options]);
-				if (fail) throw new Error('render failed');
-			}
-		}
-	};
-}
-
-const webpack = () => 'webpack';
-const common = {
-	'./repo-paths.mjs': { repoPaths: { abs, manifest: 'PATHS' }, products: { manifest: 'PRODUCTS' } },
-	'./keyviz-webpack.mjs': { keyvizWebpack: webpack }
-};
-const bundled = [
-	'bundle',
-	{
-		entryPoint: `${VIDEO}/src/common/index.ts`,
-		publicDir: `${VIDEO}/public`,
-		webpackOverride: webpack
-	}
-];
-const CHECK = `${VIDEO}/src/common/scripts/check-flicker.mjs`;
-const CLEAN = ['rm', '/tmp/bundle', { recursive: true, force: true }];
-const gl = { gl: 'angle' };
+const gifCases = require('./support/video-gif-cases.cjs');
+const {
+	VIDEO,
+	abs,
+	SCRIPTS,
+	world,
+	remotionRender,
+	common,
+	bundled,
+	CHECK,
+	CLEAN,
+	gl,
+	pkg
+} = require('./support/video-script-world.cjs');
 
 // =====================================
 // ======= check-flicker.mjs ===========
@@ -207,7 +135,6 @@ function ffmpeg(options) {
 		w.log.filter(([what]) => what === 'resolve').map(([, name]) => name)
 	];
 }
-const pkg = (platform, suffix) => `@remotion/compositor-${platform}-x64${suffix}/package.json`;
 assert.deepEqual(ffmpeg({ installed: ['-musl'] }), [
 	'/nm/comp-musl/ffmpeg',
 	[pkg('linux', '-gnu'), pkg('linux', '-musl')]
@@ -306,145 +233,6 @@ async function renders() {
 	assert.ok(!flickering.w.log.some(([what]) => what === 'rename'));
 }
 
-// ===================================
-// ======= render-gifs.mjs ===========
-// ===================================
-
-const gifScenes = {
-	scenes: [
-		{ id: 'a', gif: true },
-		{ id: 'b', gif: false },
-		{ id: 'c', gif: true, gifFps: 8, gifColors: 96 }
-	]
-};
-
-async function renderGifs(argv, { size = 1024 * 1024, fail = false, ...options } = {}) {
-	const w = world({ argv, ...options });
-	const stubs = {
-		...common,
-		...remotionRender(w, { fail }),
-		'node:module': w.nodeModule,
-		'node:fs': {
-			...w.fs,
-			readFileSync: (file, encoding) => {
-				assert.deepEqual([file, encoding], [`${VIDEO}/catalog/common/timeline.json`, 'utf-8']);
-				return JSON.stringify(gifScenes);
-			},
-			statSync: (file) => (w.log.push(['stat', file]), { size })
-		},
-		'node:child_process': {
-			execFileSync: (bin, args, o) => void w.log.push(['exec', bin, args, o])
-		}
-	};
-	const run = h.load(`${SCRIPTS}/render-gifs.mjs`, {
-		stubs,
-		script: true,
-		globals: { process: w.process, console: w.console }
-	});
-	return { w, run };
-}
-
-async function gifs() {
-	const media = `${abs('site_media', 'ergopti_plus')}`;
-	const work = `${VIDEO}/out/gif-work`;
-	const { w, run } = await renderGifs([]);
-	await run;
-	/** The steps of one scene's GIF. */
-	const steps = (id, fps, colors) => [
-		['select', { serveUrl: '/tmp/bundle', id: `Scene-${id}`, chromiumOptions: gl }],
-		[
-			'media',
-			{
-				serveUrl: '/tmp/bundle',
-				composition: { id: `Scene-${id}`, width: 1920, durationInFrames: 100 },
-				codec: 'h264',
-				outputLocation: `${work}/${id}.mp4`,
-				scale: 800 / 1920,
-				crf: 12,
-				muted: true,
-				chromiumOptions: gl,
-				timeoutInMilliseconds: 60000
-			}
-		],
-		['exec', '/bin/node', [CHECK, `${work}/${id}.mp4`], { stdio: 'inherit' }],
-		[
-			'exec',
-			'/nm/comp-gnu/ffmpeg',
-			[
-				'-y',
-				'-loglevel',
-				'error',
-				'-i',
-				`${work}/${id}.mp4`,
-				'-r',
-				fps,
-				'-filter_complex',
-				`[0:v]split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
-				'-loop',
-				'0',
-				`${work}/${id}.gif`
-			],
-			undefined
-		],
-		['stat', `${work}/${id}.gif`],
-		['rename', `${work}/${id}.gif`, `${media}/${id}.gif`]
-	];
-	assert.deepEqual(
-		w.log.filter(([what]) => what !== 'resolve'),
-		[
-			['mkdir', media, true],
-			['mkdir', work, true],
-			bundled,
-			...steps('a', '12', 192),
-			...steps('c', '8', 96),
-			['rm', work, { recursive: true, force: true }],
-			CLEAN
-		]
-	);
-	assert.deepEqual(w.out, [`gifs: ${media}/a.gif 1.00 MB`, `gifs: ${media}/c.gif 1.00 MB`]);
-
-	const named = await renderGifs(['c']);
-	await named.run;
-	assert.deepEqual(named.w.out, [`gifs: ${media}/c.gif 1.00 MB`]);
-	for (const argv of [['b'], ['a', 'zz']]) {
-		const bad = await renderGifs(argv);
-		await assert.rejects(bad.run, { message: `Unknown or non-GIF scene in: ${argv.join(', ')}` });
-		assert.deepEqual(bad.w.log, []);
-	}
-	const limit = await renderGifs(['a'], { size: 3 * 1024 * 1024 });
-	await limit.run;
-	assert.deepEqual(limit.w.out, [`gifs: ${media}/a.gif 3.00 MB`]);
-	const heavy = await renderGifs(['a'], { size: 3 * 1024 * 1024 + 1 });
-	await assert.rejects(heavy.run, { message: 'a.gif is 3.00 MB, over the README budget' });
-	assert.ok(!heavy.w.log.some(([what]) => what === 'rename'));
-	assert.deepEqual(heavy.w.log.at(-1), CLEAN);
-
-	const mac = await renderGifs(['a'], { platform: 'darwin' });
-	await mac.run;
-	assert.ok(mac.w.log.some(([what, bin]) => what === 'exec' && bin === '/nm/comp/ffmpeg'));
-	const windows = await renderGifs(['a'], { platform: 'win32', installed: ['-msvc'] });
-	await windows.run;
-	assert.ok(windows.w.log.some(([, bin]) => bin === '/nm/comp-msvc/ffmpeg.exe'));
-	const musl = await renderGifs(['a'], { installed: ['-musl'] });
-	await musl.run;
-	assert.deepEqual(
-		musl.w.log.filter(([what]) => what === 'resolve').map(([, name]) => name),
-		[pkg('linux', '-gnu'), pkg('linux', '-musl')]
-	);
-	const partial = await renderGifs(['a'], {
-		installed: ['-gnu', '-musl'],
-		files: (f) => !f.includes('comp-gnu')
-	});
-	await partial.run;
-	assert.ok(partial.w.log.some(([, bin]) => bin === '/nm/comp-musl/ffmpeg'));
-	await assert.rejects((await renderGifs([], { platform: 'aix' })).run, {
-		message: 'No Remotion compositor for aix'
-	});
-	await assert.rejects((await renderGifs([], { installed: [] })).run, {
-		message: 'Remotion compositor ffmpeg not found; run npm install in video/'
-	});
-}
-
 // ======================================
 // ======= poster.mjs and stills.mjs ====
 // ======================================
@@ -455,7 +243,7 @@ async function stillScript(name, argv, { fail = false, duration } = {}) {
 		...common,
 		...remotionRender(w, { fail, duration }),
 		'node:fs': w.fs,
-		'../../../catalog/common/timeline.json': {
+		[h.specifier('scripts/poster.mjs', repoPaths.rel('video', 'catalog/common/timeline.json'))]: {
 			__esModule: true,
 			default: { scenes: [{ id: 'one' }, { id: 'two' }] }
 		}
@@ -544,7 +332,7 @@ async function stills() {
 // ======= repo-paths.mjs and keyviz-webpack.mjs ======
 // ====================================================
 
-const scriptFile = path.join(h.ROOT, 'apps/video/src/common/scripts/repo-paths.mjs');
+const scriptFile = repoPaths.abs('video', 'src', 'common', 'scripts', 'repo-paths.mjs');
 const levels = [];
 for (let dir = path.dirname(scriptFile); ; dir = path.dirname(dir)) {
 	levels.push(dir);
@@ -559,7 +347,7 @@ function repoPathsAt(root) {
 			h.load(`${SCRIPTS}/repo-paths.mjs`, {
 				stubs: {
 					'node:fs': {
-						existsSync: (f) => (asked.push(f), f === path.join(root ?? '?', 'manifest/paths.json'))
+						existsSync: (f) => (asked.push(f), f === path.join(root ?? '?', repoPaths.MANIFEST_REL))
 					},
 					'node:module': {
 						createRequire: (from) => (id) => `${from} ${id}`
@@ -577,7 +365,7 @@ for (const level of [0, 3, levels.length - 1]) {
 	assert.equal(found.asked.length, level + 1);
 }
 assert.throws(repoPathsAt(null).load, {
-	message: `No manifest/paths.json above ${scriptFile}.`
+	message: `No ${repoPaths.MANIFEST_REL} above ${scriptFile}.`
 });
 assert.equal(fileURLToPath(pathToFileURL(scriptFile)), scriptFile);
 
@@ -608,7 +396,7 @@ process.on('exit', () => {
 	if (!done) process.exitCode = 1;
 });
 renders()
-	.then(gifs)
+	.then(gifCases)
 	.then(stills)
 	.then(
 		() => {

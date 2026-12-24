@@ -93,7 +93,8 @@ async function variables(page = PAGE) {
 		'./driver-files.server.js': {
 			repoPaths: { abs: (key, file) => resolve(key === 'lab.ui' ? '/ui' : `/${key}`, file) },
 			readJson: (file) => {
-				assert.equal(file, '/ergoptia.shared/hotstrings/data/template_variables.json');
+				const shared = 'ergoptia.shared';
+				assert.equal(file, `/${shared}/hotstrings/data/template_variables.json`);
 				return structuredClone(registry);
 			},
 			readLocale: words

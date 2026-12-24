@@ -18,17 +18,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+const { loadWindowScript } = require('./support/mutation-ui-script.cjs');
 
-const paths = require('../lib/repo-paths.cjs');
-const { withMutant } = require('./support/mutant-sandbox.cjs');
-
-const SOURCE = path.join(paths.REPO_ROOT, paths.rel('lab.ui'), 'issue_link.js');
-const sandbox = withMutant({ window: {} });
-vm.runInContext(fs.readFileSync(SOURCE, 'utf8'), vm.createContext(sandbox), { filename: SOURCE });
-const { fitLines } = sandbox.window.ErgoptiIssueLink;
+const { fitLines } = loadWindowScript('issue_link.js').ErgoptiIssueLink;
 
 const MARKER = '[…]';
 const NOTE = 'The rest is in the saved file';
