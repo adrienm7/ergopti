@@ -224,6 +224,15 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 		assert.deepEqual(small, [], `${code}: targets below ${MINIMUM_PX} px`);
 	}
 
+	// (preview-context-keys) The preview types a magic key after the text typed before.
+	await page.click('#le-board [data-code="KeyE"]');
+	await page.selectOption('#le-kind', 'text');
+	await page.fill('#le-text', 'ea');
+	await page.click('#le-apply');
+	await page.focus('#le-preview-input');
+	for (const code of ['KeyL', 'KeyE', 'KeyL']) await page.keyboard.press(code);
+	assert.equal(await page.textContent('#le-preview-output'), '★eau');
+
 	// Saved through the layout source, and opened again.
 	const saved = await downloaded(page, () => page.click('#le-save'));
 	// smol-toml gives null-prototype tables: compared as plain JSON.

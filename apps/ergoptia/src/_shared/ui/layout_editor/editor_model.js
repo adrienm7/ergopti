@@ -700,8 +700,9 @@ var LayoutEditorModel = (function () {
 		return {
 			/** Whether the emulation owns this key (a custom modifier or a tap-hold). */
 			owns: (code) => session.model.modifierKeys.has(code) || session.model.tapHolds.has(code),
-			down(code, held, now) {
-				const result = LayoutSourceEmulation.press(session, code, builtins(held), now);
+			/** One press; `before` is the text typed so far, which a repeat or magic key reads. */
+			down(code, held, now, before) {
+				const result = LayoutSourceEmulation.press(session, code, builtins(held), now, before);
 				const out = entries(result.actions, held);
 				if (!result.consumed) out.push({ code, held: held.concat([...holding]) });
 				return out;
