@@ -298,6 +298,7 @@
 		inFlow,
 		em,
 		painted,
+		ground,
 		room,
 		ownLines,
 		lines,

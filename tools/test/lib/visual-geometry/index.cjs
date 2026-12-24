@@ -49,6 +49,14 @@ const LIMITS = Object.freeze({
 	HALF_FULL: 0.5,
 	/** Least empty height that shows as a hole. */
 	EMPTY_EM: 6,
+	/** Narrowest place where a lone part looks left behind at one side. */
+	WIDE_EM: 40,
+	/** Least share of that place left empty after it. */
+	LONE_SHARE: 0.4,
+	/** Least contrast of a button's fill with its ground that makes it a main action (WCAG 1.4.11). */
+	MAIN_CONTRAST: 3,
+	/** Lowest picture that is a drawing rather than an icon or a line. */
+	DRAWING_EM: 5,
 	/** Least room between a text and the side of the box around it. */
 	TEXT_ROOM_EM: 0.15,
 	/** A text of this many lines or more needs a column of NARROW_CHARACTERS. */
@@ -83,7 +91,9 @@ const RULES = Object.freeze([
 	'half-empty',
 	'orphan-card',
 	'figure-line',
-	'table-column'
+	'table-column',
+	'lone-group',
+	'idle-control'
 ]);
 
 const PAGE_FILES = Object.freeze([
@@ -95,6 +105,7 @@ const PAGE_FILES = Object.freeze([
 	'kinds',
 	'cards',
 	'tables',
+	'alone',
 	'report'
 ]);
 
