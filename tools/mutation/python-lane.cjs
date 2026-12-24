@@ -24,6 +24,7 @@
 const { createHash } = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const readline = require('node:readline');
 const { pythonExecutable } = require('../lib/python.cjs');
@@ -110,6 +111,10 @@ class PythonLane {
 		this.servers = new Map();
 		this.controls = new Map();
 		this.readers = new Set();
+		// Named after nothing: the code under test looks for its own name in paths.
+		this.temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'py-'));
+		this.end = () => this.dispose();
+		process.once('exit', this.end);
 	}
 
 	hashOf(file) {
@@ -124,9 +129,8 @@ class PythonLane {
 	server(worker, use) {
 		const name = `${use}-${worker}`;
 		if (!this.servers.has(name)) {
-			const temporary = path.join(this.base, `tmp-${name}`);
-			fs.mkdirSync(temporary);
-			const env = { TMPDIR: temporary };
+			const env = { TMPDIR: path.join(this.temporary, name) };
+			fs.mkdirSync(env.TMPDIR);
 			let { python } = this;
 			if (use === 'measure') {
 				const folder = path.join(this.base, `python-${worker}`);
@@ -244,8 +248,11 @@ class PythonLane {
 			if (unit === null || name === unit) this.readers.add(JSON.stringify([source, file, name]));
 	}
 
+	/** Ends the servers with the tests they run; also called when the process exits early. */
 	dispose() {
-		for (const { child } of this.servers.values()) child.kill('SIGKILL');
+		process.off('exit', this.end);
+		for (const { child } of this.servers.values()) child.kill('SIGTERM');
+		fs.rmSync(this.temporary, { recursive: true, force: true });
 	}
 }
 
