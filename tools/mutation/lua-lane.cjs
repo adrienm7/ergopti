@@ -33,7 +33,8 @@ const FIRST_FILES = 12;
 const COVERAGE_TIMEOUT_MS = 600000;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
-const MEMORY_KB = 4 * 1024 * 1024;
+// Endless allocation in several workers at once must not exhaust a 16 GB machine.
+const MEMORY_KB = 1536 * 1024;
 // A line inside a multi-line statement is executed at the statement's first line.
 const STATEMENT_LINES = 40;
 
