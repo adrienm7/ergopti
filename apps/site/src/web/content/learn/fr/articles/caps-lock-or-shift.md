@@ -82,4 +82,4 @@ Autre solution : écrire le mot en minuscules, puis changer la casse. La plupart
 
 Elle occupe l’une des meilleures places du clavier, juste à côté du Q, et elle n’écrit rien. Beaucoup la transforment en
 Ctrl, en Échap ou en Retour arrière, bien plus utiles au quotidien. Il s’agit d’un simple
-[changement de touche](term:key-remapping), sans acheter de clavier.
+[changement de touche](article:remap-caps-lock), sans acheter de clavier.

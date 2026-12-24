@@ -58,7 +58,7 @@ If you hesitate, start with Ctrl. It is useful in every program, and you feel th
 1. Install **PowerToys** from Microsoft and open it.
 2. Choose **Keyboard Manager** and turn it on.
 3. Click **Open editor**, then add a key: Caps Lock as the key to change, and Ctrl (Left) as what it should send.
-4. Save. It works at once, for as long as PowerToys is running.
+4. Save. It works at once, for as long as PowerToys is running. We tried it on Windows 11.
 
 Microsoft lists two limits. The change does not reach a program running as administrator unless PowerToys does too. And it advises
 against using it in games.

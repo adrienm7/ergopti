@@ -4,7 +4,7 @@ slug: use-the-mouse-from-the-keyboard
 locale: fr
 translates: none
 title: 'Utiliser la souris avec le clavier : déplacer, cliquer, défiler'
-summary: 'Windows, macOS et GNOME ont tous un réglage discret, les touches de la souris : le pavé numérique déplace le pointeur, et le 5 clique. C’est lent, mais précieux quand la souris ne répond plus. Pour tous les jours, Maj + F10 remplace le clic droit sous Windows, et un outil peut poser un clic ou un défilement sur une touche.'
+summary: 'Windows, macOS et GNOME ont tous un réglage discret, les touches de la souris : le pavé numérique déplace le pointeur, et le 5 clique. C’est lent, mais utile si la souris est en panne. Pour tous les jours, Maj + F10 remplace le clic droit sous Windows, et un outil peut poser un clic ou un défilement sur une touche.'
 description: 'Déplacer le pointeur, cliquer, faire un clic droit ou défiler avec le clavier seul, sous Windows, sur Mac et sous Linux : les réglages et les raccourcis.'
 sources:
   - title: Utiliser les touches de la souris pour déplacer le pointeur
@@ -57,8 +57,7 @@ Avec les **touches de la souris**, un réglage d’accessibilité présent sur c
 | Maintenir le bouton  | 0 (Windows et Mac)        | M                       |
 | Le relâcher          | le point (Windows et Mac) | le point                |
 
-Les lettres de la dernière colonne sont celles d’un clavier QWERTY, comme sur la page d’Apple. Un AZERTY les a aux mêmes places,
-sauf deux : la touche M du QWERTY y écrit une virgule, et celle du point y écrit deux-points. Sur Mac, le clavier n’écrit plus de texte tant que
+Les lettres de la dernière colonne sont celles d’un clavier QWERTY, comme sur la page d’Apple. Apple ne dit pas ce qu’il en est avec un AZERTY : un pavé numérique évite la question. Sur Mac, le clavier n’écrit plus de texte tant que
 ce réglage est actif : il faut penser à le couper.
 
 ## Comment faire un clic droit au clavier ?

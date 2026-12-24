@@ -73,5 +73,5 @@ You could also type the word in small letters, then change its case. Most word p
 ## What else could the Caps Lock key do?
 
 A great deal. It sits right beside A, under your little finger, and it types nothing. People often turn it into
-Ctrl, Escape or Backspace, which they need far more often. That is [remapping](term:key-remapping), and it needs no
-new keyboard.
+Ctrl, Escape or Backspace, which they need far more often. That is
+[remapping](article:remap-caps-lock), and it needs no new keyboard.

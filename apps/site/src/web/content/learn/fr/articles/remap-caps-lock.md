@@ -58,9 +58,9 @@ En cas d’hésitation, Ctrl est un bon début : il sert dans tous les logiciels
 
 1. Installer **PowerToys**, de Microsoft, puis l’ouvrir.
 2. Choisir **Keyboard Manager**, qui garde son nom anglais, puis l’activer.
-3. Cliquer sur **Ouvrir l’éditeur**, puis ajouter une touche : Verr. Maj comme touche à changer, et Ctrl gauche comme touche à
+3. Cliquer sur **Ouvrir l’éditeur**, puis sur **Nouveau** : Verr. Maj est la touche à changer, et Ctrl gauche la touche à
    envoyer.
-4. Enregistrer. Le changement est immédiat, et dure tant que PowerToys est ouvert.
+4. Enregistrer. Le changement est immédiat, et dure tant que PowerToys est ouvert. Nous l’avons essayé sous Windows 11.
 
 Microsoft signale deux limites. Le changement n’atteint pas un logiciel lancé en administrateur, sauf si PowerToys l’est aussi. Et
 l’outil est déconseillé pendant les jeux.
@@ -69,7 +69,7 @@ l’outil est déconseillé pendant les jeux.
 
 1. Ouvrir **Réglages Système > Clavier**.
 2. Cliquer sur **Raccourcis clavier**, puis sur **Touches de modification**.
-3. En face de Verrouillage Majuscule, choisir Contrôle, Échap ou Commande.
+3. En face de Verrouillage Majuscule, choisir la touche voulue, par exemple Contrôle, Commande ou Échap.
 
 Rien n’est à installer. La liste ne contient que les touches de modification et Échap : pour Retour arrière, il faut un autre outil.
 
