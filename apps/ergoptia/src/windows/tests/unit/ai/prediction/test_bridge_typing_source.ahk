@@ -98,6 +98,16 @@ _LBF_Stub(State, Names*) {
 	}
 }
 
+; Replaces one function that answers through a reference: a recording port would
+; keep the value and lose the variable. Port receives the function first.
+_LBF_StubDirect(State, Name, Port) {
+	Fn := %Name%
+	if Fn.HasOwnProp("Call")
+		throw Error("The bridge fixture cannot adopt another observer of " . Name . ".")
+	Fn.DefineProp("Call", {Call: Port})
+	State.Installed.Push(Fn)
+}
+
 ; Gives a replaced function its own body back before the case ends.
 _LBF_Unstub(State, Name) {
 	Fn := %Name%
