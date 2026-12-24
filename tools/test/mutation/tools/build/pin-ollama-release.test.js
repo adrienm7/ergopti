@@ -465,3 +465,17 @@ test('requiring the module runs no command', async () => {
 	await new Promise((resolve) => setImmediate(resolve));
 	assert.deepEqual([got.err, got.exits], [[], []]);
 });
+
+test('an archive of an unknown format is refused before it is opened', async () => {
+	const opened = [];
+	const tool = withFs({
+		createReadStream: (file, ...rest) => {
+			opened.push(file);
+			return fs.createReadStream(file, ...rest);
+		}
+	});
+	await assert.rejects(tool.measureArchive(path.join(BUILD, 'PKGBUILD'), 'x.tar'), {
+		message: 'No listing reader for x.tar.'
+	});
+	assert.deepEqual(opened, []);
+});
