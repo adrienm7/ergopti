@@ -24,7 +24,7 @@ local function warm(world, model, on_acquired)
 	return { world.api.warmup(model, on_acquired) }
 end
 
-helpers.describe("Ollama warmup", function()
+helpers.describe("Ollama warmup publication", function()
 	helpers.it("posts one token of work and publishes readiness once", function()
 		World.run(nil, function(world)
 			local acquired = World.recorder()
@@ -91,7 +91,9 @@ helpers.describe("Ollama warmup", function()
 				"a finished warmup is no pending one")
 		end)
 	end)
+end)
 
+helpers.describe("Ollama warmup endpoint checks", function()
 	helpers.it("stops reusing a pending warmup revoked while it was checked", function()
 		-- Which endpoint read or diagnostic revokes, and what then remains to send
 		local revocations = {
@@ -152,7 +154,9 @@ helpers.describe("Ollama warmup", function()
 			helpers.assert_eq({ warm(world, "phi"), #world.warmup.requests }, { { true, true }, 2 })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama warmup revocation", function()
 	helpers.it("sends nothing once revoked while the body was prepared", function()
 		local cases = {
 			{ "on_origin", function(world) world.api.reset_ready() end },
@@ -229,7 +233,9 @@ helpers.describe("Ollama warmup", function()
 			helpers.assert_eq(chained, { true, true }, "an acquisition observer may start the next one")
 		end)
 	end)
+end)
 
+helpers.describe("Ollama warmup acquisition observers", function()
 	helpers.it("applies an answer delivered inside the POST only once accepted", function()
 		World.run(nil, function(world)
 			local early
@@ -262,7 +268,9 @@ helpers.describe("Ollama warmup", function()
 			world.expect_logs({ "debug: Warming up", "error: Ollama warmup acquisition callback raised: " })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama warmup stale answers", function()
 	helpers.it("discards an answer that is no longer the current one", function()
 		local revocations = {
 			function(world) world.api.stop_warmup() end,
@@ -338,7 +346,9 @@ helpers.describe("Ollama warmup", function()
 			world.expect_logs({ "debug: stop_warmup() — gen bumped to 1, in-flight warmup invalidated." })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama warmup stop", function()
 	helpers.it("accepts only a settled or pending HTTP stop", function()
 		local cases = {
 			{ function() return false, "pending" end, true }, { function() return false, "busy" end, false },

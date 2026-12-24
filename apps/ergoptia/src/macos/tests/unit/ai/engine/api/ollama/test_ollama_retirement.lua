@@ -93,7 +93,9 @@ helpers.describe("Ollama owned server retirement", function()
 			helpers.assert_eq(world.api.stop_owned_server(), true)
 		end)
 	end)
+end)
 
+helpers.describe("Ollama awaited server retirement", function()
 	helpers.it("answers at once when nothing is left, and refuses without a receiver", function()
 		World.run(nil, function(world)
 			local settled = World.recorder()
@@ -227,7 +229,9 @@ helpers.describe("Ollama migration admission", function()
 			helpers.assert_eq({ world.api.startup_idle(), world.api.migration_idle() }, { false, false })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama migration admission after probes", function()
 	helpers.it("reads its own owners again after the foreign probes", function()
 		local acquisitions = {
 			function(world) world.api.ensure_running() end,

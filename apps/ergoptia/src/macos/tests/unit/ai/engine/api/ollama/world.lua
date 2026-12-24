@@ -226,9 +226,9 @@ end
 -- ========================
 -- ========================
 
---- Installs the scripted ports and loads a fresh API.
+--- Installs the scripted transport side: logger, timers, files, HTTP and daemon.
 --- @param world table
-local function install(world)
+local function install_transport(world)
 	local loaded = package.loaded
 	loaded["core.logger.engine.logger"] = new_logger(world)
 	helpers.provide_timings()
@@ -285,6 +285,12 @@ local function install(world)
 		if world.on_prepare then return world.on_prepare(daemon) end
 		return daemon, nil, nil
 	end }
+end
+
+--- Installs the scripted engine side: what the API reports to and reads from.
+--- @param world table
+local function install_engine(world)
+	local loaded = package.loaded
 	loaded["core.ui.engine.notifications"] = { notify = function(...)
 		world.notifications[#world.notifications + 1] = { ... }
 		if world.on_notify then world.on_notify() end
@@ -316,7 +322,14 @@ local function install(world)
 		world.daemon_exits = world.daemon_exits + 1
 		return world.recovery_result
 	end }
-	if world.configure then world.configure(loaded) end
+end
+
+--- Installs every scripted port and loads a fresh API.
+--- @param world table
+local function load_api(world)
+	install_transport(world)
+	install_engine(world)
+	if world.configure then world.configure(package.loaded) end
 	world.api = helpers.load_with_stubs(M.MODULE, { host = { uuid = function()
 		if world.on_uuid then world.on_uuid() end
 		return world.uuid
@@ -368,7 +381,7 @@ function M.run(options, body)
 			end
 		end
 
-		install(world)
+		load_api(world)
 		local outcome = table.pack(xpcall(body, debug.traceback, world))
 		for _, path in ipairs(world.payload_paths) do os.remove(path) end
 		if not outcome[1] then error(outcome[2], 0) end

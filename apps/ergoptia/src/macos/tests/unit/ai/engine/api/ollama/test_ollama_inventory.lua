@@ -110,7 +110,7 @@ end)
 -- ===================================
 -- ===================================
 
-helpers.describe("Ollama model listing", function()
+helpers.describe("Ollama model listing inventory", function()
 	helpers.it("knows a model only from an acknowledged listing", function()
 		World.run(nil, function(world)
 			helpers.assert_eq(world.api.local_model_installed("llama3"), nil)
@@ -181,7 +181,9 @@ helpers.describe("Ollama model listing", function()
 			world.expect_logs({ "error: model list is unavailable: HTTP nil (no body)" })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama model listing errors", function()
 	helpers.it("names the server's own error, bounded to 300 bytes", function()
 		local long = string.rep("e", 299) .. "xZ"
 		local cases = {
@@ -248,7 +250,9 @@ helpers.describe("Ollama model listing", function()
 			world.expect_logs({})
 		end)
 	end)
+end)
 
+helpers.describe("Ollama model listing refusals", function()
 	helpers.it("answers a listing the HTTP owner refused, once", function()
 		World.run(nil, function(world)
 			world.listing.on_send = function() return true, false end
@@ -306,7 +310,9 @@ helpers.describe("Ollama model listing", function()
 			world.expect_logs({ "debug: readable" })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama model listing endpoint fences", function()
 	-- The endpoint is read again at each fence: whichever read sees it move, the
 	-- waiter gets one refusal and nothing is described afterwards.
 	helpers.it("refuses once whichever fence sees the endpoint move", function()
@@ -350,7 +356,7 @@ end)
 -- =================================
 -- =================================
 
-helpers.describe("Ollama menu inventory", function()
+helpers.describe("Ollama menu inventory waiters", function()
 	helpers.it("shares one request between its waiters, in order", function()
 		World.run(nil, function(world)
 			local order = {}
@@ -428,7 +434,9 @@ helpers.describe("Ollama menu inventory", function()
 			helpers.assert_eq(#world.listing.requests, 0)
 		end)
 	end)
+end)
 
+helpers.describe("Ollama menu inventory failed reads", function()
 	helpers.it("gives every waiter the reason of a failed read", function()
 		World.run(nil, function(world)
 			local later = World.recorder()

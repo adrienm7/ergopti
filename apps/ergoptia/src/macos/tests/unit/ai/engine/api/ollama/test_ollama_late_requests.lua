@@ -95,7 +95,7 @@ end)
 -- ===========================
 -- ===========================
 
-helpers.describe("Ollama request outcomes", function()
+helpers.describe("Ollama request metrics", function()
 	helpers.it("answers and fails alike when the metrics engine cannot load", function()
 		World.run({ configure = function(loaded)
 			local saved = package.preload["metrics.engine"]
@@ -158,7 +158,9 @@ helpers.describe("Ollama request outcomes", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("Ollama request attempts and separators", function()
 	helpers.it("reads a separator inside a single answer as its text", function()
 		World.run(nil, function(world)
 			local parsed = {}

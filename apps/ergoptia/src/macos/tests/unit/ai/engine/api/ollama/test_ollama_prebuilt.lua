@@ -44,6 +44,39 @@ local function assert_refused(calls, reason, label)
 	helpers.assert_eq(calls.fail.calls[1][1], reason, label)
 end
 
+-- Each boundary hands control to a foreign owner once; what it revokes there
+-- must refuse the request before any later private byte or answer.
+local BOUNDARIES = { "on_encode", "on_now", "on_log" }
+
+local REVOCATIONS = {
+	endpoint = function(world) world.origin = OTHER_ORIGIN end,
+	inventory = function(world) world.api.forget_local_models() end,
+	successor = function(world) world.api.request_chat({ model = "x" }, print, print) end,
+	daemon = function(world) world.api.stop_owned_server() end,
+}
+
+--- Moves the endpoint at its nth read from now (0: at once) and counts what
+--- the request still does afterwards.
+--- @param world table
+--- @param fence number
+--- @return table seen { reached, work }: work counts later logs, clocks, decodes.
+local function move_endpoint(world, fence)
+	local seen = { reached = false, work = 0 }
+	local reads = 0
+	local function move()
+		seen.reached = true
+		world.origin = OTHER_ORIGIN
+	end
+	local function work() if seen.reached then seen.work = seen.work + 1 end end
+	world.on_log, world.on_now, world.on_decode = work, work, work
+	world.on_origin = function()
+		reads = reads + 1
+		if reads == fence then move() end
+	end
+	if fence == 0 then move() end
+	return seen
+end
+
 helpers.describe("Ollama prebuilt requests", function()
 	helpers.it("lists the models first, then posts the exact body to the same endpoint", function()
 		for method, label in pairs({ request_chat = "Agent", request_vision = "Vision" }) do
@@ -118,7 +151,9 @@ helpers.describe("Ollama prebuilt requests", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("Ollama prebuilt request admission", function()
 	helpers.it("forgets the inventory when the server no longer finds the model", function()
 		World.run(nil, function(world)
 			list(world)
@@ -171,16 +206,6 @@ helpers.describe("Ollama prebuilt requests", function()
 		end)
 	end)
 
-	-- Each boundary hands control to a foreign owner once; what it revokes there
-	-- must refuse the request before any later private byte or answer.
-	local BOUNDARIES = { "on_encode", "on_now", "on_log" }
-	local REVOCATIONS = {
-		endpoint = function(world) world.origin = OTHER_ORIGIN end,
-		inventory = function(world) world.api.forget_local_models() end,
-		successor = function(world) world.api.request_chat({ model = "x" }, print, print) end,
-		daemon = function(world) world.api.stop_owned_server() end,
-	}
-
 	helpers.it("posts nothing once revoked before the dispatch", function()
 		for _, boundary in ipairs(BOUNDARIES) do
 			for name, revoke in pairs(REVOCATIONS) do
@@ -205,7 +230,9 @@ helpers.describe("Ollama prebuilt requests", function()
 			end
 		end
 	end)
+end)
 
+helpers.describe("Ollama prebuilt request revocation", function()
 	helpers.it("refuses an unlisted request revoked during its listing", function()
 		for name, revoke in pairs(REVOCATIONS) do
 			for _, answer in ipairs({ World.tags("phi"), World.tags("other"), { status = 500 } }) do
@@ -282,7 +309,9 @@ helpers.describe("Ollama prebuilt requests", function()
 			world.expect_logs({ "error: Exception: " })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama prebuilt request fences", function()
 	helpers.it("posts once when its listing is answered twice", function()
 		World.run(nil, function(world)
 			local calls = chat(world)
@@ -303,28 +332,6 @@ helpers.describe("Ollama prebuilt requests", function()
 			world.expect_logs({ "debug: readable" })
 		end)
 	end)
-
-	--- Moves the endpoint at its nth read from now (0: at once) and counts what
-	--- the request still does afterwards.
-	--- @param world table
-	--- @param fence number
-	--- @return table seen { reached, work }: work counts later logs, clocks, decodes.
-	local function move_endpoint(world, fence)
-		local seen = { reached = false, work = 0 }
-		local reads = 0
-		local function move()
-			seen.reached = true
-			world.origin = OTHER_ORIGIN
-		end
-		local function work() if seen.reached then seen.work = seen.work + 1 end end
-		world.on_log, world.on_now, world.on_decode = work, work, work
-		world.on_origin = function()
-			reads = reads + 1
-			if reads == fence then move() end
-		end
-		if fence == 0 then move() end
-		return seen
-	end
 
 	helpers.it("does nothing more at whichever fence sees the endpoint move", function()
 		local phases = {

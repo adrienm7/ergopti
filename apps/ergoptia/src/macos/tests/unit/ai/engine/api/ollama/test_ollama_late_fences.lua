@@ -175,7 +175,9 @@ helpers.describe("Ollama endpoint moved at each read", function()
 			helpers.assert_eq({ #done.calls, done.calls[1][1], done.calls[1][2] }, { 1, false, STALE })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama retired endpoint reads", function()
 	helpers.it("reads no endpoint for a retired daemon or a replaced module", function()
 		World.run(nil, function(world)
 			refresh(world)
@@ -203,7 +205,7 @@ end)
 -- ===================================
 -- ===================================
 
-helpers.describe("Ollama listing identity", function()
+helpers.describe("Ollama listing read order", function()
 	helpers.it("never takes an older read for the current one", function()
 		-- A menu read and a request's read have two HTTP owners, so the older
 		-- answer still arrives after any mix of newer reads and forgets.
@@ -251,7 +253,9 @@ helpers.describe("Ollama listing identity", function()
 				"a failure delivered inside the request keeps its reason")
 		end)
 	end)
+end)
 
+helpers.describe("Ollama stale listing answers", function()
 	helpers.it("does not read the body of a stale answer", function()
 		World.run(nil, function(world)
 			local decoded, clocked = 0, 0
@@ -316,7 +320,9 @@ helpers.describe("Ollama listing identity", function()
 			world.expect_logs({ "debug: readable" })
 		end)
 	end)
+end)
 
+helpers.describe("Ollama forgotten listing", function()
 	helpers.it("prepares no post for an inventory forgotten during any check", function()
 		sweep_reads(2, false, function(nth)
 			local forgotten = false
