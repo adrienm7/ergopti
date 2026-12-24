@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4195,
-		"total": 18471,
+		"files": 4191,
+		"total": 18460,
 		"complex_function": 3172,
-		"dead_export": 873,
+		"dead_export": 862,
 		"long_function": 4941,
 		"duplicate_block": 3369,
 		"long_file": 5798,
@@ -481,9 +481,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/feature_notice.lua": {
-			"dead_export": 2
-		},
 		"apps/ergoptia/src/_shared/menu/engine/frames/magic_frame.lua": {
 			"complex_function": 2
 		},
@@ -495,7 +492,6 @@
 		},
 		"apps/ergoptia/src/_shared/menu/engine/item_ref.lua": {
 			"complex_function": 3,
-			"dead_export": 3,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/_shared/menu/engine/manifest_reader_core.lua": {
@@ -516,9 +512,6 @@
 		},
 		"apps/ergoptia/src/_shared/menu/engine/row_dialect.lua": {
 			"complex_function": 1
-		},
-		"apps/ergoptia/src/_shared/menu/engine/separators.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/_shared/menu/engine/wrap_mutation.lua": {
 			"complex_function": 1
@@ -5306,13 +5299,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tray/adapters/appindicator.lua": {
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 7,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/tray/adapters/menu.lua": {
-			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/tray/adapters/status_notifier_host.lua": {
 			"duplicate_block": 2
@@ -6136,9 +6125,6 @@
 		"apps/ergoptia/src/macos/menu/ui/builder/badge_measure.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/macos/menu/ui/builder/branch_rows.lua": {
-			"dead_export": 1
-		},
 		"apps/ergoptia/src/macos/menu/ui/builder/builder.lua": {
 			"complex_function": 6,
 			"import_cycle": 1,
@@ -6163,7 +6149,6 @@
 		},
 		"apps/ergoptia/src/macos/menu/ui/init.lua": {
 			"complex_function": 4,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 17,
 			"long_function": 3
