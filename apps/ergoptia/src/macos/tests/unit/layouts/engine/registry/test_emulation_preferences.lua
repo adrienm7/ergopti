@@ -143,6 +143,22 @@ local function writer_cases()
 		end)
 	end)
 
+	helpers.it("stops on a setting no preference key owns", function()
+		Scope.run(MODULE, { ["settings.engine.preferences.preferences"] = { flat_key_for = function() return nil end } },
+			function(preferences)
+				local ok, err = pcall(preferences.game_keys, {})
+				helpers.assert_eq(ok, false)
+				helpers.assert_contains(tostring(err), "no preference owner for layout.game_keys")
+			end)
+	end)
+
+	helpers.it("logs each saved change", function()
+		with_preferences(function(preferences, _, lines)
+			preferences.set_switch({}, function() return true end, KEY.LAYOUT_ERGOPTI_BASE, false)
+			helpers.assert_eq({ #lines, lines[1][1] }, { 1, "debug" })
+		end)
+	end)
+
 	helpers.it("refuses to write without a preference state or a way to save it", function()
 		with_preferences(function(preferences, _, lines)
 			local saves, state = 0, {}

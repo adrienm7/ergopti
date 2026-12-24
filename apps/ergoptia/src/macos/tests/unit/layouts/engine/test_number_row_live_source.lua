@@ -123,6 +123,7 @@ local function apply_cases()
 				helpers.assert_eq(seen[1], "ergol")
 				helpers.assert_true(seen[2] == rows and seen[3] == deps.build_deps, "the choice and the build's collaborators")
 				helpers.assert_eq(Scope.count(lines, "info"), case[3] and 1 or 0, "the field run counts one line per live apply")
+				if case[3] then helpers.assert_eq({ lines[1][4], lines[1][5] }, { "digits", "true" }, "with the choice applied") end
 			end)
 		end
 	end)
