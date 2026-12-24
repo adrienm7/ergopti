@@ -98,7 +98,9 @@ helpers.describe("MLX manager construction", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("MLX manager construction (required backend)", function()
 	helpers.it("cannot load without the MLX prediction backend: no manager starts servers nothing can query", function()
 		with_world(function(world)
 			package.loaded["ai.engine.api.mlx"] = nil
