@@ -2963,20 +2963,25 @@ function siteDeploymentProblems(source) {
 		same(pre.steps.length, 9, 'closed preflight steps');
 		same(deploy.steps.length, 8, 'closed publication steps');
 		// The producer's persisted plan says whether it tested its own site or
-		// reuses the site of the green run it names.
+		// reuses the site of the green run it names. download-artifact would match
+		// its name against the newest hundred artifacts only.
 		same(
 			pre.steps[2],
 			{
 				name: "Receive the producer's persisted plan",
-				uses: 'actions/download-artifact@v4',
-				with: {
-					pattern: 'ci-publication-plan-*',
-					'merge-multiple': true,
-					'run-id':
-						"${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}",
-					'github-token': '${{ github.token }}',
-					path: '${{ runner.temp }}/producer-plan'
-				}
+				env: {
+					GH_TOKEN: '${{ github.token }}',
+					PRODUCER_RUN_ID:
+						"${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}"
+				},
+				run: [
+					'set -euo pipefail',
+					'[[ "$PRODUCER_RUN_ID" =~ ^[1-9][0-9]*$ ]]',
+					'sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER_RUN_ID" --jq .head_sha)"',
+					'[[ "$sha" =~ ^[0-9a-f]{40}$ ]]',
+					'gh run download "$PRODUCER_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "ci-publication-plan-$sha-$PRODUCER_RUN_ID" --dir "$RUNNER_TEMP/producer-plan"',
+					''
+				].join('\n')
 			},
 			'producer plan receiving'
 		);

@@ -60,14 +60,20 @@ jobs:
 
       # The plan decides whether the producer tested its own site or reuses
       # the site of the green run it names (site-deploy-admission.cjs).
+      # Read with gh, which pages through the whole list: download-artifact
+      # matches a name against the newest hundred artifacts only, and the plan
+      # is the first of a run that keeps more (run 51574593557 kept 156, so its
+      # tested site could not be published).
       - name: Receive the producer's persisted plan
-        uses: actions/download-artifact@v4
-        with:
-          pattern: ci-publication-plan-*
-          merge-multiple: true
-          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/producer-plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$PRODUCER_RUN_ID" =~ ^[1-9][0-9]*$ ]]
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER_RUN_ID" --jq .head_sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          gh run download "$PRODUCER_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "ci-publication-plan-$sha-$PRODUCER_RUN_ID" --dir "$RUNNER_TEMP/producer-plan"
 
       - name: Admit exact completed producer
         id: admit
