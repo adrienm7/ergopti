@@ -112,7 +112,10 @@ try {
 	const lua = (result) => {
 		spawn = (command, args, options) => {
 			calls.push([command, args.at(-1), JSON.parse(options.input)]);
-			assert.ok(fs.existsSync(args[0]) && args[1] === shared(), 'the adapter and its shared tree');
+			assert.ok(
+				fs.statSync(args[0]).isFile() && args[1] === shared(),
+				'the adapter and its shared tree'
+			);
 			return { status: 0, stdout: '', stderr: '', ...result };
 		};
 	};
