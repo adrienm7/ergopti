@@ -95,6 +95,15 @@ function M.value_literal(value)
 	return Codec.encode_value_with_shapes(value, shape_receipt(value))
 end
 
+--- Whether a row still carries the very value it was prepared with. NaN is
+--- the one value that differs from itself, so it is recognized by that.
+--- @param value any Value the row carries now.
+--- @param prepared any Value recorded at preparation.
+--- @return boolean
+local function same_value(value, prepared)
+	return rawequal(value, prepared) or (value ~= value and prepared ~= prepared)
+end
+
 --- Validates this owner's exact row, source and still-unchanged desired value.
 --- Copying the exposed opaque token never authenticates a replacement row.
 function M.publication_literal(row, content)
@@ -103,7 +112,7 @@ function M.publication_literal(row, content)
 	assert(publication and row.source_shape == publication.token, "unowned TOML source-shape capability")
 	assert(content == publication.source, "TOML source-shape capability belongs to another source")
 	assert(row.section == publication.section and row.key == publication.key and row.delete == publication.delete
-		and rawequal(row.value, publication.value), "TOML source-shape row ownership changed")
+		and same_value(row.value, publication.value), "TOML source-shape row ownership changed")
 	local literal = not row.delete and M.value_literal(row.value) or nil
 	assert(literal == publication.literal, "TOML source-shape desired value changed after preparation")
 	return literal
