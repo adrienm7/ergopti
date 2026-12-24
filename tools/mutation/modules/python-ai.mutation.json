@@ -3,8 +3,13 @@
 	"targets": [
 		{
 			"lane": "python",
-			"mutate": ["{ai.package}/src/**/*.py", "!{ai.package}/src/**/test_*.py"],
-			"tests": ["{ai.package}/tests/**/python/**/test_*.py"]
+			"mutate": [
+				"{ai.package}/src/**/*.py",
+				"!{ai.package}/src/**/test_*.py"
+			],
+			"tests": [
+				"{ai.package}/tests/**/python/**/test_*.py"
+			]
 		},
 		{
 			"lane": "python",
@@ -21,9 +26,924 @@
 		},
 		{
 			"lane": "python",
-			"mutate": ["{ergoptia.macos}/apps/**/*.py"],
-			"tests": ["{ergoptia.macos}/tests/unit/apps/python/test_*.py"]
+			"mutate": [
+				"{ergoptia.macos}/apps/**/*.py"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/apps/python/test_*.py"
+			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+			"source": "if type(wire) is not bytes or not 0 < len(wire) <= self.maximum_bytes:",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A wire of zero or one byte can never be a valid envelope object, so it raises the same BootstrapRefusal('session') whether the length check or the parser refuses it."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+			"source": "if type(wire) is not bytes or not 0 < len(wire) <= self.maximum_bytes:",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A wire of zero or one byte can never be a valid envelope object, so it raises the same BootstrapRefusal('session') whether the length check or the parser refuses it."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+			"source": "payload = base64.b64decode(value[\"payload\"], validate=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "Lenient base64 decoding is followed by a canonical re-encoding comparison, so any input the strict decoder rejects is still refused with the same BootstrapRefusal('session')."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+			"source": "if not 0 < len(wire) <= self.maximum_bytes:",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wire is the canonical JSON of a dictionary with three keys, so its length is always far above one and both bounds admit exactly the same values."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+			"source": "if not 0 < len(wire) <= self.maximum_bytes:",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The wire is the canonical JSON of a dictionary with three keys, so its length is always far above one and both bounds admit exactly the same values."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+			"source": "if not 0 < len(wire) <= self.policy.maximum_bytes:",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wire is the canonical JSON of the captured dictionary with three keys, so its length is always far above one and both bounds admit exactly the same values."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_bootstrap.py",
+			"source": "if not 0 < len(wire) <= self.policy.maximum_bytes:",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The wire is the canonical JSON of the captured dictionary with three keys, so its length is always far above one and both bounds admit exactly the same values."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_daemon_authority.py",
+			"source": "ALIASES.decimal(listener[\"inode\"], 2**64 - 1, positive=True)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "RUNTIME.private_session already refuses a session inode of 2**64 or more and the listener inode must equal it, so any larger maximum here admits nothing new."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_daemon_authority.py",
+			"source": "ALIASES.decimal(listener[\"inode\"], 2**64 - 1, positive=True)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "RUNTIME.private_session already refuses a session inode of 2**64 or more and the listener inode must equal it, so any larger maximum here admits nothing new."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_daemon_authority.py",
+			"source": "ALIASES.decimal(listener[\"inode\"], 2**64 - 1, positive=True)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "RUNTIME.private_session already refuses a session inode of 2**64 or more and the listener inode must equal it, so any larger maximum here admits nothing new."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_hint.py",
+			"source": "if len(found) != 1 or len(found[0]) > 16 or re.fullmatch(r\"[1-9][0-9]*\", found[0]) is None:",
+			"original": "16",
+			"replacement": "17",
+			"reason": "Every canonical number of seventeen digits exceeds 9007199254740991, so it is refused by the value check with the same RuntimeRefusal('metadata')."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_operation_authority.py",
+			"source": "if not isinstance(data, bytes) or not 0 < len(data) <= MAXIMUM_BYTES:",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Empty bytes are not JSON, so the parser raises the same AuthorityRefusal that the length check raises."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_operation_authority.py",
+			"source": "self.data = os.read(self.descriptor, MAXIMUM_BYTES + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A file longer than the maximum is refused both by the size comparison with fstat and by the length bound whether one or two extra bytes are read, and shorter files read identically."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_pull.py",
+			"source": "or not set(value) <= {\"status\", \"digest\", \"total\", \"completed\", \"error\"}",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The only set the strict comparison newly rejects holds all five keys, which includes both status and error and is refused by the next clause with the same RuntimeRefusal."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_runtime.py",
+			"source": "or any(part in (\".\", \"..\") for part in PurePosixPath(name).parts)",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "PurePosixPath drops every '.' component from parts, and parts never holds an empty string, so neither tuple member can ever match."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_runtime.py",
+			"source": "and url.path.rsplit(\"/\", 1)[-1] == asset[\"filename\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The last element of rsplit is the text after the final slash for any maxsplit of one or more."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_ollama_sessions.py",
+			"source": "data = os.read(descriptor, MAXIMUM_SESSION_BYTES + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The descriptor was already refused if larger than the maximum, and a growth during the read makes the length differ from st_size with either request size."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_source_alias.py",
+			"source": "parent_key = \"ancestor-\" + str(index)",
+			"original": "\"ancestor-\"",
+			"replacement": "\"\"",
+			"reason": "The string only keys a private descriptor dictionary; the bare index cannot collide with the fixed names and no result, error or descriptor order depends on it."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_source_alias.py",
+			"source": "parent, parent_stat = self._open(parent_key, \"..\", parent=current, directory=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The path opened is '..', which is always a directory, so adding or omitting O_DIRECTORY cannot change the result."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_source_alias.py",
+			"source": "if os.pread(marker, len(self.marker_bytes) + 1, 0) != self.marker_bytes:",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The bytes read are compared for equality with the expected content, and reading one more byte of a longer file still yields an unequal value while shorter files read identically."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_source_alias.py",
+			"source": "chunk = os.pread(self._fds[key], 65536, offset)",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The loop hashes until an empty read, so the chunk size changes neither the digest nor the refusals."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_source_alias.py",
+			"source": "if vnode(os.stat(\"..\", dir_fd=self._fds[child], follow_symlinks=False)) != vnode(",
+			"original": "False",
+			"replacement": "True",
+			"reason": "The name looked up is '..', which is never a symbolic link, so following links or not returns the same status."
+		},
+		{
+			"file": "packages/services/ai/src/common/adapters/python/managed_source_alias.py",
+			"source": "if os.pread(self._fds[\"marker\"], len(self.marker_bytes) + 1, 0) != self.marker_bytes:",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The bytes read are compared for equality with the expected content, and reading one more byte of a longer file still yields an unequal value while shorter files read identically."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/ollama_daemon_authority.py",
+			"source": "\"ergopti_daemon_bound_sessions\",",
+			"original": "\"ergopti_daemon_bound_sessions\"",
+			"replacement": "\"\"",
+			"reason": "The module is loaded into a local of read_pair only for one integer constant, is never registered or returned, and its name reaches no result or error."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/source_alias_owner.py",
+			"source": "parent_key = \"ancestor-\" + str(index)",
+			"original": "\"ancestor-\"",
+			"replacement": "\"\"",
+			"reason": "The string only keys a private descriptor dictionary; the bare index cannot collide with the fixed names and no result, error or descriptor order depends on it."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/source_alias_owner.py",
+			"source": "self._open(parent_key, \"..\", parent=self._fds[key], directory=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The path opened is '..', which is always a directory, so adding or omitting O_DIRECTORY cannot change the result."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/source_alias_owner.py",
+			"source": "chunk = os.pread(image, 65536, offset)",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The loop hashes until an empty read, so the chunk size changes neither the digest nor the refusals."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/source_alias_owner.py",
+			"source": "if key not in self._fds:",
+			"original": "key not in self._fds",
+			"replacement": "False",
+			"reason": "_close is only called for the marker just verified by _same_name and for keys taken from the dictionary itself, so the guarded absent-key branch is unreachable."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/source_alias_owner.py",
+			"source": "os.pread(self._fds[\"marker\"], len(self._marker_written) + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The bytes read are compared for equality with the expected content, and reading one more byte of a longer file still yields an unequal value while shorter files read identically."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/suspended_image_owner.py",
+			"source": "or os.pread(self._file_fd, len(self._written) + 1, 0) != self._written",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The bytes read are compared for equality with the expected content, and reading one more byte of a longer file still yields an unequal value while shorter files read identically."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/suspended_image_owner.py",
+			"source": "if not 1 <= len(payload) <= 4096:",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The payload is a JSON object followed by a newline, at least three bytes, so a lower bound of one or two admits the same payloads."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/suspended_image_owner.py",
+			"source": "if not 1 <= len(payload) <= 4096:",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The surviving form is the lower bound: the payload is at least three bytes, so 1 < len and 1 <= len agree; the upper bound mutant is killed by the existing 4096-byte test."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/suspended_image_owner.py",
+			"source": "if self.image_ready or self._refused is not None or self._retired is not None:",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The survivor is the second 'or' (the first is killed): _refused and _retired are always None here because _parse refuses every line once either is set, so only image_ready matters."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/suspended_image_owner.py",
+			"source": "if self._retired is not None or self._refused is not None:",
+			"original": "self._retired is not None or self._refused is not None",
+			"replacement": "False",
+			"reason": "Dead code: _parse already raises ImageRefusal('protocol') at its top when _retired or _refused is set, and nothing sets either between that check and this one."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/suspended_image_owner.py",
+			"source": "if self._retired is not None or self._refused is not None:",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Dead code: _parse already raises ImageRefusal('protocol') at its top when _retired or _refused is set, and nothing sets either between that check and this one."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/suspended_image_owner.py",
+			"source": "raise ImageRefusal(\"protocol\")",
+			"original": "\"protocol\"",
+			"replacement": "\"\"",
+			"reason": "Dead code: this raise is unreachable because the identical check at the top of _parse refuses first."
+		},
+		{
+			"file": "packages/services/ai/src/macos/adapters/trusted_native_guardian.py",
+			"source": "if self._close_debt is None:",
+			"original": "self._close_debt is None",
+			"replacement": "True",
+			"reason": "close() clears _descriptor before the only os.close call, so this handler runs at most once per object and _close_debt is always None when it does."
+		},
+		{
+			"file": "packages/services/ai/src/macos/data/generate_models.py",
+			"source": "if total_p_count and total_p_count > 0:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The left operand of the `and` already rejects zero, the only value on which > 0 and >= 0 differ."
+		},
+		{
+			"file": "packages/services/ai/src/macos/data/generate_models.py",
+			"source": "if not params_str or params_str in (\"N/A\", \"0.0B\", \"0B\"):",
+			"original": "\"N/A\"",
+			"replacement": "\"\"",
+			"reason": "The string N/A that no longer short-circuits reduces to an empty string after the digit filter, float() raises ValueError and the function still returns None; the empty string is already rejected by `not params_str`."
+		},
+		{
+			"file": "packages/services/ai/src/macos/data/generate_models.py",
+			"source": "if not download_gb or download_gb <= 0:",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "`not download_gb` already returns for zero, the only value on which <= 0 and < 0 differ."
+		},
+		{
+			"file": "packages/services/ai/src/macos/data/generate_models.py",
+			"source": "if active_p in (\"N/A\", \"0.0B\", \"0B\"):",
+			"original": "\"N/A\"",
+			"replacement": "\"\"",
+			"reason": "active_p can only be N/A when extract_active_params handed total_p back, because its own matches start with a digit, so replacing it with total_p assigns the same value."
+		},
+		{
+			"file": "packages/services/ai/src/macos/data/generate_models.py",
+			"source": "with open(output_filepath, \"w\", encoding=\"utf-8\", newline=\"\\n\") as f:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "For a text file opened for writing, newline='' and newline='\\n' both write every line feed untranslated (documented behaviour of io.TextIOWrapper)."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/bootstrap/managed_network_check.py",
+			"source": "specification = importlib.util.spec_from_file_location(\"_ergopti_network_check\", BOOTSTRAP)",
+			"original": "\"_ergopti_network_check\"",
+			"replacement": "\"\"",
+			"reason": "The loaded module is never put in sys.modules and neither it nor the check reads its __name__, so the name given to the specification changes no output."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/bootstrap/managed_network_check.py",
+			"source": "raise ValueError(\"manifest too large\")",
+			"original": "\"manifest too large\"",
+			"replacement": "\"\"",
+			"reason": "The only caller, main_blob, catches the ValueError and reads nothing but its absent `reason` attribute, so the message is never printed or compared."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/bootstrap/managed_network_check.py",
+			"source": "match = re.fullmatch(r\"bytes 1-2/(\\*|[0-9]+)\", content_range or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty string nor the word mutated matches the Content-Range pattern, so match is None in both cases."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/bootstrap/managed_network_check.py",
+			"source": "total = match.group(1).lstrip(\"0\") if match else \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "total is only used behind `bool(match) and`, so its value when there is no match is never read."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "super().__init__(reason)",
+			"original": "super().__init__(reason)",
+			"replacement": "pass",
+			"reason": "BaseException.__new__ already stores the positional argument in args, and every construction passes reason positionally, so str() and args are unchanged without the __init__ call."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "if port is not None and not 1 <= port <= 65535:",
+			"original": "65535",
+			"replacement": "65536",
+			"reason": "urlsplit(...).port raises ValueError for any value above 65535 before this comparison, so no port of 65536 can reach it."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "\"_ergopti_bootstrap_identifiers\", IDENTIFIERS",
+			"original": "\"_ergopti_bootstrap_identifiers\"",
+			"replacement": "\"\"",
+			"reason": "The identifiers module is executed without being registered in sys.modules and never reads its own name, so the specification name changes nothing."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "\"_ergopti_bootstrap_proxy_policy\", PROXY_POLICY",
+			"original": "\"_ergopti_bootstrap_proxy_policy\"",
+			"replacement": "\"\"",
+			"reason": "The proxy policy module is executed without being registered in sys.modules and never reads its own name, so the specification name changes nothing."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "stream.flush()",
+			"original": "stream.flush()",
+			"replacement": "pass",
+			"reason": "_file_digest has just called stream.seek(0), which flushes a BufferedRandom write buffer, and only reads follow, so there is nothing left to flush before fsync."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "_remaining(deadline)",
+			"original": "_remaining(deadline)",
+			"replacement": "pass",
+			"reason": "The next statement after the file is closed calls _remaining(deadline) again on a monotonic clock, raising the same failure, and the finally block removes the file either way."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "received = transfer.held if transfer.status else transfer.received",
+			"original": "transfer.status",
+			"replacement": "False",
+			"reason": "A status is only recorded by _place before any byte of that attempt is written, when received still equals held, so both branches give the same number."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "if child.poll() is None:",
+			"original": "child.poll() is None",
+			"replacement": "True",
+			"reason": "Popen.kill does nothing on a child whose return code is already collected, so calling it unconditionally changes nothing."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "if child.stdout is not None:",
+			"original": "child.stdout is not None",
+			"replacement": "True",
+			"reason": "The child is always started with stdout=subprocess.PIPE, so child.stdout is never None."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "if set(selections) != {\"aarch64\", \"x86_64\"}:",
+			"original": "set(selections) != {\"aarch64\", \"x86_64\"}",
+			"replacement": "False",
+			"reason": "Dead code: the loop above accepts only aarch64 or x86_64 and refuses a repeat, and the document must hold exactly two downloads, so selections always holds both."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "raise BootstrapFailure(\"integrity\")",
+			"original": "\"integrity\"",
+			"replacement": "\"\"",
+			"reason": "Dead code: the raise is unreachable because the loop above accepts only aarch64 or x86_64 and refuses a repeat over exactly two downloads."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "filename = entry[\"url\"].rsplit(\"/\", 1)[-1].replace(\"%2B\", \"-\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "rsplit('/', 2)[-1] and rsplit('/', 1)[-1] both give the part after the last slash."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "filename = entry[\"url\"].rsplit(\"/\", 1)[-1].replace(\"%2B\", \"-\")",
+			"original": "-",
+			"replacement": "",
+			"reason": "The URL was already compared to a literal https address with slashes, so rsplit('/', 1) has two parts and index 1 is the last one."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "if re.fullmatch(r\"[a-zA-Z0-9_.-]+\", filename) is None:",
+			"original": "re.fullmatch(r\"[a-zA-Z0-9_.-]+\", filename) is None",
+			"replacement": "False",
+			"reason": "The URL was already compared to a fixed address whose last part is made of a validated patch number, an eight digit build and a known architecture, so the name always matches the pattern."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "filename = unquote(urlsplit(wheel[\"url\"]).path.rsplit(\"/\", 1)[-1])",
+			"original": "1",
+			"replacement": "2",
+			"reason": "rsplit('/', 2)[-1] and rsplit('/', 1)[-1] both give the part after the last slash (the neighbouring index mutant is killed by the tests)."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "requirement = Requirement(line.split(\" --hash=\", 1)[0].strip())",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Element 0 of split(separator, n) is the text before the first separator for every n of at least one."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "stage = getattr(failure, \"bootstrap_stage\", \"bootstrap\")",
+			"original": "\"bootstrap\"",
+			"replacement": "\"\"",
+			"reason": "An empty default stage is not in the closed stage set, so the report replaces it with 'bootstrap' exactly as before."
+		},
+		{
+			"file": "packages/services/ai/src/macos/engine/managed_bootstrap_http.py",
+			"source": "reason = failure.reason if hasattr(failure, \"reason\") else \"unavailable\"",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "An empty default is not in the closed reason set, so the next statement turns it back into 'unavailable'."
+		},
+		{
+			"file": "apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/extract_icon.py",
+			"source": "if best is None or r.pixelsWide() > best.pixelsWide():",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Choosing a later representation of the same width changes nothing, because only best.pixelsWide() is read afterwards."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/keylayout_extraction.py",
+			"source": "if not actions_body:",
+			"original": "not actions_body",
+			"replacement": "False",
+			"reason": "actions_body is a str; when it is empty the action-block regex finds nothing and the function returns the same action name one branch later."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if len(trigger) < 2:",
+			"original": "len(trigger) < 2",
+			"replacement": "False",
+			"reason": "A trigger shorter than two characters also fails the following len(trigger) == 2 test and reaches the same empty list."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if a.lower() != a.upper() and b.lower() != b.upper():",
+			"original": "a.lower() != a.upper() and b.lower() != b.upper()",
+			"replacement": "True",
+			"reason": "The mixed candidate only differs from the lower, upper and capitalised trigger when both letters are cased (checked over all cased pairs; an uncased character maps to itself), so the guard on one line and the list test on the next each reject exactly the same triggers."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if a.lower() != a.upper() and b.lower() != b.upper():",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The mixed candidate only differs from the lower, upper and capitalised trigger when both letters are cased (checked over all cased pairs; an uncased character maps to itself), so the guard on one line and the list test on the next each reject exactly the same triggers."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if mixed1 not in [",
+			"original": "mixed1 not in [\n                trigger.lower(),\n                trigger.upper(),\n                trigger.capitalize(),\n            ] and b not in [\" ?\", \" ;\", \" :\"]",
+			"replacement": "True",
+			"reason": "Once both letters are cased, the candidate is never the lower, upper or capitalised trigger (checked over all cased pairs), and b, a single character, is never one of the two-character strings, so the test is always true."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "] and b not in [\" ?\", \" ;\", \" :\"]:",
+			"original": "and",
+			"replacement": "or",
+			"reason": "b is a single character and the listed strings have two, so the right operand is always true, and the left one is always true after the cased-letters guard."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "] and b not in [\" ?\", \" ;\", \" :\"]:",
+			"original": "\" ?\"",
+			"replacement": "\"\"",
+			"reason": "b is exactly one character, so it equals neither the two-character string nor the empty string that replaces it."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "] and b not in [\" ?\", \" ;\", \" :\"]:",
+			"original": "\" ;\"",
+			"replacement": "\"\"",
+			"reason": "b is exactly one character, so it equals neither the two-character string nor the empty string that replaces it."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "] and b not in [\" ?\", \" ;\", \" :\"]:",
+			"original": "\" :\"",
+			"replacement": "\"\"",
+			"reason": "b is exactly one character, so it equals neither the two-character string nor the empty string that replaces it."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if lower_trigger not in seen_triggers:",
+			"original": "lower_trigger not in seen_triggers",
+			"replacement": "True",
+			"reason": "seen_triggers was created empty just above, so the membership test is always true."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if len(trigger) > 0:",
+			"original": "len(trigger) > 0",
+			"replacement": "True",
+			"reason": "With an empty trigger the title and upper forms are the already recorded empty string, so the block appends nothing."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if len(trigger) > 0:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With an empty trigger the title and upper forms are the already recorded empty string, so the block appends nothing."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if title_trigger == upper_trigger:",
+			"original": "title_trigger == upper_trigger",
+			"replacement": "False",
+			"reason": "The other branch handles the title form identically, and when title equals upper the upper form is then already recorded, so nothing more is appended."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "seen_triggers.add(title_trigger)",
+			"original": "seen_triggers.add(title_trigger)",
+			"replacement": "pass",
+			"reason": "No later candidate equals this one: the mixed form differs from title and upper, and every special variant holds one more non-breaking-space pair than any base variant, and no two substitutions yield the same text, so the recorded value can never be met again by a later membership test."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if upper_trigger not in seen_triggers:",
+			"original": "upper_trigger not in seen_triggers",
+			"replacement": "True",
+			"reason": "This branch runs only when title differs from upper, where upper also differs from the lowercase form, so upper_trigger is never already recorded."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "seen_triggers.add(upper_trigger)",
+			"original": "seen_triggers.add(upper_trigger)",
+			"replacement": "pass",
+			"reason": "No later candidate equals this one: the mixed form differs from title and upper, and every special variant holds one more non-breaking-space pair than any base variant, and no two substitutions yield the same text, so the recorded value can never be met again by a later membership test."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if mixed_trigger not in seen_triggers:",
+			"original": "mixed_trigger not in seen_triggers",
+			"replacement": "True",
+			"reason": "The mixed form differs from the lower, title and upper forms (checked over all cased pairs), so it is never already recorded."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "seen_triggers.add(mixed_trigger)",
+			"original": "seen_triggers.add(mixed_trigger)",
+			"replacement": "pass",
+			"reason": "No later candidate equals this one: the mixed form differs from title and upper, and every special variant holds one more non-breaking-space pair than any base variant, and no two substitutions yield the same text, so the recorded value can never be met again by a later membership test."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if special_trigger not in seen_triggers:",
+			"original": "special_trigger not in seen_triggers",
+			"replacement": "True",
+			"reason": "Every special variant holds one more non-breaking-space pair than any base variant, and no two substitutions yield the same text, so the recorded value can never be met again by a later membership test."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "alphabetic_chars = [c for c in test_trigger if c.isalpha()]",
+			"original": "c.isalpha()",
+			"replacement": "True",
+			"reason": "Every special variant contains a question mark or semicolon that is replaced by the letter A in test_trigger, so alphabetic_chars is never empty and filtering it differently leads to the same branch."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if alphabetic_chars:",
+			"original": "alphabetic_chars",
+			"replacement": "True",
+			"reason": "Every special variant contains a question mark or semicolon that is replaced by the letter A in test_trigger, so alphabetic_chars is never empty and filtering it differently leads to the same branch."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "title_trigger += c.lower() if c.isalpha() else c",
+			"original": "c.isalpha()",
+			"replacement": "True",
+			"reason": "Lowercasing a non-alphabetic character never creates a letter, question mark or semicolon, which are the only things the case pattern reads from title_trigger."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "special_replacement = replacement",
+			"original": "special_replacement = replacement",
+			"replacement": "pass",
+			"reason": "The line is unreachable: test_trigger always contains the letter A substituted for the special question mark or semicolon, so alphabetic_chars is never empty."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "seen_triggers.add(special_trigger)",
+			"original": "seen_triggers.add(special_trigger)",
+			"replacement": "pass",
+			"reason": "No later candidate equals this one: the mixed form differs from title and upper, and every special variant holds one more non-breaking-space pair than any base variant, and no two substitutions yield the same text, so the recorded value can never be met again by a later membership test."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if len(alphabetic_chars) == 1 and alphabetic_chars[0].isupper():",
+			"original": "len(alphabetic_chars) == 1 and alphabetic_chars[0].isupper()",
+			"replacement": "False",
+			"reason": "A single uppercase letter then fails the len > 1 test and matches the title-case branch, which returns the same capitalize() result."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if all_alphabetic_uppercase and len(alphabetic_chars) > 1:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A single uppercase letter has already returned above, and a single letter that is not uppercase fails the all-uppercase test, so length one never reaches this comparison with a true left side."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if len(triggers_to_add) > 1:",
+			"original": "len(triggers_to_add) > 1",
+			"replacement": "True",
+			"reason": "With exactly one trigger to add the counter is still 1, so the suffix is empty and the key name equals the one of the other branch."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "if len(triggers_to_add) > 1:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With exactly one trigger to add the counter is still 1, so the suffix is empty and the key name equals the one of the other branch."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "p + (e if i < len(entities) else \"\")",
+			"original": "i < len(entities)",
+			"replacement": "True",
+			"reason": "split and findall use the same pattern, so there is one more part than entities and the extra last item contributes an empty string in both versions: the padding is either never read or unescapes to itself."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "p + (e if i < len(entities) else \"\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "split and findall use the same pattern, so there is one more part than entities and the extra last item contributes an empty string in both versions: the padding is either never read or unescapes to itself."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "for i, (p, e) in enumerate(zip(escaped_parts, entities + [\"\"]))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "split and findall use the same pattern, so there is one more part than entities and the extra last item contributes an empty string in both versions: the padding is either never read or unescapes to itself."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "p + (unescape_entity(e) if i < len(entities) else \"\")",
+			"original": "i < len(entities)",
+			"replacement": "True",
+			"reason": "split and findall use the same pattern, so there is one more part than entities and the extra last item contributes an empty string in both versions: the padding is either never read or unescapes to itself."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "p + (unescape_entity(e) if i < len(entities) else \"\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "split and findall use the same pattern, so there is one more part than entities and the extra last item contributes an empty string in both versions: the padding is either never read or unescapes to itself."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/mappings_functions.py",
+			"source": "for i, (p, e) in enumerate(zip(parts, entities + [\"\"]))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "split and findall use the same pattern, so there is one more part than entities and the extra last item contributes an empty string in both versions: the padding is either never read or unescapes to itself."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/output_modification.py",
+			"source": "if value[i] == \"&\":",
+			"original": "value[i] == \"&\"",
+			"replacement": "True",
+			"reason": "For a character other than an ampersand the slice up to the next semicolon neither starts with the hex prefix nor is a known alias, so control falls through to the raw-character path."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/output_modification.py",
+			"source": "if semicolon_index != -1:",
+			"original": "semicolon_index != -1",
+			"replacement": "True",
+			"reason": "Without a semicolon the slice is empty and matches nothing, and the only index the sign mutant skips is the text '&;', which matches no entity either; both fall through to the raw character."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/output_modification.py",
+			"source": "if semicolon_index != -1:",
+			"original": "-",
+			"replacement": "",
+			"reason": "Without a semicolon the slice is empty and matches nothing, and the only index the sign mutant skips is the text '&;', which matches no entity either; both fall through to the raw character."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/output_modification.py",
+			"source": "if semicolon_index != -1:",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Without a semicolon the slice is empty and matches nothing, and the only index the sign mutant skips is the text '&;', which matches no entity either; both fall through to the raw character."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/rolls_mappings.py",
+			"source": "elif isinstance(value_obj, str):",
+			"original": "isinstance(value_obj, str)",
+			"replacement": "False",
+			"reason": "The following branch returns str(value_obj), which is the same object value for the plain str instances tomllib produces."
+		},
+		{
+			"file": "packages/layout/generator/src/common/utilities/rolls_mappings.py",
+			"source": "triggers_seen.add(trigger)",
+			"original": "triggers_seen.add(trigger)",
+			"replacement": "pass",
+			"reason": "The argument is a dict, so keys are unique and a remembered original spelling can never be looked up again; only the lowercase forms affect the warning."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "name: decode_entities(double if double or not single else single)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Each match of the attribute pattern fills at most one of the double and single groups, so 'or' and 'and' pick the same string for every reachable pair, the empty pair included."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "return keysym",
+			"original": "keysym",
+			"replacement": "None",
+			"reason": "Every state that dead_trigger can be asked about is a grid cell state, and _run_conversion computes all of them first and ignores the result; later calls return from the cache at the top of the method."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "shown = cell.text if cell.kind != \"none\" else \"\"",
+			"original": "cell.kind != \"none\"",
+			"replacement": "True",
+			"reason": "A cell of kind 'none' is only ever built without a text, so its text is already the empty string and showing it or a literal empty string writes the same comment."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "shown = cell.text if cell.kind != \"none\" else \"\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "A cell of kind 'none' is only ever built without a text, so its text is already the empty string and showing it or a literal empty string writes the same comment."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "if keysym not in seen:",
+			"original": "keysym not in seen",
+			"replacement": "True",
+			"reason": "_typed_texts feeds only compose(), where a repeated keysym builds the same sequence and is skipped by the emitted, explicit or chain-head test exactly as the first one decided, so duplicates write nothing."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "seen.add(keysym)",
+			"original": "seen.add(keysym)",
+			"replacement": "pass",
+			"reason": "Without the seen set the list only gains later duplicates of a keysym, which compose() skips through the same emitted, explicit and chain-head tests, so the written lines are unchanged."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "if state != \"none\":",
+			"original": "state != \"none\"",
+			"replacement": "True",
+			"reason": "The extra 'none' entry of the returned dictionary is never read, because compose() only looks up states taken from its outputs, which exclude 'none', and state_keysyms has no side effect by then."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "if state != \"none\":",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The extra 'none' entry of the returned dictionary is never read, because compose() only looks up states taken from its outputs, which exclude 'none', and state_keysyms has no side effect by then."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "target = min(index, first_extension.get(keys, index)) if keys else index",
+			"original": "keys",
+			"replacement": "True",
+			"reason": "For a line without a sequence keys is None, which is never a key of first_extension (all tuples), so get() returns index and the minimum equals index in both forms."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "order.append((target, 0 if target < index else 1, len(keys or ()), index))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The flag never decides the order: a line moved to a target is a strict prefix of the line at that target, so the length field already sorts it first, and moved lines all share one flag value."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "order.append((target, 0 if target < index else 1, len(keys or ()), index))",
+			"original": "target < index",
+			"replacement": "True",
+			"reason": "The flag never decides the order: a line moved to a target is a strict prefix of the line at that target, so the length field already sorts it first, and moved lines all share one flag value."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "order.append((target, 0 if target < index else 1, len(keys or ()), index))",
+			"original": "target < index",
+			"replacement": "False",
+			"reason": "The flag never decides the order: a line moved to a target is a strict prefix of the line at that target, so the length field already sorts it first, and moved lines all share one flag value."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "order.append((target, 0 if target < index else 1, len(keys or ()), index))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The flag never decides the order: a line moved to a target is a strict prefix of the line at that target, so the length field already sorts it first, and moved lines all share one flag value."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "order.append((target, 0 if target < index else 1, len(keys or ()), index))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The flag never decides the order: a line moved to a target is a strict prefix of the line at that target, so the length field already sorts it first, and moved lines all share one flag value."
+		},
+		{
+			"file": "packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py",
+			"source": "with open(path, \"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "When writing, open() translates no newline for newline='' exactly as for newline='\\n', so the written bytes are identical on every platform."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/generate_keylayouts.py",
+			"source": "match = re.search(r\"(v\\d+\\.\\d+\\.\\d+)\", version)",
+			"original": "match = re.search(r\"(v\\d+\\.\\d+\\.\\d+)\", version)",
+			"replacement": "pass",
+			"reason": "The same expression was already assigned to match earlier in the function from the same unchanged version, so skipping this assignment leaves an identical value."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/generate_keylayouts.py",
+			"source": "simple_version = match.group(1) if match else version",
+			"original": "simple_version = match.group(1) if match else version",
+			"replacement": "pass",
+			"reason": "simple_version was already assigned from the same unchanged version earlier in the function, so skipping this assignment leaves an identical value."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/generate_keylayouts.py",
+			"source": "if len(logo_paths) < len(keylayout_paths):",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "With equal lengths the first branch appends an empty list and the second is skipped, which leaves the same contents in a list that is always a fresh local copy."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/generate_keylayouts.py",
+			"source": "elif len(logo_paths) > len(keylayout_paths):",
+			"original": "len(logo_paths) > len(keylayout_paths)",
+			"replacement": "True",
+			"reason": "The branch is only reached when the logo list is not shorter, and slicing an equally long fresh list returns equal contents, so no caller can see the difference."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/generate_keylayouts.py",
+			"source": "elif len(logo_paths) > len(keylayout_paths):",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The branch is only reached when the logo list is not shorter, and slicing an equally long fresh list returns equal contents, so no caller can see the difference."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/keylayout_generation/bundle_creation.py",
+			"source": "resources_path.mkdir(parents=True, exist_ok=True)",
+			"original": "True",
+			"replacement": "False",
+			"reason": "The exist_ok flag cannot matter here: bundle_path is removed just before when it exists, so the Resources directory never exists when mkdir runs."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/keylayout_generation/bundle_creation.py",
+			"source": "variant = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The variant value is only compared with '++' and '+', and every other string takes the same default branch of generate_localizations."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/keylayout_generation/keylayout_correction.py",
+			"source": "if start < end and content.endswith(\"\\n\"):",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "When start equals end the loop condition end > start is already false, so entering the block changes nothing."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/keylayout_generation/keylayout_correction.py",
+			"source": "while end > start and content[end - 1].isspace():",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Inside the block a non-space character exists at or after start, so the loop never reaches start under '>='; under 'or' the negative indices walk back to the same last non-space character, giving the same slice."
+		},
+		{
+			"file": "packages/layout/generator/src/macos/keylayout_generation/keylayout_correction.py",
+			"source": "while end > start and content[end - 1].isspace():",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Inside the block a non-space character exists at or after start, so the loop never reaches start under '>='; under 'or' the negative indices walk back to the same last non-space character, giving the same slice."
+		}
+	]
 }
