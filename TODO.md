@@ -572,7 +572,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `npm run new:module` and the root npm workspaces. Done 2026-12-22: the content gate (`test-module-template.cjs`: pure `src/common/`,
       parity in `module.json` matching the folders, an index file per code folder, generated files in `_generated/` only),
       whose ledger `tools/test/module-template-ledger.json` lists what is left to fix, with a reason each, and only shrinks.
-      Left: emptying that ledger, the cases-replay gate, and requiring a `module.json` in every `packages/<group>/` child.
+      Done 2026-12-24: the cases-replay gate (`test-corpus-replayed.cjs`): each of the 405 shared tables is read by a
+      check and replayed on every OS, or `corpus-replay-ledger.json` says why not. Left: emptying both ledgers (in the
+      second, 5 tables to replay and 12 to decide), and requiring a `module.json` in every `packages/<group>/` child.
 - [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
