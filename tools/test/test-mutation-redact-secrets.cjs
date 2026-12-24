@@ -148,7 +148,8 @@ assert.throws(
 
 sweepsClass(
 	rules(),
-	[...ALNUM, ...'._~%+:=!*-'],
+	// Any character but the ones that end the authority part of a URL.
+	ASCII.filter((ch) => !' \t\n\v\f\r"/\\?#'.includes(ch)),
 	(ch) => `x://ab${ch}cd@h`,
 	'x://<secret>@h',
 	'the characters of a URL credential'
@@ -225,7 +226,7 @@ redacts(keyed, [
 	['key abcdef', 'key abcdef'],
 	['key\n=abcdef', 'key\n=abcdef'],
 	['akey=abcdef', 'akey=abcdef'],
-	['_key=abcdef', '_key=abcdef'],
+	['_key=abcdef', '_key=<secret>'],
 	['keys=abcdef', 'keys=abcdef'],
 	['key_=abcdef', 'key_=abcdef'],
 	['-key=abcdef', '-key=<secret>'],
