@@ -56,7 +56,8 @@
 	let listening = null;
 
 	const send = (message) => post({ session: state.session, ...message });
-	const announce = (text) => {
+	const announce = (text, shown = true) => {
+		$('status').classList.toggle('status-said', !shown);
 		$('status').textContent = text;
 	};
 
@@ -266,7 +267,10 @@
 	function choose(code, held) {
 		chosen.name = Keys.nameOf(code, Keys.isModifier(code) ? [] : held);
 		draw();
-		announce(`${nameWords(chosen.name)}, ${settingWords(Keys.settingOf(current(), chosen.name))}`);
+		announce(
+			`${nameWords(chosen.name)}, ${settingWords(Keys.settingOf(current(), chosen.name))}`,
+			false
+		);
 	}
 
 	function listen(on) {

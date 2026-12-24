@@ -22,6 +22,7 @@
 local M = {}
 
 local EditorSession = require("core.ui.engine.editor_session")
+local Json = require("core.text.engine.json")
 local Keyboards = require("tap_hold.engine.keyboards")
 local TableUtil = require("core.text.engine.table_util")
 
@@ -94,6 +95,7 @@ local function listed_keyboard(self, id, keyboard, connected)
 		local action = keyboard.chords[name]
 		row.chords[#row.chords + 1] = { name = name, action = action, label = self.ports.label(action) }
 	end
+	row.keys, row.chords = Json.array(row.keys), Json.array(row.chords)
 	return row
 end
 
@@ -102,7 +104,8 @@ local function stored(self)
 	return Keyboards.read(self.ports.read(), function(value) return type(value) == "table" end, function() end) or {}
 end
 
---- The state the page receives.
+--- The state the page receives. Its lists are declared as lists: an empty Lua table is
+--- written `{}`, which the page cannot go through (keyboards-editor-empty-lists).
 --- @param notice string|nil "saved", or the last part of a refusal's locale key.
 --- @return table state
 function Session:state(notice)
@@ -114,8 +117,8 @@ function Session:state(notice)
 	local rows = {}
 	for _, id in ipairs(TableUtil.sorted_keys(listed)) do rows[#rows + 1] = listed_keyboard(self, id, listed[id], connected) end
 	local layout, levels = self.ports.layout()
-	return { session = self.token, platform = self.ports.platform, keyboards = rows, connected = others,
-		holds = self.ports.holds(), layout = layout, levels = levels, notice = notice }
+	return { session = self.token, platform = self.ports.platform, keyboards = Json.array(rows), connected = Json.array(others),
+		holds = Json.array(self.ports.holds()), layout = layout, levels = levels, notice = notice }
 end
 
 
