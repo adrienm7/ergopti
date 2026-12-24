@@ -207,7 +207,7 @@ function fromKlc(bytes, options = {}) {
 				if (cells.length > model.columns.length)
 					throw new KlcError('more cells than shift states', number);
 				while (cells.length < model.columns.length) cells.push(null);
-				const key = { vk, attributes: attr, cells, sc };
+				const key = { vk, attributes: attr, cells, sc, line: number };
 				model.keys.push(key);
 				sgFor = cap === 'SGCap' ? key : null;
 				return;
@@ -267,7 +267,8 @@ function fromKlc(bytes, options = {}) {
 	}
 	model.keys.forEach((key) => {
 		key.cells.forEach((cell) => {
-			if (cell && cell.ligature === null) throw new KlcError(`%% cell without a LIGATURE row`, 0);
+			if (cell && cell.ligature === null)
+				throw new KlcError('%% cell without a LIGATURE row', key.line);
 		});
 	});
 	// The LAYOUT section moves character keys between scan codes.
@@ -277,7 +278,10 @@ function fromKlc(bytes, options = {}) {
 		.filter((key) => !(C.DEFAULT_SCANCODES[key.sc] & C.SC_FLAGS.NUMPAD))
 		.filter((key) => (C.DEFAULT_SCANCODES[key.sc] & 0xff) !== key.vk)
 		.map((key) => ({ sc: key.sc, vk: key.vk }));
-	model.keys.forEach((key) => delete key.sc);
+	model.keys.forEach((key) => {
+		delete key.sc;
+		delete key.line;
+	});
 	if (options.dll_name) model.dll_name = options.dll_name;
 	model.flags = attributes !== null ? attributes : model.columns.includes(6) ? ['altgr'] : [];
 	return Model.check(model);

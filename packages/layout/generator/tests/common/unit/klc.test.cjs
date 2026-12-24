@@ -486,12 +486,9 @@ test('a LIGATURE row needs a key name, an integer column and code units', () => 
 	bad('A\t0\t0061\tb', 'not a code unit: b');
 });
 
-test('a %% cell without a LIGATURE row is refused', () => {
-	assert.throws(() => read({ layout: ['1e\tA\t0\ta\t%%'] }), {
-		name: 'KlcError',
-		code: 'klc_invalid',
-		reason: '%% cell without a LIGATURE row'
-	});
+test('a %% cell without a LIGATURE row is refused at its row', () => {
+	const row = '1e\tA\t0\ta\t%%';
+	refused(klcLines({ layout: ['1f\tS\t0\ts', row] }), row, '%% cell without a LIGATURE row');
 });
 
 // ===================================
