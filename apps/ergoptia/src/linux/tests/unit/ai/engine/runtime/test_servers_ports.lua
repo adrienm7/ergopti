@@ -274,7 +274,7 @@ helpers.describe("Local server native readers", function()
 			assert(uv.fs_rmdir(root))
 			local listing, cause = Ports._list_proc()
 			helpers.assert_nil(listing)
-			helpers.assert_contains(cause, "/proc is unreadable: ENOENT")
+			helpers.assert_eq(cause:sub(1, 27), "/proc is unreadable: ENOENT")
 			local real = package.loaded.luv
 			package.loaded.luv = {}
 			listing, cause = Ports._list_proc()
@@ -530,15 +530,17 @@ helpers.describe("Owned local server scan children", function()
 				else answer = scope:run("ss", {}, { timeout_ms = 1 }, function() end) end
 				helpers.assert_eq(answer, false, "an uncertain child answers nothing")
 			end)
-			run(function(Ports, world)
-				local built = child()
-				local scope = begin(kind, Ports, world, function() return built end)
-				built = child({ started = false, on_settled = "absent" })
-				local answer
-				if kind == "timer" then answer = scope:defer(function() end, function() end)
-				else answer = scope:run("ss", {}, { timeout_ms = 1 }, function() end) end
-				helpers.assert_eq(answer, false)
-			end)
+			for _, observe in ipairs({ "absent", function() return false end }) do
+				run(function(Ports, world)
+					local built = child()
+					local scope = begin(kind, Ports, world, function() return built end)
+					built = child({ started = false, on_settled = observe })
+					local answer
+					if kind == "timer" then answer = scope:defer(function() end, function() end)
+					else answer = scope:run("ss", {}, { timeout_ms = 1 }, function() end) end
+					helpers.assert_eq(answer, false)
+				end)
+			end
 		end)
 
 		helpers.it("a refused and closed " .. kind .. " child is no reading, without cancelling the scan", function()
@@ -578,6 +580,8 @@ helpers.describe("Owned local server scan children", function()
 					helpers.assert_eq(scope:is_settled(), false)
 					built.closed = true
 					helpers.assert_eq(scope:is_settled(), true, "its close is still a certain acknowledgement")
+					helpers.assert_eq(scope:cancel(), true, "a later cancellation reports it")
+					helpers.assert_eq(built.cancels, 2)
 				end)
 			end
 		end)
@@ -619,7 +623,32 @@ helpers.describe("Owned local server scan children", function()
 				helpers.assert_eq(scope:is_settled(), true)
 			end)
 		end)
+
+		helpers.it("a " .. kind .. " callback after the consent is withdrawn cancels the scan", function()
+			run(function(Ports, world)
+				local allowed, built = true, child()
+				local scope, starts, calls = begin(kind, Ports, world, function() return built end, function() return allowed end)
+				allowed = false
+				starts[1][kind == "process" and 4 or 2]({ exit_code = 0 })
+				helpers.assert_eq(scope:is_cancelled(), true)
+				helpers.assert_eq(built.cancels, 1)
+				helpers.assert_eq(#calls, 0)
+			end)
+		end)
 	end
+
+	helpers.it("the owner names of one scan never repeat, whatever the collector freed", function()
+		run(function(Ports, world)
+			local _, starts = begin("process", Ports, world, function() collectgarbage(); return child() end)
+			for _ = 1, 40 do world.ports.list_all_listeners(function() end) end
+			local seen = {}
+			for index, start in ipairs(starts) do
+				helpers.assert_nil(seen[start[3].owner], "child " .. index)
+				seen[start[3].owner] = true
+			end
+			helpers.assert_eq(#starts, 41)
+		end)
+	end)
 
 	helpers.it("a started process that carries an error waits for its close as a refused one", function()
 		run(function(Ports, world)
@@ -630,7 +659,7 @@ helpers.describe("Owned local server scan children", function()
 			built.closed = true
 			built.observer()
 			helpers.assert_eq(#calls, 1)
-			helpers.assert_eq(world.logged("warn", "native process dispatch refused"), 1)
+			helpers.assert_eq(world.logged("warn", "ss failed (native process dispatch refused)"), 1)
 		end)
 	end)
 

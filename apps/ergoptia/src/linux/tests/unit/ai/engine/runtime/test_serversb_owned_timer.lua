@@ -230,3 +230,59 @@ helpers.describe("Owned timer: close receipts", function()
 		helpers.assert_eq(w.closes, 1)
 	end)
 end)
+
+helpers.describe("Owned timer: acquisition and delivery", function()
+	for _, case in ipairs({ { "a raising creation", function() error("loop closed") end },
+		{ "a creation that returns no handle", function() return nil, "ENOMEM" end } }) do
+		helpers.it("serversb-timer: " .. case[1] .. " never arms", function()
+			local w = world()
+			w.native.new_timer = case[2]
+			local op = w:after(10)
+			helpers.assert_eq(op.started, false)
+			helpers.assert_eq(w.delay, nil)
+			helpers.assert_eq(w.closes, 0)
+		end)
+	end
+
+	helpers.it("serversb-timer: a started timer delivers nothing before its native callback", function()
+		local w = world()
+		w:after(10)
+		helpers.assert_eq(w.fired, 0)
+		helpers.assert_eq(w.closes, 0)
+		w.fire()
+		helpers.assert_eq(w.fired, 1)
+	end)
+
+	helpers.it("serversb-timer: a callback raised inside a refused arm is never delivered", function()
+		local w = world()
+		w.arm.start = function(_, _, _, _, callback) callback(); return false end
+		local op = w:after(10)
+		helpers.assert_eq(w.fired, 0)
+		helpers.assert_eq(op.started, false)
+	end)
+
+	helpers.it("serversb-timer: a callback raised inside the arm waits for the start receipt", function()
+		local w = world()
+		local delivered_inside, returned = nil, false
+		w.arm.start = function(_, _, _, _, callback)
+			callback()
+			delivered_inside = w.fired
+			returned = true
+			return 0
+		end
+		w:after(10)
+		helpers.assert_eq(delivered_inside, 0)
+		helpers.assert_eq(returned, true)
+		helpers.assert_eq(w.fired, 1)
+		helpers.assert_eq(w.closes, 1)
+	end)
+
+	helpers.it("serversb-timer: a second delivery is ignored while the close is still refused", function()
+		local w = world()
+		w:after(10)
+		w.close_error = "EBUSY"
+		w.fire()
+		w.fire()
+		helpers.assert_eq(w.fired, 1)
+	end)
+end)
