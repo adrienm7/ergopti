@@ -211,10 +211,9 @@
 
 	/**
 	 * The card that compares the optimized layout with the library: the
-	 * verdict in words, the best-scoring existing layout with a gauge of how
-	 * alike it is, and the most alike layouts as bars, each with its score
+	 * verdict in words, the best-scoring existing layout with its score, and the most alike layouts as bars, each with its score
 	 * gap and its buttons to open it in « Comparer » or « Éditer ». Every
-	 * visual repeats its number in text (the bars and the gauge are hidden
+	 * visual repeats its number in text (the bars are hidden
 	 * from assistive technology, their text is not).
 	 * @param {Document} doc - The document that makes the nodes.
 	 * @param {object} summary - LAYOUT_OPTIMIZER_RUNNER.librarySummary().
@@ -282,10 +281,13 @@
 			}
 			return row;
 		};
-		const facts = (entry) => {
+		const facts = (entry, scored) => {
 			const list = el('ul', 'lo-library-facts');
+			if (!scored)
+				list.append(
+					el('li', '', t('layout_optimizer.library.score', { score: number(entry.mark, 2) }))
+				);
 			list.append(
-				el('li', '', t('layout_optimizer.library.score', { score: number(entry.mark, 2) })),
 				el(
 					'li',
 					'',
@@ -306,23 +308,25 @@
 			return list;
 		};
 
-		// The best-scoring existing layout: a gauge of how alike it is.
+		// The best-scoring existing layout: its score first, how alike it is after.
 		const bestBox = el('section', 'lo-library-best');
 		const alike = best.similarity.weighted.sameKey;
-		const gauge = el('div', 'lo-gauge');
-		gauge.style.setProperty('--lo-gauge', String(Math.max(0, Math.min(100, alike))));
-		gauge.setAttribute('aria-hidden', 'true');
-		gauge.append(el('span', 'lo-gauge-value', percent(alike)));
+		const score = el('p', 'lo-library-score');
+		score.append(
+			el('strong', '', number(best.mark, 1)),
+			' ',
+			el('small', '', t('layout_analysis.table.score'))
+		);
 		const bestText = el('div', 'lo-library-best-text');
 		bestText.append(
 			el('p', 'lo-library-kicker', t('layout_optimizer.library.best_title')),
 			el('h4', 'lo-library-name', best.name),
 			el('p', 'lo-library-alike', t('layout_optimizer.library.alike', { value: percent(alike) })),
 			gapChip(best),
-			facts(best),
+			facts(best, true),
 			buttons(best)
 		);
-		bestBox.append(gauge, bestText);
+		bestBox.append(score, bestText);
 		box.push(bestBox);
 
 		// The most alike layouts: a bar each, same key over same finger and row.
@@ -735,6 +739,7 @@
 		function sayHanded() {
 			setStatus(t(`${PREFIX}start.handed`, { name: state.handedName }));
 			$('lo-status').dataset.handed = 'true';
+			root.querySelector('.lo-launch').classList.add('is-ready');
 		}
 
 		/**
@@ -776,7 +781,8 @@
 			const kept = select.value || O.DEFAULT_METHOD;
 			select.replaceChildren(
 				...O.METHODS.map((id) => {
-					const name = t(`${PREFIX}method.${id}.label`);
+					// What it is good for; its technical name is in its « i ».
+					const name = t(`${PREFIX}method.${id}.plain`);
 					const option = el(
 						'option',
 						'',
@@ -802,7 +808,7 @@
 			why.id = 'lo-method-info';
 			const old = $('lo-method-info');
 			if (old) old.replaceWith(why);
-			else $('lo-method').after(why);
+			else root.querySelector('label[for="lo-method"]').after(why);
 		}
 
 		function fillSwitches() {
@@ -950,7 +956,7 @@
 					label.append(
 						input,
 						document.createTextNode(
-							t(`${PREFIX}change.preset.${id}`, { weight: pointsPer(CHANGE.presets[id]) })
+							t(`${PREFIX}change.preset.${id}`, { weight: number(CHANGE.presets[id], 1) })
 						)
 					);
 					return label;
@@ -959,10 +965,7 @@
 			syncChange();
 		}
 
-		/** A change weight in words: its number and the points unit, tied by a no-break space. */
-		const pointsPer = (weight) => withUnit(number(weight, 1), t('layout_analysis.unit.points'));
-
-		/** The change weight the slider holds: score points per % of the characters moved. */
+		/** The change weight the slider holds: a cost per % of the characters moved, on the engine's own scale. */
 		function changeWeight() {
 			const value = Number($('lo-change-weight').value);
 			if (!(Number.isFinite(value) && value >= 0 && value <= CHANGE.maxWeight))
@@ -976,7 +979,7 @@
 		 */
 		function syncChange() {
 			const weight = changeWeight();
-			const text = t(`${PREFIX}change.weight_value`, { weight: pointsPer(weight) });
+			const text = t(`${PREFIX}change.weight_value`, { weight: number(weight, 1) });
 			$('lo-change-weight-value').value = text;
 			$('lo-change-weight').setAttribute('aria-valuetext', text);
 			for (const input of root.querySelectorAll('input[name="lo-change-preset"]'))
@@ -1239,7 +1242,30 @@
 			return value;
 		}
 
+		/**
+		 * The one button of the search: it starts, stops or tries again. The
+		 * focus follows it when the button that had it goes.
+		 * @param {string} id - lo-run, lo-stop or lo-retry.
+		 */
+		function showLaunch(id) {
+			const buttons = ['lo-run', 'lo-stop', 'lo-retry'];
+			const held = buttons.some((other) => document.activeElement === $(other));
+			for (const other of buttons) $(other).hidden = other !== id;
+			$('lo-run').disabled = id === 'lo-stop';
+			$('lo-stop').disabled = id !== 'lo-stop';
+			if (held) $(id).focus();
+		}
+
+		/** Before a search, the line under its button says how long it takes at most. */
+		function sayReady() {
+			const launch = root.querySelector('.lo-launch');
+			if (!launch.classList.contains('is-ready') || $('lo-status').dataset.handed) return;
+			const seconds = Number($('lo-seconds').value) || DEFAULT_SECONDS;
+			$('lo-status').textContent = t(`${PREFIX}status.ready`, { seconds: number(seconds, 0) });
+		}
+
 		function setStatus(text, error) {
+			root.querySelector('.lo-launch').classList.remove('is-ready');
 			delete $('lo-status').dataset.handed;
 			$('lo-status').textContent = text;
 			$('lo-status').classList.toggle('lo-error', Boolean(error));
@@ -1331,7 +1357,7 @@
 		 */
 		async function run() {
 			if (state.running || state.loading) return;
-			$('lo-retry').hidden = true;
+			if (!$('lo-retry').hidden) showLaunch('lo-run');
 			let stage = 'start';
 			state.loading = true;
 			try {
@@ -1438,8 +1464,7 @@
 			}
 			const running = { shares, runners: [], finished: 0, stopped: false };
 			state.running = running;
-			$('lo-run').disabled = true;
-			$('lo-stop').disabled = false;
+			showLaunch('lo-stop');
 			shares.forEach((part) => {
 				const runner = makeRunner((message) => receive(running, part, message, began, iterations));
 				running.runners.push(runner);
@@ -1483,8 +1508,6 @@
 						console.error('[layout_optimizer] a runner could not be ended:', failure);
 					}
 				}
-			$('lo-run').disabled = false;
-			$('lo-stop').disabled = true;
 			const message = error && error.message ? error.message : String(error);
 			const strings = window._i18n_strings || {};
 			// A refusal the Optimiser or the engine words (the mark's, on settings
@@ -1501,7 +1524,7 @@
 					: t(`${PREFIX}error.stage.${stage}`, { message }),
 				true
 			);
-			$('lo-retry').hidden = false;
+			showLaunch('lo-retry');
 		}
 
 		/** A runner's message; one the page cannot show ends the run (failRun). */
@@ -1540,8 +1563,10 @@
 				chartProgress(running, began, true);
 				const winner = O.bestOf(running.shares.map((entry) => entry.result));
 				// The method the search itself reports, not the list's value: what really ran.
+				const plain = t(`${PREFIX}method.${winner.method}.plain`);
+				const technical = t(`${PREFIX}method.${winner.method}.label`);
 				$('lo-result-method').textContent = t(`${PREFIX}result.method`, {
-					name: t(`${PREFIX}method.${winner.method}.label`)
+					name: `${plain} (${technical})`
 				});
 				showBest(winner.layout, winner.engineScore, true, true, winner.change);
 				finish(running, began, null);
@@ -1589,8 +1614,7 @@
 		function finish(running, began, error) {
 			for (const runner of running.runners) runner.end();
 			state.running = null;
-			$('lo-run').disabled = false;
-			$('lo-stop').disabled = true;
+			showLaunch(error ? 'lo-retry' : 'lo-run');
 			$('lo-progress').value = 1;
 			const values = {
 				evaluations: number(evaluations(running), 0),
@@ -1598,7 +1622,6 @@
 			};
 			if (error) {
 				setStatus(error, true);
-				$('lo-retry').hidden = false;
 			} else {
 				setStatus(t(`${PREFIX}status.${running.stopped ? 'stopped' : 'done'}`, values));
 				if (!running.stopped) revealResult();
@@ -1735,8 +1758,8 @@
 			frame.refresh();
 			drawTradeoff(score, moved);
 			const startScore = state.startResult.score.total;
-			const change = score - startScore;
-			// The tiles show marks, the gain stays in points. The tiles' outputs
+			const change = markGain(score - startScore);
+			// Marks everywhere, the gain included: the tiles add up. Their outputs
 			// stay in place and only their text changes, so a screen reader says
 			// each new best score (an <output> is a live status).
 			$('lo-score-start').value = number(state.startResult.score.mark, 2);
@@ -1788,7 +1811,7 @@
 		 */
 		function drawTradeoff(score, change) {
 			if (!change) return;
-			const gain = score - state.startResult.score.total;
+			const gain = markGain(score - state.startResult.score.total);
 			const percent = (value) => t(`${PREFIX}library.percent`, { value: number(value, 1) });
 			const points = (value) => withUnit(signed(value, 2), t('layout_analysis.unit.points'));
 			const fact = (term, value) => [el('dt', '', term), el('dd', '', value)];
@@ -1800,7 +1823,10 @@
 			// The penalty paid, only when the run made changes cost.
 			if (state.weightInUse > 0)
 				facts.push(
-					...fact(t(`${PREFIX}tradeoff.penalty`), points(-state.weightInUse * change.share))
+					...fact(
+						t(`${PREFIX}tradeoff.penalty`),
+						points(markGain(-state.weightInUse * change.share))
+					)
 				);
 			$('lo-tradeoff-facts').replaceChildren(...facts);
 			$('lo-tradeoff-meter').value = Math.max(0, Math.min(100, change.share));
@@ -1978,7 +2004,9 @@
 		/** A number of seconds and its unit, tied by a no-break space. */
 		const secondsText = (value, digits) =>
 			withUnit(number(value, digits), t(`${PREFIX}unit.seconds`));
-		/** A gain in score points and its unit, signed. */
+		/** A gain of the engine's total as points of the mark, the one scale shown. */
+		const markGain = (total) => markOf(total) - markOf(0);
+		/** A gain in points of the mark and its unit, signed. */
 		const gainText = (value) => withUnit(signed(value, 2), t('layout_analysis.unit.points'));
 		/**
 		 * A layout's total as its mark (E.markIndex), on the start's QWERTY
@@ -2099,7 +2127,7 @@
 			$('lo-chart-summary').textContent = t(`${PREFIX}chart.summary`, {
 				best: number(last.best, 2),
 				at: secondsText(lastGain.seconds, 1),
-				gain: gainText(last.total - chart.startTotal),
+				gain: gainText(markGain(last.total - chart.startTotal)),
 				rate: number(last.seconds > 0 ? last.evaluations / last.seconds : 0, 0)
 			});
 			const every = Math.max(1, Math.ceil(points.length / CHART_TABLE_ROWS));
@@ -2111,7 +2139,7 @@
 						el('td', 'lo-num', secondsText(point.seconds, 1)),
 						// A mark, an index on QWERTY: no unit (studio-numbers.cjs).
 						el('td', 'lo-num la-cell-mark', number(point.best, 2)),
-						el('td', 'lo-num', gainText(point.total - chart.startTotal))
+						el('td', 'lo-num', gainText(markGain(point.total - chart.startTotal)))
 					);
 					return tr;
 				})
@@ -2182,7 +2210,7 @@
 			const start = state.startInUse;
 			// The shelf keeps totals, the chart marks and the start's total.
 			const from = state.chart.startTotal;
-			const top = Math.max(...state.shelf.map((entry) => entry.score - from), 0);
+			const top = Math.max(...state.shelf.map((entry) => markGain(entry.score - from)), 0);
 			list.replaceChildren(
 				...state.shelf.map((entry, i) => {
 					const rank = i + 1;
@@ -2196,7 +2224,7 @@
 					const badge = el('span', 'lo-shelf-rank', `#${number(rank, 0)}`);
 					badge.setAttribute('aria-hidden', 'true');
 					head.append(badge, el('h4', 'lo-shelf-name', layout.name));
-					const gain = entry.score - from;
+					const gain = markGain(entry.score - from);
 					const bar = el('span', 'lo-shelf-bar');
 					bar.setAttribute('aria-hidden', 'true');
 					bar.style.setProperty('--lo-shelf', `${top > 0 ? (Math.max(0, gain) / top) * 100 : 0}%`);
@@ -2430,7 +2458,9 @@
 			$('lo-get-install').disabled = !ready || !offers.install;
 			$('lo-get-emulate').disabled = !ready || !offers.emulate;
 			$('lo-get-install-note').textContent = offers.installNote;
+			// One reason for both is said once.
 			$('lo-get-emulate-note').textContent = offers.emulateNote;
+			$('lo-get-emulate-note').hidden = offers.emulateNote === offers.installNote;
 		}
 
 		/**
@@ -2795,6 +2825,7 @@
 			$('lo-get-install').addEventListener('click', () => getLayout('install'));
 			$('lo-get-emulate').addEventListener('click', () => getLayout('emulate'));
 			$('lo-run').addEventListener('click', run);
+			$('lo-seconds').addEventListener('input', sayReady);
 			$('lo-retry').addEventListener('click', run);
 			$('lo-stop').addEventListener('click', stop);
 			$('lo-open-editor').addEventListener('click', openEditor);
@@ -2839,6 +2870,7 @@
 			if (state.chart) drawChart();
 			drawShelf();
 			if (historyControls) historyControls.refresh();
+			sayReady();
 			if (swapsView) swapsView.label();
 			if (frame) frame.refresh();
 		}
