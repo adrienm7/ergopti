@@ -213,9 +213,8 @@ function render_hotstring_rankings() {
 	}
 	container.hidden = html === '';
 	container.innerHTML = html;
-	const status = document.getElementById('hs_ranking_note');
-	status.hidden = note === '';
-	status.innerHTML = note;
+	// Never hidden: a reader says only what is written in a region already there.
+	document.getElementById('hs_ranking_note').innerHTML = note;
 }
 
 /**
