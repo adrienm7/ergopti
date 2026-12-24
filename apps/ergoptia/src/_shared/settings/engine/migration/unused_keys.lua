@@ -556,12 +556,23 @@ local function without_arrays(source, arrays)
 		return nil, "the table-array cleanup candidate would not parse"
 	end
 	for _, path in ipairs(arrays) do
-		local parent = expected
-		for index = 1, #path - 1 do parent = type(parent) == "table" and parent[path[index]] or nil end
+		-- The tables along the path, before and after the cut.
+		local kept, left = { expected }, { actual }
+		for index = 1, #path - 1 do
+			kept[index + 1] = type(kept[index]) == "table" and kept[index][path[index]] or nil
+			left[index + 1] = type(left[index]) == "table" and left[index][path[index]] or nil
+		end
+		local parent = kept[#path]
 		if type(parent) ~= "table" or parent[path[#path]] == nil then
 			return nil, "a selected table array is no longer in the source"
 		end
 		parent[path[#path]] = nil
+		-- A parent no header declares exists only through its content: once empty
+		-- it leaves the document with the array, as a declared one does not.
+		for index = #path, 2, -1 do
+			if left[index] ~= nil or next(kept[index]) ~= nil then break end
+			kept[index - 1][path[index - 1]] = nil
+		end
 	end
 	if not same_value(expected, actual) then
 		return nil, "the table-array cleanup candidate changes another typed value"
@@ -594,18 +605,8 @@ function M.remove_from_source(source, keys)
 		if not rendered then return nil, tostring(content) end
 		return content, removed + count
 	end
-	local arrays, others = array_selection(source, keys)
-	if not arrays then return nil, others end
-	if #arrays > 0 then
-		local candidate, count = without_arrays(source, arrays)
-		if not candidate then return nil, count end
-		if #others > 0 then
-			local remainder, removed = M.remove_from_source(candidate, others)
-			if not remainder then return nil, removed end
-			candidate, count = remainder, count + removed
-		end
-		return candidate, count
-	end
+	-- Roots first: their receipts own the exact previewed text, which cutting an
+	-- array would change. Every other entry is found again in what is left.
 	local roots, root_error = root_selection(source, keys)
 	if not roots then return nil, root_error end
 	if #roots > 0 then
@@ -615,6 +616,18 @@ function M.remove_from_source(source, keys)
 		if not candidate then return nil, count end
 		if #remaining > 0 then
 			local remainder, removed = M.remove_from_source(candidate, remaining)
+			if not remainder then return nil, removed end
+			candidate, count = remainder, count + removed
+		end
+		return candidate, count
+	end
+	local arrays, others = array_selection(source, keys)
+	if not arrays then return nil, others end
+	if #arrays > 0 then
+		local candidate, count = without_arrays(source, arrays)
+		if not candidate then return nil, count end
+		if #others > 0 then
+			local remainder, removed = M.remove_from_source(candidate, others)
 			if not remainder then return nil, removed end
 			candidate, count = remainder, count + removed
 		end
@@ -695,6 +708,8 @@ function M.remove_from_source(source, keys)
 			chunks[#chunks + 1] = kept.eol
 		end
 	end
+	-- No line is left to carry the mark: an emptied file still keeps it.
+	if bom_pending then chunks[#chunks + 1] = BOM end
 	local candidate = table.concat(chunks)
 	local decoded_ok, decoded = pcall(TomlCodec.decode, candidate)
 	if not decoded_ok or type(decoded) ~= "table" then
