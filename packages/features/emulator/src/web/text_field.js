@@ -79,21 +79,26 @@ function target(value, head, key, ctrl) {
 	}
 }
 
-function key(state, name, mods) {
-	const ctrl = mods?.includes('ctrl');
-	const shift = mods?.includes('shift');
+// The state once Backspace has erased the selection, or what precedes the caret.
+function backspace(state, ctrl) {
+	const { value, start, end } = state;
+	if (start !== end) return replace(state, start, end, '');
+	if (start === 0) return state;
+	return replace(state, ctrl ? wordLeft(value, start) : start - 1, start, '');
+}
+
+// The state once Delete has erased the selection, or what follows the caret.
+function deleteForward(state, ctrl) {
+	const { value, start, end } = state;
+	if (start !== end) return replace(state, start, end, '');
+	return replace(state, start, ctrl ? wordRight(value, end) : end + 1, '');
+}
+
+// The state once a navigation key has moved the caret, or null for another key.
+function move(state, name, ctrl, shift) {
 	const { value, start, end } = state;
 	const anchor = state.anchor ?? start;
 	const head = anchor === start ? end : start;
-	if (name === 'Backspace' || name === 'Delete') {
-		if (start !== end) return replace(state, start, end, '');
-		if (name === 'Backspace')
-			return start === 0
-				? state
-				: replace(state, ctrl ? wordLeft(value, start) : start - 1, start, '');
-		return replace(state, start, ctrl ? wordRight(value, end) : end + 1, '');
-	}
-	if (name === 'Enter') return replace(state, start, end, '\n');
 	// A bare arrow leaves a selection at the edge it points to.
 	if (start !== end && !shift && !ctrl && (name === 'ArrowLeft' || name === 'ArrowRight')) {
 		const edge = name === 'ArrowLeft' ? start : end;
@@ -103,6 +108,14 @@ function key(state, name, mods) {
 	if (moved === null) return null;
 	if (!shift) return { value, start: moved, end: moved, anchor: moved };
 	return { value, start: Math.min(anchor, moved), end: Math.max(anchor, moved), anchor };
+}
+
+function key(state, name, mods) {
+	const ctrl = mods?.includes('ctrl');
+	if (name === 'Backspace') return backspace(state, ctrl);
+	if (name === 'Delete') return deleteForward(state, ctrl);
+	if (name === 'Enter') return replace(state, state.start, state.end, '\n');
+	return move(state, name, ctrl, mods?.includes('shift'));
 }
 
 // ============================
