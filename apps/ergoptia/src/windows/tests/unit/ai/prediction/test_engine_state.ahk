@@ -124,23 +124,27 @@ Test("LLM Prediction Engine: pause must silence OnKeystroke/Fire/timers + diagno
 _EngineHighVolumePcallBackendToErrorsSinkUnderPause() {
 	global _LLM_Engine
 	LLM_Engine_Init(Map("model", "test"))
+	; No timer may run within the burst, however slow the machine: it would send a
+	; real request.
+	PreviousCritical := Critical("On")
+	try {
+		Loop 200 {
+			LLM_Engine_OnKeystroke("a" . A_Index . " ")
+		}
 
-	Loop 200 {
-		LLM_Engine_OnKeystroke("a" . A_Index . " ")
-	}
+		AssertTrue(_LLM_Engine["timer_active"],
+			"after a burst the engine must hold exactly one armed timer")
+		AssertEqual("a200 ", _LLM_Engine["last_buffer"],
+			"and it must be the LAST buffer — an earlier one would predict against text the user "
+			. "has already typed past")
 
-	AssertTrue(_LLM_Engine["timer_active"],
-		"after a burst the engine must hold exactly one armed timer")
-	AssertEqual("a200 ", _LLM_Engine["last_buffer"],
-		"and it must be the LAST buffer — an earlier one would predict against text the user "
-		. "has already typed past")
-
-	; Cancelling once is enough, because there is only ever one.
-	LLM_Engine_CancelTimer()
-	AssertFalse(_LLM_Engine["timer_active"],
-		"a single cancel must clear the whole burst — 200 surviving timers would each fire an "
-		. "HTTP request")
-	AssertEqual("", _LLM_Engine["pending_timer"], "and drop the timer reference")
+		; Cancelling once is enough, because there is only ever one.
+		LLM_Engine_CancelTimer()
+		AssertFalse(_LLM_Engine["timer_active"],
+			"a single cancel must clear the whole burst — 200 surviving timers would each fire an "
+			. "HTTP request")
+		AssertEqual("", _LLM_Engine["pending_timer"], "and drop the timer reference")
+	} finally Critical(PreviousCritical)
 }
 Test("LLM Prediction Engine: high volume (200+) + pcall backend ERROR to errors sink under pause; diagnostic visibility", _EngineHighVolumePcallBackendToErrorsSinkUnderPause)
 
