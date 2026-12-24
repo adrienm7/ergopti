@@ -390,8 +390,10 @@ Test("tap dance: a key often pressed several times in a row is told (tap-dance-r
 ; first count went through the shared tap dispatch (capsword-tap-dance).
 _TTD_SlotsTellCapsWord() {
 	Ends(Slot, ActionId, Keys := Map()) {
-		global TapHold
-		Saved := TapHold
+		global TapHold, _TapCopyTimerFn
+		Saved := TapHold, SavedTimer := _TapCopyTimerFn
+		; The clipboard check of a copy tap would run in a later test.
+		_TapCopyTimerFn := (*) => 0
 		TapHold := Map("keys", Map("caps_lock", Map("tap_action", Slot == 1 ? ActionId : "copy")), "time_activation_seconds", 0.2)
 		try {
 			_CWAO_ArmWith(["space", "enter"], Map(), 0, Keys)
@@ -399,7 +401,8 @@ _TTD_SlotsTellCapsWord() {
 			return !CapsWordEnabled
 		} finally {
 			_CWAO_Reset()
-			TapHold := Saved
+			TapCopyCheckStop()
+			TapHold := Saved, _TapCopyTimerFn := SavedTimer
 		}
 	}
 	for Slot in [1, 2, 3] {
