@@ -154,6 +154,9 @@ export function textEms(text) {
 			/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(char)
 		)
 			ems += 1;
+		// Per thousand and per ten thousand, the widest signs a layout types.
+		else if (code === 0x2030) ems += 1.35;
+		else if (code === 0x2031) ems += 1.75;
 		else if (/[\p{Lu}MW@%]/u.test(char)) ems += 0.72;
 		else if (/[\p{Ll}\p{N}]/u.test(char)) ems += 0.56;
 		else ems += 0.7;

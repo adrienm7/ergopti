@@ -2,7 +2,7 @@
 type: term
 slug: ergopti
 locale: fr
-translates: '8c2cce3e336d'
+translates: '06c0c4e8dd94'
 title: Ergopti
 term: Ergopti
 aliases: [disposition Ergopti, clavier Ergopti, Optim7, HyperTexte]

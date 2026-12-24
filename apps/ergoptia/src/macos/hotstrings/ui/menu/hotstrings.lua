@@ -17,6 +17,7 @@ local Labels        = require("menu.engine.labels")
 local Extensions    = require("hotstrings.engine.extensions")
 local KeymapLifecycle = require("menu.ui.keyboard.keymap_lifecycle")
 local ManifestMenu = require("menu.engine.manifest_menu")
+local RowEntries = require("menu.engine.rows.row_entries")
 local PersonalInfoSource = require("menu.engine.frames.personal_info_source")
 -- Owns the « all sections » checkbox, which the personal submenu draws too.
 local Custom        = require("hotstrings.ui.menu.custom")
@@ -522,12 +523,12 @@ function M.build_groups(ctx, only, counts)
 						local lbl    = resolve_desc(sec.description) ~= "" and resolve_desc(sec.description)
 									   or tostring(sec.name):gsub("_", " ")
 						lbl = ctx.applyTriggerChar(lbl)
-						sec_menu[#sec_menu + 1] = {
+						sec_menu[#sec_menu + 1] = RowEntries.switch({
 							label    = sec.count ~= nil and (lbl .. " (" .. fmt_count(sec.count) .. ")") or lbl,
 							checked  = sec_on or nil,
 							action       = enabled and toggleSectionFn(ctx, name, sec.name, lbl) or nil,
 							disabled = not enabled or nil,
-						}
+						}, sec.name)
 						prev_was_sep = false
 					end
 				end
@@ -558,7 +559,7 @@ function M.build_groups(ctx, only, counts)
 					["hotstring_category_sections"] = function() return sec_menu end,
 				})
 		end
-		items[#items + 1] = item
+		items[#items + 1] = RowEntries.mark(item, name, not has_secs)
 		::continue_group::
 	end
 	return items

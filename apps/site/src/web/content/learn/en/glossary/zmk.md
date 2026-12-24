@@ -7,7 +7,7 @@ term: ZMK
 aliases: [ZMK Firmware]
 category: hardware
 summary: ZMK is open-source keyboard firmware built on the Zephyr real-time operating system, designed for wired and especially wireless Bluetooth keyboards.
-description: What ZMK firmware is, how its keymaps and behaviours work, and how it handles wireless split keyboards.
+description: What ZMK firmware is, how its keymaps and behaviors work, and how it handles wireless split keyboards.
 related_terms: [keyboard-firmware, qmk, keymap, split-keyboard, mod-tap, layer]
 sources:
   - title: Introduction to ZMK
@@ -36,7 +36,7 @@ several devices.
 
 A ZMK [keymap](term:keymap) is a devicetree file named `<keyboard>.keymap`.
 Each [layer](term:layer) is a list of bindings, one per key. A binding calls a
-"behaviour": `&kp A` presses A, and `&mt LSHIFT D` is a
+"behavior": `&kp A` presses A, and `&mt LSHIFT D` is a
 [mod-tap](term:mod-tap) key that types D when tapped and acts as Shift when
 held.
 

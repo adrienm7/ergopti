@@ -17,7 +17,7 @@ related:
   - post:generated-or-hand-made-layouts
   - post:magic-keys-adaptive-keys-and-combos
   - post:how-ergopti-scores-a-layout
-  - post:testing-a-layout-analyser
+  - post:testing-a-layout-analyzer
   - article:how-to-choose-a-keyboard-layout
 keywords:
   - keyboard layout keep ctrl c ctrl v
@@ -68,7 +68,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergopti genesis and sources (French)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
+    url: https://github.com/adrienm7/ergopti/blob/e258df37b171ae289a60f52f60546f036ebba7be/apps/site/src/web/routes/ergopti/informations/genese_sources.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Study of the public keyboard layout analysers (section 17, Shortcut letters)
@@ -112,8 +112,8 @@ mouse with the right hand. Colemak conserves those shortcuts in their QWERTY
 positions."
 
 The cost shows elsewhere. With the bottom-left row fixed, other letters had to
-go around it. Colemak's `D` and `H` in the centre columns later became its most
-criticised choice, and Colemak Mod-DH moved them
+go around it. Colemak's `D` and `H` in the center columns later became its most
+criticized choice, and Colemak Mod-DH moved them
 ([why Mod-DH moved D and H](post:why-colemak-dh-moved-d-and-h)). The
 constraint did not cause that alone, but it narrowed the options.
 
@@ -145,7 +145,7 @@ Ctrl+C can still be typed with the left hand alone.
 
 This is a middle way. The rule is not "same key as QWERTY" but "still on the
 left hand". It keeps the habit of one-handed shortcuts while giving the
-optimiser a little room.
+optimizer a little room.
 
 ## Hands Down: take shortcuts off the letters
 
@@ -173,11 +173,11 @@ while holding them keeps their normal role.
 
 ## How we score shortcuts
 
-Ergopti's analyser has a metric for this, `shortcut_left`. Each letter from A
+Ergopti's analyzer has a metric for this, `shortcut_left`. Each letter from A
 to Z gets a usefulness score from 1 to 10, and each key an ease score. The
 metric is the sum of usefulness × ease for each shortcut letter, over the sum
 of usefulness. A letter on the right hand counts 0. When a layout defines its
-own layer for Ctrl or Command shortcuts, the analyser reads that layer instead
+own layer for Ctrl or Command shortcuts, the analyzer reads that layer instead
 of the letters.
 
 The usefulness scores are an editorial estimate, and the study that set them
@@ -201,7 +201,7 @@ The metric's weight in the global score is small,
 {{data:analysis.weights.shortcut_left}} points per percentage point. It is
 meant to tip a close comparison, not to decide it. It is also the one metric
 our property tests expect to change when a layout is mirrored left to right
-([how we test the analyser](post:testing-a-layout-analyser)), because the
+([how we test the analyzer](post:testing-a-layout-analyzer)), because the
 whole point is that the left hand is not the right one.
 
 ## What to take away

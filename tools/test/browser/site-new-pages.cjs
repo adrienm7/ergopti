@@ -224,7 +224,9 @@ async function expectWholeNames(page, origin, basePath) {
 						const range = document.createRange();
 						range.setStart(text, index);
 						range.setEnd(text, index + word.length);
-						return new Set([...range.getClientRects()].map(({ top }) => top)).size > 1;
+						// WebKit adds a box without width where the line before the word ends.
+						const lines = [...range.getClientRects()].filter(({ width }) => width > 0);
+						return new Set(lines.map(({ top }) => top)).size > 1;
 					})
 					.map(([word]) => word)
 			);

@@ -46,6 +46,7 @@ function answer_speed() {
 			: answer_text('speed_steady', { value: number_text(average) }),
 		note: trend ? answer_text('trend_note') : '',
 		figure: number_text(average, 1),
+		from: 'same: #wpm_val',
 		unit,
 		draw: answer_line(days, _t('ui_typing.h3_speed'), unit, (value) => number_text(value, 1))
 	};

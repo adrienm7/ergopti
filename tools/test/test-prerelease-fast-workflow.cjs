@@ -208,7 +208,7 @@ check('the full CI keeps its admissions, its three OSes and no fast notice', () 
 	const qualified = at(
 		(step) =>
 			(pipeline.runOf(step.body) ?? []).includes(
-				`node ${repoPaths.rel('tools.ci', 'managed-ollama-handoff.cjs')} await-qualified`
+				`node ${repoPaths.rel('tools.ci', 'managed-ollama-reuse.cjs')} await-qualified`
 			),
 		'qualified input wait'
 	);

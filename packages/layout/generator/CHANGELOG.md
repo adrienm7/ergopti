@@ -9,4 +9,3 @@
   generator now takes its input and output folders as arguments.
 - The source converter takes the physical-key registry as input instead of
   reading it from the repository.
-- Removed the macOS Ergopti++ variant, paused since v2.2.2 and now abandoned.

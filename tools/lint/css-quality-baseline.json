@@ -1,14 +1,14 @@
 {
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 68,
-		"total": 3941,
+		"files": 64,
+		"total": 3934,
 		"specificity": 330,
 		"important": 119,
 		"colour": 810,
 		"id_selector": 73,
-		"px": 1617,
-		"unlayered": 992
+		"px": 1614,
+		"unlayered": 988
 	},
 	"files": {
 		"apps/ergoptia/src/_shared/ui/action_picker/style.css": {
@@ -196,18 +196,6 @@
 		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"unlayered": 1
 		},
-		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
-			"unlayered": 1
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte": {
-			"unlayered": 1
-		},
-		"apps/site/src/web/routes/ergopti/informations/contact.svelte": {
-			"unlayered": 1
-		},
-		"apps/site/src/web/routes/ergopti/installation/+page.svelte": {
-			"unlayered": 1
-		},
 		"apps/site/src/web/routes/ergopti/presentation/distance_doigts_touches.svelte": {
 			"colour": 2,
 			"px": 1,
@@ -245,7 +233,7 @@
 		},
 		"apps/site/src/web/routes/ergoptia/KeyboardPower.svelte": {
 			"colour": 12,
-			"px": 48,
+			"px": 45,
 			"specificity": 1,
 			"unlayered": 39
 		},

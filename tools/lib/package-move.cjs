@@ -54,6 +54,22 @@ function assignFiles(moves, dir, tracked) {
 }
 
 /**
+ * Refuses to move a generated file as a hand-written one: its generator would go on
+ * writing the old place, which the mount also writes.
+ * @param {{from: string}[]} files The planned file moves.
+ * @param {string[]} moved The files a `generated` rule took.
+ * @param {string[]} outputs Every output of the generators.
+ * @returns {void}
+ * @throws {Error} When such a file needs a `generated` rule.
+ */
+function refuseWritten(files, moved, outputs) {
+	const written = files.map(({ from }) => from).filter((file) => outputs.includes(file));
+	const plain = written.filter((file) => !moved.includes(file));
+	if (plain.length)
+		throw new Error(`a generator writes ${plain.join(', ')}: use a generated rule.`);
+}
+
+/**
  * Refuses a moved folder whose new place also receives files from elsewhere: its
  * mount copies the whole folder, so they would appear in the old one.
  * @param {{from: string, to: string}[]} moves The expanded rules.
@@ -285,5 +301,6 @@ module.exports = Object.freeze({
 	rekey,
 	refuseIgnored,
 	refuseStrangers,
+	refuseWritten,
 	withoutMounted
 });

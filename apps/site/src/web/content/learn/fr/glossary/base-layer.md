@@ -2,7 +2,7 @@
 type: term
 slug: base-layer
 locale: fr
-translates: 'c8de7e0dd8d2'
+translates: '9a182adf9ed9'
 title: Couche de base
 term: Couche de base
 aliases: [couche par défaut, couche 0, couche principale, base layer, default layer]

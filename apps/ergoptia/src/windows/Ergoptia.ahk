@@ -932,13 +932,6 @@ BootProfile_Stamp("Script preferences applied")
 HotstringsSeedLanguageCategoryGates(CategoryEnabled)
 ReadCategoryEnabled(_IniCache)
 I18nInit(_IniCache)
-; The native startup commands and the icon's name in the configured locale,
-; then the icon: never French rows or the file name for a user of another
-; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
-_InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
-; Two icons side by side would be two drivers for the user.
-ReloadTakeOver_Own(() => TrayRevealNamed(
-	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
 BootProfile_Stamp("Config parsed (TOML + i18n)")
 
 ; Resolve _ALTGR_KANA_FIXUP: TOML override (ScriptInformation["AltGrIsKanaRemap"])
@@ -1558,6 +1551,16 @@ if ReloadTakeOver_IsDone()
 ; micro-bench (tests/bench_boot_hotstrings.ahk) shows magic-key text expansion is
 ; the heaviest registration category by a wide margin.
 BootProfile_StageEnd("layout and remaps")
+BootProfile_StageBegin("tray icon")
+; Once the layout answers the keys, which waited for the locale's texts and for the
+; taskbar before. The native startup commands and the icon's name in the configured locale,
+; then the icon: never French rows or the file name for a user of another
+; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
+_InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
+; Two icons side by side would be two drivers for the user.
+ReloadTakeOver_Own(() => TrayRevealNamed(
+	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
+BootProfile_StageEnd("tray icon")
 BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; Clear any phantom modifier carried across a Reload BEFORE the input hook starts
 ; observing keystrokes, so a Reload that landed mid-AltGr cannot leave this fresh

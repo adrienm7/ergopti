@@ -18,6 +18,7 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { textPlaceholders } = require('../../lib/products.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 /** The app folder, the parent of its shared tree. */
@@ -105,10 +106,28 @@ function installFakeHost(seed) {
 }
 
 /**
+ * The texts a native host sends its window: the catalogue of the window's
+ * language with the product names filled in, as every host's reader fills
+ * them. Runs in the page, declared in each fixture host by bindHostGlobals.
+ * @param {Object<string, string>} names - Placeholder values (products.cjs).
+ * @returns {Promise<Object<string, string>>}
+ */
+async function readCatalogue(names) {
+	const answer = await fetch(`../../core/i18n/data/locales/${window._i18n_locale}.json`);
+	return Object.fromEntries(
+		Object.entries(await answer.json()).map(([key, text]) => [
+			key,
+			String(text).replace(/\{@([a-z][a-z0-9_]*)\}/g, (whole, name) => names[name] ?? whole)
+		])
+	);
+}
+
+/**
  * Binds Node-side constants into fixture host functions. A host function runs
  * in the page from its source text (installFakeHost compiles host.toString()),
  * where the fixture module's constants do not exist; each host is replaced by
- * one whose source declares those constants, then returns the original host.
+ * one whose source declares those constants and hostCatalogue(), then returns
+ * the original host.
  * @param {Object<string, *>} globals JSON-serializable constants, by name.
  * @param {object[]} targets Window fixtures, some with a host function.
  * @returns {object[]} The same fixtures, their hosts bound.
@@ -116,7 +135,10 @@ function installFakeHost(seed) {
 function bindHostGlobals(globals, targets) {
 	const declarations = Object.entries(globals)
 		.map(([name, value]) => `const ${name} = ${JSON.stringify(value)};`)
-		.join(' ');
+		.concat(
+			`const hostCatalogue = () => (${readCatalogue})(${JSON.stringify(textPlaceholders())});`
+		)
+		.join('\n');
 	for (const target of targets) {
 		if (typeof target.host !== 'function') continue;
 		const original = target.host;

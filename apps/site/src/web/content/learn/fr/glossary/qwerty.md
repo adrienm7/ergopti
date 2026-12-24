@@ -2,7 +2,7 @@
 type: term
 slug: qwerty
 locale: fr
-translates: 'b7d68604d462'
+translates: '3be277fbf1fe'
 title: QWERTY
 term: QWERTY
 aliases: [clavier QWERTY, clavier américain, disposition QWERTY, disposition Sholes]
@@ -31,3 +31,5 @@ gauche.
 D’autres dispositions en sont parties : le [QWERTZ](term:qwertz) et
 l’[AZERTY](term:azerty) échangent quelques lettres, tandis que
 [Dvorak](term:dvorak) et [Colemak](term:colemak) en déplacent bien davantage.
+
+L’article [sur l’origine de l’AZERTY et du QWERTY](article:why-is-the-keyboard-qwerty) examine cette histoire et ses légendes.

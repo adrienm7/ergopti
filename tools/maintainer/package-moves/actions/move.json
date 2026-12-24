@@ -6,12 +6,12 @@
 		{
 			"from": "{ergoptia.shared}/shortcuts/engine/actions",
 			"to": "{src}/common/engine/actions",
-			"except": ["catalogue_data.lua"]
+			"except": ["catalogue_data.lua", "refused_actions.lua"]
 		},
 		{
 			"from": "{ergoptia.shared}/shortcuts/engine/actions",
 			"to": "_generated/common",
-			"only": ["catalogue_data.lua"],
+			"only": ["catalogue_data.lua", "refused_actions.lua"],
 			"generated": true
 		},
 		{
@@ -257,6 +257,10 @@
 				[
 					"{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua",
 					"{actions}/_generated/common/catalogue_data.lua"
+				],
+				[
+					"{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua",
+					"{actions}/_generated/common/refused_actions.lua"
 				]
 			]
 		},
@@ -279,6 +283,15 @@
 				[
 					"'@{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua';",
 					"repoPaths.rel('actions', '_generated', 'common', 'catalogue_data.lua');"
+				]
+			]
+		},
+		{
+			"file": "{tools.lib}/refused-actions.cjs",
+			"replace": [
+				[
+					"{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua",
+					"{actions}/_generated/common/refused_actions.lua"
 				]
 			]
 		}

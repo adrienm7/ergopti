@@ -34,12 +34,12 @@ sources:
 last_reviewed: 2026-12-21
 ---
 
-"Inward" means toward the index finger, the centre of the keyboard. Pinky to
+"Inward" means toward the index finger, the center of the keyboard. Pinky to
 ring, ring to middle or middle to index are inward moves. On QWERTY, `df`
 (middle then index) and `sd` are inward rolls on the left hand; `lk` and `kj`
 are inward on the right.
 
-Many analysers and layout designers prefer inward rolls. Carpalx's typing
+Many analyzers and layout designers prefer inward rolls. Carpalx's typing
 effort model says most typists find `iu` (inward) faster and more comfortable
 than `it`, and outward rolls such as `ui` less desirable. The Ergo-L glossary
 calls the inward roll the most comfortable sequence there is. This is a widely
@@ -49,7 +49,7 @@ some people take roll direction into account.
 Oxeylyzer and genkey count inward rolls on [trigrams](term:trigram): two keys of
 one hand moving toward the index, plus one key of the other hand.
 
-In Ergopti's analyser, each finger has an order from the pinky (0) to the
+In Ergopti's analyzer, each finger has an order from the pinky (0) to the
 index (3); moving to a higher order is inward. `roll_in` is the share of key
 [bigrams](term:bigram) on one hand, by different fingers, moving inward. Thumb
 keys count as the order after the index.

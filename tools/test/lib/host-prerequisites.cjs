@@ -48,6 +48,8 @@ function runs(command, args) {
 
 // OWNED_PROGRAMS of stage-linux-network-runtime.py.
 const PACKAGED_PROGRAMS = ['luajit', 'curl', 'sqlite3', 'openssl', 'zstd'];
+// What the keyboard layout DLL is built with.
+const LLVM_PROGRAMS = { clang: ['--version'], 'lld-link': ['--version'], 'llvm-rc': ['/?'] };
 const ELF_MAGIC = Buffer.from([0x7f, 0x45, 0x4c, 0x46]);
 
 /**
@@ -63,11 +65,48 @@ function isNativeProgram(name) {
 	return Boolean(file) && fs.readFileSync(file).subarray(0, 4).equals(ELF_MAGIC);
 }
 
+// Commands a check starts itself, with the arguments that prove one runs.
+const COMMANDS = {
+	// Windows ships a python3 alias that opens the Store instead of running.
+	python3: ['--version'],
+	pwsh: ['-NoProfile', '-Command', 'exit 0'],
+	lua: ['-v'],
+	'lua5.4': ['-v'],
+	luajit: ['-v'],
+	makensis: ['-VERSION'],
+	xmllint: ['--version'],
+	'7z': ['i'],
+	bzip2: ['--help'],
+	cc: ['--version'],
+	go: ['version'],
+	'dpkg-deb': ['--version']
+};
+
+/**
+ * The probe of one command.
+ * @param {string} command Command name.
+ * @param {string[]} args Arguments that make it succeed.
+ * @returns {() => string|null}
+ */
+const commandProbe = (command, args) => () =>
+	runs(command, args) ? null : `no working ${command} on PATH`;
+
 /** The probes, each returning null when present or why it is missing. */
 const PROBES = {
-	// Windows ships a python3 alias that opens the Store instead of running.
-	python3: () => (runs('python3', ['--version']) ? null : 'no working python3 on PATH'),
-	pwsh: () => (runs('pwsh', ['-NoProfile', '-Command', 'exit 0']) ? null : 'no pwsh on PATH'),
+	...Object.fromEntries(
+		Object.entries(COMMANDS).map(([command, args]) => [command, commandProbe(command, args)])
+	),
+	// A check that takes whichever interpreter the host has.
+	python: () =>
+		['python3', 'python'].some((command) => runs(command, ['--version']))
+			? null
+			: 'no working python3 or python on PATH',
+	llvm: () => {
+		const absent = Object.keys(LLVM_PROGRAMS).filter(
+			(command) => !runs(command, LLVM_PROGRAMS[command])
+		);
+		return absent.length === 0 ? null : `no working ${absent.join(', ')} on PATH`;
+	},
 	symlink: () =>
 		canCreateSymlinks()
 			? null

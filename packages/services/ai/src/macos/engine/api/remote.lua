@@ -991,7 +991,6 @@ end
 local _access_client = _http_adapter.new(_http_options)
 local _access = AccessTokens.new({
 	now = function() return TimerScheduler.now() end,
-	epoch = os.time,
 	decode = function(text) return JsonCodec.decode(text) end,
 	post = function(...) return _access_client.post(...) end,
 	-- One slice of a signed assertion per timer tick (api_token_exchange.drive).
@@ -1739,7 +1738,7 @@ end
 --- @return boolean retry True when a refused field was removed.
 local function thinking_refusal(provider_id, model, status, response_body, added, body)
 	return ThinkingOff.handle_refusal(thinking_refused, function() return Storage.set(M.THINKING_REFUSED_KEY, _thinking_refused) == true end,
-		Logger, LOG, provider_id, model, status, extract_server_message(response_body), added, body, os.time())
+		Logger, LOG, provider_id, model, status, extract_server_message(response_body), added, body)
 end
 M.__thinking_refused_for_test = function() return thinking_refused() end
 M.__apply_thinking_off_for_test = apply_thinking_off

@@ -39,6 +39,13 @@ global WORKFLOW_ACTION_REGEX := "D)^[a-z][a-z0-9_]{0,63}$"
 global WORKFLOW_BASE64_REGEX := "D)^[A-Za-z0-9+/]+=?=?$"
 global WORKFLOW_BASE64_QUANTUM := 4
 
+; Between an action and its value in the digest: a control character, which no
+; shell command may hold (model.lua ACTION_ENTRY_SEPARATOR).
+global WORKFLOW_ACTION_ENTRY_SEPARATOR := Chr(1)
+
+; The step fields that hold steps, in document order.
+global WORKFLOW_BRANCHES := ["then", "else", "steps"]
+
 ; The control code units a field refuses, and the ones a multiline text keeps.
 global WORKFLOW_LAST_CONTROL_UNIT := 31
 global WORKFLOW_DELETE_UNIT := 127
@@ -238,7 +245,7 @@ class WorkflowChecker {
 		Kind := Spec["type"]
 		switch Kind, true {
 			case "text":
-				this.CheckText(Value, Spec, Path, this.Limits["text_bytes"])
+				this.CheckText(Value, Spec, Path, Spec.Has("max_limit") ? this.Bound(Spec["max_limit"]) : this.Limits["text_bytes"])
 			case "shortcut":
 				if !(Value is String)
 					this.Refuse("bad_type", Path)
@@ -336,6 +343,44 @@ class WorkflowChecker {
 			this.CheckStep(Step, Path . "/" . (Index - 1), Depth, State)
 	}
 
+	; The workflows some checked steps run, in document order: Out gains one
+	; Map("id", "path") per run_workflow step.
+	WorkflowCalls(Steps, Path, Out) {
+		global WORKFLOW_BRANCHES
+		for Index, Step in Steps {
+			At := Path . "/" . (Index - 1)
+			if Step["kind"] == "run_action" && Step["action"] == this.Catalogue["workflow_action"] && Step.Has("parameter")
+				Out.Push(Map("id", Step["parameter"], "path", At . "/parameter"))
+			for Branch in WORKFLOW_BRANCHES
+				if Step.Has(Branch)
+					this.WorkflowCalls(Step[Branch], At . "/" . Branch, Out)
+		}
+		return Out
+	}
+
+	; Refuses the first step that runs a workflow which comes back to its own.
+	CheckLoops(Workflows, Path) {
+		Calls := Map()
+		for Index, Workflow in Workflows
+			Calls[Workflow["id"]] := this.WorkflowCalls(Workflow["steps"], Path . "/" . (Index - 1) . "/steps", [])
+		for Workflow in Workflows {
+			for Call in Calls[Workflow["id"]] {
+				Seen := Map()
+				Queue := [Call["id"]]
+				while Queue.Length > 0 {
+					Id := Queue.Pop()
+					if Id == Workflow["id"]
+						this.Refuse("workflow_loop", Call["path"])
+					if Seen.Has(Id)
+						continue
+					Seen[Id] := true
+					for Following in Calls.Get(Id, [])
+						Queue.Push(Following["id"])
+				}
+			}
+		}
+	}
+
 	CheckImages(Images, Path) {
 		global WORKFLOW_BASE64_REGEX, WORKFLOW_BASE64_QUANTUM
 		if !_WorkflowIsObject(Images)
@@ -407,6 +452,7 @@ class WorkflowChecker {
 				this.Refuse("duplicate_id", Path . "/id")
 			Seen[Workflow["id"]] := true
 		}
+		this.CheckLoops(Doc["workflows"], "/workflows")
 	}
 
 	; Runs one check and turns a refusal into a result; any other error propagates.
@@ -487,36 +533,58 @@ WorkflowExpand(Text, Variables, &Missing := "") {
 }
 
 /**
- * The shell commands of some steps, in document order (then before else).
+ * Whether a step of an imported workflow waits for the user's approval: a shell
+ * command, or an action that runs a command, a program or a shortcut
+ * (steps.json approved_actions).
+ * @param {Map} Step
+ * @param {Map} Catalogue Decoded steps.json.
+ * @returns {Boolean}
+ */
+WorkflowNeedsApproval(Step, Catalogue) {
+	if Step["kind"] == "shell"
+		return true
+	if Step["kind"] != "run_action"
+		return false
+	for Action in Catalogue["approved_actions"]
+		if Action == Step["action"]
+			return true
+	return false
+}
+
+/**
+ * What some steps run that an imported workflow needs an approval for, in
+ * document order (then before else).
  * @param {Array} Steps
+ * @param {Map} Catalogue Decoded steps.json.
  * @param {Array} Out Accumulator.
  * @returns {Array}
  */
-WorkflowShellCommands(Steps, Out := 0) {
+WorkflowApprovedCommands(Steps, Catalogue, Out := 0) {
+	global WORKFLOW_ACTION_ENTRY_SEPARATOR, WORKFLOW_BRANCHES
 	if !(Out is Array)
 		Out := []
 	for Step in Steps {
-		if Step["kind"] == "shell"
-			Out.Push(Step["command"])
-		if Step["kind"] == "if" {
-			WorkflowShellCommands(Step["then"], Out)
-			if Step.Has("else")
-				WorkflowShellCommands(Step["else"], Out)
-		} else if Step["kind"] == "repeat"
-			WorkflowShellCommands(Step["steps"], Out)
+		if WorkflowNeedsApproval(Step, Catalogue)
+			; A shell command holds no control character, so it never spells an action's entry.
+			Out.Push(Step["kind"] == "shell" ? Step["command"]
+				: Step["action"] . WORKFLOW_ACTION_ENTRY_SEPARATOR . Step.Get("parameter", ""))
+		for Branch in WORKFLOW_BRANCHES
+			if Step.Has(Branch)
+				WorkflowApprovedCommands(Step[Branch], Catalogue, Out)
 	}
 	return Out
 }
 
 /**
- * The digest a shell approval is bound to: SHA-256 of the workflow id, then
- * each shell command after a NUL byte, in document order. Any edit of a
+ * The digest an approval is bound to: SHA-256 of the workflow id, then each of
+ * its approved commands after a NUL byte, in document order. Any edit of a
  * command, or another id, changes it.
  * @param {Map} Workflow A valid workflow.
- * @returns {String} 64 lowercase hex characters, "" without a shell step.
+ * @param {Map} Catalogue Decoded steps.json.
+ * @returns {String} 64 lowercase hex characters, "" when nothing needs an approval.
  */
-WorkflowShellDigest(Workflow) {
-	Commands := WorkflowShellCommands(Workflow["steps"])
+WorkflowShellDigest(Workflow, Catalogue) {
+	Commands := WorkflowApprovedCommands(Workflow["steps"], Catalogue)
 	if Commands.Length == 0
 		return ""
 	Parts := [Workflow["id"]]

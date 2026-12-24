@@ -44,6 +44,8 @@ apps/ergoptia/src/macos/ai/engine/managed-python-downloads.json
 .commitlintrc.json
 .vscode/settings.json
 .zed/snippets/git-commit.json
+# Owned by record-check-scans.cjs, one line for each check.
+tools/data/check-scans.json
 # Package mounts (manifest/paths.json mounts): byte-exact copies that
 # build-module-mounts owns, formatted at their package source.
 **/_shared/ui/layout_analysis/
@@ -94,6 +96,8 @@ apps/ergoptia/src/macos/ai/engine/managed-python-downloads.json
 **/_shared/ui/metrics_rebuild_banner.js
 **/_shared/hotstrings/engine/
 **/_shared/hotstrings/data/
+# The mounted copy of packages/features/actions/catalog (manifest/paths.json).
+**/_shared/shortcuts/data/actions/
 **/_shared/tests/corpus/hotstrings/
 **/_shared/tests/corpus/llm/
 **/_shared/tests/corpus/updater/
@@ -166,7 +170,7 @@ apps/site/src/web/routes/ergoptia/action-inventory.json
 apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/input-inventory.json
 apps/site/src/web/routes/ergoptia/menu-gaps.json
-**/_shared/shortcuts/data/actions/README.md
+packages/features/actions/catalog/_generated/availability.md
 packages/layout/layouts/catalog/common/index.json
 
 # The Claude skills tree is a generated mirror of .agents/skills

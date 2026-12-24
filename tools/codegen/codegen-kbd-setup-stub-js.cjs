@@ -5,7 +5,7 @@
  * MODULE: Generic Windows Layout Installer Codegen
  * DESCRIPTION:
  * Builds the generic, unsigned Windows layout installer
- * (packages/layout/generator/src/windows/kbd-dll/installer.cjs emitStubNsis) with makensis and writes it
+ * (packages/layout/generator/src/common/kbd-dll/installer.cjs emitStubNsis) with makensis and writes it
  * as its own binary file, at the _shared path the layout defaults name
  * (layouts/data/defaults.json studio.setup_stub_file), with
  * `@ergopti/editor _generated/layout_editor/kbd_setup_stub.js` beside it: a classic
@@ -37,8 +37,8 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
-const { windowsBuild } = require('../lib/generator.cjs');
-const Installer = windowsBuild('installer.cjs');
+const { kbdDll } = require('../lib/generator.cjs');
+const Installer = kbdDll('installer.cjs');
 
 const META_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'kbd_setup_stub.js');
 
@@ -76,7 +76,7 @@ function metadataSource(bytes) {
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		`// Source: packages/layout/generator/src/windows/kbd-dll/installer.cjs (emitStubNsis), built by makensis ${Installer.STUB_MAKENSIS_VERSION}`,
+		`// Source: packages/layout/generator/src/common/kbd-dll/installer.cjs (emitStubNsis), built by makensis ${Installer.STUB_MAKENSIS_VERSION}`,
 		'// Run: npm run codegen:kbd-setup-stub:js',
 		'// ==========================================',
 		'',

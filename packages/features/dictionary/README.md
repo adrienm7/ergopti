@@ -74,7 +74,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features
   - [Third-party listing](https://techyorker.com/products/atext/): Price figures
   - Deliberate difference: Our layer looks every word up in a word list and corrects a letter or an accent.
-- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
+- **[AutoHotkey](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
   Shared facts: [packages/features/hotstrings](../hotstrings/competitors.json).
   - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules
   - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset

@@ -11,15 +11,11 @@
 --- FEATURES & RATIONALE:
 --- 1. One sentence for both Lua drivers, built from the final response's
 ---    X-RateLimit-Remaining and X-RateLimit-Reset values as the driver read them.
---- 2. PURE Lua (LuaJIT and 5.4): no driver imports, no io and no clock.
+--- 2. PURE Lua (LuaJIT and 5.4): no driver imports and no io; os.date only
+---    formats the reset epoch in UTC.
 --- ==============================================================================
 
 local M = {}
-
-local LocalTime = require("metrics.engine.local_time")
-
---- The first second of the year 10000: no reset time is that far, so such a value is noise.
-local EPOCH_LIMIT = 253402300800
 
 --- Describes an exhausted GitHub API rate limit.
 --- @param status integer HTTP status of the final response.
@@ -32,8 +28,9 @@ function M.exhausted_detail(status, remaining, reset)
 	if remaining ~= 0 and remaining ~= "0" then return nil end
 	local epoch = tonumber(reset)
 	local when = ""
-	if epoch and epoch >= 0 and epoch < EPOCH_LIMIT and epoch % 1 == 0 then
-		when = ", it resets at " .. LocalTime.utc_ts(epoch) .. " UTC"
+	if epoch and epoch >= 0 and epoch % 1 == 0 then
+		local ok, formatted = pcall(os.date, "!%Y-%m-%d %H:%M:%S UTC", epoch)
+		if ok and type(formatted) == "string" then when = ", it resets at " .. formatted end
 	end
 	return string.format("HTTP %d: the GitHub API rate limit is exhausted%s", status, when)
 end

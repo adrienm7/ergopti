@@ -14,7 +14,8 @@
  *    download origins and the reachability name are each read from their owner.
  * 2. The storage account in the Ollama address is not spelled in the document,
  *    which says it may change; its domain must be named.
- * 3. Self-tests on a missing host before it may pass a tree.
+ * 3. The French page of the site names exactly what the document names.
+ * 4. Self-tests on a missing host before it may pass a tree.
  *
  * USAGE:  node {tools.test}/test-network-connections-document.cjs
  * ==============================================================================
@@ -28,6 +29,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const SHARED = repoPaths.abs('ergoptia.shared');
 const DOCUMENT = repoPaths.rel('docs', 'network-connections.md');
+/** The French of the same page, which the site shows. */
+const FRENCH = repoPaths.rel('site', 'content/legal/fr/connections-list.md');
 const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(SHARED, relative), 'utf8'));
 const hostOf = (url) => url.replace(/^https:\/\//, '').split('/')[0];
 
@@ -39,6 +42,24 @@ const hostOf = (url) => url.replace(/^https:\/\//, '').split('/')[0];
  */
 function missing(text, hosts) {
 	return hosts.filter((host) => !text.includes(`\`${host}\``));
+}
+
+/**
+ * How a translation of the document differs from it: a name one of them alone gives, or another
+ * number of table rows.
+ * @param {string} text The document.
+ * @param {string} translation Its translation.
+ * @returns {string[]}
+ */
+function strayed(text, translation) {
+	const names = (page) => new Set(page.match(/`[^`\s]+`/g));
+	const rows = (page) => page.split('\n').filter((line) => line.startsWith('|')).length;
+	const [ours, theirs] = [names(text), names(translation)];
+	return [
+		...[...ours].filter((name) => !theirs.has(name)).map((name) => `${name} is missing`),
+		...[...theirs].filter((name) => !ours.has(name)).map((name) => `${name} is not in ${DOCUMENT}`),
+		...(rows(text) === rows(translation) ? [] : ['a table has another number of rows'])
+	];
 }
 
 /**
@@ -75,13 +96,16 @@ if (missing('only `a.example`', ['a.example', 'b.example']).join() !== 'b.exampl
 if (missing('see xa.example', ['a.example']).length !== 1)
 	throw new Error('self-test: a longer name passes for the host');
 
+if (strayed('| `a.example`', '`b.example`').length !== 3)
+	throw new Error('self-test: a translation that strays is not reported');
+
 const hosts = declaredHosts();
 if (hosts.length < 50) throw new Error(`only ${hosts.length} declared hosts found`);
-const absent = missing(
-	fs.readFileSync(repoPaths.abs('docs', 'network-connections.md'), 'utf8'),
-	hosts
-);
+const text = fs.readFileSync(repoPaths.abs('docs', 'network-connections.md'), 'utf8');
+const absent = missing(text, hosts);
 for (const host of absent)
 	console.error(`[ERROR] ${DOCUMENT} does not name ${host}, which the shared data declares`);
+for (const drift of strayed(text, fs.readFileSync(path.join(repoPaths.REPO_ROOT, FRENCH), 'utf8')))
+	absent.push(drift) && console.error(`[ERROR] ${FRENCH}: ${drift}`);
 if (absent.length > 0) process.exit(1);
 console.log(`[OK] ${DOCUMENT} names the ${hosts.length} external hosts the shared data declares`);

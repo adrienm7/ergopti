@@ -116,11 +116,10 @@ var LAYOUT_ANALYSER_TAB = (function () {
 		view.id = 'la-analysers-view';
 		viewField.append(viewName, view);
 		const viewCaption = el('p', 'la-muted');
-		// The scrolling box is the region named by the tab's title.
+		// The scrolling box is a region named by what it shows (render()): the tab's
+		// title alone is also the page's name while the scores are computed.
 		const wrap = el('section', 'la-table-wrap');
 		wrap.tabIndex = 0;
-		title.id = 'la-analysers-title';
-		wrap.setAttribute('aria-labelledby', title.id);
 		const table = el('table', 'la-table la-heat-table la-analysers-table');
 		wrap.append(table);
 		section.append(title, intro, viewField, viewCaption, status, wrap);
@@ -283,6 +282,7 @@ var LAYOUT_ANALYSER_TAB = (function () {
 				})
 			);
 			view.value = state.view;
+			wrap.setAttribute('aria-label', `${title.textContent} · ${VIEW_LABEL[state.view]()}`);
 			viewCaption.textContent =
 				state.view === 'ranks' ? t('layout_analysis.analysers.ranks_caption') : '';
 			const byRank = state.view === 'ranks' ? ranks() : null;
@@ -318,12 +318,17 @@ var LAYOUT_ANALYSER_TAB = (function () {
 			// The header stays while it says the same: the scoring draws the table
 			// again every RENDER_MS, and a new header took the focus from its « i »
 			// and sort buttons, so Enter on them opened nothing.
+			// Each score that lands may widen its column: the button that holds the
+			// focus keeps its place on screen instead of leaving by the edge.
+			const held = table.contains(document.activeElement) ? document.activeElement : null;
+			const place = held && held.getBoundingClientRect().left;
 			const thead = header();
 			const head = JSON.stringify([state.sort, thead.textContent]);
 			if (head !== state.head || !table.tHead) {
 				table.replaceChildren(thead, tbody);
 				state.head = head;
 			} else table.tBodies[0].replaceWith(tbody);
+			if (held && held.isConnected) wrap.scrollLeft += held.getBoundingClientRect().left - place;
 			const done = state.results.filter((r) => state.scores.has(r.layout.id)).length;
 			status.textContent =
 				done < state.results.length

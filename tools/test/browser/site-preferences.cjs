@@ -82,11 +82,8 @@ async function exerciseReadingSettings(page, address) {
 	await page.locator('.settings [type=reset]').click();
 	await page.waitForFunction(() => document.documentElement.dataset.a11yText === undefined);
 	await page.keyboard.press('Escape');
-	assert.equal(
-		await page.evaluate(() => document.activeElement.matches('.settings-button')),
-		true,
-		'The closed dialog gives the focus back'
-	);
+	// The closed dialog gives the focus back, once the browser has closed it.
+	await page.waitForFunction(() => document.activeElement.matches('.settings-button'));
 }
 
 /** An anchor of the former one-page site leads to the page that holds it now. */

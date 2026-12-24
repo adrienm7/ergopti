@@ -127,6 +127,8 @@ HELPER_RESOLVED = re.compile(r"Launcher helper resolved: ([/~].+)\.$")
 HELPER_REFUSED = "Launcher helper refused:"
 # How long the gate waits for one candidate bundle's launcher to appear.
 RUNNING_BUNDLE_SECONDS = 15
+# The launcher copies its whole bundle first: 6 s on an Intel runner (run 51520535953).
+OWN_COPY_SECONDS = 45
 STARTUP_TIMEOUT_SECONDS = 90
 ALIVE_WINDOW_SECONDS = 15
 QUIT_TIMEOUT_SECONDS = 10
@@ -605,14 +607,14 @@ def helper_spellings(executables, home):
     return spellings
 
 
-def running_bundle(moved, opened, timeout=RUNNING_BUNDLE_SECONDS, sleep=time.sleep):
-    """Return the relocated bundle whose launcher runs, or None after the timeout."""
+def running_bundle(find, timeout=RUNNING_BUNDLE_SECONDS, sleep=time.sleep):
+    """Return the bundle `find` sees in the process table, or None after the timeout."""
     deadline = time.monotonic() + timeout
     while True:
         table = subprocess.run(
             ["ps", "-axo", "pid=,command="], capture_output=True, text=True, check=True
         ).stdout
-        bundle = moved.find_running(opened, table)
+        bundle = find(table)
         if bundle is not None:
             return bundle
         if time.monotonic() >= deadline:
@@ -1177,7 +1179,7 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
             # macOS may run the bundle as opened, at its resolved path or from a
             # translocation mount; follow the one that runs, so every later
             # check names the real processes and the helper path they export.
-            bundle = running_bundle(moved, opened)
+            bundle = running_bundle(lambda table: moved.find_running(opened, table))
             report["running_bundle"] = str(bundle) if bundle is not None else None
             if bundle is not None:
                 launcher = bundle / "Contents/MacOS/Ergoptia"
@@ -1189,6 +1191,16 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
                 observation["launch_gate_error"] = (
                     "macOS did not run the approved download from an App Translocation mount"
                 )
+            if bundle is not None and moved.own_copy is not None:
+                own_copy = running_bundle(moved.find_own_copy, OWN_COPY_SECONDS)
+                report["own_copy"] = str(own_copy) if own_copy is not None else None
+                if own_copy is None:
+                    raise RuntimeError(
+                        "the application did not hand over to its own copy in ~/Applications"
+                    )
+                launcher = own_copy / relocation.LAUNCHER_RELATIVE
+                child = macos_engine.engine_executable(own_copy)
+                observation["launcher_helpers"] = helper_spellings([launcher], home)
         ready_at = None
         while time.monotonic() - started < STARTUP_TIMEOUT_SECONDS:
             alive = bool(processes(launcher)) and bool(processes(child))

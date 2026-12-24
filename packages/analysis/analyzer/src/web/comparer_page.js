@@ -158,6 +158,8 @@
 	// The class of a table's layout-name cells (the ranking's and every
 	// heat table's), the column that stays in view while it scrolls sideways.
 	const NAME_COLUMN = 'la-name-col';
+	// The least width of the page that sets a filter's sheet beside the results.
+	const SIDE_ROOM = 960;
 	// How many metrics a key's score tooltip names, worst first.
 	const HEAT_SCORE_PARTS = 3;
 	// The bigram classes and trigram classes shown as shares (engine metrics and
@@ -2293,7 +2295,7 @@
 					);
 				if (traced.length === 2) {
 					const delta = traced[1].trace.counts[event] - traced[0].trace.counts[event];
-					row.append(el('td', 'la-num', `${delta > 0 ? '+' : ''}${format(delta, 0)}`));
+					row.append(INFO.differenceCell(row, delta, 0, [3, 2]));
 				}
 				body.append(row);
 			}
@@ -2363,6 +2365,7 @@
 			wrap.tabIndex = 0;
 			wrap.setAttribute('aria-labelledby', summaryId);
 			const table = el('table', 'la-table');
+			table.dataset.words = '2 3 4';
 			const head = el('tr');
 			for (const label of [
 				t('layout_analysis.trace.char'),
@@ -2650,7 +2653,9 @@
 		/** Writes on each filter's button what it is set to. */
 		function fillNow() {
 			const chosen = $('la-corpus').selectedOptions[0];
-			$('la-now-text').textContent = chosen ? chosen.textContent : '';
+			const title = chosen ? chosen.textContent : '';
+			$('la-now-text').textContent = INFO.shortTitle(title);
+			$('la-now-text').title = title;
 			$('la-now-board').textContent = t(`layout_analysis.keyboard.${state.keyboard}`);
 			$('la-now-layouts').textContent = t('layout_analysis.answer.of', {
 				k: format(shownRows().length, 0),
@@ -3010,13 +3015,14 @@
 				const info =
 					column.info && DATA.sources.items[column.info] ? infoButton(column.info) : null;
 				if (column.name) {
-					// The « i » stays beside the header's last line, never on a line of its own.
+					// The « i » stays beside the header's last line, never on a line of its
+					// own, and before the words, which end where their numbers end.
 					const head = el('span', 'la-th-head');
-					head.append(button, info);
+					head.append(info, button);
 					th.append(head);
 				} else {
+					if (info) th.append(info, ' ');
 					th.append(button);
-					if (info) th.append(' ', info);
 				}
 				if (applied.key === column.key)
 					th.setAttribute('aria-sort', applied.descending ? 'descending' : 'ascending');
@@ -4353,6 +4359,7 @@
 
 		/** The heatmap's numbers of one choice as a table (renderHeatTable), into any table. */
 		function heatTableInto(table, layout, rows, metric, signed) {
+			table.dataset.words = '2 3';
 			const unit = heatUnit(metric);
 			const head = el('tr');
 			for (const label of [
@@ -5185,7 +5192,6 @@
 			thead.append(head);
 			const body = el('tbody');
 			const pct = (v) => measure(v, 2, '%');
-			const signed = (v) => `${v > 0 ? '+' : ''}${format(v, 2)}`;
 			// The movement table's own classes have their words; the others are metrics.
 			const className = (id) =>
 				E.MOVEMENT_EXTRA.includes(id) ? t(`layout_analysis.movement.${id}`) : metricName(id);
@@ -5222,8 +5228,8 @@
 				if (versus) {
 					const [a, b] = shown.map(({ m }) => m);
 					row.append(
-						el('td', 'la-num', signed(b.bigram[id] - a.bigram[id])),
-						el('td', 'la-num', signed(b.skipgram[id] - a.skipgram[id]))
+						INFO.differenceCell(row, b.bigram[id] - a.bigram[id], 2, [4, 2]),
+						INFO.differenceCell(row, b.skipgram[id] - a.skipgram[id], 2, [5, 3])
 					);
 				}
 				body.append(row);
@@ -5290,7 +5296,7 @@
 					);
 				if (shown.length === 2) {
 					const delta = shown[1].m.rhythm.all[id] - shown[0].m.rhythm.all[id];
-					row.append(el('td', 'la-num', `${delta > 0 ? '+' : ''}${format(delta, 2)}`));
+					row.append(INFO.differenceCell(row, delta, 2, [4, 2]));
 				}
 				body.append(row);
 			}
@@ -5599,11 +5605,6 @@
 		}
 
 		/**
-		 * Every metric of the layout; with a layout to compare with, its value
-		 * and the difference beside it, with which one the metric prefers in
-		 * words (the engine's diff).
-		 */
-		/**
 		 * A difference's verdict in words with a mark, never by colour alone:
 		 * better, worse or equal for the Principal layout, or not scored.
 		 * @param {'better'|'worse'|'same'|'none'} verdict
@@ -5627,6 +5628,7 @@
 			return cell;
 		}
 
+		/** Every metric of the layout, beside the other's and the gap in words (E.diff). */
 		function renderMetrics(result) {
 			const table = $('la-metrics');
 			table.replaceChildren();
@@ -8109,10 +8111,17 @@
 			const close = (button, back) => {
 				sheet(button).hidden = true;
 				button.setAttribute('aria-expanded', 'false');
-				root.classList.remove('has-side');
+				seat();
 				if (back) button.focus();
 			};
 			const opened = () => buttons.find((button) => !sheet(button).hidden);
+			// Beside the results where both have room, else alone.
+			const seat = () => {
+				const beside = root.clientWidth >= SIDE_ROOM;
+				root.classList.toggle('has-side', Boolean(opened()) && beside);
+				root.classList.toggle('has-side-alone', Boolean(opened()) && !beside);
+			};
+			window.addEventListener('resize', seat);
 			for (const button of buttons) {
 				button.addEventListener('click', () => {
 					const before = opened();
@@ -8120,7 +8129,7 @@
 					if (before === button) return;
 					sheet(button).hidden = false;
 					button.setAttribute('aria-expanded', 'true');
-					root.classList.add('has-side');
+					seat();
 					sheet(button).querySelector('h2').focus();
 				});
 				sheet(button)

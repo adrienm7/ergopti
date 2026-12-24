@@ -2,7 +2,7 @@
 type: term
 slug: simulated-annealing
 locale: fr
-translates: '2eea9a9cdbe8'
+translates: '15f607bf9202'
 title: Recuit simulé
 term: Recuit simulé
 aliases: [algorithme du recuit simulé, recuit, simulated annealing, SA]
@@ -27,7 +27,7 @@ Carpalx cherche ses dispositions par recuit simulé. Le Keyboard Layout Optimize
 propose aussi, et son README affirme que c’est cette méthode qui donne les meilleures
 dispositions en partant de zéro.
 
-Dans l’[optimiseur](term:layout-optimiser) d’Ergopti, le recuit est l’une des cinq
+Dans l’[optimiseur](term:layout-optimizer) d’Ergopti, le recuit est l’une des cinq
 méthodes, mais pas celle par défaut. Il mesure la dégradation moyenne de 24 échanges
 au hasard et en déduit une température de départ qui accepte un tel échange une fois
 sur deux. La température baisse ensuite de façon géométrique jusqu’au millième de cette

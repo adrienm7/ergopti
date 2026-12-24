@@ -7,7 +7,7 @@ term: 'Lateral stretch bigram'
 aliases: ['LSB', 'lateral stretch', 'stretch', 'extension']
 category: metrics
 demo: lateral-stretch-visualiser
-summary: 'A lateral stretch bigram is a pair of keys on one hand that forces two neighbouring fingers apart sideways. The hand may also shift to go from one key to the other.'
+summary: 'A lateral stretch bigram is a pair of keys on one hand that forces two neighboring fingers apart sideways. The hand may also shift to go from one key to the other.'
 description: 'What a lateral stretch bigram (LSB) is, why definitions differ between tools, and how Ergopti counts it.'
 related_terms: [scissor, finger-load, same-finger-bigram, bigram, row-jump]
 sources:

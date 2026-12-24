@@ -265,13 +265,11 @@ check(
 		JSON.stringify(listOf(site, 'COMPARER_LINK_PARAMS')) === JSON.stringify(pageParams),
 		`link parameters: the site hands on ${listOf(site, 'COMPARER_LINK_PARAMS')}, the page reads ${pageParams}`
 	);
-	for (const route of ['lab/comparer/+page.svelte', 'ergopti/benchmarks/+page.svelte'])
-		check(
-			fs
-				.readFileSync(path.join(repoPaths.abs('site'), 'routes', ...route.split('/')), 'utf8')
-				.includes('#lib/js/comparerLink.js'),
-			`${route} does not hand the link parameters on to the Comparer`
-		);
+	const tab = path.join(repoPaths.abs('site'), 'routes', 'lab', 'comparer', '+page.svelte');
+	check(
+		fs.readFileSync(tab, 'utf8').includes('#lib/js/comparerLink.js'),
+		'the Lab does not hand the link parameters on to the Comparer'
+	);
 }
 
 // The app delivers « My typing » late, through this event (contract with T's bridge).
@@ -1171,7 +1169,7 @@ check(
 	);
 	const css = fs.readFileSync(path.join(PAGE_DIR, 'style.css'), 'utf8');
 	check(
-		css.includes('minmax(min(100%, 15rem), 1fr)'),
+		/\.la-weight-list \{[^}]*minmax\(min\(100%, [\d.]+rem\), 1fr\)/.test(css),
 		'score settings: the weight grid does not reflow to one column at 320 px'
 	);
 	for (let slot = 1; slot <= 6; slot++)
@@ -1486,6 +1484,9 @@ check(
 			this.attributes[name] = value;
 		}
 		addEventListener() {}
+		contains(node) {
+			return this.all((own) => own === node).length > 0;
+		}
 		get tHead() {
 			return this.children.find((c) => c.tagName === 'THEAD') || null;
 		}

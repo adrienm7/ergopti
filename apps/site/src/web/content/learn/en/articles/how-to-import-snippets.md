@@ -128,21 +128,21 @@ hotstring file.
 
 ## Which tools can you import from?
 
-| Tool                                                   | System                  | What you give the importer                                |
-| ------------------------------------------------------ | ----------------------- | --------------------------------------------------------- |
-| Alfred                                                 | macOS                   | A `.alfredsnippets` export, or the snippets folder        |
-| Raycast                                                | macOS, Windows          | The `.json` file of « Export Snippets »                   |
-| TextExpander                                           | macOS, Windows          | A `.textexpander` export, a group as CSV, or printed HTML |
-| Espanso                                                | Windows, macOS, Linux   | The `match` folder                                        |
-| Text Blaze                                             | Browser, Windows, macOS | The `.json` export of your folders                        |
-| Beeftext                                               | Windows                 | `comboList.json`                                          |
-| AutoHotkey                                             | Windows                 | Your `.ahk` script                                        |
-| macOS Text Replacements                                | macOS                   | The « Text Substitutions.plist » file                     |
-| LibreOffice and Office AutoCorrect                     | Windows, macOS, Linux   | The `acor_*.dat` file, or a list exported by a Word macro |
-| AutoKey                                                | Linux                   | The `~/.config/autokey/data` folder                       |
-| Circut                                                 | macOS                   | Your `.circutprofile` file                                |
-| Any spreadsheet                                        | All                     | A CSV or TSV file with a trigger and a replacement column |
-| aText, Typinator, PhraseExpress, Rocket Typist, Breevy | See below               | A table or export file                                    |
+| Tool                                                                     | System                  | What you give the importer                                |
+| ------------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------- |
+| [Alfred](article:how-to-move-from-alfred-snippets)                       | macOS                   | A `.alfredsnippets` export, or the snippets folder        |
+| [Raycast](article:how-to-move-from-raycast-snippets)                     | macOS, Windows          | The `.json` file of « Export Snippets »                   |
+| [TextExpander](article:how-to-move-from-textexpander)                    | macOS, Windows          | A `.textexpander` export, a group as CSV, or printed HTML |
+| [Espanso](article:how-to-move-from-espanso)                              | Windows, macOS, Linux   | The `match` folder                                        |
+| [Text Blaze](article:how-to-move-from-text-blaze)                        | Browser, Windows, macOS | The `.json` export of your folders                        |
+| Beeftext                                                                 | Windows                 | `comboList.json`                                          |
+| [AutoHotkey](article:how-to-move-from-autohotkey)                        | Windows                 | Your `.ahk` script                                        |
+| [macOS Text Replacements](article:how-to-import-macos-text-replacements) | macOS                   | The « Text Substitutions.plist » file                     |
+| LibreOffice and Office AutoCorrect                                       | Windows, macOS, Linux   | The `acor_*.dat` file, or a list exported by a Word macro |
+| AutoKey                                                                  | Linux                   | The `~/.config/autokey/data` folder                       |
+| Circut                                                                   | macOS                   | Your `.circutprofile` file                                |
+| Any spreadsheet                                                          | All                     | A CSV or TSV file with a trigger and a replacement column |
+| aText, Typinator, PhraseExpress, Rocket Typist, Breevy                   | See below               | A table or export file                                    |
 
 ## What is kept from your old tool?
 
@@ -179,7 +179,7 @@ carefully before you confirm.
 - **Breevy**: give the importer your `.bvy` library. Its trigger key has no
   equivalent, so snippets that rely on it are flagged.
 
-## What if your file is not recognised?
+## What if your file is not recognized?
 
 The importer then shows a structure report: key names, element names, and row
 and column counts. It never includes a trigger, a text or a value, so you can

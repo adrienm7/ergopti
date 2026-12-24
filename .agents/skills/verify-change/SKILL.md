@@ -30,8 +30,8 @@ Three selections are added to the file rules:
   literals, the architecture diagram, the format gate. They run for every
   change because a change anywhere can move them; keep each one fast, and mark
   a new repository-wide ratchet `"always": true` in its manifest entry.
-- **Checks that scan the folder of a changed file**, from `tools/data/check-scans.json`
-  (what each was seen reading) or, without a valid entry, from their source.
+- **Checks that read a changed file without naming it**, from `tools/data/check-scans.json`
+  and their source; on Linux the runner refuses a check that opens any other file.
 - **Feature tests on every OS**: a source under a feature folder (a folder such
   as `tap_hold/` present in at least two of `_shared/`, `windows/`, `macos/`,
   `linux/`), its shared corpus, or a `menu/data/` line naming the feature,
@@ -208,7 +208,7 @@ Every JS check is one entry of a `tools/test/features/<feature>/suite.json`;
    `name`, `cmd`, `args`, `repro`; `"always": true` for a repository-wide
    ratchet, `"requires"` for a host tool.
 4. Run `node tools/test/test-js-feature-inventory.cjs`, then
-   `npm run record:check-scans` (Linux, strace) if it reads whole folders.
+   `npm run record:check-scans` (Linux, strace).
 
 Two branches that each took the next ordinal collide when integrated; the
 integrator keeps both and runs

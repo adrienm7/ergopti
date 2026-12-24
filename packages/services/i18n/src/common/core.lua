@@ -7,8 +7,8 @@
 --- resolving translations through an active→en→fr fallback chain, and
 --- substituting the ★ placeholder with the configured trigger character.
 ---
---- This module is driver-agnostic — the caller injects a JSON decoder, a file
---- reader, a path resolver closure, and optional log functions via M.init(). The macOS driver
+--- This module is driver-agnostic — the caller injects a JSON decoder, a path
+--- resolver closure, and optional log functions via M.init(). The macOS driver
 --- (macos/core/i18n/engine/locale.lua) injects hs.json.decode + Paths.shared; the Linux
 --- driver (linux/core/i18n/engine/locale.lua) injects a vendored JSON decoder + a
 --- debug.getinfo-based path walker. Both wrappers re-export the same public
@@ -53,8 +53,9 @@ local _state = nil
 ---   .log_debug            function|nil (fmt, ...)
 ---   .log_warn             function|nil (fmt, ...)
 ---   .log_error            function|nil (fmt, ...)
----   .read_file            function (path) → string|nil, the driver's file reader
----                         (required); nil signals a file that cannot be read.
+---   .read_file            function|nil  (path) → string|nil  Injected file reader for
+---                         tests — when present, io.open is bypassed entirely.
+---                         Return nil to signal a missing file.
 function M.init(opts)
 	if type(opts) ~= "table" then
 		return
@@ -73,10 +74,6 @@ function M.init(opts)
 		if opts.log_error then opts.log_error("locale", "M.init(): resolve_locale_path must be a function.") end
 		return
 	end
-	if type(opts.read_file) ~= "function" then
-		if opts.log_error then opts.log_error("locale", "M.init(): read_file must be a function.") end
-		return
-	end
 
 	_state = {
 		strings     = nil,
@@ -86,7 +83,7 @@ function M.init(opts)
 		display_text = nil,
 		json_decode         = opts.json_decode,
 		resolve_locale_path = opts.resolve_locale_path,
-		read_file  = opts.read_file,
+		read_file  = type(opts.read_file) == "function" and opts.read_file or nil,
 		load_failure_reported = {},
 		miss_warned = {},
 		log_debug  = type(opts.log_debug)  == "function" and opts.log_debug  or nil,
@@ -136,10 +133,26 @@ local function load_locale(code)
 		report_load_failure(code, "error", "locale_path('%s'): cannot resolve shared path.", code)
 		return nil
 	end
-	local ok_read, raw = pcall(_state.read_file, path)
-	if not ok_read or type(raw) ~= "string" then
-		report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
-		return nil
+	local raw
+	if _state.read_file then
+		local ok_read, result = pcall(_state.read_file, path)
+		if ok_read then raw = result end
+		if type(raw) ~= "string" then
+			report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
+			return nil
+		end
+	else
+		local fh = io.open(path, "r")
+		if not fh then
+			report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
+			return nil
+		end
+		raw = fh:read("*a")
+		fh:close()
+		if type(raw) ~= "string" then
+			report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
+			return nil
+		end
 	end
 	if raw:sub(1, 3) == "\239\187\191" then
 		raw = raw:sub(4)

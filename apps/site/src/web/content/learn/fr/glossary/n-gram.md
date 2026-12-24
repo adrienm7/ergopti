@@ -2,7 +2,7 @@
 type: term
 slug: n-gram
 locale: fr
-translates: 'fafbcbe8e1c1'
+translates: '87f25804ca74'
 title: N-gramme
 term: N-gramme
 aliases: [n-grammes, unigramme, monogramme, n-gram, ngram]

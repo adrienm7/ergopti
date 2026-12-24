@@ -40,6 +40,14 @@ const UPLOAD = `[TO DO] The picture changed. Once it is merged, upload it to Git
   page: ${repository}/settings (General, Social preview, Edit)`;
 
 /**
+ * Starts the browser that draws the preview, with every letter at its own width: an
+ * older Chromium rounds each to a whole pixel, and a line that fits leaves its card.
+ * @param {import('playwright').BrowserType} chromium
+ * @returns {Promise<import('playwright').Browser>}
+ */
+const launchPreview = (chromium) => chromium.launch({ args: ['--font-render-hinting=none'] });
+
+/**
  * Opens a page of the preview, with no network.
  * @param {import('playwright').Browser} browser
  * @param {string} html
@@ -90,7 +98,7 @@ async function render(browser) {
 
 async function main() {
 	const { chromium } = require('playwright');
-	const browser = await chromium.launch();
+	const browser = await launchPreview(chromium);
 	try {
 		const drawn = await render(browser);
 		const changed = !fs.existsSync(PICTURE.file) || !fs.readFileSync(PICTURE.file).equals(drawn);
@@ -103,7 +111,7 @@ async function main() {
 	}
 }
 
-module.exports = { findMisfits, openPreview, render };
+module.exports = { findMisfits, launchPreview, openPreview, render };
 
 if (require.main === module)
 	main().catch((error) => {

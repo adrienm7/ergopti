@@ -61,6 +61,7 @@ TapKeyAssignments["feature_state_include_once_probe"] := "none"
 #Include ..\..\settings\engine\migration\migrate.ahk
 #Include ..\..\onboarding\engine\first_boot.ahk
 #Include ..\..\gestures\engine\config.ahk
+#Include ..\..\shortcuts\engine\workflows\step_value.ahk
 ; LoggerInit admits the real shared privacy policy through this native codec.
 #Include ..\..\core\text\engine\json.ahk
 ; Canonical classification also consults the real language/category ownership

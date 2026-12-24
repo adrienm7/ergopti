@@ -32,6 +32,15 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### After pulling dev on 2026-12-21
 
+- [ ] <!-- field-point: new_catalogue_actions --> **New actions of the catalogue (2026-12-23):** bind each from the
+      action picker. (1) Scroll up, down, left and right, then the three clicks and the double click, from a Ctrl
+      shortcut: the page scrolls, never zooms. (2) Top and bottom halves, the four quarters and « center » on two
+      screens of different scales, from a maximized window too: no gap at the edges, the taskbar stays free. (3) Keep
+      on top twice. (4) Sleep on a laptop with modern standby and on a desktop PC. (5) Log out, restart and shut down
+      with an unsaved Notepad document: each asks first, and Notepad can still hold the session. (6) Wi-Fi and
+      Bluetooth off, then on, without a UAC prompt. (7) « Read the selection aloud » reads it and stops on the second
+      press. (8) « Show hidden files » twice, with two Explorer windows and a tab open: each follows without F5. (9)
+      « Stop the media » in a music player.
 - [ ] <!-- field-point: tray_menu_style --> **Tray menu style (`feat-windows-menu-style`, d4babc89):** on Windows 11, the
       tray menu and every submenu have small rounded corners and a thin border, with the default reading font as well;
       with Windows in dark mode the menu and its owner-drawn rows are dark, and switching Windows to light mode (no
@@ -184,6 +193,15 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       payloads, and the clipboard holds the user's own copy afterwards. A refusal is logged as « a clipboard reader
       kept the lock » with the holder's process; note which one if it appears.
 - [ ] <!-- field-point: user_workflows --> **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs) and a hotstring « ;wf2 » with « Effacer le déclencheur » unticked (« ;wf2 » and its end character stay, then the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. With Narrator on, the window is usable from the keyboard alone. Run once a workflow with one step of every kind that does not read the screen (`send_keys`, `type_text`, `wait`, `open` of an app, a URL and a file, `focus_app`, `clipboard_get`, `clipboard_set`, `mouse_move`, `mouse_click`, `run_action`, `notify`, `shell`, `set_variable`, `if` on « app_front » and on « matches », `repeat`): each takes effect in order, and a `{{copied}}` set by `clipboard_get` is typed by `type_text`.
+- [ ] <!-- field-point: workflow_action_values --> **Workflow steps with a value (2026-12-23):** in the workflow window
+      add « Run an Ergopti action » steps: « Search the web », « Wrap with » and one AI action (« Choose the value… » opens the
+      same prompt as a shortcut's), « Run a program » (`C:\Windows\notepad.exe`) and « Run a custom workflow ». Run it: each step acts, the
+      nested workflow ends before the next step, and Escape stops both. « Shut down » asks first. Export it, import it
+      again: the program waits for « Approve ».
+- [ ] <!-- field-point: menu_row_entries --> **Menu rows named by their entry (2026-12-23):** in the action picker choose
+      « Run a menu command » and bind: a section of a hotstring category (« off »), « open the file » of a category, a
+      wrap symbol and an AI prompt profile. Each one does what its menu row does. Rename the section in its file, or
+      delete the custom symbol: the shortcut now says that the entry is no longer in the menu.
 - [ ] <!-- field-point: user_workflow_screen_steps --> **User workflow screen steps (maintainer, 2026-11-25):** on a window showing a button captured in the editor and the word « Envoyer »: `wait_for` the image and the text each end as soon as they show, and stop the run after `timeout_ms` with the « not found » notice naming the step when absent; `click_target` clicks the button by image and by text (left, right and middle) and the pointer lands on it; `capture` full, window and region (drawn by hand; Escape in the selection stops the run) stores a PNG path that a `notify` « {{shot}} » shows and that opens; `ocr` full, window and region puts the text read in its variable (type it into an editor); an `if` « visible » runs its « then » when the target shows and its « else » when not. On a 100 % and a 150 % monitor, through ScreenVision (`shortcuts/engine/workflows/screen.ahk`); quit Ergopti during a `wait_for`: no `powershell.exe` of the worker remains.
 - [ ] <!-- field-point: tray_reading_font --> **Tray menu in the reading font (maintainer, 2026-11-24):** in Configuration › Accessibilité pick
       « OpenDyslexic »: at the next opening the whole tray menu, submenus included, is drawn in OpenDyslexic at the
@@ -722,7 +740,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: ai_off_variant_reload --> **AI-off variant, live reload timing (step 7 of
       `apps/ergoptia/docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
       boot log's stage lines) and run a field report; the off variant should save about 300 ms of parse (277 ms for
-      the graph alone, paired median). Record the figures in TODO.md's « Slowness, Windows boot ».
+      the graph alone, paired median). Record the figures in TODO.md's « Windows boot, what is left ».
 - [ ] <!-- field-point: reload_access_violation --> **No access violation at reload:** one reload of 2026-12-12 ended
       with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer, not
       reproduced on 6 further reloads; through a day of reloads, a crash report under `crash_reports\` with that

@@ -41,7 +41,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 		<figure class="answer-drawing"></figure>
 	</header>
 	<section class="lo-launch subject-teal is-ready" aria-labelledby="lo-run">
-		<button type="button" id="lo-run" class="lo-primary" data-i18n="layout_optimizer.run"></button>
+		<button type="button" id="lo-run" data-geometry-intended="two-looks: the page's one main action is larger than its tools" class="lo-primary" data-i18n="layout_optimizer.run"></button>
 		<button type="button" id="lo-stop" data-i18n="layout_optimizer.stop" disabled hidden></button>
 		<button type="button" id="lo-retry" class="lo-primary" data-i18n="layout_optimizer.retry" hidden></button>
 		<p id="lo-status" class="lo-muted" role="status" aria-live="polite"></p>
@@ -95,7 +95,7 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 			<h3 id="lo-settings-title" data-i18n="layout_optimizer.settings.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.settings.help"></p>
 			<ul id="lo-settings-list" class="lo-settings-list"></ul>
-			<button type="button" id="lo-settings-edit" data-i18n="layout_optimizer.settings.edit"></button>
+			<button type="button" id="lo-settings-edit" data-geometry-intended="two-looks: a tool beside the main action" data-i18n="layout_optimizer.settings.edit"></button>
 			<div id="lo-shortcuts-box" class="lo-field lo-shortcuts">
 				<p id="lo-shortcuts-magic" class="lo-muted" hidden></p>
 			</div>
@@ -144,13 +144,13 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 		<section class="page-card" aria-labelledby="lo-change-title">
 			<h3 id="lo-change-title" data-i18n="layout_optimizer.change.title"></h3>
 			<p class="lo-muted" data-i18n="layout_optimizer.change.help"></p>
-			<fieldset id="lo-change" class="lo-change" aria-labelledby="lo-change-title">
+			<div id="lo-change" class="lo-change">
 				<fieldset id="lo-change-presets" class="lo-radios lo-change-presets">
 					<legend data-i18n="layout_optimizer.change.presets"></legend>
 				</fieldset>
-				<section class="lo-change-exact" aria-labelledby="lo-change-title">
+				<div class="lo-change-exact" role="group" aria-labelledby="lo-change-weight-label">
 				<p class="lo-change-row">
-					<label for="lo-change-weight" data-i18n="layout_optimizer.change.weight"></label>
+					<label id="lo-change-weight-label" for="lo-change-weight" data-i18n="layout_optimizer.change.weight"></label>
 					<input id="lo-change-weight" type="range" min="0" step="0.1" aria-describedby="lo-change-weight-help" />
 					<output id="lo-change-weight-value" for="lo-change-weight"></output>
 				</p>
@@ -163,8 +163,8 @@ window.LAYOUT_OPTIMIZER_MARKUP = (function () {
 					<label id="lo-change-max-unit" for="lo-change-max" data-i18n="layout_optimizer.change.limit_unit"></label>
 				</p>
 				<p class="lo-muted lo-note" data-i18n="layout_optimizer.change.limit_help"></p>
-				</section>
-			</fieldset>
+				</div>
+			</div>
 		</section>
 		<details id="lo-help" class="page-card lo-help">
 			<summary><h3 id="lo-help-title" data-i18n="layout_optimizer.help.title"></h3></summary>

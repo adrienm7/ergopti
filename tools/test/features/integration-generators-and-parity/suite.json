@@ -24,7 +24,8 @@
 			"name": "features manifest no-drift (every committed _generated/ file matches the live generator)",
 			"cmd": "node",
 			"args": ["tools/test/test-features-manifest-no-drift.cjs"],
-			"repro": "node tools/test/test-features-manifest-no-drift.cjs"
+			"repro": "node tools/test/test-features-manifest-no-drift.cjs",
+			"requires": ["makensis"]
 		},
 		{
 			"id": "js-0227",
@@ -33,7 +34,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test-drift-guard-covers-every-output.cjs"],
 			"repro": "node tools/test/test-drift-guard-covers-every-output.cjs",
-			"requires": ["git-long-paths"]
+			"requires": ["git-long-paths", "luajit", "makensis"]
 		},
 		{
 			"id": "js-0228",
@@ -57,7 +58,8 @@
 			"name": "generator registry runs (npm run gen: every declared output is produced)",
 			"cmd": "node",
 			"args": ["tools/build/gen-all.cjs"],
-			"repro": "npm run gen"
+			"repro": "npm run gen",
+			"requires": ["makensis"]
 		},
 		{
 			"id": "js-0248",

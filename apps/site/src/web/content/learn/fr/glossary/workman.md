@@ -2,7 +2,7 @@
 type: term
 slug: workman
 locale: fr
-translates: 'fcbda57548c3'
+translates: 'e26dde5fdb7c'
 title: Workman
 term: Workman
 aliases: [disposition Workman, clavier Workman, Workman layout, Workman-P]

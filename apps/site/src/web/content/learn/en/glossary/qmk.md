@@ -6,7 +6,7 @@ title: QMK
 term: QMK
 aliases: [QMK Firmware, Quantum Mechanical Keyboard Firmware]
 category: hardware
-summary: QMK, the Quantum Mechanical Keyboard Firmware, is open-source firmware that runs inside many custom keyboards and lets you program each key, layer and tap-hold behaviour.
+summary: QMK, the Quantum Mechanical Keyboard Firmware, is open-source firmware that runs inside many custom keyboards and lets you program each key, layer and tap-hold behavior.
 description: What QMK firmware is, how its keymaps and keycodes work, and what it can and cannot change.
 related_terms: [keyboard-firmware, zmk, keymap, keycode, layer, mod-tap]
 sources:

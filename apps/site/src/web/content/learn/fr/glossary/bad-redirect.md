@@ -2,7 +2,7 @@
 type: term
 slug: bad-redirect
 locale: fr
-translates: '41c5d8f87290'
+translates: '28b96711c805'
 title: Mauvaise redirection
 term: Mauvaise redirection
 aliases: [redirection faible, redirection sans index, bad redirect, weak redirect]

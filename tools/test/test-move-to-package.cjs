@@ -37,6 +37,7 @@ const {
 	rekey,
 	refuseIgnored,
 	refuseStrangers,
+	refuseWritten,
 	withoutMounted
 } = require('../lib/package-move.cjs');
 
@@ -150,6 +151,10 @@ const LONE = [
 const landed = assignFiles(LONE, 'pkg/f', ['app/x/a.lua', 'app/y/b.lua']);
 assert.throws(() => refuseStrangers(LONE, 'pkg/f', landed), /app\/y\/b.lua would also be served/);
 refuseStrangers(SPLIT, 'pkg/f', files);
+
+// A generated file needs its own rule, or two writers fight over the old place.
+assert.throws(() => refuseWritten(files, [], ['app/win/f/engine/x.ahk']), /a generator writes app/);
+refuseWritten(files, ['app/win/f/engine/x.ahk'], ['app/win/f/engine/x.ahk']);
 
 const IGNORE =
 	'# Package mounts: copies\n# of a package.\n**/_shared/a/\n# Owned elsewhere.\nb.md\n';

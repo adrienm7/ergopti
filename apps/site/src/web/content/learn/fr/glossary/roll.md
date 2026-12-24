@@ -2,7 +2,7 @@
 type: term
 slug: roll
 locale: fr
-translates: '901298919e6b'
+translates: 'fe1daedeb88d'
 title: Roulement
 term: Roulement
 aliases: [roulement de doigts, roulement à deux touches, roll, finger roll, 2roll]

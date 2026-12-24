@@ -233,6 +233,10 @@ const GENERATORS = [
 		outputs: ['{ergoptia.windows}/_generated/prompt_builder.ahk']
 	},
 	{
+		script: 'codegen/codegen-ai-tables-lua.cjs',
+		outputs: ['{ai.package}/_generated/common/engine/tables_data.lua']
+	},
+	{
 		script: 'codegen/codegen-llm-profiles-data-ahk.cjs',
 		outputs: ['{ergoptia.windows}/_generated/llm_profiles_data.ahk']
 	},
@@ -526,11 +530,11 @@ const GENERATORS = [
 		outputs: ['{ergoptia.linux}/_generated/gesture_emit_actions.lua']
 	},
 	{
-		// Also splices the availability table between the README's GENERATED markers.
 		script: 'codegen/codegen-action-catalogue.cjs',
 		outputs: [
 			'{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua',
-			'{ergoptia.shared}/shortcuts/data/actions/README.md',
+			'{actions.catalog}/_generated/availability.md',
+			'{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua',
 			'{ergoptia.macos}/_generated/action_catalogue.lua',
 			'{ergoptia.linux}/_generated/action_catalogue.lua',
 			'{ergoptia.windows}/_generated/action_catalogue.ahk'
@@ -624,7 +628,18 @@ const GENERATORS = [
 			'{analyzer}/src/common/analysis_engine.js',
 			'{layouts.registry}/index.json',
 			'{ergoptia.shared}/core/timing/data/constants.toml',
+			'{editor}/src/common/layout_composer/reference_layouts.js',
+			'{analyzer}/catalog/common/layout_library.json',
 			'{tools}/codegen/codegen-site-data-keys.cjs',
+			'{tools.lib}/hand-use.cjs',
+			'{tools.lib}/key-use.cjs',
+			'{tools.lib}/layout-ranks.cjs',
+			'{tools.lib}/letter-chance.cjs',
+			'{tools.lib}/letter-places.cjs',
+			'{tools.lib}/site-keyboard-facts.cjs',
+			'{tools.lib}/site-layout-facts.cjs',
+			'{tools.lib}/site-reader-facts.cjs',
+			'{tools.lib}/text-use.cjs',
 			'{tools.lib}/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/data_keys.json']

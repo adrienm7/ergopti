@@ -8,7 +8,8 @@
  * directory redirect (/x to /x/ when the site has x/index.html and no x.html)
  * and to nothing more: a redirect names one of the built site's own
  * directories, never a path echoed from the request, so "//host" cannot send
- * the browser to another host.
+ * the browser to another host. Holds as well what that check leaves out of
+ * WebKit's errors: only a request cut because its page was left.
  * ==============================================================================
  */
 
@@ -19,6 +20,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {
+	cutByLeaving,
 	directorySlash,
 	directorySlashTargets
 } = require('./browser/site-structure.playwright.cjs');
@@ -58,5 +60,13 @@ try {
 } finally {
 	fs.rmSync(site, { recursive: true, force: true });
 }
+
+const ORIGIN = 'http://127.0.0.1:4000';
+const REFUSED =
+	'/127.0.0.1:4000/dev/rolls.toml due to access control checks. (on http://127.0.0.1:4000/dev/lab)';
+const CUT = [`${ORIGIN}/dev/rolls.toml cancelled`];
+assert.equal(cutByLeaving(REFUSED, ORIGIN, CUT), true, 'a request its page left is no error');
+assert.equal(cutByLeaving(REFUSED, ORIGIN, []), false, 'an answered request is');
+assert.equal(cutByLeaving(`${ORIGIN}/dev/rolls.toml HTTP 404`, ORIGIN, CUT), false, 'so is a 404');
 
 console.log('[OK] the site server redirects only to its own directories.');

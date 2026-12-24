@@ -92,7 +92,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 		<section class="page-card">
 			<h3 id="la-pareto-table-label" data-i18n="layout_analysis.pareto.table"></h3>
 			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-pareto-table-label">
-				<table id="la-pareto-table" class="la-table"></table>
+				<table id="la-pareto-table" class="la-table" data-words="5"></table>
 			</section>
 		</section>
 	</section>
@@ -213,7 +213,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<h4 id="la-matrix-pairs-name" data-i18n="layout_analysis.matrix.table"></h4>
 			<p id="la-matrix-count" class="la-muted"></p>
 			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-matrix-pairs-name">
-				<table id="la-matrix-pairs" class="la-table"></table>
+				<table id="la-matrix-pairs" class="la-table" data-words="2 5"></table>
 			</section>
 		</section>
 	</section>
@@ -228,7 +228,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 				<table id="la-words-bins" class="la-bars" aria-labelledby="la-words-bins-label" role="table"></table>
 				<h4 id="la-words-name" data-i18n="layout_analysis.words.hardest"></h4>
 				<section class="la-table-wrap" tabindex="0" aria-labelledby="la-words-name">
-					<table id="la-words" class="la-table"></table>
+					<table id="la-words" class="la-table" data-words="4"></table>
 				</section>
 			</section>
 		</section>
@@ -256,7 +256,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 			<h3 id="la-typing-name" data-i18n="layout_analysis.details.typing"></h3>
 			<p id="la-typing-caption" class="la-muted"></p>
 			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-typing-name">
-				<table id="la-typing" class="la-table"></table>
+				<table id="la-typing" class="la-table" data-words="2"></table>
 			</section>
 		</section>
 		<section id="la-tap-holds-box" class="page-card" hidden>
@@ -373,7 +373,7 @@ window.LAYOUT_ANALYSIS_VIEWS = (function () {
 				<ul id="la-user-metrics-names" aria-labelledby="la-user-metrics-names-title"></ul>
 			</details>
 			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-user-metrics-name">
-				<table id="la-user-metrics" class="la-table"></table>
+				<table id="la-user-metrics" class="la-table" data-words="2"></table>
 			</section>
 			<p class="la-user-metrics-actions">
 				<button type="button" id="la-user-metrics-all" data-i18n="layout_analysis.user_metrics.measure_all"></button>

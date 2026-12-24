@@ -4736,6 +4736,8 @@ var KEYVIZ = (function(exports) {
 			const code = char.codePointAt(0);
 			if (code >= 768 && code <= 879) continue;
 			if (code >= 4352 && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(char)) ems += 1;
+			else if (code === 8240) ems += 1.35;
+			else if (code === 8241) ems += 1.75;
 			else if (/[\p{Lu}MW@%]/u.test(char)) ems += .72;
 			else if (/[\p{Ll}\p{N}]/u.test(char)) ems += .56;
 			else ems += .7;

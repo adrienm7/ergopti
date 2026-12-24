@@ -16,14 +16,14 @@
 
 'use strict';
 
-const { kbdDll, windowsBuild } = require('../lib/generator.cjs');
+const { kbdDll } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { fromKlc } = kbdDll('klc.cjs');
 const Model = kbdDll('model.cjs');
 const C = kbdDll('constants.cjs');
-const { buildDlls, toolchainAvailable } = windowsBuild('build.cjs');
+const { buildDlls, toolchainAvailable } = kbdDll('build.cjs');
 const { readDll, parsePe } = kbdDll('reader.cjs');
 const PeWriter = kbdDll('pe-writer.cjs');
 const { compareLayout } = kbdDll('compare.cjs');

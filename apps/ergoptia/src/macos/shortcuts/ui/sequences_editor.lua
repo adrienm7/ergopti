@@ -22,6 +22,7 @@ local Logger = require("core.logger.engine.logger")
 local Editor = require("shortcuts.engine.sequences.editor")
 local Sequences = require("shortcuts.engine.sequences")
 local Driver = require("shortcuts.engine.sequences.driver")
+local EveryAction = require("shortcuts.engine.actions.every_action")
 local Display = require("shortcuts.engine.sequences.display")
 local Manifest = require("menu.engine.manifest_reader")
 local I18n = require("core.i18n.engine.i18n")
@@ -57,12 +58,7 @@ local function pick(trigger, current, on_picked)
 	local items = require("layouts.ui.menu.keyboard_slots").build_action_items(gestures)
 	-- Greys the actions whose requirement is absent (the AI switched off).
 	require("shortcuts.ui.menu.utils").picker_parameter_fields(gestures, items)
-	for _, item in ipairs(items) do
-		if item.type == "action" and gestures.get_action_parameter_spec(item.id) then
-			item.parameter, item.parameterValue = nil, nil
-			item.disabled, item.hint = true, I18n.get("shortcut_sequences.editor.needs_value")
-		end
-	end
+	EveryAction.grey_valued(items, gestures.get_action_parameter_spec, I18n.get)
 	return require("shortcuts.ui.action_picker").open({
 		title = Display.trigger(DRIVER, trigger, I18n.get), current = current, items = items,
 	}, function(action)

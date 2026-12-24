@@ -2,7 +2,7 @@
 type: term
 slug: one-shot-key
 locale: fr
-translates: 'cb0c0768da10'
+translates: '580d3a62afa8'
 title: Touche rémanente
 term: Touche rémanente
 aliases: [Maj rémanente, modificateur rémanent, touche collante, one-shot key, sticky key, OSM, OSL]

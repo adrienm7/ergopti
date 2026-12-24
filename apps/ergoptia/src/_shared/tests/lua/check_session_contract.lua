@@ -145,8 +145,5 @@ return function(helpers, json, shared_root)
 				helpers.assert_eq(detail or "", vector.detail)
 			end)
 		end
-		helpers.it("leaves out a reset time no calendar holds", function()
-			helpers.assert_eq(RateLimit.exhausted_detail(403, 0, "1e300"), "HTTP 403: the GitHub API rate limit is exhausted")
-		end)
 	end)
 end

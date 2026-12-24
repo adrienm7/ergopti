@@ -23,7 +23,7 @@ const RANKED = ['ergopti', 'optimot', 'ergol', 'bepo', 'colemak_dh', 'dvorak', '
 const FRENCH = 'fr_wikipedia_1m';
 const ARTICLES = [
 	'what-are-home-row-mods',
-	'what-is-keyboard-layout-optimisation',
+	'what-is-keyboard-layout-optimization',
 	'typing-ergonomics-and-rsi'
 ];
 

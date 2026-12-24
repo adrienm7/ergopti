@@ -370,15 +370,16 @@ class PersonalFileAdoptedOwner {
 		try {
 			; The owner's own content is immutable for its generation and was parsed
 			; once at discovery; only a candidate patch needs a fresh parse.
-			if IsSet(Content)
+			if IsSet(Content) {
 				Document := TOML_ParseDocument(Content, &Records, &Physical)
-			else
-				Document := this.parsed["document"], Records := this.parsed["records"],
-					Physical := this.parsed["physical"]
-			for Record in Physical {
-				if Record.Kind != "header"
-					continue
-				Parts := TOML_ParseKeyPath(Record.Section, true)
+				Declared := this.MetadataPaths(Records, Physical)
+			} else {
+				Document := this.parsed["document"]
+				if !this.HasOwnProp("declared")
+					this.declared := this.MetadataPaths(this.parsed["records"], this.parsed["physical"])
+				Declared := this.declared
+			}
+			for Parts in Declared.headers {
 				if this.FoldedPath(Parts, Target) && !this.ExactPath(Parts, Target)
 					return false
 			}
@@ -386,14 +387,35 @@ class PersonalFileAdoptedOwner {
 			Stored := _TOML_DocumentLookup(Document, Target)
 			if Stored["blocked"] || (Stored["found"] && !this.MetadataValueValid(Field, Stored["value"]))
 				return false
-			for Record in Records {
-				if this.FoldedPath(Record.Path, Target) && !this.ExactPath(Record.Path, Target)
+			for Path in Declared.records {
+				if this.FoldedPath(Path, Target) && !this.ExactPath(Path, Target)
 					return false
 			}
 			return true
 		} catch {
 			return false
 		}
+	}
+
+	/**
+	 * The paths of a source that can spell a metadata one: the tables and members
+	 * under `_meta`, in any case. A menu asks four fields of every section, and each
+	 * question walked every hotstring of the file.
+	 */
+	MetadataPaths(Records, Physical) {
+		Declared := { headers: [], records: [] }
+		for Record in Physical {
+			if Record.Kind != "header"
+				continue
+			Parts := TOML_ParseKeyPath(Record.Section, true)
+			if StrLower(Parts[1]) == "_meta"
+				Declared.headers.Push(Parts)
+		}
+		for Record in Records {
+			if StrLower(Record.Path[1]) == "_meta"
+				Declared.records.Push(Record.Path)
+		}
+		return Declared
 	}
 
 	/** Classify stored values before allowing a field's native editor to replace them. */

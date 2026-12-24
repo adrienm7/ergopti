@@ -7,7 +7,7 @@
 --- menu row and hands its messages to the shared editor host
 --- (_shared/shortcuts/engine/workflows/editor_host.lua) with the macOS ports:
 --- the page push through the WebView, the native open and save panels, and
---- the parameterless actions of the gesture registry.
+--- the actions of the gesture registry, whose value the prompt of a binding asks.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One window: a second open focuses it; a message of a window that is no
@@ -31,13 +31,13 @@ local ASSETS_DIR = (Paths.shared("ui/" .. APP_ID) or "") .. "/"
 
 local _webview, _channel, _host = nil, nil, nil
 
---- The parameterless action ids of the registry.
+--- The action ids of the registry.
 --- @return table
 local function action_ids()
 	local Actions = require("gestures.engine.actions")
 	local ids = {}
 	for _, id in ipairs(Actions.get_sg_names()) do
-		if Actions.get_action_parameter_spec(id) == nil then ids[#ids + 1] = id end
+		if id:sub(1, 1) ~= "#" then ids[#ids + 1] = id end
 	end
 	return ids
 end
@@ -76,6 +76,10 @@ local function host_for(view)
 		push = function(function_name, payload) push(view, function_name, payload) end,
 		translate = function(key) return i18n.get(key) end,
 		action_ids = action_ids,
+		parameter_kind = function(id) return require("gestures.engine.actions").get_action_parameter_spec(id) end,
+		pick_parameter = function(id, value, done)
+			require("shortcuts.ui.step_value_prompt").ask(require("gestures.engine"), id, value, done)
+		end,
 		menu_items = function() return require("gestures.engine.actions").menu_item_rows() end,
 		save_path = function(default_name) return Panel.save_file(i18n.get("workflows.editor.export"), default_name) end,
 		open_path = function(kind)

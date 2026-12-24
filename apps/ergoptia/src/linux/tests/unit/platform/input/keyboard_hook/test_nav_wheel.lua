@@ -70,7 +70,7 @@ local function drive(pointer_kind, keyboard_events, pointer_events, on_relative,
 		queues[keyboard][#queues[keyboard] + 1] = InputEvent.encode(EV_KEY, ev[1], ev[2], nil, ev[3])
 	end
 	for _, ev in ipairs(pointer_events) do
-		local target = ev[5] == "second" and second or pointer
+		local target = ev[5] == "second" and second or ev[5] == "keyboard" and keyboard or pointer
 		queues[target][#queues[target] + 1] = InputEvent.encode(ev[1], ev[2], ev[3], nil, ev[4])
 	end
 	local grabs = { [keyboard] = { on = 0, off = 0 }, [pointer] = { on = 0, off = 0 }, [second] = { on = 0, off = 0 } }
@@ -776,5 +776,13 @@ helpers.describe("keyboard hook: the navigation layer's wheel (layer-wheel-linux
 		local emitted, grabs = drive("touchpad", HOLD, { { EV_REL, REL_WHEEL, 1, 3000 }, { EV_SYN, 0, 0, 3000 } })
 		helpers.assert_eq(grabs.on, 0, "a touchpad scrolls with its fingers and is not taken")
 		helpers.assert_true(not has(emitted, "key:" .. VOLUME_UP .. ":1"))
+	end)
+
+	helpers.it("relays the tilt of a node taken for its media keys (keyboards-apart-every-node)", function()
+		local emitted, grabs = drive("mouse", { { KEY_K, 1, 1000 }, { KEY_K, 0, 9000 } }, {
+			{ EV_REL, REL_HWHEEL, -1, 3000, "keyboard" }, { EV_SYN, 0, 0, 3000, "keyboard" },
+		})
+		helpers.assert_eq(grabs.on, 0)
+		helpers.assert_eq(count(emitted, "rel:" .. REL_HWHEEL .. ":-1"), 1, "the node is grabbed: the desktop saw nothing of it")
 	end)
 end)

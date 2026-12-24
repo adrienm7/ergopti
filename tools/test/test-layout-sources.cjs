@@ -21,7 +21,7 @@
 
 'use strict';
 
-const { kbdDll, kbdSource, windowsBuild } = require('../lib/generator.cjs');
+const { kbdDll, kbdSource } = require('../lib/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -159,7 +159,7 @@ assert.ok(
 
 const { fromKlc } = kbdDll('klc.cjs');
 const KbdSource = kbdSource;
-const { buildDlls, toolchainAvailable } = windowsBuild('build.cjs');
+const { buildDlls, toolchainAvailable } = kbdDll('build.cjs');
 const PeWriter = kbdDll('pe-writer.cjs');
 const { readDll } = kbdDll('reader.cjs');
 const { compareLayout } = kbdDll('compare.cjs');

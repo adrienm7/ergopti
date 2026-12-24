@@ -2883,9 +2883,8 @@ local function main()
 		if prediction_engine then prediction_engine.drop_tone("pointer click") end
 		-- The clicked caret is not where a dictionary completion was offered.
 		require("dictionary.engine.dictionary_layer").withdraw()
-		-- The guard above emptied the buffer at an unknown position. With
-		-- hotstrings.click_resets_word the clicked caret starts a word instead,
-		-- so a word-start hotstring fires on the first word typed there.
+		-- The guard above emptied the buffer at an unknown position; with
+		-- hotstrings.click_resets_word a word-start hotstring still fires there.
 		local at_word_start = WordReset.click_resets_word()
 		_navigation.last = at_word_start
 		-- A click is a navigation for the AI context, whatever the word option says.
@@ -2893,6 +2892,7 @@ local function main()
 		Logger.debug(LOG, "Pointer click — text privacy state invalidated, buffer reset (word start: %s).",
 			tostring(at_word_start))
 	end
+	if gestures then gestures.set_click_observer(on_click) end
 
 	-- A pointer event of a checked kind ends CapsWord: the hand has left the
 	-- keyboard. The hook reports every press of an observed pointer, every touch

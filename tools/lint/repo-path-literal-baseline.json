@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2208,
-		"total": 10393,
-		"slash": 8934,
-		"hop": 954,
+		"files": 2202,
+		"total": 10364,
+		"slash": 8906,
+		"hop": 953,
 		"piecewise": 466,
 		"backslash": 39
 	},
@@ -239,21 +239,6 @@
 		},
 		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/modifier_chords.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/script_chords.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/slot_roles.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/shortcuts/data/actions/tap_keys.json": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tap_hold/data/defaults.toml": {
 			"slash": 2
@@ -1902,9 +1887,6 @@
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.js": {
 			"slash": 1
 		},
-		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
-			"slash": 1
-		},
 		"apps/site/src/web/routes/ergoptia/action-platforms.js": {
 			"slash": 1
 		},
@@ -2217,6 +2199,9 @@
 		"packages/layout/generator/src/common/kbd-dll/emit-c.cjs": {
 			"slash": 2
 		},
+		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
+			"slash": 3
+		},
 		"packages/layout/generator/src/common/kbd-dll/model.cjs": {
 			"slash": 1
 		},
@@ -2246,9 +2231,6 @@
 		},
 		"packages/layout/generator/src/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
 			"slash": 1
-		},
-		"packages/layout/generator/src/windows/kbd-dll/installer.cjs": {
-			"slash": 3
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"slash": 1
@@ -3010,7 +2992,6 @@
 			"slash": 3
 		},
 		"tools/ci/macos-stage-roles.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/ci/managed-ollama-handoff.cjs": {
@@ -3096,7 +3077,7 @@
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"hop": 1,
-			"slash": 7
+			"slash": 5
 		},
 		"tools/codegen/codegen-adapter-errors.cjs": {
 			"slash": 1
@@ -4705,7 +4686,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 234
+			"slash": 221
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -5030,7 +5011,7 @@
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"backslash": 2,
 			"hop": 9,
-			"slash": 125
+			"slash": 124
 		},
 		"tools/test/test-ci-pipeline.cjs": {
 			"slash": 10
@@ -5875,7 +5856,7 @@
 		"tools/test/test-linux-package-layout.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 48
+			"slash": 47
 		},
 		"tools/test/test-linux-package-options.cjs": {
 			"slash": 2
@@ -6835,7 +6816,7 @@
 		},
 		"tools/test/test-site-languages.cjs": {
 			"hop": 1,
-			"slash": 22
+			"slash": 19
 		},
 		"tools/test/test-site-video-captions.cjs": {
 			"slash": 2

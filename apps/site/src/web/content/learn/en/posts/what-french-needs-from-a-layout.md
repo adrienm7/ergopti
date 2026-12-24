@@ -3,15 +3,15 @@ type: post
 slug: what-french-needs-from-a-layout
 locale: en
 title: What French needs that English keyboard layouts ignore
-summary: 'French is not English with a few accents. It needs é, è, à, ç and œ, guillemets, a no-break space before ; : ? and !, and many apostrophes. English-tuned layouts and analysers often drop these characters, which hides real costs. Here is what French asks of a layout, and how French layouts answer.'
-description: The characters and typing habits French needs from a keyboard layout, how French layouts reach them, and why English-tuned analysers miss them.
+summary: 'French is not English with a few accents. It needs é, è, à, ç and œ, guillemets, a no-break space before ; : ? and !, and many apostrophes. English-tuned layouts and analyzers often drop these characters, which hides real costs. Here is what French asks of a layout, and how French layouts answer.'
+description: The characters and typing habits French needs from a keyboard layout, how French layouts reach them, and why English-tuned analyzers miss them.
 related_terms:
   - character-frequency
   - dead-key
   - guillemets
   - narrow-no-break-space
   - corpus
-  - layout-analyser
+  - layout-analyzer
 related:
   - article:how-to-type-french-on-a-keyboard
   - post:dead-keys-1dfh-and-direct-accents
@@ -23,7 +23,7 @@ keywords:
   - french accents keyboard layout
   - typing french guillemets no-break space
   - french letter frequency accents
-  - keyboard layout analyser french
+  - keyboard layout analyzer french
 pages:
   - ergopti
   - lab-compare
@@ -89,7 +89,7 @@ last_reviewed: 2026-12-22
 Most famous keyboard layouts were designed for English. French uses the same
 26 letters, plus accented letters, ç and œ, its own quotation marks, a special
 space before some punctuation, and a lot of apostrophes. A layout or an
-analyser built for English often leaves all of this out. This post lists what
+analyzer built for English often leaves all of this out. This post lists what
 French asks for and how French layouts answer it.
 
 ## Beyond a to z
@@ -136,7 +136,7 @@ French typography uses a thinner version, the
 
 French elides vowels all the time: l'ami, d'accord, qu'il, j'ai, c'est. That
 makes the apostrophe a frequent key, and it creates letter pairs across the
-apostrophe that an analyser should see. Q is a special case too: in our French
+apostrophe that an analyzer should see. Q is a special case too: in our French
 sample, q is almost always followed by u. A French layout cannot treat `qu`
 as a rare pair.
 
@@ -179,22 +179,22 @@ goes one step further: it types ; : ? and ! with a no-break space already in
 front (the narrow one before ; ? and !, the layout source shows), while AltGr gives the bare sign for code and English
 ([Ergopti presentation page source](https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/espace_insecable_automatique.svelte)).
 The AFNOR AZERTY kept the 26 letters where they were and placed the special
-characters with an optimiser; that story is in
+characters with an optimizer; that story is in
 [The AFNOR 2019 AZERTY standard](post:the-afnor-2019-azerty-standard).
 
 ::demo{name="dead-key-demo"}
 
-## What an English-tuned analyser does with French
+## What an English-tuned analyzer does with French
 
-A [layout analyser](term:layout-analyser) reads a text and counts how a layout
-types it. Many popular analysers describe only 30 keys: three rows of ten. A
+A [layout analyzer](term:layout-analyzer) reads a text and counts how a layout
+types it. Many popular analyzers describe only 30 keys: three rows of ten. A
 layout file for such a tool has no room for é, è, à, ç, « or a no-break
 space. So what happens to those characters?
 
 It depends on the tool, and the answer changes the numbers. In cmini, a
-popular English analyser, characters missing from the layout file stay in the
+popular English analyzer, characters missing from the layout file stay in the
 total, so its French percentages, such as the SFB rate, come out low for
-every layout. Our own analyser
+every layout. Our own analyzer
 counts them apart, as an "unsupported" share, and measures every layer, dead
 key and modifier press. Neither choice is wrong. But a French SFB rate from a
 30-key tool and one from a full-layout tool are not the same measurement.
@@ -219,7 +219,7 @@ or a modifier:
 | Ergo-L       | {{data:analysis.ergol.dead_key_usage.fr_wikipedia_1m}}        | {{data:analysis.ergol.modifier_usage.fr_wikipedia_1m}}        |
 | Ergopti      | {{data:analysis.ergopti.dead_key_usage.fr_wikipedia_1m}}      | {{data:analysis.ergopti.modifier_usage.fr_wikipedia_1m}}      |
 
-These are our analyser's figures on our sample. Compare the same layouts on
+These are our analyzer's figures on our sample. Compare the same layouts on
 your own text in [Compare layouts in Ergopti Lab](page:lab-compare).
 
 ## What to keep in mind
@@ -227,9 +227,9 @@ your own text in [Compare layouts in Ergopti Lab](page:lab-compare).
 - French needs accented letters, ç, œ, guillemets, a no-break space and
   frequent apostrophes. None of them is rare.
 - Each French layout reaches them its own way: direct keys (BÉPO, Optimot,
-  Ergopti), one dead key (Ergo-L), or optimised special characters around the
+  Ergopti), one dead key (Ergo-L), or optimized special characters around the
   old letters (AZERTY AFNOR).
-- An analyser that only knows 30 keys cannot see these characters. Check what
+- An analyzer that only knows 30 keys cannot see these characters. Check what
   it does with them before you trust a French score.
 - English has its own small version of the problem, in contractions like
   _you're_.

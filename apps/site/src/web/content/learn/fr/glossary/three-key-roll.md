@@ -2,7 +2,7 @@
 type: term
 slug: three-key-roll
 locale: fr
-translates: 'c337bf6fb4a1'
+translates: 'bede0b77ca1f'
 title: Roulement à trois touches
 term: Roulement à trois touches
 aliases: [roulement de trois doigts, three-key roll, 3roll, onehand, one-hand roll]

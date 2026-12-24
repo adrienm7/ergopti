@@ -59,6 +59,7 @@ const { gitPaths } = require('../lib/git-paths.cjs');
 const identifiers = require('../lib/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/products.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
+const { allOutputs } = require('../build/generators.cjs');
 const {
 	assignFiles,
 	declareInternal,
@@ -72,6 +73,7 @@ const {
 	rekey,
 	refuseIgnored,
 	refuseStrangers,
+	refuseWritten,
 	withoutMounted
 } = require('../lib/package-move.cjs');
 const { readmeParts } = require('../lib/site-content.cjs');
@@ -165,8 +167,9 @@ function isReady({ needs }) {
  */
 function checkReady(move, files) {
 	if (!isReady(move)) throw new Error(`apply it once the tree holds the package "${move.needs}".`);
-	if (move.module && fs.existsSync(path.join(ROOT, move.dir)))
-		throw new Error(`${move.dir} already exists.`);
+	// The folder itself may exist: a package can hold another, such as its catalogue.
+	if (move.module && fs.existsSync(path.join(ROOT, move.dir, modules.MODULE_FILE)))
+		throw new Error(`${move.dir} is a module already.`);
 	const inside = (a, b) => a === b || a.startsWith(`${b}/`);
 	for (const { from } of move.rules)
 		if (mountList().some(({ to }) => inside(from, to)))
@@ -393,10 +396,6 @@ function main(argv) {
 	checkReady(move, files);
 	refuseStrangers(move.rules, move.dir, files);
 	refuseIgnored(gitPaths(ROOT, ['ls-files', '-z', '-i', '-c', '--exclude-standard']), files);
-	console.log(`${files.length} files into ${move.dir}:`);
-	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
-	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
-
 	const rules = move.moves.map((rule, index) =>
 		rule.generated ? { ...rule, files: takenBy(move.rules[index], move.dir, files) } : rule
 	);
@@ -407,6 +406,11 @@ function main(argv) {
 			(rule.files ?? []).map((file) => [move.rules[index].from, file].filter(Boolean).join('/'))
 		)
 	);
+	refuseWritten(files, [...stays], allOutputs());
+	console.log(`${files.length} files into ${move.dir}:`);
+	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
+	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
+
 	for (const { from, to } of files) {
 		const [source, target] = [path.join(ROOT, from), path.join(ROOT, to)];
 		fs.mkdirSync(path.dirname(target), { recursive: true });

@@ -23,10 +23,10 @@ var AnswerPage = (function () {
 	'use strict';
 
 	var DRAWING_HEIGHT = 180;
-	var NARROW = 520;
 	// The letters of an all-large block are this much wider (answer_page.css).
 	var LARGE_LETTERS = 1.45;
 	var MAX_RESULTS = 12;
+	var NARROW = 660;
 
 	/** Text without case or accents, for the search. */
 	function plain(text) {
@@ -64,8 +64,8 @@ var AnswerPage = (function () {
 	 * Takes over a page's views.
 	 * @param {object} options
 	 * @param {function(string, object): (object|null)} options.answer - Gives a
-	 *     view's {title, note?, figure?, unit?, draw?} for {width, height,
-	 *     letters, narrow}; `draw(size)` returns markup.
+	 *     view's {title, note?, figure?, from?, unit?, draw?} for {width, height,
+	 *     letters}; `draw(size)` returns markup.
 	 * @param {function(string): void} [options.onShow] - Told once a view is on screen.
 	 * @param {Element} [options.root] - The page, in a window of two.
 	 * @param {string} [options.measures] - What the search finds; none, no search.
@@ -102,12 +102,8 @@ var AnswerPage = (function () {
 		function refresh() {
 			var width = Math.round(block.clientWidth - 48);
 			if (width <= 0) return;
-			var size = {
-				width: width,
-				height: DRAWING_HEIGHT,
-				letters: block.classList.contains('subject-orange') ? LARGE_LETTERS : 1,
-				narrow: width < NARROW
-			};
+			block.classList.toggle('is-narrow', width < NARROW);
+			var size = sizeOf(block, width);
 			var answer = options.answer(shown, size);
 			if (!answer) return;
 			var markup = answer.draw ? answer.draw(size) : '';
@@ -150,12 +146,24 @@ var AnswerPage = (function () {
 		};
 	}
 
+	/** A drawing's room; readers may space letters. */
+	function sizeOf(block, width) {
+		var spacing = parseFloat(getComputedStyle(block).letterSpacing) || 0;
+		var letters = block.classList.contains('subject-orange') ? LARGE_LETTERS : 1;
+		return {
+			width: width,
+			height: DRAWING_HEIGHT,
+			letters: letters + spacing / AnswerDrawing.LETTER
+		};
+	}
+
 	/** Writes an answer into its block; an open table of values stays open. */
 	function writeAnswer(block, answer, markup) {
 		block.querySelector('.answer-title').textContent = answer.title;
 		block.querySelector('.answer-note').textContent = answer.note || '';
 		var figure = block.querySelector('.answer-figure');
 		figure.hidden = !answer.figure;
+		figure.dataset.figureOf = answer.from || '';
 		figure.querySelector('strong').textContent = answer.figure || '';
 		figure.lastElementChild.textContent = answer.unit || '';
 		var drawing = block.querySelector('.answer-drawing');

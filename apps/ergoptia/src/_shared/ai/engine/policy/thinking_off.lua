@@ -504,16 +504,15 @@ end
 --- @param message string|nil The provider's server message.
 --- @param added table The paths the request added.
 --- @param body table The request body, changed in place.
---- @param epoch integer The Unix time, recorded beside the refusal.
 --- @return boolean retry True when a refused field was removed.
-function M.handle_refusal(load_refusals, save, logger, tag, provider_id, model, status, message, added, body, epoch)
+function M.handle_refusal(load_refusals, save, logger, tag, provider_id, model, status, message, added, body)
 	local field = M.refused_field(status, message, added)
 	if not field then return false end
 	local provider, name = tostring(provider_id), tostring(model)
 	local refusals = load_refusals()
-	if not M.record_refusal(refusals, provider, name, field, epoch) then
+	if not M.record_refusal(refusals, provider, name, field, os.time()) then
 		-- Skipped for this session all the same; only the restart forgets it
-		refusals[provider .. "|" .. name] = { [field] = epoch }
+		refusals[provider .. "|" .. name] = { [field] = os.time() }
 		logger.warn(tag, "The refused thinking fields are full: '%s' for model %s is not remembered.", field, name)
 	elseif not save() then
 		logger.error(tag, "The refused thinking fields could not be saved; they hold until the next restart.")

@@ -34,18 +34,13 @@ body {
 	color: var(--scale-text);
 	cursor: pointer;
 	font: inherit;
-	font-size: 0.875rem;
+	font-size: 0.8125rem;
 	min-height: 2.75rem;
 	padding: 0 0.75rem;
 }
 
 .filter-btn:hover {
 	background: var(--scale-head);
-}
-
-/* A choice that is on says it with a mark, not by its colour alone. */
-.filter-btn.active {
-	font-weight: 600;
 }
 
 .filter-btn.active::before {
@@ -296,14 +291,15 @@ body {
 }
 
 .app-modal h2 {
-	font-size: 1.375rem;
+	font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+	font-weight: 650;
 	margin: 0;
 	overflow-wrap: anywhere;
 }
 
 .app-modal h3 {
 	color: var(--subject-accent);
-	font-size: 1.0625rem;
+	font-size: 1.1875rem;
 	margin: 1.25rem 0 0.5rem;
 }
 

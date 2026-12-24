@@ -34,6 +34,6 @@ are many strategies between hunt and peck and
 [touch typing](term:touch-typing), and that some self-taught typists are as
 fast as trained ones.
 
-Hunt and peck matters for layout choice too. The benefits of an optimised
+Hunt and peck matters for layout choice too. The benefits of an optimized
 layout depend on a consistent finger for each key, which this style does not
 use. Switching layout is a good moment to learn touch typing at the same time.

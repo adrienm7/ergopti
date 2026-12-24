@@ -30,6 +30,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
+const { collectOutline, outlineProblems } = require('../lib/heading-landmarks.cjs');
 const { openSheet, openTable, openView } = require('./comparer-frame.cjs');
 
 const LANGS = ['fr', 'en'];
@@ -275,6 +276,7 @@ async function exerciseHeaderPopovers(browser, origin) {
 	for (const lang of LANGS) await checkHeaders(browser, origin, lang);
 	await checkPanelRefresh(browser, origin);
 	await checkAnalysersScoring(browser, origin);
+	await checkScoringKeepsPlace(browser, origin);
 }
 
 /**
@@ -286,6 +288,62 @@ async function exerciseHeaderPopovers(browser, origin) {
  * the scoring redraws the table under it every time.
  */
 async function checkAnalysersScoring(browser, origin) {
+	const { context, page, errors } = await openUnscored(browser, origin);
+	const info = page.locator('#la-analysers thead .la-info').first();
+	await info.evaluate((node) => {
+		window.__analyserInfo = node;
+		node.focus();
+	});
+	await scoreAll(page);
+	assert.deepEqual(
+		await page.evaluate(() => ({
+			kept: window.__analyserInfo.isConnected,
+			focused: document.activeElement === window.__analyserInfo
+		})),
+		{ kept: true, focused: true },
+		'the scoring redraws keep the analyser « i » and its focus'
+	);
+	await page.keyboard.press('Enter');
+	assert.equal(
+		await info.getAttribute('aria-expanded'),
+		'true',
+		'Enter on the analyser « i » opens its popover'
+	);
+	await page.keyboard.press('Escape');
+	assert.deepEqual(errors, [], 'the other analysers: no page error');
+	await context.close();
+}
+
+/**
+ * (analysers-scoring-keeps-place) Each score that lands widens its column: a
+ * focused sort button once left the screen by the right edge (the Studio
+ * keyboard walk on CI, whose font is wider, 2026-12-24).
+ */
+async function checkScoringKeepsPlace(browser, origin) {
+	const { context, page, errors } = await openUnscored(browser, origin);
+	assert.deepEqual(
+		outlineProblems(await page.evaluate(collectOutline)),
+		[],
+		'the unscored page and its table have two names'
+	);
+	const place = () =>
+		page.evaluate(() => Math.round(document.activeElement.getBoundingClientRect().left));
+	const sorts = page.locator('#la-analysers thead .la-sort');
+	await sorts.nth(Math.floor((await sorts.count()) / 2)).focus();
+	const width = () => page.locator('#la-analysers table').evaluate((node) => node.scrollWidth);
+	const before = { place: await place(), width: await width() };
+	await scoreAll(page);
+	assert.ok((await width()) > before.width, 'the scores widen the table');
+	assert.ok(
+		Math.abs((await place()) - before.place) <= 1,
+		'the focused sort button keeps its place while the columns widen'
+	);
+	assert.deepEqual(errors, [], 'the other analysers: no page error');
+	await context.close();
+}
+
+/** The « Autres analyseurs » view with its scoring held (scoreAll releases it). */
+async function openUnscored(browser, origin) {
 	const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 	const page = await context.newPage();
 	const errors = [];
@@ -306,20 +364,19 @@ async function checkAnalysersScoring(browser, origin) {
 		};
 	});
 	await openView(page, 'analysers');
-	const info = page.locator('#la-analysers thead .la-info').first();
-	await info.waitFor({ state: 'visible' });
-	const pending = () =>
-		page.evaluate(
-			() =>
-				Array.from(document.querySelectorAll('#la-analysers tbody td')).filter(
-					(cell) => cell.textContent === '…'
-				).length
-		);
-	assert.ok((await pending()) > 0, 'the layouts are still to be scored when the « i » is focused');
-	await info.evaluate((node) => {
-		window.__analyserInfo = node;
-		node.focus();
-	});
+	await page.locator('#la-analysers thead .la-info').first().waitFor({ state: 'visible' });
+	const pending = await page.evaluate(
+		() =>
+			Array.from(document.querySelectorAll('#la-analysers tbody td')).filter(
+				(cell) => cell.textContent === '…'
+			).length
+	);
+	assert.ok(pending > 0, 'the layouts are still to be scored');
+	return { context, page, errors };
+}
+
+/** Lets the held scoring run to its end. */
+async function scoreAll(page) {
 	await page.evaluate(() => window.__releaseIdle());
 	await page.waitForFunction(
 		() =>
@@ -329,23 +386,6 @@ async function checkAnalysersScoring(browser, origin) {
 		null,
 		{ timeout: 120000 }
 	);
-	assert.deepEqual(
-		await page.evaluate(() => ({
-			kept: window.__analyserInfo.isConnected,
-			focused: document.activeElement === window.__analyserInfo
-		})),
-		{ kept: true, focused: true },
-		'the scoring redraws keep the analyser « i » and its focus'
-	);
-	await page.keyboard.press('Enter');
-	assert.equal(
-		await info.getAttribute('aria-expanded'),
-		'true',
-		'Enter on the analyser « i » opens its popover'
-	);
-	await page.keyboard.press('Escape');
-	assert.deepEqual(errors, [], 'the other analysers: no page error');
-	await context.close();
 }
 
 /**

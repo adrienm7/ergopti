@@ -1,6 +1,6 @@
 {
 	"$schema": "./schema/layout_metrics_selection.schema.json",
-	"_description": "Which layouts and corpora the website's layout comparison measures. {tools.codegen}/codegen-site-layout-metrics.cjs runs the analyzer (@ergopti/analyzer, the Comparer's own engine with its default settings) on each pair and writes _generated/layout_metrics.json; no metric is ever typed by hand. Every layout id must be in the analyzer library (registry layouts, the reference AZERTY and QWERTY of the layout composer, which this repository writes itself, and the imported collections with their licences in {analyzer}/catalog/common/layout_library.json); every corpus id must be a built-in corpus of {analyzer}/catalog/common/corpora.json.",
+	"_description": "Which layouts and corpora the website's layout comparison measures. `layouts` stand in the comparison table; `page_only` ones are measured for their own Learn page alone. {tools.codegen}/codegen-site-layout-metrics.cjs runs the analyzer (@ergopti/analyzer, the Comparer's own engine with its default settings) on each pair and writes _generated/layout_metrics.json; no metric is ever typed by hand. Every layout id must be in the analyzer library (registry layouts, the reference AZERTY and QWERTY of the layout composer, which this repository writes itself, and the imported collections with their licences in {analyzer}/catalog/common/layout_library.json); every corpus id must be a built-in corpus of {analyzer}/catalog/common/corpora.json.",
 	"schema_version": 1,
 	"layouts": [
 		"ergopti",
@@ -16,6 +16,22 @@
 		"colemak_dh",
 		"dvorak",
 		"workman"
+	],
+	"page_only": [
+		"aptv3",
+		"arensito",
+		"beakl_15",
+		"canary",
+		"engram",
+		"focal",
+		"gallium_v2",
+		"graphite",
+		"halmak",
+		"hands_down_neu",
+		"mtgap30",
+		"recurva",
+		"semimak",
+		"sturdy"
 	],
 	"corpora": [
 		"fr_wikipedia_1m",

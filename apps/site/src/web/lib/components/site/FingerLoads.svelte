@@ -6,8 +6,8 @@
 	import Bar from './Bar.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 
-	/** @type {{names: string[], most: number, hands: {hand: string, fingers: {finger: string, shares: number[]}[]}[]}} */
-	let { names, most, hands } = $props();
+	/** @type {{note?: string, even?: boolean, names: string[], most: number, hands: {hand: string, fingers: {finger: string, shares: number[]}[]}[]}} */
+	let { names, most, hands, note, even = false } = $props();
 	const { t, number } = pageTranslator();
 	const percent = (share) =>
 		number(share / 100, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -24,7 +24,7 @@
 						<li>
 							<strong>{t(`layout.load.${finger}`)}</strong>
 							{#each shares as share, i (names[i])}
-								<p class:ours={i === 0}>
+								<p class:ours={i === 0} class:even>
 									<Bar name={names[i]} share={(share / most) * 100} value={percent(share)} />
 								</p>
 							{/each}
@@ -34,7 +34,7 @@
 			</li>
 		{/each}
 	</ul>
-	<p class="note">{t('layout.load.note')}</p>
+	<p class="note">{note ?? t('layout.load.note')}</p>
 </figure>
 
 <style>
@@ -72,6 +72,11 @@
 			font-size: var(--text-small);
 			gap: 0.25rem 0.75rem;
 			grid-template-columns: 1fr auto;
+		}
+
+		/* Two layouts of equal standing: only the bar tells the first one. */
+		.hands .even {
+			font-weight: 400;
 		}
 
 		.hands :global(.track) {

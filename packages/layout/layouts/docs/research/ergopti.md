@@ -114,25 +114,6 @@ $ 1 2 3 4 5 6 7 8 9 0 % =
   AutoHotkey remapping of adjacent combinations from the Boo layout, used to
   get `CH`, `WH` and `OW/WO` rolls [1].
 
-### Abandoned: the Ergopti++ variant
-
-Ergopti++ put the rolls of Ergopti+ into the layout itself, with dead keys, so
-that they worked with no app running. S was a dead key, for example: S then X
-gave SK. It shipped in v2.2.0 and v2.2.1 for macOS and Linux, was paused from
-v2.2.2, and the maintainer abandoned it on 2026-12-24.
-
-The reason is that dead keys made typing fragile. With S as a dead key, S alone
-types nothing until a second letter follows. That broke single letters, and above
-all password fields, the login screen of the computer included. Ergoptia does the
-same rolls better, with Ergopti+.
-
-The lesson: a letter must never be a dead key in a published layout.
-`tools/test/test-layout-letters-type-alone.cjs` checks it for the three systems.
-
-The last commit that holds the generator's code and its rolls mapping
-(`rolls_mappings`) is `fe3b39d56f`. The released files of v2.2.0 and v2.2.1 stay as
-published, so the app still recognises the variant on a computer that has it.
-
 ## Tools, corpus and metrics used to design it
 
 - **Analysers**: the benchmarks page offers files for KLAnext

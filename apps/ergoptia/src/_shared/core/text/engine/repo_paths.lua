@@ -67,6 +67,7 @@ return {
 		["hotstrings_web"] = "packages/features/hotstrings-web",
 		["hotstrings"] = "packages/features/hotstrings",
 		["hotstrings.catalog"] = "packages/features/hotstrings/catalog",
+		["actions.catalog"] = "packages/features/actions/catalog",
 		["keyviz"] = "packages/layout/keyviz",
 		["format"] = "packages/layout/format",
 		["generator"] = "packages/layout/generator",

@@ -2,7 +2,7 @@
 type: term
 slug: karabiner-elements
 locale: fr
-translates: 'd4b06a0dda05'
+translates: '190fbc6c96df'
 title: Karabiner-Elements
 term: Karabiner-Elements
 aliases: [Karabiner, remapper le clavier d’un Mac]
@@ -38,3 +38,6 @@ D’autres outils s’appuient sur une partie de Karabiner : le README de
 [kanata](term:kanata) demande aux utilisateurs de macOS d’installer d’abord son
 pilote. Sur Windows, on utilise souvent [AutoHotkey](term:autohotkey) pour des
 besoins semblables.
+
+Ergoptia sait lire une configuration de Karabiner-Elements. L’article [sur la reprise
+des remappages](article:how-to-import-key-remaps) dit ce qui peut être reproduit.

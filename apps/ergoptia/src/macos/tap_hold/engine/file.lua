@@ -189,6 +189,25 @@ end
 -- The key and value pairs already told, so a reload does not tell them again.
 local told_unknown_holds = {}
 
+--- Reports what macOS cannot run of a tap_hold.toml, each leaf by its path.
+--- @param notes table `{ path, detail }` from shared_file.lua.
+--- @param path string The file.
+--- @param key_id string|nil The catalogue id of the one key the notes are about;
+---   nil reads it from their path.
+local function tell_notes(notes, path, key_id)
+	for _, note in ipairs(notes) do
+		local segments = {}
+		for segment in note.path:gmatch("[^%.]+") do segments[#segments + 1] = segment end
+		Outdated.report_in_file(path, segments, note.detail, Logger)
+		DanceNotices.tell_limit(note, M.context().spec.tap_dance)
+		local held_by = note.unknown_hold and (key_id or note.path:match("%.keys%.([^%.]+)%.hold_modifier$"))
+		if held_by and not told_unknown_holds[held_by .. "|" .. note.unknown_hold] then
+			told_unknown_holds[held_by .. "|" .. note.unknown_hold] = true
+			M.notify_unknown_hold(held_by, note.unknown_hold)
+		end
+	end
+end
+
 --- Translates a decoded tap_hold.toml for the Karabiner model.
 --- @param document table Decoded shared file, migrated in place.
 --- @param shapes table|nil Its shape receipt.
@@ -206,21 +225,35 @@ function M.read(document, shapes, path)
 			tostring(detail) .. "; the file is read as it is and never written", Logger)
 	end
 	local model, notes = SharedFile.to_karabiner(document, M.context(), is_table)
-	for _, note in ipairs(notes) do
-		local segments = {}
-		for segment in note.path:gmatch("[^%.]+") do segments[#segments + 1] = segment end
-		Outdated.report_in_file(path, segments, note.detail, Logger)
-		DanceNotices.tell_limit(note, M.context().spec.tap_dance)
-		local key_id = note.unknown_hold and note.path:match("%.keys%.([^%.]+)%.hold_modifier$")
-		if key_id and not told_unknown_holds[key_id .. "|" .. note.unknown_hold] then
-			told_unknown_holds[key_id .. "|" .. note.unknown_hold] = true
-			M.notify_unknown_hold(key_id, note.unknown_hold)
-		end
-	end
+	tell_notes(notes, path)
 	DanceNotices.warn_risky(document, path, is_table, M.context().spec.tap_dance)
 	local model_shapes = shapes and { arrays = shapes.arrays, numbers = {}, strings = {}, document = model } or nil
 	return { document = document, shapes = shapes, model = model, model_shapes = model_shapes,
 		before = snapshot(model, is_table), writable = writable, detail = outcome }
+end
+
+--- The model binding of a key set apart on one keyboard, what macOS cannot run
+--- of it reported.
+--- @param entry table Its fields.
+--- @param where string Its dotted path in the file.
+--- @param path string The file.
+--- @param key_id string The macOS id of the key.
+--- @return table binding { tap, hold, timeout_ms, the tap-dance fields }
+function M.key_binding(entry, where, path, key_id)
+	local binding, notes = SharedFile.key_binding(entry, M.context(), where)
+	tell_notes(notes, path, M.context().key_of_hs[key_id])
+	return binding
+end
+
+--- Every key a keyboard set apart may name: the ones a layout types, then the
+--- ones of tap_hold/data/keyboard_only_keys.json.
+--- @return table keys W3C code -> record
+function M.physical_keys()
+	local keys = {}
+	for _, registry in ipairs({ "layouts/data/keycodes/physical_keys.json", "tap_hold/data/keyboard_only_keys.json" }) do
+		for code, record in pairs(shipped_json(Paths.shared(registry)).keys) do keys[code] = record end
+	end
+	return keys
 end
 
 --- The config.toml that holds the manifest's tap-hold rows: the file beside

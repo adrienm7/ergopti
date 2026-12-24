@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2412,
-		"total": 14398,
-		"app": 13757,
+		"files": 2394,
+		"total": 14294,
+		"app": 13654,
 		"reverse_dns": 226,
-		"lab": 415
+		"lab": 414
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -3542,58 +3542,6 @@
 		"apps/site/src/web/routes/ergopti-plus/presentation/+page.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergopti/benchmarks/+page.svelte": {
-			"app": 11,
-			"lab": 1
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/analyse_ergopti_plus.svelte": {
-			"app": 26
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comment_comparer.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/comparateurs_dispositions.svelte": {
-			"app": 5
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/corpus.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/benchmarks/introduction_benchmarks.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/autocritiques.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/changelog.svelte": {
-			"app": 6
-		},
-		"apps/site/src/web/routes/ergopti/informations/contact.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/genese_sources.svelte": {
-			"app": 8
-		},
-		"apps/site/src/web/routes/ergopti/informations/introduction_informations.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/informations/licence.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/installation/+page.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_linux.svelte": {
-			"app": 4
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_macos.svelte": {
-			"app": 13
-		},
-		"apps/site/src/web/routes/ergopti/installation/installation_windows.svelte": {
-			"app": 6
-		},
 		"apps/site/src/web/routes/ergopti/presentation/+page.svelte": {
 			"app": 3
 		},
@@ -3906,18 +3854,15 @@
 		"packages/layout/editor/src/common/layout_composer/composer_model.js": {
 			"app": 1
 		},
-		"packages/layout/editor/src/common/layout_composer/source_compiler.js": {
-			"app": 1
-		},
 		"packages/layout/editor/src/common/layout_composer/source_model.js": {
-			"app": 1
-		},
-		"packages/layout/editor/src/common/layout_editor/editor_model.js": {
 			"app": 1
 		},
 		"packages/layout/editor/src/common/layout_editor/source_io.js": {
 			"app": 1,
 			"lab": 1
+		},
+		"packages/layout/generator/src/common/utilities/rolls_mappings.py": {
+			"app": 5
 		},
 		"packages/layout/generator/src/linux/xkb_generation/generate_xkb_files.py": {
 			"app": 4
@@ -3942,6 +3887,9 @@
 		},
 		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_creation.py": {
 			"app": 8
+		},
+		"packages/layout/generator/src/macos/keylayout_generation/keylayout_plus_plus_creation.py": {
+			"app": 2
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"app": 1
@@ -4529,9 +4477,6 @@
 			"app": 65,
 			"lab": 1
 		},
-		"tools/ci/macos-stage-roles.cjs": {
-			"app": 1
-		},
 		"tools/ci/native_http_clock_evidence.cjs": {
 			"app": 5
 		},
@@ -4557,7 +4502,7 @@
 			"app": 5
 		},
 		"tools/ci/site-artifact.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/ci/windows-exe-av-sites.json": {
 			"app": 2
@@ -4590,7 +4535,7 @@
 			"app": 1
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/codegen/codegen-app-dirs.cjs": {
 			"app": 2

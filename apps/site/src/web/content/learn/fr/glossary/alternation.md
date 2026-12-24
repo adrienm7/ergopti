@@ -2,7 +2,7 @@
 type: term
 slug: alternation
 locale: fr
-translates: 'fab919c92208'
+translates: 'fa98135a7978'
 title: Alternance des mains
 term: Alternance des mains
 aliases: [alternance, alternance main gauche main droite, hand alternation, alternation]

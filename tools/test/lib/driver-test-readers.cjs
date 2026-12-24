@@ -1,0 +1,119 @@
+// tools/test/lib/driver-test-readers.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Driver Tests That Read A File
+ * DESCRIPTION:
+ * Finds the driver tests a changed file concerns though no feature links them: the
+ * tests that name it, those whose helper does, those that list its folder, and those
+ * that read the tooling. verify-change.cjs selects the local suites with it.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const path = require('node:path');
+const Features = require('./change-features.cjs');
+const { createNameSearch } = require('./file-naming.cjs');
+
+const DRIVERS = Object.freeze(['windows', 'macos', 'linux']);
+
+// What the scanning tests of a Lua driver take: 18 s on Linux and 113 s on macOS in
+// one process (2026-12-24), beside the other gates and in shards.
+const SCANNING_DRIVERS = new Set(['macos', 'linux']);
+
+class DriverTestReaders {
+	/**
+	 * @param {{trackedFiles: () => string[], readTracked: (file: string) => string,
+	 *   basenameCounts: () => Map<string, number>}} checkout The files of this checkout.
+	 */
+	constructor(checkout) {
+		this.checkout = checkout;
+		this.nameSearches = new Map();
+		// The test files a driver's runner does not select: the helpers other tests load.
+		this.helpers = new Map();
+		this.scanning = new Map();
+	}
+
+	/**
+	 * The runnable test files of a driver that name a file.
+	 * @param {string} driver windows, macos or linux.
+	 * @param {string} file Repo-relative path.
+	 * @returns {string[]} Test files, in order.
+	 */
+	runnableNaming(driver, file) {
+		if (!this.nameSearches.has(driver)) {
+			const tests = this.checkout
+				.trackedFiles()
+				.filter((one) => Features.isRunnableTest(one, driver));
+			this.nameSearches.set(driver, {
+				tests,
+				naming: createNameSearch(tests.map(this.checkout.readTracked), this.checkout.basenameCounts)
+			});
+		}
+		const { tests, naming } = this.nameSearches.get(driver);
+		return naming(file).map((index) => tests[index]);
+	}
+
+	/**
+	 * The runnable tests of a driver that read a file: those that name it, and
+	 * those that load a test helper reading it, however many helpers lie between.
+	 * @param {string} driver windows, macos or linux.
+	 * @param {string} file Repo-relative path.
+	 * @returns {string[]} Test files.
+	 */
+	testsReading(driver, file) {
+		if (!this.helpers.has(driver)) {
+			const files = Features.driverTestHelpers(this.checkout.trackedFiles(), driver);
+			this.helpers.set(driver, {
+				files,
+				naming: createNameSearch(files.map(this.checkout.readTracked), this.checkout.basenameCounts)
+			});
+		}
+		const helpers = this.helpers.get(driver);
+		const reached = new Set([file]);
+		const found = new Set();
+		// A set grows while it is walked: each helper reached is asked for in turn.
+		for (const source of reached) {
+			for (const test of this.runnableNaming(driver, source)) found.add(test);
+			for (const index of helpers.naming(source)) reached.add(helpers.files[index]);
+		}
+		return [...found];
+	}
+
+	/**
+	 * The tests of a Lua driver that judge its sources by listing their folders: they
+	 * name no file, so no search finds them. One was red on dev after a gate that had
+	 * reported 1,090 green files (run 51471683187). The AutoHotkey ones stay with their
+	 * feature and with CI, as a process per file makes them minutes under Wine.
+	 * @param {string} driver windows, macos or linux.
+	 * @returns {string[]} Test files.
+	 */
+	scanningTests(driver) {
+		if (!SCANNING_DRIVERS.has(driver)) return [];
+		if (!this.scanning.has(driver))
+			this.scanning.set(
+				driver,
+				this.checkout
+					.trackedFiles()
+					.filter((file) => file.includes('/tests/meta/') && Features.isRunnableTest(file, driver))
+			);
+		return this.scanning.get(driver);
+	}
+
+	/**
+	 * The driver tests that read a file outside the applications: a Lua test reads the
+	 * macOS lane's workflow, and only CI ran it (run 51466833904). A comment that tells
+	 * how to run a test is no read.
+	 * @param {string} file Repo-relative path.
+	 * @returns {[string, string[]][]} Test files by driver, none for a document.
+	 */
+	testsOfTooling(file) {
+		if (file.endsWith('.md') || file.startsWith(`${Features.APP_ROOT}/`)) return [];
+		const spells = (line) => line.includes(path.basename(file)) && !/^\s*(?:;|--|\*)/.test(line);
+		const reads = (test) => this.checkout.readTracked(test).split('\n').some(spells);
+		return DRIVERS.map((driver) => [driver, this.testsReading(driver, file).filter(reads)]);
+	}
+}
+
+module.exports = { DriverTestReaders };

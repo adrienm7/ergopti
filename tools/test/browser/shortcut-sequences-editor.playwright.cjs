@@ -15,34 +15,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const http = require('node:http');
-const path = require('node:path');
 const { chromium } = require('playwright');
-const { shared } = require('../../lib/paths.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
+const { englishStrings, serve, text } = require('./shared-page-server.cjs');
 
 const ID = 'shortcut_sequences_editor';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
-const LOCALES = shared('core', 'i18n', 'data', 'locales');
-const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
+const strings = englishStrings();
 const fixture = WINDOWS.find((one) => one.id === ID);
-
-/** Serves the shared pages, and nothing outside their folder. */
-function serve() {
-	const root = shared('ui');
-	const server = http.createServer((request, response) => {
-		const file = path.join(root, decodeURIComponent(new URL(request.url, 'http://x').pathname));
-		if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
-			response.writeHead(404).end();
-			return;
-		}
-		response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'text/plain' });
-		response.end(fs.readFileSync(file));
-	});
-	return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
 
 /** Opens the page with the fixture's host, its messages recorded. */
 async function open(browser, port, changes = {}) {
@@ -78,9 +57,6 @@ async function open(browser, port, changes = {}) {
 	await page.waitForSelector('#bindings li');
 	return { page, failures, last: () => page.evaluate(() => window.messages.at(-1)) };
 }
-
-const text = (page, selector) =>
-	page.locator(selector).evaluate((node) => node.textContent.replace(/\s+/g, ' ').trim());
 
 const session = 'shortcut-sequences-1';
 

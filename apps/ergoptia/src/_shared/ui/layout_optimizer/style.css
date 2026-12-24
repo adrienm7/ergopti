@@ -49,6 +49,14 @@ body:has(> main.layout-optimizer) {
 	font:
 		0.9375rem/1.5 system-ui,
 		sans-serif;
+	overflow-wrap: break-word;
+}
+
+/* In the largest text a card of a phone holds a few letters a line: long words take a hyphen. */
+@media (max-width: 30em) {
+	.layout-optimizer p {
+		hyphens: auto;
+	}
 }
 
 .layout-optimizer .page-main {
@@ -76,6 +84,11 @@ body:has(> main.layout-optimizer) {
 		position: sticky;
 		top: 0;
 	}
+}
+
+/* With a much larger text the bar would cover nearly half of the window. */
+:where([data-a11y-text='150'], [data-a11y-text='200']) .layout-optimizer .page-top {
+	position: static;
 }
 
 /* The text and the keyboard of the search: a label beside its list. */
@@ -113,7 +126,8 @@ body:has(> main.layout-optimizer) {
 	font-size: 1.125rem;
 	font-weight: 600;
 	min-height: 3.25rem;
-	min-width: 14rem;
+	/* Wide, but never wider than a narrow page whose text the reader has doubled. */
+	min-width: min(14rem, 100%);
 }
 
 .lo-launch progress {
@@ -498,7 +512,8 @@ body:has(> main.layout-optimizer) {
 .lo-method {
 	display: grid;
 	gap: 0 var(--lo-space-2);
-	grid-template-columns: auto minmax(0, 1fr);
+	/* The label wraps before the « i » loses its place. */
+	grid-template-columns: minmax(0, auto) minmax(var(--theme-target-min), 1fr);
 	margin: var(--lo-space-3) 0 0;
 }
 
@@ -553,7 +568,7 @@ body:has(> main.layout-optimizer) {
 
 .lo-help > summary > h3 {
 	display: inline;
-	font-size: 1.1em;
+	font-size: 1.1875rem;
 	margin: 0;
 }
 
@@ -1263,11 +1278,8 @@ body:has(> main.layout-optimizer) {
 /* ============================== */
 
 /* The change penalty: its presets, the slider and its value, the hard limit. */
-.lo-change {
-	border: 0;
-	margin: 0;
+.lo-change-exact {
 	min-width: 0;
-	padding: 0;
 }
 
 /* Its first words stand beside those of the ready choices. */

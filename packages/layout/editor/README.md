@@ -82,9 +82,12 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - The reference editor for native macOS layouts.
   - Does better: The most complete editor for macOS .keylayout files, dead keys included.
   - Deliberate difference: Ergopti Lab works on every system and measures a layout as it is edited.
-- **[Kalamine](https://github.com/OneDeadKey/kalamine)**, compared with Kalamine 0.40 on 2026-12-21 (Windows, macOS, Linux; open-source, Free).
+- **[Kalamine](https://github.com/OneDeadKey/kalamine)**, compared with Kalamine 0.40 on 2026-12-21 (Windows, macOS, Linux; open-source, free).
   - A cross-platform layout generator from one text source.
   - Does better: One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.
   - Deliberate difference: Ergopti Lab adds visual editing, analysis on real corpora and optimisation.
+- **[Keyman Developer](https://keyman.com/developer/)**, compared with Keyman Developer 18.0 on 2026-12-24 (Windows; open-source, free).
+  - Does better: Makes keyboards for phones, tablets and web pages as well as for computers.
+  - Deliberate difference: Its keyboards run inside the Keyman app; Ergopti Lab writes layouts that the system runs by itself.
 
 <!-- competitors:end -->

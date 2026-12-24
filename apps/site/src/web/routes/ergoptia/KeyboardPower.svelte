@@ -368,7 +368,7 @@ FEATURES & RATIONALE:
 	.tap-row {
 		align-items: center;
 		display: flex;
-		gap: 9px;
+		gap: 0.35rem;
 	}
 
 	.tap-pill {
@@ -380,8 +380,9 @@ FEATURES & RATIONALE:
 		font-size: 0.64rem;
 		font-weight: 800;
 		letter-spacing: 0.07em;
-		min-width: 44px;
-		padding: 2px 0;
+		/* In em, so the word keeps its margin in any font and any text size. */
+		min-width: 4.4em;
+		padding: 0.2em 0.4em;
 		text-align: center;
 		text-transform: uppercase;
 	}

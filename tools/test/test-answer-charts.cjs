@@ -98,6 +98,11 @@ for (const { name, value } of apps.points) {
 	assert.ok(rowed.includes(`>${name}<`), `${name} is written`);
 	assert.ok(rowed.includes(`class="strong">${value} c<`), `${name} carries its value`);
 }
+// At 200 % text on a phone a name takes the lines it needs, never the page's margin.
+const phone = AnswerCharts.columns(apps, { width: 70, height: 180, letters: 1.25 });
+for (const words of ['Visual', 'Studio', 'Code', 'Terminal'])
+	assert.ok(phone.includes(`>${words}<`), `${words} has its line`);
+assert.doesNotMatch(phone, /width="-/, 'no bar is drawn backwards');
 
 // Line: its own bounds, written; its last value named; names that overlap left out.
 const line = AnswerCharts.line(
