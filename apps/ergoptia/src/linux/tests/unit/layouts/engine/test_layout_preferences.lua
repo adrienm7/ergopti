@@ -25,6 +25,27 @@ local WRITES = {
 		{ ["layout.ergopti_base"] = false } },
 }
 
+-- The two modules that resolve their own rows: stale values, the detail each is
+-- reported with, a valid file and what it reads as.
+local OWN_ROWS = {
+	[PAUSE] = {
+		stale = { pause_switch_enabled = "true", on_pause = false, on_resume = 3 },
+		defaults = { enabled = false, on_pause = "", on_resume = "" },
+		valid = { pause_switch_enabled = true, on_pause = "fr", on_resume = "us" },
+		source = '[layout]\npause_switch_enabled = true\non_pause = "fr"\non_resume = "us"\n',
+		read = { enabled = true, on_pause = "fr", on_resume = "us" },
+		roles = { "enabled", "on_pause" }, refused = { enabled = "yes", on_pause = false },
+	},
+	[ROWS] = {
+		stale = { direct_access_digits = "both", number_row_reorder_edges = "yes" },
+		defaults = { order = "native", edges = false },
+		valid = { direct_access_digits = "symbols", number_row_reorder_edges = true },
+		source = '[layout]\ndirect_access_digits = "symbols"\nnumber_row_reorder_edges = true\n',
+		read = { order = "symbols", edges = true },
+		roles = { "order", "edges" }, refused = { order = "both", edges = "yes" },
+	},
+}
+
 --- Asserts a call raises with a text.
 local function assert_raises(call, expected, message)
 	local called, problem = pcall(call)
@@ -36,8 +57,10 @@ local function shared_promise()
 	helpers.it("raises on a file it cannot read, and takes a missing one for defaults", function()
 		for _, case in ipairs(WRITES) do
 			local Preferences, stage = Stage.load(case[1], nil)
-			local _, source = Preferences.snapshot()
+			local read, source = Preferences.snapshot()
 			helpers.assert_eq(source, { status = "absent" }, case[1])
+			-- The emulation's module hands the configuration itself to its resolvers.
+			helpers.assert_eq(read, case[1] == EMULATION and {} or OWN_ROWS[case[1]].defaults, case[1])
 			helpers.assert_eq(stage.read, Stage.PATH, case[1])
 			stage.status, stage.detail = "error", "EACCES"
 			assert_raises(Preferences.snapshot, "unreadable: EACCES", case[1])
@@ -71,26 +94,13 @@ local function shared_promise()
 	end)
 end
 
--- The two modules that resolve their own rows: stale values, the detail each is
--- reported with, a valid file and what it reads as.
-local OWN_ROWS = {
-	[PAUSE] = {
-		stale = { pause_switch_enabled = "true", on_pause = false, on_resume = 3 },
-		defaults = { enabled = false, on_pause = "", on_resume = "" },
-		valid = { pause_switch_enabled = true, on_pause = "fr", on_resume = "us" },
-		read = { enabled = true, on_pause = "fr", on_resume = "us" },
-		roles = { "enabled", "on_pause" }, refused = { enabled = "yes", on_pause = false },
-	},
-	[ROWS] = {
-		stale = { direct_access_digits = "both", number_row_reorder_edges = "yes" },
-		defaults = { order = "native", edges = false },
-		valid = { direct_access_digits = "symbols", number_row_reorder_edges = true },
-		read = { order = "symbols", edges = true },
-		roles = { "order", "edges" }, refused = { order = "both", edges = "yes" },
-	},
-}
-
 local function own_rows()
+	helpers.it("reads its rows from the file", function()
+		for name, case in pairs(OWN_ROWS) do
+			helpers.assert_eq((Stage.load(name, case.source)).settings(), case.read, name)
+		end
+	end)
+
 	helpers.it("reads a stale value as its default, names it and never marks it as used", function()
 		for name, case in pairs(OWN_ROWS) do
 			local Preferences, stage = Stage.load(name, "")
@@ -113,6 +123,7 @@ local function own_rows()
 			helpers.assert_eq({ #stage.outdated }, { 0 }, name)
 			helpers.assert_eq(Preferences.resolve({ layout = "not a table" }), case.defaults, name)
 			helpers.assert_eq(Preferences.resolve({}, mark), case.defaults, name)
+			helpers.assert_eq(stage.outdated, {}, name .. ": an absent setting is not a stale one")
 			assert_raises(function() Preferences.resolve("text") end, "malformed TOML", name)
 		end
 	end)
