@@ -15,11 +15,11 @@ local unpack_values = table.unpack or unpack
 --- A factory of stores over the given settings. options: files, read (the
 --- values every read answers), write_error.
 --- @param settings table The store settings.
---- @return function store(options) -> { operations, files, reads, writes }
+--- @return function store(options) -> { operations, files, reads, writes, levels, messages }
 function M.store(settings)
 	return function(options)
 		options = options or {}
-		local seen = { files = options.files or {}, reads = {}, writes = {} }
+		local seen = { files = options.files or {}, reads = {}, writes = {}, levels = {}, messages = {} }
 		seen.operations = StudioStore.new({
 			settings = settings, config_dir = "/cfg/", shared_dir = "/shared/",
 			exists = function(path) return seen.files[path] ~= nil end,
@@ -34,7 +34,10 @@ function M.store(settings)
 				seen.files[path] = text
 				return true
 			end,
-			log = function() end,
+			log = function(level, message)
+				seen.levels[#seen.levels + 1] = level
+				seen.messages[#seen.messages + 1] = message
+			end,
 		})
 		return seen
 	end

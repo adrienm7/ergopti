@@ -197,11 +197,11 @@ local function register_source(helpers)
 			end
 		end)
 
-		helpers.it("tells an Ergopti entry from the others", function()
-			helpers.assert_eq(Catalogue.is_ergopti({ family = "ergopti" }, "ergopti"), true)
-			helpers.assert_eq(Catalogue.is_ergopti({ family = "bepo" }, "ergopti"), false)
-			helpers.assert_eq(Catalogue.is_ergopti(nil, "ergopti"), false)
-			helpers.assert_eq(Catalogue.is_ergopti("ergopti", nil), false)
+		helpers.it("tells an entry of the home family from the others", function()
+			helpers.assert_eq(Catalogue.is_ergopti({ family = "house" }, "house"), true)
+			helpers.assert_eq(Catalogue.is_ergopti({ family = "bepo" }, "house"), false)
+			helpers.assert_eq(Catalogue.is_ergopti(nil, "house"), false)
+			helpers.assert_eq(Catalogue.is_ergopti("house", nil), false)
 		end)
 	end)
 end

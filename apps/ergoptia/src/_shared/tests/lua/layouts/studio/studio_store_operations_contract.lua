@@ -56,6 +56,14 @@ local function register_new(helpers)
 				end
 			end
 			helpers.assert_eq(StudioStore.new(env("settings", SETTINGS)).path(), "/c/src/layouts.json")
+			for _, broken in ipairs({ env("log", false), env("config_dir", "/c") }) do
+				local ok, err = pcall(function()
+					local built = StudioStore.new(broken)
+					return built
+				end)
+				helpers.assert_eq(ok, false)
+				helpers.assert_contains(tostring(err), "studio_store_operations_contract.lua", "the wiring is blamed")
+			end
 		end)
 	end)
 end
@@ -93,6 +101,7 @@ local function register_list(helpers)
 			}) do
 				local seen = store({ files = { [STORE] = case.text or "x" }, read = case.read })
 				helpers.assert_eq(call(seen.operations.list), { false, "e_unreadable", case.detail })
+				helpers.assert_eq(seen.levels, { "error" })
 			end
 		end)
 	end)
@@ -106,6 +115,7 @@ local function register_save(helpers)
 			helpers.assert_eq(#seen.writes, 1)
 			local path, text = seen.writes[1][1], seen.writes[1][2]
 			helpers.assert_eq(path, STORE)
+			helpers.assert_eq(seen.levels, { "info" })
 			helpers.assert_eq(text:sub(-1), "\n")
 			helpers.assert_eq(Json.decode(text), { schema = 1, layouts = { user_a = A } })
 		end)
@@ -124,6 +134,7 @@ local function register_save(helpers)
 				{ false, "e_invalid", "the layout id is not a personal layout id" })
 			helpers.assert_eq(seen.reads, {})
 			helpers.assert_eq(seen.writes, {})
+			helpers.assert_eq(seen.levels, { "warn" })
 		end)
 
 		helpers.it("never writes over an unreadable store", function()
@@ -132,6 +143,7 @@ local function register_save(helpers)
 				helpers.assert_eq(call(seen.operations[operation], { id = "user_a", text = A }),
 					{ false, "e_unreadable", STORE .. ": the store is not a schema 1 layout store" })
 				helpers.assert_eq(seen.writes, {})
+				helpers.assert_eq(seen.levels, { "error" })
 			end
 		end)
 
@@ -139,6 +151,7 @@ local function register_save(helpers)
 			local seen = store({ files = { [STORE] = stored({ user_a = A }) }, write_error = "disk full" })
 			helpers.assert_eq(call(seen.operations.save, { id = "user_b", text = B }), { false, "e_write", "disk full" })
 			helpers.assert_eq(call(seen.operations.remove, { id = "user_a" }), { false, "e_write", "disk full" })
+			helpers.assert_eq(seen.levels, { "error", "error" })
 		end)
 
 		helpers.it("removes one layout, and writes nothing for an absent one", function()
@@ -147,6 +160,7 @@ local function register_save(helpers)
 			helpers.assert_eq(seen.writes, {})
 			helpers.assert_eq(call(seen.operations.remove, { id = "user_a" }), { true, nil, "user_a" })
 			helpers.assert_eq(#seen.writes, 1)
+			helpers.assert_eq(seen.levels, { "info" })
 			helpers.assert_eq(Json.decode(seen.writes[1][2]), { schema = 1, layouts = { user_b = B } })
 		end)
 
@@ -179,6 +193,7 @@ local function register_reads(helpers)
 				local seen = store({ files = files })
 				helpers.assert_eq(call(seen.operations.corpus, payload), refusal)
 				helpers.assert_eq(seen.reads, {})
+				helpers.assert_eq(seen.levels, { "warn" })
 			end
 			local longest = string.rep("a", 20)
 			local seen = store({ files = { ["/shared/ui/corpus/pre_" .. longest .. ".js"] = "x" } })
@@ -186,12 +201,15 @@ local function register_reads(helpers)
 		end)
 
 		helpers.it("names an absent or unreadable corpus", function()
-			helpers.assert_eq(call(store().operations.corpus, { id = "fr" }),
+			local absent = store()
+			helpers.assert_eq(call(absent.operations.corpus, { id = "fr" }),
 				{ false, "e_corpus", CORPUS .. " does not exist" })
+			helpers.assert_eq(absent.levels, { "warn" })
 			for _, read in ipairs({ { nil, "denied", "why" }, { "part", "too_large", "why" }, { 7, "ok", "why" } }) do
 				local seen = store({ files = { [CORPUS] = "x" }, read = read })
 				helpers.assert_eq(call(seen.operations.corpus, { id = "fr" }),
 					{ false, "e_corpus", CORPUS .. " could not be read (" .. read[2] .. " why)" })
+				helpers.assert_eq(seen.levels, { "error" })
 			end
 		end)
 
@@ -202,11 +220,14 @@ local function register_reads(helpers)
 		end)
 
 		helpers.it("names an absent or unreadable setup stub", function()
-			helpers.assert_eq(call(store().operations.setup_stub), { false, "e_stub", STUB .. " does not exist" })
+			local absent = store()
+			helpers.assert_eq(call(absent.operations.setup_stub), { false, "e_stub", STUB .. " does not exist" })
+			helpers.assert_eq(absent.levels, { "error" })
 			for _, read in ipairs({ { nil, "denied", "why" }, { "part", "too_large", "why" }, { 7, "ok", "why" } }) do
 				local seen = store({ files = { [STUB] = "x" }, read = read })
 				helpers.assert_eq(call(seen.operations.setup_stub),
 					{ false, "e_stub", STUB .. " could not be read (" .. read[2] .. " why)" })
+				helpers.assert_eq(seen.levels, { "error" })
 			end
 		end)
 	end)
