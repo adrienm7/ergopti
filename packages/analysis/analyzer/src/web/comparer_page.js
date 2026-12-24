@@ -3452,7 +3452,7 @@
 				state.table.relative ? reference : null,
 				(lastRanking = rankingView(shownRows()))
 			);
-			$('la-table-csv').disabled = state.results.length === 0;
+			$('la-table-csv').disabled = shownRows().length === 0;
 			$('la-table-fold').checked = state.table.fold;
 		}
 
