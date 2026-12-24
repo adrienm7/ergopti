@@ -43,6 +43,10 @@ local function shutdown()
 			local outcome = Stage.ask(function(done) return call(R, done, deps) end)
 			helpers.assert_eq({ outcome.dispatched, outcome.answers, #stage.runs }, { false, {}, 0 }, name)
 		end
+		local quiet, unsupported, elsewhere = machine({ session = "tty" })
+		quiet.shutdown()
+		OPERATIONS.apply_rows(quiet, function() end, unsupported)
+		helpers.assert_eq(#elsewhere.logged.warn, 0, "not even that its session is unsupported")
 		local R, deps, stage = machine({ session = "x11", files = { [Stage.SELECTION] = "ergol\n" } })
 		R.shutdown()
 		local settings = R.settings
