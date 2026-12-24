@@ -325,14 +325,23 @@ helpers.describe("SQLite batch worker: its replacement", function()
 		end)
 	end)
 
-	helpers.it("releases the input of a retired worker that ends while another works", function()
+	helpers.it("forgets a retired worker once its process ended, while another works on", function()
 		with_worker(function(Batch, ports)
+			local retired = setmetatable({}, { __mode = "k" })
 			local first = run_one(Batch, ports, "/a")
 			run_one(Batch, ports, "/b")
-			first.operation.running = false
-			ports.shutdowns[1].callback("ECANCELED")
+			ports.shutdowns[1].callback(nil)
+			first.operation.running, first.operation.settled = false, true
+			retired[first.operation] = true
 			run_one(Batch, ports, "/b")
-			helpers.assert_eq(first.options.stdin_owner:is_settled(), true)
+			first = nil
+			table.remove(ports.workers, 1)
+			ports.writes, ports.shutdowns = {}, {}
+			-- A traced loop may still root the last object it read: interpret and collect twice.
+			jit.flush()
+			collectgarbage()
+			collectgarbage()
+			helpers.assert_nil(next(retired), "a session of many replacements keeps none of them")
 		end)
 	end)
 end)
@@ -419,6 +428,13 @@ helpers.describe("SQLite batch worker: the ownership of its input", function()
 		with_input(function(input, ports)
 			ports.writes[1].callback("EPIPE")
 			helpers.assert_eq({ input:is_settled(), input:result() }, { true, { ok = false } })
+		end)
+		with_input(function(input, ports)
+			local failure
+			ports.writes[1].callback(nil)
+			input:write("more", function(err) failure = err end)
+			ports.writes[2].callback("EPIPE")
+			helpers.assert_eq({ failure, input:is_settled(), input:result() }, { "EPIPE", true, { ok = false } }, "a failed write ends the input")
 		end)
 		with_input(function(input, ports)
 			helpers.assert_eq(input:cancel(), false)

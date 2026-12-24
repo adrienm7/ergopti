@@ -332,20 +332,22 @@ helpers.describe("file digest: refusals", function()
 		end
 	end)
 
-	helpers.it("stops allocating at a refused second pipe", function()
-		local calls = 0
-		local luv, state = native()
-		local new_pipe = luv.new_pipe
-		luv.new_pipe = function(ipc)
-			calls = calls + 1
-			if calls == 2 then return nil end
-			return new_pipe(ipc)
+	helpers.it("stops allocating at the refused pipe", function()
+		for refused = 1, 2 do
+			local calls = 0
+			local luv, state = native()
+			local new_pipe = luv.new_pipe
+			luv.new_pipe = function(ipc)
+				calls = calls + 1
+				if calls == refused then return nil end
+				return new_pipe(ipc)
+			end
+			local callback, results = recorder()
+			helpers.assert_eq(load_digest(luv).sha256(PATH, {}, callback), false)
+			helpers.assert_eq(results, { { false, "libuv handle allocation failed" } })
+			helpers.assert_eq(#state.handles, refused - 1, "pipe " .. refused)
+			assert_released(state, "pipe " .. refused)
 		end
-		local callback, results = recorder()
-		helpers.assert_eq(load_digest(luv).sha256(PATH, {}, callback), false)
-		helpers.assert_eq(results, { { false, "libuv handle allocation failed" } })
-		helpers.assert_eq(#state.handles, 1)
-		assert_released(state, "second pipe")
 	end)
 
 	helpers.it("refuses when the host has no trusted sha256sum", function()
