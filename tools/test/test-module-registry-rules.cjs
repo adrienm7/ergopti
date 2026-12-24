@@ -531,6 +531,9 @@ const OWN = [
 	['src/web/a/core/b/core/c', 'src/web/a/core/: a shared folder is named common, never core'],
 	['readme.md', `readme.md: unknown file (allowed: ${ROOT_FILES})`],
 	['competitors.fra.json', `competitors.fra.json: unknown file (allowed: ${ROOT_FILES})`],
+	['my-README.fr.md', `my-README.fr.md: unknown file (allowed: ${ROOT_FILES})`],
+	['README.fr.md.bak', `README.fr.md.bak: unknown file (allowed: ${ROOT_FILES})`],
+	['competitors.f.json', `competitors.f.json: unknown file (allowed: ${ROOT_FILES})`],
 	['old-tsconfig.json', `old-tsconfig.json: unknown file (allowed: ${ROOT_FILES})`],
 	['vite.config.json', `vite.config.json: unknown file (allowed: ${ROOT_FILES})`]
 ];
@@ -539,6 +542,7 @@ for (const [file, message] of OWN)
 assert.deepEqual(structural(['src/web/core/a', 'src/web/core/b']).length, 1, 'a folder once');
 for (const file of [
 	...['src/web/core', 'src/web/core.js', 'vite.config.js', 'vite.config.cjs', 'README.fr.md'],
+	'competitors.fr.json',
 	...['_generated/any/a', 'docs/any/a', 'locales/a', 'schema/any/a', 'catalog/common/any/a'],
 	...['competitors.json', 'catalog/defaults.toml', 'tests/linux/unit/any/a']
 ])
@@ -643,6 +647,9 @@ const CALLS = {
 		'require("core.fs.adapters.x")': 'driver file-system module',
 		'radio.open(a)': '',
 		'x.hs.alert(a)': '',
+		'aths.alert(a)': '',
+		'(hs.alert(a))': 'Hammerspoon call',
+		'require  "core.fs.engine.paths"': 'driver file-system module',
 		'a() -- os.time()': '',
 		'-- os.time()\nio.open(a)': 'file or process I/O'
 	},
@@ -651,6 +658,9 @@ const CALLS = {
 		'require("node:child_process")': 'Node system module',
 		'process.env': 'process state',
 		'x.process.env': '',
+		'(document.a)': 'browser page call',
+		'adocument.a': '',
+		'import a from   "fs"': 'Node system module',
 		'localStorage.a': 'browser page call',
 		'navigator.a': 'browser page call',
 		'/* process.env\n document.a */ b': '',
@@ -661,11 +671,18 @@ const CALLS = {
 		'\n  from os import path': 'operating system module',
 		'import tempfile': 'operating system module',
 		'import osmium': '',
+		'import   os': 'operating system module',
+		'a = import os': '',
+		'(open(a))': 'file I/O',
+		'reopen(a)': '',
 		'a.read_text()': 'file I/O',
 		'a.write_bytes(b)': 'file I/O',
 		'x # open(a)': ''
 	},
-	'a.toml': { 'os.time()': '' }
+	'a.toml': { 'os.time()': '' },
+	'a.lua.toml': { 'os.time()': '' },
+	'a.js.map': { 'process.env': '' },
+	'a.py.toml': { 'open(a)': '' }
 };
 for (const [file, cases] of Object.entries(CALLS))
 	for (const [source, kind] of Object.entries(cases))

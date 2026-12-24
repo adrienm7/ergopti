@@ -126,6 +126,7 @@ try {
 	);
 	for (const [readme, links] of [
 		['```\na ``` b\n[x](one)\n```\n[y](two)', ['two']],
+		['```\na ```\n[x](one)\n```\n[y](two)', ['two']],
 		['a ```\n[x](one)\n```\n[y](two)\n```', ['one']],
 		['```\n[x](one)\n```b\n[y](two)\n```', []]
 	])
@@ -154,6 +155,12 @@ try {
 	fs.rmSync(root, { recursive: true, force: true });
 }
 assert.equal(Links.isSitePage('/'), true);
+assert.equal(Links.isSitePage('/404'), true, 'a page without a language');
+assert.equal(
+	Links.isSitePage('/ergoptia/text-expansion/entries.json'),
+	false,
+	'a folder that serves data is no page'
+);
 assert.equal(Links.isSitePage('/no-such-page'), false);
 
 console.log('published README checks: ok');
