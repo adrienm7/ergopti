@@ -589,7 +589,8 @@ end
 --- @param create_only boolean|nil Create the file, never replace an existing one.
 --- @param expected_source table|nil Optional exact source precondition; unused by a creation.
 --- @param preserve_source boolean|nil Keep the source's own comments and layout.
---- @return boolean, string|nil, string|nil Commit, error, and committed payload.
+--- @return boolean, string|nil, string|nil Commit, error, and committed payload
+---   (nil when a creation kept the existing file).
 function M.write(path, data, file_adapter, create_only, expected_source, preserve_source)
 	if type(path) ~= "string" or path == "" then
 		Logger.error(LOG, "Invalid path provided for TOML write.")
@@ -753,6 +754,7 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 			published = publication_admitted(check)
 		elseif status == "absent" then
 			published, publish_err = publish_content(path, payload, file_adapter, { status = "absent" })
+			if published then committed_payload = payload end
 		else return false, tostring(detail or status) end
 	elseif create_only == true and type(file_adapter) == "table"
 			and type(file_adapter.create_if_absent) == "function" then
