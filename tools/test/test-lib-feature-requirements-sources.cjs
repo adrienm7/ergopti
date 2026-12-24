@@ -99,6 +99,7 @@ for (const [ext, source, code] of [
 	['.lua', 'some_name = [[ -- kept ]]', 'some_name = [[ -- kept ]]'],
 	['.lua', 'x = [[ a --]] y', 'x = [[ a --]] y'],
 	['.lua', 'x = [====[ a --]====] y', 'x = [====[ a --]====] y'],
+	['.lua', 'x = [=======[ -- kept ]=======]', 'x = [=======[ -- kept ]=======]'],
 	['.lua', 'x = [[a]]--c', 'x = [[a]]'],
 	['.lua', 'x = [[ -- open', 'x = [[ -- open'],
 	['.lua', 't[1] = a - b --c', 't[1] = a - b '],
