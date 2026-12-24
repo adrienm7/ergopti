@@ -12,7 +12,7 @@
 
 local helpers = require("tests.helpers")
 local Logged = require("tests.support.layouts.engine.logged_module")
-local Live = helpers.fresh_module("layouts.engine.emulation.number_row_live")
+local Live, logged = Logged.load("layouts.engine.emulation.number_row_live")
 
 local ROWS = { order = "digits", edges = true }
 
@@ -67,9 +67,13 @@ helpers.describe("number row options: exact answers", function()
 		local deps = collaborators({ dispatched = true, outcome = { true, { id = "ergol", rows = { order = "digits" } }, "extra" } })
 		helpers.assert_eq(Live.apply_stored(on_applied, deps), true)
 		helpers.assert_eq(applied, { true, nil, nil, nil, { order = "digits" }, n = 5 })
+		helpers.assert_eq(#logged.info, 1, "a field report counts one line per live apply")
+		helpers.assert_contains(logged.info[1], "digits")
+		helpers.assert_contains(logged.info[1], "true")
 		local refused, on_refused = capture()
 		deps = collaborators({ dispatched = false, outcome = { false, "live_apply_failed", "why", "message", "stale_keymap" } })
 		helpers.assert_eq(Live.apply_stored(on_refused, deps), false, "the caller learns nothing was dispatched")
+		helpers.assert_eq(#logged.info, 1)
 		helpers.assert_eq(refused, { false, "live_apply_failed", "why", "stale_keymap", nil, n = 5 })
 	end)
 

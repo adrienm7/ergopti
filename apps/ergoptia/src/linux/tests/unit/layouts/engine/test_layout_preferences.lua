@@ -76,7 +76,7 @@ local function shared_promise()
 			helpers.assert_eq(source, { status = "ok", content = "[layout]\nfuture = 1\n" }, case[1])
 			helpers.assert_eq(case[2](Preferences), true, case[1])
 			helpers.assert_eq(stage.writes, { { changes = case[3], count = 1, path = Stage.PATH, source = source } }, case[1])
-			helpers.assert_eq(#stage.logged.error, 0, case[1])
+			helpers.assert_eq({ #stage.logged.debug, #stage.logged.error }, { 1, 0 }, case[1])
 		end
 	end)
 

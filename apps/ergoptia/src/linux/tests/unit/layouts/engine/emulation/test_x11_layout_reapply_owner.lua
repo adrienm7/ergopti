@@ -22,12 +22,9 @@ local TAKEN = 'xkb_symbols "pc+us+inet(evdev)" { };'
 --- @return table stage
 local function stage_of(overrides)
 	local stage = { now = 0, spawned = {}, reads = {}, timers = {}, reapplies = {}, settled = false, cancels = 0 }
-	local Reapply, logged = Logged.load(NAME)
+	local Reapply = Logged.load(NAME)
 	-- The module asks for the logger when an owner is made, not when it loads.
-	local logger = helpers.make_logger_stub()
-	for level, lines in pairs(logged) do
-		logger[level] = function(_, format, ...) lines[#lines + 1] = string.format(format, ...) end
-	end
+	local logger, logged = Logged.logger()
 	local deps = {
 		settle_ms = 750, window_ms = 60000, read_timeout_ms = 5000,
 		now_ms = function() return stage.now end, display = function() return ":5" end,
@@ -285,8 +282,9 @@ local function reapplies()
 		helpers.assert_eq({ #stage.reapplies, stage.owner.reapplies() }, { 1, 1 })
 		stage.settle()
 		helpers.assert_eq(#stage.reads, 1, "its own upload is still under way")
+		helpers.assert_eq(Logged.counts(stage.logged, "info", "start", "success"), { 1, 1, 0 })
 		stage.reapplies[1](true)
-		helpers.assert_eq({ stage.owner.status(), #stage.logged.error }, { "watching", 0 })
+		helpers.assert_eq({ stage.owner.status(), #stage.logged.success, #stage.logged.error }, { "watching", 1, 0 })
 		stage.settle()
 		stage.read(TAKEN)
 		stage.reapplies[2](false, "not_loaded")
@@ -393,8 +391,8 @@ local function production()
 	helpers.it("names the installer's own code when the stored rows could not be loaded", function()
 		for _, case in ipairs({ { "live_apply_failed", "stale_keymap", "stale_keymap" }, { "busy", nil, "busy" } }) do
 			with_native(function(Reapply, seen)
-				local errors, logger = {}, helpers.make_logger_stub()
-				logger.error = function(_, format, ...) errors[#errors + 1] = string.format(format, ...) end
+				local logger, logged = Logged.logger()
+				local errors = logged.error
 				Logged.with({ ["core.logger.engine.shim"] = logger }, function() Reapply.arm("bepo") end)
 				seen.spawned[1].options.on_output("ready\nkeymap\n", "stdout")
 				seen.timers[1].fire()

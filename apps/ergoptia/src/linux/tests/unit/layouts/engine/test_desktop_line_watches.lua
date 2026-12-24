@@ -44,7 +44,8 @@ local function reading(name, kind)
 		helpers.assert_eq(watch.calls, 1)
 		watch.feed(kind.other .. "\n\n" .. kind.event .. "\n" .. kind.event .. "\n")
 		helpers.assert_eq(watch.calls, 3)
-		helpers.assert_eq({ #watch.logged.warn, #watch.logged.error }, { 0, 0 })
+		helpers.assert_eq(Logged.counts(watch.logged, "start", "success", "info", "warn", "error"), { 1, 1, 3, 0, 0 },
+			"one start, one end, one line per event")
 	end)
 
 	helpers.it(name .. ": reads a line up to its bound and drops a longer one to its newline", function()
@@ -55,6 +56,7 @@ local function reading(name, kind)
 		watch.feed("\n")
 		helpers.assert_eq(watch.calls, 1)
 		watch.feed(kind.event .. string.rep("x", kind.bound - #kind.event + 1))
+		helpers.assert_eq(#watch.logged.debug, kind == Stage.HYPRLAND and 1 or 0)
 		watch.feed(kind.event .. "\n")
 		helpers.assert_eq(watch.calls, 1, "neither half of a dropped line is an event")
 		watch.feed(kind.event .. "\n")
@@ -308,6 +310,9 @@ local function hyprland()
 			helpers.assert_eq(owner.status(), "stopped", name)
 			helpers.assert_eq(#events, case[3], name .. ": the pipe is closed")
 			assert_logged(logged, "error", case[2], name)
+			if name == "refused_connect" then
+				helpers.assert_true(logged.error[1]:find("%a /run/hypr/abc/%.socket2%.sock .+ENOENT") ~= nil, "the socket, then its refusal")
+			end
 		end
 		local Watch, logged = Logged.load(HYPRLAND)
 		helpers.assert_eq(Watch.new({ getenv = function() return nil end, new_pipe = function() end }).start(function() end), false)
