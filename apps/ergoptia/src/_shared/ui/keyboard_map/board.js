@@ -46,7 +46,7 @@ const KeyboardMapBoard = (function () {
 
 	/** An entry as keyviz's action, the key's usual character in its corner. */
 	function drawn(shown, entry, code) {
-		const corner = shown.say.typed(code).toLocaleUpperCase();
+		const corner = shown.say.cap(code);
 		const texts = {
 			...shown.say.caption(entry),
 			corner: Array.from(corner).length === 1 ? corner : ''
