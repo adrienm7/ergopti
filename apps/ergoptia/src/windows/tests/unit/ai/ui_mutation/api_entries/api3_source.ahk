@@ -185,6 +185,19 @@ _API3_EmptyWorldState(World) {
 Test("api3 source: an empty state still needs its catalogues and fields",
 	(*) => _LSP_WithWorld(_API3_EmptyWorldState))
 
+; The menu and the feature tree must name one backend before a file is read.
+_API3_SplitBackend(World) {
+	global Features
+	Reads := World.ReadCalls
+	Features["llm"]["models"]["selected"] := "api"
+	try AssertEqual(false, World.Owner.Capture(), "a menu and a feature tree that disagree are refused")
+	finally Features["llm"]["models"]["selected"] := "ollama"
+	AssertEqual(Reads, World.ReadCalls, "nothing was read for it")
+	AssertTrue(World.Owner.Capture() is LLM_Menu_ApiPrivateSourceReceipt)
+}
+Test("api3 source: a split backend is refused before any file is read",
+	(*) => _LSP_WithWorld(_API3_SplitBackend))
+
 _API3_CaptureRecord(World) {
 	global _LLM_Menu, Features, LLM_Defaults, LLM_API_PROVIDERS, LLM_LOCAL_API_SERVERS, _PathsFile
 	Lifecycle := _LLM_Menu_ApiPrivateLifecycleState()

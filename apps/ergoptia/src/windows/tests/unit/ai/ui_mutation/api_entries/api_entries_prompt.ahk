@@ -237,6 +237,14 @@ Test("api_entries mutation: editing skips the optional address field", _APIENT_E
 
 _APIENT_AccountAddress() {
 	_APIENT_WithForm("openai", _Filled)
+	_APIENT_WithForm("azure", _One)
+	_One(Form) {
+		global _LLM_Menu
+		Form.Answers := ["azure", "contoso", "key", "m"]
+		AssertEqual(true, Form.Open())
+		_APIENT_AssertInput(Form.Inputs[2], t("menu.llm.api_prompt_field.resource"), "w520 h130", "")
+		AssertEqual("https://contoso.openai.azure.com/openai/v1", _LLM_Menu["api_entries"][3]["BaseUrl"])
+	}
 	_Filled(Form) {
 		global _LLM_Menu
 		_APIENT_AccountForm(Form)
@@ -434,6 +442,12 @@ _APIENT_EmptyCatalogue() {
 		AssertEqual(WindowTitle(t("menu.llm.api_window_title")), Boxes[1][2])
 		AssertEqual("Iconx", Boxes[1][3])
 		AssertEqual(0, Form.Told.Length)
+
+		Form.Inputs := [], Form.CancelAt := 1
+		TestMsgBoxResponder((Args*) => (Boxes.Push(Args), "OK"))
+		try AssertEqual(false, Form.Open())
+		finally TestMsgBoxResponder("")
+		AssertEqual(1, Boxes.Length, "a cancelled dialog tells nothing")
 	}
 }
 Test("api_entries mutation: an empty provider catalogue is named", _APIENT_EmptyCatalogue)

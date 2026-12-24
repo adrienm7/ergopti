@@ -122,6 +122,26 @@ _API3_OwnEntryMoves(World) {
 }
 Test("api3 apply: a server's own entry can move and drop its key", (*) => _LSP_WithWorld(_API3_OwnEntryMoves))
 
+; A server without entry gets one of its own, named after what it serves.
+_API3_FirstEntry(World) {
+	global _LLM_Menu
+	Receipt := World.Capture()
+	Saved := World.Owner.Apply("jan", World.Fields(), Receipt, ObjBindMethod(World, "Admission"), true)
+	AssertTrue(Saved is Map, "a server's first entry is saved")
+	AssertEqual(3, _LLM_Menu["api_entries"].Length)
+	Entry := _LLM_Menu["api_entries"][3]
+	AssertEqual(6, Entry.Count)
+	AssertEqual(Saved["entry_id"], Entry["Id"])
+	AssertTrue(Entry["Id"] != "")
+	AssertEqual("jan/independent-next", Entry["Name"])
+	AssertEqual("jan", Entry["Provider"])
+	AssertEqual("http://127.0.0.1:1236/v1", Entry["BaseUrl"])
+	AssertEqual("private-next-sentinel", Entry["Token"])
+	AssertEqual("independent-next", Entry["Model"])
+	AssertEqual(Entry["Id"], _LLM_Menu["api_entry_id"])
+}
+Test("api3 apply: a server without entry gets its first one", (*) => _LSP_WithWorld(_API3_FirstEntry))
+
 _API3_ConfiguredStaysLocal(World) {
 	Receipt := _LSP_ConfiguredSource(World), Counter := _API3_CountedWorld(World)
 	Before := FSReadUtf8Exact(World.ApiPath)
