@@ -4,7 +4,8 @@
 # build" dispatch produced, so no maintainer downloads and re-uploads it by
 # hand. The prerelease remap-runtime-v<version> gets the exact file of that
 # run, after these checks:
-#   - the run is a successful runtime-artifact build of this repository;
+#   - the run is a runtime-artifact build of this repository whose required jobs,
+#     each read by name, succeeded (tools/ci/remap-runtime-run-admission.cjs);
 #   - its runtime-pin.json names the version tools/build/remap_runtime_publish.py
 #     declares at the checked-out ref, and the release URL that version gets;
 #   - the file has the pin's size and SHA-256, and the tag does not exist;
@@ -73,15 +74,9 @@ jobs:
           RUN_ID: ${{ steps.request.outputs.run_id }}
         run: |
           set -euo pipefail
-          [[ "$RUN_ID" =~ ^[1-9][0-9]{0,19}$ ]] || { echo "::error::run_id '$RUN_ID' is not a run id."; exit 1; }
-          read -r path event conclusion head_sha < <(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}" \
-              --jq '[.path, .event, .conclusion, .head_sha] | @tsv')
-          [ "$path" = ".github/workflows/remap-runtime-build.yml" ] || { echo "::error::Run $RUN_ID is $path, not the remap runtime build."; exit 1; }
-          [ "$event" = "workflow_dispatch" ] || { echo "::error::Run $RUN_ID was started by $event; only a dispatch builds the artifact."; exit 1; }
-          [ "$conclusion" = "success" ] || { echo "::error::Run $RUN_ID ended $conclusion, not success."; exit 1; }
-          [[ "$head_sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Run $RUN_ID has no commit."; exit 1; }
+          head_sha=$(node tools/ci/remap-runtime-run-admission.cjs)
           echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
-          echo "Run $RUN_ID: green runtime build of $head_sha."
+          echo "Run $RUN_ID proved the runtime built from $head_sha."
 
       - name: Download and verify the artifact
         id: artifact
