@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: 35d25c7d634d -->
+<!-- translates: e8d5310e7b42 -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti
@@ -137,6 +137,7 @@ ainsi.
 Le site continue de servir ces trois dossiers à leurs anciennes URL, `/ergopti/macos/bundles/`,
 `/ergopti/macos/0_old/` et `/ergopti/windows/`, grâce à des entrées de la table publique de `manifest/paths.json`.
 
+- `_generated/reference/azerty.keylayout` : l’AZERTY français, que le site dessine à côté d’Ergopti. Ce fichier est généré à partir de la table de référence de l’éditeur de dispositions par `npm run codegen:reference-keylayouts`. Il ne figure pas dans le registre, car les applications ne le proposent pas. À ne pas modifier.
 - `_generated/web/emulation_data.js` : la table des codes de touches de macOS, les rangées de touches physiques,
   les valeurs par défaut de `[layout]` et le catalogue que lit l’adaptateur web. Ce fichier est généré à partir de
   `_shared/layouts/data/`, du manifeste des fonctionnalités et de `catalog/common/index.json` par
