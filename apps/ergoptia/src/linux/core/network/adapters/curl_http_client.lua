@@ -1321,28 +1321,20 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 	request.single_hop_url_bytes = request_options.single_hop_url_bytes
 	request.conditional, request.url, request.follow_redirects = request_options.conditional, url, request_options.follow_redirects
 	request.etag_headers, request.etag_headers_eof = "", request.conditional == nil
-	local handles_ok
-	if operation or request.body_owner then
-		if operation then operation._request = request; _owned[owner] = operation end
-		-- Capture each allocation immediately: a later constructor throw must not
-		-- discard earlier handles or turn cleanup debt into a settled refusal.
-		handles_ok = pcall(function()
-			for _, field in ipairs({ "stdin", "stdout", "stderr", "timer" }) do
-				local handle
-				if field == "timer" then handle = luv.new_timer() else handle = luv.new_pipe(false) end
-				if not handle then error("native handle allocation refused") end
-				request[field] = handle
-				request.handles[handle] = { state = "open" }
-			end
-		end)
-	else
-		local stdin, stdout, stderr, timer
-		handles_ok, stdin, stdout, stderr, timer = pcall(function()
-			return luv.new_pipe(false), luv.new_pipe(false), luv.new_pipe(false), luv.new_timer()
-		end)
-		request.stdin, request.stdout, request.stderr, request.timer = stdin, stdout, stderr, timer
-	end
-	if not handles_ok or not request.stdin or not request.stdout or not request.stderr or not request.timer then
+	local owned = operation or request.body_owner
+	if operation then operation._request = request; _owned[owner] = operation end
+	-- Capture each allocation immediately: a later constructor throw must not
+	-- discard earlier handles or turn cleanup debt into a settled refusal.
+	local handles_ok = pcall(function()
+		for _, field in ipairs({ "stdin", "stdout", "stderr", "timer" }) do
+			local handle
+			if field == "timer" then handle = luv.new_timer() else handle = luv.new_pipe(false) end
+			if not handle then error("native handle allocation refused") end
+			request[field] = handle
+			if owned then request.handles[handle] = { state = "open" } end
+		end
+	end)
+	if not handles_ok then
 		finish(request, { ok = false, status = 0, body = "", error = "libuv handle allocation failed" })
 		return false
 	end
@@ -1523,7 +1515,7 @@ local function start_request(url, headers, body, options, on_chunk, on_done, ope
 	request.process = process
 	request.pid = pid
 	request.spawned = true
-	if operation or request.body_owner then request.handles[process] = { state = "open" } end
+	if owned then request.handles[process] = { state = "open" } end
 	-- The child inherited its own fd3. Retaining the parent's reader would hide
 	-- a child exit from the writer; release it before asynchronous body delivery.
 	if request.body_reader and not close_handle(request.body_reader, request) then
