@@ -15,7 +15,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { change } = require('../support/optimizer_page.js');
+const { startRun } = require('../support/answered_run.js');
+const { change, said } = require('../support/optimizer_page.js');
 const { launch, open, run, status } = require('../support/search_launch.js');
 
 test('a text on which QWERTY costs nothing is refused in words, with a way to try again', async () => {
@@ -26,4 +27,20 @@ test('a text on which QWERTY costs nothing is refused in words, with a way to tr
 	assert.equal(status(page).error, true);
 	assert.match(status(page).text, /^layout_analysis\.error\.mark_reference_cost\|cost=-\d+\.\d\d$/);
 	assert.deepEqual(launch(page).shown, ['lo-retry']);
+});
+
+test('a library scan that cannot start says so, and the result stays', async () => {
+	const page = open({ threads: 2 });
+	await startRun(page);
+	page.window.Worker.prototype.postMessage = () => {
+		throw new Error('the request cannot be sent');
+	};
+	page.done(110);
+	assert.equal(
+		page.$('lo-library-status').textContent,
+		said('layout_optimizer.library.failed', { message: said('common.reason.unexpected') })
+	);
+	assert.equal(page.$('lo-library-progress').hidden, true);
+	assert.equal(page.$('lo-score-best').textContent, '110.00');
+	assert.deepEqual(launch(page).shown, ['lo-run']);
 });

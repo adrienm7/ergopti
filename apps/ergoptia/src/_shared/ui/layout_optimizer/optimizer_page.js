@@ -1703,7 +1703,11 @@
 				}
 			});
 			state.library = scan;
-			scan.runner.scan({ layout, tables: state.tablesInUse, analysis: state.analysisInUse });
+			try {
+				scan.runner.scan({ layout, tables: state.tablesInUse, analysis: state.analysisInUse });
+			} catch (error) {
+				failLibrary(error);
+			}
 		}
 
 		function setLibraryStatus(text, error) {
