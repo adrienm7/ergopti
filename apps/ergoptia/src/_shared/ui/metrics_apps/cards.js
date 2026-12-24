@@ -193,6 +193,8 @@ function editGoal() {
 	if (!(minutes > 0 && minutes < DAY_MINUTES)) return;
 	window._goalStore.daily_min = minutes;
 	renderDashboard();
+	// Said only when the goal changes: opening the view reads the card itself.
+	setText('kpi-goal-status', $id('kpi-goal-progress').textContent);
 }
 
 function renderGoal(days) {
@@ -202,6 +204,7 @@ function renderGoal(days) {
 	const share = Math.min(100, (done / goal) * 100);
 	setText('kpi-goal-value', `${goal}${NBSP}min`);
 	setText('kpi-goal-progress', `${Math.round(done)} / ${goal}${NBSP}min`);
+	setText('kpi-goal-status', '');
 	setText(
 		'kpi-goal-detail',
 		share >= 100
