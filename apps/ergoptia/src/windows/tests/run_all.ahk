@@ -2145,6 +2145,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/nav_event_owner/test_terminal_registration_scope.ahk
 #Include unit/ai/nav_event_owner/test_terminal_historical_steps.ahk
 #Include unit/ai/nav_event_owner/test_terminal_stop_scope.ahk
+#Include unit/ai/nav_event_owner/test_terminal_route_build.ahk
+#Include unit/ai/nav_event_owner/test_terminal_candidate_witness.ahk
+#Include unit/ai/nav_event_owner/test_terminal_refresh_outcomes.ahk
 ; Reuses the navigation owner's deterministic native port and fixtures above.
 #Include unit/ai/navigation/test_tab_accepts_visible_prediction.ahk
 #Include unit/ai/tooltip/test_nav_consumed.ahk
@@ -2900,6 +2903,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_managed_custody.ahk
 #Include unit/ai/servers/test_ollama_managed_handoff.ahk
 #Include unit/ai/servers/test_ollama_managed_listener.ahk
+#Include unit/ai/servers/test_ollama_managed_origin_capture.ahk
 #Include unit/ai/servers/test_ollama_managed_window.ahk
 #Include unit/ai/servers/test_ollama_managed_progress.ahk
 #Include unit/ai/servers/test_ollama_managed_native_pull.ahk
