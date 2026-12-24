@@ -20,7 +20,7 @@ local LEFT_OPTION, RIGHT_OPTION = 32.0, 64.0
 local function hs_stub()
 	return setmetatable({
 		keycodes = { map = { a = 12 } },
-		timer = { absoluteTime = function() return 1234999999 end },
+		timer = { absoluteTime = function() return 5000000999999 end },
 		eventtap = { event = { properties = { keyboardEventAutorepeat = 8 },
 			rawFlagMasks = { deviceLeftAlternate = LEFT_OPTION, deviceRightAlternate = RIGHT_OPTION } } },
 	}, { __index = require("tests.stubs.hs") })
@@ -126,6 +126,8 @@ local function reading_cases()
 		with_start({}, function(deps, world)
 			helpers.assert_eq(deps.keycodes(), Fixture.KEYCODES)
 			helpers.assert_eq(deps.registry().keys.KeyA.hs, 0)
+			helpers.assert_true(require("core.text.engine.json").is_null(deps.registry().keys.KeyA.ahk_send),
+				"a null stays one: the rows of the emulation are read from it")
 			helpers.assert_eq(deps.default_for("layout.ergopti_base"), true)
 			helpers.assert_eq({ deps.keyboard_type, deps.physical_code }, { "event_type", "physical_code" })
 			helpers.assert_true(deps.typed_text == world.typed_text)
@@ -153,7 +155,7 @@ local function machine_cases()
 			helpers.assert_nil(deps.frontmost_app(), "no application in front")
 			world.front = { bundle_id = "com.example.Game" }
 			helpers.assert_eq(deps.frontmost_app(), "com.example.Game")
-			for id, expected in pairs({ ["fr.b-hub.Ergopti.v2"] = true, ["org.ergopti"] = true, ["com.apple.keylayout.ABC"] = false }) do
+			for id, expected in pairs({ ["fr.b-hub.Ergopti.v2"] = true, ["ergopti.custom"] = true, ["com.apple.keylayout.ABC"] = false }) do
 				world.source_id = id
 				helpers.assert_eq(deps.ergopti_source_selected(), expected, id)
 			end
@@ -169,15 +171,17 @@ local function machine_cases()
 			end
 			helpers.assert_eq({ deps.autorepeat(event(1)), deps.autorepeat(event(0)), deps.autorepeat(event(nil)) },
 				{ true, false, false })
-			helpers.assert_eq(deps.now_ms(), 1234)
+			helpers.assert_eq(deps.now_ms(), 5000000)
 			for raw, sides in pairs({ [0.0] = { left = false, right = false }, [32.0] = { left = true, right = false },
 				[64.0] = { left = false, right = true }, [524384.0] = { left = true, right = true } }) do
 				helpers.assert_eq(deps.option_sides(event(nil, raw)), sides, tostring(raw))
 			end
-			helpers.assert_eq((pcall(deps.option_sides, event(nil, 0.5))), false)
-			hs.eventtap.event.rawFlagMasks = {}
-			local ok = pcall(deps.option_sides, event(nil, 32.0))
-			helpers.assert_eq(ok, false, "masks this macOS does not give")
+			for _, unreadable in ipairs({ { LEFT_OPTION, RIGHT_OPTION, 0.5 }, { nil, RIGHT_OPTION, 32.0 }, { LEFT_OPTION, nil, 32.0 } }) do
+				hs.eventtap.event.rawFlagMasks = { deviceLeftAlternate = unreadable[1] or 0.5, deviceRightAlternate = unreadable[2] or 0.5 }
+				local ok, err = pcall(deps.option_sides, event(nil, unreadable[3]))
+				helpers.assert_eq(ok, false)
+				helpers.assert_contains(tostring(err), "device Option flags cannot be read")
+			end
 		end)
 	end)
 

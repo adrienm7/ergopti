@@ -60,6 +60,22 @@ local function request_cases()
 			world.get = function(done) done({ status = 404, failure_receipt = { phase = "x" } }); return true end
 			deps.transport.get("https://x", {}, 1, function(...) answers[2] = table.pack(...) end)
 			helpers.assert_eq(answers[2], { n = 5, 404, nil, nil, {}, nil }, "an HTTP answer is no network failure")
+			world.get = function(done) world.finish = done; return true end
+			deps.transport.get("https://x", {}, 1, function(...) answers[3] = table.pack(...) end)
+			helpers.assert_nil(answers[3], "a request still running has no answer")
+		end)
+	end)
+
+	helpers.it("names the cause of a request that got no answer", function()
+		local receipt = require("core.network.engine.managed_http_protocol").failure_receipt("offline")
+		with_production({ get = function(done)
+			done({ status = 0, error = "exit 74", failure_receipt = receipt })
+			return true
+		end }, function(deps, _, world)
+			local answer
+			deps.transport.get("https://x", {}, 1, function(...) answer = table.pack(...) end)
+			helpers.assert_eq({ answer[1], answer[3], answer[5].kind }, { 0, "exit 74", "offline" })
+			helpers.assert_eq(world.worker.classify(receipt).kind, "offline")
 		end)
 	end)
 
@@ -132,14 +148,17 @@ local function folder_cases()
 		end)
 	end)
 
-	helpers.it("needs the updater's defaults for its settings", function()
-		Scope.run(Fixture.MODULE, { [FILES] = over(FILES, { read = function(path)
-			if path:find("updater/data/defaults.json", 1, true) then return nil end
-			return require("tests.support.source_file").read(path)
-		end }) }, function(registry)
-			local settings, err = registry.settings()
-			helpers.assert_eq({ settings, type(err) }, { nil, "string" })
-		end)
+	helpers.it("names the shared defaults its settings could not read", function()
+		for _, unreadable in ipairs({ "updater/data/defaults.json", "layouts/data/defaults.json" }) do
+			Scope.run(Fixture.MODULE, { [FILES] = over(FILES, { read = function(path)
+				if path:find(unreadable, 1, true) then return nil end
+				return require("tests.support.source_file").read(path)
+			end }) }, function(registry)
+				local settings, err = registry.settings()
+				helpers.assert_nil(settings)
+				helpers.assert_contains(err, unreadable .. " is unreadable")
+			end)
+		end
 	end)
 
 	helpers.it("lists a folder, absent ones and unreadable ones apart", function()
