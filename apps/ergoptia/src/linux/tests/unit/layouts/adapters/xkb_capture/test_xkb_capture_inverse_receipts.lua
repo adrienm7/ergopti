@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_capture_inverse_receipts.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_capture_inverse_receipts.lua
 
 --- ==============================================================================
 --- MODULE: XKB Capture Injection Receipt Tests
@@ -87,7 +87,11 @@ local function currency()
 			end)
 		end)
 	end
+end
 
+helpers.describe("xkb_capture receipts: currency", currency)
+
+local function desktop_currency()
 	for what, move in pairs(DESKTOP_MOVES) do
 		helpers.it("ends when the desktop shows " .. what, function()
 			for _, cached in ipairs({ false, true }) do
@@ -152,7 +156,7 @@ local function currency()
 	end)
 end
 
-helpers.describe("xkb_capture receipts: currency", currency)
+helpers.describe("xkb_capture receipts: currency on a desktop", desktop_currency)
 
 
 
@@ -221,7 +225,11 @@ local function republishing()
 			end)
 		end
 	end)
+end
 
+helpers.describe("xkb_capture receipts: after a reset", republishing)
+
+local function unsteady_reset()
 	helpers.it("retires the old receipt even when the new table is refused", function()
 		with_receipt(function(capture, state, _, previous)
 			capture.reset_state()
@@ -253,7 +261,7 @@ local function republishing()
 	end)
 end
 
-helpers.describe("xkb_capture receipts: after a reset", republishing)
+helpers.describe("xkb_capture receipts: an unsteady reset", unsteady_reset)
 
 
 

@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_receiving_commits.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_receiving_commits.lua
 
 --- ==============================================================================
 --- MODULE: XKB Receiving Number Row Commit Tests

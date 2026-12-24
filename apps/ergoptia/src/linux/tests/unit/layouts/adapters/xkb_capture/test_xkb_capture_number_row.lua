@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_capture_number_row.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_capture_number_row.lua
 
 --- ==============================================================================
 --- MODULE: XKB Capture Number Row Receipt Tests
@@ -84,7 +84,9 @@ local function requests()
 			local receipt = capture.number_row_levels(codes())
 			helpers.assert_eq(next(receipt), nil)
 			helpers.assert_eq(getmetatable(receipt), false)
-			helpers.assert_throws(function() receipt.levels = {} end)
+			local written, reason = pcall(function() receipt.levels = {} end)
+			helpers.assert_eq(written, false)
+			helpers.assert_contains(reason, "native row receipts are immutable")
 			helpers.assert_nil(rawget(receipt, "levels"))
 		end)
 	end)
@@ -100,6 +102,12 @@ local function requests()
 			local hole = codes()
 			hole[5] = nil
 			helpers.assert_eq(#hole, 10, "a hole the length does not show")
+			for _, stray in ipairs({ 0, 1.5 }) do
+				local shifted = codes({ [stray] = 12 })
+				shifted[5] = nil
+				helpers.assert_eq(#shifted, 10)
+				assert_refused(capture, shifted, invalid, "ten keys, one at position " .. stray)
+			end
 			for _, request in ipairs({ codes({ 0 }), codes({ 768 }), codes({ 2.5 }), codes({ "2" }), codes({ 3 }),
 				codes({ [0] = 12 }), codes({ [1.5] = 12 }), codes({ extra = 12 }), hole }) do
 				assert_refused(capture, request, invalid, helpers.inspect(request))
@@ -110,7 +118,11 @@ local function requests()
 			end
 		end)
 	end)
+end
 
+helpers.describe("xkb_capture number row: requests", requests)
+
+local function unproved_sources()
 	helpers.it("needs a session, an enumerator and desktop evidence", function()
 		Session.with_backend(function(capture, state, backend)
 			Session.install(state, backend, "number_row_levels", function() return Rows.rows() end)
@@ -120,6 +132,18 @@ local function requests()
 			assert_refused(capture, codes(), "number-row-native-source-unverified")
 			backend.number_row_levels = nil
 			assert_refused(capture, codes(), "number-row-source-unavailable")
+		end)
+	end)
+
+	helpers.it("answers the native qualification only with a session that can", function()
+		Session.with_backend(function(capture, state, backend)
+			helpers.assert_nil(capture._capture_number_row_levels_for_test(codes()))
+			capture.load("keymap", "C")
+			helpers.assert_nil(capture._capture_number_row_levels_for_test(codes()))
+			Session.install(state, backend, "number_row_levels", function() return "rows" end)
+			helpers.assert_eq(capture._capture_number_row_levels_for_test(codes()), "rows")
+			state.capture_group = "none"
+			helpers.assert_nil(capture._capture_number_row_levels_for_test(codes()))
 		end)
 	end)
 
@@ -152,7 +176,7 @@ local function requests()
 	end)
 end
 
-helpers.describe("xkb_capture number row: requests", requests)
+helpers.describe("xkb_capture number row: unproved sources", unproved_sources)
 
 
 
@@ -186,7 +210,10 @@ local function changing_sources()
 			for _, moment in ipairs(moments) do
 				with_row(function(capture, state, backend)
 					Session.during(state, moment[1], moment[2], function() change(capture, state, backend) end)
+					-- Rows that would be refused too: the change must be found first.
+					if moment[2] == 2 then state.answer.number_row_levels = function() return {} end end
 					assert_refused(capture, codes(), CHANGED, moment[1] .. moment[2])
+					helpers.assert_eq(Session.count(state, "source_group"), moment[2], "a lost source is not read again")
 				end)
 			end
 			with_row(function(capture, state, backend)
@@ -205,7 +232,9 @@ local function changing_sources()
 					for name, call in pairs(backend) do before[name] = call end
 					local function apply() change(capture, state, backend) end
 					if inside then state.on.source_group = apply else apply() end
+					state.calls = {}
 					helpers.assert_nil(capture.number_row_view(receipt, codes()))
+					helpers.assert_eq(Session.count(state, "source_group"), inside and 1 or 0)
 					for name, call in pairs(before) do backend[name] = call end
 					state.on = {}
 					state.session.identity, state.session.groups = "controlled-map", 2
@@ -232,7 +261,9 @@ local function changing_sources()
 			helpers.assert_nil(capture.number_row_view({}, codes()))
 			local nine = codes()
 			nine[10] = nil
-			for _, question in ipairs({ "row", nine, setmetatable(codes(), {}), codes({ 12 }), codes({ extra = 12 }) }) do
+			local hole = codes()
+			hole[5] = nil
+			for _, question in ipairs({ "row", hole, nine, setmetatable(codes(), {}), codes({ 12 }), codes({ extra = 12 }) }) do
 				helpers.assert_nil(capture.number_row_view(receipt, question))
 			end
 			for _, spoil in ipairs({ function(list) list[10] = nil end, function(list) setmetatable(list, {}) end,

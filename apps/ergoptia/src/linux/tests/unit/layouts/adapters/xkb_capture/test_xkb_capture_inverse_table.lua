@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_capture_inverse_table.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_capture_inverse_table.lua
 
 --- ==============================================================================
 --- MODULE: XKB Capture Injection Table Tests

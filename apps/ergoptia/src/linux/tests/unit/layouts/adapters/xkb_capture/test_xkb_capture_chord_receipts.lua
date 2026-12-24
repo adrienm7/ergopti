@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_xkb_capture_chord_receipts.lua
+--- tests/unit/layouts/adapters/xkb_capture/test_xkb_capture_chord_receipts.lua
 
 --- ==============================================================================
 --- MODULE: XKB Capture Chord Receipt Tests
@@ -112,12 +112,34 @@ local function requests()
 			for _, list in ipairs({ request({ code = 0 }), request({ code = 768 }), request({ code = 1.5 }),
 				request({ code = "36" }), request({ mods = "ctrl" }), request({ mods = setmetatable({}, {}) }),
 				request({ mods = { altgr = true } }), request({ mods = { shift = 1 } }), request({ note = "x" }),
-				{ "chord" }, { setmetatable(request()[1], {}) }, { request()[1], extra = request()[1] },
+				{ "chord" }, { 5 }, { setmetatable(request()[1], {}) }, { request()[1], extra = request()[1] },
 				{ request()[1], [0] = request()[1] }, { request()[1], request()[1], [1.5] = request()[1] },
 				{ request()[1], [9] = request()[1] }, { request()[1], nil, request()[1] } }) do
 				assert_refused(capture, list, INVALID, helpers.inspect(list))
 			end
+			for _, stray in ipairs({ 0, 1.5 }) do
+				local list = { request()[1], request()[1], request()[1], request()[1] }
+				list[2], list[stray] = nil, request()[1]
+				helpers.assert_eq(#list, 4)
+				assert_refused(capture, list, INVALID, "four chords, one at position " .. stray)
+			end
 			helpers.assert_eq(state.calls, {})
+		end)
+	end)
+end
+
+helpers.describe("xkb_capture chords: requests", requests)
+
+local function unproved_sources()
+	helpers.it("answers the native qualification only with a session that can", function()
+		with_chord_backend(function(capture, state, backend)
+			helpers.assert_nil(capture._capture_chord_sources_for_test(request()))
+			capture.load("keymap", "C")
+			helpers.assert_eq(#capture._capture_chord_sources_for_test(request()), 2)
+			state.capture_group = "none"
+			helpers.assert_nil(capture._capture_chord_sources_for_test(request()))
+			state.capture_group, backend.chord_sources = nil, nil
+			helpers.assert_nil(capture._capture_chord_sources_for_test(request()))
 		end)
 	end)
 
@@ -149,12 +171,21 @@ local function requests()
 		end
 	end)
 
+	helpers.it("does not read the modifiers of an unproved desktop", function()
+		with_chords(function(capture, state)
+			state.answer.source_group = function() return nil, "no display" end
+			assert_refused(capture, request(), UNVERIFIED)
+			helpers.assert_eq(Session.count(state, "chord_source_identity"), 0)
+		end)
+	end)
+
 	helpers.it("refuses a session or a key event that changes the start of the read", function()
 		for _, name in ipairs({ "source_group", "chord_source_identity" }) do
 			for _, change in ipairs({ Session.CHANGES["the session"], key_event }) do
 				with_chords(function(capture, state, backend)
 					Session.during(state, name, 1, function() change(capture, state, backend) end)
 					assert_refused(capture, request(), UNVERIFIED, name)
+					helpers.assert_eq(Session.count(state, "chord_source_identity"), name == "source_group" and 0 or 1)
 					helpers.assert_eq(Session.count(state, "chord_sources"), 0)
 				end)
 			end
@@ -162,7 +193,7 @@ local function requests()
 	end)
 end
 
-helpers.describe("xkb_capture chords: requests", requests)
+helpers.describe("xkb_capture chords: unproved sources", unproved_sources)
 
 
 
@@ -290,7 +321,7 @@ local function native_rows()
 		end)
 	end
 
-	helpers.it("accepts a key without symbol or identity, and the widest symbol", function()
+	helpers.it("accepts a key without symbol or identity, and symbols from 1 to 32 bits", function()
 		with_chords(function(capture, state)
 			state.answer.chord_sources = function(_, list)
 				local rows = rows_for(list)
@@ -301,6 +332,12 @@ local function native_rows()
 			local view = capture.chord_source_view(capture.chord_sources(request()))
 			helpers.assert_eq(view.chords[1], { code = 36, mods = { ctrl = true, alt = false }, caps = false, dead = true })
 			helpers.assert_eq(view.chords[2].keysym, 4294967295)
+			state.answer.chord_sources = function(_, list)
+				local rows = rows_for(list)
+				rows[1].keysym = 1
+				return rows
+			end
+			helpers.assert_eq(capture.chord_source_view(capture.chord_sources(request())).chords[1].keysym, 1)
 		end)
 	end)
 
