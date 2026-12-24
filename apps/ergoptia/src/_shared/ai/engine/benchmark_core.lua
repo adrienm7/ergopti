@@ -242,7 +242,7 @@ function M.run_sweep(ports, session, data, hooks, on_done)
 		ports.post(url, body, function(status, response, elapsed)
 			local decoded = type(response) == "string" and Json.decode(response) or nil
 			local usage = type(decoded) == "table" and decoded.usage or nil
-			callback(status == 200, tonumber(usage and usage.completion_tokens) or 0, elapsed,
+			callback(status == 200, type(usage) == "table" and tonumber(usage.completion_tokens) or 0, elapsed,
 				status ~= 200 and ("HTTP " .. tostring(status)) or nil)
 		end)
 	end
