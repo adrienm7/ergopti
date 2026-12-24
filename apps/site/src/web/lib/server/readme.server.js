@@ -25,15 +25,18 @@ const FIRST_LEVEL = 3;
  * @param {string} markdown The passage.
  * @param {(href: string) => string} link Maps a link's target to the URL to open.
  * @param {string} [language] The language of the passage.
+ * @param {ReturnType<import('./markdown-table.server.js').tableRenderer>} [table] How the page shows
+ *   its tables; one renderer for all its passages, so that each table keeps its own number.
  * @returns {string} HTML.
  */
-export function renderReadme(markdown, link, language) {
+export function renderReadme(markdown, link, language, table) {
 	const marked = new Marked({
 		walkTokens(token) {
 			if (language === 'fr' && token.type === 'text' && !token.tokens)
 				token.text = withFrenchSpaces(token.text);
 		},
 		renderer: {
+			...(table && { table }),
 			html: ({ text }) => escape(text.replace(COMMENT, '')),
 			heading({ tokens, depth }) {
 				const level = Math.max(FIRST_LEVEL, depth);
