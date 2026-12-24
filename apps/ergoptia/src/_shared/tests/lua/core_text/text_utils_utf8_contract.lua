@@ -163,7 +163,9 @@ function M.register(helpers)
 					{ -1, nil, "z" }, { -2, -1, "漢z" }, { -4, 1, "é" }, { 1, -3, "éa" }, { 1, -4, "é" },
 					-- Zero is before the first character: an open start, an empty end.
 					{ 0, 2, "éa" }, { 1, 0, "" }, { 0, 0, "" },
-					{ -9, 2, "éa" }, { 3, 9, "漢z" }, { 1, -9, "" }, { 3, 2, "" }, { 4, 1, "" },
+					{ -9, 2, "éa" }, { 3, 9, "漢z" }, { 1, -9, "" },
+					-- Past the last character there is nothing left to return.
+					{ 5, nil, "" }, { 5, 5, "" }, { 9, 9, "" }, { 5, -1, "" }, { 3, 2, "" }, { 4, 1, "" },
 				}) do
 					helpers.assert_eq(text.utf8_sub("éa漢z", row[1], row[2]), row[3],
 						name .. ": from " .. tostring(row[1]) .. " to " .. tostring(row[2]))
