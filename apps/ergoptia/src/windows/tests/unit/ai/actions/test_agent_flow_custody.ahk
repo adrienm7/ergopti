@@ -144,7 +144,7 @@ Test("LLM agent flow: a selection starts the next flow, unless it cannot be read
 _LAFC_SelectionArrives() {
 	_LAFC_Run(_Body)
 	_Body(Fx, Lines, Sent) {
-		global _LLM_Agent_Generation
+		global _LLM_Agent_Generation, _Stub_LlmTooltipCalls
 		Backend := _LAFC_Flow()["backend"]
 		_LLM_Agent_OnSelection(_LLM_Agent_Generation - 1, Backend, "texte")
 		AssertEqual(1, _LPP_LinesWith(Lines, "INFO", "superseded it before the selection arrived"), "a late one")
@@ -160,6 +160,7 @@ _LAFC_SelectionArrives() {
 		_LLM_Agent_OnSelection(_LLM_Agent_Generation, Backend, " texte ")
 		AssertEqual("SOURCE:`n texte ", _LAG_Request(Fx.Remote[1])["user"], "a text is sent as it is")
 		AssertEqual(_LAG_System2Prompt("selection"), _LAG_Request(Fx.Remote[1])["system"], "as a selection")
+		AssertTrue(_Stub_LlmTooltipCalls[1].HasOwnProp("loading"), "with its spinner, since the user waits for it")
 	}
 }
 Test("LLM agent flow: a selection that arrives late, paused or blank is not sent", _LAFC_SelectionArrives)
@@ -176,7 +177,8 @@ _LAFC_CommandSteps() {
 		Fx.PromptAnswers.Push(Map("ok", false, "value", "réunion demain"), Map("ok", true, "value", "`t`n"))
 		_LAFC_Is(false, LLM_Agent_TriggerCommand(), "a dialog closed on a text")
 		_LAFC_Is(false, LLM_Agent_TriggerCommand(), "a blank command")
-		AssertEqual("", Fx.Prompts[1]["default"], "the dialog opens empty")
+		AssertEqual("", _LVS_DeepEqual(Map("title", t("dialog.agent.command_title"), "text",
+			t("dialog.agent.command_prompt"), "default", ""), Fx.Prompts[1]), "the dialog asks for a command, empty")
 		Dialog := _LLM_Agent_PromptFn
 		try {
 			_LLM_Agent_PromptFn := (*) => (Suspend(true), Map("ok", true, "value", "réunion demain"))
@@ -257,12 +259,14 @@ _LAFC_AskCustody() {
 		AssertContains(_LAG_Request(Fx.Remote[1])["system"], "selected in Word (window: Lettre)",
 			"is sent with the context it already had")
 		AssertFalse(Known["context"].Has("source"), "which it leaves as it was")
+		Fx.Remote[1]["on_success"].Call('ACTIONS: [{"type":"shortcut","name":"Mode focus"}]')
+		AssertEqual(1, _LPP_LastFinalRender().slots.Length, "and its answer is held to the tools of that context")
 	}
 }
 ; A context read earlier, unlike the one the probe gives.
 _LAFC_Context() {
 	return Map("app", "Word", "window", "Lettre", "now", "2027-01-10T09:00", "weekday", "Sunday",
-		"timezone", "UTC", "language", "fr", "tools", [])
+		"timezone", "UTC", "language", "fr", "tools", ["Mode focus"])
 }
 Test("LLM agent flow: a withdrawal at any step before the request sends nothing", _LAFC_AskCustody)
 
@@ -286,11 +290,13 @@ Test("LLM agent flow: a System 2 lost on the way is told only to the flow it fai
 _LAFC_PredictionGivesWay() {
 	_LAFC_Run(_Body)
 	_Body(Fx, Lines, Sent) {
+		global _Stub_LlmTooltipCalls
 		for Row in [[false, 1], [true, 0]] {
 			Flow := _LAFC_Flow(Row[1])
-			Cancels := []
+			Cancels := [], _Stub_LlmTooltipCalls := []
 			_AAG_WithFn(_LLM_Vision_CancelEngine, (*) => Cancels.Push(1), () => LLM_Agent_Ask(Flow, "texte"))
 			AssertEqual(Row[2], Cancels.Length, Row[1] ? "an automatic flow leaves it" : "a manual flow cancels it")
+			AssertEqual(Row[2], _Stub_LlmTooltipCalls.Length, "and only a manual flow shows a spinner")
 		}
 		AssertEqual(2, Fx.Remote.Length, "both are sent")
 	}
