@@ -52,11 +52,11 @@ end
 
 
 
--- ============================================
--- ============================================
--- ======= 1/ Candidates and their rows =======
--- ============================================
--- ============================================
+-- ==========================================
+-- ==========================================
+-- ======= 1/ Candidate rows ================
+-- ==========================================
+-- ==========================================
 
 helpers.describe("AI overlay rows: the candidates", function()
 	helpers.it("skips what cannot be typed and keeps each candidate's own position", function()
@@ -76,6 +76,14 @@ helpers.describe("AI overlay rows: the candidates", function()
 			helpers.assert_eq(row.segments[1].text, "an  answer ")
 			helpers.assert_eq(row.segments[1].role, "next")
 			helpers.assert_eq(row.segments[1].bold, false)
+		end)
+	end)
+
+	helpers.it("reads a prediction of a single piece from that piece, not from what is typed", function()
+		with_overlay({}, function(overlay)
+			local row = overlay.build_rows({ { to_type = "r typed", chunks = { { type = "insert", text = "r" } } } }, 1, {})[1]
+			helpers.assert_eq(#row.segments, 1)
+			helpers.assert_eq({ row.segments[1].text, row.segments[1].role }, { "r", "corrected" })
 		end)
 	end)
 
@@ -115,11 +123,11 @@ end)
 
 
 
--- ===========================================
--- ===========================================
--- ======= 2/ Placeholder and info row =======
--- ===========================================
--- ===========================================
+-- ==========================================
+-- ==========================================
+-- ======= 2/ Loading and info ==============
+-- ==========================================
+-- ==========================================
 
 local PLACEHOLDER = { text = "…", label = "", dimmed = true }
 

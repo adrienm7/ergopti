@@ -138,6 +138,23 @@ helpers.describe("AI overlay: a draw overtaken by another call", function()
 		end)
 	end)
 
+	helpers.it("settles the newest renderer when a nested offer failed on it", function()
+		with_shared(nil, function(overlay, scene)
+			local newest = { hides = 0, show = function() return false end }
+			newest.hide = function() newest.hides = newest.hides + 1; return newest.hides > 1 end
+			scene.on_show = function(count)
+				if count == 1 then
+					overlay.show(offer("nested"))
+					helpers.assert_eq(overlay.init({ style = {}, renderer = newest }), true)
+					overlay.show(offer("on the newest"))
+				end
+				return true
+			end
+			helpers.assert_eq(overlay.show(offer("outer")), false)
+			helpers.assert_eq({ newest.hides, scene.hides }, { 2, 0 }, "the half-drawn window is the newest one's")
+		end)
+	end)
+
 	helpers.it("does not reach the window when overtaken before its native call", function()
 		with_shared(nil, function(overlay, scene)
 			scene.on_anchor = function(count) if count == 1 then overlay.revoke_presentation() end end
@@ -198,6 +215,18 @@ helpers.describe("AI overlay: a draw overtaken by another call", function()
 			helpers.assert_eq({ overlay.is_showing(), overlay.active_index() }, { false, 1 })
 			helpers.assert_eq(overlay.init(scene.options), true)
 			helpers.assert_eq(overlay.show(offer("b")), true)
+		end)
+	end)
+
+	helpers.it("looks for no place to draw without a renderer that can draw", function()
+		with_shared(nil, function(overlay, scene)
+			overlay.show(offer("a", "b"))
+			local anchors = scene.anchors
+			scene.options.renderer = { hide = function() return true end }
+			helpers.assert_eq(overlay.init(scene.options), true)
+			helpers.assert_eq(overlay.select(2), false)
+			helpers.assert_eq(scene.anchors, anchors)
+			helpers.assert_eq(overlay.is_showing(), false)
 		end)
 	end)
 

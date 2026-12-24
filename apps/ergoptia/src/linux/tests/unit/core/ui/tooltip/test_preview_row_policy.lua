@@ -135,11 +135,12 @@ helpers.describe("preview rows: the text shown for a value", function()
 			--- The text of the row of one candidate.
 			local function text(fields) return preview.build_rows({ candidate("whole", fields) })[1].text end
 			helpers.assert_eq(text({ parts = { "12", "34" }, fields = { "iban", "phone" } }), "<12> ⇥ <34>")
+			helpers.assert_eq(text({ parts = { "56" }, fields = { "bic" } }), "<56>", "one part is a row of parts too")
 			helpers.assert_eq(text({ field = "iban" }), "<whole>")
 			helpers.assert_eq(text({ field = "bic", parts = {}, fields = {} }), "<whole>", "no part: the value is masked whole")
 			helpers.assert_eq(text({ field = "bic", parts = { "12" } }), "<whole>", "parts without their fields are not a row")
 			helpers.assert_eq(text({ field = "bic", fields = { "iban" } }), "<whole>")
-			helpers.assert_eq(asked, { { "12", "iban" }, { "34", "phone" }, { "whole", "iban" }, { "whole", "bic" },
+			helpers.assert_eq(asked, { { "12", "iban" }, { "34", "phone" }, { "56", "bic" }, { "whole", "iban" }, { "whole", "bic" },
 				{ "whole", "bic" }, { "whole", "bic" } })
 		end)
 	end)
@@ -260,6 +261,7 @@ helpers.describe("preview toggles", function()
 			preview.set_enabled("unknown", true)
 			helpers.assert_eq(preview.is_enabled("unknown"), false)
 			helpers.assert_eq({ Fixture.logged(state, "debug"), Fixture.logged(state, "error") }, { 12, 1 })
+			helpers.assert_eq(state.logs[1].source, "core.ui.ui.tooltip.preview", "a message names the module it comes from")
 		end)
 	end)
 
@@ -307,6 +309,10 @@ helpers.describe("preview policy", function()
 			end
 			state.answer = function() return { show_tooltip = false } end
 			refused("a silenced section", 0)
+			helpers.assert_eq({ preview.show({}, "star"), #state.logs }, { false, 0 }, "no candidate is no fault of the policy")
+			state.answer = function() error("cascade lost", 0) end
+			refused("a policy that raised a text", 1)
+			helpers.assert_contains(state.logs[1].text, "cascade lost", "the report gives the cause")
 			state.answer = function() error({ show_tooltip = true }, 0) end
 			refused("a policy that raised", 1)
 			state.answer = function() return 5 end

@@ -32,7 +32,13 @@ local function variant(kind, inner)
 			return inner
 		end
 	end
-	return { get_type_string = function() return kind end, get_uint32 = reader("u"),
+	local asked = 0
+	return { get_type_string = function()
+			-- Reading one variant without end would hold the daemon, and this suite.
+			asked = asked + 1
+			assert(asked < 10, "the same variant is read again and again")
+			return kind
+		end, get_uint32 = reader("u"),
 		get_variant = reader("v"), get_child_value = reader("(v)") }
 end
 

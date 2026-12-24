@@ -21,7 +21,7 @@ local function with_prewarm(body)
 	local state = { quiet = true, timers = {}, logs = {} }
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "debug", "info", "warn", "error" }) do
-		logger[level] = function(_, format, ...) state.logs[#state.logs + 1] = { level, format:format(...) } end
+		logger[level] = function(source, format, ...) state.logs[#state.logs + 1] = { level, format:format(...), source } end
 	end
 	package.loaded["core.logger.engine.shim"] = logger
 	package.loaded["core.events.input_activity"] = { config_folder_quiet = function() return state.quiet end }
@@ -59,7 +59,7 @@ helpers.describe("preview prewarm steps", function()
 			helpers.assert_eq(delays, { 0, step, step })
 			helpers.assert_eq(ran, { 1, 2, 3 })
 			helpers.assert_eq(#state.timers, 0)
-			helpers.assert_eq({ #state.logs, state.logs[1][1] }, { 1, "debug" })
+			helpers.assert_eq({ #state.logs, state.logs[1][1], state.logs[1][3] }, { 1, "debug", MODULE })
 		end)
 	end)
 
