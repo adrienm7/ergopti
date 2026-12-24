@@ -549,11 +549,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	font-size: 0.6875rem;
 }
 
-/* Side-by-side blocks holding the precision and speed charts.
-   Flex column + gap puts a real visual breathing room between the title and
-   the chart, while a tight bottom padding stops the plot from feeling
-   stranded above an empty zone. Top padding is kept smaller than the
-   title-to-chart gap so the title is not glued to the upper border. */
+/* The precision and speed charts, side by side: the gap parts each title from
+   its chart, and the tight bottom leaves no empty zone under the plot. */
 .chart-row-block {
 	background: var(--scale-card);
 	border-radius: 1.125rem;
