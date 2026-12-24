@@ -2273,4 +2273,10 @@ const CHECKS = [
 	}
 ];
 
-module.exports = { CHECKS: [...CHECKS, ...require('./windows-live-checks-tray.cjs').CHECKS] };
+module.exports = {
+	CHECKS: [
+		...CHECKS,
+		...require('./windows-live-checks-tray.cjs').CHECKS,
+		...require('./windows-live-checks-use.cjs').CHECKS
+	]
+};

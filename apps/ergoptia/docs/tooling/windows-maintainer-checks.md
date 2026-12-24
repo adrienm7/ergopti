@@ -49,8 +49,9 @@ memory pressure the Versions window falls back to its native form, which is
 reported as "not executed".
 
 The checks are listed in `windows-live-checks-list.cjs`; those of the rows that
-must act without a restart are in `windows-live-checks-tray.cjs`, and what they
-share in `windows-live-checks-steps.cjs`.
+must act without a restart are in `windows-live-checks-tray.cjs`, those of everyday
+use in `windows-live-checks-use.cjs`, and what they share in
+`windows-live-checks-steps.cjs`.
 
 The complete CI runs every check with `--strict` on a hosted Windows Server
 desktop (job « Windows live checks » of `unstable-tests.yml`). A PC run still
@@ -113,6 +114,9 @@ single-owner mutex.
 | `shortcuts-live`                        | Shortcuts category, restore and clear without a reload         | `test_keyboard_slot_group_scope.ahk`                                    |
 | `emulation-live`                        | Emulation switch and Layout category without a reload          | `test_live_apply.ahk`                                                   |
 | `metrics-live`                          | Metrics master switch without a reload                         | none                                                                    |
+| `typography-while-typing`               | Typography while typing, points 1 and 2                        | `typography_vectors.json`                                               |
+| `held-keys-stay-themselves`             | Right Ctrl held as Ctrl; Left Alt tapped in an edit            | `test_live_apply.ahk`                                                   |
+| `logs-export`                           | Export the logs (zip): its content                             | `test_log_export.ahk`                                                   |
 
 ## What stays manual
 
