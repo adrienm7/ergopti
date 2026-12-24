@@ -4982,6 +4982,23 @@ function M.set_tap_action(key_id, action_id)
 	return committed
 end
 
+--- Changes the `[keyboards]` tables of tap_hold.toml, for their editor
+--- (tap_hold/ui/keyboards_editor.lua), and holds what they then say.
+--- Does NOT regenerate — call M.regenerate() explicitly when ready.
+--- @param mutate function (document) Edits the decoded file in place.
+--- @return boolean committed
+function M.edit_keyboards(mutate)
+	if not require_state("edit_keyboards") then return false end
+	local edited
+	local committed = commit_state_mutation(function(candidate)
+		candidate.edit_keyboards = function(document) mutate(document); edited = document end
+	end)
+	if committed then
+		_state.keyboards_apart = require("tap_hold.engine.keyboards_apart").read(edited, nil, M.TAP_HOLD_KEYS, resolve_user_config())
+	end
+	return committed
+end
+
 --- Sets the hold action for a key and saves the user config. A hold on the
 --- navigation layer brings the recommended layer file along when the
 --- configuration folder has none (NavLayer.commit_hold).

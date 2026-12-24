@@ -181,6 +181,8 @@ content = [
 "shortcuts/engine/manager.lua" = ["shortcuts.**"]
 # Ctrl+é as Ctrl+C and Ctrl+★ as Ctrl+<letter>: decided in the keyboard hook's consumption callback.
 "shortcuts/engine/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
+# Lists the connected keyboards, for the keys one of them sets apart.
+"tap_hold/ui/keyboards_editor.lua" = ["tap_holds.*"]
 "tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "metrics/engine/" = ["metrics.**"]
 # Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.

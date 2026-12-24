@@ -195,6 +195,9 @@ const NOT_SUITE_ENTRIES = new Set([
 		'browser',
 		'shortcut-sequences-editor.playwright.cjs'
 	),
+	// Real Chromium chooses, presses and changes keys in the keyboards editor; the
+	// shared UI browser lane of Core / js runs it as its own step.
+	path.posix.join(repoPaths.rel('tools.test'), 'browser', 'keyboards-editor.playwright.cjs'),
 	// Real Chromium drives the field report window's progress, end of run and
 	// actions; the shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/field-report-window.playwright.cjs',

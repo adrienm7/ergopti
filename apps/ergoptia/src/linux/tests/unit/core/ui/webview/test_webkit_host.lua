@@ -10,7 +10,7 @@ local EXPECTED_BRIDGES = {
   "model_browser_bridge", "numeric_prompt_bridge", "prompt_bridge",
   "healthcheck", "error_dialog", "config_cleanup_bridge", "layout_manager_bridge",
   "layout_editor_window_bridge", "update_check_bridge", "field_report", "emulation_picker_bridge",
-  "hsWorkflows", "hsKeepAwake", "ergotype_bridge", "keyboard_map_bridge",
+  "hsWorkflows", "hsKeepAwake", "ergotype_bridge", "keyboard_map_bridge", "keyboards_editor_bridge",
   "hotstring_palette_bridge", "shortcut_sequences_bridge",
 }
 

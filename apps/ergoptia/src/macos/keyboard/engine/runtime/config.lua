@@ -50,6 +50,7 @@ local KePaths = require("keyboard.adapters.karabiner.ke_paths")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
 local TapHoldFile = require("tap_hold.engine.file")
+local Keyboards = require("tap_hold.engine.keyboards")
 local KeyboardsApart = require("tap_hold.engine.keyboards_apart")
 -- Resolved at use, as before: the shared writer binds its native admission when loaded.
 local function writer() return require("core.text.engine.toml_codec.writer") end
@@ -1143,6 +1144,11 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 				shared_file = TapHoldFile.read(decoded, shapes, user_config_path)
 				-- The save edits these bytes line by line: comments and other drivers' text stay.
 				shared_file.source_text = source
+				-- The keyboards editor's change: a section the model hands on as it is.
+				if state.edit_keyboards then
+					state.edit_keyboards(shared_file.document)
+					shared_file.model[Keyboards.SECTION] = shared_file.document[Keyboards.SECTION]
+				end
 				if not shared_file.writable then
 					Logger.error(LOG, "Refusing to overwrite '%s': it was saved by a newer build or its version is unusable — settings NOT saved.",
 						user_config_path)
@@ -1171,6 +1177,8 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			if decoded_ok and type(decoded) == "table" then reset_base = { document = decoded, shapes = shapes } end
 		end
 	end
+
+	if state.edit_keyboards and source_status == "absent" and not overwrite_corrupt then state.edit_keyboards(document) end
 
 	-- An ordinary save keeps every config.toml row it does not change, outdated
 	-- spellings included; a reset replaces what macOS owns there too.

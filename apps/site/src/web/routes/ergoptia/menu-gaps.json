@@ -1123,6 +1123,18 @@
 		}
 	},
 	{
+		"path": "tap_holds_menu.keyboards_editor_open",
+		"visibility": "grey",
+		"labels": { "fr": "Touches d’un seul clavier…", "en": "Keys of one keyboard…" },
+		"platforms": { "windows": false, "macos": true, "linux": true },
+		"reasons": {
+			"windows": {
+				"en": "Not on Windows: Windows says which keyboard a key came from only once the key has been delivered, too late to change what it does.",
+				"fr": "Pas sous Windows : Windows n’indique le clavier d’une touche qu’une fois celle-ci transmise, trop tard pour changer ce qu’elle fait."
+			}
+		}
+	},
+	{
 		"path": "llm_api_add_provider_group.api_add_entry",
 		"visibility": "hide",
 		"labels": { "fr": "+ Ajouter une API", "en": "+ Add an API" },

@@ -30,6 +30,7 @@ local function session_over(document)
 		end,
 		label = function(action) return "«" .. action .. "»" end,
 		holds = function() return { { kind = "modifier", id = "ctrl", label = "Ctrl" }, { kind = "layer", id = "nav", label = "Nav" } } end,
+		layout = function() return "Test layout", { base = { KeyA = "a" } } end,
 		push = function(state) host.pushed[#host.pushed + 1] = state end,
 	})
 	host.first = host.session:handle("ready")
@@ -85,7 +86,7 @@ local function register_changes(helpers, driver)
 		helpers.it("a key whose only setting was its hold leaves with it", function()
 			local host = session_over({ keyboards = { [PAD] = { keys = { KeyA = { hold_layer = "nav" } } } } })
 			host.send("hold", { keyboard = PAD, key = "KeyA", kind = "none" })
-			helpers.assert_eq(host.document.keyboards[PAD], {})
+			helpers.assert_eq(host.document, {}, "no empty table stays")
 		end)
 
 		helpers.it("adds a connected keyboard, renames it and forgets it", function()
@@ -96,7 +97,7 @@ local function register_changes(helpers, driver)
 			helpers.assert_eq(host.document.keyboards[SPARE].name, "Left pad")
 			local state = host.send("remove", { keyboard = SPARE })
 			helpers.assert_eq(state.keyboards, {})
-			helpers.assert_nil(host.document.keyboards[SPARE])
+			helpers.assert_eq(host.document, {})
 		end)
 	end)
 end
@@ -105,6 +106,7 @@ local function register_answers(helpers, driver)
 	helpers.describe("keyboards editor, answers on " .. driver .. " (keyboards-editor)", function()
 		helpers.it("lists what the file says and the keyboards it does not have yet", function()
 			local state = session_over(filled()).first
+			helpers.assert_eq({ state.layout, state.levels }, { "Test layout", { base = { KeyA = "a" } } })
 			helpers.assert_eq(state.connected, { { id = SPARE, name = "Spare" } })
 			helpers.assert_eq(state.keyboards, { { id = PAD, name = "My pad", connected = true,
 				keys = { { code = "KeyA", native = false, tap = "copy", label = "«copy»", hold = { kind = "modifier", id = "ctrl" } },

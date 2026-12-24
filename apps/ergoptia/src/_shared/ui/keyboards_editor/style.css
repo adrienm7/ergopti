@@ -1,0 +1,194 @@
+/* _shared/ui/keyboards_editor/style.css */
+
+/* ===========================================================================
+ * MODULE: Keyboards Editor Styles
+ * DESCRIPTION:
+ * The editor of the keys one keyboard sets apart: the keyboards, the drawing
+ * whose keys are chosen, the key chosen and the list of what is set. Every
+ * colour derives from the scale of theme_scale.css, so the page follows the
+ * system's look; every size is in rem, so it follows the user's text size.
+ * No @layer: the oldest supported WebViews would drop every rule inside one.
+ * =========================================================================== */
+
+/* Tokens */
+
+:root {
+	color-scheme: light dark;
+	--ke-space: 0.75rem;
+	--ke-radius: 0.5rem;
+	--ke-line: 0.0625rem solid var(--scale-card-edge);
+	/* A control's edge is told from its panel at 3:1 (WCAG 1.4.11). */
+	--ke-control: 0.0625rem solid var(--scale-muted);
+	/* 2.75 rem: every control is a target of its own (WCAG 2.5.5). */
+	--ke-target: 2.75rem;
+}
+
+/* Base */
+
+body {
+	background: var(--scale-page);
+	color: var(--scale-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	line-height: 1.5;
+	margin: 0;
+	padding: calc(var(--ke-space) * 1.5);
+}
+h1 {
+	font-size: 1.3rem;
+	margin: 0;
+}
+h2 {
+	font-size: 1.1rem;
+	margin: 0 0 var(--ke-space);
+}
+h3 {
+	font-size: 1rem;
+	margin: 0 0 0.25rem;
+}
+p {
+	margin: 0 0 var(--ke-space);
+	max-width: 72ch;
+}
+button,
+select,
+input[type='text'] {
+	background: var(--scale-raised);
+	border: var(--ke-control);
+	border-radius: var(--ke-radius);
+	box-sizing: border-box;
+	color: var(--scale-text);
+	font: inherit;
+	max-width: 100%;
+	min-height: var(--ke-target);
+	padding: 0.375rem 0.75rem;
+}
+input[type='checkbox'] {
+	accent-color: var(--scale-accent-fill);
+	flex: none;
+	height: 1.5rem;
+	margin: 0;
+	width: 1.5rem;
+}
+
+/* Layout */
+
+main > section {
+	background: var(--scale-card);
+	border: var(--ke-line);
+	border-radius: var(--ke-radius);
+	margin-top: var(--ke-space);
+	padding: var(--ke-space);
+}
+.row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ke-space);
+}
+.field {
+	display: grid;
+	gap: 0.25rem;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+}
+.field input[type='text'] {
+	width: min(100%, 32rem);
+}
+.modifiers {
+	border: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 calc(var(--ke-space) * 2);
+	margin: 0 0 var(--ke-space);
+	padding: 0;
+}
+.check {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+	min-height: var(--ke-target);
+}
+.check label {
+	align-content: center;
+	min-height: var(--ke-target);
+}
+footer {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: var(--ke-space);
+}
+
+/* Components */
+
+.board {
+	margin: 0 0 var(--ke-space);
+}
+.board .keyviz-key {
+	--keyviz-key-hover: var(--scale-row-hover);
+	--keyviz-key-top: var(--scale-raised);
+}
+.board .ke-quiet {
+	--keyviz-text: var(--scale-muted);
+}
+.ke-set .keyviz-cap {
+	fill: var(--scale-accent-fill);
+	stroke: var(--ke-edge, var(--scale-accent-fill));
+}
+/* The ISO Enter is one outline, with no top of its own. */
+.ke-set path.keyviz-cap {
+	fill: var(--scale-raised);
+	stroke-width: 0.25rem;
+	vector-effect: non-scaling-stroke;
+}
+/* The key chosen: an outline of the text's own colour, whatever it does. */
+.board .ke-chosen {
+	--ke-edge: var(--scale-text);
+}
+.ke-chosen .keyviz-cap {
+	stroke: var(--scale-text);
+	stroke-width: 0.25rem;
+}
+.chosen {
+	border: var(--ke-line);
+	border-radius: var(--ke-radius);
+	margin-bottom: var(--ke-space);
+	padding: var(--ke-space);
+}
+.list {
+	display: grid;
+	gap: 0.5rem;
+	grid-template-columns: minmax(0, 1fr);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.list button {
+	overflow-wrap: anywhere;
+	text-align: start;
+	width: 100%;
+}
+.primary {
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
+}
+.note {
+	color: var(--scale-muted);
+}
+.status {
+	min-height: 1.5em;
+}
+
+/* States, last so that they win */
+
+[hidden] {
+	display: none;
+}
+button[aria-pressed='true'] {
+	border-width: 0.1875rem;
+	font-weight: 600;
+}
+:focus-visible {
+	outline: 0.1875rem solid var(--scale-text);
+	outline-offset: 0.125rem;
+}

@@ -526,6 +526,21 @@ function M.find_devices()
 	return keyboards, pointers, reason
 end
 
+--- The keyboards connected now, as tap_hold.toml `[keyboards]` names them: one
+--- entry per model, in the order of their names.
+--- @return table Array of { id, name }.
+function M.connected_keyboards()
+	local by_id, listed = {}, {}
+	for _, origin in ipairs(M.physical_sources((M.find_devices()))) do
+		if origin.physical and origin.keyboard and not by_id[origin.keyboard] then
+			by_id[origin.keyboard] = true
+			listed[#listed + 1] = { id = origin.keyboard, name = origin.name }
+		end
+	end
+	table.sort(listed, function(left, right) return left.name == right.name and left.id < right.id or left.name < right.name end)
+	return listed
+end
+
 --- Finds the pointer device to watch, or nil when this machine has none.
 --- @return string|nil
 function M.find_pointer()

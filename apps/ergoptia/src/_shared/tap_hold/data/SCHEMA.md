@@ -140,7 +140,8 @@ delivered, so it cannot, and leaves the table as it is.
   name for them, and the chords. What a build does not run, a key known only by
   its HID usage included, stays in the file, and the log says so.
 
-`_shared/tap_hold/engine/keyboards.lua` owns these names.
+`_shared/tap_hold/engine/keyboards.lua` owns these names. The window that edits
+the table is `_shared/ui/keyboards_editor`, its session `keyboards_editor.lua`.
 
 ## The config.toml rows
 

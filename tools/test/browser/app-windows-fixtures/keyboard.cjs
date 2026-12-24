@@ -74,7 +74,66 @@ const view = (name) => ({
 	enter: (page) => page.click(`#view label[for="view-${name}"]`)
 });
 
-module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ SNAPSHOT }, [
+// What the keyboards editor's host answers: a pad with a setting of every kind.
+const KEYBOARDS = {
+	session: 'keyboards-1',
+	platform: 'linux',
+	layout: 'Ergopti',
+	levels: { base: LETTERS },
+	connected: [{ id: '1a2b_3c4d', name: 'Spare keyboard' }],
+	holds: [
+		{ kind: 'modifier', id: 'ctrl', label: 'Ctrl' },
+		{ kind: 'layer', id: 'nav', label: 'Navigation' }
+	],
+	keyboards: [
+		{
+			id: '046d_c31c',
+			name: 'Left pad',
+			connected: true,
+			keys: [
+				{
+					code: 'KeyA',
+					native: false,
+					tap: 'copy',
+					label: 'Copy',
+					hold: { kind: 'modifier', id: 'ctrl' }
+				},
+				{ code: 'KeyS', native: true, tap: '', label: '' },
+				{ code: 'F13', native: false, tap: 'paste', label: 'Paste' }
+			],
+			chords: [{ name: 'ctrl_shift_KeyA', action: 'cut', label: 'Cut' }]
+		},
+		{ id: 'built_in', name: 'AT keyboard', connected: false, keys: [], chords: [] }
+	]
+};
+
+module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ SNAPSHOT, KEYBOARDS }, [
+	{
+		id: 'keyboards_editor',
+		bridge: 'keyboards_editor_bridge',
+		host: function (message) {
+			if (message === 'ready') window.receiveKeyboards(KEYBOARDS);
+		},
+		state: KEYBOARDS,
+		ready: '#list li',
+		states: [
+			{ name: 'chosen-key', enter: (page) => page.click('#board [data-key-id="KeyA"]') },
+			{
+				name: 'listening',
+				enter: (page) => page.click('#press')
+			},
+			{ name: 'nothing-set', enter: (page) => page.selectOption('#keyboard', 'built_in') },
+			{
+				name: 'no-keyboard',
+				enter: (page) =>
+					page.evaluate((state) => window.receiveKeyboards(state), {
+						...KEYBOARDS,
+						keyboards: [],
+						connected: []
+					})
+			}
+		]
+	},
 	{
 		id: 'keyboard_map',
 		bridge: 'keyboard_map_bridge',

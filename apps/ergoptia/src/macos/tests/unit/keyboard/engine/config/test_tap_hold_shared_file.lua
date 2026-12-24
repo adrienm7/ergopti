@@ -312,6 +312,32 @@ helpers.describe("The shared tap_hold.toml on macOS (tap-hold-shared-file)", fun
 		end)
 	end)
 
+	helpers.it("a change of one keyboard's keys keeps every other line of the file (keyboards-editor-save)", function()
+		with_folder(function(f)
+			local rest = '# My keys\n[_meta]\nschema_version = 1\n\n[tap_hold.keys.caps_lock]\ntap_action = "copy" # the best one\n'
+			write(f.path, rest .. '\n[keyboards.046d_c31c]\nname = "Pad"\n\n[keyboards.046d_c31c.keys.KeyA]\ntap_action = "copy"\n')
+			local state = f.load()
+			state.edit_keyboards = function(document)
+				document.keyboards["046d_c31c"].keys.KeyB = { tap_action = "cut" }
+				document.keyboards["046d_c31c"].keys.KeyA = nil
+			end
+			helpers.assert_eq(f.config.save_user_config(state, f.path), true)
+			local saved = Fixture.read(f.path)
+			helpers.assert_eq(saved:sub(1, #rest), rest, "the comments stay")
+			helpers.assert_eq(Fixture.decode(saved).keyboards, { ["046d_c31c"] = { name = "Pad", keys = { KeyB = { tap_action = "cut" } } } })
+			helpers.assert_eq(f.load().keyboards_apart["046d_c31c"].keys.KeyB, { tap = "cut", hold = "none" })
+		end)
+	end)
+
+	helpers.it("a first change creates the file with that keyboard alone (keyboards-editor-save)", function()
+		with_folder(function(f)
+			local state = f.load()
+			state.edit_keyboards = function(document) document.keyboards = { built_in = { chords = { ctrl_KeyA = "copy" } } } end
+			helpers.assert_eq(f.config.save_user_config(state, f.path), true)
+			helpers.assert_eq(Fixture.decode(Fixture.read(f.path)).keyboards, { built_in = { chords = { ctrl_KeyA = "copy" } } })
+		end)
+	end)
+
 	helpers.it("a macOS reset replaces macOS's keys and keeps the Linux-only ones (tap-hold-shared-file)", function()
 		with_folder(function(f)
 			write(f.path, assert(read(CORPUS .. "linux_written.toml")))
