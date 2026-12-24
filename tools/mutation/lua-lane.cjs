@@ -77,27 +77,34 @@ function run(command, args, options) {
 /** Whether a file is a test the runner discovers. */
 const isTest = (file) => /\/tests\/(?:unit|meta)\/(?:.*\/)?test_[^/]+\.lua$/.test(file);
 
-/** The digest of everything but the tests: any change there can move a covered line. */
-function sourcesDigest(files) {
+/** The digest of the data files: the coverage hook sees the code a test runs, not what it reads. */
+function dataDigest(files, repo) {
 	const contents = createHash('sha256');
 	for (const file of files)
-		if (/\.(?:lua|json|toml|tsv)$/.test(file) && !isTest(file))
-			contents.update(file).update(fs.readFileSync(path.join(REPO_ROOT, file)));
+		if (/\.(?:json|toml|tsv)$/.test(file))
+			contents.update(file).update(fs.readFileSync(path.join(repo, file)));
 	return contents.digest('hex');
 }
 
-/** Reads the coverage hook's output: executed lines by repository path. */
+/**
+ * Reads the coverage hook's output.
+ * @returns {{lines: Record<string, number[]>, used: string[]}} The executed lines of the sources, and
+ *   every file executed, test helpers and shared contracts included.
+ */
 function readCoverage(out, sandbox, root) {
 	const lines = {};
-	if (!fs.existsSync(out)) return lines;
+	const used = new Set();
+	if (!fs.existsSync(out)) return { lines, used: [] };
 	for (const row of fs.readFileSync(out, 'utf8').split('\n').filter(Boolean)) {
 		const [source, numbers] = row.split('\t');
 		const file = path.relative(sandbox, path.resolve(path.join(sandbox, root), source));
-		if (file.startsWith('..') || file.includes('/tests/')) continue;
+		if (file.startsWith('..')) continue;
+		used.add(file);
+		if (file.includes('/tests/')) continue;
 		// A Lua process the test started writes its own rows for the same file.
 		lines[file] = [...new Set([...(lines[file] || []), ...numbers.split(',').map(Number)])];
 	}
-	return lines;
+	return { lines, used: [...used].sort() };
 }
 
 /** Which of these texts the interpreter loads. */
@@ -124,18 +131,32 @@ function loadable(interpreter, folder, texts) {
 
 /** One driver's unit suite, in the sandboxes. */
 class LuaLane {
-	constructor({ driver, files, roots, cache }) {
-		Object.assign(this, DRIVERS[driver], { driver, roots, cache });
+	constructor({ driver, files, roots, cache, repo = REPO_ROOT }) {
+		Object.assign(this, DRIVERS[driver], { driver, roots, cache, repo });
 		this.base = path.dirname(roots[0]);
-		this.sources = sourcesDigest(files);
+		this.data = dataDigest(files, repo);
 		this.hashes = new Map();
 		this.coverage = new Map();
 	}
 
+	/** The digest of some files; one that is gone differs from any content. */
+	stateOf(files) {
+		const one = (file) => {
+			if (!this.hashes.has(file)) {
+				const full = path.join(this.repo, file);
+				this.hashes.set(file, fs.existsSync(full) ? digest(fs.readFileSync(full)) : 'gone');
+			}
+			return this.hashes.get(file);
+		};
+		return digest(this.data + files.map((file) => file + one(file)).join('\n')).slice(0, 16);
+	}
+
+	/**
+	 * What a verdict of this test depends on: all the code it ran. A shared contract holds the
+	 * cases of a wrapper that never changes, so the wrapper's own text proves nothing.
+	 */
 	hashOf(file) {
-		if (!this.hashes.has(file))
-			this.hashes.set(file, digest(fs.readFileSync(path.join(REPO_ROOT, file))).slice(0, 16));
-		return this.hashes.get(file);
+		return this.coverage.get(file)?.state || 'not measured';
 	}
 
 	/** Runs some test files in one worker's sandbox. */
@@ -152,9 +173,9 @@ class LuaLane {
 
 	/** Measures the lines one test file executes, unless an earlier run did. */
 	async measure(file, worker) {
-		const key = `coverage:${this.driver}:${digest(this.sources + file + this.hashOf(file))}`;
+		const key = `coverage:${this.driver}:${file}`;
 		let entry = this.cache.get(key);
-		if (!entry) {
+		if (!entry || entry.state !== this.stateOf([file, ...entry.used])) {
 			const out = path.join(this.base, `coverage-${worker}`);
 			fs.rmSync(out, { force: true });
 			const hook = `@${path.join(__dirname, 'coverage.lua')}`;
@@ -170,12 +191,16 @@ class LuaLane {
 				console.log(`  red without any mutant, left out: ${file}`);
 				return;
 			}
-			const lines = readCoverage(out, this.roots[worker], this.root);
-			entry = { ms: Date.now() - started, lines };
+			const { lines, used } = readCoverage(out, this.roots[worker], this.root);
+			entry = { ms: Date.now() - started, lines, used, state: this.stateOf([file, ...used]) };
 			this.cache.set(key, entry);
 		}
 		const sets = Object.entries(entry.lines).map(([source, lines]) => [source, new Set(lines)]);
-		this.coverage.set(file, { ms: entry.ms, sets: Object.fromEntries(sets) });
+		this.coverage.set(file, {
+			ms: entry.ms,
+			state: entry.state,
+			sets: Object.fromEntries(sets)
+		});
 	}
 
 	/** The test files executing one of these lines, quickest first. */
@@ -230,4 +255,4 @@ async function openLuaLane(options) {
 	return lane;
 }
 
-module.exports = { openLuaLane };
+module.exports = { LuaLane, openLuaLane };
