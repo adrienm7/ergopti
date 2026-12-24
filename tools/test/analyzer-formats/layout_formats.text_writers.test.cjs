@@ -12,13 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const { createRequire } = require('node:module');
 const { formats, plain } = require('./layout_formats.writers_fixtures.cjs');
 
-const { parse: parseToml } = createRequire(path.join(__dirname, '../../../package.json'))(
-	'smol-toml'
-);
+const { parse: parseToml } = require('smol-toml');
 const F = formats();
 const same = (actual, expected, what) => assert.deepStrictEqual(plain(actual), expected, what);
 const lost = (what, detail) => ({ what, detail });
