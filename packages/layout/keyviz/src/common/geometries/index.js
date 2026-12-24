@@ -89,9 +89,11 @@ const PLATFORM_GEOMETRIES = Object.freeze({
  * @throws {Error} On an unknown platform or form.
  */
 export function platformGeometry(platform, form = 'iso') {
-	const id = Object.prototype.hasOwnProperty.call(PLATFORM_GEOMETRIES, platform)
-		? PLATFORM_GEOMETRIES[platform][form]
-		: undefined;
+	// Own keys only, at both levels: « toString » is a member of every object.
+	const own = (object, key) =>
+		Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
+	const forms = own(PLATFORM_GEOMETRIES, platform);
+	const id = forms && own(forms, form);
 	if (!id) throw new Error(`keyviz: no default geometry for « ${platform} », « ${form} »`);
 	return id;
 }
