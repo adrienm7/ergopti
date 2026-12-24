@@ -177,7 +177,7 @@ const NOT_SUITE_ENTRIES = new Set([
 	'tools/test/browser/app-windows-zoom.playwright.cjs',
 	// Real Chromium measures where things stand in every app window (a step of
 	// the shared UI browser lane) and site page (a job per language).
-	'tools/test/browser/visual-geometry.playwright.cjs',
+	repoPaths.rel('tools.test', 'browser', 'visual-geometry.playwright.cjs'),
 	// Real screen readers (NVDA, VoiceOver, Orca) read the site, the Studio and
 	// the app windows in their own workflow, accessibility.yml; its tree reader
 	// runs there first, and the phrase judge is in the suite.

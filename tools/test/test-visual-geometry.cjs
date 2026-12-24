@@ -20,7 +20,8 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { LEFT_PATH, readArguments } = require('./browser/visual-geometry.playwright.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { readArguments, readLeft } = require('./browser/visual-geometry.playwright.cjs');
 const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
 const { AUDITED_ROUTES } = require('./browser/site-accessibility.playwright.cjs');
 const { RULES } = require('./lib/visual-geometry/index.cjs');
@@ -33,7 +34,6 @@ const {
 	listOf
 } = require('./lib/visual-geometry/findings.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const ALL_RULES = [...RULES, ...TEXT_CHECKS];
 const INTENDED = 'data-geometry-intended';
 
@@ -117,13 +117,13 @@ function checkArguments() {
 
 /** The committed list names only screens that are walked and rules that exist. */
 function checkCommittedList() {
-	const { lists: left, renderings } = JSON.parse(fs.readFileSync(LEFT_PATH, 'utf8'));
+	const { lists: left, renderings } = readLeft();
 	const parts = ['app', ...Object.keys(LANGUAGES).map((language) => 'site-' + language)];
 	assert.deepEqual(Object.keys(left).sort(), parts.sort(), 'One list per judged walk');
 	assert.deepEqual(Object.keys(renderings).sort(), parts, 'and the renderings it was judged on');
 	for (const count of Object.values(renderings)) assert.ok(count > 0, 'A walk sees something');
 	const windows = new Set(WINDOWS.map((target) => target.id));
-	const pages = fs.readdirSync(path.join(ROOT, 'apps/ergoptia/src/_shared/ui'));
+	const pages = fs.readdirSync(repoPaths.abs('lab.ui'));
 	const known = new Set([...windows, ...pages, ...AUDITED_ROUTES, ...Object.values(REPEATED)]);
 	for (const [part, screens] of Object.entries(left))
 		for (const [screen, entries] of Object.entries(screens)) {
@@ -138,7 +138,7 @@ function checkCommittedList() {
 /** Every exception of the source names a rule and says why. */
 function checkWrittenExceptions() {
 	const files = execFileSync('git', ['grep', '-l', INTENDED, '--', 'apps', 'packages'], {
-		cwd: ROOT,
+		cwd: repoPaths.REPO_ROOT,
 		encoding: 'utf8'
 	});
 	const found = files
@@ -148,7 +148,7 @@ function checkWrittenExceptions() {
 			Array.from(
 				// In a page (="…") or in the code that builds one (': '…').
 				fs
-					.readFileSync(path.join(ROOT, file), 'utf8')
+					.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8')
 					.matchAll(/data-geometry-intended(?:="([^"]*)"|':\s*'([^']*)')/g),
 				([, inPage, inCode]) => ({ file, written: inPage ?? inCode })
 			)
