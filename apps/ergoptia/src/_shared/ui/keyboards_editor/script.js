@@ -36,6 +36,7 @@
 	const NO_HOLD = 'none';
 	const HOLD_SEPARATOR = ':';
 	const NO_BREAK_SPACE = '\u00A0';
+	const REMOVE_SIGN = '\u00D7';
 	// The keyboards drawn, the most common first.
 	const FORMS = Object.freeze([
 		'apple_iso',
@@ -83,18 +84,22 @@
 	const holdOf = (hold) =>
 		state.holds.find((option) => option.kind === hold.kind && option.id === hold.id);
 
-	/** What a setting does when the key is pressed, then while it is held. */
+	/** What a setting does when the key is pressed. */
+	const tapWords = (setting) =>
+		!setting.native && setting.tap ? setting.label : t(TEXT + 'plain');
+
+	/** What a setting does while the key is held, empty for nothing. */
+	function heldWords({ hold }) {
+		const held = hold && holdOf(hold);
+		return hold ? (held ? held.label : hold.id) : '';
+	}
+
+	/** The two in one line. */
 	function settingWords(setting) {
 		if (!setting) return t(TEXT + 'general');
-		if (setting.native || (!setting.tap && !setting.hold)) return t(TEXT + 'plain');
-		const tap = setting.tap ? setting.label : t(TEXT + 'plain');
-		if (!setting.hold) return tap;
-		const held = holdOf(setting.hold);
-		const holds = t('common.label_value', {
-			1: whole(holdWord()),
-			2: held ? held.label : setting.hold.id
-		});
-		return `${tap}, ${holds}`;
+		if (!setting.hold) return tapWords(setting);
+		const holds = t('common.label_value', { 1: whole(holdWord()), 2: heldWords(setting) });
+		return `${tapWords(setting)}, ${holds}`;
 	}
 
 	// ======= Drawing =======
@@ -118,17 +123,17 @@
 		const listed = state.keyboards;
 		if (!current()) chosen.keyboard = listed.length > 0 ? listed[0].id : null;
 		$('keyboards-empty').hidden = listed.length > 0;
-		$('keyboard-field').hidden = listed.length === 0;
-		$('name-field').hidden = !current() || chosen.keyboard === BUILT_IN;
-		$('forget-row').hidden = !current();
+		$('current').hidden = listed.length === 0;
+		$('name-field').hidden = chosen.keyboard === BUILT_IN;
 		fill(
 			$('keyboard'),
 			listed.map((keyboard) => [keyboard.id, keyboardWords(keyboard)]),
 			chosen.keyboard
 		);
 		$('name').value = current() ? current().name : '';
-		$('connected-field').hidden = state.connected.length === 0;
-		$('add-row').hidden = state.connected.length === 0;
+		$('adding').hidden = state.connected.length === 0;
+		// With no keyboard yet, adding one is the only thing to do.
+		$('add').classList.toggle('primary', listed.length === 0);
 		$('none-connected').hidden = state.connected.length > 0;
 		fill(
 			$('connected'),
@@ -220,29 +225,66 @@
 		);
 	}
 
-	/** What is set, each line a button that chooses its key. */
+	/** What a line shows beside its key; the key's button already says it. */
+	function shownWords(kind, words) {
+		const node = document.createElement('span');
+		node.className = kind;
+		node.setAttribute('aria-hidden', 'true');
+		node.textContent = words;
+		return node;
+	}
+
+	/** One button of a setting's line. */
+	function lineButton(id, shown, spoken) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.id = id;
+		button.textContent = shown;
+		button.setAttribute('aria-label', spoken);
+		return button;
+	}
+
+	/** A setting's line: its key, what it does, and the button that takes it away. */
+	function settingLine(setting) {
+		const name = nameWords(setting.name);
+		const pick = lineButton(
+			`set-${setting.name}`,
+			name,
+			t('common.label_value', { 1: name, 2: settingWords(setting) })
+		);
+		pick.setAttribute('aria-pressed', String(setting.name === chosen.name));
+		const general = t(TEXT + 'clear');
+		const remove = lineButton(
+			`remove-${setting.name}`,
+			REMOVE_SIGN,
+			t('common.label_value', { 1: general, 2: name })
+		);
+		remove.className = 'remove';
+		remove.title = general;
+		remove.addEventListener('click', (event) => {
+			event.stopPropagation();
+			send({ action: 'clear', keyboard: chosen.keyboard, key: setting.name });
+		});
+		const held = shownWords('held', heldWords(setting));
+		held.dataset.label = t('common.label_value', { 1: whole(holdWord()), 2: '' });
+		const line = document.createElement('li');
+		line.className = 'line';
+		line.classList.toggle('picked', setting.name === chosen.name);
+		line.append(pick, shownWords('tap', tapWords(setting)), held, remove);
+		// The whole line is the target of the pointer; the keyboard has the key's button.
+		line.addEventListener('click', () => {
+			const { code, held: modifiers } = Keys.parse(setting.name);
+			choose(code, modifiers);
+		});
+		return line;
+	}
+
+	/** What is set on the keyboard, a line each. */
 	function drawList(keyboard) {
 		const settings = Keys.settings(keyboard);
 		$('list-empty').hidden = settings.length > 0;
-		$('list').replaceChildren(
-			...settings.map((setting) => {
-				const button = document.createElement('button');
-				button.type = 'button';
-				button.id = `set-${setting.name}`;
-				button.setAttribute('aria-pressed', String(setting.name === chosen.name));
-				button.textContent = t('common.label_value', {
-					1: nameWords(setting.name),
-					2: settingWords(setting)
-				});
-				button.addEventListener('click', () => {
-					const { code, held } = Keys.parse(setting.name);
-					choose(code, held);
-				});
-				const line = document.createElement('li');
-				line.append(button);
-				return line;
-			})
-		);
+		$('columns').hidden = settings.length === 0;
+		$('list').replaceChildren(...settings.map(settingLine));
 	}
 
 	/** Draws the whole state, the focus kept on the control in use. */
@@ -259,6 +301,9 @@
 		}
 		const target = focused && $(focused);
 		if (target && !target.hidden && target !== document.activeElement) target.focus();
+		// The line just taken away held the focus: it goes to the list's next stop.
+		else if (focused && !target && keyboard)
+			(document.querySelector('#list button') || $('press')).focus();
 	}
 
 	// ======= Choosing a key =======
@@ -328,7 +373,7 @@
 		});
 		const label = document.createElement('label');
 		label.htmlFor = box.id;
-		const line = document.createElement('p');
+		const line = document.createElement('span');
 		line.className = 'check';
 		line.append(box, label);
 		$('modifiers').append(line);

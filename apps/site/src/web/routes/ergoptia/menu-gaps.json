@@ -1129,8 +1129,8 @@
 		"platforms": { "windows": false, "macos": true, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Not on Windows: Windows says which keyboard a key came from only once the key has been delivered, too late to change what it does.",
-				"fr": "Pas sous Windows : Windows n’indique le clavier d’une touche qu’une fois celle-ci transmise, trop tard pour changer ce qu’elle fait."
+				"en": "Windows names the keyboard too late: once the key is delivered, what it does can no longer change.",
+				"fr": "Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer."
 			}
 		}
 	},
