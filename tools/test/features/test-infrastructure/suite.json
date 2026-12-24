@@ -836,6 +836,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-find-unstable-tests.cjs"],
 			"repro": "npm run test:unstable-tests:detector"
+		},
+		{
+			"id": "js-linux-session-bench",
+			"ordinal": 979,
+			"name": "Linux session bench: the pasted expansions have a daemon of their own and their own budgets",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-session-bench.cjs"],
+			"repro": "npm run test:linux-session-bench"
 		}
 	]
 }

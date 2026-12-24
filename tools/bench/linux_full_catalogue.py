@@ -174,21 +174,29 @@ def _idle(session, seconds):
     }
 
 
+def _boot(session, bench):
+    """A daemon with every trigger on, past its first focus answer."""
+    ready = bench.start_daemon(session, every_trigger=True)
+    time.sleep(1.0)
+    session.tap(bench.KEYBOARD, KEY_SPACE)
+    time.sleep(1.0)
+    return ready
+
+
 def run(session, bench, keys):
     """Runs the phase and returns its section of the report.
+
+    The pasted expansions come last, on a daemon of their own: each waits for
+    the application, and the first one's spans judge the cost of plain keys.
 
     `bench` is the session bench module: its daemon, row and summary helpers.
     """
     enable_every_category(session)
     session.daemon_flags = []
-    ready = bench.start_daemon(session, every_trigger=True)
-    time.sleep(1.0)
-    session.tap(bench.KEYBOARD, KEY_SPACE)
-    time.sleep(1.0)
+    ready = _boot(session, bench)
     presses, releases = _type(session, bench, keys)
     triggers = max(10, keys // 10)
     first, last = _expand(session, bench, triggers)
-    pasted = _paste(session, bench, triggers)
     report = {
         "spawn_to_ready_ms": round(ready, 1),
         "press_to_output_ms": bench.summarize(presses),
@@ -196,12 +204,14 @@ def run(session, bench, keys):
         "rollover_to_output_ms": bench.summarize(_roll(session, bench, keys // 2)),
         "trigger_to_first_character_ms": bench.summarize(first),
         "trigger_to_last_character_ms": bench.summarize(last),
-        "pasted_expansion": pasted,
         "idle": _idle(session, 8),
     }
     bench.stop_daemon(session)
     spans = report["daemon_spans"] = bench.daemon_spans(session.log_text())
     # What the prose itself expanded: none, or the character callback is judged
     # on a transaction with the application instead of on plain keys.
-    report["prose_expansions"] = spans.get("hotstring.expand", {}).get("n", 0) - 2 * triggers
+    report["prose_expansions"] = spans.get("hotstring.expand", {}).get("n", 0) - triggers
+    _boot(session, bench)
+    report["pasted_expansion"] = _paste(session, bench, triggers)
+    bench.stop_daemon(session)
     return report

@@ -887,6 +887,7 @@
 		"test:metrics-windows-weight": "node ./tools/test/test-metrics-windows-weight.cjs",
 		"test:metrics-hands": "node ./tools/test/test-metrics-hands.cjs",
 		"test:layout-licences": "node ./tools/test/test-layout-licences.cjs",
+		"test:linux-session-bench": "node ./tools/test/test-linux-session-bench.cjs",
 		"test:metrics-words": "node ./tools/test/test-metrics-words.cjs",
 		"test:metrics-passive-partition": "node ./tools/test/test-metrics-passive-partition.cjs",
 		"test:metrics-rebuild-banner": "node ./tools/test/test-metrics-rebuild-banner.cjs",
