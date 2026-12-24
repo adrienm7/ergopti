@@ -762,7 +762,8 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 			payload
 		)
 		published = call_ok and (created == true or create_status == "exists")
-		publish_err = create_detail or create_status
+		-- A raise leaves its cause in the first value, with no status or detail.
+		publish_err = create_detail or create_status or created
 		if call_ok and created == true then committed_payload = payload end
 	else
 		-- Without an exclusive creation, proven absence is the only precondition
