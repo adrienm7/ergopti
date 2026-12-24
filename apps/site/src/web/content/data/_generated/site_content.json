@@ -4455,7 +4455,7 @@
 			"parent": null,
 			"dir": "packages/features/ergotype-engine",
 			"description": "The typing trainer's engine: strokes of a layout, exercise drills on corpus frequencies, the strict or insert typing session and its measures.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -4484,7 +4484,7 @@
 			"where": [],
 			"readme": {
 				"title": "@ergopti/ergotype-engine",
-				"summary": "The typing trainer's engine: strokes of a layout, exercise drills on corpus frequencies, the strict or insert typing session and its measures.",
+				"summary": "The engine of a typing trainer, without its page.\n\n- **Drills**: words, letter pairs, rows, hands or fingers, drawn from the frequencies you give, or passages of a text.\n- **Session**: strict (a wrong key is refused) or insert (it must be erased), with accents, case, apostrophes and\n  no-break spaces as strict as you want. A text expander that corrects while you type counts no error.\n- **Statistics**: speed, raw speed, accuracy and the characters missed most.\n- **Board**: the next key to strike, as a model for `@ergopti/keyviz`.\n\nIt has no DOM, no timer and no dependency, and every call takes its time, so a test replays a session exactly.\n\n```sh\nnpm install @ergopti/ergotype-engine\n```\n\n<!-- example -->\n\n```js\nimport { drills, session, stats } from '@ergopti/ergotype-engine';\n\n// An exercise from word frequencies; the same seed gives the same text.\nconst text = drills.words({\n\tdrill: 'words_100',\n\tlanguages: [\n\t\t{\n\t\t\tid: 'english',\n\t\t\tweight: 1,\n\t\t\twords: [\n\t\t\t\t['the', 50],\n\t\t\t\t['and', 30],\n\t\t\t\t['typing', 5]\n\t\t\t]\n\t\t}\n\t],\n\ttypable: () => true,\n\trandom: drills.seeded(7),\n\tcount: 6\n});\nconsole.log(text);\n\n// Typed at one key every 200 ms, with one mistake that strict mode refuses.\nconst run = session.create('the end');\nlet now = 0;\nfor (const key of 'thre end') run.type(key, (now += 200));\n\n/** @param {number} characters @param {number} ms */\nconst wpm = (characters, ms) => (ms > 0 ? characters / 5 / (ms / 60_000) : 0);\nconst result = stats.measure(run.snapshot(), now, { computeWpmFromEvents: wpm });\nconsole.log(`${Math.round(result.wpm)} words per minute, ${Math.round(result.accuracy)} % right`);\n```\n\nIt prints:\n\n```text\nthe typing and the typing the\n60 words per minute, 88 % right\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -4492,7 +4492,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The browser loads the five classic scripts of `src/common/engine/`, each\ndefining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,\n`typableBy`, `emulatedInput`), `TYPING_TRAINER_DRILLS` (drills.js: `DRILLS`,\n`allowedKeys`, `words`, `passage`, `seeded`), `TYPING_TRAINER_SESSION`\n(session.js: `MODES`, `REPLACE_MS`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)\nand `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).\nThe Lab tree serves them through the mount of `manifest/paths.json`.\n\nThe Node entry is `src/common/index.js`: `load()` reads the same scripts into\none context and returns `{keys, drills, session, stats, board}`."
+						"markdown": "The browser loads the five classic scripts of `src/common/engine/`, each\ndefining one global: `TYPING_TRAINER_KEYS` (keys.js: `strokeIndex`,\n`typableBy`, `emulatedInput`), `TYPING_TRAINER_DRILLS` (drills.js: `DRILLS`,\n`allowedKeys`, `words`, `passage`, `seeded`), `TYPING_TRAINER_SESSION`\n(session.js: `MODES`, `REPLACE_MS`, `create`), `TYPING_TRAINER_STATS` (stats.js: `measure`)\nand `TYPING_TRAINER_BOARD` (board.js: `keyvizModel`, `marks`, `drawing`).\nThe Lab tree serves them through the mount of `manifest/paths.json`.\n\nThe Node entry is `src/common/index.js`: `load()` reads the same scripts into\none context and returns `{keys, drills, session, stats, board}`. npm receives the\nsame five as one ES module, under the same names."
 					},
 					{
 						"heading": "Data",
@@ -4509,6 +4509,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/ergotype-engine"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { drills, session, stats } from '@ergopti/ergotype-engine';\n\n// An exercise from word frequencies; the same seed gives the same text.\nconst text = drills.words({\n\tdrill: 'words_100',\n\tlanguages: [\n\t\t{\n\t\t\tid: 'english',\n\t\t\tweight: 1,\n\t\t\twords: [\n\t\t\t\t['the', 50],\n\t\t\t\t['and', 30],\n\t\t\t\t['typing', 5]\n\t\t\t]\n\t\t}\n\t],\n\ttypable: () => true,\n\trandom: drills.seeded(7),\n\tcount: 6\n});\nconsole.log(text);\n\n// Typed at one key every 200 ms, with one mistake that strict mode refuses.\nconst run = session.create('the end');\nlet now = 0;\nfor (const key of 'thre end') run.type(key, (now += 200));\n\n/** @param {number} characters @param {number} ms */\nconst wpm = (characters, ms) => (ms > 0 ? characters / 5 / (ms / 60_000) : 0);\nconst result = stats.measure(run.snapshot(), now, { computeWpmFromEvents: wpm });\nconsole.log(`${Math.round(result.wpm)} words per minute, ${Math.round(result.accuracy)} % right`);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "the typing and the typing the\n60 words per minute, 88 % right"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/ergotype-engine"
@@ -4517,7 +4532,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Le moteur de l’entraîneur de frappe : les frappes d’une disposition, des exercices tirés des fréquences du corpus, la session de frappe, stricte ou en insertion, et ses mesures.",
+					"description": "Le moteur de l’entraîneur de frappe : les frappes d’une disposition, des exercices tirés des fréquences du corpus, la session de frappe, stricte ou en insertion, et ses mesures. Il n’a besoin ni de page, ni de minuteur : chaque appel reçoit l’heure, et un test rejoue une session à l’identique.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -4525,7 +4540,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun\nune variable globale :\n\n- `TYPING_TRAINER_KEYS` (keys.js) : `strokeIndex`, `typableBy`, `emulatedInput` ;\n- `TYPING_TRAINER_DRILLS` (drills.js) : `DRILLS`, `allowedKeys`, `words`, `passage`, `seeded` ;\n- `TYPING_TRAINER_SESSION` (session.js) : `MODES`, `REPLACE_MS`, `create` ;\n- `TYPING_TRAINER_STATS` (stats.js) : `measure` ;\n- `TYPING_TRAINER_BOARD` (board.js) : `keyvizModel`, `marks`, `drawing`.\n\nL’arborescence du Lab les sert par le montage de\n`manifest/paths.json`.\n\nLe point d’entrée pour Node est `src/common/index.js` : `load()` lit les mêmes\nscripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`."
+							"markdown": "Le navigateur charge les cinq scripts classiques de `src/common/engine/`, qui définissent chacun\nune variable globale :\n\n- `TYPING_TRAINER_KEYS` (keys.js) : `strokeIndex`, `typableBy`, `emulatedInput` ;\n- `TYPING_TRAINER_DRILLS` (drills.js) : `DRILLS`, `allowedKeys`, `words`, `passage`, `seeded` ;\n- `TYPING_TRAINER_SESSION` (session.js) : `MODES`, `REPLACE_MS`, `create` ;\n- `TYPING_TRAINER_STATS` (stats.js) : `measure` ;\n- `TYPING_TRAINER_BOARD` (board.js) : `keyvizModel`, `marks`, `drawing`.\n\nL’arborescence du Lab les sert par le montage de\n`manifest/paths.json`.\n\nLe point d’entrée pour Node est `src/common/index.js`. Sa fonction `load()` lit les mêmes\nscripts dans un seul contexte et renvoie `{keys, drills, session, stats, board}`. npm reçoit les\nmêmes cinq objets, sous les mêmes noms, dans un seul module ES."
 						},
 						{
 							"heading": "Données",
@@ -4544,12 +4559,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created.",
-						"`board.js` writes the board's options for the next stroke (`drawing`): the keycap view, the AltGr layer alone, the waiting dead key, the layout's name.",
-						"The session keeps the field as a driver sees it: a Backspace within `REPLACE_MS` of the previous input is a driver's replacement and takes back what it erases, so a hotstring that yields the text is no error; `erase` takes its time, and `standing` says whether a wrong character still counts."
+						"First version: the drills, the typing session, its statistics and the board model, with type declarations."
 					]
 				}
 			],
@@ -7804,7 +7817,7 @@
 			"parent": null,
 			"dir": "packages/layout/format",
 			"description": "The Ergopti layout source format: its specification and the loader that reads, validates and compiles a source.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -7842,7 +7855,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/format",
-				"summary": "The Ergopti layout source format: its specification and the loader that reads,\nvalidates and compiles a source.",
+				"summary": "Read, check, write and compile keyboard layouts written in TOML.\n\nOne text file describes a layout: its keys on every layer, its dead keys, tap-holds, shortcuts and custom modifiers.\nThis package is its reader and its compiler.\n\n- **Read and check**: a mistake is refused with its place in the document, never guessed around.\n- **From and to macOS**: an existing `.keylayout` becomes a source, and a source compiles to one that behaves the same.\n- **Other systems**: `target()` gives a converter for Windows or Linux every key, action and dead key, and names what\n  that system cannot hold.\n\nThe [specification of the format](schema/layout-source-format.md) is in the package. It runs in Node; a page can use the\nlayout editor of [ergopti.fr](https://ergopti.fr) instead.\n\n```sh\nnpm install @ergopti/format\n```\n\n<!-- example -->\n\n```js\nimport { compileKeylayout, read, write } from '@ergopti/format';\n\nconst source = read(`\nformat = \"ergopti-layout\"\nversion = 1\n\n[layout]\nid = \"tiny\"\nname = \"Tiny\"\n\n[physical]\nbase = \"iso\"\n\n[[layers]]\nid = \"base\"\nrequired = []\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"a\" }, KeyW = { text = \"é\" } }\n\n[[layers]]\nid = \"shift\"\nrequired = [\"shift\"]\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"A\" }, KeyW = { text = \"É\" } }\n`);\n\nconsole.log(source.layout.name, source.layers?.length);\nconst { text, omitted } = compileKeylayout(source);\nconsole.log(text.includes('output=\"é\"'), omitted.length);\nconsole.log(read(write(source)).layout.id);\n```\n\nIt prints:\n\n```text\nTiny 2\ntrue 0\ntiny\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -7850,7 +7863,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/index.js`. It exports:\n\n- `MODEL_SCRIPTS`: the model's script names, in the order a page loads them;\n- `TABLE_NAMES`: the key tables the compiler reads;\n- `createLayoutSource({ scripts, codec, tables })`: runs the scripts and the\n  TOML codec in one vm context and returns the source API (`read`, `write`,\n  `validate`, `compileKeylayout`, `compileEmulation`, `target` and the rest).\n\nIt reads no file and knows no repository path. In this repository,\n`tools/lib/layout-source.cjs` loads the scripts, codec and tables and calls it."
+						"markdown": "The public entry is `src/common/index.js`. It exports:\n\n- `MODEL_SCRIPTS`: the model's script names, in the order a page loads them;\n- `TABLE_NAMES`: the key tables the compiler reads;\n- `createLayoutSource({ scripts, codec, tables })`: runs the scripts and the\n  TOML codec in one vm context and returns the source API (`read`, `write`,\n  `validate`, `compileKeylayout`, `compileEmulation`, `target` and the rest).\n\nnpm receives `src/node/index.js`, which calls it on copies of the model, the codec and the tables.\n\nThis entry reads no file and knows no repository path. In this repository,\n`tools/lib/layout-source.cjs` loads the scripts, codec and tables and calls it."
 					},
 					{
 						"heading": "Data",
@@ -7867,6 +7880,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/format"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { compileKeylayout, read, write } from '@ergopti/format';\n\nconst source = read(`\nformat = \"ergopti-layout\"\nversion = 1\n\n[layout]\nid = \"tiny\"\nname = \"Tiny\"\n\n[physical]\nbase = \"iso\"\n\n[[layers]]\nid = \"base\"\nrequired = []\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"a\" }, KeyW = { text = \"é\" } }\n\n[[layers]]\nid = \"shift\"\nrequired = [\"shift\"]\noptional = [\"caps_lock\"]\nkeys = { KeyQ = { text = \"A\" }, KeyW = { text = \"É\" } }\n`);\n\nconsole.log(source.layout.name, source.layers?.length);\nconst { text, omitted } = compileKeylayout(source);\nconsole.log(text.includes('output=\"é\"'), omitted.length);\nconsole.log(read(write(source)).layout.id);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "Tiny 2\ntrue 0\ntiny"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/format"
@@ -7875,7 +7903,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Le format source des dispositions Ergopti : sa spécification et le chargeur qui lit, valide et compile une source.",
+					"description": "Le format source des dispositions Ergopti : sa spécification et le chargeur qui lit, valide et compile une source. Un seul fichier TOML décrit les couches, les touches mortes, les tap-holds et les raccourcis d’une disposition. Installé depuis npm, le paquet convertit aussi un fichier `.keylayout` de macOS en source, et une source en `.keylayout`.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -7883,7 +7911,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte :\n\n- `MODEL_SCRIPTS` : les noms des scripts du modèle, dans l’ordre où une page les charge ;\n- `TABLE_NAMES` : les tables de touches que lit le compilateur ;\n- `createLayoutSource({ scripts, codec, tables })` : exécute les scripts et le codec TOML dans un même\n  contexte vm et renvoie l’API des sources (`read`, `write`, `validate`, `compileKeylayout`,\n  `compileEmulation`, `target` et les autres).\n\nIl ne lit aucun fichier et ne connaît aucun chemin du dépôt. Dans ce dépôt, c’est\n`tools/lib/layout-source.cjs` qui charge les scripts, le codec et les tables, puis l’appelle."
+							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte :\n\n- `MODEL_SCRIPTS` : les noms des scripts du modèle, dans l’ordre où une page les charge ;\n- `TABLE_NAMES` : les tables de touches que lit le compilateur ;\n- `createLayoutSource({ scripts, codec, tables })` : exécute les scripts et le codec TOML dans un même\n  contexte vm et renvoie l’API des sources (`read`, `write`, `validate`, `compileKeylayout`,\n  `compileEmulation`, `target` et les autres).\n\nnpm reçoit `src/node/index.js`, qui l’appelle avec des copies du modèle, du codec et des tables.\n\nCe point d’entrée ne lit aucun fichier et ne connaît aucun chemin du dépôt. Dans ce dépôt, c’est\n`tools/lib/layout-source.cjs` qui charge les scripts, le codec et les tables, puis l’appelle."
 						},
 						{
 							"heading": "Données",
@@ -7902,10 +7930,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the layout source loader and the format specification."
+						"First version: reading, checking and writing a layout source, and its compilation to .keylayout, with type declarations."
 					]
 				}
 			],
@@ -7966,7 +7994,7 @@
 			"parent": null,
 			"dir": "packages/layout/generator",
 			"description": "Turns a keyboard layout into the files each system installs: the Windows KLC and keyboard layout DLLs, and the generators of the other formats as they join.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -8012,7 +8040,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/generator",
-				"summary": "Turns a keyboard layout into the files each system installs: the Windows KLC\nand keyboard layout DLLs, and the generators of the other formats as they join.",
+				"summary": "Builds Windows keyboard layout DLLs on any system, without Microsoft Keyboard Layout Creator or a compiler.\n\n- **From a `.klc`** to the four DLLs Windows wants: x86, WOW64, x64 and ARM64, which MSKLC cannot build.\n- **Back again**: any layout DLL, yours or one shipped with Windows, becomes a layout you can read or change.\n- **Checked**: a key, a ligature or a dead key that a DLL cannot hold is refused by its name, never dropped.\n- **Reproducible**: the same layout gives the same bytes, on Linux, macOS and Windows.\n\nIt writes files in memory; installing a layout (the registry entry and the copy to `System32`) stays yours. With\n`@ergopti/format`, the same layout is one TOML file for the three systems.\n\n```sh\nnpm install @ergopti/generator\n```\n\n<!-- example -->\n\n```js\nimport { buildDlls, readDll, readKlc } from '@ergopti/generator';\n\nconst layout = readKlc(`KBD\\ttiny\\t\"Tiny\"\nCOPYRIGHT\\t\"(c) 2027 Example\"\nCOMPANY\\t\"Example\"\nLOCALENAME\\t\"en-US\"\nLOCALEID\\t\"00000409\"\nVERSION\\t1.0\n\nSHIFTSTATE\n\n0\\t//Column 4\n1\\t//Column 5 : Shft\n\nLAYOUT\\t\\t;\n\n10\\tQ\\t\\t1\\ta\\tA\n11\\tW\\t\\t1\\t00e9\\t00c9\n\nKEYNAME\n\n01\\tEsc\n\nKEYNAME_EXT\n\n1c\\t\"Num Enter\"\n\nDESCRIPTIONS\n\n0409\\tTiny\n\nLANGUAGENAMES\n\n0409\\tEnglish (United States)\n\nENDKBD\n`);\n\nconst dlls = buildDlls(layout);\nconsole.log(Object.keys(dlls).join(' '));\nconsole.log(String.fromCharCode(...dlls.arm64.slice(0, 2)));\nconsole.log(JSON.stringify(readDll(dlls.x64)) === JSON.stringify(readDll(dlls.arm64)));\n```\n\nIt prints:\n\n```text\nx86 wow64 x64 arm64\nMZ\ntrue\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -8020,7 +8048,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/index.js`. It exports `windowsKeyboardLayout`\n(`buildModel`, `generate`, `encodeKlc` and the rest) and `kbdDll`, one object\nper DLL writer module (`klc`, `model`, `source`, `peWriter`, `build`,\n`installer`, `reader`, `compare` and the rest). No module reads a repository\nfile: `kbdDll.source.toSource` and `fromSource` take the physical-key registry\nas `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.\nThe layout editor page bundles the same files through its codegen, so they\nrequire only each other.\n\nThe macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes\nthe KbdEdit export folder and the bundle output folder. In this repository,\n`python3 tools/build/generate_macos_keylayouts.py` passes the exports of\n`@ergopti/layouts` and the bundle folder the site links."
+						"markdown": "The public entry is `src/common/index.js`. It exports `windowsKeyboardLayout`\n(`buildModel`, `generate`, `encodeKlc` and the rest) and `kbdDll`, one object\nper DLL writer module (`klc`, `model`, `source`, `peWriter`, `build`,\n`installer`, `reader`, `compare` and the rest). No module reads a repository\nfile: `kbdDll.source.toSource` and `fromSource` take the physical-key registry\nas `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.\nThe layout editor page bundles the same files through its codegen, so they\nrequire only each other.\n\nnpm receives `src/node/index.js`: the Windows part, bound to a copy of the\nregistry (`readKlc`, `readDll`, `buildDlls`, `checkLayout`, `fromSource`,\n`toSource`).\n\nThe macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes\nthe KbdEdit export folder and the bundle output folder. In this repository,\n`python3 tools/build/generate_macos_keylayouts.py` passes the exports of\n`@ergopti/layouts` and the bundle folder the site links."
 					},
 					{
 						"heading": "Data",
@@ -8037,6 +8065,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/generator"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { buildDlls, readDll, readKlc } from '@ergopti/generator';\n\nconst layout = readKlc(`KBD\\ttiny\\t\"Tiny\"\nCOPYRIGHT\\t\"(c) 2027 Example\"\nCOMPANY\\t\"Example\"\nLOCALENAME\\t\"en-US\"\nLOCALEID\\t\"00000409\"\nVERSION\\t1.0\n\nSHIFTSTATE\n\n0\\t//Column 4\n1\\t//Column 5 : Shft\n\nLAYOUT\\t\\t;\n\n10\\tQ\\t\\t1\\ta\\tA\n11\\tW\\t\\t1\\t00e9\\t00c9\n\nKEYNAME\n\n01\\tEsc\n\nKEYNAME_EXT\n\n1c\\t\"Num Enter\"\n\nDESCRIPTIONS\n\n0409\\tTiny\n\nLANGUAGENAMES\n\n0409\\tEnglish (United States)\n\nENDKBD\n`);\n\nconst dlls = buildDlls(layout);\nconsole.log(Object.keys(dlls).join(' '));\nconsole.log(String.fromCharCode(...dlls.arm64.slice(0, 2)));\nconsole.log(JSON.stringify(readDll(dlls.x64)) === JSON.stringify(readDll(dlls.arm64)));"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "x86 wow64 x64 arm64\nMZ\ntrue"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm test --workspace @ergopti/generator"
@@ -8045,7 +8088,7 @@
 			},
 			"translations": {
 				"fr": {
-					"description": "Transforme une disposition de clavier en fichiers à installer sur chaque système. Ce sont le KLC et les DLL de disposition de Windows, auxquels s’ajoutent les générateurs des autres formats à mesure qu’ils rejoignent le paquet.",
+					"description": "Transforme une disposition de clavier en fichiers à installer sur chaque système. Ce sont le KLC et les DLL de disposition de Windows, auxquels s’ajoutent les générateurs des autres formats à mesure qu’ils rejoignent le paquet. Installé depuis npm, il construit les DLL de Windows à partir d’un fichier `.klc` et les relit, sur n’importe quel système, sans MSKLC ni compilateur.",
 					"sections": [
 						{
 							"heading": "Rôle",
@@ -8053,7 +8096,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,\n`generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL\n(`klc`, `model`, `source`, `peWriter`, `build`, `installer`, `reader`, `compare` et les autres). Aucun\nmodule ne lit de fichier du dépôt : `kbdDll.source.toSource` et `fromSource` reçoivent le registre des\ntouches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/generator.cjs` qui fait le lien. Ces\nmodules ne dépendent que les uns des autres, car la page de l’éditeur de dispositions embarque les mêmes\nfichiers au moyen de son générateur de code.\n\nLe générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des\nexports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,\n`python3 tools/build/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier\nde bundles vers lequel pointe le site."
+							"markdown": "Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,\n`generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL\n(`klc`, `model`, `source`, `peWriter`, `build`, `installer`, `reader`, `compare` et les autres). Aucun\nmodule ne lit de fichier du dépôt : `kbdDll.source.toSource` et `fromSource` reçoivent le registre des\ntouches physiques dans `physicalKeys`. Dans ce dépôt, c’est `tools/lib/generator.cjs` qui fait le lien. Ces\nmodules ne dépendent que les uns des autres, car la page de l’éditeur de dispositions embarque les mêmes\nfichiers au moyen de son générateur de code.\n\nnpm reçoit `src/node/index.js` : la partie Windows, liée à une copie du registre (`readKlc`,\n`readDll`, `buildDlls`, `checkLayout`, `fromSource`, `toSource`).\n\nLe générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des\nexports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,\n`python3 tools/build/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier\nde bundles vers lequel pointe le site."
 						},
 						{
 							"heading": "Données",
@@ -8072,13 +8115,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the Windows KLC generator and the keyboard layout DLL writer.",
-						"Took the macOS .keylayout and bundle generator and its Python helpers; the generator now takes its input and output folders as arguments.",
-						"The source converter takes the physical-key registry as input instead of reading it from the repository.",
-						"Removed the macOS Ergopti++ variant, paused since v2.2.2 and now abandoned."
+						"First version: the Windows layout DLLs from a .klc file or a layout source and back, with type declarations."
 					]
 				}
 			],

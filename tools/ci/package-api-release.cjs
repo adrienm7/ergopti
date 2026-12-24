@@ -28,10 +28,10 @@ const os = require('node:os');
 const path = require('node:path');
 const semver = require('semver');
 const { loadModules } = require('../lib/modules.cjs');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { MANIFEST_REL, REPO_ROOT, resolveIds } = require('../lib/repo-paths.cjs');
 const { breakingChanges } = require('../lib/package-api.cjs');
 const Changesets = require('./package-changesets.cjs');
-const { packPackage } = require('./pack-package.cjs');
+const { ownedFile, packPackage } = require('./pack-package.cjs');
 
 const OUTPUT_LIMIT = 1 << 28;
 const MODULES = 'node_modules';
@@ -104,10 +104,20 @@ function unpack(project, { name, file }) {
 async function packRelease(root, { commit, dir }, work) {
 	const tree = path.join(work, `tree-${commit}`);
 	fs.mkdirSync(tree, { recursive: true });
-	// A package may hand out a file of its neighbours, so their whole root is taken.
-	const archive = git(root, ['archive', '--format=tar', commit, dir.split('/')[0]]);
+	const text = git(root, ['show', `${commit}:${dir}/package.json`]).toString();
+	const { include = {} } = JSON.parse(text).publishConfig;
+	const files = Object.values(include);
+	// The ids name folders of that commit, which may have moved since.
+	const places = files.some((file) => file.startsWith('{'))
+		? resolveIds(JSON.parse(git(root, ['show', `${commit}:${MANIFEST_REL}`]).toString()))
+		: {};
+	const from = { root: tree, places };
+	const owned = files
+		.map((file) => path.relative(tree, ownedFile(path.join(tree, dir), file, from)))
+		.map((file) => file.split(path.sep).join('/'));
+	const archive = git(root, ['archive', '--format=tar', commit, dir, ...owned]);
 	execFileSync('tar', ['-xf', '-', '-C', tree], { input: archive });
-	return packPackage(path.join(tree, dir), tree);
+	return packPackage(path.join(tree, dir), tree, { tree: from });
 }
 
 /**

@@ -1,12 +1,64 @@
 {
 	"name": "@ergopti/generator",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Turns a keyboard layout into the files each system installs: the Windows KLC and keyboard layout DLLs, and the generators of the other formats as they join.",
+	"description": "Build Windows keyboard layout DLLs (x86, WOW64, x64, ARM64) from a .klc file on any system, without MSKLC or a compiler, and read them back.",
+	"keywords": [
+		"keyboard-layout",
+		"klc",
+		"msklc",
+		"windows",
+		"dll",
+		"kbd",
+		"keyboard-layout-creator",
+		"dead-keys",
+		"arm64"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/generator#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/layout/generator"
+	},
 	"license": "MIT",
 	"type": "commonjs",
 	"main": "src/common/index.js",
+	"exports": {
+		".": "./src/common/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src/node/index.js",
+		"src/common/kbd-dll",
+		"data",
+		"types",
+		"!src/common/kbd-dll/build.cjs",
+		"!src/common/kbd-dll/compare.cjs",
+		"!src/common/kbd-dll/installer.cjs",
+		"!src/common/kbd-dll/layout-ini.cjs",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
 		"test": "node --test --test-reporter=spec \"tests/**/*.test.cjs\""
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/index.d.ts",
+				"default": "./src/node/index.js"
+			},
+			"./package.json": "./package.json"
+		},
+		"include": {
+			"data/physical_keys.json": "{ergoptia.shared}/layouts/data/keycodes/physical_keys.json"
+		}
 	}
 }

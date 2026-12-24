@@ -2,6 +2,6 @@
 
 # @ergopti/format
 
-## Unreleased
+## 0.1.0
 
-- Created from the layout source loader and the format specification.
+- First version: reading, checking and writing a layout source, and its compilation to .keylayout, with type declarations.

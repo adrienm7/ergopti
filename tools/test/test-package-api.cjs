@@ -106,11 +106,14 @@ assert.throws(() => untyped(lost.folder, lost.exports), /zz-absent/, 'an unread 
 // ===============================
 
 /**
- * Releases, moves, breaks and raises a package in a repository of its own.
- * @returns {Promise<void>}
+ * A repository to release a package from.
+ * @param {string} root Its folder.
+ * @returns {{git: (...args: string[]) => string, commit: () => string,
+ *   write: (dir: string, pkg: {version: string, code: string, private?: boolean, owned?: string})
+ *   => void}} Git in it; a commit of everything, which returns its hash; and the package's files,
+ *   « owned » being the one it hands out for another module.
  */
-async function checkReleases() {
-	const root = path.join(work, 'repository');
+function plantRepository(root) {
 	const env = {
 		...isolatedGitEnv(),
 		GIT_AUTHOR_NAME: 'a',
@@ -119,35 +122,55 @@ async function checkReleases() {
 		GIT_COMMITTER_EMAIL: 'a@example.com'
 	};
 	const git = (...args) => execFileSync('git', args, { cwd: root, env, encoding: 'utf8' }).trim();
-	const write = (dir, { version, code, ...rest }) => {
-		fs.mkdirSync(path.join(root, dir), { recursive: true });
-		const pkg = {
-			name: 'zz-released',
-			version,
-			description: 'A planted package.',
-			type: 'module',
-			files: ['index.js', 'types'],
-			exports: { '.': './index.js' },
-			publishConfig: { exports: { '.': { types: './types/index.d.ts', default: './index.js' } } },
-			...rest
-		};
-		fs.writeFileSync(path.join(root, dir, 'package.json'), JSON.stringify(pkg, null, '\t'));
-		fs.writeFileSync(path.join(root, dir, 'index.js'), code);
+	const put = (file, text) => {
+		fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+		fs.writeFileSync(path.join(root, file), text);
 	};
-	const commit = () => {
-		git('add', '-A');
-		git('commit', '-q', '--no-gpg-sign', '-m', 'change');
-		return git('rev-parse', 'HEAD');
+	put('elsewhere/table.json', '{}');
+	const ids = { schema: 1, roots: { elsewhere: 'elsewhere' }, anchors: {} };
+	put('manifest/paths.json', JSON.stringify(ids));
+	git('init', '-q', '-b', 'dev');
+	return {
+		git,
+		write(dir, { code, owned = 'index.js', ...rest }) {
+			const pkg = {
+				name: 'zz-released',
+				description: 'A planted package.',
+				type: 'module',
+				files: ['index.js', 'types'],
+				exports: { '.': './index.js' },
+				publishConfig: {
+					exports: { '.': { types: './types/index.d.ts', default: './index.js' } },
+					include: { 'types/owned': owned }
+				},
+				...rest
+			};
+			put(`${dir}/package.json`, JSON.stringify(pkg, null, '\t'));
+			put(`${dir}/index.js`, code);
+		},
+		commit() {
+			git('add', '-A');
+			git('commit', '-q', '--no-gpg-sign', '-m', 'change');
+			return git('rev-parse', 'HEAD');
+		}
 	};
+}
+
+/**
+ * Releases, moves, breaks and raises a package in a repository of its own.
+ * @returns {Promise<void>}
+ */
+async function checkReleases() {
+	const root = path.join(work, 'repository');
+	const { git, commit, write } = plantRepository(root);
 	const one = '/** @param {number} n @returns {number} */\nexport const twice = (n) => 2 * n;\n';
 	const two = `${one}/** @returns {string} */\nexport const name = () => 'x';\n`;
 	const [old, dir] = ['group/old', 'group/new'];
-	fs.mkdirSync(root);
-	git('init', '-q', '-b', 'dev');
 	write(old, { version: '1.0.0', code: two, private: true });
 	commit();
 	assert.deepEqual(Release.releases(root, old), [], 'a private package has no release');
-	write(old, { version: '1.0.0', code: one });
+	// This id is of the planted manifest alone, so only the released tree can resolve it.
+	write(old, { version: '1.0.0', code: one, owned: '{elsewhere}/table.json' });
 	const first = commit();
 	const check = (major = false) => Release.unannounced(root, dir, { major });
 	git('mv', old, dir);
