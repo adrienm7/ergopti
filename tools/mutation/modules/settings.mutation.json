@@ -1,0 +1,100 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.shared}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{i18n.package}/src/{common,linux}/**/*.lua",
+				"{ergoptia.linux}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{dictionary.package}/src/{common,linux}/**/*.lua",
+				"{apps.package}/src/{common,linux}/**/*.lua",
+				"!**/*_data.lua",
+				"!**/encryptor*.lua"
+			],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{ergoptia.shared}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{i18n.package}/src/{common,macos}/**/*.lua",
+				"{ergoptia.macos}/{settings,onboarding,dictionary,apps}/**/*.lua",
+				"{dictionary.package}/src/{common,macos}/**/*.lua",
+				"{apps.package}/src/{common,macos}/**/*.lua",
+				"!**/*_data.lua",
+				"!**/encryptor*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A read word holds at least one character, so the fallback for a missing first letter is never taken."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if not known or cost < known then out[word] = cost end",
+			"original": "not known or cost < known",
+			"replacement": "true",
+			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if not known or cost < known then out[word] = cost end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if not known or cost < known then out[word] = cost end",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/init.lua",
+			"source": "if a.score ~= b.score then return a.score > b.score end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The line above already separated equal scores, so both scores differ whenever this comparison runs."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/store.lua",
+			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
+		},
+		{
+			"file": "{dictionary.package}/src/common/engine/store.lua",
+			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
+		}
+	]
+}
