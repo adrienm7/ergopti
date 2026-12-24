@@ -9,6 +9,10 @@
 --- keyboard's layout would be worse than not using the source at all.
 --- ==============================================================================
 
+-- LuaJIT alone has ffi, and the daemon runs on it. The runner check that loads
+-- every module under Lua 5.4 has nothing to drive here.
+if not pcall(require, "ffi") then return true end
+
 local helpers = require("tests.helpers")
 local Receiving = require("tests.support.layouts.adapters.xkb_probe_receiving_fixture")
 
