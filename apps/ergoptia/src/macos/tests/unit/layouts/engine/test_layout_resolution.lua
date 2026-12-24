@@ -109,14 +109,20 @@ local function register_native_map()
 		helpers.assert_eq(Layout.char_for_key_code("nonexistent_key"), "nonexistent_key")
 	end)
 
-	helpers.it("reports an untypable character once, in a line that can be written", function()
+	helpers.it("reports once, in a line that can be written, each character it could not place", function()
 		helpers.with_stub_scope({ "core.logger.engine.logger" }, function()
-			local logger, warnings = helpers.make_logger_stub(), {}
+			local logger, warnings = helpers.make_logger_stub(), 0
 			-- The real logger formats its line: a missing value there is lost.
-			logger.warn = function(_, message, ...) warnings[#warnings + 1] = string.format(message, ...) end
+			logger.warn = function(component, message, ...)
+				helpers.assert_eq(component, "layout", "the line names its component")
+				helpers.assert_contains(string.format(message, ...), "'c'")
+				warnings = warnings + 1
+			end
 			package.loaded["core.logger.engine.logger"] = logger
-			helpers.assert_eq(load({}).key_code_for_char("c"), "c")
-			helpers.assert_eq(#warnings, 1)
+			for index, map in ipairs({ 42, {}, { c = 200 } }) do
+				helpers.assert_eq(load(map).key_code_for_char("c"), "c")
+				helpers.assert_eq(warnings, index)
+			end
 		end)
 	end)
 
