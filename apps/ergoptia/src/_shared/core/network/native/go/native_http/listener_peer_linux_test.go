@@ -1,4 +1,4 @@
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_peer_linux_test.go
+// listener_peer_linux_test.go
 package nativehttp
 
 import (

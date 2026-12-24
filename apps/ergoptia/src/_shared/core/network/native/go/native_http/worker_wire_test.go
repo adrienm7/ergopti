@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/worker_wire_test.go
+// worker_wire_test.go
 package nativehttp
 
 import (

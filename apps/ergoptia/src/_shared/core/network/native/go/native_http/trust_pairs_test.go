@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/trust_pairs_test.go
+// trust_pairs_test.go
 package nativehttp
 
 import (

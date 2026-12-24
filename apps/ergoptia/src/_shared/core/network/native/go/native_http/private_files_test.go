@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/private_files_test.go
+// private_files_test.go
 package nativehttp
 
 import (
@@ -94,7 +94,7 @@ func newPrivateBootstrap(t *testing.T) *privateBootstrap {
 	bytes, session, payload, store := bootstrapLiteral()
 	files := &privateBootstrap{home: t.TempDir(), nonce: strings.Repeat("a", 32), admitted: session, store: store}
 	t.Setenv("HOME", files.home)
-	files.folder = filepath.Join(files.home, "Library/Application Support/Ergoptia/ollama-native-sessions")
+	files.folder = filepath.Join(files.home, sessionFolder)
 	if err := os.MkdirAll(files.folder, 0o700); err != nil {
 		t.Fatal(err)
 	}

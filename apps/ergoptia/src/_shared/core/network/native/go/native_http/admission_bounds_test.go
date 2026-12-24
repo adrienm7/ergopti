@@ -1,4 +1,4 @@
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/admission_bounds_test.go
+// admission_bounds_test.go
 package nativehttp
 
 import (

@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/transport_edges_test.go
+// transport_edges_test.go
 package nativehttp
 
 import (

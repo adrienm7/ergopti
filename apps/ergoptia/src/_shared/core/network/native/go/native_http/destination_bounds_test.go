@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/destination_bounds_test.go
+// destination_bounds_test.go
 package nativehttp
 
 import (

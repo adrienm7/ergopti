@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/native_body_test.go
+// native_body_test.go
 package nativehttp
 
 import (

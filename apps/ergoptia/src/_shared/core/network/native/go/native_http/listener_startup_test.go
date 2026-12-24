@@ -1,6 +1,6 @@
 //go:build darwin || linux
 
-// apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_startup_test.go
+// listener_startup_test.go
 package nativehttp
 
 import (
