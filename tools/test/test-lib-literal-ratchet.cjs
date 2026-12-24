@@ -55,6 +55,7 @@ try {
 		['a/**/b', ['a/b', 'a/x/b', 'a/x/y/b'], ['a/xb', 'a/b/c']],
 		['a/**', ['a/', 'a/b', 'a/b/c'], ['a', 'b/a/c']],
 		['**/x.ts', ['x.ts', 'a/b/x.ts'], ['ax.ts']],
+		['a**bc', ['a/x/bc', 'abc'], ['ac', 'a/x/c']],
 		['a?c', ['abc'], ['ac', 'a/c', 'abbc']],
 		['(a)+[b]{1}^$|\\', ['(a)+[b]{1}^$|\\'], ['aab']]
 	]) {
@@ -127,6 +128,10 @@ try {
 		rises: ['b: x 1 -> 9', 'fresh: y 0 -> 1', 'up: x 1 -> 2'],
 		falls: ['down: x 3 -> 1', 'down: y 2 -> 0', 'gone: x 1 -> 0']
 	});
+	assert.deepEqual(ratchet.compare({}, { b: { x: 1 }, a: { x: 1 } }).falls, [
+		'a: x 1 -> 0',
+		'b: x 1 -> 0'
+	]);
 	assert.deepEqual(ratchet.compare({}, {}), { rises: [], falls: [] });
 	assert.deepEqual(ratchet.shrink(current, baseline), {
 		up: { x: 1 },
@@ -173,7 +178,7 @@ try {
 		process.exitCode = 0;
 		return { code, text: out.join('\n') };
 	};
-	const one = plant('one.txt', 'xx y');
+	const one = plant('one.txt', 'y xx');
 	const two = plant('two.txt', 'x');
 	tracked = [two, one];
 	const stored = () => JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
@@ -211,7 +216,7 @@ try {
 	assert.throws(() => run(['--init']), /exists; use --shrink/);
 	assert.deepEqual(run([]), {
 		code: 0,
-		text: 'planted: ok {"files":2,"total":4,"x":3,"y":1}'
+		text: 'planted: ok {"files":2,"total":4,"y":1,"x":3}'
 	});
 
 	plant('two.txt', 'x yy');
@@ -248,6 +253,18 @@ try {
 	assert.deepEqual(stored().files, { [one]: counts[0][1] });
 	assert.equal(run([]).code, 0);
 
+	// Moved into two files, the same count is no rise in total.
+	write({ [two]: { x: 1 }, [one]: { x: 5, y: 1 } });
+	result = run(['--totals']);
+	assert.deepEqual([result.code, result.text.startsWith('planted: totals ok')], [0, true]);
+	plant('two.txt', 'x');
+	write({ [one]: { x: 3, y: 1 } });
+	assert.equal(run(['--totals']).code, 0, 'more files hold no more');
+	write({ [two]: { x: 1 }, [one]: { x: 5, y: 1 } });
+	run(['--shrink']);
+	assert.deepEqual(Object.keys(stored().files), [one, two]);
+	plant('two.txt', 'none');
+
 	// A scoped check reads and compares the changed files only.
 	const scope = path.join(folder, 'scope');
 	fs.writeFileSync(scope, `${two}\0`);
@@ -258,6 +275,8 @@ try {
 	assert.ok(result.text.startsWith('planted: scoped to the 1 changed file(s).'));
 	plant('two.txt', 'x');
 	assert.equal(run([]).code, 1, 'a changed file is still compared');
+	write({ [two]: { x: 5 } });
+	assert.match(run([]).text, /1 count\(s\) fell/);
 	for (const flag of ['--report', '--totals', '--shrink'])
 		assert.ok(!run([flag]).text.includes('scoped'), `${flag} describes the whole tree`);
 	fs.rmSync(baselineFile);

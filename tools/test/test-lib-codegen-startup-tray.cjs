@@ -17,6 +17,9 @@
 
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 const tray = require('../lib/codegen-startup-tray.cjs');
 
@@ -43,7 +46,7 @@ const policy = () => ({
 	captions: { fallback_locale: 'en' }
 });
 const [placeholder, product] = Object.entries(products.textPlaceholders())[0];
-const codes = ['en', ...'abcdefghijklmnopqrst'.split('').map((letter) => `z${letter}`)];
+const codes = [...'abcdefghijklmnopqrst'.split('').map((letter) => `z${letter}`), 'en'];
 const locales = () =>
 	Object.fromEntries(
 		codes.map((code) => [
@@ -61,6 +64,9 @@ const text = tray.render(menu(), policy(), locales());
 assert.equal(text[0], '\ufeff');
 const lines = text.slice(1).split('\n');
 assert.equal(lines.at(-1), '');
+assert.ok(lines.includes('#Requires AutoHotkey v2.0'));
+assert.ok(fs.statSync(path.join(REPO_ROOT, tray.SOURCE)).isFile());
+assert.ok(fs.statSync(path.join(REPO_ROOT, tray.OUTPUT)).isFile());
 const start = lines.indexOf('SharedStartupTrayProjection(Locale) {');
 assert.ok(lines.slice(0, start).every((line) => line === '' || /^[;#]/.test(line)));
 assert.deepEqual(lines.slice(start + 1, start + 5), [
@@ -157,6 +163,14 @@ for (const [name, change] of Object.entries({
 		p.locales['z-a'] = p.locales.za;
 		delete p.locales.za;
 	},
+	'a language of three letters': (p) => {
+		p.locales.zab = p.locales.za;
+		delete p.locales.za;
+	},
+	'a language after a sign': (p) => {
+		p.locales['-za'] = p.locales.za;
+		delete p.locales.za;
+	},
 	'a language in capitals': (p) => {
 		p.locales.ZA = p.locales.za;
 		delete p.locales.za;
@@ -200,6 +214,9 @@ assert.throws(
 	REFUSED,
 	'a title runs nothing'
 );
+
+const twice = { section: 'head', id: 'title' };
+assert.throws(() => tray.resolveRows(menu(), { rows: [twice, twice] }, 'label'), REFUSED);
 
 const rows = (...commands) => commands.map((name) => ({ command: name }));
 assert.doesNotThrow(() => tray.validateCommandCapabilities(rows('quit', 'suspend', 'reload')));
