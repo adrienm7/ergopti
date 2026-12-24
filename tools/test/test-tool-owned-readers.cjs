@@ -115,6 +115,11 @@ function host(interpreters) {
 		'/m'
 	);
 }
+assert.throws(
+	() => pythonExecutable({ PYTHON: '/no/such/python' }),
+	{ message: 'Configured PYTHON does not provide CPython 3.8 or later.' },
+	'without a planted host, the real one answers'
+);
 const UNUSABLE = {
 	'a failed probe': { status: 1, stdout: JSON.stringify({ executable: '/usr/python3' }) },
 	'a killed probe': { ...answers('/usr/python3'), error: new Error('ETIMEDOUT') },
@@ -260,6 +265,11 @@ assert.equal(commands.commandConstantId('.lua', 'COMMAND', 'no such name'), unde
 	assert.deepEqual(parsed, [['reads menu_a', '.lua']], 'one source is parsed once');
 	assert.equal(readerOf('.ahk')('reads menu_a').matches('menu_a'), '.ahk menu_a');
 	assert.equal(parsed.length, 2, 'each language reads it apart');
+	const other = 'x'.repeat(100000);
+	lua(other).matches('menu_a');
+	lua('reads menu_a').matches('menu_a');
+	lua(other).matches('menu_a');
+	assert.equal(parsed.length, 3, 'a whole driver fits the memory of the readers');
 }
 
 console.log('tool readers: ok');
