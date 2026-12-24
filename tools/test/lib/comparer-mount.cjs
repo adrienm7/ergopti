@@ -27,6 +27,7 @@ const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 const { fillCatalogue } = require('../../lib/products.cjs');
 const dom = require('./comparer-dom.cjs');
+const { define, installGlobals } = require('./comparer-globals.cjs');
 
 const PAGE_DIR = shared('ui', 'layout_analysis');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
@@ -95,9 +96,6 @@ function locationOf(search, hash) {
 	};
 }
 
-const define = (name, value) =>
-	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
-
 const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
 
 /** The strings of a locale, the product names filled. */
@@ -121,118 +119,6 @@ function run(file) {
 let loaded = false;
 // What the current page holds; replaced by each mount.
 let current = null;
-
-/** Sets the globals a browser gives a page. */
-function installGlobals() {
-	define('window', globalThis);
-	define('self', globalThis);
-	define('top', globalThis);
-	define('parent', globalThis);
-	const target = new dom.EventTarget();
-	define('windowTarget', target);
-	for (const method of ['addEventListener', 'removeEventListener', 'dispatchEvent'])
-		define(method, (...args) => target[method](...args));
-	define('invoke', (...args) => target.invoke(...args));
-	// Node's own channel builds its events on the global Event replaced below.
-	define(
-		'MessageChannel',
-		class {
-			constructor() {
-				const port1 = { onmessage: null, closed: false, close: () => (port1.closed = true) };
-				this.port1 = port1;
-				this.port2 = {
-					close() {},
-					postMessage: (data) =>
-						setImmediate(() => {
-							if (!port1.closed && port1.onmessage) port1.onmessage({ data });
-						})
-				};
-			}
-		}
-	);
-	define('Event', dom.Event);
-	define('CustomEvent', dom.CustomEvent);
-	define('Node', dom.Element);
-	define('Element', dom.Element);
-	define('HTMLElement', dom.Element);
-	define('CSS', {
-		escape: (value) => String(value).replace(/[^\w\-\u0080-\uffff]/g, (c) => `\\${c}`)
-	});
-	define('getComputedStyle', (element) => element.style);
-	define('matchMedia', (query) => ({
-		matches: Boolean(current && current.media.has(query)),
-		media: query,
-		addEventListener() {},
-		removeEventListener() {},
-		addListener() {},
-		removeListener() {}
-	}));
-	define('requestAnimationFrame', (callback) => setImmediate(() => callback(performance.now())));
-	define('cancelAnimationFrame', (id) => clearImmediate(id));
-	define('requestIdleCallback', (callback) =>
-		setImmediate(() => callback({ didTimeout: false, timeRemaining: () => 50 }))
-	);
-	define('scrollTo', () => {});
-	define('scrollBy', () => {});
-	define('scrollX', 0);
-	define('scrollY', 0);
-	define('innerWidth', 1280);
-	define('innerHeight', 800);
-	define('devicePixelRatio', 1);
-	define('confirm', (message) => {
-		current.confirms.push(message);
-		return current.confirmAnswer;
-	});
-	define('alert', (message) => current.alerts.push(message));
-	define('postMessage', (message, origin) => current.posted.push({ message, origin }));
-	// The observers report what a test hands them: nothing is laid out here.
-	const observer = (kind) =>
-		class {
-			constructor(callback) {
-				this.callback = callback;
-				this.targets = new Set();
-				current.observers.push({ kind, observer: this });
-			}
-			observe(element) {
-				this.targets.add(element);
-			}
-			unobserve(element) {
-				this.targets.delete(element);
-			}
-			disconnect() {
-				this.targets.clear();
-			}
-			takeRecords() {
-				return [];
-			}
-		};
-	for (const kind of ['ResizeObserver', 'IntersectionObserver', 'MutationObserver'])
-		define(kind, observer(kind));
-	define(
-		'DOMParser',
-		class {
-			parseFromString(text) {
-				const document = new dom.Document();
-				document.body.append(...dom.parse(document, String(text)));
-				document.documentElement = document.body.firstElementChild || document.documentElement;
-				return document;
-			}
-		}
-	);
-	define(
-		'XMLSerializer',
-		class {
-			serializeToString(node) {
-				return dom.serialize(node);
-			}
-		}
-	);
-	URL.createObjectURL = (blob) => {
-		current.blobs.push(blob);
-		return `blob:test/${current.blobs.length}`;
-	};
-	URL.revokeObjectURL = (url) => current.revoked.push(url);
-}
 
 /** A script the page adds to its head (a built-in corpus) runs, then loads. */
 function loadScript(node) {
@@ -355,7 +241,7 @@ function someLayouts(count) {
  */
 async function mount(options = {}) {
 	const first = !loaded;
-	if (first) installGlobals();
+	if (first) installGlobals(() => current);
 	const page = newPage(options);
 	define('_i18n_strings', strings(options.locale || 'en'));
 	loadShared();
