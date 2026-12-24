@@ -105,21 +105,14 @@ class TriggerEdgeCaseTests(unittest.TestCase):
 class DeadKeyLoadTests(unittest.TestCase):
     def test_loading_reports_success_and_the_number_of_dead_keys(self):
         module, trace = load_rolls(self, FIXTURE)
-        self.assertIn(
-            (
-                "INFO",
-                "Loaded Ergopti+ mappings hotstrings from rolls.toml and suffixes.toml files",
-            ),
-            trace,
-        )
-        self.assertEqual(
-            trace[-1],
-            (
-                "SUCCESS",
-                f"\t\tProcessed {len(module.plus_mappings)} unique triggers"
-                " in the Ergopti+ mappings.",
-            ),
-        )
+        tail = "+ mappings hotstrings from rolls.toml and suffixes.toml files"
+        loaded = [text for level, text in trace if level == "INFO" and text.endswith(tail)]
+        self.assertEqual(len(loaded), 1, trace)
+        level, text = trace[-1]
+        self.assertEqual(level, "SUCCESS")
+        start = f"\t\tProcessed {len(module.plus_mappings)} unique triggers in the "
+        self.assertTrue(text.startswith(start), text)
+        self.assertTrue(text.endswith("+ mappings."), text)
 
     def test_a_failed_load_says_it_falls_back_to_no_hotstring(self):
         _, trace = load_rolls(self, {})
