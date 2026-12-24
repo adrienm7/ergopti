@@ -199,6 +199,17 @@ async function removal({ page, seen }) {
 	assert.ok(seen.ids.includes('user_one'));
 	assert.ok(imported(page).some(([id]) => id === 'user_one'));
 	assert.ok(page.saved().selected.includes('user_one'));
+	// The removal let go of its place in detail: « Undo » does not put it back there.
+	assert.notEqual(page.$('la-frame-main').value, 'user_one');
+}
+
+/** The layout compared with is let go by its removal. */
+async function removedComparison({ page }) {
+	await page.choose('la-frame-comp', 'user_two_copy');
+	assert.equal(page.$('la-frame-comp').value, 'user_two_copy');
+	await press(page, 'user_two_copy', 'remove');
+	await page.press(status(page).querySelector('button'));
+	assert.notEqual(page.$('la-frame-comp').value, 'user_two_copy');
 }
 
 /** What « Undo » brings back, and what stays free after a removal. */
@@ -236,7 +247,15 @@ async function inBrowser() {
 	});
 	const caught = catchErrors();
 	const context = { page, seen: ranking(page) };
-	for (const step of [actionsShape, renameForm, renaming, copies, removal, afterRemoval])
+	for (const step of [
+		actionsShape,
+		renameForm,
+		renaming,
+		copies,
+		removal,
+		removedComparison,
+		afterRemoval
+	])
 		await step(context);
 	assert.deepEqual(caught.errors, []);
 	caught.restore();

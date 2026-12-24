@@ -5,7 +5,7 @@
  * MODULE: The Texts the Comparer Types
  * DESCRIPTION:
  * The pasted text's tables, the two texts of « My typing » and a text typed
- * with the Ergopti+ shortcuts.
+ * with the drivers’ shortcuts.
  * ==============================================================================
  */
 
@@ -84,7 +84,7 @@ async function textModes() {
 	assert.deepEqual(status(), ['1', total(sample.tables)], 'one text everywhere else');
 }
 
-/** Typed with the Ergopti+ shortcuts: the host's hotstrings, the report. */
+/** Typed with the drivers’ shortcuts: the host's hotstrings, the report. */
 async function shortcuts() {
 	const E = read('LAYOUT_ANALYSIS');
 	const text = 'bonjour bonjour bonjour le monde';

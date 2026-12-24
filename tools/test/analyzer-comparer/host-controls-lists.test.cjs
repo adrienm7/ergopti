@@ -12,7 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { open, tr, watch, names, item, input, tick } = require('./host-helpers.cjs');
+const { own, open, tr, watch, names, item, input, tick } = require('./host-helpers.cjs');
 
 const ticked = (page) =>
 	page
@@ -32,17 +32,17 @@ async function layoutList() {
 	const page = await open({ saved: { selected: ['ergol'] } });
 	const seen = watch(page);
 	const all = names(page);
-	await input(page, 'la-filter', 'ergopti');
-	assert.deepEqual(names(page), ['Ergopti', 'Ergopti ANSI']);
+	await input(page, 'la-filter', own.name.toLowerCase());
+	assert.deepEqual(names(page), [own.name, own.ansiName]);
 
 	// « Select » and « Deselect all shown » follow the search.
 	await page.press('la-all');
-	assert.deepEqual(page.saved().selected.sort(), ['ergol', 'ergopti', 'ergopti_ansi']);
-	assert.deepEqual(ticked(page), ['Ergopti', 'Ergopti ANSI']);
+	assert.deepEqual(page.saved().selected.sort(), ['ergol', own.id, own.ansiId]);
+	assert.deepEqual(ticked(page), [own.name, own.ansiName]);
 	assert.equal(seen.results.length, 3);
 	await input(page, 'la-filter', 'ergo-l');
 	await page.press('la-none');
-	assert.deepEqual(page.saved().selected.sort(), ['ergopti', 'ergopti_ansi']);
+	assert.deepEqual(page.saved().selected.sort(), [own.id, own.ansiId]);
 	assert.equal(seen.results.length, 2);
 	assert.deepEqual(ticked(page), []);
 
@@ -78,7 +78,7 @@ async function layoutList() {
 }
 
 async function tableControls() {
-	const page = await open({ saved: { selected: ['bepo', 'ergol', 'ergopti', 'qwerty'] } });
+	const page = await open({ saved: { selected: ['bepo', 'ergol', own.id, 'qwerty'] } });
 	await page.openView('table');
 	const seen = watch(page);
 	const count = () => page.text('la-table-count');
@@ -92,7 +92,7 @@ async function tableControls() {
 	await input(page, 'la-row-name', '');
 
 	const mark = (id) => seen.results.find((r) => r.layout.id === id).score.mark;
-	const middle = (mark('qwerty') + Math.max(mark('ergopti'), mark('ergol'))) / 2;
+	const middle = (mark('qwerty') + Math.max(mark(own.id), mark('ergol'))) / 2;
 	const above = seen.results.filter((r) => r.score.mark >= middle).length;
 	await input(page, 'la-row-min', String(middle));
 	assert.equal(page.saved().table.min, middle);
@@ -132,16 +132,16 @@ async function tableControls() {
 		await page.choose(select, before);
 		assert.equal(page.saved().table[key], before, id);
 	}
-	await page.choose('la-row-family', 'ergopti');
+	await page.choose('la-row-family', own.id);
 	assert.equal(count(), shown(1));
 }
 
 async function tableView() {
-	const page = await open({ saved: { selected: ['bepo', 'ergol', 'ergopti', 'qwerty'] } });
+	const page = await open({ saved: { selected: ['bepo', 'ergol', own.id, 'qwerty'] } });
 	await page.openView('table');
 	const count = () => page.text('la-table-count');
 	const shown = (n) => tr('layout_analysis.table.count', { shown: n, total: 4 });
-	await page.choose('la-row-family', 'ergopti');
+	await page.choose('la-row-family', own.id);
 
 	const absolute = page.$('la-table').textContent;
 	await tick(page, 'la-table-relative', true);
@@ -158,7 +158,7 @@ async function tableView() {
 	await page.press('la-table-csv');
 	assert.equal(page.blobs.length, 1);
 	const csv = await page.blobs[0].text();
-	assert.ok(csv.includes('Ergopti'), 'the CSV holds the rows');
+	assert.ok(csv.includes(own.name), 'the CSV holds the rows');
 
 	// « Reset » clears the filters and keeps the view: folding and pins.
 	await input(page, 'la-row-name', 'x');
@@ -174,6 +174,8 @@ async function tableView() {
 }
 
 async function main() {
+	// The first mount names the layouts the scenarios speak of.
+	await open();
 	await layoutList();
 	await tableControls();
 	await tableView();

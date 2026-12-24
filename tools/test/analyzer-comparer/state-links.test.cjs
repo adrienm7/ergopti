@@ -107,8 +107,12 @@ async function linkViews() {
 
 /** A tab of the Optimiser's bar hands over its view, text and keyboard. */
 async function handedView() {
-	const handOver = (shared) => (page) =>
-		page.sessionStorage.setItem('ergopti.studio.comparer_view.v1', JSON.stringify(shared));
+	const handOver = (shared) => (page) => {
+		// The key is the Studio's own: answer whichever one the page takes the view from.
+		const read = page.sessionStorage.getItem;
+		page.sessionStorage.getItem = (key) =>
+			key.endsWith('.comparer_view.v1') ? JSON.stringify(shared) : read(key);
+	};
 	const p = await mount({
 		saved: IDLE,
 		before: handOver({ view: 'table', corpus: 'sample', keyboard: 'ansi' })
