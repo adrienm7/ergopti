@@ -1052,6 +1052,7 @@ local MODULES = {
 	"tests.unit.diagnostics.engine.control.test_field_todo_coverage",
 	"tests.unit.diagnostics.engine.field_check.test_values_translated",
 	"tests.unit.diagnostics.ui.test_report_shortcut",
+	"tests.unit.diagnostics.engine.field_run.test_field_run_broken_declaration",
 }
 -- The network checks count what the logger reports: they run before any module that
 -- may already have reported the same failure.
