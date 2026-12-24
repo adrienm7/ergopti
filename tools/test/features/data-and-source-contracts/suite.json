@@ -1363,6 +1363,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-key-use.cjs"],
 			"repro": "npm run test:key-use"
+		},
+		{
+			"id": "format-versions",
+			"ordinal": 989,
+			"name": "every data format of the packages has a version, and a change that breaks its readers has the next one with a written migration",
+			"cmd": "node",
+			"args": ["tools/test/test-format-versions.cjs"],
+			"repro": "npm run test:format-versions"
 		}
 	]
 }

@@ -534,6 +534,8 @@
 		"lint:commit-scopes": "node ./tools/lint/check-commit-scopes.cjs",
 		"new:driver": "node ./tools/codegen/new-driver.js",
 		"new:module": "node ./tools/maintainer/new-module.cjs",
+		"test:format-versions": "node ./tools/test/test-format-versions.cjs",
+		"formats:record": "node ./tools/test/test-format-versions.cjs --record",
 		"test:deprecations": "node ./tools/test/test-deprecations.cjs",
 		"test:shared-config": "node ./tools/test/test-shared-config.cjs",
 		"test:module-graph": "node ./tools/test/test-module-graph.cjs",

@@ -617,8 +617,8 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
         configuration and the VS Code and Zed conventional-commit scope lists, so editors offer a dropdown.
   - [ ] 3. A controlled public API: published types (TypeScript or typed JSDoc) and breaking-change detection that
        forces a major bump.
-  - [ ] 4. Versioned formats (the Ergopti source format, the metrics journal, the catalogs) with written evolution and
-       migration rules.
+  - [ ] 4. Versioned formats: the Ergopti source format and the catalogs are registered in `manifest/formats.json`, with
+       written rules ([Change a data format](docs/howto/change-a-format.md)) and a gate. Left: the metrics journal.
   - [ ] 8. A generated documentation site (ergopti.fr/docs) built from the module READMEs and how-tos.
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the

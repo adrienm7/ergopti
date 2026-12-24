@@ -1,0 +1,544 @@
+{
+	"_comment": "The register of versioned formats: every data format a package ships or a user keeps, with its version. `field` names the field the files carry it in; the others are versioned here alone. `user_kept` marks a format people save and exchange. `data_keys` lists the paths of its tables keyed by data (a language, an id), \"\" for the file itself. A change that breaks a reader needs the next version and its migration (docs/howto/change-a-format.md); test-format-versions.cjs checks it against the shapes in format-shapes.json.",
+	"schema": 1,
+	"formats": [
+		{
+			"id": "actions-actions",
+			"files": ["{actions.catalog}/common/actions.toml"],
+			"version": 1,
+			"data_keys": ["ax_actions", "sg_actions"]
+		},
+		{
+			"id": "actions-brightness",
+			"files": ["{actions.catalog}/common/brightness.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
+			"id": "actions-modifier-chords",
+			"files": ["{actions.catalog}/common/modifier_chords.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "actions-program-providers",
+			"files": ["{actions.catalog}/common/program_providers.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
+			"id": "actions-script-chords",
+			"files": ["{actions.catalog}/common/script_chords.json"],
+			"version": 1
+		},
+		{
+			"id": "actions-send-keys",
+			"files": ["{actions.catalog}/common/send_keys.json"],
+			"version": 1
+		},
+		{
+			"id": "actions-slot-roles",
+			"files": ["{actions.catalog}/common/slot_roles.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "actions-tap-keys",
+			"files": ["{actions.catalog}/common/tap_keys.json"],
+			"version": 1
+		},
+		{
+			"id": "actions-terminal-chords",
+			"files": ["{actions.catalog}/common/terminal_chords.toml"],
+			"version": 1
+		},
+		{
+			"id": "ai-agent",
+			"files": ["{ai.package}/catalog/common/agent.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-api-providers",
+			"files": ["{ai.package}/catalog/common/api_providers.json"],
+			"version": 1,
+			"data_keys": ["providers"]
+		},
+		{
+			"id": "ai-backends",
+			"files": ["{ai.package}/catalog/common/backends.json"],
+			"version": 1,
+			"data_keys": ["backends"]
+		},
+		{
+			"id": "ai-benchmark",
+			"files": ["{ai.package}/catalog/common/benchmark.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-defaults",
+			"files": ["{ai.package}/catalog/common/defaults.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-inference",
+			"files": ["{ai.package}/catalog/common/inference.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-legacy-ids",
+			"files": ["{ai.package}/catalog/common/legacy_ids.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-live",
+			"files": ["{ai.package}/catalog/common/live.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-local-servers",
+			"files": ["{ai.package}/catalog/common/local_servers.json"],
+			"version": 1,
+			"data_keys": ["servers"]
+		},
+		{
+			"id": "ai-managed-ollama-bootstrap",
+			"files": ["{ai.package}/catalog/common/managed_ollama_bootstrap.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "ai-managed-ollama-environment",
+			"files": ["{ai.package}/catalog/common/managed_ollama_environment.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "ai-managed-ollama-runtime",
+			"files": ["{ai.package}/catalog/common/managed_ollama_runtime.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "ai-managed-python-release",
+			"files": ["{ai.package}/catalog/common/managed_python_release.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "ai-menu-persistence-contract",
+			"files": ["{ai.package}/catalog/common/menu_persistence_contract.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-mlx-server",
+			"files": ["{ai.package}/catalog/common/mlx_server.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-models",
+			"files": ["{ai.package}/catalog/common/models.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-models-v0",
+			"files": ["{ai.package}/catalog/common/models_v0.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-mtplx-runtime",
+			"files": ["{ai.package}/catalog/common/mtplx_runtime.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-ollama-install-errors",
+			"files": ["{ai.package}/catalog/common/ollama_install_errors.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "ai-ollama-pull-errors",
+			"files": ["{ai.package}/catalog/common/ollama_pull_errors.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "ai-ollama-release",
+			"files": ["{ai.package}/catalog/common/ollama_release.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "ai-parser-limits",
+			"files": ["{ai.package}/catalog/common/parser_limits.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-profiles",
+			"files": ["{ai.package}/catalog/common/profiles.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-thinking-off",
+			"files": ["{ai.package}/catalog/common/thinking_off.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-translate",
+			"files": ["{ai.package}/catalog/common/translate.json"],
+			"version": 1
+		},
+		{
+			"id": "ai-vision",
+			"files": ["{ai.package}/catalog/common/vision.json"],
+			"version": 1
+		},
+		{
+			"id": "analyzer-analyser-models",
+			"files": ["{analyzer}/catalog/common/analyser_models.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["analysers"]
+		},
+		{
+			"id": "analyzer-analysis-model",
+			"files": ["{analyzer}/catalog/common/analysis_model.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["shortcut_letters"]
+		},
+		{
+			"id": "analyzer-board-geometries",
+			"files": ["{analyzer}/catalog/common/board_geometries.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["boards"]
+		},
+		{
+			"id": "analyzer-corpora",
+			"files": ["{analyzer}/catalog/common/corpora.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "analyzer-keycraft-reference",
+			"files": ["{analyzer}/catalog/common/keycraft_reference.json"],
+			"version": 1
+		},
+		{
+			"id": "analyzer-layout-credits",
+			"files": ["{analyzer}/catalog/common/layout_credits.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["credits"]
+		},
+		{
+			"id": "analyzer-layout-library",
+			"files": ["{analyzer}/catalog/common/layout_library.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["sources"]
+		},
+		{
+			"id": "analyzer-score-weights",
+			"files": ["{analyzer}/catalog/common/score_weights.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["floors", "weights"]
+		},
+		{
+			"id": "analyzer-sources",
+			"files": ["{analyzer}/catalog/common/sources.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "apps-app-cloner-families",
+			"files": ["{apps.package}/catalog/common/app_cloner/families.json"],
+			"version": 1,
+			"data_keys": [""]
+		},
+		{
+			"id": "apps-encryptor-format",
+			"files": ["{apps.package}/catalog/common/encryptor/format.json"],
+			"version": 2,
+			"field": "version"
+		},
+		{
+			"id": "apps-linux-app-identities",
+			"files": ["{apps.package}/catalog/common/linux_app_identities.json"],
+			"version": 1
+		},
+		{
+			"id": "apps-secure-apps",
+			"files": ["{apps.package}/catalog/common/secure_apps.json"],
+			"version": 1
+		},
+		{
+			"id": "corpus-count-table-sources",
+			"files": ["{corpus.common}/count_table_sources.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "corpus-frequency",
+			"files": ["{corpus.languages}/**/frequency/**"],
+			"version": 1
+		},
+		{
+			"id": "corpus-register",
+			"files": ["{corpus.common}/register.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "corpus-text-sources",
+			"files": ["{corpus.common}/text_sources.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "dictionary-constants",
+			"files": ["{dictionary.package}/catalog/common/constants.toml"],
+			"version": 1
+		},
+		{
+			"id": "dictionary-dictionaries-sources",
+			"files": ["{dictionary.package}/catalog/common/dictionaries/sources.json"],
+			"version": 1
+		},
+		{
+			"id": "dictionary-excluded-apps",
+			"files": ["{dictionary.package}/catalog/common/excluded_apps.json"],
+			"version": 1
+		},
+		{
+			"id": "emulator-languages-english-demo",
+			"files": ["{packages}/features/emulator/catalog/languages/english/demo.json"],
+			"version": 1,
+			"data_keys": ["labels"]
+		},
+		{
+			"id": "hotstring-sections",
+			"files": [
+				"{hotstrings.catalog}/languages/*/*.toml",
+				"{hotstrings.catalog}/common/catalogue/autocorrection.toml",
+				"{hotstrings.catalog}/common/catalogue/magickey.toml",
+				"{layouts}/catalog/common/*/hotstrings/*.toml"
+			],
+			"version": 1,
+			"data_keys": [
+				"",
+				"*[]",
+				"_meta.description",
+				"_meta.sections",
+				"_meta.sections.*",
+				"_meta.section_delays"
+			]
+		},
+		{
+			"id": "hotstrings-autocorrection-common-autocorrection-migration",
+			"files": ["{hotstrings.catalog}/common/autocorrection/common_autocorrection_migration.toml"],
+			"version": 1
+		},
+		{
+			"id": "hotstrings-autocorrection-common-autocorrection-sections",
+			"files": ["{hotstrings.catalog}/common/autocorrection/common_autocorrection_sections.json"],
+			"version": 2,
+			"field": "schema_version"
+		},
+		{
+			"id": "hotstrings-catalogue-collision-allowlist",
+			"files": ["{hotstrings.catalog}/common/catalogue/collision_allowlist.json"],
+			"version": 1
+		},
+		{
+			"id": "hotstrings-catalogue-defaults",
+			"files": ["{hotstrings.catalog}/common/catalogue/defaults.toml"],
+			"version": 1
+		},
+		{
+			"id": "hotstrings-catalogue-index",
+			"files": ["{hotstrings.catalog}/common/catalogue/_index.toml"],
+			"version": 1
+		},
+		{
+			"id": "hotstrings-catalogue-personal-files",
+			"files": ["{hotstrings.catalog}/common/catalogue/personal_files.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
+			"id": "hotstrings-catalogue-priority",
+			"files": ["{hotstrings.catalog}/common/catalogue/priority.json"],
+			"version": 1
+		},
+		{
+			"id": "hotstrings-function-words",
+			"files": ["{hotstrings.catalog}/common/function_words.json"],
+			"version": 1
+		},
+		{
+			"id": "hotstrings-import-sources",
+			"files": ["{hotstrings.catalog}/common/import_sources.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
+			"id": "hotstrings-insertion-policy",
+			"files": ["{hotstrings.catalog}/common/insertion_policy.json"],
+			"version": 1,
+			"field": "schema"
+		},
+		{
+			"id": "hotstrings-magic-key",
+			"files": ["{hotstrings.catalog}/common/magic_key.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "hotstrings-personal-info-defaults",
+			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
+			"version": 1,
+			"data_keys": [""]
+		},
+		{
+			"id": "hotstrings-personal-info-fields",
+			"files": ["{hotstrings.catalog}/common/personal_info/fields.toml"],
+			"version": 1,
+			"data_keys": ["fields"]
+		},
+		{
+			"id": "hotstrings-studio-hotstrings",
+			"files": ["{hotstrings.catalog}/common/studio_hotstrings.json"],
+			"version": 1
+		},
+		{
+			"id": "hotstrings-template-variables",
+			"files": ["{hotstrings.catalog}/common/template_variables.json"],
+			"version": 1,
+			"field": "version",
+			"data_keys": ["key_aliases", "locales", "modifiers", "slug_fold"]
+		},
+		{
+			"id": "hotstrings-typography",
+			"files": ["{hotstrings.catalog}/common/typography.json"],
+			"version": 1,
+			"field": "schema",
+			"data_keys": ["languages"]
+		},
+		{
+			"id": "i18n-locale-names",
+			"files": ["{packages}/services/i18n/catalog/common/locale_names.json"],
+			"version": 1,
+			"data_keys": ["locales"]
+		},
+		{
+			"id": "i18n-locale-order",
+			"files": ["{packages}/services/i18n/catalog/common/locale_order.json"],
+			"version": 1
+		},
+		{
+			"id": "layout-extension-manifest",
+			"files": ["{layouts}/catalog/common/*/manifest.toml"],
+			"version": 1,
+			"data_keys": ["extension.hotstring_bindings"]
+		},
+		{
+			"id": "layout-meta",
+			"files": ["{layouts}/catalog/common/*/meta.toml"],
+			"version": 1
+		},
+		{
+			"id": "layout-source",
+			"files": ["{layouts}/catalog/common/*/sources/*.toml"],
+			"version": 1,
+			"field": "version",
+			"data_keys": ["windows.key_names"],
+			"user_kept": true
+		},
+		{
+			"id": "layouts-index",
+			"files": ["{layouts}/catalog/common/index.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "metrics-hotstring-families",
+			"files": ["{metrics}/catalog/common/hotstring_families.json"],
+			"version": 1
+		},
+		{
+			"id": "metrics-keystats-roi-lowercase",
+			"files": ["{metrics}/catalog/common/keystats_roi_lowercase.json"],
+			"version": 1
+		},
+		{
+			"id": "metrics-keystats-tokens",
+			"files": ["{metrics}/catalog/common/keystats_tokens.json"],
+			"version": 2,
+			"field": "version"
+		},
+		{
+			"id": "metrics-ledger-rows",
+			"files": ["{metrics}/catalog/common/ledger_rows.json"],
+			"version": 2,
+			"field": "format_version"
+		},
+		{
+			"id": "metrics-vault",
+			"files": ["{metrics}/catalog/common/vault.json"],
+			"version": 1
+		},
+		{
+			"id": "metrics-wpm-widget-constants",
+			"files": ["{metrics}/catalog/common/wpm_widget/constants.toml"],
+			"version": 1
+		},
+		{
+			"id": "updater-asset-signing",
+			"files": ["{updater.package}/catalog/common/asset_signing.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "updater-channels",
+			"files": ["{updater.package}/catalog/common/channels.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "updater-defaults",
+			"files": ["{updater.package}/catalog/common/defaults.json"],
+			"version": 1
+		},
+		{
+			"id": "updater-linux-appimage-recipient-libraries",
+			"files": ["{updater.package}/catalog/common/linux_appimage_recipient_libraries.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
+			"id": "updater-minimum-system",
+			"files": ["{updater.package}/catalog/common/minimum_system.json"],
+			"version": 1
+		},
+		{
+			"id": "updater-windows-release-toolchain",
+			"files": ["{updater.package}/catalog/common/windows_release_toolchain.json"],
+			"version": 1
+		}
+	],
+	"unversioned": [
+		{
+			"files": ["{layouts}/catalog/platforms/web/**"],
+			"reason": "Files of the Keyboard Layout Analyzer, in the format of that site."
+		},
+		{
+			"files": [
+				"{updater.package}/catalog/common/*_vectors.json",
+				"{hotstrings.catalog}/common/personal_info/preview_vectors.toml"
+			],
+			"reason": "Test vectors: only the tests of the same commit read them."
+		}
+	]
+}
