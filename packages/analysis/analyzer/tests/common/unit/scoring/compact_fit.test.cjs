@@ -108,6 +108,8 @@ check('the per-format weight is shared, custom weights do not stick', () => {
 	// a weighs 1, p 3, so 1.5 per format.
 	const custom = (WITHOUT_A + 1.5 * WITHOUT_S + 1.5 * WITHOUT_S_D) / 4;
 	near(metrics(ASDF, { formWeights: { a: 1, p: 3 } }).compact_fit, custom);
+	// Other weights again: a alone.
+	near(metrics(ASDF, { formWeights: { a: 1, p: 0 } }).compact_fit, WITHOUT_A);
 	near(metrics(ASDF).compact_fit, all);
 });
 

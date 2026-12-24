@@ -26,33 +26,12 @@
 
 const assert = require('node:assert/strict');
 const { loadAnalysis, createChecks } = require('../lib/layout_analysis_modules.cjs');
+const { assertNear, layoutOf } = require('../lib/analysis_measure_typist.cjs');
 
 const check = createChecks('measure: report');
 const { engine: E, data } = loadAnalysis();
 
-const TOLERANCE = 1e-9;
 const KEY_UNIT = 19.05;
-
-/** Asserts that a number is another one, to TOLERANCE. */
-function near(actual, expected, what) {
-	const gap = Math.abs(actual - expected);
-	assert.ok(
-		gap <= TOLERANCE * Math.max(1, Math.abs(expected)),
-		`${what}: ${actual} != ${expected}`
-	);
-}
-
-/**
- * A layout input.
- * @param {object} keys - Code → its base character or its four cells.
- * @param {object} [more] - Other fields of the input.
- */
-function layoutOf(keys, more = {}) {
-	const rows = {};
-	for (const [code, cells] of Object.entries(keys))
-		rows[code] = Array.isArray(cells) ? cells : [cells, null, null, null];
-	return { id: 'hand', rows, ...more };
-}
 
 // The home row and its neighbours on their usual keys.
 const HOME = layoutOf({
@@ -115,7 +94,7 @@ check('one pair has no trigram: only the SFB travel counts', () => {
 	const { metrics } = measure(HOME, 'ed');
 	assert.equal(metrics.sfb, 100);
 	assert.equal(metrics.sfs, 0);
-	near(metrics.sfb_distance, 100 * Math.hypot(0.25, 1) * KEY_UNIT, 'sfb_distance');
+	assertNear(metrics.sfb_distance, 100 * Math.hypot(0.25, 1) * KEY_UNIT, 'sfb_distance');
 });
 
 check('a skipgram without an SFB costs half its travel', () => {
@@ -124,7 +103,7 @@ check('a skipgram without an SFB costs half its travel', () => {
 	assert.equal(measure(HOME, 'eje').metrics.sfb_distance, 0);
 	const { metrics } = measure(HOME, 'ejd');
 	assert.equal(metrics.sfs, 100);
-	near(metrics.sfb_distance, 0.5 * 100 * Math.hypot(0.25, 1) * KEY_UNIT, 'sfb_distance');
+	assertNear(metrics.sfb_distance, 0.5 * 100 * Math.hypot(0.25, 1) * KEY_UNIT, 'sfb_distance');
 });
 
 // =================================
@@ -136,9 +115,9 @@ check('a run of two keys: the start comes from the bigram', () => {
 	// two keys long and weighs length_2 (1 by default, so 0 %).
 	const two = measure(HOME, 'as');
 	assert.deepEqual(two.parts.hand_run, { start: 1, carry: 0, keystrokes: 2 });
-	near(two.metrics.hand_run, 0, 'default');
+	assertNear(two.metrics.hand_run, 0, 'default');
 	const graded = measure(HOME, 'as', { grades: { hand_run: { length_2: 3 } } });
-	near(graded.metrics.hand_run, 100 * (3 - 1), 'length_2 of 3');
+	assertNear(graded.metrics.hand_run, 100 * (3 - 1), 'length_2 of 3');
 	// Two lines of one pair each: one of the two pairs stays on the hand.
 	const words = measure(HOME, 'aj\nas');
 	assert.deepEqual(words.parts.hand_run, { start: 0.5, carry: 0, keystrokes: 3 });
@@ -151,10 +130,14 @@ check('a text one hand types whole is one run as long as the text', () => {
 		const { metrics, parts } = measure(HOME, word);
 		assert.equal(parts.hand_run.carry, 1, word);
 		assert.equal(parts.hand_run.keystrokes, word.length, word);
-		near(metrics.hand_run, 100 * (multiplier - 1), word);
+		assertNear(metrics.hand_run, 100 * (multiplier - 1), word);
 	}
 	const steep = { hand_run: { growth: 10 } };
-	near(measure(HOME, 'asdfsadf', { grades: steep }).metrics.hand_run, 100 * (5 + 2 * 10 - 1), '8');
+	assertNear(
+		measure(HOME, 'asdfsadf', { grades: steep }).metrics.hand_run,
+		100 * (5 + 2 * 10 - 1),
+		'8'
+	);
 });
 
 check('the space ends a run', () => {
@@ -174,7 +157,7 @@ check('the keyboard is iso unless another is named', () => {
 	const ortho = measure(HOME, 'ed', { keyboard: 'ortho' });
 	assert.equal(ortho.keyboard, 'ortho');
 	// Without the row stagger, E is right above D.
-	near(ortho.metrics.sfb_distance, 100 * KEY_UNIT, 'ortho');
+	assertNear(ortho.metrics.sfb_distance, 100 * KEY_UNIT, 'ortho');
 	assert.throws(() => measure(HOME, 'ed', { keyboard: 'none' }), {
 		message: 'layout_analysis: unknown keyboard none'
 	});
@@ -195,7 +178,7 @@ check('the ideal load is the one given', () => {
 	const load = { lp: 10, lr: 10, lm: 10, li: 20, ri: 20, rm: 10, rr: 10, rp: 10 };
 	const result = measure(HOME, 'a', { idealLoad: load });
 	assert.deepEqual(result.idealLoad, load);
-	near(result.metrics.finger_imbalance, (100 - 10 + 90) / 2, 'finger_imbalance');
+	assertNear(result.metrics.finger_imbalance, (100 - 10 + 90) / 2, 'finger_imbalance');
 	assert.notEqual(result.idealLoad, load);
 	assert.deepEqual(measure(HOME, 'a').idealLoad, data.model.ideal_finger_load);
 });
@@ -204,8 +187,8 @@ check('compact_fit reads the format and the form factors given', () => {
 	// « 1 » on the number row: only a form factor with that row types it.
 	const digits = layoutOf({ KeyA: 'a', Digit1: '1', Numpad1: null });
 	const weights = { 40: 1, iso_60_to_100: 3, ansi_60_to_100: 0, '3x10': 0 };
-	near(measure(digits, 'a1', { formWeights: weights }).metrics.compact_fit, 87.5, 'weights');
-	near(
+	assertNear(measure(digits, 'a1', { formWeights: weights }).metrics.compact_fit, 87.5, 'weights');
+	assertNear(
 		measure(digits, 'a1', { format: '60', formWeights: weights }).metrics.compact_fit,
 		87.5,
 		'format'
@@ -221,13 +204,17 @@ check('the shortcuts given are measured', () => {
 	for (const code of Object.keys(table.ease)) table.ease[code] = 0;
 	table.ease.KeyA = 0.5;
 	// a: 6 × 0.5; k is on the right hand: 3 of 8.
-	near(measure(HOME, 'a', { shortcuts: table }).metrics.shortcut_left, (100 * 3) / 8, 'edited');
+	assertNear(
+		measure(HOME, 'a', { shortcuts: table }).metrics.shortcut_left,
+		(100 * 3) / 8,
+		'edited'
+	);
 	// The model's: Σ usefulness × ease of the letters typed on the left hand.
 	const { shortcut_letters: letters, shortcut_key_ease: ease } = data.model;
 	const got = [...'asdf'].map((c) => letters[c] * ease[`Key${c.toUpperCase()}`]);
 	const all = Object.values(letters).reduce((sum, n) => sum + n, 0);
 	const total = got.reduce((sum, n) => sum + n, 0) + letters.e * ease.KeyE;
-	near(measure(HOME, 'a').metrics.shortcut_left, (100 * total) / all, 'model');
+	assertNear(measure(HOME, 'a').metrics.shortcut_left, (100 * total) / all, 'model');
 });
 
 check('the typing mode is best or fixed', () => {
@@ -268,7 +255,10 @@ check('the result names the layout', () => {
 		url: 'https://example.org',
 		language: 'fr'
 	};
-	assert.deepEqual(measure(layoutOf({ KeyA: 'a' }, about), 'a').layout, { id: 'hand', ...about });
+	assert.deepEqual(measure(layoutOf({ KeyA: 'a' }, about), 'a').layout, {
+		id: 'made_up',
+		...about
+	});
 });
 
 check('missing keys and characters', () => {
@@ -365,9 +355,9 @@ check('typing.cost is the weights times the metrics of the path', () => {
 	const access = w.modifier_usage * count('A€') + w.altgr_usage * count('€');
 	const presses =
 		w.pinky_load * pinky + w.outer_column * count(']') - w.home_row * count('aAsfgjl');
-	near(typing.cost, lost + sum(penalties) - sum(rewards) + presses + access, 'cost');
+	assertNear(typing.cost, lost + sum(penalties) - sum(rewards) + presses + access, 'cost');
 	const dear = measure(layout, text, { weights: { altgr_usage: 50 } }).typing.cost;
-	near(dear - typing.cost, (50 - w.altgr_usage) * count('€'), 'the AltGr weight given');
+	assertNear(dear - typing.cost, (50 - w.altgr_usage) * count('€'), 'the AltGr weight given');
 });
 
 // ================================
@@ -386,9 +376,9 @@ check('a chord counts the characters it types', () => {
 		weights: { modifier_usage: 0, altgr_usage: 0 }
 	});
 	assert.equal(coverage.typed, 3);
-	near(metrics.modifier_usage, (100 * 2) / 3, 'modifier_usage');
-	near(metrics.altgr_usage, (100 * 2) / 3, 'altgr_usage');
-	near(typing.changed, (100 * 2) / 3, 'changed');
+	assertNear(metrics.modifier_usage, (100 * 2) / 3, 'modifier_usage');
+	assertNear(metrics.altgr_usage, (100 * 2) / 3, 'altgr_usage');
+	assertNear(typing.changed, (100 * 2) / 3, 'changed');
 	assert.deepEqual(typing.chords, { ou: 1 });
 	// a, F, ShiftRight and AltGr.
 	assert.equal(coverage.presses, 4);

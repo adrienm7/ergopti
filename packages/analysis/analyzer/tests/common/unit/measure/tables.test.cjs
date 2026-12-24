@@ -24,6 +24,7 @@
 
 const assert = require('node:assert/strict');
 const { loadAnalysis, createChecks } = require('../lib/layout_analysis_modules.cjs');
+const { assertNear, createRandom, layoutOf } = require('../lib/analysis_measure_typist.cjs');
 
 const check = createChecks('measure: tables');
 const { engine: E } = loadAnalysis();
@@ -77,11 +78,7 @@ check('a text of every kind of break', () => {
 });
 
 check('random texts, window by window', () => {
-	let state = 7;
-	const random = (limit) => {
-		state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
-		return Math.floor((state / 0x80000000) * limit);
-	};
+	const random = createRandom(7);
 	for (let i = 0; i < TEXTS; i++) {
 		let text = '';
 		for (let j = random(TEXT_LENGTH); j > 0; j--) text += ALPHABET[random(ALPHABET.length)];
@@ -267,11 +264,9 @@ check('the keystats refusals', () => {
 check('the shares do not depend on the size of the counts', () => {
 	// Nothing in a share depends on how often the corpus is repeated: whole
 	// counts, sums beyond the exact integers, and fractions must agree.
-	const rows = {};
-	for (const letter of 'asdfewrjkluioc')
-		rows[`Key${letter.toUpperCase()}`] = [letter, null, null, null];
-	rows.Space = [' ', null, null, null];
-	const layout = { id: 'sizes', rows };
+	const keys = { Space: ' ' };
+	for (const letter of 'asdfewrjkluioc') keys[`Key${letter.toUpperCase()}`] = letter;
+	const layout = layoutOf(keys);
 	const ngrams = E.ngramsFromText(
 		'the lads used a wide red wool sack\nfour jokes were said as we rowed'
 	);
@@ -286,10 +281,6 @@ check('the shares do not depend on the size of the counts', () => {
 	};
 	for (const factor of [2 ** 40, 2 ** 52, 1 / 3, 1e-9]) {
 		const result = bySize(factor);
-		for (const [id, value] of Object.entries(reference.metrics))
-			assert.ok(
-				Math.abs(result.metrics[id] - value) <= 1e-9 * Math.max(1, Math.abs(value)),
-				`${id} at ${factor}: ${result.metrics[id]} != ${value}`
-			);
+		assertNear(result.metrics, reference.metrics, `counts times ${factor}`);
 	}
 });

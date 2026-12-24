@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: The Board Each Layout Is Measured On
  * DESCRIPTION:
- * The « Thumb keys », « Optional keys » and « ErgoDox keys » rules of
- * layout-analysis.md, on layouts of a few keys:
+ * The documented « Thumb keys », « Optional keys » and « ErgoDox keys » rules of
+ * the layout analysis, on layouts of a few keys:
  * which keys a layout keeps, which of its characters it loses, and which of
  * its pairs are counted.
  *
@@ -26,21 +26,10 @@
 
 const assert = require('node:assert/strict');
 const { loadAnalysis, createChecks } = require('../lib/layout_analysis_modules.cjs');
+const { assertNear, layoutOf } = require('../lib/analysis_measure_typist.cjs');
 
 const check = createChecks('measure: boards');
 const { engine: E } = loadAnalysis();
-
-/**
- * A layout input.
- * @param {object} keys - Code → its base character or its four cells.
- * @param {object} [more] - Other fields of the input.
- */
-function layoutOf(keys, more = {}) {
-	const rows = {};
-	for (const [code, cells] of Object.entries(keys))
-		rows[code] = Array.isArray(cells) ? cells : [cells, null, null, null];
-	return { id: 'board', rows, ...more };
-}
 
 const measure = (layout, text, keyboard) => E.measure(layout, E.ngramsFromText(text), { keyboard });
 const EMPTY = [null, null, null, null];
@@ -58,6 +47,9 @@ check('the left thumb keeps the key it types its space on', () => {
 	assert.deepEqual(coverage.unsupportedChars, { e: 1 });
 	assert.equal(coverage.typed, 2);
 	assert.deepEqual(E.spareThumbKeys(layout, 'corne'), ['NonConvert']);
+	// A key with a character on every level is lost like one with a single.
+	const full = layoutOf({ KeyA: 'a', Space: ' ', NonConvert: ['e', 'E', 'é', 'É'] });
+	assert.deepEqual(measure(full, 'a', 'corne').coverage.missingKeys, ['NonConvert']);
 	// The space on any level counts, AltGr's too.
 	const deep = layoutOf({ KeyA: 'a', Space: ['é', null, ' ', null], NonConvert: 'e' });
 	assert.deepEqual(measure(deep, 'aé', 'corne').coverage.missingKeys, ['NonConvert']);
@@ -82,6 +74,10 @@ check('else it keeps the only one it types on', () => {
 	assert.deepEqual(coverage.missingKeys, []);
 	assert.equal(metrics.unsupported, 0);
 	assert.deepEqual(E.spareThumbKeys(layout, 'corne'), ['NonConvert']);
+	// The rest key may be absent from the layout as well as empty.
+	const absent = layoutOf({ KeyA: 'a', Convert: ' ', Space: 'i' });
+	assert.deepEqual(measure(absent, 'ai', 'corne').coverage.missingKeys, []);
+	assert.deepEqual(E.spareThumbKeys(absent, 'corne'), ['NonConvert']);
 	// Nothing on either: the rest key stays free for a character, Space is spare.
 	assert.deepEqual(E.spareThumbKeys(layoutOf({ KeyA: 'a' }), 'corne'), ['Space']);
 	// One left thumb key on the board: none is spare.
@@ -129,6 +125,9 @@ check('the outer 2-unit key is spare while the layout types nothing there', () =
 	assert.deepEqual(E.spareThumbKeys(both, 'ergodox'), []);
 	assert.equal(measure(both, 'fuf', 'ergodox').coverage.bigrams, 2);
 	assert.equal(measure(both, 'fef', 'ergodox').coverage.bigrams, 2);
+	// No space anywhere changes nothing to that.
+	const spaceless = layoutOf({ KeyF: 'f', NonConvert: 'e', Space: 'u' });
+	assert.equal(measure(spaceless, 'fuf', 'ergodox').coverage.bigrams, 2);
 	// A space on both: neither is in a pair.
 	const spaces = layoutOf({ KeyF: 'f', NonConvert: ' ', Space: [' ', 'U', null, null] });
 	assert.equal(measure(spaces, 'fUf', 'ergodox').coverage.bigrams, 0);
@@ -191,21 +190,29 @@ check('each layout has its own thumb keys, in any order of measure', () => {
 	assert.equal(E.keyboard('corne').index.has('NonConvert'), true);
 });
 
+check("a layout no thumb rule touches is measured on the keyboard's own board", () => {
+	const boardOf = (layout, keyboard) =>
+		E.keyNgrams(layout, E.ngramsFromText('j'), { keyboard }).board;
+	// A thumb key left empty is not one the layout loses.
+	const empty = layoutOf({ KeyJ: 'j', Space: EMPTY, NonConvert: 'e' });
+	assert.equal(boardOf(empty, 'corne'), E.keyboard('corne'));
+	// The space on a thumb key an ISO board does not have.
+	assert.equal(boardOf(layoutOf({ KeyJ: 'j', Convert: ' ' }), 'iso'), E.keyboard('iso'));
+	// The ErgoDox's inner 2-unit key is in the pairs already.
+	const inner = layoutOf({ KeyJ: 'j', Space: ' ', NonConvert: 'e' });
+	assert.equal(boardOf(inner, 'ergodox'), E.keyboard('ergodox'));
+});
+
 check('a thumb pair is no scissor, stretch or row jump', () => {
 	// G (lateral, the left index) then the left thumb's rest key: a roll, and
 	// nothing the rows or the columns would add to two fingers.
 	const layout = layoutOf({ KeyG: 'g', KeyV: 'v', NonConvert: 'e', Convert: ' ' });
 	const { metrics } = measure(layout, 'ge\neg\nve', 'corne');
-	near(metrics.roll_in, (100 * 2) / 3);
-	near(metrics.roll_out, 100 / 3);
+	assertNear(metrics.roll_in, (100 * 2) / 3, 'roll_in');
+	assertNear(metrics.roll_out, 100 / 3, 'roll_out');
 	for (const id of ['lsb', 'scissors', 'half_scissors', 'row_jump', 'pinky_ring'])
 		assert.equal(metrics[id], 0, id);
 });
-
-/** Asserts that a share is another one, to floating point. */
-function near(actual, expected) {
-	assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
-}
 
 // ======================================
 // ======= 4/ Optional and angle ========

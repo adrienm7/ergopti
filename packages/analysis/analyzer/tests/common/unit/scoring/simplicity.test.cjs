@@ -66,6 +66,11 @@ const PAIR_CASES = [
 	['two rows', { KeyQ: cells('('), KeyS: cells(')') }, 0],
 	// The ISO key sits left of Z whatever the order the keys are listed in.
 	['the ISO key then Z', { IntlBackslash: cells('('), KeyZ: cells(')') }, 100],
+	// Caps Lock is listed after the home row's keys and sits left of them.
+	['Caps Lock then A', { CapsLock: cells('('), KeyA: cells(')') }, 100],
+	// The last key of a row has nothing on its right, not even the first keys.
+	['the end of a row and the first key', { Backslash: cells('('), Backquote: cells(')') }, 0],
+	['the end of a row and the second key', { Backslash: cells('('), Digit1: cells(')') }, 0],
 	// Of two copies of the closing sign, the better one counts.
 	['a copy on each side', { KeyQ: cells(')'), KeyW: cells('('), KeyE: cells(')') }, 100],
 	['a copy left and one far', { KeyQ: cells(')'), KeyW: cells('('), KeyR: cells(')') }, 50]
