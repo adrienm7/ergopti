@@ -86,7 +86,9 @@ helpers.describe("event loop tick: callbacks", function()
 			helpers.assert_eq(runs, 11)
 		end)
 	end)
+end)
 
+helpers.describe("event loop tick: refusals and stops", function()
 	helpers.it("defer() refuses what it cannot queue and reports it", function()
 		with_loop({ turns = noop }, function(loop, state)
 			local runs = 0
@@ -144,26 +146,26 @@ helpers.describe("event loop tick: callbacks", function()
 	end)
 end)
 
-helpers.describe("event loop tick: the wait at its end", function()
-	--- The waits a run asks for.
-	--- @param count integer Idle turns.
-	--- @param options table { onIdle?, handlers?, answers? = function(call), advance? = ms per wait }
-	--- @return table waits, table state
-	local function waits(count, options)
-		local asked, seen = {}, nil
-		idle_turns(count, function(loop)
-			for _, handler in ipairs(options.handlers or {}) do loop.add_idle_handler(handler) end
-		end, function(loop, state)
-			return { onIdle = options.onIdle, onPeriodic = noop, idleWait = function(timeout_ms)
-				asked[#asked + 1] = timeout_ms
-				state.now = state.now + (options.advance or 0)
-				if options.answers then return options.answers(#asked, loop) end
-				return false
-			end }
-		end, function(_, state) seen = state end)
-		return asked, seen
-	end
+--- The waits a run asks for.
+--- @param count integer Idle turns.
+--- @param options table { onIdle?, handlers?, answers? = function(call), advance? = ms per wait }
+--- @return table waits, table state
+local function waits(count, options)
+	local asked, seen = {}, nil
+	idle_turns(count, function(loop)
+		for _, handler in ipairs(options.handlers or {}) do loop.add_idle_handler(handler) end
+	end, function(loop, state)
+		return { onIdle = options.onIdle, onPeriodic = noop, idleWait = function(timeout_ms)
+			asked[#asked + 1] = timeout_ms
+			state.now = state.now + (options.advance or 0)
+			if options.answers then return options.answers(#asked, loop) end
+			return false
+		end }
+	end, function(_, state) seen = state end)
+	return asked, seen
+end
 
+helpers.describe("event loop tick: the wait at its end", function()
 	helpers.it("counts what ended each wait and never adds the fixed yield to it", function()
 		local _, state = waits(3, { answers = function(call) return call == 2 end })
 		helpers.assert_eq({ state.counts["loop.idle_timeouts"], state.counts["loop.idle_wakes_input"] }, { 2, 1 })
@@ -208,7 +210,9 @@ helpers.describe("event loop tick: the wait at its end", function()
 			helpers.assert_eq({ #state.naps, state.counts["loop.idle_wakes_requested"] == nil }, { 1, true })
 		end)
 	end)
+end)
 
+helpers.describe("event loop tick: the length of the wait", function()
 	helpers.it("sleeps long only when no callback draws on the cadence", function()
 		local first = true
 		for _, case in ipairs({
