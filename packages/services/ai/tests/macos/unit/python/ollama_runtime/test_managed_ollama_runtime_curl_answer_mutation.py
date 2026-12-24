@@ -130,6 +130,15 @@ class Refusal(CurlCase):
 
 
 class Body(CurlCase):
+    def test_ended_headers_never_block_on_a_silent_body(self):
+        curl = ScriptedCurl(hold=True, ended="headers")
+        response = self.open(curl, idle_timeout=0.05)
+        with self.assertRaises(self.failure) as caught:
+            response.read()
+        self.assertEqual(caught.exception.reason, "deadline")
+        self.assertTrue(curl.killed)
+        self.assert_retired(curl)
+
     def test_body_is_streamed_whole_then_the_child_reaped(self):
         body = bytes(range(256)) * 400
         curl = ScriptedCurl(body=body)

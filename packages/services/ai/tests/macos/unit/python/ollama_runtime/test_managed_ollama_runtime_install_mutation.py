@@ -323,6 +323,21 @@ class ExistingFolder(InstallCase):
                 else:
                     self.target.unlink()
 
+    def test_current_receipt_reached_through_a_link_is_refused_and_kept(self):
+        # The license is the one file no digest pins, so it can carry a receipt.
+        text = json.dumps(self.sandbox.receipt()).encode()
+        self.sandbox.place(receipt=self.sandbox.receipt())
+        (self.target / "LICENSE.ollama").write_bytes(text)
+        (self.target / RECEIPT_NAME).unlink()
+        (self.target / RECEIPT_NAME).symlink_to("LICENSE.ollama")
+        before = tree(self.sandbox.support)
+        self.refuse("runtime", self.install)
+        self.assert_kept(before)
+
+    def test_fixture_url_without_a_path_is_refused(self):
+        self.sandbox.write_metadata(url="", mode="unpublished-ci")
+        self.refuse("unavailable", self.install, "http://127.0.0.1:8123")
+
     def test_unreadable_receipt_is_refused_and_kept(self):
         self.sandbox.place(files={RECEIPT_NAME: b"not json"})
         before = tree(self.sandbox.support)

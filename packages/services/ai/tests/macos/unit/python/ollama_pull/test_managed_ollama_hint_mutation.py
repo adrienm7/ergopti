@@ -197,6 +197,19 @@ class ReceiveTests(Tree):
         with mock.patch.object(HINT_OWNER, "os", fake):
             self.refused("deadline", clock=probe)
 
+    def test_remaining_keeps_bounding_the_clock_after_the_budgets_are_read(self):
+        now = [100.0]
+        real = HINT_OWNER.NATIVE.read_regular
+
+        def read_then_advance(path, maximum, *, progress):
+            content = real(path, maximum, progress=progress)
+            if path == self.budget:
+                now[0] = 115.0
+            return content
+
+        with mock.patch.object(HINT_OWNER.NATIVE, "read_regular", read_then_advance):
+            self.refused("deadline", clock=lambda: now[0], remaining=10)
+
     def test_policy_digest_is_enforced_when_supplied(self):
         expected = HINT_OWNER.POLICY.sha256(self.budget.read_bytes())
         self.assertEqual(self.receive(expected_policy_sha256=expected)["version"], 1)
@@ -341,6 +354,18 @@ class MainTests(unittest.TestCase):
                     "refused: %s at %s:%d failing_check\n"
                     % (type(error).__name__, Path(__file__).name, line + 1),
                 )
+
+    def test_a_spent_timeout_is_refused_as_an_argument_before_any_read(self):
+        real = HINT_OWNER.receive
+        code, output, errors = self.run_main(
+            ["--timeout-seconds", "0", "--policy-sha256", "abc", "--architecture", "arm64"],
+            receive=real,
+        )
+        self.assertEqual((code, output), (78, ""))
+        # The line support reads: the argument check refused, not a clock during a read.
+        self.assertRegex(
+            errors, r"\Arefused: RuntimeRefusal at managed_ollama_hint\.py:\d+ receive\n\Z"
+        )
 
     def test_unexpected_failures_propagate(self):
         with self.assertRaises(ZeroDivisionError):

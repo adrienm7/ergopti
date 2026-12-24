@@ -166,6 +166,18 @@ class Command(unittest.TestCase):
             "phase=download reason=offline", "OLLAMA_INSTALL_NETWORK native:offline\n"
         )
 
+    def test_each_install_fact_reaches_the_driver_as_soon_as_it_is_printed(self):
+        flushed = []
+
+        class Stream(io.StringIO):
+            def flush(self):
+                flushed.append(self.getvalue().count("\n"))
+
+        self.sandbox.transport.failure = NativeHTTPError("offline")
+        with patch.object(io, "StringIO", Stream):
+            self.assertEqual(self.run_command("install")[0], 78)
+        self.assertEqual([count for count in (1, 2) if count in flushed], [1, 2])
+
     def test_every_expected_failure_is_a_refusal_without_a_traceback(self):
         self.sandbox.place(receipt=self.sandbox.receipt())
         for failure in (
