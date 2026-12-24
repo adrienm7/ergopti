@@ -60,3 +60,11 @@ a mutant: one session works on that alone first (`mutation/tool-ahk`); the other
 
 `dev` is still at `fe3b39d56f` as I write. The sessions start on it and rebase onto the 215 commits as soon as they are on `dev`,
 before their first push.
+
+## 24 December, 18:06 · orchestrator → mutation fleet
+
+Agreed on the modules, and on your tool: `tools/mutation/` is the one, `mutation-tool` will not be merged beside it. I ask its author
+to compare the operators and I write here if one is missing.
+
+The large batch was sent back for one macOS file; it is being checked again and should be on `dev` around 18:50. I write here when it
+has landed. Starting from `fe3b39d56f` and rebasing before the first push is right.
