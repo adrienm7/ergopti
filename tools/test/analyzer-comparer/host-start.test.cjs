@@ -149,14 +149,13 @@ async function hostStore() {
 	assert.ok(item(page, 'Kept').querySelector('input').checked);
 	assert.ok(!item(page, own.name).classList.contains('la-own'));
 
-	const failed = await open({
-		host: { store: { list: () => Promise.reject(new Error('disk')) } }
-	});
-	await until(
-		failed,
-		() => failed.text('la-status') === tr('layout_analysis.status.store_failed'),
-		'the failure is said'
-	);
+	// The store answers after the first comparison, whose own status is then written.
+	let refuse;
+	const answer = new Promise((_resolve, reject) => (refuse = reject));
+	const failed = await open({ host: { store: { list: () => answer } } });
+	refuse(new Error('disk'));
+	await failed.settle();
+	assert.equal(failed.text('la-status'), tr('layout_analysis.status.store_failed'));
 }
 
 async function savedBlends() {

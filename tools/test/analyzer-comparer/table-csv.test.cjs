@@ -56,7 +56,7 @@ async function saveThroughHost(page) {
 	const saved = [];
 	host.saveFile = async (name, text) => {
 		saved.push({ name, text });
-		return '/home/me/ranking.csv';
+		return '/exports/ranking.csv';
 	};
 	const status = page.$('la-table-csv-status');
 	assert.equal(page.$('la-table-csv').disabled, false);
@@ -68,7 +68,7 @@ async function saveThroughHost(page) {
 	assert.equal(text[0], '\ufeff', 'a byte order mark, for spreadsheets');
 	assert.equal(
 		status.textContent,
-		S('layout_analysis.table.csv_saved', { path: '/home/me/ranking.csv' })
+		S('layout_analysis.table.csv_saved', { path: '/exports/ranking.csv' })
 	);
 	assert.equal(status.className, 'la-muted');
 
