@@ -1,4 +1,4 @@
-// tools/mutation/modules/generator.stryker.mjs
+// tools/mutation/modules/generator.stryker.cjs
 
 /**
  * ==============================================================================
@@ -16,8 +16,10 @@
  * ==============================================================================
  */
 
-import os from 'node:os';
-import paths from '../../lib/repo-paths.cjs';
+'use strict';
+
+const os = require('node:os');
+const paths = require('../../lib/repo-paths.cjs');
 
 const SOURCE = process.env.GENERATOR_SOURCE || '';
 const modules = paths.rel('tools', 'mutation', 'modules');
@@ -25,7 +27,7 @@ const common = paths.rel('generator', 'src', 'common');
 const mutate = SOURCE ? [`${common}/**/${SOURCE}`] : [`${common}/**/*.cjs`, `${common}/**/*.js`];
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
-export default {
+module.exports = {
 	testRunner: 'command',
 	commandRunner: { command: `node ${modules}/generator.harness.cjs ${SOURCE}`.trim() },
 	mutate,
