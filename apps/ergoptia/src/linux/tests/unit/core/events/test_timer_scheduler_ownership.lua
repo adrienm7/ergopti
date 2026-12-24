@@ -45,7 +45,10 @@ end
 --- @param body function Called with (scheduler, errors).
 local function with_scheduler(backend, body)
 	local restore, native_error, errors = helpers.keep_loaded({ SCHEDULER }), Logger.error, {}
-	Logger.error = function(_, format, ...) errors[#errors + 1] = string.format(format, ...) end
+	Logger.error = function(tag, format, ...)
+		helpers.assert_eq(tag, SCHEDULER, "a report names the module a log search looks for")
+		errors[#errors + 1] = string.format(format, ...)
+	end
 	local ok, failure = pcall(function()
 		body(helpers.load_module_with_dependency(SCHEDULER, "luv", backend), errors)
 	end)
@@ -126,6 +129,23 @@ helpers.describe("timer scheduler: admission", function()
 				helpers.assert_eq(#errors, 1)
 				helpers.assert_contains(errors[1], "new_timer returned nil")
 				helpers.assert_eq(scheduler.cancelAll(), true)
+			end)
+		end)
+
+		helpers.it(method .. "() keeps a timer it could neither start nor close until it can be closed", function()
+			local backend, state = native()
+			local close = backend.close
+			backend.timer_start = function() return nil, "EINVAL" end
+			backend.close = function() return false end
+			with_scheduler(backend, function(scheduler)
+				local token = scheduler[method](1, noop)
+				helpers.assert_eq({ token.fired, token.armed, token.timer == state.timers[1] }, { true, false, true })
+				helpers.assert_eq(scheduler.activeCount(), 0)
+				helpers.assert_eq(scheduler.cancelAll(), false)
+				backend.close = close
+				scheduler.cancelAll()
+				helpers.assert_eq(token.timer, nil)
+				helpers.assert_eq(#state.closes, 1)
 			end)
 		end)
 
@@ -337,13 +357,16 @@ helpers.describe("timer scheduler: cancellation", function()
 		end)
 	end)
 
-	helpers.it("a cancelled token is no longer held by the scheduler", function()
-		local backend = native()
+	helpers.it("a cancelled or fired token is no longer held by the scheduler", function()
+		local backend, state = native()
 		with_scheduler(backend, function(scheduler)
-			for _, retire in ipairs({ scheduler.cancel, function() scheduler.cancelAll() end }) do
+			for _, retire in ipairs({ scheduler.cancel, function() scheduler.cancelAll() end, function(_, timer) timer.fire() end }) do
 				local held = setmetatable({}, { __mode = "v" })
-				held[1] = scheduler.every(1, noop)
-				retire(held[1])
+				held[1] = scheduler.after(1, noop)
+				local timer = state.timers[#state.timers]
+				retire(held[1], timer)
+				-- The binding drops a closed timer's callback, which holds the token.
+				timer.fire = nil
 				collectgarbage("collect")
 				collectgarbage("collect")
 				helpers.assert_eq(held[1], nil, "retired tokens would accumulate for the daemon's lifetime")
