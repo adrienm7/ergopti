@@ -373,7 +373,8 @@ function readDll(bytes, options = {}) {
 		if (columns[col] !== undefined) refuse('two modifier combinations share a column');
 		columns[col] = combo;
 	});
-	if (columns.some((c) => c === undefined)) refuse('a column no combination selects');
+	// A column no combination selects is a hole, which some() would skip.
+	if (columns.includes(undefined)) refuse('a column no combination selects');
 	const width0 = tables[0] ? tables[0].columns : 0;
 	if (width0 > columns.length) refuse('more cells than columns');
 
