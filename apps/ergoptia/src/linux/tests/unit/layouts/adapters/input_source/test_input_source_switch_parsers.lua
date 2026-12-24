@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_input_source_switch_parsers.lua
+--- tests/unit/layouts/adapters/input_source/test_input_source_switch_parsers.lua
 
 --- ==============================================================================
 --- MODULE: Input Source Switch — what each desktop's text means

@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_keyboard_layout_renewal.lua
+--- tests/unit/layouts/adapters/input_source/test_keyboard_layout_renewal.lua
 
 --- ==============================================================================
 --- MODULE: Keyboard Layout — who owns the published table, and until when
@@ -53,6 +53,7 @@ local BAD_TABLES = {
 }
 local BAD_CHECKS = {
 	{ "stale", answers(false) }, { "not a yes", answers(1) }, { "an error", function() error("the server is gone") end },
+	{ "an error that says yes", function() error(true, 0) end },
 }
 
 local function currency()
@@ -86,9 +87,12 @@ local function currency()
 			Session.with_session({}, function(layout, state, capture)
 				layout.refresh()
 				take(state)
+				local own = capture[name]
 				capture[name] = function() return true end
 				helpers.assert_eq(layout.source(), nil, name)
 				helpers.assert_eq(take(state), {}, "a foreign capture is not asked")
+				capture[name] = own
+				helpers.assert_eq(layout.source(), nil, name .. ": its return revives nothing")
 			end)
 		end
 		Session.with_session({}, function(layout, state)
@@ -223,7 +227,7 @@ local function republication()
 			helpers.assert_eq(layout.publish_current_capture(), true)
 			helpers.assert_eq(take(state), REPUBLICATION)
 			helpers.assert_eq(layout.resolve("A").keycode, 165)
-			take(state)
+			helpers.assert_eq(take(state), { "inverse_current" }, "the published table needs no renewal")
 			helpers.assert_eq(layout.publish_current_capture(), true)
 			helpers.assert_eq(take(state), { "inverse_current" }, "a current table needs no republication")
 		end)
@@ -240,6 +244,16 @@ local function republication()
 				helpers.assert_eq(take(state)[2], "inverse_republish false")
 			end)
 		end
+	end)
+
+	helpers.it("keeps a current table when the capture cannot republish", function()
+		Session.with_session({ missing = "inverse_republish" }, function(layout, state)
+			helpers.assert_eq(layout.refresh(), true)
+			take(state)
+			helpers.assert_eq(layout.publish_current_capture(), false)
+			helpers.assert_eq(take(state), {})
+			helpers.assert_eq(layout.is_ready(), true)
+		end)
 	end)
 
 	helpers.it("has nothing to publish without a table of its own, or for another override", function()
@@ -302,6 +316,12 @@ local function republication_failures()
 				helpers.assert_eq(layout.resolve("A").keycode, 265, "check " .. step)
 			end)
 		end
+		with_revoked({}, function(layout, state)
+			state.on.logged_success = function() layout._set_table_for_test(Session.rows(60, 200)) end
+			helpers.assert_eq(layout.publish_current_capture(), false, "selected by whoever reads the log")
+			helpers.assert_eq(#take(state), 3, "the last check is not asked")
+			helpers.assert_eq(layout.resolve("A").keycode, 265)
+		end)
 		with_revoked({}, function(layout, state)
 			state.on.inverse_republish = function() layout._set_table_for_test(Session.rows(60, 200)) end
 			state.answer.inverse_republish = answers(nil, "refused")

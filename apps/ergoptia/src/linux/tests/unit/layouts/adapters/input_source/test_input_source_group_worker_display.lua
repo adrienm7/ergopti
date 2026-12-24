@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_input_source_group_worker_display.lua
+--- tests/unit/layouts/adapters/input_source/test_input_source_group_worker_display.lua
 
 --- ==============================================================================
 --- MODULE: X11 Group Worker — a server it cannot reach

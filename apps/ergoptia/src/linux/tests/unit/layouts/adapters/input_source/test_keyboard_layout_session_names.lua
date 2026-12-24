@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_keyboard_layout_session_names.lua
+--- tests/unit/layouts/adapters/input_source/test_keyboard_layout_session_names.lua
 
 --- ==============================================================================
 --- MODULE: Keyboard Layout — which store and which tool is believed
@@ -208,6 +208,11 @@ local function kde_group()
 	helpers.it("follows the layout Plasma reports on Wayland, and no other desktop's", function()
 		local reply = { active, "(uint32 1,)\n" }
 		helpers.assert_eq({ selected({ session = { "wayland", "KDE" }, answers = { dump, reply } }) }, { "1", 0 })
+		with_session({ session = { "wayland", "KDE" }, tools = { gdbus = true }, answers = { dump, reply } }, function(layout, state)
+			layout.refresh()
+			helpers.assert_contains(state.commands[#state.commands], helpers.program("gdbus")
+				.. " call --session --dest org.kde.keyboard --object-path /Layouts --method " .. active)
+		end)
 		helpers.assert_eq({ selected({ session = { "wayland", "sway" }, answers = { dump, reply } }) }, { nil, 0 })
 		helpers.assert_eq({ selected({ session = { "x11", "KDE" }, answers = { reply } }) }, { nil, 0 })
 		helpers.assert_eq({ selected({ session = { "wayland", "KDE" }, answers = { dump, reply } }, "/keymap") }, { nil, 0 },

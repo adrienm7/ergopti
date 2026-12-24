@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_keyboard_layout_answers.lua
+--- tests/unit/layouts/adapters/input_source/test_keyboard_layout_answers.lua
 
 --- ==============================================================================
 --- MODULE: Keyboard Layout — what callers are given
@@ -82,6 +82,17 @@ local function plans()
 			helpers.assert_eq({ plan, missing, receipt }, {}, tostring(text))
 		end
 		helpers.assert_eq(select("#", layout.plan(nil)), 2)
+	end)
+
+	helpers.it("forgets a plan its caller forgot", function()
+		local layout = fresh()
+		layout._set_table_for_test(rows())
+		local remembered = setmetatable({}, { __mode = "v" })
+		remembered.receipt = select(3, layout.plan("a"))
+		helpers.assert_eq(layout.plan_current(remembered.receipt), true)
+		collectgarbage()
+		collectgarbage()
+		helpers.assert_eq(remembered.receipt, nil, "one plan per keystroke must not pile up for the session")
 	end)
 
 	helpers.it("retires a plan with the table it was made from", function()

@@ -69,7 +69,7 @@ function M.native(answers)
 		new = function(ctype, value)
 			-- Poisoned: a field the library did not fill never reads as an answer.
 			if ctype == "int[1]" then return { [0] = value or 77 } end
-			if ctype == "ErgoptiXkbState[1]" then return { [0] = { group = 77, locked_group = 77 } } end
+			if ctype:match("XkbState%[1%]$") then return { [0] = { group = 77, locked_group = 77 } } end
 			if ctype == "XEvent" then return { type = 77 } end
 			error("undeclared type " .. ctype, 2)
 		end,
@@ -105,7 +105,7 @@ end
 function M.assert_inert(name)
 	for label, argv in pairs({
 		none = false, number = 5, unnamed = {}, numeric_name = { [0] = 5, M.SONAME },
-		other = { [0] = "/driver/ergopti_hotstrings.lua" }, longer = { [0] = "/driver/" .. name .. ".bak" },
+		other = { [0] = "/driver/other.lua" }, longer = { [0] = "/driver/" .. name .. ".bak" },
 	}) do
 		local double, trace = M.native({})
 		if argv == false then argv = nil end

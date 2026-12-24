@@ -1,4 +1,4 @@
---- tests/unit/layouts/adapters/test_keyboard_layout_refresh.lua
+--- tests/unit/layouts/adapters/input_source/test_keyboard_layout_refresh.lua
 
 --- ==============================================================================
 --- MODULE: Keyboard Layout — one resolution, step by step
@@ -44,6 +44,25 @@ local function success()
 			helpers.assert_eq(layout.layout_name(), "English (US)")
 			helpers.assert_eq(layout.base_symbol(16), { text = "q", dead = false })
 			helpers.assert_eq(state.logged, { warn = 0, error = 0 })
+		end)
+	end)
+
+	helpers.it("names no layout once the desktop revoked its keymap", function()
+		with_session({}, function(layout, state)
+			layout.refresh()
+			state.live = nil
+			helpers.assert_eq(layout.layout_name(), nil)
+			helpers.assert_eq(layout.source(), nil)
+		end)
+	end)
+
+	helpers.it("asks nothing about what cannot be a character", function()
+		with_session({}, function(layout, state)
+			layout.refresh()
+			take(state)
+			helpers.assert_eq(layout.resolve(""), nil)
+			helpers.assert_eq(layout.resolve(5), nil)
+			helpers.assert_eq(take(state), {})
 		end)
 	end)
 
@@ -123,6 +142,11 @@ local function failures()
 			state.native = false
 			helpers.assert_eq(layout.refresh(), false)
 			helpers.assert_eq(state.logged.error, 2, "a keymap lost again is news")
+			for index, seam in ipairs({ "_set_table_for_test", "_load_keymap_for_test" }) do
+				layout[seam](nil)
+				helpers.assert_eq(layout.refresh(), false)
+				helpers.assert_eq(state.logged.error, 2 + index, seam .. " starts afresh")
+			end
 		end)
 	end)
 end
@@ -139,6 +163,28 @@ local function overtaken()
 					helpers.assert_eq(layout.resolve("A").keycode, 165, name .. ": the newer selection stays")
 				end)
 			end
+		end
+	end)
+
+	helpers.it("lets the last of several nested selections win", function()
+		local text = Session.TEXT
+		for label, case in pairs({
+			resolution = { function(layout) helpers.assert_eq(layout.refresh(), true) end, 65 },
+			["resolution then table"] = { function(layout)
+				layout.refresh()
+				layout._set_table_for_test(Session.rows(60, 100))
+			end, 165 },
+			["keymap text"] = { function(layout) layout._load_keymap_for_test(text) end, 16 },
+			["resolution then keymap text"] = { function(layout)
+				layout.refresh()
+				layout._load_keymap_for_test(text)
+			end, 16 },
+		}) do
+			with_session({}, function(layout, state)
+				state.on.load = function() case[1](layout) end
+				helpers.assert_eq(layout.refresh(), false, label .. ": the outer resolution is over")
+				helpers.assert_eq(layout.resolve("A").keycode, case[2], label)
+			end)
 		end
 	end)
 
