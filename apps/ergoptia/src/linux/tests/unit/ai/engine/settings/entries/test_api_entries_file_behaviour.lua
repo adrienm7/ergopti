@@ -44,6 +44,15 @@ helpers.describe("api_entries: staging the private file", function()
 		helpers.assert_nil(world.read(world.path .. ".tmp"))
 	end)
 
+	case("a path without a folder is staged beside it, and no folder is created", function(world)
+		local entries, staged, commands = world.open(), {}, {}
+		os.execute = function(command) commands[#commands + 1] = command; return 0 end
+		entries._set_path_for_test("no_folder_api_keys.json")
+		entries._set_private_create_for_test(function(path) staged[#staged + 1] = path; return false, "disk full" end)
+		helpers.assert_nil(entries.add(CEREBRAS))
+		helpers.assert_eq({ staged, commands }, { { "no_folder_api_keys.json.tmp" }, {} })
+	end)
+
 	case("a refused creation removes the partial copy and is reported", function(world)
 		local entries = two_saved(world)
 		entries._set_private_create_for_test(function(path)
@@ -61,6 +70,16 @@ helpers.describe("api_entries: staging the private file", function()
 		os.rename = function() return nil, "rename refused" end
 		helpers.assert_eq(unchanged(world, entries, function() return entries.set_active("b") end), false)
 		helpers.assert_eq(world.logged("error", "API entries could not be saved: rename refused."), 1)
+	end)
+end)
+
+helpers.describe("api_entries: a publication owner that raises", function()
+	case("is a refused save, not an accepted one", function(world)
+		local name = "core.text.engine.toml_codec.writer"
+		world.replace(name, setmetatable({ publish_if_unchanged = function() error("writer down", 0) end }, { __index = require(name) }))
+		local entries = two_saved(world)
+		helpers.assert_eq(unchanged(world, entries, function() return entries.set_active("b") end), false)
+		helpers.assert_eq(world.logged("error", "API entries could not be saved: writer down."), 1)
 	end)
 end)
 

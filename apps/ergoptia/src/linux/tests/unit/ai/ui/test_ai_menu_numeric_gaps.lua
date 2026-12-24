@@ -295,6 +295,9 @@ helpers.describe("AI typed values (linux): what the writer answers", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("AI typed values (linux): a refused answer", function()
 	helpers.it("tells once when the writer refused without a word", function()
 		with_writer({}, function() return false end, function(w, save)
 			helpers.assert_eq(save(0.5), false)

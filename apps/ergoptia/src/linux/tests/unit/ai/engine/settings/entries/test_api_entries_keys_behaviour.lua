@@ -48,6 +48,36 @@ helpers.describe("api_entries: reading the keys", function()
 		helpers.assert_eq({ entries.key_missing("a"), entries.plaintext_keys() }, { false, {} })
 	end)
 
+	case("never asks the service for a key the file still holds", function(world)
+		world.secrets = { [A] = "key-a" }
+		world.store({ row("a", { token = A }), row("b") })
+		helpers.assert_eq(#world.open().list(), 2)
+		helpers.assert_eq(world.lookups, { { A } })
+	end)
+
+	case("a row it cannot use keeps its reference in the file, never its key", function(world)
+		world.secrets = { [A] = "key-a", [B] = "key-b" }
+		world.store({ row("a", { token = A, label = "" }), row("b", { token = B }) })
+		local entries = world.open()
+		helpers.assert_eq(entries.set_active("b"), true)
+		helpers.assert_eq(stored_tokens(world), { A, B })
+		helpers.assert_eq(world.decoded().entries[1].label, "")
+	end)
+
+	case("an entry of a retired provider is not listed for a new key", function(world)
+		world.store({ row("a", { token = A, provider = "retired_provider" }) })
+		helpers.assert_eq(world.open().list(), {})
+		helpers.assert_eq(world.reports[1].reason, "its provider is absent from the published cloud and local catalogues")
+	end)
+
+	case("a key given, then taken from a local entry leaves no key and no old reference", function(world)
+		world.store({ row("a", { token = A, provider = "lmstudio" }) })
+		local entries = world.open()
+		helpers.assert_eq(entries.set_token("a", "new"), true)
+		local changed = entries.upsert_local("lmstudio", { token = "" }, entries.capture_source(), function() return true end)
+		helpers.assert_eq({ changed.token, stored_tokens(world), entries.key_missing("a") }, { "", { "" }, false })
+	end)
+
 	case("an entry whose key is gone waits for a new one", function(world)
 		local entries = both_stored(world)
 		world.secrets[A] = nil
@@ -89,6 +119,7 @@ helpers.describe("api_entries: storing the keys", function()
 		helpers.assert_eq(stored_tokens(world), { "secret-service:a#1", B })
 		helpers.assert_eq(entries.set_active("a"), true)
 		helpers.assert_eq({ #world.stores, #world.cleared }, { 1, 1 })
+		helpers.assert_eq(world.logged("error", "could not be saved"), 0)
 		helpers.assert_eq(world.decoded().active_id, "a")
 	end)
 
@@ -98,6 +129,7 @@ helpers.describe("api_entries: storing the keys", function()
 		local reloaded = world.open()
 		helpers.assert_eq({ reloaded.get(entry.id).token, reloaded.key_missing(entry.id) }, { "", false })
 		helpers.assert_eq({ reloaded.plaintext_keys(), reloaded.migrate_plaintext(), world.stores }, { {}, true, {} })
+		helpers.assert_eq(world.logged("start", "Moving"), 0)
 	end)
 
 	case("a removed entry's key goes with it", function(world)
@@ -137,6 +169,16 @@ helpers.describe("api_entries: a save the secret service refuses", function()
 		helpers.assert_nil(entries.store_refusal())
 	end)
 
+	case("forgets the reason when the next save fails for another one", function(world)
+		local entries = both_plaintext(world)
+		world.refuse_store = function() return true end
+		entries.set_active("b")
+		world.refuse_store = nil
+		os.rename = function() return nil, "rename refused" end
+		helpers.assert_eq(entries.set_active("b"), false)
+		helpers.assert_nil(entries.store_refusal())
+	end)
+
 	case("stops at the first refusal", function(world)
 		local entries = both_plaintext(world)
 		world.refuse_store = function() return true end
@@ -152,8 +194,8 @@ helpers.describe("api_entries: a save the secret service refuses", function()
 		helpers.assert_eq(entries.store_refusal(), "store refused")
 		helpers.assert_eq(world.logged("error", "The API entry could not be saved."), 1)
 		helpers.assert_eq(world.logged("error", "refused a key"), 0)
-		entries.add(CEREBRAS, "invalid")
-		helpers.assert_eq(entries.store_refusal(), "store refused")
+		entries.add({ provider = "cerebras", token = "", label = "label" })
+		helpers.assert_nil(entries.store_refusal(), "an invalid addition was not refused by the service")
 		world.refuse_store = nil
 		helpers.assert_not_nil(entries.add(CEREBRAS))
 		helpers.assert_nil(entries.store_refusal())
@@ -224,6 +266,23 @@ helpers.describe("api_entries: the background move of plaintext keys", function(
 		helpers.assert_eq(world.open().plaintext_keys(), { { id = "b", token = "key-b" }, { id = "c", token = "key-c" } })
 	end)
 
+	case("does not list a key another save is publishing", function(world)
+		local entries, seen = both_stored(world), nil
+		local rename = os.rename
+		os.rename = function(...) seen = entries.plaintext_keys(); return rename(...) end
+		helpers.assert_not_nil(entries.add(CEREBRAS))
+		helpers.assert_eq(seen, {})
+	end)
+
+	case("moves one key beside entries that need no move", function(world)
+		world.secrets = { [A] = "key-a" }
+		world.store({ row("a", { token = A }), row("l", { provider = "lmstudio", token = "" }), row("b") })
+		local entries = world.open()
+		helpers.assert_eq(entries.plaintext_keys(), { { id = "b", token = "key-b" } })
+		helpers.assert_eq({ entries.publish_migrated({ b = STORED.b }, { b = "key-b" }) }, { true })
+		helpers.assert_eq(stored_tokens(world), { A, "", STORED.b })
+	end)
+
 	case("publishes the stored references without calling the service", function(world)
 		local entries = both_plaintext(world)
 		local published, reason = entries.publish_migrated(STORED, TOKENS)
@@ -257,6 +316,7 @@ helpers.describe("api_entries: the background move of plaintext keys", function(
 		helpers.assert_eq({ entries.publish_migrated(STORED, TOKENS) }, { false, "the API entries file could not be published", false })
 		helpers.assert_eq({ world.cleared, world.read() }, { {}, "foreign" })
 		helpers.assert_eq(#entries.plaintext_keys(), 2)
+		helpers.assert_eq(world.logged("error", "API entries could not be saved: source changed before publication"), 1)
 	end)
 
 	case("refuses during another publication", function(world)
