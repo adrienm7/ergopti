@@ -138,3 +138,4 @@ driver without the service stops such a step with `screen_service_missing`.
   are refused at run time until the user approves them in the editor. An
   imported workflow whose id is taken gets a new one, and the steps of the same
   file that run it follow, so they never run a workflow already there.
+  A duplicate keeps the mark and needs its own approval.
