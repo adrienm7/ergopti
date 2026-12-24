@@ -528,8 +528,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        the same file on Windows and macOS: names from `manifest/products.json`, terms from `manifest/glossary.json`)
        `docs/GLOSSARY.md`: the product names (from the manifest), tap-hold, magic key, repeat key,
        hotstring, workflow, roll, SFB, …
-  - [ ] 8. A web translation platform (Weblate, for instance) so translators never touch code; `npm run i18n:missing`
-       lists their work until then.
+  - [ ] 8. **After 2.0.0, agreed by the maintainer on 2026-12-24:** a web translation platform (Weblate, for instance) so
+       translators never touch code; `npm run i18n:missing` lists their work until then. It needs an account the maintainer
+       opens, and its pull requests must pass the same locale gates.
 - [ ] **Universal module template** (maintainer, 2026-12-18; restructure plan section 9.9). Every package and app uses
       `catalog/{common,languages/<lang>,platforms/<os>}/` and `defaults.toml`, `schema/`, `locales/`,
       `src/{common,windows,macos,linux,web}/` (pure `common`, per-OS `locales/` allowed), `tests/`, `module.json`,
