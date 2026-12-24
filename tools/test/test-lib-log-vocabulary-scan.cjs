@@ -33,6 +33,9 @@ require.cache[mountModule].exports = {
 	}
 };
 const scan = require('../lib/log-vocabulary-scan.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const PACKAGES = repoPaths.rel('packages');
+const TOOLS = repoPaths.rel('tools');
 
 const found = (text) =>
 	scan
@@ -158,7 +161,7 @@ for (const [text, name, expected] of [
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-vocabulary-'));
 try {
-	const driver = ['apps', 'ergoptia', 'src'].join('/');
+	const driver = path.posix.dirname(repoPaths.rel('ergoptia.linux'));
 	const matcher = 'if error == "Not found" then';
 	const sources = {
 		[`${driver}/z.lua`]: `reason = "z"\n${matcher}`,
@@ -175,9 +178,9 @@ try {
 		[`${driver}/node_modules/d.js`]: 'reason = "d"',
 		[`${driver}/made.lua`]: 'reason = "made"',
 		[`${driver}/gone.lua`]: 'reason = "gone"',
-		'packages/ai/bridge.lua': 'reason = "mounted"',
-		'packages/ai/other.lua': 'reason = "elsewhere"',
-		'tools/e.lua': 'reason = "e"',
+		[`${PACKAGES}/ai/bridge.lua`]: 'reason = "mounted"',
+		[`${PACKAGES}/ai/other.lua`]: 'reason = "elsewhere"',
+		[`${TOOLS}/e.lua`]: 'reason = "e"',
 		[`${driver}/fmt.lua`]: 'function Fmt()\n\treturn "a= b="\nend\nfunction Silent()\nend'
 	};
 	for (const [file, text] of Object.entries(sources)) {
@@ -191,10 +194,10 @@ try {
 	mounts = [
 		{ mount: `${driver}/ai/first.lua`, source: 'a-package/first.lua' },
 		{ mount: `${driver}/ai/x.lua`, source: 'vendor/x.lua' },
-		{ mount: `${driver}/ai/bridge.lua`, source: 'packages/ai/bridge.lua' },
-		{ mount: `${driver}/ai/bridge2.lua`, source: 'packages/ai/bridge.lua' },
-		{ mount: `${driver}/tests/other.lua`, source: 'packages/ai/other.lua' },
-		{ mount: 'apps/site/other.lua', source: 'packages/ai/other.lua' },
+		{ mount: `${driver}/ai/bridge.lua`, source: `${PACKAGES}/ai/bridge.lua` },
+		{ mount: `${driver}/ai/bridge2.lua`, source: `${PACKAGES}/ai/bridge.lua` },
+		{ mount: `${driver}/tests/other.lua`, source: `${PACKAGES}/ai/other.lua` },
+		{ mount: 'apps/site/other.lua', source: `${PACKAGES}/ai/other.lua` },
 		{ mount: `${driver}/ai/made.lua`, source: `${driver}/made.lua` }
 	];
 	const formatters = [
@@ -212,7 +215,7 @@ try {
 			[`${driver}/b.ahk`, 'reason', 'b', 1, false],
 			[`${driver}/k.js.ahk`, 'reason', 'k', 1, false],
 			[`${driver}/z.lua`, 'reason', 'z', 1, false],
-			['packages/ai/bridge.lua', 'reason', 'mounted', 1, false],
+			[`${PACKAGES}/ai/bridge.lua`, 'reason', 'mounted', 1, false],
 			[`${driver}/fmt.lua`, 'evidence_field', 'a', 0, false],
 			[`${driver}/fmt.lua`, 'evidence_field', 'b', 0, false]
 		]

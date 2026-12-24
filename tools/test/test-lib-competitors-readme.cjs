@@ -18,8 +18,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const section = require('../lib/competitors-readme.cjs');
+const PACKAGES = repoPaths.rel('packages');
 
 const URL_OF = 'https://planted.example.org/';
 const full = {
@@ -41,6 +42,8 @@ const byId = new Map([
 	['full', full],
 	['bare', bare]
 ]);
+// From an application's folder up to the root.
+const UP = '../'.repeat(2);
 const compared = {
 	dir: 'apps/beta',
 	file: {
@@ -48,7 +51,7 @@ const compared = {
 			{
 				id: 'full',
 				summary: 'Close to ours.',
-				product_ref: 'packages/features/alpha',
+				product_ref: `${PACKAGES}/features/alpha`,
 				better: ['Small.', 'Fast.'],
 				taken: [{ what: 'Its menu', ref: 'branch:menu:two' }],
 				differences: ['Opens on a key.'],
@@ -70,7 +73,7 @@ const english = lines();
 const facts = english.indexOf('') + 1;
 const command = /^run `node (.+)`\.$/.exec(english[facts - 2]);
 assert.ok(
-	fs.statSync(path.join(REPO_ROOT, command[1])).isFile(),
+	fs.statSync(path.join(repoPaths.REPO_ROOT, command[1])).isFile(),
 	'the introduction names the generator'
 );
 assert.equal(section.REGENERATE, `node ${command[1]}`);
@@ -78,7 +81,7 @@ assert.match(english[0], /\[competitors\.json\]\(competitors\.json\)/);
 assert.deepEqual(english.slice(facts), [
 	`- **[Full](${URL_OF})**, compared with Full 2.1 on 2026-12-21 (macOS, keyboard firmware; open-source, free).`,
 	'  - Close to ours.',
-	'  Shared facts: [packages/features/alpha](../../packages/features/alpha/competitors.json).',
+	`  Shared facts: [${PACKAGES}/features/alpha](${UP}${PACKAGES}/features/alpha/competitors.json).`,
 	`  - [Manual](${URL_OF}manual): Its limits.`,
 	`  - [Log](${URL_OF}log)`,
 	'  - Does better: Small.',
@@ -108,7 +111,7 @@ assert.deepEqual(other, [
 	'',
 	`- **[Full](${URL_OF})**, C(<Full 2.1>|2026-12-21) (P-MAC, P-FW| L-OPEN, <free>).`,
 	'  - <Close to ours.>',
-	'  SHARED [packages/features/alpha](../../packages/features/alpha/competitors.json).',
+	`  SHARED [${PACKAGES}/features/alpha](${UP}${PACKAGES}/features/alpha/competitors.json).`,
 	`  - [<Manual>](${URL_OF}manual)~ <Its limits.>`,
 	`  - [<Log>](${URL_OF}log)`,
 	'  - BETTER <Small.>',

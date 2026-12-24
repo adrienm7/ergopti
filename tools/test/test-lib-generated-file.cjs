@@ -19,12 +19,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { writeOrCheck } = require('../lib/generated-file.cjs');
+const TOOLS = repoPaths.rel('tools');
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-generated-'));
 const file = path.join(folder, 'new', 'deep', 'out.txt');
-const output = path.relative(REPO_ROOT, file);
+const output = path.relative(repoPaths.REPO_ROOT, file);
 const real = { argv: process.argv, exit: process.exit, error: console.error };
 
 /** Runs the command, returning its exit status and what it said on the error stream. */
@@ -38,7 +39,7 @@ function run(text, ...args) {
 		throw new Error('exit');
 	};
 	try {
-		writeOrCheck({ output, script: 'tools/generate.cjs', render: () => text });
+		writeOrCheck({ output, script: `${TOOLS}/generate.cjs`, render: () => text });
 	} catch (error) {
 		if (error.message !== 'exit') throw error;
 	} finally {
@@ -49,7 +50,7 @@ function run(text, ...args) {
 	return { status, said };
 }
 
-const stale = { status: 1, said: [`${output} is stale; run node tools/generate.cjs`] };
+const stale = { status: 1, said: [`${output} is stale; run node ${TOOLS}/generate.cjs`] };
 try {
 	assert.deepEqual(run('é1\n', '--check'), stale, 'a missing file is stale');
 	assert.equal(fs.existsSync(path.dirname(file)), false, 'a check writes nothing');

@@ -17,6 +17,8 @@
 
 const assert = require('node:assert/strict');
 const { siteProducts } = require('../lib/competitors-site.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const PACKAGES = repoPaths.rel('packages');
 
 const entry = (id, extra) => ({
 	id,
@@ -30,7 +32,7 @@ const product = (name) => ({ name, version: `${name} 1`, checked: '2026-01-02' }
 const files = [
 	{
 		module: 'editor',
-		dir: 'packages/editor',
+		dir: `${PACKAGES}/editor`,
 		file: {
 			competitors: [
 				entry('mid', { product: product('Mid') }),
@@ -47,11 +49,11 @@ const files = [
 	},
 	{
 		module: 'keyviz',
-		dir: 'packages/keyviz',
+		dir: `${PACKAGES}/keyviz`,
 		file: {
 			competitors: [
 				entry('zed', {
-					product_ref: 'packages/editor',
+					product_ref: `${PACKAGES}/editor`,
 					features: [{ key: 'y', support: 'no', version: 'Zed 0', checked: '2025-01-01' }]
 				})
 			]

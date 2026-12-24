@@ -25,8 +25,12 @@ const owner = require('../lib/driver-source-owner.cjs');
 const { REPO_ROOT } = repoPaths;
 const LEFT_OUT = ['tests', '_generated', 'vendor', 'build', 'docs'];
 
-for (const driver of ['windows', 'macos', 'linux']) {
-	const root = `${repoPaths.rel(`ergoptia.${driver}`)}/`;
+for (const [driver, folder] of Object.entries({
+	windows: repoPaths.rel('ergoptia.windows'),
+	macos: repoPaths.rel('ergoptia.macos'),
+	linux: repoPaths.rel('ergoptia.linux')
+})) {
+	const root = `${folder}/`;
 	const files = owner.driverProductionFiles(driver);
 	const tracked = execFileSync('git', ['ls-files', '-z', '--', root], {
 		cwd: REPO_ROOT,
