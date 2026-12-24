@@ -28,8 +28,8 @@ global LAAA_SENTENCE := "Réunion 14h?"
 _LAAA_Run(Body) {
 	_LAG_Run(_LAG_Menu("auto", "cerebras", "cerebras"), _LTN_Screen(""), _Ready)
 	_Ready(Fx, Lines, Sent) {
-		global _LOGGER_DEDUP_KEY
-		_LOGGER_DEDUP_KEY := ""
+		global _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 		TooltipHide("AgentTest", true)
 		Body.Call(Fx, Lines, Sent)
 	}

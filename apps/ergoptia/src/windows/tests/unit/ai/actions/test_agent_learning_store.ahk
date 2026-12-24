@@ -28,8 +28,8 @@ _LALS_Run(Body) {
 
 ; Reads the store again, as after a restart.
 _LALS_Reload(Fx, Stored) {
-	global _LLM_Agent_Learning, _LOGGER_DEDUP_KEY
-	_LOGGER_DEDUP_KEY := ""
+	global _LLM_Agent_Learning, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
+	_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
 	Fx.Stored := Stored
 	_LLM_Agent_Learning := ""
 	return _LLM_Agent_LearningState()
