@@ -91,7 +91,7 @@ _LNFR_CriticalReportCase(State) {
 				&& !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 			Sleep(5)
 		LoggerDebug("NavOwnerReportTest", "After the deferred report.")
-		Sleep(40)
+		Sleep(40)  ; host-bound: a run that must not come has no event to wait for
 		AssertEqual(1, _LNSR_CountLines(Lines, "Critical fault"),
 			"the deferred report is written exactly once")
 	}
@@ -142,7 +142,7 @@ _LNFR_TimerCase(State) {
 		AssertEqual(true, _LLM_NavEventOwnerSetServiceTimer(false))
 		AssertEqual(false, _LLM_NavEventOwnerServiceArmed)
 		Ran := []
-		Sleep(150)
+		Sleep(150)  ; host-bound: a run that must not come has no event to wait for
 		AssertEqual(0, Ran.Length, "a disarmed service no longer runs")
 		_LLM_NavEventOwnerServiceFn := 0
 		_LLM_NavEventOwnerServiceArmed := true

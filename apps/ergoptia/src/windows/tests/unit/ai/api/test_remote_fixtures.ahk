@@ -262,7 +262,7 @@ _LRL_Raised(Fn, Message) {
 	throw Error(Message . ": nothing was raised")
 }
 
-_LRL_Reserve(Fx, Id, TimeoutMs := 20000, Current := 0) {
+_LRL_Reserve(Fx, Id, TimeoutMs := 20000, Current := 0) {  ; host-bound: the budget given to the code under test, nothing here waits for it
 	return _LLMRemote_ReserveRequest(Id, _LRL_Heard.Bind(Fx, "on_success"), _LRL_Heard.Bind(Fx, "on_fail"),
 		TimeoutMs, A_TickCount, _LRL_Resolved(), Current)
 }

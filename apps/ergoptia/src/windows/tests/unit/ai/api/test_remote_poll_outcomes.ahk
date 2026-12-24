@@ -173,7 +173,7 @@ _LRP_CurlPending() {
 		while Fx.Reads.Length < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertEqual(2, Fx.Reads.Length, "read again after the cadence")
-		Sleep(60)
+		Sleep(60)  ; host-bound: a run that must not come has no event to wait for
 		AssertEqual(2, Fx.Reads.Length, "each tick arms the next one only")
 		AssertEqual(0, Fx.Cleanups + Fx.Calls.Length + Fx.Closed, "and nothing is ended meanwhile")
 	}
@@ -415,7 +415,7 @@ _LRP_HttpPending() {
 		while Http.Count("wait") < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertEqual(2, Http.Count("wait"), "asked again after the cadence")
-		Sleep(60)
+		Sleep(60)  ; host-bound: a run that must not come has no event to wait for
 		AssertEqual("wait 0`nwait 0", Http.Trace(), "each tick arms the next one only")
 		AssertEqual(0, Fx.Calls.Length, "nobody is told meanwhile")
 	}

@@ -268,7 +268,7 @@ _LNRA_PublishQuarantineCase(State) {
 	Started := A_TickCount
 	while Seen.Length < 2 && !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 		Sleep(5)
-	Sleep(40)
+	Sleep(40)  ; host-bound: a run that must not come has no event to wait for
 	AssertEqual(2, Seen.Length, "the deferred stop is attempted exactly once")
 }
 
@@ -408,7 +408,7 @@ _LNRA_ScheduledDrainCase(State) {
 		while State.PollCalls == Before
 				&& !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 			Sleep(5)
-		Sleep(40)
+		Sleep(40)  ; host-bound: a run that must not come has no event to wait for
 		AssertEqual(Before + 1, State.PollCalls, "one scheduled drain runs once")
 	} finally SetTimer(_LLM_NavEventOwnerRetryDrain, 0)
 }
