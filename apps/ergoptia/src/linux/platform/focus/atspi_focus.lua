@@ -328,8 +328,10 @@ local function traverse(backend, retain_focus)
 		-- separately. A password ancestor never authorizes an ordinary child.
 		if focused and focused_descendant and role == 40 then failed = true end
 		if focused and not focused_descendant then
-			local identity = type(backend.identity) == "function"
-				and backend.identity(node) or { name = "", attributes = {} }
+			-- A failed read stays nil: an `or` default here once passed a field whose
+			-- name could not be read off as a field known to have none.
+			local identity = { name = "", attributes = {} }
+			if type(backend.identity) == "function" then identity = backend.identity(node) end
 			if type(identity) ~= "table" then failed = true; return false end
 			focused_count = focused_count + 1
 			focused_role = role
