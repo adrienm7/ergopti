@@ -2217,9 +2217,6 @@
 		"packages/layout/generator/src/common/kbd-dll/emit-c.cjs": {
 			"slash": 2
 		},
-		"packages/layout/generator/src/common/kbd-dll/installer.cjs": {
-			"slash": 3
-		},
 		"packages/layout/generator/src/common/kbd-dll/model.cjs": {
 			"slash": 1
 		},
@@ -2249,6 +2246,9 @@
 		},
 		"packages/layout/generator/src/linux/xkb_generation/tests/test_keylayout_correction_boundaries.py": {
 			"slash": 1
+		},
+		"packages/layout/generator/src/windows/kbd-dll/installer.cjs": {
+			"slash": 3
 		},
 		"packages/layout/layouts/catalog/common/bepo/LICENSE": {
 			"slash": 1

@@ -23,7 +23,7 @@ unit lots install them).
 | `kbd-dll/model.cjs`     | The kbd tables model (below) and `check`, which refuses an invalid model with a stable `kbd_*` code.                                                                |
 | `kbd-dll/klc.cjs`       | `fromKlc`: MSKLC's KLC (UTF-16LE with BOM, or UTF-8) into the model.                                                                                                |
 | `kbd-dll/emit-c.cjs`    | The C tables, the resource script and the module definition of a model.                                                                                             |
-| `kbd-dll/build.cjs`     | clang, llvm-rc and lld-link for the four images.                                                                                                                    |
+| `build.cjs` (Windows)   | clang, llvm-rc and lld-link for the four images.                                                                                                                    |
 | `kbd-dll/pe-writer.cjs` | The same four images with no toolchain: the emitter's rows laid out as its C structures, the resources, exports, relocations and checksum written directly.         |
 | `kbd-dll/reader.cjs`    | An independent PE and KBDTABLES reader: no code or constant shared with the emitter side.                                                                           |
 | `kbd-dll/compare.cjs`   | The golden comparison of a read image with its model.                                                                                                               |
@@ -168,7 +168,7 @@ encrypted; they were not decrypted, so no structural comparison with them was ma
 
 ## Installer
 
-`kbd-dll/installer.cjs` writes the NSIS script of a standalone, unsigned installer and builds it with `makensis`
+`src/windows/kbd-dll/installer.cjs` writes the NSIS script of a standalone, unsigned installer and builds it with `makensis`
 (Linux: `tools/ci/ubuntu_apt.py -y nsis`); `kbd-dll build` writes `<dll>-setup.exe` and `installer.nsi` beside the
 images. It is never run here: `tools/test/test-kbd-installer.cjs` extracts it with 7-Zip, requires exactly the four
 verified images, and checks the script.
@@ -191,7 +191,7 @@ verified images, and checks the script.
 The layout editor (site and app windows) cannot run `makensis`, so its « Format » « Windows installer (.zip) » then « Download » gives
 `<dll>-windows.zip`: in `<dll>/`, the four images as `<arch>/<dll>.dll`, `omitted.json`, a `layout.ini` and one
 generic installer renamed `<dll>-setup.exe`. That installer is the same for every layout: `emitStubNsis` in
-`kbd-dll/installer.cjs`, built by `npm run codegen:kbd-setup-stub:js` into its own binary file,
+`src/windows/kbd-dll/installer.cjs`, built by `npm run codegen:kbd-setup-stub:js` into its own binary file,
 `packages/layout/editor/_generated/layout_editor/ergopti-layout-setup.exe`, mounted at
 `_shared/ui/layout_editor/_generated/` (that path is `studio.setup_stub_file` of
 `_shared/layouts/data/defaults.json`; `makensis` required, as for every installer), with
