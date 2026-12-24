@@ -11,7 +11,8 @@
  */
 
 import { buildViewModel, getGeometry, renderSvg } from '@ergopti/keyviz';
-import { measuredLayout, metricTable, pictureOf } from './data.server.js';
+import { measuredLayout, metricTable } from './data.server.js';
+import { pictureOf } from './layout-keys.server.js';
 
 /** The text each language is measured on, and the layout most people type it with. */
 const MEASURED_ON = {

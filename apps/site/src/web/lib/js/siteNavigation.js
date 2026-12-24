@@ -182,7 +182,7 @@ const FORMER_INFORMATIONS = Object.freeze({
 	target: '/fr/learn/layouts/ergopti',
 	anchors: Object.freeze({
 		changelog: LAYOUT_VERSIONS,
-		licence: '/fr/learn/blog/ergopti-licence-and-contact'
+		licence: '/fr/learn/blog/ergopti-license-and-contact'
 	})
 });
 
