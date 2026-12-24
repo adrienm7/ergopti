@@ -75,13 +75,15 @@ type lister struct {
 	results   []*types.Tuple
 	// inherited types the operands of a constant, which the checker leaves untyped.
 	inherited map[ast.Expr]types.Type
+	// unknown operands meet a C value, whose type only cgo can tell.
+	unknown map[ast.Expr]bool
 }
 
 // list returns the package's mutants in source order.
 func (u *unit) list(first int) []*located {
 	all := []*located{}
 	for _, file := range u.files {
-		current := &lister{unit: u, file: file, first: first + len(all), untouched: map[ast.Node]bool{}, inherited: map[ast.Expr]types.Type{}}
+		current := &lister{unit: u, file: file, first: first + len(all), untouched: map[ast.Node]bool{}, inherited: map[ast.Expr]types.Type{}, unknown: map[ast.Expr]bool{}}
 		ast.Walk(current, file.tree)
 		all = append(all, current.found...)
 	}
@@ -121,7 +123,11 @@ func (l *lister) add(from, to token.Pos, replacement, operator string, host ast.
 
 // expression records a mutant hosted by the expression it changes.
 func (l *lister) expression(from, to token.Pos, replacement, operator string, host ast.Expr) {
-	l.add(from, to, replacement, operator, host, hostExpression, l.typeOf(host))
+	kind := hostExpression
+	if l.unknown[host] {
+		kind = hostNone
+	}
+	l.add(from, to, replacement, operator, host, kind, l.typeOf(host))
 }
 
 func (l *lister) typeOf(host ast.Expr) types.Type {
@@ -129,6 +135,11 @@ func (l *lister) typeOf(host ast.Expr) types.Type {
 		return known
 	}
 	return l.info.TypeOf(host)
+}
+
+func (l *lister) typeless(operand ast.Expr) bool {
+	known := l.info.TypeOf(operand)
+	return known == nil || known == types.Typ[types.Invalid]
 }
 
 // inherit gives untyped operands the type their whole expression ended with.
@@ -310,6 +321,9 @@ func (l *lister) operand(node ast.Expr) {
 }
 
 func (l *lister) binary(n *ast.BinaryExpr) {
+	if l.typeless(n.X) || l.typeless(n.Y) {
+		l.unknown[n.X], l.unknown[n.Y] = true, true
+	}
 	if n.Op == token.SHL {
 		l.inherit(n, n.X)
 	}
