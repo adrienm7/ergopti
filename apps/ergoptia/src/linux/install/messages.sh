@@ -40,6 +40,8 @@ _ERGOPTI_MESSAGES_LOADED=""
 ergopti_messages_locale() {
 	local value="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"
 	local language="${value%%[_.@]*}"
+	# After the language is read: in Turkish, IT would become « ıt ».
+	local LC_ALL=C
 	language="${language,,}"
 	case "$language" in
 		"" | c | posix) language="$ERGOPTI_MESSAGES_SOURCE_LOCALE" ;;

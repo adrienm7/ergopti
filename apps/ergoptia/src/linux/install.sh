@@ -485,7 +485,8 @@ source "${SRC_DRIVER}/install/native_source_build.sh"
 # A failed/malformed observation never grants repair or falls through to an
 # arbitrary package. Installing a provider still requires the native re-probe.
 _available_apt_runtime_package() {
-	local package_name metadata label value rest candidate count
+	# In Turkish, [a-z] leaves the letter i out of a version.
+	local package_name metadata label value rest candidate count LC_ALL=C
 	# apt-cache ships beside apt-get; without it nothing is observed or granted.
 	command -v apt-cache >/dev/null 2>&1 || return 1
 	for package_name in "$@"; do
