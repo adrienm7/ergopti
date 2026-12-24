@@ -554,6 +554,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.engine.test_injection_plan",
 	"tests.unit.hotstrings.engine.engine.test_insertion_policy",
 	"tests.unit.core.process.test_shell_runner_adapter",
+	"tests.unit.core.process.test_shell_runner_simulated_outcome",
 	"tests.unit.shortcuts.keyboard.test_manager",
 	"tests.unit.metrics.engine.storage.test_sqlite_reader_projection_readonly",
 	"tests.unit.metrics.engine.storage.test_sqlite_reader_projection_ngram_extra_sources",
