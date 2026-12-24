@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "python",
+			"mutate": ["packages/services/ai/src/**/*.py", "!packages/services/ai/src/**/test_*.py"],
+			"tests": ["packages/services/ai/tests/**/python/**/test_*.py"]
+		},
+		{
+			"lane": "python",
+			"mutate": [
+				"packages/layout/generator/src/**/*.py",
+				"!packages/layout/generator/src/**/tests/**",
+				"!packages/layout/generator/src/**/test_*.py"
+			],
+			"tests": [
+				"packages/layout/generator/tests/**/test_*.py",
+				"packages/layout/generator/src/**/tests/test*.py"
+			]
+		},
+		{
+			"lane": "python",
+			"mutate": ["{ergoptia.macos}/apps/**/*.py"],
+			"tests": ["{ergoptia.macos}/tests/unit/apps/python/test_*.py"]
+		}
+	],
+	"equivalents": []
+}
