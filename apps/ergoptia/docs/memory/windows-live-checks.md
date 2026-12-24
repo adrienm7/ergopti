@@ -30,6 +30,14 @@ the close with a one-shot timer and wait on the main thread. No timer runs while
 a native popup menu is open (the key-combination pair menu): build it through
 its test seam and post the chosen row instead of showing it.
 
+### project-live-checks-cannot-tap-a-tap-hold
+
+A tap or a hold is decided on the physical state of the key (`KeyWait`,
+`GetKeyState(…, "P")`, `A_PriorKey`), and the hook leaves that state alone for a
+key another program sends: the tap action never runs. Two checks written for it
+on 2026-12-24 could only fail and were removed. A tap-hold needs a hand; what a
+program can check is what the driver stored and which hotkeys it declared.
+
 ### project-live-checks-serve-below-the-lowest-timer
 
 The command loop is a thread that never ends, and AutoHotkey runs no timer whose
