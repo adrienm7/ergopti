@@ -418,6 +418,11 @@ jobs:
       - name: Test the app windows zoom and reflow
         run: npm run test:browser:app-zoom
 
+      # Panels of one column, controls and labels of one row, gaps, tables: in
+      # every window and state, three languages and five sizes (about 2 minutes).
+      - name: Test the app windows visual geometry
+        run: npm run test:browser:app-geometry
+
       # Reads what the windows and the Lab draw: a keyboard keyviz did not draw fails.
       - name: Test the keyboards the app and the Lab draw
         run: npm run test:browser:app-keyboards
@@ -669,13 +674,53 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  # Measures where things stand on every page of the received stable site and in
+  # every framed Lab screen (visual-geometry.playwright.cjs), one job per
+  # language: the Comparer's tables alone take 6 minutes to lay out in each. The
+  # development target only adds its ribbon. The app's windows are measured in
+  # the shared UI job.
+  common-site-geometry:
+    name: 'Install and launch'
+    needs: [common-build]
+    # The same Ubuntu release as Install and launch (the locked Playwright).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [fr, en, de]
+    env:
+      SITE_GEOMETRY_LANGUAGE: ${{ matrix.language }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install the visual geometry browser
+        timeout-minutes: 30
+        run: node tools/ci/install-playwright.cjs chromium
+
+      - name: Receive the stable production site to measure
+        uses: actions/download-artifact@v4
+        with:
+          name: common-site-build-main
+          path: ${{ runner.temp }}/received-site
+
+      - name: Measure the visual geometry of the site
+        run: node tools/test/browser/visual-geometry.playwright.cjs site "$RUNNER_TEMP/received-site/site" "" --language="$SITE_GEOMETRY_LANGUAGE"
+
   # Judges every accessibility shard of both targets together, once the shards
   # and the browser tests have passed; the site deployment admission requires
   # it beside each target's receipts. The judge reads the shards' raw results
   # only, so it needs no browser.
   common-site-judge:
     name: 'Install and launch (Site accessibility judge)'
-    needs: [common-site-a11y, common-testbuild]
+    needs: [common-site-a11y, common-testbuild, common-site-geometry]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -721,6 +766,7 @@ jobs:
       - common-build
       - common-site-a11y
       - common-testbuild
+      - common-site-geometry
       - common-site-judge
     if: always()
     runs-on: ubuntu-latest

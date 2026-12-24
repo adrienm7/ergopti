@@ -1,0 +1,165 @@
+// tools/test/lib/visual-geometry/proofs.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Visual Geometry Proofs
+ * DESCRIPTION:
+ * Two small pages per rule of the visual geometry gate: one planted with the
+ * defect, which must be found once on the marked element, and the same page
+ * put right, which must be found clean. The gate runs them before it trusts
+ * its own silence. Sizes are written in pixels on purpose: a proof states the
+ * defect a reader saw (a panel 22 px to the right), not a scale.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { RULES, measureGeometry } = require('./index.cjs');
+
+const SHEET = `body{margin:20px;font:16px/1.4 sans-serif;width:700px} *{box-sizing:border-box}
+p,h2,h3,ul,figure,fieldset{margin:0;padding:0;border:0} ul{list-style:none}
+.card{border:1px solid #888;padding:16px;margin-bottom:16px;background:#fff}
+.row{display:flex;gap:12px;align-items:center} .grid{display:grid;gap:16px}
+.grid .card{margin:0} button{font:inherit;padding:8px 12px;border:1px solid #888;border-radius:6px;background:#eee}
+td,th{padding:4px 12px;text-align:left}`;
+
+const card = (text, style = '', id = '') =>
+	`<section class="card" ${id && `id="${id}"`} style="${style}"><p>${text}</p></section>`;
+
+/** Per rule, a page from its defect: called with the wrong value, then the right one. */
+const PROOFS = Object.freeze({
+	// The Optimiser's « Comment utiliser l'Optimiseur » (2026-12-23).
+	'shared-edge': {
+		bad: 'margin-left:22px',
+		good: '',
+		page: (style) =>
+			`${card('Search')}${card('How to use it', style, 'planted')}<div><div>${card('Corpus')}</div></div>`
+	},
+	'row-middle': {
+		bad: 'align-items:flex-start',
+		good: 'align-items:center',
+		page: (style) =>
+			`<div class="row" style="${style}"><input id="planted" type="radio" style="margin:0"><label style="padding:12px 0">This layout as it is</label></div>`
+	},
+	'lone-control': {
+		bad: 'display:block',
+		good: 'display:inline',
+		page: (style) =>
+			`<div><p style="display:inline-block">Move the thumb keys</p><span style="${style}"><button id="planted" type="button">i</button></span></div>`
+	},
+	'uneven-gap': {
+		bad: '20px',
+		good: '8px',
+		page: (gap) =>
+			`<ul>${['8px', '8px', '8px', gap, '8px'].map((each, index) => `<li ${index === 4 ? 'id="planted"' : ''} style="margin-bottom:${each}">Item ${index}</li>`).join('')}</ul>`
+	},
+	'uneven-padding': {
+		bad: 'padding-left:28px',
+		good: '',
+		page: (style) => `${card('First card')}${card('Second card', style, 'planted')}`
+	},
+	'empty-room': {
+		bad: 'min-height:80px',
+		good: '',
+		page: (style) =>
+			`<details id="planted" class="card" style="${style}"><summary>How it works</summary><p>Text</p></details>`
+	},
+	'cut-word': {
+		bad: 'width:32px;overflow-wrap:anywhere',
+		good: 'width:200px',
+		page: (style) => `<p id="planted" style="${style}">Prefixes</p>`
+	},
+	'tight-text': {
+		bad: 'padding:16px 0',
+		good: '',
+		page: (style) =>
+			`<section class="card" style="width:200px;${style}"><p id="planted">A text at the edge</p></section>`
+	},
+	'narrow-column': {
+		bad: 'width:60px',
+		good: 'width:400px',
+		page: (style) =>
+			`<p id="planted" style="${style}">A long text set in a column too narrow to read it well</p>`
+	},
+	'two-looks': {
+		bad: 'padding:10px 12px',
+		good: '',
+		page: (style) =>
+			`<div class="row"><button type="button">Cancel</button><button type="button">Undo</button><button id="planted" type="button" style="${style}">Save</button></div>`
+	},
+	'half-empty': {
+		bad: '400px',
+		good: '90px',
+		page: (height) =>
+			`<div class="grid" style="grid-template-columns:1fr 1fr"><section id="planted" class="card"><p>Short</p></section><section class="card"><div style="height:${height};background:#ccc"></div></section></div>`
+	},
+	'orphan-card': {
+		bad: 'repeat(3,1fr)',
+		good: 'repeat(2,1fr)',
+		page: (columns) =>
+			`<div class="grid" style="width:900px;grid-template-columns:${columns}">${[1, 2, 3, 4].map((index) => card('Card ' + index, '', index === 4 ? 'planted' : '')).join('')}</div>`
+	},
+	'figure-line': {
+		bad: 'Pairs typed with one single finger of the same hand',
+		good: 'Pairs',
+		page: (title) =>
+			`<div class="grid" style="grid-template-columns:1fr 1fr"><section class="card"><p>Keys</p><strong>1204</strong></section><section class="card"><p>${title}</p><strong id="planted">12 %</strong></section></div>`
+	},
+	'table-column': {
+		bad: 'left',
+		good: 'right',
+		page: (side) =>
+			`<table><tbody>${[9, 1250, 37].map((value, index) => `<tr><th>Row ${value}</th><td ${index ? '' : 'id="planted"'} style="width:120px;text-align:${side}">${value}</td></tr>`).join('')}</tbody></table>`
+	}
+});
+
+const documentOf = (body) =>
+	`<!doctype html><html lang="en"><head><style>${SHEET}</style></head><body>${body}</body></html>`;
+
+/** Fails unless the rule finds its defect, on the planted element alone, and nothing once fixed. */
+async function proveRule(page, rule) {
+	const { bad, good, page: build } = PROOFS[rule];
+	await page.setContent(documentOf(build(bad)));
+	const planted = (await measureGeometry(page, [rule])).found;
+	assert.equal(planted.length, 1, `${rule} on its planted page: ${JSON.stringify(planted)}`);
+	assert.match(planted[0].element, /#planted/, rule + ' names the planted element');
+	await page.setContent(documentOf(build(good)));
+	const clean = (await measureGeometry(page, [rule])).found;
+	assert.deepEqual(clean, [], rule + ' on its page put right');
+}
+
+/** Fails unless an exception with a reason excuses its rule alone, and an empty one nothing. */
+async function proveExceptions(page) {
+	const { bad, page: build } = PROOFS['shared-edge'];
+	const written = (text) =>
+		documentOf(build(bad).replace('id="planted"', `id="planted" data-geometry-intended="${text}"`));
+	const measure = async (text) => {
+		await page.setContent(written(text));
+		return measureGeometry(page, ['shared-edge']);
+	};
+	const excused = await measure('shared-edge: the note belongs to the card above');
+	assert.deepEqual(excused.found, [], 'An exception with a reason excuses');
+	assert.equal(excused.excuses[0].used, true);
+	assert.equal((await measure('shared-edge:')).found.length, 1, 'No reason, no exception');
+	const other = await measure('row-middle: another rule');
+	assert.equal(other.found.length, 1, 'An exception excuses its own rule alone');
+	assert.equal(other.excuses[0].used, false, 'and is told to be of no use');
+}
+
+/**
+ * Proves every rule and the exceptions in a browser.
+ * @param {object} browser - A Playwright browser.
+ */
+async function proveRules(browser) {
+	const context = await browser.newContext({ viewport: { width: 1000, height: 900 } });
+	try {
+		const page = await context.newPage();
+		for (const rule of RULES) await proveRule(page, rule);
+		await proveExceptions(page);
+	} finally {
+		await context.close();
+	}
+}
+
+module.exports = { PROOFS, proveRules };

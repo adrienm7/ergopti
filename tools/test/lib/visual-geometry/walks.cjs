@@ -1,0 +1,310 @@
+// tools/test/lib/visual-geometry/walks.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Visual Geometry Walks
+ * DESCRIPTION:
+ * The renderings of the visual geometry gate, as jobs: every window of the
+ * app in every state its fixtures give it, and every page of the built site
+ * as loaded, with its disclosures open and on each of its tabs, in each
+ * language. The windows, their states and the pages are the accessibility
+ * gates' own lists, so a screen added there is measured here.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { WINDOWS } = require('../../browser/app-windows-fixtures.cjs');
+const { AUDITED_ROUTES } = require('../../browser/site-accessibility.playwright.cjs');
+const { APP_SERVE_ROOT, serveStatic } = require('../app-window-host.cjs');
+const { sizeOf, statesOf, withFilledWindow } = require('../app-window-visit.cjs');
+const { openSitePage, withSite, withSiteContext } = require('../site-visit.cjs');
+const { LANGUAGES, VIEWS, inFrame, showView } = require('./views.cjs');
+
+// Longest a frame may stay busy (aria-busy="true") before the walk fails.
+const BUSY_TIMEOUT_MS = 60000;
+// The language of the site's pages is in their address; their frames alone
+// follow the browser, so a page without one is walked in one language.
+const PAGE_LANGUAGE = 'fr';
+// The Comparer lays out 800 layouts on each of its thirty views: its walk is
+// split between the workers, each looking at its share of the views.
+const SHARES = Object.freeze({ '/lab/comparer': 4 });
+
+/** Waits until a document shows its result. */
+function settled(frame) {
+	return frame.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
+		timeout: BUSY_TIMEOUT_MS
+	});
+}
+
+/** Fails when a framed screen is not in the language its address asks for. */
+async function assertLanguage({ frame, name }) {
+	const asked = new URL(frame.url()).searchParams.get('lang');
+	if (!name || !asked) return;
+	const shown = await frame.evaluate(() => document.documentElement.lang);
+	assert.equal(shown.slice(0, 2), asked, name + ' in the walked language');
+}
+
+/** The app's jobs: one per window, state and language. */
+function appJobs(languages, only) {
+	return WINDOWS.filter((target) => !only || only.includes(target.id)).flatMap((target) =>
+		statesOf(target).flatMap((state) => languages.map((language) => ({ target, state, language })))
+	);
+}
+
+/** Opens one window in one state and looks at it in every view, its own size first. */
+async function walkWindow(browser, origin, job, look) {
+	const { target, state, language } = job;
+	const own = { viewport: sizeOf(target), scheme: 'light', text: null };
+	const where = `${target.id} (${state.name}, ${language})`;
+	await withFilledWindow(
+		browser,
+		origin,
+		target,
+		{ locale: language, context: { viewport: own.viewport }, where },
+		async (page) => {
+			if (state.enter) await state.enter(page);
+			for (const [view, settings] of Object.entries({ window: own, ...VIEWS })) {
+				await showView(page, settings);
+				await look({
+					page,
+					frame: page.mainFrame(),
+					screen: target.id,
+					state: state.name,
+					language,
+					view
+				});
+			}
+		}
+	);
+}
+
+/** The name of a framed screen: its folder, as the app's windows are named. */
+const screenOf = (address) => path.basename(path.dirname(address));
+
+/**
+ * Shows the framed screens in the walked language: the Lab names one in its
+ * frames' address (?lang=fr), though the screens are translated in all of them.
+ * A screen that does not read its address reads the locale a host seeds.
+ */
+async function frameLanguage(context, language) {
+	await context.addInitScript((code) => (window._i18n_locale = code), language);
+	const asks = (url) => (url.searchParams.get('lang') ?? language) !== language;
+	await context.route(asks, (route) => {
+		const url = new URL(route.request().url());
+		url.searchParams.set('lang', language);
+		return route.fulfill({ status: 302, headers: { Location: url.href } });
+	});
+}
+
+/** The documents of a page worth measuring: itself and the frames it shows. */
+function documentsOf(page) {
+	return page
+		.frames()
+		.filter((frame) => frame === page.mainFrame() || /^https?:/.test(frame.url()))
+		.map((frame) => ({
+			frame,
+			name: frame === page.mainFrame() ? null : screenOf(new URL(frame.url()).pathname)
+		}));
+}
+
+/** Opens every disclosure of a document; answers whether there was one. */
+const unfold = (frame) =>
+	frame.evaluate(() => {
+		const folded = Array.from(document.querySelectorAll('details:not([open])'));
+		for (const disclosure of folded) disclosure.open = true;
+		return folded.length > 0;
+	});
+
+/** What shows another view of a document: its tabs, and the buttons of its navigation. */
+const TABS = '[role="tab"], nav button:not([aria-expanded], [aria-haspopup])';
+/** What opens a panel or a dialog; a row's own buttons repeat one another. */
+const OPENERS = ['[aria-expanded="false"][aria-controls]', '[aria-haspopup="dialog"]']
+	.map((kind) => `button${kind}:not(table *, li *)`)
+	.join(', ');
+
+/**
+ * Clicks the next control of a kind that is shown and was not clicked yet: the
+ * last one, so the views a group just revealed come before the next group.
+ * @returns {Promise<string|null>} Its name, or null when all were clicked.
+ */
+const clickNext = (frame, selector, clicked) =>
+	frame.evaluate(
+		([kind, names]) => {
+			const shown = (element) =>
+				element.checkVisibility({ visibilityProperty: true }) && !element.disabled;
+			const nameOf = (element) => element.id || element.textContent.trim().slice(0, 40);
+			const next = Array.from(document.querySelectorAll(kind))
+				// A tab that is a link opens another page, walked on its own.
+				.filter((element) => shown(element) && !element.matches('a[href]'))
+				.filter((element) => !element.matches('[aria-selected="true"], [aria-current="page"]'))
+				.filter((element) => nameOf(element) && !names.includes(nameOf(element)))
+				.at(-1);
+			if (!next) return null;
+			next.click();
+			return nameOf(next);
+		},
+		[selector, clicked]
+	);
+
+/** Closes the panel or the dialog a button opened. */
+const closeOpened = (frame, name) =>
+	frame.evaluate((opener) => {
+		const button = Array.from(document.querySelectorAll('button[aria-expanded="true"]')).find(
+			(element) => (element.id || element.textContent.trim().slice(0, 40)) === opener
+		);
+		if (button) button.click();
+		for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+	}, name);
+
+/** Looks at the given documents of a page in every view. */
+async function lookAround(page, documents, context, look) {
+	for (const [view, settings] of Object.entries(VIEWS)) {
+		await showView(page, settings);
+		for (const { frame, name } of documents) {
+			await inFrame(frame, async () => {
+				await settled(frame);
+				await look({ page, frame, screen: name || context.route, ...context, view });
+			});
+		}
+	}
+	await showView(page, VIEWS.computer);
+}
+
+/** Looks at a document on each of its views, in each panel it opens, then unfolded. */
+async function openEverything(page, shown, where, look) {
+	const { frame } = shown;
+	const { opened, share, ...context } = where;
+	let states = 0;
+	const lookNow = async (state) => {
+		if (states++ % share.of === share.part)
+			await lookAround(page, [shown], { ...context, state }, look);
+	};
+	const clicked = [];
+	for (let name; (name = await clickNext(frame, TABS, clicked)) !== null; clicked.push(name))
+		await lookNow('tab-' + name);
+	if (await unfold(frame)) await lookNow('unfolded');
+	// The bar of the site opens the same menu and settings on every page: once is enough.
+	const mine = (route) => route === context.route && share.of > 1;
+	const seen = [...opened]
+		.filter(([name, route]) => name.startsWith('opener ') && !mine(route))
+		.map(([name]) => name.slice('opener '.length));
+	for (let name; (name = await clickNext(frame, OPENERS, seen)) !== null; ) {
+		seen.push(name);
+		if (!shown.name) opened.set('opener ' + name, context.route);
+		await lookNow('open-' + name);
+		await closeOpened(frame, name);
+	}
+}
+
+/**
+ * Whether a framed screen is to be opened tab by tab here: once per language,
+ * on the first page that shows it, and never for a window of the app, which
+ * has its own walk.
+ */
+function firstShown(name, { route, opened, language }) {
+	if (WINDOWS.some((target) => target.id === name)) return false;
+	const key = `${name} ${language}`;
+	if (!opened.has(key)) opened.set(key, route);
+	return opened.get(key) === route;
+}
+
+/** Opens one page in one language and looks at it loaded, unfolded and tab by tab. */
+async function walkPage(context, inflight, address, job, look) {
+	const { route, language, opened, share } = job;
+	await frameLanguage(context, language);
+	const { page } = await openSitePage(context, inflight, address);
+	try {
+		const all = documentsOf(page);
+		const documents = language === PAGE_LANGUAGE ? all : all.filter(({ name }) => name);
+		if (!documents.length) return;
+		for (const shown of documents) await inFrame(shown.frame, () => assertLanguage(shown));
+		if (share.part === 0)
+			await lookAround(page, documents, { route, language, state: 'loaded' }, look);
+		for (const shown of documents.filter(({ name }) => !name || firstShown(name, job)))
+			await inFrame(shown.frame, () =>
+				openEverything(page, shown, { route, language, opened, share }, look)
+			);
+	} finally {
+		await page.close();
+	}
+}
+
+/** A job's screen, state and language, for a failure or a time. */
+const labelOf = ({ route, target, state, language }) =>
+	[route || target.id, state?.name, language].filter(Boolean).join(', ');
+
+/**
+ * Runs jobs side by side, each worker taking the next one.
+ * @returns {Promise<Array<{job: string, ms: number}>>} How long each one took.
+ */
+async function together(jobs, workers, run) {
+	let next = 0;
+	const times = [];
+	const worker = async () => {
+		while (next < jobs.length) {
+			const job = jobs[next++];
+			const begun = Date.now();
+			await run(job).catch((error) => {
+				throw new Error(`Walk of ${labelOf(job)}: ${error.message}`, { cause: error });
+			});
+			times.push({ job: labelOf(job), ms: Date.now() - begun });
+		}
+	};
+	await Promise.all(Array.from({ length: workers }, worker));
+	return times;
+}
+
+/**
+ * Walks the app's windows.
+ * @param {{browser: object, languages: string[], only: string[]|null, workers: number}} plan
+ * @param {function(object): Promise<void>} look - Called on each rendering.
+ * @returns {Promise<Array<{job: string, ms: number}>>} How long each job took.
+ */
+async function walkApp({ browser, languages, only, workers }, look) {
+	const server = await serveStatic(APP_SERVE_ROOT, 0);
+	const origin = `http://127.0.0.1:${server.address().port}`;
+	try {
+		return await together(appJobs(languages, only), workers, (job) =>
+			walkWindow(browser, origin, job, look)
+		);
+	} finally {
+		await new Promise((resolve) => server.close(resolve));
+	}
+}
+
+/**
+ * Walks the built site's pages.
+ * @param {{browser: object, languages: string[], only: string[]|null, workers: number,
+ *   site: string, basePath: string}} plan
+ * @param {function(object): Promise<void>} look - Called on each rendering.
+ * @returns {Promise<Array<{job: string, ms: number}>>} How long each job took.
+ */
+async function walkSite({ browser, languages, only, workers, site, basePath }, look) {
+	const routes = AUDITED_ROUTES.filter((route) => !only || only.includes(route));
+	const opened = new Map();
+	const jobs = languages.flatMap((language) =>
+		routes.flatMap((route) =>
+			Array.from({ length: SHARES[route] || 1 }, (_, part) => ({
+				route,
+				language,
+				opened,
+				share: { part, of: SHARES[route] || 1 }
+			}))
+		)
+	);
+	return withSite(site, basePath, (origin) =>
+		together(jobs, workers, (job) =>
+			withSiteContext(
+				browser,
+				origin,
+				{ viewport: { ...VIEWS.computer.viewport }, locale: LANGUAGES[job.language] },
+				(context, inflight) => walkPage(context, inflight, origin + basePath + job.route, job, look)
+			)
+		)
+	);
+}
+
+module.exports = { walkApp, walkSite };

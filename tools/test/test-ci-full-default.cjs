@@ -339,12 +339,13 @@ check('every scoped full body remains owned; all other product scripts remain ex
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
+			'common-site-geometry',
 			'common-site-judge',
 			'common-verdict'
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 45);
+	assert.equal(jobs, 46);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))

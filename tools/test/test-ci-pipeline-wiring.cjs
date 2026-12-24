@@ -225,6 +225,8 @@ const LANE_JOB_NAMES = Object.freeze({
 	// The accessibility scan's shards of the received site (Install and launch).
 	'common-site-a11y': ['install', null],
 	'common-testbuild': ['install', null],
+	// The visual geometry of the received site, one job per language.
+	'common-site-geometry': ['install', null],
 	// One job judges every accessibility shard of both targets, once.
 	'common-site-judge': ['install', 'Site accessibility judge'],
 	'common-verdict': ['verdict', 'All mandatory results'],
@@ -1534,7 +1536,8 @@ const COMMON_BROWSER_RUNNERS = new Map([
 	['common-e2e', 'ubuntu-24.04'],
 	['common-e2e-studio', 'ubuntu-24.04'],
 	['common-site-a11y', 'ubuntu-24.04'],
-	['common-testbuild', 'ubuntu-24.04']
+	['common-testbuild', 'ubuntu-24.04'],
+	['common-site-geometry', 'ubuntu-24.04']
 ]);
 /** @param {string} id Common job id. @returns {string} Its required runner. */
 const commonRunner = (id) => COMMON_BROWSER_RUNNERS.get(id) || 'ubuntu-latest';
@@ -2492,6 +2495,7 @@ function commonVerdictProblems(source) {
 				'common-build',
 				'common-site-a11y',
 				'common-testbuild',
+				'common-site-geometry',
 				'common-site-judge'
 			],
 			if: 'always()',
@@ -2808,7 +2812,7 @@ function commonSiteProblems(source) {
 			judge,
 			{
 				name: 'Install and launch (Site accessibility judge)',
-				needs: ['common-site-a11y', 'common-testbuild'],
+				needs: ['common-site-a11y', 'common-testbuild', 'common-site-geometry'],
 				'runs-on': 'ubuntu-latest',
 				'timeout-minutes': 15,
 				steps: [
@@ -3207,7 +3211,7 @@ const SITE_BUILD_REFUSALS = [
 	['missing accessibility judge', '  common-site-judge:\n', '  foreign-judge:\n'],
 	[
 		'judge before the browser tests',
-		'    needs: [common-site-a11y, common-testbuild]\n',
+		'    needs: [common-site-a11y, common-testbuild, common-site-geometry]\n',
 		'    needs: [common-site-a11y]\n'
 	],
 	[
@@ -3447,6 +3451,7 @@ function commonProblems(files) {
 			'common-build',
 			'common-site-a11y',
 			'common-testbuild',
+			'common-site-geometry',
 			'common-site-judge'
 		],
 		'common-integration': ['shared-validation'],
@@ -3455,7 +3460,8 @@ function commonProblems(files) {
 		'common-build': ['common-e2e', 'common-e2e-studio', 'common-integration'],
 		'common-site-a11y': ['common-build'],
 		'common-testbuild': ['common-build'],
-		'common-site-judge': ['common-site-a11y', 'common-testbuild']
+		'common-site-geometry': ['common-build'],
+		'common-site-judge': ['common-site-a11y', 'common-testbuild', 'common-site-geometry']
 	};
 	if (
 		JSON.stringify(children.map((job) => job.id).sort()) !==
@@ -3640,7 +3646,8 @@ function commonProblems(files) {
 			'Test the app windows reading preferences',
 			'npm run test:browser:app-reading -- --shots="$RUNNER_TEMP/app-reading-shots"'
 		],
-		['Test the app windows zoom and reflow', 'npm run test:browser:app-zoom']
+		['Test the app windows zoom and reflow', 'npm run test:browser:app-zoom'],
+		['Test the app windows visual geometry', 'npm run test:browser:app-geometry']
 	])
 		exactStep(browser, name, command);
 	// The layout editor walk runs in its own job of the E2E column, once.
