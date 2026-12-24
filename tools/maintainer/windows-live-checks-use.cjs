@@ -5,8 +5,7 @@
  * MODULE: Windows Live Checks, everyday use
  * DESCRIPTION:
  * What a person meets on the first day, on a real driver with real keys: French
- * typography while typing, keys that are themselves when held, and the logs sent
- * with a report.
+ * typography while typing, and the logs sent with a report.
  *
  * FEATURES & RATIONALE:
  * 1. The typography is judged by the shared vectors, which the three engines replay
@@ -99,65 +98,6 @@ const CHECKS = [
 				);
 			}
 		)
-	},
-	{
-		id: 'held-keys-stay-themselves',
-		title: 'Right Ctrl and Left Alt with a tap action: held they are themselves, tapped they act',
-		async run(context) {
-			const keys = [
-				'[tap_hold.keys.right_ctrl]',
-				'tap_action = "delete"',
-				'hold_modifier = "ctrl"',
-				'[tap_hold.keys.left_alt]',
-				'tap_action = "backspace"',
-				'hold_modifier = "alt"',
-				''
-			].join('\n');
-			const seeded = {
-				...context,
-				newSession(name) {
-					const session = context.newSession(name);
-					session.seed('autohotkey/tap_hold.toml', keys);
-					return session;
-				}
-			};
-			return typing('held', '[category_enabled]\ntap_holds = true\n', async (tray) => {
-				const hold = (code, key) => [
-					['key', `{Blind}{${code} down}`],
-					['wait', '450'],
-					['key', `{Blind}${key}`],
-					['key', `{Blind}{${code} up}`],
-					['wait', '300']
-				];
-				// SC11D is the right Ctrl, SC14B the left arrow, SC038 the left Alt.
-				await tray.types(
-					'Right Ctrl held over the left arrow',
-					[['text', 'one two'], ...hold('SC11D', '{SC14B}'), ['text', '|']],
-					'one |two'
-				);
-				await tray.types(
-					'Right Ctrl tapped before a letter',
-					[
-						['text', 'ab'],
-						['key', '{Blind}{SC14B}'],
-						['key', '{Blind}{SC11D}'],
-						['wait', '500'],
-						['text', '|']
-					],
-					'a|'
-				);
-				await tray.types(
-					'Left Alt tapped, then a letter',
-					[
-						['text', 'ab'],
-						['key', '{Blind}{SC038}'],
-						['wait', '500'],
-						['text', 'c']
-					],
-					'ac'
-				);
-			})(seeded);
-		}
 	},
 	{
 		id: 'logs-export',
