@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Sin modificador",
 	"layout_editor.layer.remove": "Quitar la capa {id}",
 	"layout_editor.layer.selector": "Capa",
+	"layout_editor.lost.keylayout_added_records": "Las capas o teclas muertas añadidas junto al archivo importado se sustituyeron por las del archivo con el mismo nombre.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Algunas composiciones ambiguas de teclas muertas solo conservaron su primer resultado.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "El teclado ANSI ahora se describe sobre la base ISO.",
 	"layout_editor.lost.keylayout_original_xml": "El archivo .keylayout original ya no se conserva byte a byte.",

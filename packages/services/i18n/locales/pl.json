@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Bez modyfikatora",
 	"layout_editor.layer.remove": "Usuń warstwę {id}",
 	"layout_editor.layer.selector": "Warstwa",
+	"layout_editor.lost.keylayout_added_records": "Warstwy lub klawisze martwe dodane obok zaimportowanego pliku zostały zastąpione tymi z pliku o tej samej nazwie.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Niektóre niejednoznaczne kompozycje klawiszy martwych zachowały tylko pierwszy wynik.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "Klawiatura ANSI jest teraz opisana na bazie ISO.",
 	"layout_editor.lost.keylayout_original_xml": "Oryginalny plik .keylayout nie jest już zachowany bajt w bajt.",

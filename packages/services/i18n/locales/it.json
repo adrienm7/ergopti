@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Nessun modificatore",
 	"layout_editor.layer.remove": "Rimuovi il livello {id}",
 	"layout_editor.layer.selector": "Livello",
+	"layout_editor.lost.keylayout_added_records": "I livelli o i tasti morti aggiunti accanto al file importato sono stati sostituiti da quelli del file con lo stesso nome.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Alcune composizioni ambigue di tasti morti hanno mantenuto solo il primo risultato.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "La tastiera ANSI è ora descritta sulla base ISO.",
 	"layout_editor.lost.keylayout_original_xml": "Il file .keylayout originale non è più conservato byte per byte.",

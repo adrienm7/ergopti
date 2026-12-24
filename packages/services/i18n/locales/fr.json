@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Aucun modificateur",
 	"layout_editor.layer.remove": "Retirer la couche {id}",
 	"layout_editor.layer.selector": "Couche",
+	"layout_editor.lost.keylayout_added_records": "Des couches ou des touches mortes ajoutées à côté du fichier importé ont été remplacées par celles du fichier portant le même nom.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Certaines compositions ambiguës de touches mortes n’ont gardé que leur premier résultat.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "Le clavier ANSI est désormais décrit sur la base ISO.",
 	"layout_editor.lost.keylayout_original_xml": "Le fichier .keylayout d’origine n’est plus conservé à l’octet près.",

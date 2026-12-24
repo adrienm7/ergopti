@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Без модифікатора",
 	"layout_editor.layer.remove": "Видалити шар {id}",
 	"layout_editor.layer.selector": "Шар",
+	"layout_editor.lost.keylayout_added_records": "Шари або мертві клавіші, додані до імпортованого файлу, замінено однойменними з самого файлу.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Деякі неоднозначні комбінації мертвих клавіш зберегли лише перший результат.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "Клавіатуру ANSI тепер описано на основі ISO.",
 	"layout_editor.lost.keylayout_original_xml": "Початковий файл .keylayout більше не зберігається байт у байт.",

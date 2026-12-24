@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "Geen modificatietoets",
 	"layout_editor.layer.remove": "Laag {id} verwijderen",
 	"layout_editor.layer.selector": "Laag",
+	"layout_editor.lost.keylayout_added_records": "Lagen of dode toetsen die naast het geïmporteerde bestand waren toegevoegd, zijn vervangen door die van het bestand met dezelfde naam.",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "Sommige dubbelzinnige dodetoetscombinaties behouden alleen hun eerste resultaat.",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "Het ANSI-toetsenbord wordt nu beschreven op de ISO-basis.",
 	"layout_editor.lost.keylayout_original_xml": "Het oorspronkelijke .keylayout-bestand blijft niet meer byte voor byte behouden.",

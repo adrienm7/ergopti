@@ -1437,6 +1437,7 @@
 	"layout_editor.layer.no_modifier": "修飾キーなし",
 	"layout_editor.layer.remove": "レイヤー {id} を削除",
 	"layout_editor.layer.selector": "レイヤー",
+	"layout_editor.lost.keylayout_added_records": "インポートしたファイルに追加したレイヤーまたはデッドキーは、ファイル内の同名のものに置き換えられました。",
 	"layout_editor.lost.keylayout_ambiguous_compositions": "あいまいなデッドキーの合成の一部は、最初の結果のみが保持されました。",
 	"layout_editor.lost.keylayout_ansi_projected_iso": "ANSI キーボードは ISO を基準に記述されるようになります。",
 	"layout_editor.lost.keylayout_original_xml": "元の .keylayout ファイルはバイト単位では保持されなくなります。",
