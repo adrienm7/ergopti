@@ -986,11 +986,19 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/servers/test_local_server_models.ahk
 #Include unit/ai/servers/test_local_server_models_timer.ahk
 #Include unit/ai/servers/test_local_server_models_contract.ahk
+#Include unit/ai/servers/test_local_server_models_admission.ahk
+#Include unit/ai/servers/test_local_server_models_answers.ahk
+#Include unit/ai/servers/test_local_server_models_slot.ahk
 #Include unit/ai/servers/test_local_server_menu.ahk
 #Include unit/ai/servers/test_local_server_menu_boundaries.ahk
 #Include unit/ai/servers/test_local_servers.ahk
 #Include unit/ai/servers/test_local_server_sweep_contract.ahk
+#Include unit/ai/servers/test_local_server_addresses.ahk
+#Include unit/ai/servers/test_local_server_sweep_setup.ahk
+#Include unit/ai/servers/test_local_server_probe_slots.ahk
+#Include unit/ai/servers/test_local_server_cancellation.ahk
 #Include unit/ai/servers/test_local_server_view_contract.ahk
+#Include unit/ai/servers/test_local_server_results.ahk
 #Include unit/ai/servers/test_local_server_write_contract.ahk
 #Include unit/ai/servers/test_local_server_ports.ahk
 #Include unit/ai/servers/test_local_server_ports_ipv6.ahk
@@ -1288,6 +1296,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/core/lifecycle/engine/test_llm_persistence_runner.ahk
 #Include unit/ai/api/test_temperature_boundary.ahk
 #Include unit/ai/api/test_option_validation_boundaries.ahk
+#Include unit/ai/api/test_option_record_boundaries.ahk
 #Include unit/ai/menu/test_numeric_option_ranges.ahk
 #Include unit/ai/menu/test_blank_numeric_resets.ahk
 #Include unit/ai/api/test_sync_target.ahk
@@ -2966,7 +2975,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/test_ollama_install_files_arguments.ahk
 #Include unit/ai/servers/test_ollama_install_files_settlement.ahk
 #Include unit/ai/servers/test_ollama_runtime_owner.ahk
+#Include unit/ai/servers/test_ollama_runtime_captures.ahk
 #Include unit/ai/servers/test_ollama_runtime_admission.ahk
+#Include unit/ai/servers/test_ollama_runtime_launch_order.ahk
 #Include unit/ai/servers/test_ollama_runtime_receipts.ahk
 #Include unit/ai/servers/test_ollama_runtime_retirement.ahk
 #Include unit/ai/servers/test_ollama_managed_bootstrap.ahk
