@@ -349,6 +349,9 @@ def authenticated_receipt(session, headers, payload, challenge, listener, operat
     if (
         len(proofs) != 1
         or not isinstance(proofs[0], str)
+        # compare_digest raises TypeError on non-ASCII text, which no caller
+        # catches: the answer of a stranger must be a refusal like any other.
+        or not proofs[0].isascii()
         or not hmac.compare_digest(proofs[0], expected)
     ):
         raise RuntimeRefusal("session")
