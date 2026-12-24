@@ -18,7 +18,7 @@ local REQUIRED = { "read_config", "default_for", "source", "keycodes", "registry
 
 local function start_cases()
 	helpers.it("starts once, with every collaborator", function()
-		Scope.run(Fixture.MODULE, {}, function(emulation)
+		Scope.run(Fixture.MODULE, {}, function(emulation, lines)
 			local record = { layout = {}, keys = {}, posts = {}, now = 0, front_reads = 0 }
 			Scope.refuses_caller(function() emulation.init(nil) end, "needs its collaborators")
 			for _, name in ipairs(REQUIRED) do
@@ -32,7 +32,9 @@ local function start_cases()
 				Scope.refuses_caller(function() emulation.init(deps) end, "physical-key registry")
 			end
 			helpers.assert_nil(emulation.reload_if_started(), "a refused start starts nothing")
+			local before = #lines
 			emulation.init(Fixture.deps(record))
+			helpers.assert_eq({ #lines - before, lines[#lines][1], lines[#lines][2] }, { 1, "info", "keymap.layout_emulation" })
 			Scope.refuses_caller(function() emulation.init(Fixture.deps(record)) end, "already initialized")
 			helpers.assert_eq(emulation.reload_if_started(), true)
 			record.layout = { emulated_layout = "missing" }
@@ -64,6 +66,15 @@ local function start_cases()
 			helpers.assert_eq(emulation.reload(), false)
 			helpers.assert_eq(emulation.status(), { active = false, id = "missing", error = "no such layout", number_row = false })
 			helpers.assert_eq({ emulation.legend("KeyA"), emulation.levels() }, {})
+		end)
+	end)
+
+	helpers.it("holds no modifier after a reload that raised", function()
+		Fixture.run({ table = Fixture.emulation_table("neo2_emulation") }, function(emulation, record)
+			helpers.assert_eq(emulation.caps_lock_level(), true)
+			record.table = setmetatable({}, { __index = function() error("the table cannot be read") end })
+			helpers.assert_eq(emulation.reload(), false)
+			helpers.assert_eq({ emulation.caps_lock_level(), emulation.status().active }, { false, false })
 		end)
 	end)
 
@@ -140,11 +151,16 @@ local function relay_cases()
 	end)
 
 	helpers.it("asks for new rules only when a reload changes the Caps Lock level", function()
-		Fixture.run({}, function(emulation, record)
-			local changes = {}
+		Fixture.run({}, function(emulation, record, lines)
+			local changes, changed_as = {}, {}
 			emulation.reload()
+			local before = #lines
 			emulation.set_caps_lock_relay({ relayed = function() return true end,
-				changed = function(holds) changes[#changes + 1] = holds end })
+				changed = function(holds) 
+					changes[#changes + 1] = holds
+					changed_as[#changed_as + 1] = lines[#lines][4]
+				end })
+			helpers.assert_eq(#lines, before + 1, "the registration is logged")
 			for _, name in ipairs({ "emulation", "neo2_emulation", "neo2_emulation", "emulation", "emulation" }) do
 				record.table = Fixture.emulation_table(name)
 				emulation.reload()
@@ -155,6 +171,8 @@ local function relay_cases()
 			record.layout = {}
 			emulation.reload()
 			helpers.assert_eq(changes, { true, false, true, false }, "no emulation holds nothing")
+			helpers.assert_true(changed_as[1] ~= changed_as[2] and changed_as[1] == changed_as[3],
+				"each change is logged with its own direction")
 		end)
 	end)
 end

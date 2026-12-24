@@ -23,7 +23,7 @@ local function game_key_cases()
 	local LETTERS = { emulated_layout = "composed", game_keys = "letters" }
 
 	helpers.it("moves a letter to its key under « letters », whatever its case, and its release once", function()
-		Fixture.run({ layout = LETTERS, keys = { a = 12, e = KC_E } }, function(emulation)
+		Fixture.run({ layout = LETTERS, keys = { a = 12, e = KC_E, ffi = 99 } }, function(emulation)
 			for _, flags in ipairs({ {}, { shift = true } }) do
 				local consumed, e = press(emulation, KC_A, flags)
 				helpers.assert_eq({ consumed, e.keycode, e.unicode }, { false, 12, flags.shift and "A" or "a" })
@@ -35,6 +35,8 @@ local function game_key_cases()
 			helpers.assert_nil(same.keycode, "already on its key")
 			helpers.assert_nil(select(2, release(emulation, KC_E)).keycode)
 			helpers.assert_nil(select(2, press(emulation, KC_Z)).keycode, "no key types z on the input source")
+			local _, several = press(emulation, KC_Q, { shift = true })
+			helpers.assert_eq({ several.unicode, several.keycode }, { "FFI" }, "only one letter changes case")
 		end)
 	end)
 
@@ -63,6 +65,7 @@ local function game_key_cases()
 			for _, case in ipairs({ { { cmd = true }, "e" }, { { ctrl = true }, "e" }, { {}, "" }, { {}, "é" } }) do
 				helpers.assert_nil(select(2, press(emulation, KC_A, case[1], case[2])).keycode)
 			end
+			helpers.assert_eq(record.front_reads, 2, "asked for a character alone, never for a chord or an empty key")
 			record.paused = true
 			helpers.assert_nil(select(2, press(emulation, KC_A, {}, "e")).keycode)
 		end)
