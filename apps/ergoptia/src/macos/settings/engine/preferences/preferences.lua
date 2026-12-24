@@ -538,6 +538,14 @@ local function partition_section_choices(prefix, modules, mark)
 	return kept
 end
 
+--- The dotted disk path of one KEY_MAP entry.
+--- @param flat_key string Flat state key.
+--- @param spec table Its KEY_MAP declaration.
+--- @return string path
+local function scalar_path(flat_key, spec)
+	return spec.sec .. "." .. (spec.path and (spec.path .. ".") or "") .. (spec.key or flat_key)
+end
+
 --- Set of known top-level section names for fast lookup.
 local _known_sections = {}
 for _, s in ipairs(SECTIONS) do _known_sections[s] = true end
@@ -734,8 +742,7 @@ local function scalar_value_fits(flat_key, value)
 	if SCALAR_VALUE_RULES[flat_key] then return SCALAR_VALUE_RULES[flat_key](value) end
 	local spec = KEY_MAP[flat_key]
 	if not spec then return true end
-	local path = spec.sec .. "." .. (spec.path and (spec.path .. ".") or "") .. (spec.key or flat_key)
-	local entry = Manifest.find_entry_by_path(path)
+	local entry = Manifest.find_entry_by_path(scalar_path(flat_key, spec))
 	if type(entry) ~= "table" or entry.type ~= "enum" then return true end
 	return ConfigOutdated.manifest_value_fits(entry, value, "hs")
 end
@@ -758,8 +765,7 @@ local VALUE_LUA_TYPE = { array = "table", feature = "table", map = "table" }
 local function manifest_type_fits(flat_key, value)
 	local spec = KEY_MAP[flat_key]
 	if not spec or spec.codec then return true end
-	local path = spec.sec .. "." .. (spec.path and (spec.path .. ".") or "") .. (spec.key or flat_key)
-	local entry = Manifest.find_entry_by_path(path)
+	local entry = Manifest.find_entry_by_path(scalar_path(flat_key, spec))
 	if not entry then return true end
 	local expected = VALUE_LUA_TYPE[entry.type] or entry.type
 	if entry.type ~= "enum" and type(value) ~= expected then
@@ -876,10 +882,13 @@ end
 --- @return table updates Explicit set/delete batch.
 local function sparse_updates(flat)
 	local updates = {}
-	local table_paths = {}
+	-- An empty table at an owned path is the user's emptied list or map, a value
+	-- like any other; elsewhere it is only the container of a section.
+	local owned_paths = {}
 	for _, spec in pairs(NESTED_KEY_MAP) do
-		if not spec.merge_into_sec then table_paths[spec.sec .. "." .. spec.key] = true end
+		if not spec.merge_into_sec then owned_paths[spec.sec .. "." .. spec.key] = true end
 	end
+	for flat_key, spec in pairs(KEY_MAP) do owned_paths[scalar_path(flat_key, spec)] = true end
 	local function visit(node, path)
 		for key, value in pairs(node) do
 			local leaf = path == "" and key or path .. "." .. key
@@ -897,7 +906,7 @@ local function sparse_updates(flat)
 			local whole_map = type(entry) == "table" and entry.type == "map"
 			if not whole_map and type(value) == "table" and #value == 0 and next(value) ~= nil then
 				visit(value, leaf)
-			elseif whole_map or type(value) ~= "table" or next(value) ~= nil or table_paths[leaf] then
+			elseif whole_map or type(value) ~= "table" or next(value) ~= nil or owned_paths[leaf] then
 				local canonical = PersonalFiles.preference_default(leaf) ~= nil
 				local path_parts = canonical and require("core.text.engine.toml_codec.key_path").parse(leaf, true)
 				local id = path_parts and path_parts[3]
@@ -1021,6 +1030,24 @@ local function flatten_from_disk(grouped, mark, shapes)
 		take(...)
 	end
 
+	--- Takes one MANIFEST_CHILD_TABLES table, at any depth: each child is judged
+	--- on its own, so one bad value never reaches the state with its neighbours.
+	--- @param nested_fk string Flat key of the table.
+	--- @param children table Persisted children, no other owner's among them.
+	--- @param segments table Path of the table.
+	local function take_manifest_children(nested_fk, children, segments)
+		local prefix = table.concat(segments, ".") .. "."
+		local spelled = {}
+		for id, value in pairs(children) do
+			if type(id) == "string" then
+				value = ConfigOutdated.canonical_enum_value(Manifest.find_entry_by_path(prefix .. id), value)
+			end
+			spelled[id] = value
+		end
+		flat[nested_fk] = ConfigOutdated.partition(segments, spelled,
+			function(id, value) return manifest_child_fits(nested_fk, prefix .. id, value) end, mark)
+	end
+
 	-- Only declared scalar paths gain ownership when a feature nests below a
 	-- family table. Unknown neighbors and arrays remain with their own readers.
 	local function take_scalar_descendants(section, path, node, parts)
@@ -1066,15 +1093,7 @@ local function flatten_from_disk(grouped, mark, shapes)
 							end
 						end
 						if MANIFEST_CHILD_TABLES[nested_fk] then
-							local prefix = sec_name .. "." .. disk_key .. "."
-							for inner_key, inner_val in pairs(owned) do
-								if type(inner_key) == "string" then
-									owned[inner_key] = ConfigOutdated.canonical_enum_value(
-										Manifest.find_entry_by_path(prefix .. inner_key), inner_val)
-								end
-							end
-							flat[nested_fk] = ConfigOutdated.partition({ sec_name, disk_key }, owned,
-								function(id, value) return manifest_child_fits(nested_fk, prefix .. id, value) end, mark)
+							take_manifest_children(nested_fk, owned, { sec_name, disk_key })
 						elseif nested_fk == "terminator_states" then
 							flat[nested_fk] = ConfigOutdated.partition({ sec_name, disk_key }, owned,
 								terminator_state_owner(grouped), mark)
@@ -1109,7 +1128,14 @@ local function flatten_from_disk(grouped, mark, shapes)
 						-- Sub-path table (e.g. hotstrings.dynamic, hotstrings.editor):
 						-- walk each inner key through the reverse scalar and nested maps.
 						for inner_key, inner_val in pairs(disk_val) do
-							if type(inner_val) == "table" then
+							local child_table_fk = _reverse_nested[sec_name .. ":" .. disk_key .. "." .. inner_key]
+							if MANIFEST_CHILD_TABLES[child_table_fk] then
+								if type(inner_val) == "table" then
+									take_manifest_children(child_table_fk, inner_val, { sec_name, disk_key, inner_key })
+								else
+									ConfigOutdated.report({ sec_name, disk_key, inner_key }, "a table of settings is expected here")
+								end
+							elseif type(inner_val) == "table" then
 								-- TOML arrays decode as Lua sequences (#t > 0). Treat them
 								-- as scalars (llm_val_modifiers, …), not depth-3 maps.
 								if #inner_val > 0 then
