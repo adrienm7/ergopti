@@ -30,6 +30,12 @@ local function unchanged(world, panel, backend)
 	helpers.assert_eq(panel.scope_idle(), true)
 end
 
+--- Refuses the API publication at the menu, with a queued rollback refusal.
+local function refuse(world, results)
+	for port, queue in pairs(results) do world.results[port] = queue end
+	helpers.assert_eq(world.rows[ROW.api].action(), false)
+end
+
 
 
 
@@ -169,7 +175,9 @@ helpers.describe("backend panel publication refusals", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("backend panel publication refusals, part 2", function()
 	helpers.it("compensates when the identity becomes unreadable after a publication step", function()
 		for _, answers in ipairs({ { "ok", "throw" }, { "ok", "ok", "throw" } }) do
 			from("ollama", function(world, panel)
@@ -204,7 +212,9 @@ helpers.describe("backend panel publication refusals", function()
 			})
 		end)
 	end)
+end)
 
+helpers.describe("backend panel publication refusals, part 3", function()
 	helpers.it("names the refused successor of each backend", function()
 		local cases = {
 			{ from = "api", to = "mlx", port = "switch_model", text = "MLX model successor" },
@@ -273,7 +283,9 @@ helpers.describe("backend panel publication refusals", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("backend panel publication refusals, part 4", function()
 	helpers.it("requires a label setter, a menu refresher and a warmup", function()
 		local cases = {
 			{ key = "keymap", text = "Backend label publication" },
@@ -326,12 +338,6 @@ end)
 -- =====================================
 
 helpers.describe("backend panel retained compensation", function()
-	--- Refuses the API publication at the menu, with a queued rollback refusal.
-	local function refuse(world, results)
-		for port, queue in pairs(results) do world.results[port] = queue end
-		helpers.assert_eq(world.rows[ROW.api].action(), false)
-	end
-
 	local cases = {
 		{
 			name = "label", results = { update_menu = { false }, set_label = { "ok", false } },
@@ -397,7 +403,9 @@ helpers.describe("backend panel retained compensation", function()
 			helpers.assert_eq(world.state.llm_backend, "ollama")
 		end)
 	end)
+end)
 
+helpers.describe("backend panel retained compensation, part 2", function()
 	helpers.it("keeps the runtime owed when the first rollback refused and the reassertion passed", function()
 		from("ollama", function(world, panel)
 			refuse(world, { update_menu = { false }, set_backend = { "ok", false } })

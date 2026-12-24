@@ -134,7 +134,9 @@ helpers.describe("Owned runtime admission: verdict", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("Owned runtime admission: verdict, part 2", function()
 	helpers.it("asks every quarter second up to the owner's 30 s deadline, then calls it unconfirmed", function()
 		for _, case in ipairs({ { { state = "starting" }, "starting" }, { nil, "no owner" } }) do
 			with_install(function(install, world)

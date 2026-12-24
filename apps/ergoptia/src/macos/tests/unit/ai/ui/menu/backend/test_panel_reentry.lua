@@ -59,13 +59,13 @@ local function detail_is(value, count)
 	end
 end
 
---- Asserts that the nested publication owns the outcome. The label port is left
---- out: after the first runtime rollback the panel still writes it (reported,
---- not pinned here).
-local function assert_won(world, panel, interruption)
+--- Asserts that the nested publication owns the outcome.
+--- @param label_free boolean|nil True to leave the label port out: after the
+---   first runtime rollback the panel still writes it (reported, not pinned).
+local function assert_won(world, panel, interruption, label_free)
 	helpers.assert_eq(interruption.published, true, "the nested publication must commit")
 	for index = interruption.length + 1, #world.journal do
-		helpers.assert_true(world.journal[index]:find("set_label:", 1, true) == 1,
+		helpers.assert_true(label_free == true and world.journal[index]:find("set_label:", 1, true) == 1,
 			"the interrupted caller must not compensate afterwards: " .. world.journal[index])
 	end
 	helpers.assert_eq(world.state.llm_backend, "api")
@@ -84,7 +84,7 @@ end
 
 helpers.describe("backend panel terminal delivered during publication", function()
 	local steps = {
-		{ name = "preference save", port = "save", matches = detail_is("api") },
+		{ name = "preference save", port = "save", value = "api" },
 		{ name = "first identity read", port = "get_backend", matches = nth(1) },
 		{ name = "health reset", port = "reset_health", matches = nth(1) },
 		{ name = "second identity read", port = "get_backend", matches = nth(2) },
@@ -93,7 +93,8 @@ helpers.describe("backend panel terminal delivered during publication", function
 	for _, step in ipairs(steps) do
 		helpers.it("lets the nested publication own the " .. step.name, function()
 			pending_stop(function(world, panel)
-				local interruption = interrupt(world, step.port, step.matches)
+				local interruption = interrupt(world, step.port,
+					step.matches or detail_is(step.value, step.count))
 				local outer = world.terminal()
 				helpers.assert_eq(interruption.published, true)
 				helpers.assert_eq(outer, false, "the interrupted publication reports no commit")
@@ -119,19 +120,19 @@ end)
 
 helpers.describe("backend panel terminal delivered during compensation", function()
 	local steps = {
-		{ name = "runtime rollback", port = "set_backend", matches = detail_is("mlx") },
-		{ name = "preference rollback", port = "save", matches = detail_is("mlx") },
-		{ name = "runtime reassertion", port = "set_backend", matches = detail_is("mlx", 2) },
-		{ name = "label rollback", port = "set_label", matches = detail_is("MLX 🚀") },
-		{ name = "menu rollback", port = "update_menu", matches = detail_is("mlx") },
+		{ name = "runtime rollback", port = "set_backend", value = "mlx", label_free = true },
+		{ name = "preference rollback", port = "save", value = "mlx" },
+		{ name = "runtime reassertion", port = "set_backend", value = "mlx", count = 2 },
+		{ name = "label rollback", port = "set_label", value = "MLX 🚀" },
+		{ name = "menu rollback", port = "update_menu", value = "mlx" },
 	}
 	for _, step in ipairs(steps) do
 		helpers.it("abandons the compensation once publication wins the " .. step.name, function()
 			pending_stop(function(world, panel)
 				world.results.update_menu = { false }
-				local interruption = interrupt(world, step.port, step.matches)
+				local interruption = interrupt(world, step.port, detail_is(step.value, step.count))
 				helpers.assert_eq(world.terminal(), false)
-				assert_won(world, panel, interruption)
+				assert_won(world, panel, interruption, step.label_free)
 			end)
 		end)
 	end
@@ -155,19 +156,42 @@ helpers.describe("backend panel terminal delivered during compensation", functio
 		end)
 	end)
 
-	helpers.it("does not start the next selection when a retry is overtaken", function()
-		World.run({ backend = "mlx" }, function(world, panel)
-			world.build()
-			world.results.stop_mlx = { false }
-			world.results.set_backend = { "ok", false }
-			helpers.assert_eq(world.click("api"), false)
-			world.forget()
-			local interruption = interrupt(world, "set_backend", detail_is("mlx"))
-			helpers.assert_eq(world.rows[ROW.ollama].action(), false)
-			assert_won(world, panel, interruption)
-		end)
-	end)
+	local retries = {
+		{ name = "runtime", results = { update_menu = { false }, set_backend = { false } },
+			port = "set_backend", value = "mlx", label_free = true },
+		{ name = "preference", results = { update_menu = { false }, save = { false } },
+			port = "save", value = "mlx" },
+		{ name = "reassertion", results = { update_menu = { false }, save = { false } },
+			port = "set_backend", value = "mlx" },
+		{ name = "menu", results = { update_menu = { false, false } },
+			port = "update_menu", value = "mlx" },
+	}
+	for _, retry in ipairs(retries) do
+		helpers.it("does not start the next selection when the " .. retry.name .. " retry is overtaken",
+			function()
+				pending_stop(function(world, panel)
+					-- The queues answer the rollback writes, after the publication's own.
+					local queued = {}
+					for port, queue in pairs(retry.results) do
+						queued[port] = { table.unpack(queue) }
+					end
+					local skipped = { save = 1 }
+					for port, queue in pairs(queued) do
+						for _ = 1, skipped[port] or 0 do table.insert(queue, 1, "ok") end
+						world.results[port] = queue
+					end
+					helpers.assert_eq(world.terminal(), false)
+					helpers.assert_eq(panel.scope_idle(), false)
+					world.forget()
+					local interruption = interrupt(world, retry.port, detail_is(retry.value))
+					helpers.assert_eq(world.rows[ROW.ollama].action(), false)
+					assert_won(world, panel, interruption, retry.label_free)
+				end)
+			end)
+	end
+end)
 
+helpers.describe("backend panel terminal delivered during compensation, part 2", function()
 	helpers.it("shows the previous state to every compensating write", function()
 		pending_stop(function(world)
 			world.results.update_menu = { false }
