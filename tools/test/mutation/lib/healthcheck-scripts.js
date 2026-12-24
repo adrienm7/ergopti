@@ -14,10 +14,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const UI = path.resolve(HERE, '../../../../apps/ergoptia/src/_shared/ui');
+import repoPaths from '../../../lib/repo-paths.cjs';
+
+const UI = repoPaths.abs('ergoptia.shared', 'ui');
 
 /** Compiles one page script of the shared tree. */
 function compile(rel) {
