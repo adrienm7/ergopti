@@ -1450,7 +1450,7 @@ function M.install(ctx)
 				"while IFS= read -r LINE; do " ..
 				"OUT=\"$(/bin/date +%H:%M:%S) [MLX-SERVER] $LINE\"; " ..
 				"printf '%s\\n' \"$OUT\"; " ..
-				"printf '%s\\n' \"$OUT\" >> " .. unified_log_file .. "; " ..
+				"printf '%s\\n' \"$OUT\" >> " .. text_utils.shell_quote(unified_log_file) .. "; " ..
 				"done < \"$MLX_FIFO\"; " ..
 				"wait \"$MLX_PID\"; MLX_STATUS=$?; " ..
 				"/bin/rm -f \"$MLX_FIFO\"; " ..

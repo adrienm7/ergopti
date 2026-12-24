@@ -27,7 +27,7 @@ M.STARTED = "[MLX] Server started with PID PYTHON PGID 800.\n"
 M.FRESH_START = M.PORT_FREE .. M.LOCAL_SNAPSHOT .. M.WROTE_REFS .. M.STARTED
 
 --- Runs one launch in a sandbox and hands its result to the assertions.
---- @param options table Shell options plus { prepare, log_file, model_file, keep }.
+--- @param options table Shell options plus { prepare, log_name }.
 --- @param assertions function Receives root, run.
 function M.launch(options, assertions)
 	helpers.assert_true(Shell.POSIX, "this suite runs the bash launcher and needs a POSIX host")
@@ -41,7 +41,7 @@ function M.launch(options, assertions)
 		F.run(function(world)
 			script = F.launch(world, "Model-A").args[2]
 		end, function(world)
-			world.log_file = root .. "/today.log"
+			world.log_file = root .. "/" .. (options.log_name or "today.log")
 			world.model_file = root .. "/active 'model'.txt"
 			world.python = root .. "/bin/my python"
 		end)
