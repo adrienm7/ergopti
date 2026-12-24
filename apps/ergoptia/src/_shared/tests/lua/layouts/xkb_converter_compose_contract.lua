@@ -232,7 +232,10 @@ local function describe_chains(helpers)
 		end
 		helpers.assert_contains(text, '\n<dead_circumflex> <y> <k> <e>\t: "3"\n')
 	end)
+end
 
+-- What a sequence cannot follow: a loop, a mode that stays, a way back to rest.
+local function describe_chain_ends(helpers)
 	helpers.it("stops where two dead keys lead back to each other", function()
 		local spec = chained()
 		spec.actions[3] = { "k", { "none", output = "k" }, { "m", next = "z" } }
@@ -297,6 +300,7 @@ function M.register(helpers)
 		describe_state(helpers)
 		describe_ending(helpers)
 		describe_chains(helpers)
+		describe_chain_ends(helpers)
 	end)
 end
 
