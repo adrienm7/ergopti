@@ -11,7 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local World = require("tests.unit.ai.engine.prediction.test_engine_a_world")
+local World = require("tests.support.prediction_engine_world")
 
 local TEXT = "Bonjour à tous"
 local SUPPRESSED = "Prediction suppressed: secure field or excluded context."
