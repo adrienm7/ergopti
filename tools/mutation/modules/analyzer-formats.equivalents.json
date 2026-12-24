@@ -407,6 +407,14 @@
 			"original": "''",
 			"replacement": "\"Stryker was here!\"",
 			"reason": "A class nothing selects."
+		},
+		{
+			"file": "corpus_files.js",
+			"line": 633,
+			"source": "} catch {",
+			"original": "{ saved = {}; }",
+			"replacement": "{}",
+			"reason": "saved is then undefined, and `saved && saved.imported` gives no list, as with {}."
 		}
 	]
 }

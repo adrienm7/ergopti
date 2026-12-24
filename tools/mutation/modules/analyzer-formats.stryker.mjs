@@ -48,7 +48,7 @@ const config = {
 	cleanTempDir: true,
 	incremental: true,
 	incrementalFile: `reports/mutation/analyzer-formats/incremental/${run}.json`,
-	ignorePatterns: ['node_modules', 'build', 'reports', '.stryker-tmp', '.claude', '.git']
+	ignorePatterns: ['node_modules', '/build', 'reports', '.stryker-tmp', '.claude', '.git']
 };
 
 export default config;
