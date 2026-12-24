@@ -270,7 +270,7 @@ Test("local server scan contract: an answer retires the native deadline", _LSSC_
 
 ; The app's folder was moved to an accented folder named in a UTF-8 pointer file.
 _LSSC_SettingsFromProfile() {
-	Home := A_Temp . "\ergopti_scan_" . DllCall("Kernel32\GetCurrentProcessId", "UInt") . "_" . A_TickCount
+	Home := A_Temp . "\local_scan_" . DllCall("Kernel32\GetCurrentProcessId", "UInt") . "_" . A_TickCount
 	Moved := Home . "\réglages"
 	SavedProfile := EnvGet("USERPROFILE")
 	DirCreate(Moved)
