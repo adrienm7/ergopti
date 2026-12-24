@@ -104,6 +104,8 @@ async function defaultTicks() {
 		['jis', true],
 		['abnt', true],
 		['corne', true],
+		// An ortholinear board has a geometry of its own, which no layout is made for.
+		['ortho', true],
 		['iso_angle', true]
 	]) {
 		await p.choose('la-keyboard', keyboard);

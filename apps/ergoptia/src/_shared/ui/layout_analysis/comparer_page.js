@@ -596,7 +596,7 @@
 		function defaultSelection(keyboard) {
 			const spec = DATA.model.keyboards[keyboard];
 			// A JIS or ABNT board takes the layouts made for ISO (its layout_geometry).
-			const geometry = spec.layout_geometry || spec.geometry || 'iso';
+			const geometry = spec.layout_geometry || (spec.geometry === 'ansi' ? 'ansi' : 'iso');
 			const otherBoard = (layout) =>
 				layout.geometry !== '' &&
 				layout.geometry !== geometry &&
