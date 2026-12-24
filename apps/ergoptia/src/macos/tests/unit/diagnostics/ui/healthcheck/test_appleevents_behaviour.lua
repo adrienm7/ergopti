@@ -359,11 +359,11 @@ helpers.describe("healthcheck AppleEvent diagnostic: deadline and refusals", fun
 		end)
 	end
 
-	case("keeps the debt of a spawn that raised", { spawn_throws = true }, function(probe, world)
+	case("retires a probe whose spawn raised", { spawn_throws = true }, function(probe, world)
 		world.start()
 		helpers.assert_eq(world.replies[1].detail, "native_operation_refused")
-		helpers.assert_eq(world.replies[1].cleanup, "pending", "a process may exist: nothing acknowledged it")
-		helpers.assert_eq(probe.active_count(), 1)
+		helpers.assert_eq(world.replies[1].cleanup, "settled", "no handle means nothing was started")
+		helpers.assert_eq(probe.active_count(), 0)
 	end)
 
 	case("times out on its own deadline and stops the task", {}, function(_, world)
