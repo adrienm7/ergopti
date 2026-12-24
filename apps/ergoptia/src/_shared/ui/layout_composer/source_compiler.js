@@ -239,28 +239,6 @@ var LayoutSourceCompiler = (function () {
 		};
 	}
 
-	/** Every text a dead-key rule answers to. */
-	function ruleInputsOf(source) {
-		const inputs = new Set();
-		for (const dead of source.dead_keys || [])
-			for (const rule of dead.rules) if (own(rule, 'input')) inputs.add(rule.input);
-		return inputs;
-	}
-
-	/** Whether a text mapping needs an action: a rule answers to it, or it names one. */
-	const composes = (mapping, ruleInputs) =>
-		mapping.compose !== false && (own(mapping, 'compose_as') || ruleInputs.has(mapping.text));
-
-	/** The action ids texts take: every rule input, and every key text that composes. */
-	function composeIdentities(ruleInputs, keyTables) {
-		const identities = new Set(ruleInputs);
-		for (const keys of keyTables)
-			for (const mapping of Object.values(keys))
-				if (own(mapping, 'text') && composes(mapping, ruleInputs))
-					identities.add(own(mapping, 'compose_as') ? mapping.compose_as : mapping.text);
-		return identities;
-	}
-
 	/** A dead key's action id when it names none: its terminator when that is one free character, else dead_<state>. */
 	function derivedActionId(dead, taken) {
 		return scalars(dead.terminator) === 1 && !taken.has(dead.terminator)
@@ -522,7 +500,7 @@ var LayoutSourceCompiler = (function () {
 		const omitted = omissions(source, table, platform, tokens, options.layerReason, format);
 		const stateOf = stateResolver(source);
 
-		const ruleInputs = ruleInputsOf(source);
+		const ruleInputs = LayoutSource.ruleInputsOf(source);
 		const layers = [];
 		for (const layer of source.layers || []) {
 			const selectors = [layer, ...(layer.alternatives || [])].map((selector) =>
@@ -531,7 +509,7 @@ var LayoutSourceCompiler = (function () {
 			if (selectors.includes(null)) continue;
 			layers.push({ layer, selectors, keys: layerKeys(source, layer, platform, variant, table) });
 		}
-		const identities = composeIdentities(
+		const identities = LayoutSource.composeIdentities(
 			ruleInputs,
 			layers.map(({ keys }) => keys)
 		);
@@ -567,7 +545,7 @@ var LayoutSourceCompiler = (function () {
 					maxout = Math.max(maxout, scalars(mapping.text));
 					rows.set(
 						mac,
-						composes(mapping, ruleInputs)
+						LayoutSource.composes(mapping, ruleInputs)
 							? ['action', textAction(mapping.compose_as || mapping.text, mapping.text, path)]
 							: ['output', mapping.text]
 					);
@@ -856,15 +834,6 @@ var LayoutSourceCompiler = (function () {
 	}
 
 	/**
-	 * The text a key answers dead-key rules with when it differs from its text:
-	 * its compose_as, or empty for a key typing outside every dead key.
-	 */
-	function composeIdentity(mapping) {
-		if (mapping.compose === false) return '';
-		return own(mapping, 'compose_as') ? mapping.compose_as : mapping.text;
-	}
-
-	/**
 	 * The dead keys an emulated mapping can reach, with their rules keyed by what
 	 * answers them: `inputs` by the typed text, `dead_inputs` by the dead key
 	 * pressed. Every state a rule leads to is reached too, in source order.
@@ -961,7 +930,7 @@ var LayoutSourceCompiler = (function () {
 			const emulated = emulatedMapping(mapping, sendable);
 			if (typeof emulated === 'string') return emulated;
 			if (own(emulated, 'dead_key')) startedDead.add(emulated.dead_key);
-			if (own(emulated, 'text')) composing.push([emulated, composeIdentity(mapping)]);
+			if (own(emulated, 'text')) composing.push([emulated, LayoutSource.composeIdentity(mapping)]);
 			return emulated;
 		};
 		const nativeLayers = [];
@@ -1123,7 +1092,7 @@ var LayoutSourceCompiler = (function () {
 				if (own(mapping, 'dead_key')) composeKeys[name] = { dead_key: mapping.dead_key };
 				else if (own(mapping, 'text')) {
 					composeKeys[name] = { text: mapping.text };
-					const identity = composeIdentity(mapping);
+					const identity = LayoutSource.composeIdentity(mapping);
 					if (identity !== mapping.text) composeKeys[name].compose = identity;
 				}
 			}
@@ -1205,13 +1174,13 @@ var LayoutSourceCompiler = (function () {
 	 */
 	function settleActionIds(source, table) {
 		const deadKeys = source.dead_keys || [];
-		const ruleInputs = ruleInputsOf(source);
+		const ruleInputs = LayoutSource.ruleInputsOf(source);
 		const declared = new Set(deadKeys.map((record) => record.action_id));
 		const taken = VARIANTS.map((variant) => {
 			const keyTables = source.layers.map((layer) =>
 				layerKeys(source, layer, 'macos', variant, table)
 			);
-			return composeIdentities(ruleInputs, keyTables);
+			return LayoutSource.composeIdentities(ruleInputs, keyTables);
 		});
 		const isTaken = (id) => declared.has(id) || taken.some((ids) => ids.has(id));
 		for (const record of deadKeys) {
@@ -1607,7 +1576,6 @@ var LayoutSourceCompiler = (function () {
 		compileCanonical,
 		compileEmulation,
 		driverOmissions,
-		composeIdentity,
 		usesAlt,
 		importStructured,
 		exportMacos,
