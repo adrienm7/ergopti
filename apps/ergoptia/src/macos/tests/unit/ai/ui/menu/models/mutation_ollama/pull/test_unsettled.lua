@@ -43,7 +43,7 @@ local function unsettled(options, expected)
 end
 
 local function keeps_the_slot_and_logs()
-	unsettled({ stdout = "one\ntwo\n \n" }, {
+	unsettled({ stdout = "one\ntwo\n " }, {
 		"receipt.retire(<Ollama model pull>, 78)",
 		"error: Managed model pull retirement is pending (receipt_empty); exact task slot retained.",
 		"error: The Ollama pull of Model ended (code 78) but its task could not be settled; last output: two.",

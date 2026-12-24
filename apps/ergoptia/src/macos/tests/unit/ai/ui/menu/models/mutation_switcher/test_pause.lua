@@ -55,10 +55,10 @@ helpers.describe("switcher ownership: construction", function()
 
 	helpers.it("works without coordinator, gates or epoch", function()
 		local fx = Fixture.new({ ctx = function(ctx)
-			ctx.script_control = "none"
-			ctx.runtime_gate, ctx.pause_epoch, ctx.profile_mutation_gate = nil, nil, nil
+			ctx.script_control, ctx.prediction_locks = "none", "none"
+			ctx.runtime_gate, ctx.pause_epoch, ctx.profile_mutation_gate = "none", "none", nil
 		end })
-		fx.expect_calls({})
+		fx.expect_calls({ "PredictionLockRegistry.new({keymap=<keymap>, state=<state>})" })
 		fx.expect_logs({})
 		helpers.assert_eq(fx.switcher.switch_model("new"), true)
 		helpers.assert_eq(fx.probes[1].ok(), true)
@@ -222,6 +222,29 @@ helpers.describe("switcher ownership: pause owner across epochs", function()
 		fx.expect_calls({ JOIN, HOLD })
 	end)
 
+	helpers.it("takes the lock back when a refused pause of one epoch is retried", function()
+		local fx = locked_switch()
+		fx.script("pause_requirements", { false })
+		helpers.assert_eq(fx.owner.pause(), false)
+		-- The abandoned switch gives its lock back between the two attempts.
+		fx.state.llm_backend = "ollama"
+		fx.probes[1].fail()
+		helpers.assert_eq(fx.switcher.scope_idle(), true)
+		fx.clear()
+		helpers.assert_eq(fx.owner.pause(), true)
+		fx.expect_calls({ JOIN, HOLD })
+	end)
+
+	helpers.it("leaves the lock of a switch started after an unlocked pause", function()
+		local fx = Fixture.ready({ state = { llm_backend = "mlx" } })
+		fx.owner.pause()
+		fx.switcher.switch_model("new")
+		fx.clear()
+		helpers.assert_eq(fx.owner.resume(), true)
+		fx.expect_calls({}, "the running switch still needs its lock")
+		helpers.assert_eq(fx.switcher.scope_idle(), false)
+	end)
+
 	helpers.it("resumes before any pause", function()
 		local fx = Fixture.ready()
 		helpers.assert_eq(fx.owner.resume(), true)
@@ -306,6 +329,30 @@ helpers.describe("switcher ownership: prediction lock", function()
 end)
 
 helpers.describe("switcher ownership: prediction lock release", function()
+	helpers.it("keeps the lock of a finished or abandoned switch while the gate is closed", function()
+		local fx = locked_switch()
+		fx.script("runtime_gate", { Fixture.OK, false })
+		helpers.assert_eq(fx.probes[1].ok(), false)
+		helpers.assert_eq(fx.calls[#fx.calls]:match("^locks"), nil)
+		helpers.assert_eq(fx.switcher.scope_idle(), false)
+
+		fx = locked_switch()
+		fx.state.llm_backend, fx.running = "ollama", false
+		helpers.assert_eq(fx.probes[1].ok(), false)
+		fx.expect_calls({})
+
+		fx = locked_switch()
+		fx.script("runtime_gate", { Fixture.OK, false })
+		helpers.assert_eq(fx.switcher.disable_model(), false)
+		fx.expect_calls({ "profile_gate(<recovery capability>)" })
+
+		fx = Fixture.ready({ state = { llm_backend = "mlx" } })
+		fx.script("locks.acquire", { false })
+		fx.script("runtime_gate", { Fixture.OK, false })
+		helpers.assert_eq(fx.switcher.switch_model("new"), false)
+		helpers.assert_eq(fx.calls[#fx.calls], "locks.acquire(<lease>)")
+	end)
+
 	helpers.it("releases the lock when the requirements fail", function()
 		local fx = locked_switch()
 		helpers.assert_eq(fx.probes[1].fail(), true)

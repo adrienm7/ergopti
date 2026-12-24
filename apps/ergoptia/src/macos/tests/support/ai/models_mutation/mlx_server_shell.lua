@@ -12,8 +12,12 @@
 ---    those paths in a copy of the command, never through PATH.
 --- 2. No host signal: `kill` is a recording function; it reaches one process
 ---    only, the fake Python child the command itself started.
---- 3. Stable names: the shell, its parent and the child are recorded as SELF,
+--- 3. Diagnostics: ps, lsof -ti and kill write to stderr, as they do for a process
+---    that is gone, so a command that stops silencing them shows in its output.
+--- 4. Stable names: the shell, its parent and the child are recorded as SELF,
 ---    PARENT and PYTHON, so a call log compares whole.
+--- 5. Default signals: the command runs through libuv, which resets the signal
+---    dispositions, so a suite started under nohup still delivers a hangup.
 --- ==============================================================================
 
 local M = {}
@@ -58,15 +62,16 @@ answer() {
 	done
 	return $UNSCRIPTED
 }
+noise() { printf 'noise of %s\n' "$1" >&2; }
 query() { record "$1"; answer "$1"; }
-fake_ps() { query "ps $(name "$@")"; }
-fake_lsof() { query "lsof $(name "$@")"; }
+fake_ps() { if [ "$1" = "-o" ]; then noise ps; fi; query "ps $(name "$@")"; }
+fake_lsof() { if [ "$1" = "-ti" ]; then noise lsof; fi; query "lsof $(name "$@")"; }
 fake_sleep() { record "sleep $(name "$@")"; }
 fake_date() { record "date $(name "$@")"; printf '12:34:56\n'; }
 fake_mkdir() { if [ -n "$MKDIR_SIGNAL" ]; then builtin kill "-$MKDIR_SIGNAL" $$; fi; /bin/mkdir "$@"; }
 kill() {
 	local call="kill $(name "$@")" target="${!#}" signal="$1" status
-	record "$call"
+	record "$call"; noise kill
 	if [ "$signal" = "-0" ]; then
 		UNSCRIPTED=111; answer "alive $(name "$target")"; status=$?; UNSCRIPTED=1
 		if [ "$status" -eq 111 ] && [ "$target" = "$MLX_PID" ]; then builtin kill -0 "$target" 2>/dev/null; return $?; fi
@@ -81,6 +86,7 @@ kill() {
 
 local FAKE_KILL = [==[#!/bin/bash
 printf 'xargs kill %s\n' "$*" >> "$ROOT/calls"
+echo 'noise of xargs kill' >&2
 ]==]
 
 local FAKE_PYTHON = [==[#!/bin/bash
@@ -199,6 +205,21 @@ local function write_answers(root, answers)
 	end
 end
 
+--- Runs one command with default signal dispositions and waits for its exit.
+--- @param command string
+--- @return number status
+local function run_to_exit(command)
+	local uv = require("luv")
+	local status, handle
+	handle = assert(uv.spawn("/bin/bash", { args = { "-c", command } }, function(code)
+		status = code
+		handle:close()
+	end))
+	while status == nil do uv.run("once") end
+	uv.run("nowait")
+	return status
+end
+
 --- Runs one emitted command in a sandbox.
 --- @param root string
 --- @param script string Emitted shell source.
@@ -222,10 +243,8 @@ function M.run(root, script, options)
 	M.write(root .. "/script", (PRELUDE:gsub("@CPU@", tostring(CPU_SECONDS))) .. rewrite(root, script))
 	local command = "cd " .. M.quote(root) .. " && ROOT=" .. M.quote(root) .. " HOME=" .. M.quote(root .. "/home")
 		.. " PATH=/fixture/path:$PATH " .. (options.env or "") .. " /bin/bash " .. M.quote(root .. "/script")
-		.. " > " .. M.quote(root .. "/stdout") .. " 2>&1 < /dev/null; printf '%s' \"$?\""
-	local pipe = assert(io.popen("( " .. command .. " ) 2>/dev/null"))
-	local status = tonumber(pipe:read("*a"))
-	pipe:close()
+		.. " > " .. M.quote(root .. "/stdout") .. " 2>&1 < /dev/null"
+	local status = run_to_exit(command)
 	--- Hides the sandbox folder and the child's number.
 	local function normalize(text)
 		text = text:gsub(root:gsub("%p", "%%%0"), "ROOT")

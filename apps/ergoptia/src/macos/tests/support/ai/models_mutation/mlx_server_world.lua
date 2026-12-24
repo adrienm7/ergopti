@@ -251,7 +251,7 @@ local function build_api(world)
 			return answer_with(world.reset_answer)
 		end,
 		set_model_hf_path = function(repo) world.note("hf path " .. tostring(repo)) end,
-		set_active_server_pgid = function(pgid) world.pgids[#world.pgids + 1] = pgid end,
+		set_active_server_pgid = function(pgid) world.pgids[#world.pgids + 1] = tostring(pgid) end,
 		mark_load_failed = function(model, notify)
 			world.load_failures[#world.load_failures + 1] = { model, notify }
 			return answer_with(world.load_failed_answer)

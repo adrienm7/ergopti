@@ -179,7 +179,9 @@ helpers.describe("MLX replacement of another identity (2)", function()
 			.. "server_target='nil', target_model='Model-A', server_port='3460', target_port='3460'.")
 		helpers.assert_eq(#world.servers, 1)
 	end)
+end)
 
+helpers.describe("MLX replacement of another identity (4)", function()
 	F.it("tells the caller once when the predecessor refuses to stop", function(world)
 		F.launch_ready(world, "Model-A")
 		world.terminate_server = false

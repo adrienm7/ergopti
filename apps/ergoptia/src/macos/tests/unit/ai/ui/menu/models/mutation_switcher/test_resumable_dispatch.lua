@@ -170,6 +170,7 @@ helpers.describe("switcher resumable requirements: refusals", function()
 		fx.expect_logs({
 			"ERROR Callback 'Resumable requirement dispatch runtime gate' raised: runtime_gate down",
 		})
+		helpers.assert_eq(fx.owner.resume(), true, "a restart that was never parked has nothing to replay")
 		fx.expect_calls({})
 	end)
 
@@ -192,6 +193,7 @@ helpers.describe("switcher resumable requirements: coordinator", function()
 		local _, accepted = dispatch(fx)
 		helpers.assert_eq(accepted, true)
 		fx.expect_calls({ DISPATCH })
+		fx.expect_logs({})
 	end)
 
 	local REFUSED = "ERROR Resumable requirements refused without an exact registered owner."

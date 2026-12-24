@@ -15,6 +15,7 @@ local HEALTHY = '{"version":"1"}'
 local WAITER = "Ollama requirement readiness"
 
 local with_timer = Runs.timed
+local freshness = Runs.freshness
 local with_probe = Runs.probed
 local check = Runs.check
 
@@ -27,18 +28,6 @@ local check = Runs.check
 -- ======= 1/ Readiness that changes under a caller =======
 -- ========================================================
 -- ========================================================
-
---- Builds a freshness predicate that turns false after a number of answers.
---- @return table fresh `left` answers remain; nil means always current.
-local function freshness()
-	local fresh = {}
-	function fresh.is_current()
-		if fresh.left == nil then return true end
-		fresh.left = fresh.left - 1
-		return fresh.left >= 0
-	end
-	return fresh
-end
 
 local function starts_no_probe_for_a_caller()
 	World.run(nil, function(w)

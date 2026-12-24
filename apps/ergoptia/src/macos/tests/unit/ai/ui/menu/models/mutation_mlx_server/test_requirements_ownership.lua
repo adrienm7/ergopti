@@ -109,6 +109,7 @@ helpers.describe("MLX requirement adoption", function()
 			world.probes[#world.probes].complete(0, F.models("Model-A"))
 			F.expect_no_error(world)
 			helpers.assert_eq(world.trace[#world.trace], "Model-A ready")
+			helpers.assert_eq(times(world, "never adopted"), 0)
 			helpers.assert_eq(opts._requirement_server_request == nil
 				or opts._requirement_server_request.settled, true)
 			world.obj.stop_server_if_needed()

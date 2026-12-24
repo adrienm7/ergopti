@@ -290,6 +290,7 @@ helpers.describe("switcher profile transaction: retained debt", function()
 		fx.expect_calls({ GATE, SET_NEW, SAVE_NEW, MENU_NEW, SET_OLD, SAVE_OLD, MENU_OLD, SET_OLD })
 		fx.expect_logs({ failed_at("menu refresh"), unsettled_at("menu rollback") })
 		fx.expect_identity("old/1/old-mlx/old-ollama/stored_old")
+		fx.state.llm_active_profile = "advanced"
 		helpers.assert_eq(fx.switcher.settle_recovery_debts(), true)
 		fx.expect_calls({ MENU_OLD }, "the engine already settled")
 	end)
@@ -329,6 +330,36 @@ helpers.describe("switcher profile transaction: repeated refusals", function()
 		fx.expect_logs({ failed_at("menu refresh"), unsettled_at("runtime rollback, menu rollback") })
 		helpers.assert_eq(fx.switcher.settle_recovery_debts(), true)
 		fx.expect_calls({ SET_OLD, MENU_OLD })
+	end)
+
+	helpers.it("retains only the menu of a transition without preferences", function()
+		local fx = ready()
+		fx.script("menu", { false, false })
+		expect_refusal(select_advanced(fx, { persist = false }), true, false, true)
+		fx.expect_calls({ GATE, SET_NEW, MENU_NEW, SET_OLD, MENU_OLD, SET_OLD })
+		helpers.assert_eq(fx.switcher.settle_recovery_debts(), true)
+		fx.expect_calls({ MENU_OLD })
+	end)
+
+	helpers.it("retains only the engine when the menu could be restored", function()
+		local fx = ready()
+		fx.script("set_active_profile", { Fixture.OK, false })
+		fx.script("menu", { false })
+		expect_refusal(select_advanced(fx), true, true, true)
+		fx.clear()
+		helpers.assert_eq(fx.switcher.settle_recovery_debts(), true)
+		fx.expect_calls({ SET_OLD })
+	end)
+
+	helpers.it("reports an engine and a preference refusal together", function()
+		local fx = ready()
+		fx.script("set_active_profile", { Fixture.OK, false })
+		fx.script("save", { false, false })
+		expect_refusal(select_advanced(fx), true, true, false)
+		fx.expect_logs({ failed_at("preference save"), unsettled_at("runtime rollback, preference rollback") })
+		fx.clear()
+		helpers.assert_eq(fx.switcher.settle_recovery_debts(), true)
+		fx.expect_calls({ SET_OLD, SAVE_OLD })
 	end)
 
 	helpers.it("keeps a reassertion the engine refused after the menu", function()
@@ -416,66 +447,10 @@ helpers.describe("switcher profile transaction: reported refusals", function()
 		expect_refusal(select_advanced(fx), false, true, false)
 		fx.expect_calls({ GATE, SET_NEW, SET_OLD, SAVE_OLD })
 		fx.expect_logs({
-			"ERROR Model-switch boundary 'Profile-switch preference save' escaped its guard: guard down",
+			"ERROR Model-switch boundary 'Profile-switch preference save' escaped its guard: guard down.",
 			failed_at("preference save"),
 		})
 		fx.guard_raises = nil
 		helpers.assert_eq(select_advanced(fx)[1], true, "the boundary must not stay open")
-	end)
-end)
-
-
-
-
-
--- ===============================
--- ===============================
--- ======= 4/ Intent Lease =======
--- ===============================
--- ===============================
-
-helpers.describe("switcher profile transaction: intent", function()
-	--- Selects a profile while a model waits, then lets the model commit.
-	--- @param opts table|nil Transaction controls of the selection.
-	--- @param settle function|nil Receives the intent lease.
-	--- @return boolean followed True when the model still chose its own profile.
-	local function model_profile_follows(opts, settle)
-		local fx = Fixture.ready({ state = { llm_auto_profile_for_model = true } })
-		fx.infos.new = { params = 4 }
-		helpers.assert_eq(fx.switcher.switch_model("new"), true)
-		local results = select_advanced(fx, opts)
-		helpers.assert_eq(results[1], true)
-		if settle then settle(results[2], fx) else helpers.assert_nil(results[2]) end
-		helpers.assert_eq(fx.probes[1].ok(), true)
-		return fx.state.llm_active_profile == "batch_advanced"
-	end
-
-	helpers.it("protects an explicit selection from the model's recommendation", function()
-		helpers.assert_eq(model_profile_follows(), false)
-		helpers.assert_eq(model_profile_follows({ record_intent = "yes", defer_intent = "yes" }), false)
-	end)
-
-	helpers.it("does not protect a selection that records no intent", function()
-		helpers.assert_eq(model_profile_follows({ record_intent = false }), true)
-	end)
-
-	helpers.it("waits for the parent to commit or cancel a deferred intent", function()
-		helpers.assert_eq(model_profile_follows({ defer_intent = true }, function() end), true)
-		helpers.assert_eq(model_profile_follows({ defer_intent = true }, function(lease, fx)
-			fx.clear()
-			helpers.assert_eq(lease.commit(), true)
-			fx.expect_logs({ "DEBUG Deferred profile intent committed by its parent transaction." })
-			helpers.assert_eq(lease.commit(), false)
-			helpers.assert_eq(lease.cancel(), false)
-			fx.expect_logs({})
-		end), false)
-		helpers.assert_eq(model_profile_follows({ defer_intent = true }, function(lease, fx)
-			fx.clear()
-			helpers.assert_eq(lease.cancel(), true)
-			fx.expect_logs({ "DEBUG Deferred profile intent cancelled by its parent transaction." })
-			helpers.assert_eq(lease.cancel(), false)
-			helpers.assert_eq(lease.commit(), false)
-			fx.expect_logs({})
-		end), true)
 	end)
 end)

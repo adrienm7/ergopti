@@ -168,11 +168,15 @@ helpers.describe("switcher model transaction: refusals", function()
 			local fx = Fixture.ready()
 			local nested = {}
 			fx.script("save", { function()
-				nested = { fx.switcher.switch_model("other"), fx.switcher.disable_model() }
+				fx.clear()
+				nested = {
+					fx.switcher.switch_model("other"), fx.switcher.disable_model(), fx.switcher.scope_idle(),
+				}
+				fx.expect_calls({})
 				return true
 			end })
 			helpers.assert_eq(transition.run(fx), true)
-			helpers.assert_eq(nested, { false, false })
+			helpers.assert_eq(nested, { false, false, false })
 			helpers.assert_eq(fx.logs[1], "WARN Model switch refused inside an active model boundary.")
 			helpers.assert_eq(fx.logs[2], "WARN No Model transition refused inside an active model boundary.")
 		end
@@ -294,7 +298,9 @@ helpers.describe("switcher model transaction: missing identities", function()
 			local fx = Fixture.ready({ ctx = function(ctx) ctx.keymap = nil end })
 			helpers.assert_eq(transition.run(fx), false)
 			fx.expect_calls({ GATE })
-			helpers.assert_eq(#fx.logs, 1, "a missing keymap is reported, not raised")
+			helpers.assert_eq(#fx.logs, 1)
+			helpers.assert_eq(fx.logs[1]:match("setters are unavailable%.$"), "setters are unavailable.",
+				"a missing keymap is reported, not raised")
 		end)
 
 		for _, answer in ipairs({ 42, Fixture.THROW }) do

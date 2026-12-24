@@ -406,7 +406,7 @@ local function publishes_the_output_and_first()
 	with_binary(FOREIGN, { [PULL .. ".start"] = function(task)
 		helpers.assert_eq(task.chunk(nil, "one", ""), true, "an early chunk")
 		task.chunk(nil, "", "two")
-		helpers.assert_eq(task.done(3, "", "three"), true, "an early result")
+		helpers.assert_eq(task.done(3, "three", "four"), true, "an early result")
 		task.chunk(nil, "after", "")
 		task.done(0, "", "")
 		return true
@@ -426,9 +426,9 @@ local function publishes_the_output_and_first()
 			"admission.push(two)",
 			"window.update(0, nil, nil, two)",
 			"receipt.retire(<Ollama model pull>, 3)",
-			"admission.push(three)",
+			"admission.push(four)",
 			"admission.finish(3)",
-			"error: The Ollama pull of Model failed (code 3): onetwothree.",
+			"error: The Ollama pull of Model failed (code 3): onetwothreefour.",
 			"notify ollama.fail_title | ollama.download_error(Model) | error",
 			"window.complete(false, Model, nil)",
 			"cancel(process_failed)",

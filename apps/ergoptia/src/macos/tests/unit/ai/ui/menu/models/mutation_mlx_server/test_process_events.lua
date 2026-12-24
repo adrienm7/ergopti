@@ -195,13 +195,22 @@ helpers.describe("MLX server process exit", function()
 		end
 	end)
 
+	F.it("ignores output that arrives after a ready server exited", function(world)
+		local server = F.launch_ready(world, "Model-A")
+		server.complete(0)
+		world.forget()
+		helpers.assert_eq(server.stream("late line", ""), false)
+		F.expect_trace(world, {})
+		F.expect_list(world.logs, {})
+	end)
+
 	F.it("quotes the most informative line of a crash", function(world)
 		for _, case in ipairs({
 			{ "a\nLoad ERROR here\nTraceback\nlast", "Load ERROR here" },
 			{ "a\nTraceback (most recent)\nlast", "Traceback (most recent)" },
 			{ "a\nCaught Exception\nlast", "Caught Exception" },
 			{ "a\nCUDA missing\nlast", "CUDA missing" },
-			{ "a\nb\nlast", "last" },
+			{ "a\nb\nlast", "last" }, { "only", "only" },
 		}) do
 			local server = launch(world)
 			server.stream(case[1], "")
@@ -222,7 +231,9 @@ helpers.describe("MLX server process exit", function()
 			"error Async callback 'MLX server completion' raised: sink", 1, true) == 1, world.logs[2])
 		expect_unowned(world)
 	end)
+end)
 
+helpers.describe("MLX server process exit (3)", function()
 	F.it("leaves handles that belong to a newer server", function(world)
 		local server = launch(world)
 		local newer = {}
@@ -245,10 +256,16 @@ helpers.describe("MLX server process exit (2)", function()
 			server.complete(15)
 			F.expect_trace(world, {})
 			helpers.assert_eq(world.obj._server_owner, server)
+			F.expect_list(world.logs, {})
+			if foreign then
+				helpers.assert_true(foreign.phase ~= "cleanup")
+				helpers.assert_eq(foreign.completion_seen, foreign.authorized)
+			end
 		end
 		world.obj._server_lifecycle_owner = owner
 		server.complete(15)
 		expect_unowned(world)
+		helpers.assert_eq(owner.completion_seen, true)
 	end)
 
 	F.it("releases a process that ended without a shared task table", function(world)

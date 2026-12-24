@@ -332,11 +332,28 @@ local function reports_a_maintenance_operation_the_registry()
 		w.fire(w.timer)
 		w.operation.finish(nil, "test revocation")
 		w.skip()
-		w.returned(w.manager.delete_model("a:1"))
+		w.returned(w.manager.delete_model("a:1", w.callback("on_done")))
 		w.expect({
 			"terminate 'Ollama installed-model refresh'",
 			"error: Ollama installed-model refresh pause termination refused; exact handle retained: false.",
 			"error: Ollama model deletion ownership acquisition refused: prior_operation_unsettled.",
+			"on_done(false)",
+			"=> false",
+		})
+	end)
+end
+
+local function lists_nothing_when_the_script_paused_before_the_timer()
+	with_control({}, function(w)
+		w.create()
+		w.skip()
+		w.control.is_paused = function() return true end
+		w.returned(w.fire(w.timer))
+		w.expect({
+			"-- timer fires",
+			"settle child -> true",
+			"finish 'Ollama initial installed-model refresh terminal'",
+			"debug: Ollama installed-model refresh rejected by model-maintenance pause admission.",
 			"=> false",
 		})
 	end)
@@ -356,4 +373,5 @@ helpers.describe("Ollama manager: model maintenance pause owner", function()
 	helpers.it("starts no maintenance when its pause owner was not registered", starts_no_maintenance_when_its_pause)
 	helpers.it("needs no pause owner from a script control that registers none", needs_no_pause_owner_from_a_script)
 	helpers.it("reports a maintenance operation the registry refuses", reports_a_maintenance_operation_the_registry)
+	helpers.it("lists nothing when the script paused before the timer fired", lists_nothing_when_the_script_paused_before_the_timer)
 end)

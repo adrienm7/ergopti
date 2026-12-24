@@ -145,6 +145,7 @@ helpers.describe("MLX stop of a detached listener", function()
 			"error Cannot prove MLX listener absence on port 5678: result=false, kind=exit, code=7." })
 		local owner = world.obj._server_lifecycle_owner
 		helpers.assert_eq(owner.phase, "cleanup")
+		helpers.assert_nil(owner.task)
 		helpers.assert_eq(owner.completion_seen, true)
 		helpers.assert_eq(owner.settled, false)
 		helpers.assert_eq(owner.stop_requested, false)
@@ -166,6 +167,7 @@ helpers.describe("MLX stop of a detached listener", function()
 		helpers.assert_eq(world.obj.stop_server_if_needed(on_stopped, opts), true)
 		F.expect_trace(world, { "listener proof", "reset", "stop stopped" })
 		helpers.assert_eq(owner.settled, true)
+		helpers.assert_nil(owner.intent)
 		helpers.assert_eq(owner.settlement_result, true)
 	end)
 
@@ -197,6 +199,29 @@ helpers.describe("MLX stop of a detached listener (2)", function()
 		helpers.assert_nil(world.obj._server_port)
 	end)
 
+	F.it("proves the port free again when the last owner already settled", function(world)
+		world.obj._server_lifecycle_owner = { settled = true, phase = "cleanup" }
+		helpers.assert_eq(world.obj.stop_server_if_needed(), true)
+		F.expect_trace(world, { "listener proof", "reset" })
+	end)
+
+	F.it("marks the owner as stopping while the port is being proved free", function(world)
+		local seen
+		world.execute_answer = function()
+			seen = world.obj._server_lifecycle_owner.stop_requested
+			return true
+		end
+		world.obj.stop_server_if_needed()
+		helpers.assert_eq(seen, true)
+	end)
+
+	F.it("refuses a published owner without an identity", function(world)
+		world.obj._server_lifecycle_owner = { phase = "adopted" }
+		helpers.assert_eq(world.obj.stop_server_if_needed(), false)
+		F.expect_list(world.logs, {
+			"error Cannot clean MLX listener: owner port identity is unavailable." })
+	end)
+
 	F.it("refuses a published identity without a port", function(world)
 		world.obj._server_identity = { backend = "mlx", model = "Kept" }
 		helpers.assert_eq(world.obj.stop_server_if_needed(), false)
@@ -221,7 +246,9 @@ helpers.describe("MLX stop of a detached listener (2)", function()
 			helpers.assert_nil(world.obj._server_identity)
 		end
 	end)
+end)
 
+helpers.describe("MLX stop of a detached listener (4)", function()
 	F.it("keeps the owner when the endpoint reset is refused", function(world)
 		for _, case in ipairs({
 			{ false, "false" }, { nil, "nil" }, { 1, "1" },

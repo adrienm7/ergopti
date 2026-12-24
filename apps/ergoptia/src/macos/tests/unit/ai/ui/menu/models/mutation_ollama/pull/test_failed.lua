@@ -25,7 +25,7 @@ local finished = Runs.finished
 -- ==================================
 
 local function logs_the_last_printed_line()
-	finished({ stdout = "first\nlast words\n  \n", stderr = nil }, {
+	finished({ stdout = "first\nlast words\n  ", stderr = nil }, {
 		"receipt.retire(<Ollama model pull>, 1)",
 		"admission.push()",
 		"admission.finish(1)",
@@ -110,6 +110,17 @@ local function asks_for_an_upgrade_when_ollama()
 		"admission.push(412 newer version)",
 		"admission.finish(1)",
 		"warn: The Ollama pull of Model was refused: the installed Ollama is too old (code 1): 412 newer version.",
+		"notify ollama.upgrade_required_title | ollama.upgrade_required_body | warning",
+		"cancel(runtime_upgrade_required)",
+		"=> false",
+		"slots: {}",
+		"idle: true",
+	})
+	finished({ window_open = true, stderr = "newer version 412" }, {
+		"receipt.retire(<Ollama model pull>, 1)",
+		"admission.push(newer version 412)",
+		"admission.finish(1)",
+		"warn: The Ollama pull of Model was refused: the installed Ollama is too old (code 1): newer version 412.",
 		"notify ollama.upgrade_required_title | ollama.upgrade_required_body | warning",
 		"cancel(runtime_upgrade_required)",
 		"=> false",
@@ -361,6 +372,42 @@ local function survives_a_notice_that_cannot()
 	})
 end
 
+local function trusts_the_network_report_over_the_managed_class()
+	local report = { kind = "failure", cause = "dns", message_key = "network.dns" }
+	network(report, { stdout = "OLLAMA_PULL_ERROR offline\n" }, {
+		"receipt.retire(<Ollama model pull>, 1)",
+		"admission.push()",
+		"admission.finish(1)",
+		"admission.report({exit=7}, {})",
+		"for_pull(offline)",
+		"error: The Ollama pull of Model failed (code 1): OLLAMA_PULL_ERROR offline after nil.",
+		"notify ollama.fail_title | network.dns | error",
+		"window.complete(false, Model, nil)",
+		"cancel(process_failed)",
+		"=> false",
+		"slots: {}",
+		"idle: true",
+	})
+end
+
+local function guards_the_network_report()
+	with_running({}, function(w)
+		w.network_receipt = { exit = 7 }
+		w.network_report = { kind = "failure", cause = "dns", message_key = "network.dns" }
+		w.pull_task.done(1, "", "")
+		w.expect_labels({
+			"menu_llm.ollama / Ollama owned network admission report",
+			"menu_llm.ollama / Ollama progress prior session",
+			"menu_llm.ollama / Ollama progress session",
+			"menu_llm.ollama / Ollama progress session acquisition",
+			"menu_llm.ollama / Ollama progress show",
+			"menu_llm.ollama / Ollama progress visibility",
+			"menu_llm.ollama / Ollama pull cancellation",
+			"menu_llm.ollama / Ollama pull freshness check",
+		})
+	end)
+end
+
 helpers.describe("Ollama manager: failed download", function()
 	helpers.it("logs the last printed line, or that there was none", logs_the_last_printed_line)
 	helpers.it("shortens a very long last line in the log", shortens_a_very_long_last)
@@ -374,4 +421,7 @@ helpers.describe("Ollama manager: failed download", function()
 	helpers.it("opens the network settings from the notice of both failures", opens_the_network_settings_from_the_notice)
 	helpers.it("reads the fallback mark in the first 8192 bytes of the errors only", reads_the_fallback_mark_in_the_first)
 	helpers.it("survives a notice that cannot be shown", survives_a_notice_that_cannot)
+	helpers.it("trusts the network report over the class the download printed",
+		trusts_the_network_report_over_the_managed_class)
+	helpers.it("guards the network report", guards_the_network_report)
 end)

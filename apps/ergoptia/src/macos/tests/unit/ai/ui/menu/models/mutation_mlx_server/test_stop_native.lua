@@ -182,6 +182,35 @@ helpers.describe("MLX stop of a native server (2)", function()
 		F.expect_log(world, ACCEPTED, 0)
 	end)
 
+	F.it("withdraws the waiter once the exited server's port cannot be proved free", function(world)
+		local task = F.launch_ready(world, "Model-A")
+		local on_stopped, opts = stopper(world, "stop")
+		world.obj.stop_server_if_needed(on_stopped, opts)
+		world.execute_answer = function() return false end
+		world.forget()
+		task.complete(15)
+		F.expect_trace(world, { "listener proof", "stop withdrawn cleanup_refused" })
+	end)
+
+	F.it("keeps a newer intent when an older stop is refused", function(world)
+		F.launch_ready(world, "Model-A")
+		local newer, newer_opts = stopper(world, "newer", "backend")
+		world.terminate_server = function() world.obj.stop_server_if_needed(newer, newer_opts) return false end
+		local older, older_opts = stopper(world, "older")
+		helpers.assert_eq(world.obj.stop_server_if_needed(older, older_opts), false)
+		F.expect_trace(world, { "terminate server", "older withdrawn superseded" })
+		local intent = world.obj._server_lifecycle_owner.intent
+		helpers.assert_eq(intent.kind, "backend")
+		helpers.assert_eq(world.obj._server_transition_intent, intent)
+	end)
+
+	F.it("contains an acceptance hook that raises", function(world)
+		F.launch_ready(world, "Model-A")
+		world.obj._server_lifecycle_owner.on_stop_accepted = function() error("hook") end
+		helpers.assert_eq(world.obj.stop_server_if_needed(), true)
+		F.expect_log(world, "error Callback 'MLX server accepted-stop terminal' raised")
+	end)
+
 	F.it("releases the callers of a server stopped before it was ready", function(world)
 		F.launch(world, "Model-A")
 		world.forget()
@@ -200,6 +229,18 @@ helpers.describe("MLX stop of a native server (2)", function()
 		world.forget()
 		world.obj.stop_server_if_needed(function() world.note("second stopped") end)
 		F.expect_trace(world, { "first withdrawn superseded", "listener proof", "reset" })
+	end)
+
+	F.it("withdraws a waiter once, even when its own withdrawal ends in a refusal", function(world)
+		local task = F.launch_ready(world, "Model-A")
+		world.execute_answer = function() return false end
+		world.obj.stop_server_if_needed(nil, { on_cancel = function(reason)
+			world.note("first withdrawn " .. reason)
+			if task.running then task.complete(15) end
+		end })
+		world.forget()
+		world.obj.stop_server_if_needed()
+		F.expect_trace(world, { "first withdrawn superseded", "listener proof", "listener proof" })
 	end)
 end)
 
